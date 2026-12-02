@@ -1,12 +1,12 @@
 # Project rules for Claude
 
-Competition app for JARVIS 5.0 (Track 3) and ICRPSET 2026. Deadline: 11:59 PM, 8 Dec 2026.
+**Pashe**: competition app for JARVIS 5.0 (Track 3) and ICRPSET 2026. Deadline: 11:59 PM, 8 Dec 2026.
 
 ## Always
 
 - **100% free.** Only free, open-source tools and free tiers. If something needs a card or a paid plan, stop, say so, and suggest a free alternative.
-- Read `planning/PROJECT_DETAILS.md` and `planning/ROADMAP.md` at the start of a session. Record new decisions in the decisions log in `PROJECT_DETAILS.md`.
-- Commit as Arnob-HRes (the global git identity). Don't add a repo-local user.name/email. Ask before pushing.
+- Read `planning/IDEA.md`, `planning/PROJECT_DETAILS.md` and `planning/ROADMAP.md` at the start of a session. Record new decisions in the decisions log in `PROJECT_DETAILS.md`.
+- Commit as Arnob-HRes (the global git identity). Don't add a repo-local user.name/email. Always `git pull` before starting work and again right before pushing (the repo gets updates from other sessions). Ask before pushing.
 - Never put API keys in client code or commits. Gemini/Groq keys are Supabase Edge Function secrets only.
 - Keep code simple and commented where useful: the user must explain every file in Q&A.
 - Run `npm run build` after each step and fix errors.
@@ -15,7 +15,7 @@ Competition app for JARVIS 5.0 (Track 3) and ICRPSET 2026. Deadline: 11:59 PM, 8
 
 - Follow `planning/DESIGN_GUIDE.md`. Mobile-first at 375–414px, no horizontal scroll, bottom navigation.
 - Run the `/unslop` skill on each screen once it is built, so nothing looks AI-generated.
-- Make the logo with the `/logo-design:logo-design` skill once the project name is known.
+- Make the logo with the `/logo-design:logo-design` skill (name: Pashe).
 
 ## "Stop for the day"
 
@@ -25,7 +25,7 @@ When the user says "stop for the day" (or similar):
 2. Tick finished items in `planning/ROADMAP.md`; move unfinished ones to the next day.
 3. Update `planning/PROJECT_DETAILS.md` (fields, accounts, decisions).
 4. Rewrite `planning/TOMORROWS_PROMPT.txt` for the next day: date, days left, where we are, the next day's goals, the user's manual to-dos.
-5. Commit the planning changes. Ask before pushing.
+5. Commit the planning changes. Pull, then ask before pushing.
 6. Tell the user it's saved and show the path to `TOMORROWS_PROMPT.txt`.
 
 Keep doing this every day until the project is built and submitted.

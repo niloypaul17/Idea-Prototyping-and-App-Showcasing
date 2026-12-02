@@ -1,107 +1,184 @@
-# Idea: Sathi, help that's already nearby
+# Pashe: someone's always beside you
 
-Chosen on 3 Dec 2026 (Idea 1 of 3). Working name: **Sathi** (Bangla for "companion").
+**Pashe** (Bangla পাশে, "beside you") is a location-based peer help network for any campus, office, neighbourhood or trip.
+Every request has a need, a place and a time. Pashe matches it to people who are **near that place now, or already heading there**, and help is paid in **time credits, never money**.
+
+Name chosen on 3 Dec 2026. A web and App Store search found no app with this name. The similar Bangla name "Haterkache" is already taken, so it was avoided.
 One app, entered in both competitions: JARVIS 5.0 (Track 3: Peer Skill-Swap & Micro-Help Hub) and ICRPSET 2026 Project Showcasing (Software).
-
-## One-line pitch
-
-A peer help network for any campus or community. Every request has a need, a place and a time. Sathi matches it to people who are nearby _or already heading there_, and help is paid in time credits, never money.
 
 ## Problem
 
-- A student who is stuck (an assignment, a missing charger, notes, a project partner) can't find help in time, even though someone who could help is often walking past the same building.
-- Help outside campus is scattered across Facebook groups and Messenger chats, with no trust and no way to match by place and time: sharing a ride home, a local guide on a trip, people for a game or study circle, a quick logo for a small shop, a job referral, urgent blood.
-- Paid help locks out students who can't pay. Rides and meetups with strangers feel unsafe, especially for women.
+- **Help is close but invisible.** Someone stuck on an assignment, missing a charger or looking for a project partner can't find help in time, even though someone who could help is walking past the same building.
+- **Help is scattered.** Rides home, local guides on a trip, players for a game, a logo for a small shop, a job referral, urgent blood: all of it lives in Facebook groups and Messenger chats, with no matching by place or time and no trust.
+- **Help costs money or feels unsafe.** Paid help shuts out students who can't pay. Meeting strangers for rides, tours or meetups feels risky, especially for women.
+- **In a crisis, the map is missing.** During floods or emergencies, needs (shelter, food, blood, rescue) and offers aren't on one live map.
 
-## Solution
+## Solution in one line
 
-One matching engine for every kind of help:
+One location-aware matching engine for every kind of everyday help, with a trust layer and a time-credit economy, and AI that turns a messy sentence or photo into a matched request.
 
-- **Circles:** any campus, office, neighbourhood or tour group creates a circle, and people join with a code. No campus is hard-coded.
-- **On-the-way matching (the innovation):** a request is pinned to a place. Sathi suggests helpers who are near it now, or who will be there soon according to their schedule or the destination they've entered.
-- **Time credits:** 1 credit = 15 minutes of help. New users start with 3. Credits are earned by helping and spent to get help, so help stays free and fair.
-- **AI request writer (Gemini, Groq fallback):** you type or speak a messy request in Bangla or English. The AI returns the category, skill tags, urgency, a credit estimate and a safety flag. For study requests it also gives a hint while you wait.
+## The innovation: on-the-way matching
 
-## Categories (same engine, different label)
+Most help apps only look at who is nearby right now. Pashe also looks at **where people are going**:
 
-| Category        | Example                                           | Extra                                                           |
-| --------------- | ------------------------------------------------- | --------------------------------------------------------------- |
-| Study           | "Stuck on recursion, need 15 minutes"             | AI hint while waiting                                           |
-| Campus / Place  | "Need a charger at the library"                   | Live spot status                                                |
-| Ride            | "Going to Mirpur at 5 PM, 2 seats"                | Fare split, women-only option, trip share, SOS                  |
-| Tour            | "First time in Sylhet, need a local guide"        | Local guides and tour buddies, place tips, emergency info       |
-| Adda / Meetup   | "Football at 6, need 4 more"                      | Interest groups with a seat limit                               |
-| Work & Business | "Need a logo for my small shop"                   | Micro-tasks and mentoring. Any payment happens outside the app. |
-| Jobs            | "Our office is hiring interns, can refer 2"       | Referrals and openings matched to skills                        |
-| Urgent / Health | "Need O− blood at Dhaka Medical College Hospital" | Donors matched by blood group and distance                      |
-| Lost & Found    | "Found a blue ID card at the bus stop"            | Pinned on the map                                               |
+- You set a destination ("going to the library at 2", "heading to Mirpur 10") or import your class or work schedule.
+- Pashe draws your route as a corridor and shows requests **along your way**, so you help without a detour.
+- The match score combines distance, on-the-way fit, skills, trust, rating and availability. The app explains each match: "Rafi passes this spot in 8 minutes and knows Data Structures."
 
-## Features
+## Modules and features
 
-1. **AI request writer:** text or voice input (the browser's free speech recognition) turned into a clean request card.
-2. **Sathi Radar:** a map and list of nearby requests, plus a "heading there" mode.
-3. **Time-credit wallet:** a ledger of every credit earned and spent.
-4. **Trust & safety:**
-   - a verified badge for institutional or work emails
-   - ratings after each help
-   - report and block
-   - a women-only filter
-   - a "Safe Meet" checklist
-5. **SOS and live trip share:**
-   - a trip link sent through the phone's share sheet
-   - a call button for 999
-   - no paid SMS
-6. **Live spot status:** quiet / busy / full reports that fade over time.
-7. **Chat on each request:** Supabase Realtime.
-8. **Impact dashboard:**
-   - hours of help given
-   - money saved
-   - CO₂ avoided by shared rides
-   - urgent requests answered
-9. **Badges and streaks:** a leaderboard for each circle.
-10. **Works for everyone:**
-    - installable PWA that works offline
-    - Bangla/English, dark mode, large text
-    - works on phone, tablet, laptop and desktop
+### 1. Location core (Pashe Map)
+
+- Live map of requests, offers, places and people (OpenStreetMap + Leaflet, free).
+- **Privacy by default:** your location is blurred to about 200 m until a match is accepted, and only your matched partner sees the exact point. Ghost mode hides you completely.
+- **On-the-way mode:** destination or schedule → route corridor → requests along the way, with walking ETA.
+- **Geofenced circles:** a circle has a boundary (campus, office, area). Pashe suggests joining when you enter it.
+- **Place pages:** any place (library, café, bus stop, tourist spot) has a page with:
+  - live status: quiet / busy / full, reported by people and fading over time
+  - tips
+  - open requests there
+- **Needs heatmap:** shows where help is needed most. Circle admins can use it to plan.
+- **Safe meeting points:** well-lit public spots suggested for meetups.
+- **Nearby essentials:** hospitals, pharmacies, police and ATMs from OpenStreetMap, free.
+
+### 2. Help engine
+
+- **Four post types:**
+  - **Ask:** "I need …"
+  - **Offer:** "I'm going to New Market, I can pick something up"
+  - **Swap:** "I teach Figma, you teach guitar"
+  - **Group:** "Need 4 for football at 6"
+- Lifecycle: open → matched → in progress → done, or cancelled or expired. Every state change is in real time.
+- **Credit escrow:** credits are held when help is accepted and released when both confirm it's done. Disputes go to the circle admin.
+- **Time-credit wallet:** 1 credit = 15 minutes of help. New users start with 3, and a full ledger records every credit earned and spent.
+- **Chat on each request,** with photo sharing and image compression.
+
+### 3. Categories (one engine, different label)
+
+| Category           | Example                                            | What's special                                                               |
+| ------------------ | -------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Study & Skill-Swap | "Stuck on recursion, need 15 minutes"              | AI hint while waiting; two-way skill swaps                                   |
+| Campus & Places    | "Need a charger at the library"                    | Live place status                                                            |
+| Ride & Commute     | "Going to Mirpur at 5 PM, 2 seats"                 | Fare split, women-only, trip share, arrival check-in, SOS                    |
+| Tour & Travel      | "First time in Sylhet, need a local guide"         | Local guides and tour buddies, AI trip plan, nearby essentials, group budget |
+| Adda & Meetups     | "Football at 6, need 4 more"                       | Seat limit, time/place poll, group chat                                      |
+| Work & Business    | "Need a logo for my small shop"                    | Micro-tasks, mentoring slots, small-business help board                      |
+| Jobs & Internships | "Our office is hiring interns, can refer 2"        | Referrals matched to skills and Proof of Help                                |
+| Urgent & Blood     | "Need O− blood at Dhaka Medical College Hospital"  | Donors matched by blood group and distance; donation cooldown tracked        |
+| Errands & Pick-up  | "Can anyone bring my lab coat from Hall 2?"        | Best fit for on-the-way matching                                             |
+| Share & Borrow     | "Need a scientific calculator for 1 hour"          | Item lending with a return reminder                                          |
+| Lost & Found       | "Found a blue ID card at the bus stop"             | Pinned on the map; AI matches lost and found posts                           |
+| Relief & Volunteer | "Flood in our area, need dry food for 20 families" | Disaster mode for a circle, volunteer sign-up                                |
+
+### 4. AI (Gemini free tier, Groq fallback, through one Supabase Edge Function)
+
+- **Request writer:** type or speak in Bangla, English or Banglish. The AI returns the category, tags, urgency, a credit estimate and a safety flag.
+- **Photo to request (Gemini vision):** snap a math problem, a broken bike chain or a lost item, and the AI drafts the request.
+- **Study hint while waiting:** a short hint, not the full answer, so peer learning still happens.
+- **Match explanation:** one plain sentence on why this person is a good match.
+- **Safety check:** flags scams, harassment and unsafe meeting requests before they're posted.
+- **Chat translation:** Bangla ↔ English.
+- **Trip planner:** a one-day plan for a place, with local Pashe guides suggested.
+- **Lost & Found matcher:** compares descriptions and photos of lost and found posts.
+- **Staying in the free tier:** results are cached, each user has a rate limit, and the app still works without AI (manual form).
+
+### 5. Trust & safety
+
+- **Verified badge** for institution or work emails, for example `@student.aiub.edu`. Free, through Supabase email verification.
+- **Trust score** from verified status, completed helps, ratings and reports.
+- **Women-only** filter for rides, tours and meetups.
+- **Safe Meet checklist** before every in-person meetup, and safe meeting points suggested.
+- **Trip share and arrival check-in:**
+  - a live trip link goes out through the phone's share sheet
+  - "Reached safely?" asks at the expected arrival time
+  - if there's no answer, trusted contacts get a share prompt
+- **SOS:** one tap to call 999 and share your location with trusted contacts.
+- Report, block, and a moderation queue for circle admins.
+
+### 6. Circles & community
+
+- Anyone can create a circle for a campus, office, neighbourhood, club, mess or tour group, and people join by code or QR.
+- **Circle admin panel:**
+  - members, rules and announcements
+  - reports, the needs heatmap and the circle's impact
+- **Disaster mode:** an admin switches the circle to relief. The map then shows only needs and offers of shelter, food, rescue and blood.
+
+### 7. Proof of Help & growth
+
+- **Proof of Help profile:** a shareable, verified record of help given and skills used. Students can add it to a CV or job application (SDG 8).
+- **Volunteer-hours certificate:** a PDF made in the browser, free.
+- Badges, streaks and a leaderboard for each circle.
+
+### 8. Impact dashboard (SDG counters, live)
+
+- Help hours given, money saved by not paying for help, CO₂ avoided by shared rides, blood requests answered, relief requests met.
+- Split by circle and by SDG.
+
+### 9. Platform & accessibility
+
+- **Installable PWA** for Android, iPhone (from Safari), tablets, laptops and desktops.
+- **Desktop layout:** the map with a side panel. On phones: bottom navigation, designed at 375–414px.
+- **Offline:** you can post while offline, and it sends when you reconnect.
+- **Low-data mode** for slow mobile connections.
+- **Accessibility:** Bangla/English, dark mode, large text, screen-reader labels.
 
 ## Core demo flow (the ONE flow to polish)
 
-1. A user types or speaks a request.
+1. A user speaks a request or snaps a photo.
 2. The AI fills in the request card.
-3. The request is posted and appears on the Radar.
-4. A nearby or on-the-way helper gets matched and accepts.
-5. The two chat.
-6. The help is marked done.
-7. Credits move between them, and both rate each other.
-8. The impact dashboard updates.
+3. The request is posted and appears on the map.
+4. A helper who is on the way gets matched, with the reason shown.
+5. The helper accepts and the credits are held.
+6. The two chat.
+7. Both confirm the help is done.
+8. The credits are released and both rate each other.
+9. The impact dashboard and Proof of Help update live.
 
 ## SDGs
 
-3 Good Health (blood/urgent help) · 4 Quality Education (peer study help) · 5 Gender Equality (women-only rides, SOS) · 8 Decent Work (micro-tasks, jobs, referrals) · 10 Reduced Inequalities (credits instead of money) · 11 Sustainable Cities (shared rides, local help) · 13 Climate Action (CO₂ saved by pooling)
+| SDG                        | How Pashe serves it                                                    |
+| -------------------------- | ---------------------------------------------------------------------- |
+| 3 Good Health              | Blood donor matching, nearby hospitals and pharmacies, SOS             |
+| 4 Quality Education        | Peer study help, skill swaps, AI hints that teach instead of answering |
+| 5 Gender Equality          | Women-only rides and meetups, trip share, arrival check-in             |
+| 8 Decent Work              | Micro-tasks, small-business help, job referrals, Proof of Help         |
+| 10 Reduced Inequalities    | Time credits instead of money, so anyone can get help                  |
+| 11 Sustainable Communities | Shared rides, local help, disaster relief mode                         |
+| 13 Climate Action          | CO₂ saved by pooling, relief coordination during floods                |
+| 17 Partnerships            | Circles connect campuses, offices and communities                      |
 
 ## Build priority (until 8 Dec)
 
-1. **Must have:**
-   - circles and sign-in
-   - AI request writer, post, Radar map
-   - accept → chat → done → credits → rating
-2. **Should have:**
-   - rides with SOS and trip share
-   - live spot status
-   - urgent/blood requests
-3. **Nice to have:**
-   - tours, meetups, jobs/business
-   - impact dashboard and badges
-   - Bangla, PWA install
-4. **Roadmap slide only:** push notifications, iOS App Store build
+The idea is large. The judges score what **works**, so it's built in tiers, and each tier ends in a working app.
+
+1. **Tier 1, the demo core (by 5 Dec):**
+   - sign-in, circles
+   - map with blurred location, Ask/Offer posts, AI request writer
+   - on-the-way matching
+   - accept → chat → done → credits (escrow) → rating
+2. **Tier 2 (by 6 Dec):**
+   - Ride & Commute with trip share, arrival check-in and SOS
+   - Urgent & Blood
+   - live place status
+   - impact dashboard, Proof of Help
+3. **Tier 3 (by 7 Dec):**
+   - photo to request
+   - Tour, Adda, Work/Jobs, Share & Borrow, Lost & Found
+   - badges, Bangla, PWA install, desktop layout
+4. **Roadmap slide (shown, not built):**
+   - disaster mode
+   - chat translation, trip planner
+   - push notifications
+   - volunteer certificate, iOS App Store build
 
 ## For ICRPSET (technical depth and numbers)
 
-- An evaluation script for the AI request writer:
-  - category accuracy and tag relevance on a small labelled test set (Bangla and English)
+- **Evaluation script for the AI request writer:**
+  - category accuracy and tag relevance on a labelled test set of about 50 requests in Bangla, English and Banglish
   - average response time
   - how often the Groq fallback is used
-- A small user test (3–5 people) with task completion time.
+- **Matching test:** on seeded data, check whether the best on-the-way helper ranks in the top 3.
+- **Small user test (3–5 people):** task completion time and a usability score.
 
 ## Free stack, and what we don't need
 

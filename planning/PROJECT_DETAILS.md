@@ -1,37 +1,96 @@
 # Project Details
 
-The single source of truth for this project. Update it whenever a decision is made.
+The single source of truth for this project: team, competitions, rules, accounts and decisions. Update it whenever a decision is made.
+The idea itself (problem, features, SDGs, build tiers) is in [IDEA.md](IDEA.md).
 Last updated: 2026-12-03 (Day 2)
 
 ## Project
 
-| Field                                   | Value                                                                                                                                                                        |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Name                                    | **Sathi** (working name; Bangla for "companion")                                                                                                                             |
-| One-line pitch                          | Peer help network for any campus or community: matches each request to people nearby or already heading there, paid in time credits, not money                               |
-| Problem                                 | Help is scattered (Facebook groups, Messenger), not matched by place and time, often paid, and unsafe with strangers                                                         |
-| Solution                                | One matching engine for all help (study, campus, ride, tour, adda, work/business, jobs, urgent/blood, lost & found) with on-the-way matching, time credits and a trust layer |
-| Core demo flow (the ONE flow to polish) | Type/speak a request → AI fills the card → posted on Radar → nearby/on-the-way helper accepts → chat → done → credits move + rating → impact updates                         |
-| Main features                           | AI request writer, Radar map, time-credit wallet, trust & safety, SOS + trip share, live spot status, chat, impact dashboard, badges, PWA + Bangla/English                   |
-| AI component                            | AI request writer: category, tags, urgency, credit estimate, safety flag, study hint (Gemini flash, Groq fallback, via Supabase Edge Function)                               |
-| SDG goals                               | 3, 4, 5, 8, 10, 11, 13                                                                                                                                                       |
-| Logo                                    | _TBD (make with `/logo-design:logo-design` once the name is known)_                                                                                                          |
-| Design direction                        | _TBD (5 lines, see [DESIGN_GUIDE.md](DESIGN_GUIDE.md))_                                                                                                                      |
+| Field            | Value                                                                                                                         |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Name             | **Pashe** (Bangla পাশে, "beside you"). Tagline: "Someone's always pashe."                                                     |
+| One-line pitch   | Location-based peer help for any campus or community, matched to people nearby or already heading there, paid in time credits |
+| Full idea        | [IDEA.md](IDEA.md)                                                                                                            |
+| Logo             | _To do: `/logo-design:logo-design` (SVG, favicon, PWA icons)_                                                                 |
+| Design direction | _To do: 5 lines in [DESIGN_GUIDE.md](DESIGN_GUIDE.md)_                                                                        |
+
+## Team
+
+| Competition                     | Team         | Members                                                                                                           |
+| ------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------- |
+| JARVIS 5.0 (AIUB Computer Club) | Solo, Senior | Niloy Paul, 23-51773-2, 23-51773-2@student.aiub.edu (active ACC member)                                           |
+| ICRPSET 2026 (IEEE RUSB)        | 2 members    | Niloy Paul, 23-51773-2, 23-51773-2@student.aiub.edu · Arnob Sarker Supta, 23-52080-2, 23-52080-2@student.aiub.edu |
 
 ## Competitions
 
-|                 | JARVIS 5.0 (AIUB Computer Club)                                                        | ICRPSET 2026 (Rajshahi University)                                                  |
-| --------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Segment         | Idea Prototyping & App Showcasing, Track 3: Peer Skill-Swap & Micro-Help Hub           | Project Showcasing (Software), IEEE RU Student Branch                               |
-| Category        | Senior (Student ID 24-XXXXX-3 or older)                                                | —                                                                                   |
-| Team            | Solo (Niloy Paul, 23-51773-2), active AIUB CC member                                   | 2 members (allowed 2–4); fee BDT 255 IEEE / 305 non-IEEE per person                 |
-| Deadline / date | Submit by **11:59 PM, 8 Dec 2026** (one form, no later updates)                        | Event 8–9 Dec 2026                                                                  |
-| Judges want     | Mobile UI/UX 30, Functionality 30, Problem & innovation 20, Pitch & Q&A 20             | Technical depth, clear problem, measured results, SDG impact                        |
-| Must have       | Real working logic, 375–414px with no horizontal scroll, original code you can explain | Working AI + evaluation with numbers (accuracy/relevance, response time, user test) |
+### JARVIS 5.0: Idea Prototyping & App Showcasing (AIUB Computer Club)
 
-Full brief and verified rules: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md). Full idea: [IDEA.md](IDEA.md).
+Official page: https://jarvis.aiubcc.org/idea-prototyping-and-app-showcasing-jarvis-5-0/ (rules verified 2 Dec 2026)
 
-**Dates:** the user has confirmed the schedule is handled; no clash check needed.
+- **Track 3:** Peer Skill-Swap & Micro-Help Hub. **Category:** Senior (IDs 24-XXXXX-3 and older).
+- **Team:** solo or duo, max 2, both in the same category.
+  - Only active AIUB Computer Club members can enter.
+  - One project per person or duo.
+- **Platform:** mobile-first web app. It must be shown at 375–414px or on a real phone, and horizontal scrolling or a broken layout is penalised.
+- **It must work:** real logic only, no static UI, Figma or slides.
+  - No cloned repos, unmodified templates or tutorial projects.
+  - AI coding help is allowed, but every file must be explainable in Q&A.
+- **Deadline:** **11:59 PM, 8 Dec 2026.** Registration and submission are one form, with no partial entries and no later updates.
+- **Submit:**
+  - demo video, 40s–2min
+  - public GitHub repo (a ZIP is allowed)
+  - live URL, APK or run instructions
+  - all in one Google Drive folder set to "Anyone with the link can view"
+- **Live round, 5 minutes:**
+  - 3 minutes of demo and pitch
+  - 2 minutes of Q&A with code inspection
+  - bring your own phone, laptop, chargers, adapters and a mobile hotspot
+  - localhost is allowed only if it starts immediately
+- **Judging (100):** Mobile UI/UX & responsiveness 30 · Functionality & technical execution 30 · Problem relevance & innovation 20 · Pitch & Q&A 20.
+- The organisers may change the rules without notice, so re-check the page before submitting.
+
+### ICRPSET 2026: Project Showcasing Competition (IEEE University of Rajshahi Student Branch)
+
+- **Segment:** Hardware or Software. We enter **Software**.
+- **When and where:** 8–9 Dec 2026, Jamal Nazrul Islam Academic Building, University of Rajshahi.
+- **Team and fee:**
+  - teams of 2–4
+  - fee per person: BDT 255 for IEEE members, 305 for non-members
+  - registration counts only after the payment is verified
+- **On the day:**
+  - bring the project, your own equipment and a **multiplug**
+  - refreshments and certificates for everyone
+- **Prizes:** BDT 9,000 in total (4,000 / 3,000 / 2,000). The judges' decision is final.
+- **Contact:** Md. Jabir Mahmud Limon, Chairperson, IEEE RUSB, ieeerusb@gmail.com, 01827118916.
+- **What to show** (no official criteria are published):
+  - technical depth and a clear problem
+  - a working AI component
+  - **measured results**: AI accuracy and relevance, response time, user test
+  - clear SDG impact
+
+## Build requirements
+
+1. **Mobile-first:**
+   - 375–414px, no horizontal scroll, bottom navigation
+   - follow [DESIGN_GUIDE.md](DESIGN_GUIDE.md) and run `/unslop` on each screen
+2. **Keys:**
+   - Supabase URL + publishable key go in `.env.local` (`VITE_` variables)
+   - `GEMINI_API_KEY` / `GROQ_API_KEY` are **only** Supabase Edge Function secrets, never in client code
+3. **Database:** SQL migrations in `supabase/migrations` with tables, indexes and strict RLS.
+4. **AI:** one Edge Function.
+   - Gemini first, Groq fallback on an error or rate limit
+   - a friendly error message
+   - a per-user rate limit and caching to stay free
+5. Compress images before upload.
+6. **Structure:** `src/components`, `src/pages`, `src/hooks`, `src/lib/supabase.ts`, `src/lib/ai.ts`, `src/types`.
+7. **Pages:** landing, login/signup, protected routes, map/home, post, chat, wallet, profile, About/Impact.
+8. Loading, empty and error states everywhere.
+9. A seed script with realistic demo data, plus an evaluation script that outputs AI metrics for ICRPSET.
+10. **README as a short project report:**
+    - problem, solution, features, architecture
+    - AI method and evaluation, SDGs
+    - setup, live URL, screenshots
+11. Run `npm run build` after each step. Pull before pushing.
 
 ## Submission checklist (JARVIS)
 
@@ -41,16 +100,18 @@ Full brief and verified rules: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md). Full id
 - [ ] One Google Drive folder set to "Anyone with the link can view", holding all of the above
 - [ ] Form filled once, before 11:59 PM 8 Dec. Aim to submit by the afternoon of 8 Dec.
 
-## Live demo kit
+## Live demo kit (both events)
 
-- [ ] Phone with the app installed as a PWA (or opened in the browser), tested on mobile data
-- [ ] Laptop, chargers, adapters, **mobile hotspot**
-- [ ] Demo accounts logged in, seed data loaded
+- [ ] Phone with the app installed as a PWA, tested on mobile data
+- [ ] Laptop, chargers, adapters, **mobile hotspot**, **multiplug** (ICRPSET)
+- [ ] Two demo accounts logged in (requester + helper), seed data loaded
 - [ ] Supabase project awake (free projects pause after 7 days idle)
 
 ## Stack (all free)
 
-React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 · Supabase Free (Auth, Postgres + RLS, Realtime, Storage, Edge Functions) · Gemini API free tier (Groq fallback) · Vercel Hobby · vite-plugin-pwa (to add) · optional APK via PWABuilder (free, no Android Studio)
+React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 · Supabase Free (Auth, Postgres + RLS, Realtime, Storage, Edge Functions) · Gemini API free tier (Groq fallback) · OpenStreetMap + Leaflet · Vercel Hobby · vite-plugin-pwa (to add) · optional APK via PWABuilder
+
+Reference: [Supabase docs](https://supabase.com/docs) · [Gemini API](https://ai.google.dev/gemini-api/docs) and [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) · [Groq](https://console.groq.com/docs) · [Vite](https://vite.dev/guide/) · [Tailwind](https://tailwindcss.com/docs) · [Leaflet](https://leafletjs.com/) · [Vercel pricing](https://vercel.com/pricing)
 
 ## Accounts and keys
 
@@ -66,15 +127,19 @@ Never paste keys into chat or commit them.
 
 ## Decisions log
 
-| Date       | Decision                                                                                                                                      | Why                                                                                             |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 2026-12-02 | Commit and push as Arnob-HRes                                                                                                                 | User's own account; added as collaborator                                                       |
-| 2026-12-02 | TypeScript + Tailwind v4 + oxlint                                                                                                             | Matches the brief; fast and free                                                                |
-| 2026-12-02 | Supabase CLI as a dev dependency (`npx supabase`)                                                                                             | Global npm install is not supported by Supabase                                                 |
-| 2026-12-02 | Build to the unslop rules from the start, then run `/unslop` on each finished screen                                                          | Judges penalise generic AI-looking UI; UI/UX is 30 points                                       |
-| 2026-12-03 | No Firebase: Supabase + Vercel instead                                                                                                        | Firebase free plan can't run server functions or (for new projects) file storage without a card |
-| 2026-12-03 | No Android Studio; PWA on Vercel, optional APK via PWABuilder                                                                                 | Live URL is enough for JARVIS; Android Studio is a ~10 GB setup with no scoring benefit         |
-| 2026-12-03 | Live URL will be `<name>.vercel.app` (free), no custom .com                                                                                   | A .com costs ~$10–15/year and needs a card                                                      |
-| 2026-12-03 | Idea chosen: Sathi (Idea 1), declared under JARVIS Track 3                                                                                    | Covers both preferred tracks (campus flow + micro-help); on-the-way matching is the innovation  |
-| 2026-12-03 | Not tied to one campus: circles for any campus, office or community; help beyond campus (ride, tour, adda, work/business, jobs, urgent/blood) | User asked for any campus and life outside campus; same engine, so extra categories cost little |
-| 2026-12-03 | Time credits only, no money in the app; OpenStreetMap + Leaflet for maps; SOS via share sheet + 999 call                                      | Keeps the project 100% free (no payment gateway, Google Maps billing or SMS)                    |
+| Date       | Decision                                                                                                        | Why                                                                                             |
+| ---------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| 2026-12-02 | Commit and push as Arnob-HRes                                                                                   | User's own account; added as collaborator                                                       |
+| 2026-12-02 | TypeScript + Tailwind v4 + oxlint                                                                               | Matches the brief; fast and free                                                                |
+| 2026-12-02 | Supabase CLI as a dev dependency (`npx supabase`)                                                               | Global npm install is not supported by Supabase                                                 |
+| 2026-12-02 | Build to the unslop rules from the start, then run `/unslop` on each finished screen                            | Judges penalise generic AI-looking UI; UI/UX is 30 points                                       |
+| 2026-12-03 | No Firebase: Supabase + Vercel instead                                                                          | Firebase free plan can't run server functions or (for new projects) file storage without a card |
+| 2026-12-03 | No Android Studio; PWA on Vercel, optional APK via PWABuilder                                                   | Live URL is enough for JARVIS; Android Studio is a ~10 GB setup with no scoring benefit         |
+| 2026-12-03 | Live URL will be `<name>.vercel.app` (free), no custom .com                                                     | A .com costs ~$10–15/year and needs a card                                                      |
+| 2026-12-03 | Idea chosen: location-based peer help network, declared under JARVIS Track 3                                    | Covers both preferred tracks (campus flow + micro-help); on-the-way matching is the innovation  |
+| 2026-12-03 | Name: **Pashe** (replaces the working name "Sathi")                                                             | User's pick; no existing app found with this name                                               |
+| 2026-12-03 | Any campus or community (circles), and help beyond campus: ride, tour, adda, work/business, jobs, blood, relief | User asked for a vast app; one engine, so extra categories cost little                          |
+| 2026-12-03 | Location is central: blurred location until matched, on-the-way corridor matching, geofenced circles            | Main innovation and privacy by default                                                          |
+| 2026-12-03 | Time credits only, no money in the app; OpenStreetMap + Leaflet; SOS via share sheet + 999 call                 | Keeps the project 100% free (no payment gateway, Google Maps billing or SMS)                    |
+| 2026-12-03 | Build in tiers (see IDEA.md); Tier 1 demo core first                                                            | Judges score what works; each tier ends in a working app                                        |
+| 2026-12-03 | Merged PROJECT_CONTEXT.md into this file and IDEA.md, then deleted it                                           | Removed repeated competition and stack details                                                  |
