@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-  <rect width="256" height="256" rx="64" fill="#0f7a4d"/>
-  <g transform="translate(128 128) scale(1.1) translate(-128 -128) translate(0 0)">
-    <rect x="104" y="96" width="96" height="96" rx="24" fill="none" stroke="#fff" stroke-width="24"/>
-    <path d="M152 76 V116" stroke="#0f7a4d" stroke-width="40"/>
-    <rect x="56" y="64" width="96" height="96" rx="24" fill="none" stroke="#fff" stroke-width="24"/>
-    <path d="M84 160 H124" stroke="#0f7a4d" stroke-width="40"/>
-    <path d="M104 140 V180" stroke="#fff" stroke-width="24"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>Haatmilao</title><g transform="translate(5.12 5.12) scale(0.96)"><rect width="256" height="256" rx="56" fill="#0f7a4d"/><g fill="#fff" fill-rule="evenodd" transform="translate(128 128) scale(1.18) translate(-128 -128)"><path d="M80 52H128A36 36 0 0 1 164 88V136A36 36 0 0 1 128 172H80A36 36 0 0 1 44 136V88A36 36 0 0 1 80 52Z M80 82H128A6 6 0 0 1 134 88V136A6 6 0 0 1 128 142H80A6 6 0 0 1 74 136V88A6 6 0 0 1 80 82Z"/><path d="M128 84H176A36 36 0 0 1 212 120V168A36 36 0 0 1 176 204H128A36 36 0 0 1 92 168V120A36 36 0 0 1 128 84Z M128 114H176A6 6 0 0 1 182 120V168A6 6 0 0 1 176 174H128A6 6 0 0 1 122 168V120A6 6 0 0 1 128 114Z"/></g></g></svg>

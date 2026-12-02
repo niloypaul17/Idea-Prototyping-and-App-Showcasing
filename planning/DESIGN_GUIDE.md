@@ -21,9 +21,8 @@ When a screen is finished, run `/unslop` on it as a final check.
 
 ## Logo
 
-Made with `/logo-design:logo-design`. Concepts are in [logo-concepts/concepts.png](logo-concepts/concepts.png):
-A · Linked codes (recommended, used as the temporary app icon), B · Handshake finder, C · hm tile.
-**Waiting for the team to pick one**, then the full kit is built (colour, lockups, small-size cut, favicon, PWA icons, usage guide).
+**Final: A · Linked codes** (chosen 3 Dec). Two rounded QR squares hooked like chain links: two people, one handshake, one relay.
+Files, colours, clear space and rules: [../brand/README.md](../brand/README.md). Concept round: [logo-concepts/concepts.png](logo-concepts/concepts.png).
 Flat, one solid colour, works at 16px and in one colour. No gradient tile, sparkle, glow or glossy ball.
 
 ## Mobile rules (JARVIS judges at 375–414px)

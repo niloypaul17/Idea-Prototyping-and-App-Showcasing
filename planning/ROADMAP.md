@@ -17,7 +17,7 @@ Tick items as they are done. Move unfinished items to the next day.
 - [x] User sends project details → fill [PROJECT_DETAILS.md](PROJECT_DETAILS.md) (idea in [IDEA.md](IDEA.md))
 - [x] Write the 5-line design direction ([DESIGN_GUIDE.md](DESIGN_GUIDE.md))
 - [x] Name chosen: **Haatmilao** (idea: help network + Relay Chain, Spare Minutes, Route Twins, QR Handshake)
-- [ ] Logo with `/logo-design:logo-design` → SVG, favicon, PWA icons (concepts done; temporary icon = concept A; **team must pick**, then build the kit)
+- [x] Logo with `/logo-design:logo-design` → SVG, favicon, PWA icons (A · Linked codes, full kit in `brand/`)
 - [x] User: Supabase project + keys in `.env.local`, Gemini key
 - [x] Database schema, SQL migrations, strict RLS, indexes
 - [x] Auth: email/password (+ Google), protected routes

@@ -11,7 +11,7 @@ export default defineConfig({
     // Installable app (Add to Home screen) with an offline-ready app shell.
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'favicon.ico', 'icons/apple-touch-icon.png'],
       manifest: {
         name: 'Haatmilao',
         short_name: 'Haatmilao',

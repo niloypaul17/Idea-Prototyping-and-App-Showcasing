@@ -1,13 +1,16 @@
-// Temporary mark (logo concept A, "Linked codes"): two rounded code squares linked like a
-// chain, i.e. two people meeting for a QR handshake. Replace when the team picks the final logo.
+// Haatmilao logo: two rounded code squares linked like a chain (two people, one handshake, one relay).
+// Each ring passes over the other once and under once; the gaps are real cut-outs, so it works on
+// any background. Masters live in /brand (see brand/README.md).
+const RING_L =
+  'M84 172H80A36 36 0 0 1 44 136V88A36 36 0 0 1 80 52H128A36 36 0 0 1 164 88V136A36 36 0 0 1 128 172H124V148H128A12 12 0 0 0 140 136V88A12 12 0 0 0 128 76H80A12 12 0 0 0 68 88V136A12 12 0 0 0 80 148H84Z'
+const RING_R =
+  'M172 84H176A36 36 0 0 1 212 120V168A36 36 0 0 1 176 204H128A36 36 0 0 1 92 168V120A36 36 0 0 1 128 84H132V108H128A12 12 0 0 0 116 120V168A12 12 0 0 0 128 180H176A12 12 0 0 0 188 168V120A12 12 0 0 0 176 108H172Z'
+
 export function LogoMark({ size = 28, className = '' }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="40 48 176 160" className={className} aria-hidden>
-      <rect x="104" y="96" width="96" height="96" rx="24" fill="none" stroke="currentColor" strokeWidth="24" />
-      <path d="M152 76 V116" stroke="var(--logo-bg, #f7f6f3)" strokeWidth="40" />
-      <rect x="56" y="64" width="96" height="96" rx="24" fill="none" stroke="currentColor" strokeWidth="24" />
-      <path d="M84 160 H124" stroke="var(--logo-bg, #f7f6f3)" strokeWidth="40" />
-      <path d="M104 140 V180" stroke="currentColor" strokeWidth="24" />
+    <svg width={size} height={size} viewBox="40 48 176 160" className={className} fill="currentColor" aria-hidden>
+      <path d={RING_L} />
+      <path d={RING_R} />
     </svg>
   )
 }
