@@ -4,6 +4,7 @@ Everything about planning the project, kept in one place.
 
 | File                                         | What it holds                                                            |
 | -------------------------------------------- | ------------------------------------------------------------------------ |
+| [IDEA.md](IDEA.md)                           | The chosen idea (Sathi): problem, solution, features, SDGs, priorities   |
 | [PROJECT_DETAILS.md](PROJECT_DETAILS.md)     | All project details, accounts, checklists and the decisions log          |
 | [ROADMAP.md](ROADMAP.md)                     | Day-by-day plan until the 8 Dec deadline                                 |
 | [DESIGN_GUIDE.md](DESIGN_GUIDE.md)           | Design direction, logo rules and unslop rules                            |
