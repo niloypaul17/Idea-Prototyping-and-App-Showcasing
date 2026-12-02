@@ -1,5 +1,13 @@
 import { useEffect } from 'react'
-import { Circle, MapContainer, Marker, Polyline, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import {
+  Circle,
+  MapContainer,
+  Marker,
+  Polyline,
+  TileLayer,
+  useMap,
+  useMapEvents,
+} from 'react-leaflet'
 import L from 'leaflet'
 import { useNavigate } from 'react-router'
 import type { LatLng, Post } from '../types'
@@ -42,6 +50,18 @@ function FollowCenter({ center, zoom }: { center: LatLng; zoom: number }) {
   return null
 }
 
+// Leaflet measures its box once; when the layout changes size (rotating a phone, resizing a laptop
+// window, switching between phone and desktop layouts) it must measure again or tiles go missing.
+function KeepSized() {
+  const map = useMap()
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize())
+    observer.observe(map.getContainer())
+    return () => observer.disconnect()
+  }, [map])
+  return null
+}
+
 function TapToPick({ onPick }: { onPick: (p: LatLng) => void }) {
   useMapEvents({ click: (e) => onPick({ lat: e.latlng.lat, lng: e.latlng.lng }) })
   return null
@@ -79,6 +99,7 @@ export function MapView({
       zoomControl={false}
       attributionControl
     >
+      <KeepSized />
       <TileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -93,7 +114,12 @@ export function MapView({
           key={`area-${p.id}`}
           center={[p.approx_lat, p.approx_lng]}
           radius={110}
-          pathOptions={{ color: p.urgency === 'high' ? '#b3261e' : '#262521', weight: 1, opacity: 0.25, fillOpacity: 0.06 }}
+          pathOptions={{
+            color: p.urgency === 'high' ? '#b3261e' : '#262521',
+            weight: 1,
+            opacity: 0.25,
+            fillOpacity: 0.06,
+          }}
         />
       ))}
       {posts.map((p) => (

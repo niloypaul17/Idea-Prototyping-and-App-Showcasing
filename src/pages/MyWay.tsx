@@ -6,7 +6,16 @@ import { currentPosition, placeName, searchPlace, DEFAULT_CENTER } from '../lib/
 import { clock } from '../lib/format'
 import { MapView } from '../components/MapView'
 import { PostCard } from '../components/PostCard'
-import { Button, Card, EmptyState, Field, Notice, PageHeader, Spinner, inputClass } from '../components/ui'
+import {
+  Button,
+  Card,
+  EmptyState,
+  Field,
+  Notice,
+  PageHeader,
+  Spinner,
+  inputClass,
+} from '../components/ui'
 import type { LatLng, Post, Trip } from '../types'
 
 const MODES = [
@@ -32,9 +41,17 @@ export default function MyWay() {
     if (error) return setError(errorText(error))
     const rows = (data ?? []) as { post_id: string; eta_min: number }[]
     if (!rows.length) return setAlong([])
-    const { data: posts } = await supabase.from('posts').select('*').in('id', rows.map((r) => r.post_id))
+    const { data: posts } = await supabase
+      .from('posts')
+      .select('*')
+      .in(
+        'id',
+        rows.map((r) => r.post_id),
+      )
     const byId = Object.fromEntries((posts ?? []).map((p) => [p.id, p]))
-    setAlong(rows.filter((r) => byId[r.post_id]).map((r) => ({ post: byId[r.post_id], eta: r.eta_min })))
+    setAlong(
+      rows.filter((r) => byId[r.post_id]).map((r) => ({ post: byId[r.post_id], eta: r.eta_min })),
+    )
   }, [])
 
   const load = useCallback(async () => {
@@ -64,10 +81,14 @@ export default function MyWay() {
   if (loading) return <Spinner />
 
   return (
-    <div>
+    <div className="page md:pt-4">
       <PageHeader
         title="My way"
-        subtitle={trip ? `To ${trip.to_label || 'your stop'} · leaves ${clock(trip.leaves_at)}` : 'Help on the trip you are already making'}
+        subtitle={
+          trip
+            ? `To ${trip.to_label || 'your stop'} · leaves ${clock(trip.leaves_at)}`
+            : 'Help on the trip you are already making'
+        }
         action={
           trip && (
             <Button kind="quiet" className="h-10 px-3 text-sm" onClick={endTrip}>
@@ -84,21 +105,35 @@ export default function MyWay() {
       )}
       {trip ? (
         <div className="rise-in">
-          <MapView
-            center={{ lat: (trip.from_lat + trip.to_lat) / 2, lng: (trip.from_lng + trip.to_lng) / 2 }}
-            zoom={15}
-            route={{ from: { lat: trip.from_lat, lng: trip.from_lng }, to: { lat: trip.to_lat, lng: trip.to_lng } }}
-            posts={along?.map((a) => a.post) ?? []}
-            className="h-[34dvh] min-h-52"
-          />
+          <div className="md:px-4">
+            <MapView
+              center={{
+                lat: (trip.from_lat + trip.to_lat) / 2,
+                lng: (trip.from_lng + trip.to_lng) / 2,
+              }}
+              zoom={15}
+              route={{
+                from: { lat: trip.from_lat, lng: trip.from_lng },
+                to: { lat: trip.to_lat, lng: trip.to_lng },
+              }}
+              posts={along?.map((a) => a.post) ?? []}
+              className="h-[34dvh] min-h-52 md:h-[40dvh] md:rounded-2xl"
+            />
+          </div>
           <section className="space-y-2 px-4 pt-4">
-            <p className="text-[13px] font-medium text-ink-700">Requests within 600 m of your route</p>
+            <p className="text-[13px] font-medium text-ink-700">
+              Requests within 600 m of your route
+            </p>
             {along === null ? (
               <Spinner label="Checking your route" />
             ) : along.length === 0 ? (
-              <EmptyState title="Nothing on your way yet">New requests along this route will show up here.</EmptyState>
+              <EmptyState title="Nothing on your way yet">
+                New requests along this route will show up here.
+              </EmptyState>
             ) : (
-              along.map(({ post, eta }) => <PostCard key={post.id} post={post} onTheWay={{ eta }} />)
+              along.map(({ post, eta }) => (
+                <PostCard key={post.id} post={post} onTheWay={{ eta }} />
+              ))
             )}
           </section>
         </div>
@@ -201,7 +236,9 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
               me={from.point}
               pin={to?.point}
               route={to ? { from: from.point, to: to.point } : null}
-              onPick={async (point) => setTo({ point, label: (await placeName(point)) || 'Pinned spot' })}
+              onPick={async (point) =>
+                setTo({ point, label: (await placeName(point)) || 'Pinned spot' })
+              }
               className="h-52"
             />
           </div>
@@ -244,9 +281,16 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
         <label className="flex items-center justify-between gap-3 text-sm text-ink-700">
           <span>
             I take this route every day
-            <span className="block text-xs text-ink-500">Saved as a regular route for Route Twins</span>
+            <span className="block text-xs text-ink-500">
+              Saved as a regular route for Route Twins
+            </span>
           </span>
-          <input type="checkbox" className="size-5 accent-[var(--color-accent)]" checked={daily} onChange={(e) => setDaily(e.target.checked)} />
+          <input
+            type="checkbox"
+            className="size-5 accent-[var(--color-accent)]"
+            checked={daily}
+            onChange={(e) => setDaily(e.target.checked)}
+          />
         </label>
         {error && <Notice tone="caution">{error}</Notice>}
         <Button className="w-full" disabled={!to || !from} busy={busy} onClick={save}>

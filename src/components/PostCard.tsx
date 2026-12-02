@@ -35,22 +35,30 @@ export function PostCard({
           {post.type === 'offer' && <span className="text-accent-strong">Offer</span>}
           {urgent && <span className="text-urgent">Urgent</span>}
         </span>
-        <span className="mt-0.5 block text-[15px] font-medium leading-5 text-ink-950">{post.title}</span>
+        <span className="mt-0.5 block text-[15px] font-medium leading-5 text-ink-950">
+          {post.title}
+        </span>
         <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-500">
           {onTheWay ? (
             <RouteLine minutes={onTheWay.eta} label="on your way" />
           ) : (
             <>
               {post.place_label && <span className="truncate">{post.place_label}</span>}
-              {distance !== undefined && <span className="font-mono tabular-nums">{formatDistance(distance)}</span>}
+              {distance !== undefined && (
+                <span className="font-mono tabular-nums">{formatDistance(distance)}</span>
+              )}
             </>
           )}
           <span>{timeAgo(post.created_at)}</span>
         </span>
       </span>
       <span className="shrink-0 text-right">
-        <span className="block font-mono text-[15px] font-medium tabular-nums text-ink-950">{post.credits}</span>
-        <span className="block text-[11px] text-ink-500">{post.credits === 1 ? 'credit' : 'credits'}</span>
+        <span className="block font-mono text-[15px] font-medium tabular-nums text-ink-950">
+          {post.credits}
+        </span>
+        <span className="block text-[11px] text-ink-500">
+          {post.credits === 1 ? 'credit' : 'credits'}
+        </span>
       </span>
     </Link>
   )

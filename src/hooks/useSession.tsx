@@ -24,7 +24,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [circles, setCircles] = useState<Circle[]>([])
-  const [circleId, setCircleIdState] = useState<string | null>(() => localStorage.getItem(CIRCLE_KEY))
+  const [circleId, setCircleIdState] = useState<string | null>(() =>
+    localStorage.getItem(CIRCLE_KEY),
+  )
 
   const load = useCallback(async (s: Session | null) => {
     if (!s) {
@@ -52,7 +54,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s)
       // Supabase advises not to call it from inside this callback, so load right after
-      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') setTimeout(() => void load(s), 0)
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED')
+        setTimeout(() => void load(s), 0)
     })
     return () => sub.subscription.unsubscribe()
   }, [load])

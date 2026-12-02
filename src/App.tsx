@@ -40,8 +40,14 @@ export default function App() {
   return (
     <Suspense fallback={<Spinner />}>
       <Routes>
-        <Route path="/welcome" element={!loading && session ? <Navigate to="/" replace /> : <Landing />} />
-        <Route path="/login" element={!loading && session ? <Navigate to="/" replace /> : <Auth />} />
+        <Route
+          path="/welcome"
+          element={!loading && session ? <Navigate to="/" replace /> : <Landing />}
+        />
+        <Route
+          path="/login"
+          element={!loading && session ? <Navigate to="/" replace /> : <Auth />}
+        />
         <Route path="/about" element={<About />} />
         <Route
           path="/join"

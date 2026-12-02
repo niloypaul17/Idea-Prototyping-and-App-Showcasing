@@ -47,7 +47,7 @@ export default function Join() {
   }
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-[480px] pb-10">
+    <div className="mx-auto min-h-dvh w-full max-w-[480px] pb-10 md:pt-12">
       <PageHeader
         title={circles.length ? 'Circles' : 'Join a circle'}
         subtitle="Help happens inside a circle: your campus, office, area or trip group"
@@ -76,7 +76,15 @@ export default function Join() {
           <form onSubmit={create} className="space-y-3">
             <p className="text-[15px] font-medium text-ink-950">Start a new circle</p>
             <Field label="Name">
-              <input className={inputClass} required minLength={2} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="Hall 2 residents" />
+              <input
+                className={inputClass}
+                required
+                minLength={2}
+                maxLength={60}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Hall 2 residents"
+              />
             </Field>
             <Field label="Type">
               <select className={inputClass} value={kind} onChange={(e) => setKind(e.target.value)}>

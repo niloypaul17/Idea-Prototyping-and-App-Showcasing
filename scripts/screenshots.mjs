@@ -1,8 +1,11 @@
-// Opens the running app (npm run dev) in Chrome at phone sizes, signs in as a demo user,
+// Opens the app in Chrome at phone, tablet and laptop sizes, signs in as a demo user,
 // visits every screen, saves screenshots and checks that no page scrolls sideways.
 //
-// Run: node scripts/screenshots.mjs [baseUrl]   (default http://localhost:5173)
-// Output: docs/screenshots/<width>/<screen>.png
+// Run: node scripts/screenshots.mjs [baseUrl] [widths]
+//   baseUrl  default http://localhost:5173 (npm run dev)
+//   widths   default 375,414 (the competition range), e.g. 320,360,375,390,414,768,1024,1440
+//            Under 768 the page is emulated as a phone (touch, mobile browser); 768 and up as tablet/laptop.
+// Output: $SHOTS_DIR (default docs/screenshots) /<width>/<screen>.png
 import { existsSync, mkdirSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { loadEnv } from './lib/env.mjs'
@@ -16,17 +19,22 @@ const chrome = [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 ]
 
-const browser = await chromium.launch({ executablePath: chrome.find((p) => existsSync(p)) ?? chrome[0] })
+const browser = await chromium.launch({
+  executablePath: chrome.find((p) => existsSync(p)) ?? chrome[0],
+})
 let failures = 0
 
-for (const width of [375, 414]) {
-  const dir = `docs/screenshots/${width}`
+const widths = (process.argv[3] ?? '375,414').split(',').map(Number)
+
+for (const width of widths) {
+  const phone = width < 768
+  const dir = `${process.env.SHOTS_DIR ?? 'docs/screenshots'}/${width}`
   mkdirSync(dir, { recursive: true })
   const context = await browser.newContext({
-    viewport: { width, height: 812 },
-    deviceScaleFactor: 2,
-    isMobile: true,
-    hasTouch: true,
+    viewport: { width, height: phone ? 812 : width >= 1280 ? 900 : 1024 },
+    deviceScaleFactor: phone ? 2 : 1,
+    isMobile: phone,
+    hasTouch: phone,
     geolocation: { latitude: 23.8219, longitude: 90.4262 }, // AIUB
     permissions: ['geolocation'],
   })
@@ -34,10 +42,14 @@ for (const width of [375, 414]) {
 
   const shot = async (name) => {
     await page.waitForTimeout(1200) // let map tiles and data arrive
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
     if (overflow > 0) failures++
     await page.screenshot({ path: `${dir}/${name}.png` })
-    console.log(`${overflow > 0 ? '✘' : '✔'} ${width}px ${name}${overflow > 0 ? `  (scrolls sideways by ${overflow}px)` : ''}`)
+    console.log(
+      `${overflow > 0 ? '✘' : '✔'} ${width}px ${name}${overflow > 0 ? `  (scrolls sideways by ${overflow}px)` : ''}`,
+    )
   }
 
   await page.goto(`${base}/welcome`)
@@ -77,5 +89,9 @@ for (const width of [375, 414]) {
 }
 
 await browser.close()
-console.log(failures ? `\n${failures} screen(s) scroll sideways` : '\nNo screen scrolls sideways at 375px or 414px')
+console.log(
+  failures
+    ? `\n${failures} screen(s) scroll sideways`
+    : `\nNo screen scrolls sideways at ${widths.join(', ')} px`,
+)
 process.exit(failures ? 1 : 0)

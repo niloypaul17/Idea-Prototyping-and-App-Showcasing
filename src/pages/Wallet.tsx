@@ -30,15 +30,17 @@ export default function Wallet() {
   const held = (rows ?? []).filter((r) => r.kind === 'hold').length
 
   return (
-    <div>
+    <div className="page md:pt-4">
       <PageHeader title="Credits" subtitle="1 credit = 15 minutes of help. Never money." />
       <div className="rise-in space-y-4 px-4 pb-8">
         <Card className="p-5">
           <p className="text-sm text-ink-500">Balance</p>
-          <p className="mt-1 font-mono text-[44px] font-medium leading-none tabular-nums text-ink-950">{profile?.credits ?? 0}</p>
+          <p className="mt-1 font-mono text-[44px] font-medium leading-none tabular-nums text-ink-950">
+            {profile?.credits ?? 0}
+          </p>
           <p className="mt-3 text-sm leading-5 text-ink-500">
-            Earn credits by helping. Spend them when you ask. When someone accepts your request, the credits are held,
-            and they move only after the QR handshake.
+            Earn credits by helping. Spend them when you ask. When someone accepts your request, the
+            credits are held, and they move only after the QR handshake.
           </p>
         </Card>
 
@@ -65,7 +67,9 @@ export default function Wallet() {
                       · {timeAgo(r.created_at)}
                     </p>
                   </div>
-                  <span className={`font-mono text-[15px] font-medium tabular-nums ${r.amount > 0 ? 'text-accent-strong' : 'text-ink-700'}`}>
+                  <span
+                    className={`font-mono text-[15px] font-medium tabular-nums ${r.amount > 0 ? 'text-accent-strong' : 'text-ink-700'}`}
+                  >
                     {r.amount > 0 ? '+' : '−'}
                     {Math.abs(r.amount)}
                   </span>
@@ -73,7 +77,11 @@ export default function Wallet() {
               ))}
             </Card>
           )}
-          {held > 0 && <p className="mt-2 text-xs text-ink-500">If a help is cancelled, the spent credits come back to you.</p>}
+          {held > 0 && (
+            <p className="mt-2 text-xs text-ink-500">
+              If a help is cancelled, the spent credits come back to you.
+            </p>
+          )}
         </section>
       </div>
     </div>

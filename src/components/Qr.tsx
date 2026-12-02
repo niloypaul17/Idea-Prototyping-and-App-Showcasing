@@ -16,7 +16,11 @@ export function parseHandshake(text: string): { postId: string; code: string } |
 export function QrShow({ payload, code }: { payload: string; code: string }) {
   const [src, setSrc] = useState('')
   useEffect(() => {
-    QRCode.toDataURL(payload, { margin: 1, width: 480, color: { dark: '#1b1a17', light: '#ffffff' } }).then(setSrc)
+    QRCode.toDataURL(payload, {
+      margin: 1,
+      width: 480,
+      color: { dark: '#1b1a17', light: '#ffffff' },
+    }).then(setSrc)
   }, [payload])
   return (
     <div className="hairline mx-auto w-full max-w-[300px] rounded-[20px] bg-white p-5 text-center">
@@ -27,7 +31,9 @@ export function QrShow({ payload, code }: { payload: string; code: string }) {
       )}
       <div className="mt-4 border-t border-dashed border-ink-300 pt-3">
         <p className="text-xs text-ink-500">Or type this code</p>
-        <p className="mt-1 font-mono text-[28px] font-medium tracking-[0.2em] tabular-nums text-ink-950">{code}</p>
+        <p className="mt-1 font-mono text-[28px] font-medium tracking-[0.2em] tabular-nums text-ink-950">
+          {code}
+        </p>
       </div>
     </div>
   )
@@ -35,7 +41,13 @@ export function QrShow({ payload, code }: { payload: string; code: string }) {
 
 // The requester's screen: scan with the camera (jsQR reads frames locally, nothing is uploaded),
 // or type the 6 digits if the camera is not available.
-export function QrScan({ onCode, busy }: { onCode: (code: string, postId?: string) => void; busy?: boolean }) {
+export function QrScan({
+  onCode,
+  busy,
+}: {
+  onCode: (code: string, postId?: string) => void
+  busy?: boolean
+}) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [scanning, setScanning] = useState(false)
   const [error, setError] = useState('')
@@ -57,7 +69,9 @@ export function QrScan({ onCode, busy }: { onCode: (code: string, postId?: strin
         canvas.height = video.videoHeight
         ctx.drawImage(video, 0, 0)
         const image = ctx.getImageData(0, 0, canvas.width, canvas.height)
-        const found = jsQR(image.data, image.width, image.height, { inversionAttempts: 'dontInvert' })
+        const found = jsQR(image.data, image.width, image.height, {
+          inversionAttempts: 'dontInvert',
+        })
         const parsed = found && parseHandshake(found.data)
         if (parsed) {
           setScanning(false)

@@ -5,12 +5,16 @@ import './index.css'
 import App from './App'
 import { SessionProvider } from './hooks/useSession'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <BrowserRouter>
-      <SessionProvider>
-        <App />
-      </SessionProvider>
-    </BrowserRouter>
-  </StrictMode>,
-)
+// index.html shows an "update your browser" message on browsers that cannot draw the styles; keep it.
+const modernBrowser = window.CSS?.supports?.('color', 'color-mix(in srgb, red, blue)')
+
+if (modernBrowser)
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <BrowserRouter>
+        <SessionProvider>
+          <App />
+        </SessionProvider>
+      </BrowserRouter>
+    </StrictMode>,
+  )

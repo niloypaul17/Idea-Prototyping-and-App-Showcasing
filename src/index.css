@@ -34,6 +34,25 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    /* stop phones from enlarging text in landscape, and Samsung Internet from forcing dark colours */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    color-scheme: light;
+  }
+  /* no double-tap zoom delay on buttons and links */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label {
+    touch-action: manipulation;
+  }
+  /* iPhone Safari zooms into any field with text under 16px, so fields use 16px on phones */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
   }
   body {
     @apply bg-paper font-sans text-ink-900 antialiased;
@@ -44,6 +63,13 @@
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
+}
+
+/* Width of a normal page on tablets and laptops; on phones it is simply full width */
+@utility page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 720px;
 }
 
 /* Hairline border used on cards and bars */

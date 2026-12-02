@@ -21,7 +21,11 @@ const CO2_KG_PER_KM = 0.12 // CNG auto-rickshaw, per km
 
 const SDGS = [
   ['3', 'Good health', 'Blood donor matching, medicine relays, SOS'],
-  ['4', 'Quality education', 'Peer study help, skill swaps, AI hints that teach instead of answering'],
+  [
+    '4',
+    'Quality education',
+    'Peer study help, skill swaps, AI hints that teach instead of answering',
+  ],
   ['5', 'Gender equality', 'Women-only rides and Route Twins, Safe Walk, arrival check-in'],
   ['8', 'Decent work', 'Micro-tasks, relay delivery for small sellers, Proof of Help for CVs'],
   ['10', 'Reduced inequalities', 'Time credits instead of money, so anyone can get help'],
@@ -42,18 +46,25 @@ export default function About() {
   const co2 = impact ? (impact.on_the_way_helps * TRIP_KM_AVOIDED * CO2_KG_PER_KM).toFixed(1) : '0'
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-[480px] pb-12">
+    <div className="mx-auto min-h-dvh w-full max-w-[480px] pb-12 md:max-w-[720px] md:pt-6">
       <header className="flex items-center gap-2 px-2 pt-3">
-        <button onClick={() => navigate(-1)} className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100" aria-label="Back">
+        <button
+          onClick={() => navigate(-1)}
+          className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
+          aria-label="Back"
+        >
           <ArrowLeft size={20} strokeWidth={1.5} />
         </button>
       </header>
       <div className="rise-in space-y-8 px-4">
         <section>
-          <h1 className="text-[26px] font-semibold leading-8 tracking-tight text-ink-950">Every help starts with a Haatmilao</h1>
+          <h1 className="text-[26px] font-semibold leading-8 tracking-tight text-ink-950">
+            Every help starts with a Haatmilao
+          </h1>
           <p className="mt-2 text-[15px] leading-6 text-ink-700">
-            Haatmilao (হাত মেলাও, “shake hands”) is peer help that rides along your day. It turns the trips people
-            already make and the minutes they already spend waiting into help for someone nearby.
+            Haatmilao (হাত মেলাও, “shake hands”) is peer help that rides along your day. It turns
+            the trips people already make and the minutes they already spend waiting into help for
+            someone nearby.
           </p>
         </section>
 
@@ -69,22 +80,29 @@ export default function About() {
               ['CO₂ avoided', impact ? `${co2} kg` : undefined],
             ].map(([k, v]) => (
               <Card key={k as string} className="px-4 py-3">
-                <p className="font-mono text-[22px] font-medium tabular-nums text-ink-950">{v ?? '–'}</p>
+                <p className="font-mono text-[22px] font-medium tabular-nums text-ink-950">
+                  {v ?? '–'}
+                </p>
                 <p className="mt-0.5 text-xs text-ink-500">{k}</p>
               </Card>
             ))}
           </div>
           <p className="mt-2 text-xs leading-5 text-ink-500">
-            Money saved assumes ৳{TUTOR_BDT_PER_HOUR}/hour for paid help. CO₂ assumes each on-the-way help avoids a {TRIP_KM_AVOIDED} km
-            CNG trip at {CO2_KG_PER_KM} kg/km.
+            Money saved assumes ৳{TUTOR_BDT_PER_HOUR}/hour for paid help. CO₂ assumes each
+            on-the-way help avoids a {TRIP_KM_AVOIDED} km CNG trip at {CO2_KG_PER_KM} kg/km.
           </p>
         </section>
 
         <section>
           <h2 className="text-[17px] font-semibold text-ink-950">The problem</h2>
           <ul className="mt-2 space-y-2 text-[15px] leading-6 text-ink-700">
-            <li>Help is close but invisible: someone who could help is walking past the same building.</li>
-            <li>It is scattered across Facebook groups and chats, with no matching by place, time or trust.</li>
+            <li>
+              Help is close but invisible: someone who could help is walking past the same building.
+            </li>
+            <li>
+              It is scattered across Facebook groups and chats, with no matching by place, time or
+              trust.
+            </li>
             <li>Paid help shuts out students who can't pay, and meeting strangers feels unsafe.</li>
           </ul>
         </section>
@@ -93,26 +111,29 @@ export default function About() {
           <h2 className="text-[17px] font-semibold text-ink-950">How it works</h2>
           <ol className="mt-2 space-y-3 text-[15px] leading-6 text-ink-700">
             <li>
-              <span className="font-medium text-ink-950">AI request writer.</span> Type or speak in Bangla, English or
-              Banglish. Gemini (with Groq as a fallback) returns the category, skills, urgency, a credit estimate and a
-              safety check.
+              <span className="font-medium text-ink-950">AI request writer.</span> Type or speak in
+              Bangla, English or Banglish. Gemini (with Groq as a fallback) returns the category,
+              skills, urgency, a credit estimate and a safety check.
             </li>
             <li>
-              <span className="font-medium text-ink-950">On-the-way matching.</span> The database checks whose route
-              passes within 600 m of the request and ranks them by arrival time, detour, skills, rating and verification,
-              with a plain reason for each match.
+              <span className="font-medium text-ink-950">On-the-way matching.</span> The database
+              checks whose route passes within 600 m of the request and ranks them by arrival time,
+              detour, skills, rating and verification, with a plain reason for each match.
             </li>
             <li>
-              <span className="font-medium text-ink-950">Privacy by default.</span> Requests show only a ~200 m area; the
-              exact spot is shared only with the matched partner. Routes are never shown to others.
+              <span className="font-medium text-ink-950">Privacy by default.</span> Requests show
+              only a ~200 m area; the exact spot is shared only with the matched partner. Routes are
+              never shown to others.
             </li>
             <li>
-              <span className="font-medium text-ink-950">QR handshake.</span> The helper shows a one-time code, the
-              requester scans it. It only works face to face, so help can't be faked.
+              <span className="font-medium text-ink-950">QR handshake.</span> The helper shows a
+              one-time code, the requester scans it. It only works face to face, so help can't be
+              faked.
             </li>
             <li>
-              <span className="font-medium text-ink-950">Time credits.</span> 1 credit = 15 minutes. Credits are held when
-              help is accepted and released at the handshake. Everyone starts with 3.
+              <span className="font-medium text-ink-950">Time credits.</span> 1 credit = 15 minutes.
+              Credits are held when help is accepted and released at the handshake. Everyone starts
+              with 3.
             </li>
           </ol>
         </section>
@@ -122,7 +143,9 @@ export default function About() {
           <ul className="mt-3 space-y-2">
             {SDGS.map(([n, name, how]) => (
               <li key={n} className="flex gap-3">
-                <span className="w-8 shrink-0 font-mono text-[15px] font-medium tabular-nums text-accent-strong">{n}</span>
+                <span className="w-8 shrink-0 font-mono text-[15px] font-medium tabular-nums text-accent-strong">
+                  {n}
+                </span>
                 <span className="text-sm leading-5 text-ink-700">
                   <span className="font-medium text-ink-950">{name}.</span> {how}
                 </span>
@@ -132,8 +155,8 @@ export default function About() {
         </section>
 
         <p className="text-xs leading-5 text-ink-500">
-          Built for JARVIS 5.0 (AIUB Computer Club) and ICRPSET 2026 with free tools only: React, Supabase, Gemini,
-          OpenStreetMap. Map data © OpenStreetMap contributors.
+          Built for JARVIS 5.0 (AIUB Computer Club) and ICRPSET 2026 with free tools only: React,
+          Supabase, Gemini, OpenStreetMap. Map data © OpenStreetMap contributors.
         </p>
       </div>
     </div>

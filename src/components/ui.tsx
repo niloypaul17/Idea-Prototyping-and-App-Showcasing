@@ -33,21 +33,33 @@ export function Button({
 
 export function Spinner({ label = 'Loading' }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-12 text-sm text-ink-500" role="status">
+    <div
+      className="flex items-center justify-center gap-2 py-12 text-sm text-ink-500"
+      role="status"
+    >
       <LoaderCircle size={18} strokeWidth={1.5} className="animate-spin" />
       {label}
     </div>
   )
 }
 
-export function Notice({ tone = 'error', children }: { tone?: 'error' | 'caution' | 'info'; children: ReactNode }) {
+export function Notice({
+  tone = 'error',
+  children,
+}: {
+  tone?: 'error' | 'caution' | 'info'
+  children: ReactNode
+}) {
   const styles = {
     error: 'bg-urgent-tint text-urgent',
     caution: 'bg-caution-tint text-caution',
     info: 'bg-accent-tint text-accent-strong',
   }[tone]
   return (
-    <div className={`flex gap-2 rounded-[10px] px-3 py-2.5 text-sm leading-5 ${styles}`} role={tone === 'error' ? 'alert' : 'status'}>
+    <div
+      className={`flex gap-2 rounded-[10px] px-3 py-2.5 text-sm leading-5 ${styles}`}
+      role={tone === 'error' ? 'alert' : 'status'}
+    >
       {tone !== 'info' && <TriangleAlert size={18} strokeWidth={1.5} className="mt-px shrink-0" />}
       <div>{children}</div>
     </div>
@@ -79,7 +91,15 @@ export function Card({ className = '', children }: { className?: string; childre
   return <div className={`hairline rounded-2xl bg-white ${className}`}>{children}</div>
 }
 
-export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+export function Field({
+  label,
+  children,
+  hint,
+}: {
+  label: string
+  children: ReactNode
+  hint?: string
+}) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-[13px] font-medium text-ink-700">{label}</span>
@@ -90,10 +110,18 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 export const inputClass =
-  'hairline h-12 w-full rounded-[10px] bg-white px-3 text-[15px] text-ink-900 placeholder:text-ink-300 focus:border-accent focus:outline-none'
+  'hairline h-12 w-full rounded-[10px] bg-white px-3 text-base text-ink-900 placeholder:text-ink-300 focus:border-accent focus:outline-none'
 
 // Page title row used at the top of every tab
-export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
+export function PageHeader({
+  title,
+  subtitle,
+  action,
+}: {
+  title: string
+  subtitle?: string
+  action?: ReactNode
+}) {
   return (
     <header className="flex items-start justify-between gap-3 px-4 pb-3 pt-5">
       <div className="min-w-0">

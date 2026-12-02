@@ -8,7 +8,14 @@ const RING_R =
 
 export function LogoMark({ size = 28, className = '' }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="40 48 176 160" className={className} fill="currentColor" aria-hidden>
+    <svg
+      width={size}
+      height={size}
+      viewBox="40 48 176 160"
+      className={className}
+      fill="currentColor"
+      aria-hidden
+    >
       <path d={RING_L} />
       <path d={RING_R} />
     </svg>

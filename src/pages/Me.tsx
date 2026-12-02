@@ -44,7 +44,11 @@ export default function Me() {
       .update({
         full_name: name.trim(),
         bio: bio.trim(),
-        skills: skills.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, 12),
+        skills: skills
+          .split(',')
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean)
+          .slice(0, 12),
       })
       .eq('id', profile!.id)
     if (error) return setError(errorText(error))
@@ -57,7 +61,7 @@ export default function Me() {
   const minutes = helps.reduce((sum, p) => sum + p.minutes, 0)
 
   return (
-    <div>
+    <div className="page md:pt-4">
       <PageHeader title="Me" />
       <div className="rise-in space-y-4 px-4 pb-8">
         <Card className="p-4">
@@ -66,16 +70,30 @@ export default function Me() {
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-1 text-[17px] font-semibold text-ink-950">
                 <span className="truncate">{profile.full_name}</span>
-                {profile.verified && <BadgeCheck size={18} strokeWidth={1.5} className="shrink-0 text-accent" aria-label="Verified institution email" />}
+                {profile.verified && (
+                  <BadgeCheck
+                    size={18}
+                    strokeWidth={1.5}
+                    className="shrink-0 text-accent"
+                    aria-label="Verified institution email"
+                  />
+                )}
               </p>
-              <p className="truncate text-sm text-ink-500">{profile.verified ? 'Verified institution email' : session?.user.email}</p>
+              <p className="truncate text-sm text-ink-500">
+                {profile.verified ? 'Verified institution email' : session?.user.email}
+              </p>
             </div>
           </div>
-          {profile.bio && !editing && <p className="mt-3 text-sm leading-5 text-ink-700">{profile.bio}</p>}
+          {profile.bio && !editing && (
+            <p className="mt-3 text-sm leading-5 text-ink-700">{profile.bio}</p>
+          )}
           {!editing && profile.skills.length > 0 && (
             <p className="mt-3 flex flex-wrap gap-1.5">
               {profile.skills.map((s) => (
-                <span key={s} className="rounded-md bg-ink-100 px-2 py-0.5 font-mono text-xs text-ink-700">
+                <span
+                  key={s}
+                  className="rounded-md bg-ink-100 px-2 py-0.5 font-mono text-xs text-ink-700"
+                >
                   {s}
                 </span>
               ))}
@@ -84,13 +102,32 @@ export default function Me() {
           {editing ? (
             <div className="mt-4 space-y-3">
               <Field label="Name">
-                <input className={inputClass} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+                <input
+                  className={inputClass}
+                  maxLength={60}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
               </Field>
-              <Field label="Skills" hint="Comma separated. Requests with these topics rank you higher.">
-                <input className={inputClass} value={skills} onChange={(e) => setSkills(e.target.value)} placeholder="recursion, figma, guitar" />
+              <Field
+                label="Skills"
+                hint="Comma separated. Requests with these topics rank you higher."
+              >
+                <input
+                  className={inputClass}
+                  value={skills}
+                  onChange={(e) => setSkills(e.target.value)}
+                  placeholder="recursion, figma, guitar"
+                />
               </Field>
               <Field label="About you">
-                <input className={inputClass} maxLength={280} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="CSE, 3rd year. Usually at the library after 2" />
+                <input
+                  className={inputClass}
+                  maxLength={280}
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                  placeholder="CSE, 3rd year. Usually at the library after 2"
+                />
               </Field>
               {error && <Notice>{error}</Notice>}
               <div className="flex gap-2">
@@ -142,19 +179,32 @@ export default function Me() {
           </div>
           {helps.length === 0 ? (
             <Card className="p-4 text-sm leading-5 text-ink-500">
-              Every help you give is confirmed with a QR handshake and listed here, a record you can add to a CV.
+              Every help you give is confirmed with a QR handshake and listed here, a record you can
+              add to a CV.
             </Card>
           ) : (
             <Card className="divide-y divide-ink-900/8">
               {helps.map((p) => (
-                <Link key={p.id} to={`/post/${p.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-ink-100/40">
+                <Link
+                  key={p.id}
+                  to={`/post/${p.id}`}
+                  className="flex items-center gap-3 px-4 py-3 hover:bg-ink-100/40"
+                >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-ink-950">{p.title}</p>
                     <p className="text-xs text-ink-500">
-                      {CATEGORIES[p.category].label} · {p.minutes} min · {p.done_at ? `${new Date(p.done_at).toLocaleDateString('en-GB')} ${clock(p.done_at)}` : ''}
+                      {CATEGORIES[p.category].label} · {p.minutes} min ·{' '}
+                      {p.done_at
+                        ? `${new Date(p.done_at).toLocaleDateString('en-GB')} ${clock(p.done_at)}`
+                        : ''}
                     </p>
                   </div>
-                  <BadgeCheck size={16} strokeWidth={1.5} className="text-accent" aria-label="Confirmed by QR handshake" />
+                  <BadgeCheck
+                    size={16}
+                    strokeWidth={1.5}
+                    className="text-accent"
+                    aria-label="Confirmed by QR handshake"
+                  />
                 </Link>
               ))}
             </Card>
@@ -178,7 +228,10 @@ export default function Me() {
             <span className="flex-1 text-sm text-ink-900">About and impact</span>
             <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
           </Link>
-          <button onClick={() => supabase.auth.signOut()} className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-ink-100/40">
+          <button
+            onClick={() => supabase.auth.signOut()}
+            className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-ink-100/40"
+          >
             <LogOut size={18} strokeWidth={1.5} className="text-ink-500" />
             <span className="flex-1 text-sm text-ink-900">Sign out</span>
           </button>

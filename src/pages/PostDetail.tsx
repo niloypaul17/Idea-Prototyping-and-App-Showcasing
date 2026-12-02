@@ -50,10 +50,14 @@ export default function PostDetail() {
     void load()
     const channel = supabase
       .channel(`post:${id}`)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'posts', filter: `id=eq.${id}` }, () => {
-        void load()
-        void refresh()
-      })
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'posts', filter: `id=eq.${id}` },
+        () => {
+          void load()
+          void refresh()
+        },
+      )
       .subscribe()
     return () => {
       void supabase.removeChannel(channel)
@@ -93,9 +97,13 @@ export default function PostDetail() {
   const partner = partnerId ? people[partnerId] : undefined
 
   return (
-    <div className="pb-8">
+    <div className="page pb-8 md:pt-4">
       <header className="flex items-center gap-2 px-2 pt-3">
-        <button onClick={() => navigate(-1)} className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100" aria-label="Back">
+        <button
+          onClick={() => navigate(-1)}
+          className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
+          aria-label="Back"
+        >
           <ArrowLeft size={20} strokeWidth={1.5} />
         </button>
         <span className="text-sm text-ink-500">{cat.label}</span>
@@ -113,13 +121,18 @@ export default function PostDetail() {
       <div className="rise-in space-y-4 px-4 pt-1">
         <section>
           <div className="flex gap-3">
-            <span className={`flex size-11 shrink-0 items-center justify-center rounded-[10px] ${post.urgency === 'high' ? 'bg-urgent-tint text-urgent' : 'bg-ink-100 text-ink-700'}`}>
+            <span
+              className={`flex size-11 shrink-0 items-center justify-center rounded-[10px] ${post.urgency === 'high' ? 'bg-urgent-tint text-urgent' : 'bg-ink-100 text-ink-700'}`}
+            >
               <Icon size={18} strokeWidth={1.5} />
             </span>
             <div className="min-w-0 flex-1">
-              <h1 className="text-[20px] font-semibold leading-7 tracking-tight text-ink-950">{post.title}</h1>
+              <h1 className="text-[20px] font-semibold leading-7 tracking-tight text-ink-950">
+                {post.title}
+              </h1>
               <p className="mt-1 text-sm text-ink-500">
-                {post.type === 'offer' ? 'Offered' : 'Asked'} by {author?.full_name ?? 'someone'} · {timeAgo(post.created_at)}
+                {post.type === 'offer' ? 'Offered' : 'Asked'} by {author?.full_name ?? 'someone'} ·{' '}
+                {timeAgo(post.created_at)}
                 {post.place_label && ` · ${post.place_label}`}
               </p>
             </div>
@@ -133,14 +146,19 @@ export default function PostDetail() {
             ].map(([k, v]) => (
               <div key={k as string} className="rounded-2xl bg-white/70 px-2 py-2.5">
                 <dt className="text-xs text-ink-500">{k}</dt>
-                <dd className="mt-0.5 font-mono text-[15px] font-medium tabular-nums text-ink-950">{v}</dd>
+                <dd className="mt-0.5 font-mono text-[15px] font-medium tabular-nums text-ink-950">
+                  {v}
+                </dd>
               </div>
             ))}
           </dl>
           {post.tags.length > 0 && (
             <p className="mt-3 flex flex-wrap gap-1.5">
               {post.tags.map((t) => (
-                <span key={t} className="rounded-md bg-ink-100 px-2 py-0.5 font-mono text-xs text-ink-700">
+                <span
+                  key={t}
+                  className="rounded-md bg-ink-100 px-2 py-0.5 font-mono text-xs text-ink-700"
+                >
                   {t}
                 </span>
               ))}
@@ -164,7 +182,11 @@ export default function PostDetail() {
             className="h-44"
           />
         </div>
-        {!exact && <p className="-mt-2 text-xs text-ink-500">Exact spot is shared only with the matched partner.</p>}
+        {!exact && (
+          <p className="-mt-2 text-xs text-ink-500">
+            Exact spot is shared only with the matched partner.
+          </p>
+        )}
 
         {error && <Notice>{error}</Notice>}
 
@@ -172,7 +194,12 @@ export default function PostDetail() {
         {post.status === 'open' && isAuthor && (
           <>
             <Suggestions postId={post.id} />
-            <Button kind="danger" className="w-full" busy={busy} onClick={() => call('cancel_post', { p_post: post.id })}>
+            <Button
+              kind="danger"
+              className="w-full"
+              busy={busy}
+              onClick={() => call('cancel_post', { p_post: post.id })}
+            >
               Cancel request
             </Button>
           </>
@@ -187,7 +214,9 @@ export default function PostDetail() {
             <Button
               className="mt-3 w-full"
               busy={busy}
-              onClick={() => call('accept_post', { p_post: post.id, p_via: params.get('via') ?? 'browse' })}
+              onClick={() =>
+                call('accept_post', { p_post: post.id, p_via: params.get('via') ?? 'browse' })
+              }
             >
               {post.type === 'ask' ? 'I can help' : 'Yes, I need this'}
             </Button>
@@ -202,16 +231,34 @@ export default function PostDetail() {
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1 text-[15px] font-medium text-ink-950">
                   {partner.full_name}
-                  {partner.verified && <BadgeCheck size={16} strokeWidth={1.5} className="text-accent" aria-label="Verified" />}
+                  {partner.verified && (
+                    <BadgeCheck
+                      size={16}
+                      strokeWidth={1.5}
+                      className="text-accent"
+                      aria-label="Verified"
+                    />
+                  )}
                 </p>
                 <p className="text-xs text-ink-500">
-                  {isHelper ? 'You are helping' : 'Is helping you'} · matched {post.matched_at ? clock(post.matched_at) : ''}
+                  {isHelper ? 'You are helping' : 'Is helping you'} · matched{' '}
+                  {post.matched_at ? clock(post.matched_at) : ''}
                 </p>
               </div>
             </Card>
-            <Handshake post={post} isHelper={isHelper} busy={busy} onConfirm={(code) => call('confirm_handshake', { p_post: post.id, p_code: code })} />
+            <Handshake
+              post={post}
+              isHelper={isHelper}
+              busy={busy}
+              onConfirm={(code) => call('confirm_handshake', { p_post: post.id, p_code: code })}
+            />
             <Chat postId={post.id} me={me!} people={people} />
-            <Button kind="quiet" className="w-full" busy={busy} onClick={() => call('cancel_post', { p_post: post.id })}>
+            <Button
+              kind="quiet"
+              className="w-full"
+              busy={busy}
+              onClick={() => call('cancel_post', { p_post: post.id })}
+            >
               {isAuthor ? 'Cancel this help' : 'Step back (credits return)'}
             </Button>
           </>
@@ -225,10 +272,13 @@ export default function PostDetail() {
               <div className="text-sm leading-5 text-ink-700">
                 <p className="text-[15px] font-medium text-ink-950">Done with a QR handshake</p>
                 {post.done_at && `Confirmed at ${clock(post.done_at)}. `}
-                {post.credits} {post.credits === 1 ? 'credit' : 'credits'} moved to {people[post.helper_id ?? '']?.full_name ?? 'the helper'}.
+                {post.credits} {post.credits === 1 ? 'credit' : 'credits'} moved to{' '}
+                {people[post.helper_id ?? '']?.full_name ?? 'the helper'}.
               </div>
             </Card>
-            {isParticipant && partner && <Rating postId={post.id} partnerName={partner.full_name} />}
+            {isParticipant && partner && (
+              <Rating postId={post.id} partnerName={partner.full_name} />
+            )}
             {isParticipant && <Chat postId={post.id} me={me!} people={people} readOnly />}
           </>
         )}
@@ -253,13 +303,15 @@ function Suggestions({ postId }: { postId: string }) {
   return (
     <Card className="p-4">
       <p className="text-[15px] font-medium text-ink-950">People who can reach you</p>
-      <p className="mt-0.5 text-xs text-ink-500">Ranked by time to reach you, detour, skills, rating and verification</p>
+      <p className="mt-0.5 text-xs text-ink-500">
+        Ranked by time to reach you, detour, skills, rating and verification
+      </p>
       {rows === null ? (
         <Spinner label="Matching" />
       ) : rows.length === 0 ? (
         <p className="mt-3 text-sm leading-5 text-ink-500">
-          No one is on the way yet. Your request is live: anyone in the circle can accept it, and it shows up for people
-          who set their way past this spot.
+          No one is on the way yet. Your request is live: anyone in the circle can accept it, and it
+          shows up for people who set their way past this spot.
         </p>
       ) : (
         <ul className="mt-3 space-y-3">
@@ -269,15 +321,31 @@ function Suggestions({ postId }: { postId: string }) {
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1 text-sm font-medium text-ink-950">
                   {s.full_name}
-                  {s.verified && <BadgeCheck size={15} strokeWidth={1.5} className="text-accent" aria-label="Verified" />}
-                  {s.rating && <span className="ml-1 font-mono text-xs font-normal text-ink-500">★ {s.rating}</span>}
+                  {s.verified && (
+                    <BadgeCheck
+                      size={15}
+                      strokeWidth={1.5}
+                      className="text-accent"
+                      aria-label="Verified"
+                    />
+                  )}
+                  {s.rating && (
+                    <span className="ml-1 font-mono text-xs font-normal text-ink-500">
+                      ★ {s.rating}
+                    </span>
+                  )}
                 </p>
                 <p className="mt-0.5 text-[13px] leading-5 text-ink-500">{s.reason}</p>
                 <div className="mt-1">
-                  <RouteLine minutes={s.eta_min} label={s.via === 'on_the_way' ? 'on their way' : 'nearby'} />
+                  <RouteLine
+                    minutes={s.eta_min}
+                    label={s.via === 'on_the_way' ? 'on their way' : 'nearby'}
+                  />
                 </div>
               </div>
-              <span className="font-mono text-xs tabular-nums text-ink-300">{Math.round(s.score)}</span>
+              <span className="font-mono text-xs tabular-nums text-ink-300">
+                {Math.round(s.score)}
+              </span>
             </li>
           ))}
         </ul>
@@ -287,7 +355,17 @@ function Suggestions({ postId }: { postId: string }) {
 }
 
 // The helper shows a QR; the requester scans it. Only then do the credits move.
-function Handshake({ post, isHelper, busy, onConfirm }: { post: Post; isHelper: boolean; busy: boolean; onConfirm: (code: string) => void }) {
+function Handshake({
+  post,
+  isHelper,
+  busy,
+  onConfirm,
+}: {
+  post: Post
+  isHelper: boolean
+  busy: boolean
+  onConfirm: (code: string) => void
+}) {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
 
@@ -331,7 +409,17 @@ function Handshake({ post, isHelper, busy, onConfirm }: { post: Post; isHelper: 
 }
 
 // Chat for the two people in a match, live through Supabase Realtime. Photos are compressed first.
-function Chat({ postId, me, people, readOnly }: { postId: string; me: string; people: Record<string, Profile>; readOnly?: boolean }) {
+function Chat({
+  postId,
+  me,
+  people,
+  readOnly,
+}: {
+  postId: string
+  me: string
+  people: Record<string, Profile>
+  readOnly?: boolean
+}) {
   const [messages, setMessages] = useState<Message[]>([])
   const [photos, setPhotos] = useState<Record<string, string>>({})
   const [text, setText] = useState('')
@@ -349,8 +437,13 @@ function Chat({ postId, me, people, readOnly }: { postId: string; me: string; pe
       .then(({ data }) => setMessages(data ?? []))
     const channel = supabase
       .channel(`chat:${postId}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `post_id=eq.${postId}` }, (payload) =>
-        setMessages((m) => (m.some((x) => x.id === payload.new.id) ? m : [...m, payload.new as Message])),
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'messages', filter: `post_id=eq.${postId}` },
+        (payload) =>
+          setMessages((m) =>
+            m.some((x) => x.id === payload.new.id) ? m : [...m, payload.new as Message],
+          ),
       )
       .subscribe()
     return () => {
@@ -364,7 +457,10 @@ function Chat({ postId, me, people, readOnly }: { postId: string; me: string; pe
     if (!missing.length) return
     supabase.storage
       .from('chat-photos')
-      .createSignedUrls(missing.map((m) => m.image_path!), 3600)
+      .createSignedUrls(
+        missing.map((m) => m.image_path!),
+        3600,
+      )
       .then(({ data }) => {
         if (!data) return
         const links: Record<string, string> = {}
@@ -390,11 +486,19 @@ function Chat({ postId, me, people, readOnly }: { postId: string; me: string; pe
     setError('')
     try {
       // Shrink to ~200 KB before upload: saves the user's mobile data and our free storage.
-      const small = await imageCompression(file, { maxSizeMB: 0.2, maxWidthOrHeight: 1280, useWebWorker: true })
+      const small = await imageCompression(file, {
+        maxSizeMB: 0.2,
+        maxWidthOrHeight: 1280,
+        useWebWorker: true,
+      })
       const path = `${postId}/${crypto.randomUUID()}.jpg`
-      const up = await supabase.storage.from('chat-photos').upload(path, small, { contentType: 'image/jpeg' })
+      const up = await supabase.storage
+        .from('chat-photos')
+        .upload(path, small, { contentType: 'image/jpeg' })
       if (up.error) throw up.error
-      const { error } = await supabase.from('messages').insert({ post_id: postId, image_path: path })
+      const { error } = await supabase
+        .from('messages')
+        .insert({ post_id: postId, image_path: path })
       if (error) throw error
     } catch (e) {
       setError(errorText(e))
@@ -407,21 +511,37 @@ function Chat({ postId, me, people, readOnly }: { postId: string; me: string; pe
     <Card className="p-4">
       <p className="text-[15px] font-medium text-ink-950">Chat</p>
       <div className="mt-3 max-h-72 space-y-2 overflow-y-auto">
-        {messages.length === 0 && <p className="text-sm text-ink-500">Say where you are, or send a photo of the spot.</p>}
+        {messages.length === 0 && (
+          <p className="text-sm text-ink-500">Say where you are, or send a photo of the spot.</p>
+        )}
         {messages.map((m) => {
           const mine = m.sender_id === me
           return (
             <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-[15px] leading-5 ${mine ? 'bg-accent text-white' : 'bg-ink-100 text-ink-900'}`}>
-                {!mine && <p className="mb-0.5 text-xs font-medium text-ink-500">{people[m.sender_id]?.full_name}</p>}
+              <div
+                className={`max-w-[80%] rounded-2xl px-3 py-2 text-[15px] leading-5 ${mine ? 'bg-accent text-white' : 'bg-ink-100 text-ink-900'}`}
+              >
+                {!mine && (
+                  <p className="mb-0.5 text-xs font-medium text-ink-500">
+                    {people[m.sender_id]?.full_name}
+                  </p>
+                )}
                 {m.image_path &&
                   (photos[m.image_path] ? (
-                    <img src={photos[m.image_path]} alt="Photo in chat" className="mb-1 max-h-56 rounded-lg" />
+                    <img
+                      src={photos[m.image_path]}
+                      alt="Photo in chat"
+                      className="mb-1 max-h-56 rounded-lg"
+                    />
                   ) : (
                     <span className="block h-32 w-40 animate-pulse rounded-lg bg-black/10" />
                   ))}
                 {m.body}
-                <p className={`mt-0.5 text-right font-mono text-[10px] ${mine ? 'text-white/70' : 'text-ink-500'}`}>{clock(m.created_at)}</p>
+                <p
+                  className={`mt-0.5 text-right font-mono text-[10px] ${mine ? 'text-white/70' : 'text-ink-500'}`}
+                >
+                  {clock(m.created_at)}
+                </p>
               </div>
             </div>
           )
@@ -439,11 +559,17 @@ function Chat({ postId, me, people, readOnly }: { postId: string; me: string; pe
             className="hidden"
             onChange={(e) => e.target.files?.[0] && sendPhoto(e.target.files[0])}
           />
-          <Button kind="secondary" type="button" className="w-12 shrink-0 px-0" onClick={() => fileRef.current?.click()} aria-label="Send a photo">
+          <Button
+            kind="secondary"
+            type="button"
+            className="w-12 shrink-0 px-0"
+            onClick={() => fileRef.current?.click()}
+            aria-label="Send a photo"
+          >
             <ImagePlus size={18} strokeWidth={1.5} />
           </Button>
           <input
-            className="hairline h-12 min-w-0 flex-1 rounded-[10px] bg-white px-3 text-[15px] focus:border-accent focus:outline-none"
+            className="hairline h-12 min-w-0 flex-1 rounded-[10px] bg-white px-3 text-base focus:border-accent focus:outline-none"
             placeholder="Message"
             maxLength={1000}
             value={text}
@@ -474,20 +600,32 @@ function Rating({ postId, partnerName }: { postId: string; partnerName: string }
       .then(({ data }) => data?.length && setState('done'))
   }, [postId, session])
 
-  if (state === 'done') return <p className="text-center text-sm text-ink-500">Thanks for rating {partnerName}.</p>
+  if (state === 'done')
+    return <p className="text-center text-sm text-ink-500">Thanks for rating {partnerName}.</p>
 
   return (
     <Card className="p-4">
       <p className="text-[15px] font-medium text-ink-950">Rate {partnerName}</p>
       <div className="mt-2 flex gap-1" role="radiogroup" aria-label="Stars">
         {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} role="radio" aria-checked={stars === n} aria-label={`${n} stars`} onClick={() => setStars(n)} className="flex size-11 items-center justify-center rounded-[10px] hover:bg-ink-100">
-            <Star size={22} strokeWidth={1.5} className={n <= stars ? 'fill-accent text-accent' : 'text-ink-300'} />
+          <button
+            key={n}
+            role="radio"
+            aria-checked={stars === n}
+            aria-label={`${n} stars`}
+            onClick={() => setStars(n)}
+            className="flex size-11 items-center justify-center rounded-[10px] hover:bg-ink-100"
+          >
+            <Star
+              size={22}
+              strokeWidth={1.5}
+              className={n <= stars ? 'fill-accent text-accent' : 'text-ink-300'}
+            />
           </button>
         ))}
       </div>
       <input
-        className="hairline mt-2 h-12 w-full rounded-[10px] bg-white px-3 text-[15px] focus:border-accent focus:outline-none"
+        className="hairline mt-2 h-12 w-full rounded-[10px] bg-white px-3 text-base focus:border-accent focus:outline-none"
         placeholder="A word about the help (optional)"
         maxLength={280}
         value={comment}
@@ -500,7 +638,11 @@ function Rating({ postId, partnerName }: { postId: string; partnerName: string }
         busy={state === 'busy'}
         onClick={async () => {
           setState('busy')
-          const { error } = await supabase.rpc('rate_partner', { p_post: postId, p_stars: stars, p_comment: comment })
+          const { error } = await supabase.rpc('rate_partner', {
+            p_post: postId,
+            p_stars: stars,
+            p_comment: comment,
+          })
           if (error) {
             setError(errorText(error))
             setState('idle')

@@ -8,7 +8,9 @@ import { Wordmark } from '../components/Logo'
 // Sign in or create an account with email + password (and Google when it is switched on in Supabase).
 export default function Auth() {
   const [params] = useSearchParams()
-  const [mode, setMode] = useState<'signin' | 'signup'>(params.get('mode') === 'signup' ? 'signup' : 'signin')
+  const [mode, setMode] = useState<'signin' | 'signup'>(
+    params.get('mode') === 'signup' ? 'signup' : 'signin',
+  )
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -33,17 +35,26 @@ export default function Auth() {
     setError('')
     const result =
       mode === 'signup'
-        ? await supabase.auth.signUp({ email, password, options: { data: { full_name: name.trim() } } })
+        ? await supabase.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: name.trim() } },
+          })
         : await supabase.auth.signInWithPassword({ email, password })
     setBusy(false)
     if (result.error) return setError(errorText(result.error))
-    if (!result.data.session) return setError('Check your email to confirm the account, then sign in.')
+    if (!result.data.session)
+      return setError('Check your email to confirm the account, then sign in.')
     navigate('/', { replace: true })
   }
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-[480px] px-4 pt-4">
-      <Link to="/welcome" className="inline-flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100" aria-label="Back">
+    <div className="mx-auto min-h-dvh w-full max-w-[480px] px-4 pt-4 md:pt-16">
+      <Link
+        to="/welcome"
+        className="inline-flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
+        aria-label="Back"
+      >
         <ArrowLeft size={20} strokeWidth={1.5} />
       </Link>
       <div className="rise-in pt-6">
@@ -60,11 +71,25 @@ export default function Auth() {
         <form className="mt-6 space-y-4" onSubmit={submit}>
           {mode === 'signup' && (
             <Field label="Full name">
-              <input className={inputClass} required maxLength={60} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+              <input
+                className={inputClass}
+                required
+                maxLength={60}
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
             </Field>
           )}
           <Field label="Email">
-            <input className={inputClass} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input
+              className={inputClass}
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </Field>
           <Field label="Password" hint={mode === 'signup' ? 'At least 8 characters' : undefined}>
             <input
@@ -87,7 +112,12 @@ export default function Auth() {
           <Button
             kind="secondary"
             className="mt-3 w-full"
-            onClick={() => supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } })}
+            onClick={() =>
+              supabase.auth.signInWithOAuth({
+                provider: 'google',
+                options: { redirectTo: window.location.origin },
+              })
+            }
           >
             Continue with Google
           </Button>

@@ -63,7 +63,13 @@ export default function NewPost() {
   useEffect(() => {
     currentPosition()
       .then(setSpot)
-      .catch(() => setSpot(circle?.center_lat != null ? { lat: circle.center_lat, lng: circle.center_lng! } : DEFAULT_CENTER))
+      .catch(() =>
+        setSpot(
+          circle?.center_lat != null
+            ? { lat: circle.center_lat, lng: circle.center_lng! }
+            : DEFAULT_CENTER,
+        ),
+      )
   }, [circle])
 
   function toggleMic() {
@@ -94,7 +100,8 @@ export default function NewPost() {
           ? 'Filled from a saved answer'
           : `Filled by ${result.provider === 'gemini' ? 'Gemini' : 'Groq'} in ${(result.latencyMs / 1000).toFixed(1)} s`,
       )
-      if (!result.card.place && spot) placeName(spot).then((name) => name && setCard((c) => c && { ...c, place: name }))
+      if (!result.card.place && spot)
+        placeName(spot).then((name) => name && setCard((c) => c && { ...c, place: name }))
     } catch (e) {
       setError(errorText(e))
       setCard({ ...EMPTY, description: text })
@@ -130,12 +137,16 @@ export default function NewPost() {
     navigate(`/post/${data}`, { replace: true })
   }
 
-  const set = <K extends keyof AiCard>(key: K, value: AiCard[K]) => setCard((c) => c && { ...c, [key]: value })
+  const set = <K extends keyof AiCard>(key: K, value: AiCard[K]) =>
+    setCard((c) => c && { ...c, [key]: value })
   const blocked = card?.safety === 'block'
 
   return (
-    <div>
-      <PageHeader title="Ask for help" subtitle={`In ${circle?.name ?? 'your circle'} · you have ${profile?.credits ?? 0} credits`} />
+    <div className="page md:pt-4">
+      <PageHeader
+        title="Ask for help"
+        subtitle={`In ${circle?.name ?? 'your circle'} · you have ${profile?.credits ?? 0} credits`}
+      />
 
       <div className="rise-in space-y-4 px-4 pb-8">
         {/* Step 1: free text or voice */}
@@ -145,7 +156,7 @@ export default function NewPost() {
           </label>
           <textarea
             id="need"
-            className="hairline mt-1.5 min-h-28 w-full resize-none rounded-[10px] bg-white p-3 text-[15px] leading-6 placeholder:text-ink-300 focus:border-accent focus:outline-none"
+            className="hairline mt-1.5 min-h-28 w-full resize-none rounded-[10px] bg-white p-3 text-base leading-6 placeholder:text-ink-300 focus:border-accent focus:outline-none"
             placeholder="charger ta hall e rekhe aschi, keu library te ante parbe?"
             maxLength={500}
             value={text}
@@ -161,7 +172,11 @@ export default function NewPost() {
                   className="rounded-r-none px-3"
                   aria-label={listening ? 'Stop listening' : 'Speak'}
                 >
-                  {listening ? <MicOff size={18} strokeWidth={1.5} /> : <Mic size={18} strokeWidth={1.5} />}
+                  {listening ? (
+                    <MicOff size={18} strokeWidth={1.5} />
+                  ) : (
+                    <Mic size={18} strokeWidth={1.5} />
+                  )}
                 </Button>
                 <button
                   type="button"
@@ -173,13 +188,21 @@ export default function NewPost() {
                 </button>
               </div>
             ) : null}
-            <Button className="flex-1" onClick={runAi} busy={busy === 'ai'} disabled={text.trim().length < 3}>
+            <Button
+              className="flex-1"
+              onClick={runAi}
+              busy={busy === 'ai'}
+              disabled={text.trim().length < 3}
+            >
               <Sparkles size={18} strokeWidth={1.5} />
               Write the request
             </Button>
           </div>
           {!card && (
-            <button className="mt-3 text-sm text-ink-500 hover:text-ink-900" onClick={() => setCard({ ...EMPTY, description: text })}>
+            <button
+              className="mt-3 text-sm text-ink-500 hover:text-ink-900"
+              onClick={() => setCard({ ...EMPTY, description: text })}
+            >
               Fill the form by hand
             </button>
           )}
@@ -216,7 +239,11 @@ export default function NewPost() {
             </div>
 
             <Field label="Category">
-              <select className={inputClass} value={card.category} onChange={(e) => set('category', e.target.value as Category)}>
+              <select
+                className={inputClass}
+                value={card.category}
+                onChange={(e) => set('category', e.target.value as Category)}
+              >
                 {CATEGORY_KEYS.map((k) => (
                   <option key={k} value={k}>
                     {CATEGORIES[k].label}
@@ -225,21 +252,39 @@ export default function NewPost() {
               </select>
             </Field>
             <Field label="Title">
-              <input className={inputClass} maxLength={80} value={card.title} onChange={(e) => set('title', e.target.value)} placeholder={CATEGORIES[card.category].hint} />
+              <input
+                className={inputClass}
+                maxLength={80}
+                value={card.title}
+                onChange={(e) => set('title', e.target.value)}
+                placeholder={CATEGORIES[card.category].hint}
+              />
             </Field>
             <Field label="Details">
               <textarea
-                className="hairline min-h-20 w-full resize-none rounded-[10px] bg-white p-3 text-[15px] leading-6 focus:border-accent focus:outline-none"
+                className="hairline min-h-20 w-full resize-none rounded-[10px] bg-white p-3 text-base leading-6 focus:border-accent focus:outline-none"
                 maxLength={600}
                 value={card.description}
                 onChange={(e) => set('description', e.target.value)}
               />
             </Field>
-            <Field label="Skills or topics" hint="Separate with commas. Helpers with these skills rank higher.">
+            <Field
+              label="Skills or topics"
+              hint="Separate with commas. Helpers with these skills rank higher."
+            >
               <input
                 className={inputClass}
                 value={card.tags.join(', ')}
-                onChange={(e) => set('tags', e.target.value.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 5))}
+                onChange={(e) =>
+                  set(
+                    'tags',
+                    e.target.value
+                      .split(',')
+                      .map((t) => t.trim().toLowerCase())
+                      .filter(Boolean)
+                      .slice(0, 5),
+                  )
+                }
               />
             </Field>
 
@@ -254,7 +299,9 @@ export default function NewPost() {
                   value={card.minutes}
                   onChange={(e) => {
                     const minutes = Math.max(5, Math.min(240, Number(e.target.value) || 5))
-                    setCard((c) => c && { ...c, minutes, credits: Math.min(8, Math.ceil(minutes / 15)) })
+                    setCard(
+                      (c) => c && { ...c, minutes, credits: Math.min(8, Math.ceil(minutes / 15)) },
+                    )
                   }}
                 />
               </Field>
@@ -265,7 +312,9 @@ export default function NewPost() {
                   min={1}
                   max={8}
                   value={card.credits}
-                  onChange={(e) => set('credits', Math.max(1, Math.min(8, Number(e.target.value) || 1)))}
+                  onChange={(e) =>
+                    set('credits', Math.max(1, Math.min(8, Number(e.target.value) || 1)))
+                  }
                 />
               </Field>
             </div>
@@ -292,8 +341,17 @@ export default function NewPost() {
               </div>
             )}
 
-            <Field label="Where" hint="Tap the map to move the pin. Others see only a ~200 m area until someone accepts.">
-              <input className={inputClass} maxLength={80} value={card.place} onChange={(e) => set('place', e.target.value)} placeholder="AIUB library, 2nd floor" />
+            <Field
+              label="Where"
+              hint="Tap the map to move the pin. Others see only a ~200 m area until someone accepts."
+            >
+              <input
+                className={inputClass}
+                maxLength={80}
+                value={card.place}
+                onChange={(e) => set('place', e.target.value)}
+                placeholder="AIUB library, 2nd floor"
+              />
             </Field>
             {spot && (
               <div className="overflow-hidden rounded-2xl">
@@ -301,7 +359,12 @@ export default function NewPost() {
               </div>
             )}
 
-            <Button className="w-full" onClick={post} busy={busy === 'post'} disabled={blocked || card.title.trim().length < 3 || !spot}>
+            <Button
+              className="w-full"
+              onClick={post}
+              busy={busy === 'post'}
+              disabled={blocked || card.title.trim().length < 3 || !spot}
+            >
               Post to {circle?.name ?? 'circle'}
             </Button>
           </Card>
