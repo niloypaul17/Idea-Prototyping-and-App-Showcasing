@@ -50,7 +50,7 @@ Full brief and verified rules: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
 
 ## Stack (all free)
 
-React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 · Supabase Free (Auth, Postgres + RLS, Realtime, Storage, Edge Functions) · Gemini API free tier (Groq fallback) · Vercel Hobby · vite-plugin-pwa (to add) · optional Capacitor APK
+React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 · Supabase Free (Auth, Postgres + RLS, Realtime, Storage, Edge Functions) · Gemini API free tier (Groq fallback) · Vercel Hobby · vite-plugin-pwa (to add) · optional APK via PWABuilder (free, no Android Studio)
 
 ## Accounts and keys
 
@@ -72,3 +72,6 @@ Never paste keys into chat or commit them.
 | 2026-12-02 | TypeScript + Tailwind v4 + oxlint                                                    | Matches the brief; fast and free                          |
 | 2026-12-02 | Supabase CLI as a dev dependency (`npx supabase`)                                    | Global npm install is not supported by Supabase           |
 | 2026-12-02 | Build to the unslop rules from the start, then run `/unslop` on each finished screen | Judges penalise generic AI-looking UI; UI/UX is 30 points |
+| 2026-12-03 | No Firebase: Supabase + Vercel instead | Firebase free plan can't run server functions or (for new projects) file storage without a card |
+| 2026-12-03 | No Android Studio; PWA on Vercel, optional APK via PWABuilder | Live URL is enough for JARVIS; Android Studio is a ~10 GB setup with no scoring benefit |
+| 2026-12-03 | Live URL will be `<name>.vercel.app` (free), no custom .com | A .com costs ~$10–15/year and needs a card |
