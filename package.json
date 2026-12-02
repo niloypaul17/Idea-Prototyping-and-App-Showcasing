@@ -34,6 +34,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "oxlint": "^1.94.0",
+    "playwright-core": "^1.65.2",
     "prettier": "^3.10.1",
     "supabase": "^3.5.0",
     "tailwindcss": "^4.3.5",

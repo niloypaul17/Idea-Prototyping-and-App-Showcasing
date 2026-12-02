@@ -46,7 +46,7 @@ Rules:
   relief (disaster relief, volunteering).
   If an item must move from one place to another ("bring my charger from the hostel"), use relay.
 - title: short and clear, in English, at most 60 characters, no emoji, no exclamation mark.
-- description: one or two plain sentences in English with the useful details (what, where, when).
+- description: one or two plain sentences in English with the useful details (what, where, when), written in the first person as the user would say it ("I need…", "I can…"), never "the student" or "the user".
 - tags: 1 to 5 lowercase skill or topic words, for example ["recursion", "data structures"].
 - urgency: "high" for blood, medical, safety or "in 30 minutes"; "low" if there is no time pressure; otherwise "normal".
 - minutes: realistic minutes of help needed (5 to 240).
@@ -121,6 +121,9 @@ function json(body: unknown, status = 200) {
     headers: { ...cors, 'Content-Type': 'application/json' },
   })
 }
+
+// Bump this when the prompt changes.
+const PROMPT_VERSION = 'v2'
 
 async function sha256(text: string) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
@@ -282,7 +285,8 @@ Deno.serve(async (req) => {
   }
 
   const started = Date.now()
-  const hash = await sha256(text.toLowerCase().replace(/\s+/g, ' '))
+  // PROMPT_VERSION is part of the key, so changing the prompt does not serve old cached answers
+  const hash = await sha256(`${PROMPT_VERSION}:${text.toLowerCase().replace(/\s+/g, ' ')}`)
   const log = (row: Record<string, unknown>) =>
     supabase.from('ai_requests').insert({
       user_id: auth.user.id,

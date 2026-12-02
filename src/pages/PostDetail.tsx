@@ -1,0 +1,514 @@
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { ArrowLeft, BadgeCheck, CircleCheck, ImagePlus, Send, Share2, Star } from 'lucide-react'
+import imageCompression from 'browser-image-compression'
+import { supabase, errorText } from '../lib/supabase'
+import { useSession } from '../hooks/useSession'
+import { CATEGORIES } from '../lib/categories'
+import { clock, timeAgo } from '../lib/format'
+import { MapView } from '../components/MapView'
+import { RouteLine } from '../components/RouteLine'
+import { QrScan, QrShow, handshakePayload } from '../components/Qr'
+import { Avatar, Button, Card, Notice, Spinner } from '../components/ui'
+import type { LatLng, Message, Post, Profile, Suggestion } from '../types'
+
+// One request from start to finish: open -> matched (chat + QR handshake) -> done (rating).
+export default function PostDetail() {
+  const { id = '' } = useParams()
+  const [params] = useSearchParams()
+  const { session, refresh } = useSession()
+  const navigate = useNavigate()
+  const me = session?.user.id
+  const [post, setPost] = useState<Post | null>(null)
+  const [people, setPeople] = useState<Record<string, Profile>>({})
+  const [exact, setExact] = useState<LatLng | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const load = useCallback(async () => {
+    const { data, error } = await supabase.from('posts').select('*').eq('id', id).single()
+    if (error || !data) {
+      setError('This request is not available. It may be in a circle you have not joined.')
+      setLoading(false)
+      return
+    }
+    setPost(data)
+    const ids = [data.author_id, data.requester_id, data.helper_id].filter(Boolean) as string[]
+    const [{ data: profiles }, { data: loc }] = await Promise.all([
+      supabase.from('profiles').select('*').in('id', ids),
+      // RLS returns the exact spot only to the author and the matched partner
+      supabase.from('post_locations').select('lat, lng').eq('post_id', id).maybeSingle(),
+    ])
+    setPeople(Object.fromEntries((profiles ?? []).map((p) => [p.id, p])))
+    setExact(loc ?? null)
+    setLoading(false)
+  }, [id])
+
+  // Live status: accept, handshake and cancel show up instantly on both phones.
+  useEffect(() => {
+    void load()
+    const channel = supabase
+      .channel(`post:${id}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'posts', filter: `id=eq.${id}` }, () => {
+        void load()
+        void refresh()
+      })
+      .subscribe()
+    return () => {
+      void supabase.removeChannel(channel)
+    }
+  }, [id, load, refresh])
+
+  async function call(fn: string, args: Record<string, unknown>) {
+    setBusy(true)
+    setError('')
+    const { error } = await supabase.rpc(fn, args)
+    setBusy(false)
+    if (error) {
+      setError(errorText(error))
+      return false
+    }
+    await load()
+    void refresh()
+    return true
+  }
+
+  if (loading) return <Spinner />
+  if (!post)
+    return (
+      <div className="p-4">
+        <Notice>{error}</Notice>
+      </div>
+    )
+
+  const cat = CATEGORIES[post.category]
+  const Icon = cat.icon
+  const author = people[post.author_id]
+  const isAuthor = post.author_id === me
+  const isRequester = post.requester_id === me
+  const isHelper = post.helper_id === me
+  const isParticipant = isAuthor || isRequester || isHelper
+  const partnerId = isRequester ? post.helper_id : post.requester_id
+  const partner = partnerId ? people[partnerId] : undefined
+
+  return (
+    <div className="pb-8">
+      <header className="flex items-center gap-2 px-2 pt-3">
+        <button onClick={() => navigate(-1)} className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100" aria-label="Back">
+          <ArrowLeft size={20} strokeWidth={1.5} />
+        </button>
+        <span className="text-sm text-ink-500">{cat.label}</span>
+        {post.status === 'open' && (
+          <button
+            className="ml-auto flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
+            aria-label="Share"
+            onClick={() => navigator.share?.({ title: post.title, url: window.location.href })}
+          >
+            <Share2 size={18} strokeWidth={1.5} />
+          </button>
+        )}
+      </header>
+
+      <div className="rise-in space-y-4 px-4 pt-1">
+        <section>
+          <div className="flex gap-3">
+            <span className={`flex size-11 shrink-0 items-center justify-center rounded-[10px] ${post.urgency === 'high' ? 'bg-urgent-tint text-urgent' : 'bg-ink-100 text-ink-700'}`}>
+              <Icon size={18} strokeWidth={1.5} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h1 className="text-[20px] font-semibold leading-7 tracking-tight text-ink-950">{post.title}</h1>
+              <p className="mt-1 text-sm text-ink-500">
+                {post.type === 'offer' ? 'Offered' : 'Asked'} by {author?.full_name ?? 'someone'} · {timeAgo(post.created_at)}
+                {post.place_label && ` · ${post.place_label}`}
+              </p>
+            </div>
+          </div>
+          {post.body && <p className="mt-3 text-[15px] leading-6 text-ink-700">{post.body}</p>}
+          <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+            {[
+              ['Credits', post.credits],
+              ['Minutes', post.minutes],
+              ['Status', statusLabel(post.status)],
+            ].map(([k, v]) => (
+              <div key={k as string} className="rounded-2xl bg-white/70 px-2 py-2.5">
+                <dt className="text-xs text-ink-500">{k}</dt>
+                <dd className="mt-0.5 font-mono text-[15px] font-medium tabular-nums text-ink-950">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          {post.tags.length > 0 && (
+            <p className="mt-3 flex flex-wrap gap-1.5">
+              {post.tags.map((t) => (
+                <span key={t} className="rounded-md bg-ink-100 px-2 py-0.5 font-mono text-xs text-ink-700">
+                  {t}
+                </span>
+              ))}
+            </p>
+          )}
+        </section>
+
+        {post.study_hint && isRequester && post.status !== 'done' && (
+          <div className="rounded-2xl bg-accent-tint p-4 text-sm leading-5 text-accent-strong">
+            <span className="font-medium">Hint while you wait: </span>
+            {post.study_hint}
+          </div>
+        )}
+
+        <div className="overflow-hidden rounded-2xl">
+          <MapView
+            center={exact ?? { lat: post.approx_lat, lng: post.approx_lng }}
+            zoom={16}
+            posts={exact ? [] : [post]}
+            exact={exact}
+            className="h-44"
+          />
+        </div>
+        {!exact && <p className="-mt-2 text-xs text-ink-500">Exact spot is shared only with the matched partner.</p>}
+
+        {error && <Notice>{error}</Notice>}
+
+        {/* OPEN */}
+        {post.status === 'open' && isAuthor && (
+          <>
+            <Suggestions postId={post.id} />
+            <Button kind="danger" className="w-full" busy={busy} onClick={() => call('cancel_post', { p_post: post.id })}>
+              Cancel request
+            </Button>
+          </>
+        )}
+        {post.status === 'open' && !isAuthor && (
+          <Card className="p-4">
+            <p className="text-sm leading-5 text-ink-700">
+              {post.type === 'ask'
+                ? `You earn ${post.credits} ${post.credits === 1 ? 'credit' : 'credits'} after the QR handshake. ${author?.full_name ?? 'They'}'s credits are held until then.`
+                : `${post.credits} ${post.credits === 1 ? 'credit' : 'credits'} from you are held until the QR handshake.`}
+            </p>
+            <Button
+              className="mt-3 w-full"
+              busy={busy}
+              onClick={() => call('accept_post', { p_post: post.id, p_via: params.get('via') ?? 'browse' })}
+            >
+              {post.type === 'ask' ? 'I can help' : 'Yes, I need this'}
+            </Button>
+          </Card>
+        )}
+
+        {/* MATCHED */}
+        {post.status === 'matched' && isParticipant && partner && (
+          <>
+            <Card className="flex items-center gap-3 p-4">
+              <Avatar name={partner.full_name} />
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-1 text-[15px] font-medium text-ink-950">
+                  {partner.full_name}
+                  {partner.verified && <BadgeCheck size={16} strokeWidth={1.5} className="text-accent" aria-label="Verified" />}
+                </p>
+                <p className="text-xs text-ink-500">
+                  {isHelper ? 'You are helping' : 'Is helping you'} · matched {post.matched_at ? clock(post.matched_at) : ''}
+                </p>
+              </div>
+            </Card>
+            <Handshake post={post} isHelper={isHelper} busy={busy} onConfirm={(code) => call('confirm_handshake', { p_post: post.id, p_code: code })} />
+            <Chat postId={post.id} me={me!} people={people} />
+            <Button kind="quiet" className="w-full" busy={busy} onClick={() => call('cancel_post', { p_post: post.id })}>
+              {isAuthor ? 'Cancel this help' : 'Step back (credits return)'}
+            </Button>
+          </>
+        )}
+
+        {/* DONE */}
+        {post.status === 'done' && (
+          <>
+            <Card className="flex items-start gap-3 p-4">
+              <CircleCheck size={20} strokeWidth={1.5} className="mt-0.5 text-accent" />
+              <div className="text-sm leading-5 text-ink-700">
+                <p className="text-[15px] font-medium text-ink-950">Done with a QR handshake</p>
+                {post.done_at && `Confirmed at ${clock(post.done_at)}. `}
+                {post.credits} {post.credits === 1 ? 'credit' : 'credits'} moved to {people[post.helper_id ?? '']?.full_name ?? 'the helper'}.
+              </div>
+            </Card>
+            {isParticipant && partner && <Rating postId={post.id} partnerName={partner.full_name} />}
+            {isParticipant && <Chat postId={post.id} me={me!} people={people} readOnly />}
+          </>
+        )}
+
+        {post.status === 'cancelled' && <Notice tone="info">This request was cancelled.</Notice>}
+      </div>
+    </div>
+  )
+}
+
+function statusLabel(s: Post['status']) {
+  return { open: 'Open', matched: 'Matched', done: 'Done', cancelled: 'Closed' }[s]
+}
+
+// Ranked helpers from the on-the-way matching function in the database.
+function Suggestions({ postId }: { postId: string }) {
+  const [rows, setRows] = useState<Suggestion[] | null>(null)
+  useEffect(() => {
+    supabase.rpc('suggest_helpers', { p_post: postId }).then(({ data }) => setRows(data ?? []))
+  }, [postId])
+
+  return (
+    <Card className="p-4">
+      <p className="text-[15px] font-medium text-ink-950">People who can reach you</p>
+      <p className="mt-0.5 text-xs text-ink-500">Ranked by time to reach you, detour, skills, rating and verification</p>
+      {rows === null ? (
+        <Spinner label="Matching" />
+      ) : rows.length === 0 ? (
+        <p className="mt-3 text-sm leading-5 text-ink-500">
+          No one is on the way yet. Your request is live: anyone in the circle can accept it, and it shows up for people
+          who set their way past this spot.
+        </p>
+      ) : (
+        <ul className="mt-3 space-y-3">
+          {rows.map((s) => (
+            <li key={s.user_id} className="flex gap-3">
+              <Avatar name={s.full_name} size={36} />
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-1 text-sm font-medium text-ink-950">
+                  {s.full_name}
+                  {s.verified && <BadgeCheck size={15} strokeWidth={1.5} className="text-accent" aria-label="Verified" />}
+                  {s.rating && <span className="ml-1 font-mono text-xs font-normal text-ink-500">★ {s.rating}</span>}
+                </p>
+                <p className="mt-0.5 text-[13px] leading-5 text-ink-500">{s.reason}</p>
+                <div className="mt-1">
+                  <RouteLine minutes={s.eta_min} label={s.via === 'on_the_way' ? 'on their way' : 'nearby'} />
+                </div>
+              </div>
+              <span className="font-mono text-xs tabular-nums text-ink-300">{Math.round(s.score)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
+
+// The helper shows a QR; the requester scans it. Only then do the credits move.
+function Handshake({ post, isHelper, busy, onConfirm }: { post: Post; isHelper: boolean; busy: boolean; onConfirm: (code: string) => void }) {
+  const [code, setCode] = useState('')
+  const [error, setError] = useState('')
+
+  async function show() {
+    setError('')
+    const { data, error } = await supabase.rpc('start_handshake', { p_post: post.id })
+    if (error) setError(errorText(error))
+    else setCode(data)
+  }
+
+  return (
+    <Card className="p-4">
+      <p className="text-[15px] font-medium text-ink-950">QR handshake</p>
+      <p className="mt-0.5 text-sm leading-5 text-ink-500">
+        {isHelper
+          ? 'When you meet, show this code. Their scan confirms the help and sends you the credits.'
+          : 'When you meet, scan your helper’s code. That confirms the help and releases the credits.'}
+      </p>
+      <div className="mt-4">
+        {isHelper ? (
+          code ? (
+            <div className="space-y-3">
+              <QrShow payload={handshakePayload(post.id, code)} code={code} />
+              <p className="text-center text-xs text-ink-500">Valid for 10 minutes</p>
+              <Button kind="secondary" className="w-full" onClick={show}>
+                New code
+              </Button>
+            </div>
+          ) : (
+            <Button className="w-full" onClick={show}>
+              Show my code
+            </Button>
+          )
+        ) : (
+          <QrScan busy={busy} onCode={(c) => onConfirm(c)} />
+        )}
+      </div>
+      {error && <p className="mt-2 text-sm text-urgent">{error}</p>}
+    </Card>
+  )
+}
+
+// Chat for the two people in a match, live through Supabase Realtime. Photos are compressed first.
+function Chat({ postId, me, people, readOnly }: { postId: string; me: string; people: Record<string, Profile>; readOnly?: boolean }) {
+  const [messages, setMessages] = useState<Message[]>([])
+  const [photos, setPhotos] = useState<Record<string, string>>({})
+  const [text, setText] = useState('')
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState('')
+  const fileRef = useRef<HTMLInputElement>(null)
+  const endRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    supabase
+      .from('messages')
+      .select('*')
+      .eq('post_id', postId)
+      .order('created_at')
+      .then(({ data }) => setMessages(data ?? []))
+    const channel = supabase
+      .channel(`chat:${postId}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `post_id=eq.${postId}` }, (payload) =>
+        setMessages((m) => (m.some((x) => x.id === payload.new.id) ? m : [...m, payload.new as Message])),
+      )
+      .subscribe()
+    return () => {
+      void supabase.removeChannel(channel)
+    }
+  }, [postId])
+
+  // Private photos: get short-lived signed links.
+  useEffect(() => {
+    const missing = messages.filter((m) => m.image_path && !photos[m.image_path])
+    if (!missing.length) return
+    supabase.storage
+      .from('chat-photos')
+      .createSignedUrls(missing.map((m) => m.image_path!), 3600)
+      .then(({ data }) => {
+        if (!data) return
+        const links: Record<string, string> = {}
+        for (const d of data) if (d.path && d.signedUrl) links[d.path] = d.signedUrl
+        setPhotos((p) => ({ ...p, ...links }))
+      })
+  }, [messages, photos])
+
+  useEffect(() => endRef.current?.scrollIntoView({ block: 'nearest' }), [messages.length])
+
+  async function send(e: FormEvent) {
+    e.preventDefault()
+    if (!text.trim()) return
+    setSending(true)
+    const { error } = await supabase.from('messages').insert({ post_id: postId, body: text.trim() })
+    setSending(false)
+    if (error) setError(errorText(error))
+    else setText('')
+  }
+
+  async function sendPhoto(file: File) {
+    setSending(true)
+    setError('')
+    try {
+      // Shrink to ~200 KB before upload: saves the user's mobile data and our free storage.
+      const small = await imageCompression(file, { maxSizeMB: 0.2, maxWidthOrHeight: 1280, useWebWorker: true })
+      const path = `${postId}/${crypto.randomUUID()}.jpg`
+      const up = await supabase.storage.from('chat-photos').upload(path, small, { contentType: 'image/jpeg' })
+      if (up.error) throw up.error
+      const { error } = await supabase.from('messages').insert({ post_id: postId, image_path: path })
+      if (error) throw error
+    } catch (e) {
+      setError(errorText(e))
+    } finally {
+      setSending(false)
+    }
+  }
+
+  return (
+    <Card className="p-4">
+      <p className="text-[15px] font-medium text-ink-950">Chat</p>
+      <div className="mt-3 max-h-72 space-y-2 overflow-y-auto">
+        {messages.length === 0 && <p className="text-sm text-ink-500">Say where you are, or send a photo of the spot.</p>}
+        {messages.map((m) => {
+          const mine = m.sender_id === me
+          return (
+            <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
+              <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-[15px] leading-5 ${mine ? 'bg-accent text-white' : 'bg-ink-100 text-ink-900'}`}>
+                {!mine && <p className="mb-0.5 text-xs font-medium text-ink-500">{people[m.sender_id]?.full_name}</p>}
+                {m.image_path &&
+                  (photos[m.image_path] ? (
+                    <img src={photos[m.image_path]} alt="Photo in chat" className="mb-1 max-h-56 rounded-lg" />
+                  ) : (
+                    <span className="block h-32 w-40 animate-pulse rounded-lg bg-black/10" />
+                  ))}
+                {m.body}
+                <p className={`mt-0.5 text-right font-mono text-[10px] ${mine ? 'text-white/70' : 'text-ink-500'}`}>{clock(m.created_at)}</p>
+              </div>
+            </div>
+          )
+        })}
+        <div ref={endRef} />
+      </div>
+      {error && <p className="mt-2 text-sm text-urgent">{error}</p>}
+      {!readOnly && (
+        <form onSubmit={send} className="mt-3 flex gap-2">
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={(e) => e.target.files?.[0] && sendPhoto(e.target.files[0])}
+          />
+          <Button kind="secondary" type="button" className="w-12 shrink-0 px-0" onClick={() => fileRef.current?.click()} aria-label="Send a photo">
+            <ImagePlus size={18} strokeWidth={1.5} />
+          </Button>
+          <input
+            className="hairline h-12 min-w-0 flex-1 rounded-[10px] bg-white px-3 text-[15px] focus:border-accent focus:outline-none"
+            placeholder="Message"
+            maxLength={1000}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+          <Button type="submit" className="w-12 shrink-0 px-0" busy={sending} aria-label="Send">
+            {!sending && <Send size={18} strokeWidth={1.5} />}
+          </Button>
+        </form>
+      )}
+    </Card>
+  )
+}
+
+function Rating({ postId, partnerName }: { postId: string; partnerName: string }) {
+  const [stars, setStars] = useState(0)
+  const [comment, setComment] = useState('')
+  const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle')
+  const [error, setError] = useState('')
+  const { session } = useSession()
+
+  useEffect(() => {
+    supabase
+      .from('ratings')
+      .select('id')
+      .eq('post_id', postId)
+      .eq('rater_id', session?.user.id ?? '')
+      .then(({ data }) => data?.length && setState('done'))
+  }, [postId, session])
+
+  if (state === 'done') return <p className="text-center text-sm text-ink-500">Thanks for rating {partnerName}.</p>
+
+  return (
+    <Card className="p-4">
+      <p className="text-[15px] font-medium text-ink-950">Rate {partnerName}</p>
+      <div className="mt-2 flex gap-1" role="radiogroup" aria-label="Stars">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button key={n} role="radio" aria-checked={stars === n} aria-label={`${n} stars`} onClick={() => setStars(n)} className="flex size-11 items-center justify-center rounded-[10px] hover:bg-ink-100">
+            <Star size={22} strokeWidth={1.5} className={n <= stars ? 'fill-accent text-accent' : 'text-ink-300'} />
+          </button>
+        ))}
+      </div>
+      <input
+        className="hairline mt-2 h-12 w-full rounded-[10px] bg-white px-3 text-[15px] focus:border-accent focus:outline-none"
+        placeholder="A word about the help (optional)"
+        maxLength={280}
+        value={comment}
+        onChange={(e) => setComment(e.target.value)}
+      />
+      {error && <p className="mt-2 text-sm text-urgent">{error}</p>}
+      <Button
+        className="mt-3 w-full"
+        disabled={!stars}
+        busy={state === 'busy'}
+        onClick={async () => {
+          setState('busy')
+          const { error } = await supabase.rpc('rate_partner', { p_post: postId, p_stars: stars, p_comment: comment })
+          if (error) {
+            setError(errorText(error))
+            setState('idle')
+          } else setState('done')
+        }}
+      >
+        Send rating
+      </Button>
+    </Card>
+  )
+}

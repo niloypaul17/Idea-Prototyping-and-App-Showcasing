@@ -1,25 +1,72 @@
+import { lazy, Suspense, type ReactNode } from 'react'
+import { Navigate, Route, Routes } from 'react-router'
+import { useSession } from './hooks/useSession'
 import { isSupabaseConfigured } from './lib/supabase'
+import { AppShell } from './components/AppShell'
+import { Notice, Spinner } from './components/ui'
+import Landing from './pages/Landing'
+import Auth from './pages/Auth'
+import Home from './pages/Home'
 
-function App() {
-  return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-6">
-      <div className="max-w-md w-full space-y-6 text-center">
-        <h1 className="text-5xl font-bold tracking-tight">Haatmilao</h1>
-        <p className="text-slate-400">React + Vite + Tailwind + Supabase. All on free tiers.</p>
-        <div
-          className={`rounded-lg border px-4 py-3 text-sm ${
-            isSupabaseConfigured
-              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-              : 'border-amber-500/40 bg-amber-500/10 text-amber-300'
-          }`}
-        >
-          {isSupabaseConfigured
-            ? 'Supabase keys found in .env.local'
-            : 'Supabase not set up yet: add your keys to .env.local'}
-        </div>
-      </div>
-    </main>
-  )
+// Screens other than the first ones load on demand, so the app opens fast on mobile data.
+const Join = lazy(() => import('./pages/Join'))
+const NewPost = lazy(() => import('./pages/NewPost'))
+const PostDetail = lazy(() => import('./pages/PostDetail'))
+const MyWay = lazy(() => import('./pages/MyWay'))
+const Wallet = lazy(() => import('./pages/Wallet'))
+const Me = lazy(() => import('./pages/Me'))
+const About = lazy(() => import('./pages/About'))
+
+// Signed-in screens only. Without a session -> welcome page; without a circle -> join one.
+function Protected({ children, needCircle = true }: { children: ReactNode; needCircle?: boolean }) {
+  const { loading, session, circles } = useSession()
+  if (loading) return <Spinner />
+  if (!session) return <Navigate to="/welcome" replace />
+  if (needCircle && circles.length === 0) return <Navigate to="/join" replace />
+  return children
 }
 
-export default App
+export default function App() {
+  const { session, loading } = useSession()
+
+  if (!isSupabaseConfigured) {
+    return (
+      <div className="mx-auto max-w-[480px] p-4">
+        <Notice>Supabase is not set up: add your keys to .env.local and restart the app.</Notice>
+      </div>
+    )
+  }
+
+  return (
+    <Suspense fallback={<Spinner />}>
+      <Routes>
+        <Route path="/welcome" element={!loading && session ? <Navigate to="/" replace /> : <Landing />} />
+        <Route path="/login" element={!loading && session ? <Navigate to="/" replace /> : <Auth />} />
+        <Route path="/about" element={<About />} />
+        <Route
+          path="/join"
+          element={
+            <Protected needCircle={false}>
+              <Join />
+            </Protected>
+          }
+        />
+        <Route
+          element={
+            <Protected>
+              <AppShell />
+            </Protected>
+          }
+        >
+          <Route index element={<Home />} />
+          <Route path="new" element={<NewPost />} />
+          <Route path="post/:id" element={<PostDetail />} />
+          <Route path="route" element={<MyWay />} />
+          <Route path="wallet" element={<Wallet />} />
+          <Route path="me" element={<Me />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
+  )
+}

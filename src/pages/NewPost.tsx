@@ -1,0 +1,312 @@
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
+import { Mic, MicOff, Sparkles } from 'lucide-react'
+import { useSession } from '../hooks/useSession'
+import { writeRequest } from '../lib/ai'
+import { CATEGORIES, CATEGORY_KEYS } from '../lib/categories'
+import { DEFAULT_CENTER, currentPosition, placeName } from '../lib/geo'
+import { supabase, errorText } from '../lib/supabase'
+import { MapView } from '../components/MapView'
+import { Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
+import type { AiCard, Category, LatLng } from '../types'
+
+const EMPTY: AiCard = {
+  type: 'ask',
+  category: 'study',
+  title: '',
+  description: '',
+  tags: [],
+  urgency: 'normal',
+  minutes: 15,
+  credits: 1,
+  place: '',
+  relay_from: '',
+  relay_to: '',
+  safety: 'ok',
+  safety_reason: '',
+  study_hint: '',
+  language: 'en',
+}
+
+// Minimal typing for the browser's free speech recognition (Chrome/Edge/Android).
+type Recognition = {
+  lang: string
+  interimResults: boolean
+  onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void
+  onend: () => void
+  onerror: () => void
+  start: () => void
+  stop: () => void
+}
+
+// "Ask": write or speak a messy request, let the AI turn it into a card, check it, place it, post it.
+export default function NewPost() {
+  const { circle, profile, refresh } = useSession()
+  const navigate = useNavigate()
+  const [text, setText] = useState('')
+  const [card, setCard] = useState<AiCard | null>(null)
+  const [aiNote, setAiNote] = useState('')
+  const [spot, setSpot] = useState<LatLng | null>(null)
+  const [busy, setBusy] = useState<'ai' | 'post' | null>(null)
+  const [error, setError] = useState('')
+  const [listening, setListening] = useState(false)
+  const [lang, setLang] = useState<'bn-BD' | 'en-US'>('bn-BD')
+  const recognition = useRef<Recognition | null>(null)
+
+  const SpeechAPI =
+    typeof window !== 'undefined'
+      ? ((window as unknown as Record<string, unknown>).SpeechRecognition ??
+        (window as unknown as Record<string, unknown>).webkitSpeechRecognition)
+      : undefined
+
+  // Start from the user's position (they can tap the map to move the pin).
+  useEffect(() => {
+    currentPosition()
+      .then(setSpot)
+      .catch(() => setSpot(circle?.center_lat != null ? { lat: circle.center_lat, lng: circle.center_lng! } : DEFAULT_CENTER))
+  }, [circle])
+
+  function toggleMic() {
+    if (!SpeechAPI) return
+    if (listening) {
+      recognition.current?.stop()
+      return
+    }
+    const r = new (SpeechAPI as new () => Recognition)()
+    r.lang = lang
+    r.interimResults = false
+    r.onresult = (e) => setText((t) => `${t} ${e.results[0][0].transcript}`.trim())
+    r.onend = () => setListening(false)
+    r.onerror = () => setListening(false)
+    recognition.current = r
+    setListening(true)
+    r.start()
+  }
+
+  async function runAi() {
+    setBusy('ai')
+    setError('')
+    try {
+      const result = await writeRequest(text)
+      setCard(result.card)
+      setAiNote(
+        result.provider === 'cache'
+          ? 'Filled from a saved answer'
+          : `Filled by ${result.provider === 'gemini' ? 'Gemini' : 'Groq'} in ${(result.latencyMs / 1000).toFixed(1)} s`,
+      )
+      if (!result.card.place && spot) placeName(spot).then((name) => name && setCard((c) => c && { ...c, place: name }))
+    } catch (e) {
+      setError(errorText(e))
+      setCard({ ...EMPTY, description: text })
+      setAiNote('')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function post() {
+    if (!card || !circle || !spot) return
+    setBusy('post')
+    setError('')
+    const { data, error } = await supabase.rpc('create_post', {
+      p_circle: circle.id,
+      p_type: card.type,
+      p_category: card.category,
+      p_title: card.title,
+      p_body: card.description,
+      p_tags: card.tags,
+      p_urgency: card.urgency,
+      p_credits: card.credits,
+      p_minutes: card.minutes,
+      p_place_label: card.place,
+      p_lat: spot.lat,
+      p_lng: spot.lng,
+      p_ai_drafted: Boolean(aiNote),
+      p_study_hint: card.study_hint || null,
+    })
+    setBusy(null)
+    if (error) return setError(errorText(error))
+    void refresh()
+    navigate(`/post/${data}`, { replace: true })
+  }
+
+  const set = <K extends keyof AiCard>(key: K, value: AiCard[K]) => setCard((c) => c && { ...c, [key]: value })
+  const blocked = card?.safety === 'block'
+
+  return (
+    <div>
+      <PageHeader title="Ask for help" subtitle={`In ${circle?.name ?? 'your circle'} · you have ${profile?.credits ?? 0} credits`} />
+
+      <div className="rise-in space-y-4 px-4 pb-8">
+        {/* Step 1: free text or voice */}
+        <Card className="p-4">
+          <label htmlFor="need" className="text-[13px] font-medium text-ink-700">
+            What do you need? Bangla, English or Banglish
+          </label>
+          <textarea
+            id="need"
+            className="hairline mt-1.5 min-h-28 w-full resize-none rounded-[10px] bg-white p-3 text-[15px] leading-6 placeholder:text-ink-300 focus:border-accent focus:outline-none"
+            placeholder="charger ta hall e rekhe aschi, keu library te ante parbe?"
+            maxLength={500}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+          <div className="mt-3 flex gap-2">
+            {SpeechAPI ? (
+              <div className="flex">
+                <Button
+                  kind="secondary"
+                  type="button"
+                  onClick={toggleMic}
+                  className="rounded-r-none px-3"
+                  aria-label={listening ? 'Stop listening' : 'Speak'}
+                >
+                  {listening ? <MicOff size={18} strokeWidth={1.5} /> : <Mic size={18} strokeWidth={1.5} />}
+                </Button>
+                <button
+                  type="button"
+                  className="hairline h-12 rounded-r-[10px] border-l-0 bg-white px-2 font-mono text-xs text-ink-700"
+                  onClick={() => setLang(lang === 'bn-BD' ? 'en-US' : 'bn-BD')}
+                  aria-label="Speech language"
+                >
+                  {lang === 'bn-BD' ? 'বাং' : 'EN'}
+                </button>
+              </div>
+            ) : null}
+            <Button className="flex-1" onClick={runAi} busy={busy === 'ai'} disabled={text.trim().length < 3}>
+              <Sparkles size={18} strokeWidth={1.5} />
+              Write the request
+            </Button>
+          </div>
+          {!card && (
+            <button className="mt-3 text-sm text-ink-500 hover:text-ink-900" onClick={() => setCard({ ...EMPTY, description: text })}>
+              Fill the form by hand
+            </button>
+          )}
+        </Card>
+
+        {error && <Notice tone="caution">{error}</Notice>}
+
+        {/* Step 2: check and edit the card */}
+        {card && (
+          <Card className="space-y-4 p-4">
+            <div className="flex items-center justify-between">
+              <p className="text-[15px] font-medium text-ink-950">Check your request</p>
+              {aiNote && <span className="font-mono text-[11px] text-ink-500">{aiNote}</span>}
+            </div>
+
+            {card.safety !== 'ok' && (
+              <Notice tone={blocked ? 'error' : 'caution'}>
+                {blocked ? 'This can’t be posted. ' : 'Be careful: '}
+                {card.safety_reason || 'Meet in a public place.'}
+              </Notice>
+            )}
+
+            <div className="grid grid-cols-2 gap-1 rounded-[10px] bg-ink-100 p-1">
+              {(['ask', 'offer'] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => set('type', t)}
+                  className={`h-9 rounded-lg text-[13px] font-medium ${card.type === t ? 'bg-white text-ink-950 shadow-sm' : 'text-ink-500'}`}
+                >
+                  {t === 'ask' ? 'I need help' : 'I can help'}
+                </button>
+              ))}
+            </div>
+
+            <Field label="Category">
+              <select className={inputClass} value={card.category} onChange={(e) => set('category', e.target.value as Category)}>
+                {CATEGORY_KEYS.map((k) => (
+                  <option key={k} value={k}>
+                    {CATEGORIES[k].label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Title">
+              <input className={inputClass} maxLength={80} value={card.title} onChange={(e) => set('title', e.target.value)} placeholder={CATEGORIES[card.category].hint} />
+            </Field>
+            <Field label="Details">
+              <textarea
+                className="hairline min-h-20 w-full resize-none rounded-[10px] bg-white p-3 text-[15px] leading-6 focus:border-accent focus:outline-none"
+                maxLength={600}
+                value={card.description}
+                onChange={(e) => set('description', e.target.value)}
+              />
+            </Field>
+            <Field label="Skills or topics" hint="Separate with commas. Helpers with these skills rank higher.">
+              <input
+                className={inputClass}
+                value={card.tags.join(', ')}
+                onChange={(e) => set('tags', e.target.value.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 5))}
+              />
+            </Field>
+
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Minutes">
+                <input
+                  className={`${inputClass} font-mono tabular-nums`}
+                  type="number"
+                  min={5}
+                  max={240}
+                  step={5}
+                  value={card.minutes}
+                  onChange={(e) => {
+                    const minutes = Math.max(5, Math.min(240, Number(e.target.value) || 5))
+                    setCard((c) => c && { ...c, minutes, credits: Math.min(8, Math.ceil(minutes / 15)) })
+                  }}
+                />
+              </Field>
+              <Field label="Credits" hint="1 credit = 15 min">
+                <input
+                  className={`${inputClass} font-mono tabular-nums`}
+                  type="number"
+                  min={1}
+                  max={8}
+                  value={card.credits}
+                  onChange={(e) => set('credits', Math.max(1, Math.min(8, Number(e.target.value) || 1)))}
+                />
+              </Field>
+            </div>
+
+            <Field label="Urgency">
+              <div className="grid grid-cols-3 gap-1 rounded-[10px] bg-ink-100 p-1">
+                {(['low', 'normal', 'high'] as const).map((u) => (
+                  <button
+                    key={u}
+                    type="button"
+                    onClick={() => set('urgency', u)}
+                    className={`h-9 rounded-lg text-[13px] font-medium capitalize ${card.urgency === u ? 'bg-white text-ink-950 shadow-sm' : 'text-ink-500'}`}
+                  >
+                    {u === 'high' ? 'Urgent' : u}
+                  </button>
+                ))}
+              </div>
+            </Field>
+
+            {card.study_hint && (
+              <div className="rounded-[10px] bg-accent-tint p-3 text-sm leading-5 text-accent-strong">
+                <span className="font-medium">Hint while you wait: </span>
+                {card.study_hint}
+              </div>
+            )}
+
+            <Field label="Where" hint="Tap the map to move the pin. Others see only a ~200 m area until someone accepts.">
+              <input className={inputClass} maxLength={80} value={card.place} onChange={(e) => set('place', e.target.value)} placeholder="AIUB library, 2nd floor" />
+            </Field>
+            {spot && (
+              <div className="overflow-hidden rounded-2xl">
+                <MapView center={spot} zoom={17} pin={spot} onPick={setSpot} className="h-52" />
+              </div>
+            )}
+
+            <Button className="w-full" onClick={post} busy={busy === 'post'} disabled={blocked || card.title.trim().length < 3 || !spot}>
+              Post to {circle?.name ?? 'circle'}
+            </Button>
+          </Card>
+        )}
+      </div>
+    </div>
+  )
+}

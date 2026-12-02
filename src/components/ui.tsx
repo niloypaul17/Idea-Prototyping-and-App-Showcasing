@@ -1,0 +1,106 @@
+// Small building blocks shared by every screen, so spacing, radius and colour stay consistent.
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { LoaderCircle, TriangleAlert } from 'lucide-react'
+import { initials } from '../lib/format'
+
+type ButtonKind = 'primary' | 'secondary' | 'quiet' | 'danger'
+
+const buttonStyles: Record<ButtonKind, string> = {
+  primary: 'bg-accent text-white hover:bg-accent-strong',
+  secondary: 'hairline bg-white text-ink-900 hover:bg-ink-100',
+  quiet: 'text-ink-700 hover:bg-ink-100',
+  danger: 'hairline bg-white text-urgent hover:bg-urgent-tint',
+}
+
+export function Button({
+  kind = 'primary',
+  busy = false,
+  className = '',
+  children,
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & { kind?: ButtonKind; busy?: boolean }) {
+  return (
+    <button
+      className={`inline-flex h-12 items-center justify-center gap-2 rounded-[10px] px-4 text-[15px] font-medium transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:opacity-50 ${buttonStyles[kind]} ${className}`}
+      disabled={busy || rest.disabled}
+      {...rest}
+    >
+      {busy && <LoaderCircle size={18} strokeWidth={1.5} className="animate-spin" />}
+      {children}
+    </button>
+  )
+}
+
+export function Spinner({ label = 'Loading' }: { label?: string }) {
+  return (
+    <div className="flex items-center justify-center gap-2 py-12 text-sm text-ink-500" role="status">
+      <LoaderCircle size={18} strokeWidth={1.5} className="animate-spin" />
+      {label}
+    </div>
+  )
+}
+
+export function Notice({ tone = 'error', children }: { tone?: 'error' | 'caution' | 'info'; children: ReactNode }) {
+  const styles = {
+    error: 'bg-urgent-tint text-urgent',
+    caution: 'bg-caution-tint text-caution',
+    info: 'bg-accent-tint text-accent-strong',
+  }[tone]
+  return (
+    <div className={`flex gap-2 rounded-[10px] px-3 py-2.5 text-sm leading-5 ${styles}`} role={tone === 'error' ? 'alert' : 'status'}>
+      {tone !== 'info' && <TriangleAlert size={18} strokeWidth={1.5} className="mt-px shrink-0" />}
+      <div>{children}</div>
+    </div>
+  )
+}
+
+export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="px-6 py-12 text-center">
+      <p className="text-[15px] font-medium text-ink-900">{title}</p>
+      {children && <div className="mt-1 text-sm leading-5 text-ink-500">{children}</div>}
+    </div>
+  )
+}
+
+export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
+  return (
+    <span
+      className="inline-flex shrink-0 items-center justify-center rounded-full bg-ink-100 font-medium text-ink-700"
+      style={{ width: size, height: size, fontSize: size * 0.38 }}
+      aria-hidden
+    >
+      {initials(name)}
+    </span>
+  )
+}
+
+export function Card({ className = '', children }: { className?: string; children: ReactNode }) {
+  return <div className={`hairline rounded-2xl bg-white ${className}`}>{children}</div>
+}
+
+export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-[13px] font-medium text-ink-700">{label}</span>
+      {children}
+      {hint && <span className="mt-1 block text-xs text-ink-500">{hint}</span>}
+    </label>
+  )
+}
+
+export const inputClass =
+  'hairline h-12 w-full rounded-[10px] bg-white px-3 text-[15px] text-ink-900 placeholder:text-ink-300 focus:border-accent focus:outline-none'
+
+// Page title row used at the top of every tab
+export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
+  return (
+    <header className="flex items-start justify-between gap-3 px-4 pb-3 pt-5">
+      <div className="min-w-0">
+        <h1 className="text-[22px] font-semibold leading-7 tracking-tight text-ink-950">{title}</h1>
+        {subtitle && <p className="mt-0.5 truncate text-sm text-ink-500">{subtitle}</p>}
+      </div>
+      {action}
+    </header>
+  )
+}

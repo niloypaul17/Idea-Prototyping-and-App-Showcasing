@@ -1,0 +1,81 @@
+// Opens the running app (npm run dev) in Chrome at phone sizes, signs in as a demo user,
+// visits every screen, saves screenshots and checks that no page scrolls sideways.
+//
+// Run: node scripts/screenshots.mjs [baseUrl]   (default http://localhost:5173)
+// Output: docs/screenshots/<width>/<screen>.png
+import { existsSync, mkdirSync } from 'node:fs'
+import { chromium } from 'playwright-core'
+import { loadEnv } from './lib/env.mjs'
+
+const env = loadEnv()
+const base = process.argv[2] ?? 'http://localhost:5173'
+const chrome = [
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/usr/bin/google-chrome',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+]
+
+const browser = await chromium.launch({ executablePath: chrome.find((p) => existsSync(p)) ?? chrome[0] })
+let failures = 0
+
+for (const width of [375, 414]) {
+  const dir = `docs/screenshots/${width}`
+  mkdirSync(dir, { recursive: true })
+  const context = await browser.newContext({
+    viewport: { width, height: 812 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    geolocation: { latitude: 23.8219, longitude: 90.4262 }, // AIUB
+    permissions: ['geolocation'],
+  })
+  const page = await context.newPage()
+
+  const shot = async (name) => {
+    await page.waitForTimeout(1200) // let map tiles and data arrive
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    if (overflow > 0) failures++
+    await page.screenshot({ path: `${dir}/${name}.png` })
+    console.log(`${overflow > 0 ? '✘' : '✔'} ${width}px ${name}${overflow > 0 ? `  (scrolls sideways by ${overflow}px)` : ''}`)
+  }
+
+  await page.goto(`${base}/welcome`)
+  await shot('01-welcome')
+  await page.goto(`${base}/about`)
+  await shot('09-about')
+
+  await page.goto(`${base}/login`)
+  await page.fill('input[type=email]', 'mitu.demo@haatmilao.test')
+  await page.fill('input[type=password]', env.DEMO_PASSWORD)
+  await page.click('button[type=submit]')
+  await page.waitForURL(`${base}/`)
+  await shot('02-nearby')
+
+  await page.goto(`${base}/new`)
+  await page.fill('#need', 'calculator lagbe 2 tar quiz er jonno, annex building e asi')
+  await page.click('text=Write the request')
+  await page.waitForSelector('text=Check your request', { timeout: 30000 }).catch(() => {})
+  await shot('03-ask')
+
+  const first = page.locator('a[href^="/post/"]').first()
+  await page.goto(`${base}/`)
+  await page.waitForTimeout(1500)
+  const href = await first.getAttribute('href').catch(() => null)
+  if (href) {
+    await page.goto(`${base}${href}`)
+    await shot('04-request')
+  }
+
+  await page.goto(`${base}/route`)
+  await shot('05-my-way')
+  await page.goto(`${base}/wallet`)
+  await shot('06-credits')
+  await page.goto(`${base}/me`)
+  await shot('07-me')
+  await context.close()
+}
+
+await browser.close()
+console.log(failures ? `\n${failures} screen(s) scroll sideways` : '\nNo screen scrolls sideways at 375px or 414px')
+process.exit(failures ? 1 : 0)

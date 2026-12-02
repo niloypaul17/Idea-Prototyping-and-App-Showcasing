@@ -1,1 +1,77 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter-tight';
+@import '@fontsource-variable/jetbrains-mono';
+@import 'leaflet/dist/leaflet.css';
+
+/* Design tokens (see planning/DESIGN_GUIDE.md). Tailwind turns each into utilities,
+   e.g. --color-ink-900 -> text-ink-900, bg-ink-900. */
+@theme {
+  --font-sans: 'Inter Tight Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  /* warm graphite ramp */
+  --color-ink-950: #1b1a17;
+  --color-ink-900: #262521;
+  --color-ink-700: #4a4842;
+  --color-ink-500: #75726a;
+  --color-ink-300: #b9b5ab;
+  --color-ink-100: #ecebe6;
+  --color-paper: #f7f6f3;
+
+  /* rickshaw green accent */
+  --color-accent: #0f7a4d;
+  --color-accent-strong: #0b5f3c;
+  --color-accent-tint: #e7f3ec;
+
+  --color-urgent: #b3261e;
+  --color-urgent-tint: #fbeceb;
+  --color-caution: #8a5a00;
+  --color-caution-tint: #fbf3e2;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-paper font-sans text-ink-900 antialiased;
+    overflow-x: hidden;
+  }
+  /* visible focus ring for keyboard users */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Hairline border used on cards and bars */
+@utility hairline {
+  border: 1px solid color-mix(in oklab, var(--color-ink-900) 9%, transparent);
+}
+
+/* Leaflet: quiet attribution, no blue tap flash */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--color-ink-100);
+}
+.leaflet-control-attribution {
+  font-size: 10px;
+}
+
+/* One short entrance for the main content of a page */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.rise-in {
+  animation: rise-in 220ms var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise-in {
+    animation: none;
+  }
+}

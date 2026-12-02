@@ -1,0 +1,261 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { Bike, Bus, Car, Footprints, Search, X } from 'lucide-react'
+import { supabase, errorText } from '../lib/supabase'
+import { useSession } from '../hooks/useSession'
+import { currentPosition, placeName, searchPlace, DEFAULT_CENTER } from '../lib/geo'
+import { clock } from '../lib/format'
+import { MapView } from '../components/MapView'
+import { PostCard } from '../components/PostCard'
+import { Button, Card, EmptyState, Field, Notice, PageHeader, Spinner, inputClass } from '../components/ui'
+import type { LatLng, Post, Trip } from '../types'
+
+const MODES = [
+  { key: 'walk', label: 'Walk', icon: Footprints },
+  { key: 'rickshaw', label: 'Rickshaw', icon: Bike },
+  { key: 'bus', label: 'Bus', icon: Bus },
+  { key: 'car', label: 'Car/CNG', icon: Car },
+] as const
+
+const LEAVES = [0, 15, 30, 60]
+
+// "My way": tell the app where you are going, and it lists open requests along that route,
+// so you can help without a detour. The trip itself stays private.
+export default function MyWay() {
+  const { session } = useSession()
+  const [trip, setTrip] = useState<Trip | null>(null)
+  const [along, setAlong] = useState<{ post: Post; eta: number }[] | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  const loadAlong = useCallback(async (t: Trip) => {
+    const { data, error } = await supabase.rpc('posts_on_my_way', { p_trip: t.id })
+    if (error) return setError(errorText(error))
+    const rows = (data ?? []) as { post_id: string; eta_min: number }[]
+    if (!rows.length) return setAlong([])
+    const { data: posts } = await supabase.from('posts').select('*').in('id', rows.map((r) => r.post_id))
+    const byId = Object.fromEntries((posts ?? []).map((p) => [p.id, p]))
+    setAlong(rows.filter((r) => byId[r.post_id]).map((r) => ({ post: byId[r.post_id], eta: r.eta_min })))
+  }, [])
+
+  const load = useCallback(async () => {
+    const { data } = await supabase
+      .from('trips')
+      .select('*')
+      .eq('active', true)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+    setTrip(data ?? null)
+    setLoading(false)
+    if (data) await loadAlong(data)
+  }, [loadAlong])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  async function endTrip() {
+    if (!trip) return
+    await supabase.from('trips').update({ active: false }).eq('id', trip.id)
+    setTrip(null)
+    setAlong(null)
+  }
+
+  if (loading) return <Spinner />
+
+  return (
+    <div>
+      <PageHeader
+        title="My way"
+        subtitle={trip ? `To ${trip.to_label || 'your stop'} · leaves ${clock(trip.leaves_at)}` : 'Help on the trip you are already making'}
+        action={
+          trip && (
+            <Button kind="quiet" className="h-10 px-3 text-sm" onClick={endTrip}>
+              <X size={16} strokeWidth={1.5} />
+              End
+            </Button>
+          )
+        }
+      />
+      {error && (
+        <div className="px-4 pb-3">
+          <Notice>{error}</Notice>
+        </div>
+      )}
+      {trip ? (
+        <div className="rise-in">
+          <MapView
+            center={{ lat: (trip.from_lat + trip.to_lat) / 2, lng: (trip.from_lng + trip.to_lng) / 2 }}
+            zoom={15}
+            route={{ from: { lat: trip.from_lat, lng: trip.from_lng }, to: { lat: trip.to_lat, lng: trip.to_lng } }}
+            posts={along?.map((a) => a.post) ?? []}
+            className="h-[34dvh] min-h-52"
+          />
+          <section className="space-y-2 px-4 pt-4">
+            <p className="text-[13px] font-medium text-ink-700">Requests within 600 m of your route</p>
+            {along === null ? (
+              <Spinner label="Checking your route" />
+            ) : along.length === 0 ? (
+              <EmptyState title="Nothing on your way yet">New requests along this route will show up here.</EmptyState>
+            ) : (
+              along.map(({ post, eta }) => <PostCard key={post.id} post={post} onTheWay={{ eta }} />)
+            )}
+          </section>
+        </div>
+      ) : (
+        <NewTrip userId={session?.user.id} onSaved={load} />
+      )}
+    </div>
+  )
+}
+
+function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) {
+  const [from, setFrom] = useState<{ label: string; point: LatLng } | null>(null)
+  const [to, setTo] = useState<{ label: string; point: LatLng } | null>(null)
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState<{ label: string; point: LatLng }[]>([])
+  const [mode, setMode] = useState<Trip['mode']>('walk')
+  const [leaves, setLeaves] = useState(0)
+  const [daily, setDaily] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    currentPosition()
+      .then(async (point) => setFrom({ point, label: (await placeName(point)) || 'Here' }))
+      .catch(() => setFrom({ point: DEFAULT_CENTER, label: 'AIUB' }))
+  }, [])
+
+  async function search(e: FormEvent) {
+    e.preventDefault()
+    setError('')
+    try {
+      const r = await searchPlace(query)
+      setResults(r)
+      if (!r.length) setError('No place found. Tap the map instead.')
+    } catch {
+      setError('Search is unavailable. Tap the map instead.')
+    }
+  }
+
+  async function save() {
+    if (!from || !to || !userId) return
+    setBusy(true)
+    await supabase.from('trips').update({ active: false }).eq('user_id', userId).eq('active', true)
+    const { error } = await supabase.from('trips').insert({
+      from_label: from.label,
+      from_lat: from.point.lat,
+      from_lng: from.point.lng,
+      to_label: to.label,
+      to_lat: to.point.lat,
+      to_lng: to.point.lng,
+      mode,
+      leaves_at: new Date(Date.now() + leaves * 60_000).toISOString(),
+      repeat_daily: daily,
+    })
+    setBusy(false)
+    if (error) setError(errorText(error))
+    else onSaved()
+  }
+
+  return (
+    <div className="rise-in space-y-4 px-4 pb-8">
+      <Card className="space-y-4 p-4">
+        <p className="text-sm text-ink-700">
+          From <span className="font-medium text-ink-950">{from?.label ?? 'finding you…'}</span>
+        </p>
+        <form onSubmit={search} className="flex gap-2">
+          <input
+            className={inputClass}
+            placeholder="Where are you going? e.g. Banani 11"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Destination"
+          />
+          <Button kind="secondary" type="submit" className="w-12 shrink-0 px-0" aria-label="Search">
+            <Search size={18} strokeWidth={1.5} />
+          </Button>
+        </form>
+        {results.length > 0 && (
+          <ul className="hairline divide-y divide-ink-900/8 overflow-hidden rounded-[10px]">
+            {results.map((r) => (
+              <li key={`${r.point.lat},${r.point.lng}`}>
+                <button
+                  className="w-full px-3 py-3 text-left text-sm text-ink-900 hover:bg-ink-100"
+                  onClick={() => {
+                    setTo(r)
+                    setResults([])
+                  }}
+                >
+                  {r.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {from && (
+          <div className="overflow-hidden rounded-2xl">
+            <MapView
+              center={to?.point ?? from.point}
+              zoom={14}
+              me={from.point}
+              pin={to?.point}
+              route={to ? { from: from.point, to: to.point } : null}
+              onPick={async (point) => setTo({ point, label: (await placeName(point)) || 'Pinned spot' })}
+              className="h-52"
+            />
+          </div>
+        )}
+        {to && (
+          <p className="text-sm text-ink-700">
+            To <span className="font-medium text-ink-950">{to.label}</span>
+          </p>
+        )}
+
+        <Field label="How">
+          <div className="grid grid-cols-4 gap-1 rounded-[10px] bg-ink-100 p-1">
+            {MODES.map(({ key, label, icon: Icon }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setMode(key)}
+                className={`flex h-14 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium ${mode === key ? 'bg-white text-ink-950 shadow-sm' : 'text-ink-500'}`}
+              >
+                <Icon size={18} strokeWidth={1.5} />
+                {label}
+              </button>
+            ))}
+          </div>
+        </Field>
+        <Field label="Leaving">
+          <div className="grid grid-cols-4 gap-1 rounded-[10px] bg-ink-100 p-1">
+            {LEAVES.map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setLeaves(m)}
+                className={`h-9 rounded-lg text-[13px] font-medium ${leaves === m ? 'bg-white text-ink-950 shadow-sm' : 'text-ink-500'}`}
+              >
+                {m === 0 ? 'Now' : `${m} min`}
+              </button>
+            ))}
+          </div>
+        </Field>
+        <label className="flex items-center justify-between gap-3 text-sm text-ink-700">
+          <span>
+            I take this route every day
+            <span className="block text-xs text-ink-500">Saved as a regular route for Route Twins</span>
+          </span>
+          <input type="checkbox" className="size-5 accent-[var(--color-accent)]" checked={daily} onChange={(e) => setDaily(e.target.checked)} />
+        </label>
+        {error && <Notice tone="caution">{error}</Notice>}
+        <Button className="w-full" disabled={!to || !from} busy={busy} onClick={save}>
+          Show requests on my way
+        </Button>
+      </Card>
+      <p className="px-1 text-xs leading-5 text-ink-500">
+        Your route is private. Others only see that someone will pass their spot, with an ETA.
+      </p>
+    </div>
+  )
+}

@@ -1,0 +1,57 @@
+import { Link } from 'react-router'
+import { CATEGORIES } from '../lib/categories'
+import { formatDistance } from '../lib/geo'
+import { timeAgo } from '../lib/format'
+import type { Post } from '../types'
+import { RouteLine } from './RouteLine'
+
+// One request in a list. Shows category, title, place, credits and, when known,
+// how far it is or how soon it lies on the viewer's way.
+export function PostCard({
+  post,
+  distance,
+  onTheWay,
+}: {
+  post: Post
+  distance?: number
+  onTheWay?: { eta: number }
+}) {
+  const cat = CATEGORIES[post.category]
+  const Icon = cat.icon
+  const urgent = post.urgency === 'high'
+  return (
+    <Link
+      to={`/post/${post.id}`}
+      className="hairline flex gap-3 rounded-2xl bg-white p-4 transition-colors hover:bg-ink-100/40"
+    >
+      <span
+        className={`flex size-10 shrink-0 items-center justify-center rounded-[10px] ${urgent ? 'bg-urgent-tint text-urgent' : 'bg-ink-100 text-ink-700'}`}
+      >
+        <Icon size={18} strokeWidth={1.5} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-2 text-xs text-ink-500">
+          <span className="truncate">{cat.label}</span>
+          {post.type === 'offer' && <span className="text-accent-strong">Offer</span>}
+          {urgent && <span className="text-urgent">Urgent</span>}
+        </span>
+        <span className="mt-0.5 block text-[15px] font-medium leading-5 text-ink-950">{post.title}</span>
+        <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-500">
+          {onTheWay ? (
+            <RouteLine minutes={onTheWay.eta} label="on your way" />
+          ) : (
+            <>
+              {post.place_label && <span className="truncate">{post.place_label}</span>}
+              {distance !== undefined && <span className="font-mono tabular-nums">{formatDistance(distance)}</span>}
+            </>
+          )}
+          <span>{timeAgo(post.created_at)}</span>
+        </span>
+      </span>
+      <span className="shrink-0 text-right">
+        <span className="block font-mono text-[15px] font-medium tabular-nums text-ink-950">{post.credits}</span>
+        <span className="block text-[11px] text-ink-500">{post.credits === 1 ? 'credit' : 'credits'}</span>
+      </span>
+    </Link>
+  )
+}

@@ -1,0 +1,89 @@
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import type { Session } from '@supabase/supabase-js'
+import { supabase } from '../lib/supabase'
+import type { Circle, Profile } from '../types'
+
+// Everything the app needs to know about "me": login, profile, circles and the circle in view.
+interface SessionState {
+  loading: boolean
+  session: Session | null
+  profile: Profile | null
+  circles: Circle[]
+  circle: Circle | null
+  setCircleId: (id: string) => void
+  refresh: () => Promise<void>
+}
+
+const SessionContext = createContext<SessionState | null>(null)
+const CIRCLE_KEY = 'haatmilao.circle'
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false)
+  // whose profile and circles are loaded: until it matches the session, screens wait
+  const [loadedFor, setLoadedFor] = useState<string | null>(null)
+  const [session, setSession] = useState<Session | null>(null)
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [circles, setCircles] = useState<Circle[]>([])
+  const [circleId, setCircleIdState] = useState<string | null>(() => localStorage.getItem(CIRCLE_KEY))
+
+  const load = useCallback(async (s: Session | null) => {
+    if (!s) {
+      setProfile(null)
+      setCircles([])
+      setLoadedFor(null)
+      return
+    }
+    const [p, c] = await Promise.all([
+      supabase.from('profiles').select('*').eq('id', s.user.id).single(),
+      // RLS returns only circles I am a member of
+      supabase.from('circles').select('id, name, kind, code, center_lat, center_lng').order('name'),
+    ])
+    setProfile(p.data ?? null)
+    setCircles(c.data ?? [])
+    setLoadedFor(s.user.id)
+  }, [])
+
+  useEffect(() => {
+    supabase.auth.getSession().then(async ({ data }) => {
+      setSession(data.session)
+      await load(data.session)
+      setReady(true)
+    })
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s)
+      // Supabase advises not to call it from inside this callback, so load right after
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') setTimeout(() => void load(s), 0)
+    })
+    return () => sub.subscription.unsubscribe()
+  }, [load])
+
+  const setCircleId = (id: string) => {
+    localStorage.setItem(CIRCLE_KEY, id)
+    setCircleIdState(id)
+  }
+
+  const loading = !ready || (session !== null && loadedFor !== session.user.id)
+  const circle = circles.find((c) => c.id === circleId) ?? circles[0] ?? null
+
+  return (
+    <SessionContext.Provider
+      value={{
+        loading,
+        session,
+        profile,
+        circles,
+        circle,
+        setCircleId,
+        refresh: () => load(session),
+      }}
+    >
+      {children}
+    </SessionContext.Provider>
+  )
+}
+
+export function useSession(): SessionState {
+  const ctx = useContext(SessionContext)
+  if (!ctx) throw new Error('useSession must be used inside <SessionProvider>')
+  return ctx
+}
