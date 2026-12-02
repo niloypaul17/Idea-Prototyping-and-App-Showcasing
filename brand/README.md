@@ -15,7 +15,7 @@ Board with mockups: [`board/`](board/) (slides 1–5).
 | Black only (print, stamps, photocopies)  | `haatmilao-horizontal-black.svg`, `haatmilao-symbol-black.svg`                                   |
 | Square spaces (posters, slide title)     | `haatmilao-stacked.svg` · PNG `png/haatmilao-stacked.png`                                        |
 | Symbol alone (avatars, small spaces)     | `haatmilao-symbol.svg` (green), `haatmilao-symbol-white.svg`                                     |
-| App icon                                 | `haatmilao-app-icon.svg` · PNG `png/haatmilao-app-icon.png`; maskable: `haatmilao-maskable.svg`  |
+| App icon                                 | `haatmilao-app-icon.svg` · PNG `png/haatmilao-app-icon.png`; maskable: `haatmilao-maskable.svg`; iPhone (full-bleed, iOS rounds it): `haatmilao-ios-icon.svg` |
 | Under 24 px (favicon)                    | `haatmilao-symbol-small.svg` (thicker rings, no gaps, so it stays clear at 16 px)                |
 | Wordmark alone                           | `haatmilao-wordmark.svg`                                                                         |
 

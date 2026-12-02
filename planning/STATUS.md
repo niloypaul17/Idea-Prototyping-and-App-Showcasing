@@ -52,7 +52,7 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 - **Browsers**: 2023+ Chrome/Edge/Firefox/Samsung Internet/Safari; older ones see an "update your browser" note.
   16 px fields (no iPhone zoom), light colour scheme forced.
 - **PWA**: installable, offline app shell, cached map tiles; reloads itself into new versions after a deploy.
-- **Logo**: A · Linked codes, full kit.
+- **Logo**: A · Linked codes, full kit. App icons are `public/icons/*-v2.png` (rendered straight from `brand/` SVGs; iPhone uses the full-bleed `haatmilao-ios-icon.svg`). Fixed 3 Dec: icons had been exported as a plain white square.
 
 ## Not built yet (in order)
 
@@ -71,6 +71,7 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
       `https://haatmilao.vercel.app/**` and `http://localhost:5173/**`
 - [ ] Logo: keep A (recommended) or ask for 3 new concepts
 - [ ] Check ICRPSET registration + payment (its deadline was 2 Dec) and that the team entry matches the repo
+- [ ] iPhone: delete the old Home Screen icon and add it again (Safari → Share → Add to Home Screen) to get the fixed icon
 - [ ] One-time hard refresh on own devices (Ctrl+Shift+R; on phone close all tabs and reopen) to drop the old offline copy
 
 ## Known issues / notes

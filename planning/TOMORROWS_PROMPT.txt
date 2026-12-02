@@ -49,6 +49,7 @@ THINGS I STILL HAVE TO DO MYSELF
   Redirect URLs https://haatmilao.vercel.app/** and http://localhost:5173/** → Save.
 - Logo: keep A (recommended) or ask for 3 new concepts.
 - Check ICRPSET registration + payment and that the team entry matches the repo.
+- iPhone: delete the old Home Screen icon and add it again (Safari → Share → Add to Home Screen).
 - On my own devices, once: Ctrl+Shift+R (phone: close all Haatmilao tabs and reopen) to drop the old offline copy.
 - Later: test on a real phone over mobile data; small user test with 3–5 people.
 
