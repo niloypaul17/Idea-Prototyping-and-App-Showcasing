@@ -1,7 +1,7 @@
 # Status: where everything is
 
 Updated after every big change, so anyone (or any new session) can see the current state at a glance.
-**Last updated: Wed 3 Dec 2026, night.** Deadline: **11:59 PM, Mon 8 Dec 2026** (5 days left).
+**Last updated: Wed 3 Dec 2026, end of day 2.** Deadline: **11:59 PM, Mon 8 Dec 2026** (5 days left).
 
 ## Live
 

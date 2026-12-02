@@ -19,7 +19,9 @@ One entry per working day, newest first. Written when the user says "stop for th
   wider pages and a list + map split. Browser fixes (iPhone zoom, Samsung dark mode, old-browser notice).
 - Fixed: sign-in jumping to /join; AI writing "The student needs…"; wallet "Held" label; app showing an old cached
   copy after a deploy (now reloads itself into new versions).
-- Pushed to GitHub as Arnob-HRes.
+- Fixed late: all installed app icons (iPhone Home Screen, Android) were a plain white square because the icon
+  export lost the ring cut-outs. Re-rendered from the brand SVGs as new `-v2` files, checked on the live site.
+- Everything pushed to GitHub as Arnob-HRes and deployed to Vercel.
 
 **Not done / waiting**
 
@@ -29,6 +31,7 @@ One entry per working day, newest first. Written when the user says "stop for th
 **Notes**
 
 - Dates in ROADMAP are only a guide now; we are ahead and follow the tiers.
+- Lesson: look at every exported icon after each export, not only the first time.
 - Gemini Flash was overloaded in testing; Groq key will make the AI faster and safer for the demo.
 - `planning/STATUS.md` added: one page with every URL, account, command, feature and open item.
 
