@@ -128,8 +128,8 @@ Reference: [Supabase docs](https://supabase.com/docs) and [pricing](https://supa
 | ------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------- |
 | GitHub (Arnob-HRes, collaborator on niloypaul17's repo) | Done                                                     | —                                                               |
 | Supabase Free                                           | Done                                                     | URL + publishable key in `.env.local` (connection tested 2 Dec) |
-| Google AI Studio (Gemini)                               | Done (secret `GEMINI_API_KEY` saved; key not tested yet) | Supabase Edge Function secret only                              |
-| Groq (optional)                                         | To do                                                    | Supabase Edge Function secret only                              |
+| Google AI Studio (Gemini)                               | Done, tested 3 Dec (AI writer works end to end)          | Supabase Edge Function secret only                              |
+| Groq (recommended)                                      | To do: add secret `GROQ_API_KEY` (faster, backup to Gemini) | Supabase Edge Function secret only                              |
 | Vercel Hobby                                            | To do                                                    | Env vars in the Vercel dashboard                                |
 
 Never paste keys into chat or commit them.
@@ -157,3 +157,10 @@ Never paste keys into chat or commit them.
 | 2026-12-03 | Name: **Haatmilao** (replaces Pashe)                                                                            | User's pick; zero web results, haatmilao.com and .app unregistered; the QR handshake is the app's main action |
 | 2026-12-03 | Idea = mix: keep the help network, add Relay Chain, Spare Minutes, Route Twins, QR Handshake                    | User wants an app unlike current ones; no consumer app found for relay chains or spare-minute matching        |
 | 2026-12-03 | Demo flow = 2-hop Relay Chain with QR handovers; backup = Ask → on-the-way helper                               | Shows the most unique feature to judges                                                                       |
+| 2026-12-03 | Tiers set the build order; calendar dates are only a guide                                                       | User: keep working, do not wait for the dates                                                                 |
+| 2026-12-03 | Matching, credits and handshake live in Postgres functions (SECURITY DEFINER, RLS everywhere)                  | One source of truth, safe from client tampering, free (no extra server)                                       |
+| 2026-12-03 | Exact location only for the matched pair; everyone else sees a ~200 m area                                     | Privacy by default for students meeting strangers                                                             |
+| 2026-12-03 | AI writer: Gemini (3 models tried in turn), Groq fallback, 7-day cache, 30 calls/hour per user                 | Stays inside free limits; Gemini Flash was overloaded during testing                                          |
+| 2026-12-03 | Email confirmation off in Supabase Auth                                                                        | Free Supabase email only reaches team members; verified badge comes from .edu/.ac.bd emails instead           |
+| 2026-12-03 | Chat photos in a private Supabase Storage bucket, compressed to ~200 KB in the browser                         | Saves mobile data and the 1 GB free storage                                                                   |
+| 2026-12-03 | Temporary app icon = logo concept A (linked codes) until the team picks a logo                                 | The PWA needs an icon now; easy to swap                                                                       |

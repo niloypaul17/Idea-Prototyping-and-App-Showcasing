@@ -1,6 +1,8 @@
 # Roadmap (2 Dec → 8 Dec 2026)
 
 Six days. Polish ONE core flow instead of building many half-done features.
+
+> **3 Dec:** we are ahead. Days 2–5 core work is done (backend + all screens, tested end to end). Dates are only a guide now: tiers set the order (user, 3 Dec).
 Tick items as they are done. Move unfinished items to the next day.
 
 ## Day 1: Tue 2 Dec (Setup) ✔
@@ -13,33 +15,40 @@ Tick items as they are done. Move unfinished items to the next day.
 ## Day 2: Wed 3 Dec (Idea, design, data)
 
 - [x] User sends project details → fill [PROJECT_DETAILS.md](PROJECT_DETAILS.md) (idea in [IDEA.md](IDEA.md))
-- [ ] Write the 5-line design direction ([DESIGN_GUIDE.md](DESIGN_GUIDE.md))
+- [x] Write the 5-line design direction ([DESIGN_GUIDE.md](DESIGN_GUIDE.md))
 - [x] Name chosen: **Haatmilao** (idea: help network + Relay Chain, Spare Minutes, Route Twins, QR Handshake)
-- [ ] Logo with `/logo-design:logo-design` → SVG, favicon, PWA icons
+- [ ] Logo with `/logo-design:logo-design` → SVG, favicon, PWA icons (concepts done; temporary icon = concept A; **team must pick**, then build the kit)
 - [x] User: Supabase project + keys in `.env.local`, Gemini key
-- [ ] Database schema, SQL migrations, strict RLS, indexes
-- [ ] Auth: email/password (+ Google), protected routes
+- [x] Database schema, SQL migrations, strict RLS, indexes
+- [x] Auth: email/password (+ Google), protected routes
 
 ## Day 3: Thu 4 Dec (Core flow)
 
-- [ ] Mobile shell: bottom navigation, pages, design tokens
-- [ ] Core demo flow working end to end with real data
-- [ ] Loading, empty and error states for that flow
-- [ ] Image compression before upload (if the flow uses images)
+- [x] Mobile shell: bottom navigation, pages, design tokens
+- [x] Core demo flow working end to end with real data
+- [x] Loading, empty and error states for that flow
+- [x] Image compression before upload (if the flow uses images)
 
 ## Day 4: Fri 5 Dec (AI)
 
-- [ ] One Edge Function: Gemini first, Groq fallback, friendly errors
-- [ ] Per-user rate limit + response cache to stay inside free limits
-- [ ] `src/lib/ai.ts` client wrapper, AI result shown in the core flow
+- [x] One Edge Function: Gemini first, Groq fallback, friendly errors
+- [x] Per-user rate limit + response cache to stay inside free limits
+- [x] `src/lib/ai.ts` client wrapper, AI result shown in the core flow
 
 ## Day 5: Sat 6 Dec (Complete and polish)
 
-- [ ] Realtime where it helps the demo
-- [ ] Dashboard, profile, About/Impact page (problem, solution, SDGs)
-- [ ] Seed script with realistic demo data
-- [ ] PWA (vite-plugin-pwa), app icon
-- [ ] `/unslop` pass on every screen; check at 375px and 414px
+- [x] Realtime where it helps the demo
+- [x] Dashboard, profile, About/Impact page (problem, solution, SDGs)
+- [x] Seed script with realistic demo data
+- [x] PWA (vite-plugin-pwa), app icon
+- [ ] `/unslop` pass on every screen; check at 375px and 414px (first check done 3 Dec: no sideways scroll, screenshots in `docs/screenshots/`; full pass after the innovations)
+
+## Next: the innovations (Tier 2, in this order)
+
+- [ ] **Relay Chain**: split a long delivery into hops by people already travelling; QR handover at each hop; live status
+- [ ] **Spare Minutes**: “I have 10 free minutes at the library” → quick asks nearby
+- [ ] **Route Twins**: people with the same daily route (repeat_daily trips) find each other; women-only option
+- [ ] Groq fallback key added (user) and tested
 
 ## Day 6: Sun 7 Dec (Prove it and ship)
 
