@@ -2,7 +2,7 @@
 Written: Day 2, Wed 3 Dec 2026 (idea and name decided)
 Days left until the 8 Dec 11:59 PM deadline: 5
 
-We are continuing the project "Pashe" for JARVIS 5.0 and ICRPSET 2026 in
+We are continuing the project "Haatmilao" for JARVIS 5.0 and ICRPSET 2026 in
 "C:\Compitation\JARVIS 5.0 and ICRPSET\jarvis-project"
 (GitHub: https://github.com/niloypaul17/Idea-Prototyping-and-App-Showcasing).
 
@@ -12,18 +12,19 @@ Then read CLAUDE.md, planning/IDEA.md, planning/PROJECT_DETAILS.md, planning/ROA
 WHERE WE ARE
 - Starter app builds clean (React 19 + Vite + TS + Tailwind v4 + Supabase client).
 - Supabase project and keys done; Gemini key saved as a Supabase secret (not tested yet).
-- Idea chosen and written up in planning/IDEA.md: Pashe, a location-based peer help network
-  with on-the-way matching, time credits, AI request writer, trust & safety, many help categories.
+- Idea chosen and written up in planning/IDEA.md: Haatmilao, a location-based help network that rides
+  along your day. Innovations: Relay Chain (items handed along people's routes), Spare Minutes,
+  Route Twins, QR Handshake, on-the-way matching. Plus time credits, AI request writer, trust & safety.
 - Team and competition rules are in planning/PROJECT_DETAILS.md.
 
 NEXT GOALS (build Tier 1, the demo core, from IDEA.md)
 1. Design direction (5 lines) in planning/DESIGN_GUIDE.md, then the logo with /logo-design:logo-design.
 2. Database schema as SQL migrations with strict RLS: profiles, circles, members, posts, matches,
-   messages, credit ledger, ratings, place status.
+   messages, credit ledger, ratings, place status, saved routes, relays + relay hops, handshakes.
 3. Auth (email/password + Google), protected routes, mobile shell with bottom navigation.
 4. Map (Leaflet + OpenStreetMap) with blurred locations, Ask/Offer posts, on-the-way matching.
 5. AI Edge Function (Gemini, Groq fallback) for the request writer.
-6. Accept → chat → done → credits (escrow) → rating.
+6. Accept → chat → QR handshake → credits (escrow) → rating. Then Tier 2: Relay Chain planner.
 Run the build after each step and fix errors. Pull before pushing, and ask before pushing.
 
 THINGS I STILL HAVE TO DO MYSELF

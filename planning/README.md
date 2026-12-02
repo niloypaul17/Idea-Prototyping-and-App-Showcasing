@@ -4,7 +4,7 @@ Everything about planning the project, kept in one place.
 
 | File                                         | What it holds                                                                    |
 | -------------------------------------------- | -------------------------------------------------------------------------------- |
-| [IDEA.md](IDEA.md)                           | The idea (Pashe): problem, features, SDGs, build tiers                           |
+| [IDEA.md](IDEA.md)                           | The idea (Haatmilao): problems, innovations, features, SDGs, build tiers         |
 | [PROJECT_DETAILS.md](PROJECT_DETAILS.md)     | Team, competition rules, build requirements, accounts, checklists, decisions log |
 | [ROADMAP.md](ROADMAP.md)                     | Day-by-day plan until the 8 Dec deadline                                         |
 | [DESIGN_GUIDE.md](DESIGN_GUIDE.md)           | Design direction, logo rules and unslop rules                                    |

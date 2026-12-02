@@ -1,6 +1,6 @@
 # Project rules for Claude
 
-**Pashe**: competition app for JARVIS 5.0 (Track 3) and ICRPSET 2026. Deadline: 11:59 PM, 8 Dec 2026.
+**Haatmilao**: competition app for JARVIS 5.0 (Track 3) and ICRPSET 2026. Deadline: 11:59 PM, 8 Dec 2026.
 
 ## Always
 
@@ -15,7 +15,7 @@
 
 - Follow `planning/DESIGN_GUIDE.md`. Mobile-first at 375–414px, no horizontal scroll, bottom navigation.
 - Run the `/unslop` skill on each screen once it is built, so nothing looks AI-generated.
-- Make the logo with the `/logo-design:logo-design` skill (name: Pashe).
+- Make the logo with the `/logo-design:logo-design` skill (name: Haatmilao).
 
 ## "Stop for the day"
 
