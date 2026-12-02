@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router'
 import './index.css'
 import App from './App'
 import { SessionProvider } from './hooks/useSession'
+import { startPwa } from './lib/pwa'
 
 // index.html shows an "update your browser" message on browsers that cannot draw the styles; keep it.
 const modernBrowser = window.CSS?.supports?.('color', 'color-mix(in srgb, red, blue)')
@@ -18,3 +19,5 @@ if (modernBrowser)
       </BrowserRouter>
     </StrictMode>,
   )
+
+if (modernBrowser) startPwa()
