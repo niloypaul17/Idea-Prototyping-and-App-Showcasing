@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment files (never commit real keys)
+.env
+.env.local
+.env.*.local
+
+# Vercel
+.vercel
+
+# Supabase local temp
+supabase/.temp
+
+# Local code graph (graphify)
+graphify-out/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
