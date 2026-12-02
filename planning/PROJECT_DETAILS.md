@@ -130,7 +130,7 @@ Reference: [Supabase docs](https://supabase.com/docs) and [pricing](https://supa
 | Supabase Free                                           | Done                                                     | URL + publishable key in `.env.local` (connection tested 2 Dec) |
 | Google AI Studio (Gemini)                               | Done, tested 3 Dec (AI writer works end to end)          | Supabase Edge Function secret only                              |
 | Groq (recommended)                                      | To do: add secret `GROQ_API_KEY` (faster, backup to Gemini) | Supabase Edge Function secret only                              |
-| Vercel Hobby                                            | To do                                                    | Env vars in the Vercel dashboard                                |
+| Vercel Hobby (arnob-hres)                               | Done 3 Dec: live at https://haatmilao.vercel.app          | VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY in Vercel (public values only) |
 
 Never paste keys into chat or commit them.
 
@@ -164,3 +164,4 @@ Never paste keys into chat or commit them.
 | 2026-12-03 | Email confirmation off in Supabase Auth                                                                        | Free Supabase email only reaches team members; verified badge comes from .edu/.ac.bd emails instead           |
 | 2026-12-03 | Chat photos in a private Supabase Storage bucket, compressed to ~200 KB in the browser                         | Saves mobile data and the 1 GB free storage                                                                   |
 | 2026-12-03 | Temporary app icon = logo concept A (linked codes) until the team picks a logo                                 | The PWA needs an icon now; easy to swap                                                                       |
+| 2026-12-03 | Deploy with the Vercel CLI from this PC (`npx vercel deploy --prod`), not GitHub auto-deploy                    | The repo belongs to niloypaul17; the CLI needs no access to his account. `.vercelignore` keeps .env files out |

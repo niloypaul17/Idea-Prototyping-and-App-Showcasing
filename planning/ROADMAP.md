@@ -55,7 +55,8 @@ Tick items as they are done. Move unfinished items to the next day.
 - [ ] Evaluation script → AI metrics (accuracy/relevance, response time) for ICRPSET
 - [ ] Small user test (3–5 people), record the numbers
 - [ ] README as a short project report with screenshots
-- [ ] Deploy on Vercel, test on a real phone over mobile data
+- [x] Deploy on Vercel → https://haatmilao.vercel.app (3 Dec, all screens checked at 375/414 px)
+- [ ] Test on a real phone over mobile data
 
 ## Day 7: Mon 8 Dec (Submit)
 
