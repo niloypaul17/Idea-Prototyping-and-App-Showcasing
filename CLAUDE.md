@@ -5,7 +5,8 @@
 ## Always
 
 - **100% free.** Only free, open-source tools and free tiers. If something needs a card or a paid plan, stop, say so, and suggest a free alternative.
-- Read `planning/IDEA.md`, `planning/PROJECT_DETAILS.md` and `planning/ROADMAP.md` at the start of a session. Record new decisions in the decisions log in `PROJECT_DETAILS.md`.
+- Read `planning/STATUS.md`, `planning/IDEA.md`, `planning/PROJECT_DETAILS.md` and `planning/ROADMAP.md` at the start of a session. Record new decisions in the decisions log in `PROJECT_DETAILS.md`.
+- Keep track of everything: after every big change (feature, deploy, fix, new account or decision), update `planning/STATUS.md`, tick `planning/ROADMAP.md` and refresh `planning/TOMORROWS_PROMPT.txt`, not only at "stop for the day".
 - Commit as Arnob-HRes (the global git identity). Don't add a repo-local user.name/email. Always `git pull` before starting work and again right before pushing (the repo gets updates from other sessions). Ask before pushing.
 - Never put API keys in client code or commits. Gemini/Groq keys are Supabase Edge Function secrets only.
 - Keep code simple and commented where useful: the user must explain every file in Q&A.

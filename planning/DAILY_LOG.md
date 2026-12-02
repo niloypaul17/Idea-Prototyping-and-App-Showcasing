@@ -2,6 +2,36 @@
 
 One entry per working day, newest first. Written when the user says "stop for the day".
 
+## Day 2: Wed 3 Dec 2026
+
+**Done**
+
+- Idea and name: **Haatmilao** (হাত মেলাও), peer help that rides along your day. Planning files filled in.
+- Accounts: Supabase (connected, CLI linked), Gemini (key as Supabase secret, tested), Vercel Hobby (`arnob-hres`).
+- Backend: core migration (all tables, strict RLS, matching/credits/handshake functions, seed circle AIUB26) and
+  chat-photos storage migration, both applied. AI writer Edge Function deployed and tested (Gemini model fallback).
+  `scripts/e2e-flow.mjs` passes every step: join → AI → post → trip → suggestions → accept → chat → QR → rating.
+- Frontend: every screen of the core flow, realtime status and chat, photo compression, voice input, PWA.
+- Demo data: 6 demo people, 6 requests, 3 trips (`scripts/seed-demo.mjs`).
+- Logo: concept A (Linked codes) chosen and redrawn with real cut-outs; full kit in `brand/` with board and guide.
+- Deployed: **https://haatmilao.vercel.app**, checked at 320–1440 px on the live site.
+- Responsive for every device: phones keep the 375–414 px design + bottom nav; tablets/laptops get a side nav,
+  wider pages and a list + map split. Browser fixes (iPhone zoom, Samsung dark mode, old-browser notice).
+- Fixed: sign-in jumping to /join; AI writing "The student needs…"; wallet "Held" label; app showing an old cached
+  copy after a deploy (now reloads itself into new versions).
+- Pushed to GitHub as Arnob-HRes.
+
+**Not done / waiting**
+
+- Relay Chain, Spare Minutes, Route Twins (next).
+- User: Groq key, Supabase URL configuration, logo keep/redo, ICRPSET registration check.
+
+**Notes**
+
+- Dates in ROADMAP are only a guide now; we are ahead and follow the tiers.
+- Gemini Flash was overloaded in testing; Groq key will make the AI faster and safer for the demo.
+- `planning/STATUS.md` added: one page with every URL, account, command, feature and open item.
+
 ## Day 1: Tue 2 Dec 2026
 
 **Done**

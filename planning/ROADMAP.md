@@ -3,7 +3,7 @@
 Six days. Polish ONE core flow instead of building many half-done features.
 
 > **3 Dec:** we are ahead. Days 2–5 core work is done (backend + all screens, tested end to end). Dates are only a guide now: tiers set the order (user, 3 Dec).
-Tick items as they are done. Move unfinished items to the next day.
+> Tick items as they are done. Move unfinished items to the next day.
 
 ## Day 1: Tue 2 Dec (Setup) ✔
 
@@ -42,6 +42,8 @@ Tick items as they are done. Move unfinished items to the next day.
 - [x] Seed script with realistic demo data
 - [x] PWA (vite-plugin-pwa), app icon
 - [ ] `/unslop` pass on every screen; check at 375px and 414px (first check done 3 Dec: no sideways scroll, screenshots in `docs/screenshots/`; full pass after the innovations)
+- [x] Works on every device and browser: phone design kept at 375–414 px, side nav + list/map split on tablets and laptops (3 Dec)
+- [x] App reloads itself into new versions after a deploy (3 Dec)
 
 ## Next: the innovations (Tier 2, in this order)
 
@@ -49,6 +51,7 @@ Tick items as they are done. Move unfinished items to the next day.
 - [ ] **Spare Minutes**: “I have 10 free minutes at the library” → quick asks nearby
 - [ ] **Route Twins**: people with the same daily route (repeat_daily trips) find each other; women-only option
 - [ ] Groq fallback key added (user) and tested
+- [ ] Logo: user to confirm A or ask for new concepts
 
 ## Day 6: Sun 7 Dec (Prove it and ship)
 

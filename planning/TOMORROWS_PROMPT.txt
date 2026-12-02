@@ -1,34 +1,55 @@
 === NEXT SESSION PROMPT (paste this to start the next session) ===
-Written: Day 2, Wed 3 Dec 2026 (idea and name decided)
+Written: Day 2, Wed 3 Dec 2026 (night)
 Days left until the 8 Dec 11:59 PM deadline: 5
 
-We are continuing the project "Haatmilao" for JARVIS 5.0 and ICRPSET 2026 in
+We are continuing "Haatmilao" (হাত মেলাও, "shake hands") for JARVIS 5.0 (Track 3) and ICRPSET 2026, in
 "C:\Compitation\JARVIS 5.0 and ICRPSET\jarvis-project"
-(GitHub: https://github.com/niloypaul17/Idea-Prototyping-and-App-Showcasing).
+GitHub: https://github.com/niloypaul17/Idea-Prototyping-and-App-Showcasing  ·  Live: https://haatmilao.vercel.app
 
-FIRST run `git pull`. The repo gets updates from other sessions.
-Then read CLAUDE.md, planning/IDEA.md, planning/PROJECT_DETAILS.md, planning/ROADMAP.md, planning/DESIGN_GUIDE.md.
+FIRST
+1. `git pull` (the repo also gets updates from teammates and other sessions).
+2. Read CLAUDE.md, then planning/STATUS.md (start here: URLs, accounts, demo users, commands, what is built,
+   open items), then planning/IDEA.md, planning/PROJECT_DETAILS.md (decisions log), planning/ROADMAP.md,
+   planning/DESIGN_GUIDE.md, brand/README.md.
+3. In a fresh terminal Node may be missing from PATH:
+   PowerShell: $env:Path = "C:\Program Files\nodejs;" + $env:Path    Bash: export PATH="/c/Program Files/nodejs:$PATH"
 
-WHERE WE ARE
-- Starter app builds clean (React 19 + Vite + TS + Tailwind v4 + Supabase client).
-- Supabase project and keys done; Gemini key saved as a Supabase secret (not tested yet).
-- Idea chosen and written up in planning/IDEA.md: Haatmilao, a location-based help network that rides
-  along your day. Innovations: Relay Chain (items handed along people's routes), Spare Minutes,
-  Route Twins, QR Handshake, on-the-way matching. Plus time credits, AI request writer, trust & safety.
-- Team and competition rules are in planning/PROJECT_DETAILS.md.
+WHERE WE ARE (all working, tested, deployed and pushed)
+- Backend on Supabase: tables with strict RLS, on-the-way matching, escrow time credits, QR handshake, ratings,
+  trips, presence, private chat photos. scripts/e2e-flow.mjs passes end to end.
+- AI request writer Edge Function (Gemini with model fallback; Groq fallback once its key is added), cache + rate limit.
+- All core screens: welcome, auth, circles, Nearby, Ask (text/voice → AI card), request page (suggestions, accept,
+  realtime chat + photos, QR handshake, rating), My way, Credits, Me (Proof of Help), About & impact.
+- Responsive: phones < 768 px keep the competition design (375–414 px, bottom nav, checked down to 320 px);
+  tablets/laptops get a side nav and list + map split. Browser fixes and an old-browser notice. PWA installable and
+  reloads itself into new versions after each deploy.
+- Logo final: A · Linked codes (brand/). Demo data seeded (6 people, circle code AIUB26).
+- The user has permitted Supabase migrations/function deploys (--yes) and Vercel production deploys for this build.
 
-NEXT GOALS (build Tier 1, the demo core, from IDEA.md)
-1. Design direction (5 lines) in planning/DESIGN_GUIDE.md, then the logo with /logo-design:logo-design.
-2. Database schema as SQL migrations with strict RLS: profiles, circles, members, posts, matches,
-   messages, credit ledger, ratings, place status, saved routes, relays + relay hops, handshakes.
-3. Auth (email/password + Google), protected routes, mobile shell with bottom navigation.
-4. Map (Leaflet + OpenStreetMap) with blurred locations, Ask/Offer posts, on-the-way matching.
-5. AI Edge Function (Gemini, Groq fallback) for the request writer.
-6. Accept → chat → QR handshake → credits (escrow) → rating. Then Tier 2: Relay Chain planner.
-Run the build after each step and fix errors. Pull before pushing, and ask before pushing.
+NEXT GOALS (in this order; run `npm run build` after each step, then deploy and check screenshots)
+1. Relay Chain (headline innovation): a delivery split into hops carried by people already travelling.
+   - Migration: relays + relay_hops tables (RLS), function to plan hops from active trips (time windows, 600 m corridor),
+     accept a hop, QR handover per hop (reuse handshake logic), credits split per hop.
+   - UI: "Relay" option in Ask for category relay, a relay timeline on the request page (hops, who, ETA, status),
+     live updates via realtime. Seed a 2-hop demo relay (Kuril → Kuratoli → AIUB library).
+   - This is the main demo flow (IDEA.md). Backup demo: Ask → on-the-way helper → chat → QR → credits.
+2. Spare Minutes: "I have 10 free minutes at <place>" → show quick asks nearby that fit.
+3. Route Twins: match people with the same repeat_daily route; women-only option.
+4. /unslop pass on every screen (375 and 414 px), fix what it finds.
+5. Evaluation script for ICRPSET (AI accuracy on a labelled set + response times from ai_requests) → numbers in README.
+6. README as a short project report with screenshots; update docs/screenshots.
+After each feature: update planning/STATUS.md, ROADMAP.md, PROJECT_DETAILS.md decisions, commit as Arnob-HRes,
+`git pull`, ask before pushing, deploy with `npx vercel deploy --prod --yes`.
 
 THINGS I STILL HAVE TO DO MYSELF
-- Optional: Groq API key (as a Supabase secret)
-- Sign up to Vercel (Hobby) with GitHub
+- Groq key (free, no card): console.groq.com → sign in → API Keys → Create API Key (name: haatmilao) → Copy.
+  Then supabase.com/dashboard → project "Jarvis 5.0 & ICPRSET" → Edge Functions → Secrets →
+  Name GROQ_API_KEY, Value = the key → Save. Then tell Claude "groq done" so it can test.
+- Supabase → Authentication → URL Configuration: Site URL https://haatmilao.vercel.app ;
+  Redirect URLs https://haatmilao.vercel.app/** and http://localhost:5173/** → Save.
+- Logo: keep A (recommended) or ask for 3 new concepts.
+- Check ICRPSET registration + payment and that the team entry matches the repo.
+- On my own devices, once: Ctrl+Shift+R (phone: close all Haatmilao tabs and reopen) to drop the old offline copy.
+- Later: test on a real phone over mobile data; small user test with 3–5 people.
 
-When I say "stop for the day": follow the "Stop for the day" steps in CLAUDE.md.
+When I say "stop for the day": follow the "Stop for the day" steps in CLAUDE.md, and keep planning/STATUS.md current.

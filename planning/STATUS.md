@@ -1,0 +1,84 @@
+# Status: where everything is
+
+Updated after every big change, so anyone (or any new session) can see the current state at a glance.
+**Last updated: Wed 3 Dec 2026, night.** Deadline: **11:59 PM, Mon 8 Dec 2026** (5 days left).
+
+## Live
+
+| What            | Where                                                                                   |
+| --------------- | --------------------------------------------------------------------------------------- |
+| Live app        | https://haatmilao.vercel.app (Vercel Hobby, account `arnob-hres`, project `haatmilao`)  |
+| Code            | https://github.com/niloypaul17/Idea-Prototyping-and-App-Showcasing (branch `main`)      |
+| Database + auth | Supabase project "Jarvis 5.0 & ICPRSET", ref `hgvqfpjllyqdpzcursum`                     |
+| AI              | Supabase Edge Function `ai-writer` (Gemini; Groq fallback once `GROQ_API_KEY` is added) |
+| Logo + brand    | `brand/` (usage guide in `brand/README.md`, board slides in `brand/board/`)             |
+| Screenshots     | `docs/screenshots/<width>/` (375, 414, 768, 1440)                                       |
+
+## Demo accounts (password = `DEMO_PASSWORD` in `.env.local`, never committed)
+
+Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
+`mitu.demo` (Mitu Rahman), `rafi.demo` (Rafi Hasan, recursion/DS/C++, walks Kuril → Kuratoli),
+`nusrat.demo` (Nusrat Jahan, Figma), `tanvir.demo` (Tanvir Ahmed, drives to Banani),
+`sadia.demo` (Sadia Islam, blood donor), `arif.demo` (Arif Chowdhury, bus from Bashundhara).
+
+## Commands (in the project folder; in a fresh terminal first run `$env:Path = "C:\Program Files\nodejs;" + $env:Path`)
+
+| Task                                | Command                                                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Run locally                         | `npm run dev` → http://localhost:5173                                                                  |
+| Build / lint                        | `npm run build` · `npm run lint`                                                                       |
+| Publish to the live site            | `npx vercel deploy --prod --yes`                                                                       |
+| Apply new database migrations       | `npx supabase db push --remote --yes`                                                                  |
+| Deploy the AI function              | `npx supabase functions deploy ai-writer --remote --no-verify-jwt --use-api --yes`                     |
+| Re-seed demo data (safe to repeat)  | `node scripts/seed-demo.mjs`                                                                           |
+| End-to-end backend test             | `node scripts/e2e-flow.mjs`                                                                            |
+| Screenshots + sideways-scroll check | `node scripts/screenshots.mjs [url] [widths]` e.g. `https://haatmilao.vercel.app 320,375,414,768,1440` |
+
+## Built and working
+
+- **Backend** (`supabase/migrations/`): profiles, circles, posts, exact locations (only for the matched pair),
+  chat messages + private chat photos, escrow credit ledger, QR handshakes, ratings, trips, presence, AI log.
+  Strict RLS everywhere; matching, credits and handshake run in Postgres functions.
+- **On-the-way matching** (`suggest_helpers`, `posts_on_my_way`): routes within 600 m, ranked by ETA, detour,
+  skills, rating, verification, with a plain reason.
+- **AI request writer** (`ai-writer`): Bangla/English/Banglish → category, title, details (first person), tags,
+  urgency, minutes, credits, place, safety check, study hint. Gemini (3 models in turn), Groq fallback,
+  7-day cache, 30 calls/hour per user, every call logged.
+- **Screens**: welcome, sign in/up, circles (join/create), Nearby (map + list + filters), Ask (text/voice → AI card),
+  request page (suggestions, accept, live chat + photos, QR handshake, rating), My way, Credits, Me (Proof of Help),
+  About & impact (live numbers, SDGs).
+- **Devices**: phones < 768 px use the competition design (375–414 px, bottom nav), checked down to 320 px;
+  tablets/laptops get a side nav, wider pages, list + map split. No sideways scroll at any width tested.
+- **Browsers**: 2023+ Chrome/Edge/Firefox/Samsung Internet/Safari; older ones see an "update your browser" note.
+  16 px fields (no iPhone zoom), light colour scheme forced.
+- **PWA**: installable, offline app shell, cached map tiles; reloads itself into new versions after a deploy.
+- **Logo**: A · Linked codes, full kit.
+
+## Not built yet (in order)
+
+1. **Relay Chain** (headline innovation): split a delivery into hops by people already travelling, QR handover per hop.
+2. **Spare Minutes**: "I have 10 free minutes at the library" → quick asks nearby.
+3. **Route Twins**: people with the same daily route (`repeat_daily` trips) find each other; women-only option.
+4. `/unslop` full pass on every screen after the innovations.
+5. Evaluation script (AI accuracy + response time from `ai_requests`) for ICRPSET.
+6. README as a short project report (problem, solution, architecture, AI method, evaluation, SDGs, setup, screenshots).
+7. Small user test (3–5 people), real-phone test on mobile data, demo video (40 s–2 min), Drive folder, submission.
+
+## Waiting on the user
+
+- [ ] Groq API key → Supabase **Edge Functions → Secrets** as `GROQ_API_KEY` (steps in TOMORROWS_PROMPT.txt)
+- [ ] Supabase **Authentication → URL Configuration**: Site URL `https://haatmilao.vercel.app`; redirect URLs
+      `https://haatmilao.vercel.app/**` and `http://localhost:5173/**`
+- [ ] Logo: keep A (recommended) or ask for 3 new concepts
+- [ ] Check ICRPSET registration + payment (its deadline was 2 Dec) and that the team entry matches the repo
+- [ ] One-time hard refresh on own devices (Ctrl+Shift+R; on phone close all tabs and reopen) to drop the old offline copy
+
+## Known issues / notes
+
+- Supabase Free pauses after 7 days idle: open the app before demo day.
+- Free Supabase email only reaches team members, so email confirmation is off.
+- Gemini Flash sometimes says "high demand"; the function falls back to other models (and Groq once the key is set).
+- Lint: 9 style warnings (setState in effects, fast-refresh exports), no errors.
+- Someone on the live site posted "General greeting and connection" (Adda, marked urgent, ~104 km away). Real data,
+  not demo data: leave it, or remove it from the Supabase table editor before the demo.
+- GitHub pushes do not auto-deploy (repo is on niloypaul17's account); publish with the Vercel command above.
