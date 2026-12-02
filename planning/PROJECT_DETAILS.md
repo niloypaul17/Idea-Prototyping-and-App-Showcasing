@@ -54,13 +54,13 @@ React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 · Supabase Free (Auth, Postg
 
 ## Accounts and keys
 
-| Service                                                 | Status | Where the key lives                |
-| ------------------------------------------------------- | ------ | ---------------------------------- |
-| GitHub (Arnob-HRes, collaborator on niloypaul17's repo) | Done   | —                                  |
-| Supabase Free                                           | To do  | URL + anon key in `.env.local`     |
-| Google AI Studio (Gemini)                               | To do  | Supabase Edge Function secret only |
-| Groq (optional)                                         | To do  | Supabase Edge Function secret only |
-| Vercel Hobby                                            | To do  | Env vars in the Vercel dashboard   |
+| Service                                                 | Status                                                   | Where the key lives                                             |
+| ------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------- |
+| GitHub (Arnob-HRes, collaborator on niloypaul17's repo) | Done                                                     | —                                                               |
+| Supabase Free                                           | Done                                                     | URL + publishable key in `.env.local` (connection tested 2 Dec) |
+| Google AI Studio (Gemini)                               | Done (secret `GEMINI_API_KEY` saved; key not tested yet) | Supabase Edge Function secret only                              |
+| Groq (optional)                                         | To do                                                    | Supabase Edge Function secret only                              |
+| Vercel Hobby                                            | To do                                                    | Env vars in the Vercel dashboard                                |
 
 Never paste keys into chat or commit them.
 

@@ -15,7 +15,7 @@ Tick items as they are done. Move unfinished items to the next day.
 - [ ] User sends project details → fill [PROJECT_DETAILS.md](PROJECT_DETAILS.md)
 - [ ] Write the 5-line design direction ([DESIGN_GUIDE.md](DESIGN_GUIDE.md))
 - [ ] Logo with `/logo-design:logo-design` → SVG, favicon, PWA icons
-- [ ] User: Supabase project + keys in `.env.local`, Gemini key
+- [x] User: Supabase project + keys in `.env.local`, Gemini key
 - [ ] Database schema, SQL migrations, strict RLS, indexes
 - [ ] Auth: email/password (+ Google), protected routes
 
