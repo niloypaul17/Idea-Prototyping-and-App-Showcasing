@@ -1,0 +1,12 @@
+# Files Vercel never needs. Keeps secrets (.env.local has DEMO_PASSWORD) off the server.
+.env
+.env.*
+!.env.example
+node_modules
+dist
+docs
+planning
+scripts
+supabase
+graphify-out
+.vscode
