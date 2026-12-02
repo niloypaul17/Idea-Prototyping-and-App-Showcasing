@@ -1,7 +1,7 @@
 # JARVIS Project
 
 Mobile-first web app for **JARVIS 5.0 (Track 3: Peer Skill-Swap & Micro-Help Hub)** and **ICRPSET 2026**.
-**100% free stack**: free tiers only, no credit card anywhere. The full brief is in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
+**100% free stack**: free tiers only, no credit card anywhere. The full brief is in [planning/PROJECT_CONTEXT.md](planning/PROJECT_CONTEXT.md).
 
 ## Stack
 React 19 + Vite + TypeScript + Tailwind CSS v4 · Supabase (Auth, Postgres + RLS, Realtime, Storage, Edge Functions) · Gemini (Groq fallback) · Vercel Hobby

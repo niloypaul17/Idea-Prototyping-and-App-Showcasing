@@ -1,0 +1,38 @@
+=== TOMORROW'S PROMPT (paste this to start the next session) ===
+Written: end of Day 1, Tue 2 Dec 2026
+For: Day 2, Wed 3 Dec 2026. Days left until the 8 Dec 11:59 PM deadline: 6
+
+We are continuing the JARVIS 5.0 / ICRPSET 2026 project in
+"C:\Compitation\JARVIS 5.0 and ICRPSET\jarvis-project".
+
+Before doing anything, read:
+1. CLAUDE.md (project rules)
+2. planning/PROJECT_DETAILS.md (all details and decisions)
+3. planning/ROADMAP.md (day-by-day plan)
+4. planning/DESIGN_GUIDE.md (unslop rules, logo rules)
+5. planning/DAILY_LOG.md (what happened so far)
+
+RULE: everything must stay 100% free. If anything needs a card or a paid plan, stop and suggest a free option.
+
+WHERE WE ARE
+- Setup is complete: React 19 + Vite + TypeScript + Tailwind v4 + Supabase client, builds clean.
+- Git pushes as Arnob-HRes. Some local commits are not pushed yet: ask me before pushing.
+- No project idea chosen yet. No accounts beyond GitHub yet.
+
+TODAY'S GOALS (Day 2)
+1. I will send the project details: name, problem, core demo flow, features, SDG goals.
+   Fill planning/PROJECT_DETAILS.md with them.
+2. Write the 5-line design direction in planning/DESIGN_GUIDE.md.
+3. Make the logo with /logo-design:logo-design (SVG, favicon, PWA icons).
+4. Walk me through creating the Supabase project and putting the keys in .env.local, and getting a Gemini key.
+5. Write the database schema as SQL migrations with strict RLS, then auth (email/password + Google) and protected routes.
+Run the build after each step and fix errors.
+
+THINGS I STILL HAVE TO DO MYSELF
+- Create Supabase (Free) project; paste URL + anon key into .env.local
+- Get Gemini API key from Google AI Studio (do not paste it in chat)
+- Optional: Groq API key
+- Sign up to Vercel (Hobby) with GitHub
+
+When I say "stop for the day": update planning/DAILY_LOG.md, planning/ROADMAP.md,
+planning/PROJECT_DETAILS.md and rewrite this file for the next day, then commit.

@@ -2,4 +2,4 @@ dist
 node_modules
 package-lock.json
 supabase/.temp
-PROJECT_CONTEXT.md
+planning/PROJECT_CONTEXT.md
