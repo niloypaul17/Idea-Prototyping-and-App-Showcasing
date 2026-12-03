@@ -403,8 +403,8 @@ html.theme-fade *::after {
 }
 
 /* Home dashboard (Dashboard.tsx). Under 1100 px: one centred column in DOM order (streak, numbers,
-   ring, quick actions, My way + in progress, nearby). From 1100 px: streak and numbers side by side at
-   the same height, the six quick actions in one row, the ring across, then mine | nearby. No part
+   ring, My way + in progress, nearby). From 1100 px: streak and numbers side by side at
+   the same height, the ring across, then mine | nearby. No part
    spans rows, so nothing is stretched out of proportion when the window changes size. */
 .dash-grid {
   display: grid;
@@ -415,7 +415,6 @@ html.theme-fade *::after {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       'streak stats'
-      'quick quick'
       'ring ring'
       'mine nearby';
   }
@@ -427,9 +426,6 @@ html.theme-fade *::after {
   }
   .dash-stats {
     grid-area: stats;
-  }
-  .dash-quick {
-    grid-area: quick;
   }
   .dash-ring {
     grid-area: ring;

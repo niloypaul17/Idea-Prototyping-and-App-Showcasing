@@ -19,7 +19,7 @@ WHERE WE ARE (all working, tested and deployed; check `git status`/`git log orig
 - Backend on Supabase: tables with strict RLS, on-the-way matching, escrow time credits, QR handshake, ratings,
   trips, presence, private chat photos. scripts/e2e-flow.mjs passes end to end.
 - AI request writer Edge Function (Gemini with model fallback; Groq fallback once its key is added), cache + rate limit.
-- All core screens + welcome page with handshake logo, liquid glass, Light/Dark/System themes (Me -> Appearance),
+- All core screens + welcome page with handshake logo, liquid glass, Light/Dark/System themes (Settings -> Appearance),
   animated logo in the app bars, stay-signed-in until Sign out.
 - RELAY CHAIN DONE (3 Dec late night): Ask -> category Relay -> "Deliver to"; request page -> Plan the relay
   (Edge Function relay-plan + supabase/functions/_shared/relay.ts, 8 unit tests) -> Ask these carriers -> carriers

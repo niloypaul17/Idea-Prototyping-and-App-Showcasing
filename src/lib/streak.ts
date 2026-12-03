@@ -57,6 +57,43 @@ export function streakSummary(helpDays: string[], today: string): StreakSummary 
   }
 }
 
+export type HistoryDay = { date: string; helped: boolean; isToday: boolean; future: boolean }
+export type StreakHistory = {
+  weeks: HistoryDay[][] // oldest week first; each week Monday to Sunday; the last one is this week
+  total: number // helping days in these weeks
+  best: number // longest run of days in a row in these weeks
+}
+
+// The grid on the Credits page: the last `weeks` weeks of helping days, ending with this week.
+export function streakHistory(helpDays: string[], today: string, weeks = 12): StreakHistory {
+  const days = new Set(helpDays)
+  const weekday = (toDate(today).getUTCDay() + 6) % 7 // Monday = 0
+  const first = addDays(today, -weekday - 7 * (weeks - 1)) // Monday of the oldest week
+
+  const grid: HistoryDay[][] = []
+  let total = 0
+  let best = 0
+  let run = 0
+  for (let w = 0; w < weeks; w++) {
+    const week: HistoryDay[] = []
+    for (let i = 0; i < 7; i++) {
+      const date = addDays(first, w * 7 + i)
+      const future = date > today // "YYYY-MM-DD" strings sort like dates
+      const helped = !future && days.has(date)
+      if (helped) {
+        total++
+        run++
+        best = Math.max(best, run)
+      } else {
+        run = 0
+      }
+      week.push({ date, helped, isToday: date === today, future })
+    }
+    grid.push(week)
+  }
+  return { weeks: grid, total, best }
+}
+
 // Today's date in Dhaka (UTC+6, no daylight saving), as "YYYY-MM-DD"
 export const dhakaDay = (at: Date | string = new Date()) =>
   fmt(new Date(new Date(at).getTime() + 6 * 3600_000))

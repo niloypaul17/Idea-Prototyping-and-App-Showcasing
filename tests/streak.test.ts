@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { streakSummary } from '../src/lib/streak.ts'
+import { streakHistory, streakSummary } from '../src/lib/streak.ts'
 
 // Thu 3 Dec 2026; that week runs Mon 30 Nov to Sun 6 Dec
 const today = '2026-12-03'
@@ -49,4 +49,33 @@ test('duplicate days count once', () => {
   const s = streakSummary(['2026-12-03', '2026-12-03'], today)
   assert.equal(s.streak, 1)
   assert.equal(s.weekCount, 1)
+})
+
+// ---- streak history (the grid on the Credits page) ----
+
+test('history: one column per week, Monday to Sunday, the last column is this week', () => {
+  const h = streakHistory([], today, 12)
+  assert.equal(h.weeks.length, 12)
+  assert.equal(h.weeks[11][0].date, '2026-11-30') // this week's Monday
+  assert.equal(h.weeks[0][0].date, '2026-09-14') // 11 weeks earlier
+  assert.equal(h.weeks[11][3].isToday, true)
+  assert.equal(h.weeks[11][4].future, true) // Friday has not come yet
+  assert.equal(h.total, 0)
+  assert.equal(h.best, 0)
+})
+
+test('history: marks helped days, counts them and finds the best run', () => {
+  const days = [
+    '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', // 4 in a row
+    '2026-11-20',
+    '2026-12-02', '2026-12-03',
+    '2026-12-03', // the same day twice counts once
+    '2026-01-01', // outside the 12 weeks: not counted
+  ]
+  const h = streakHistory(days, today, 12)
+  assert.equal(h.total, 7)
+  assert.equal(h.best, 4)
+  const thisWeek = h.weeks[11]
+  assert.equal(thisWeek[2].helped, true) // Wednesday 2 Dec
+  assert.equal(thisWeek[0].helped, false)
 })

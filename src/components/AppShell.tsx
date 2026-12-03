@@ -9,6 +9,7 @@ import {
   Mountain,
   Plus,
   Route,
+  Settings as SettingsIcon,
   User,
   Wallet,
 } from 'lucide-react'
@@ -22,7 +23,7 @@ const tabs = [
   { to: '/nearby', label: 'Nearby', icon: Map },
   { to: '/new', label: 'Ask', icon: Plus, primary: true },
   { to: '/route', label: 'My way', icon: Route },
-  { to: '/me', label: 'Me', icon: User },
+  { to: '/me', label: 'Profile', icon: User },
 ]
 
 // Layout for signed-in screens.
@@ -94,53 +95,86 @@ function BottomNav() {
   )
 }
 
-// Tablet/laptop navigation: logo, the main action, then the sections in one column.
-function SideNav() {
-  const rows = [
-    ...tabs.filter((t) => !t.primary),
-    { to: '/tours', label: 'Tours', icon: Mountain },
-    { to: '/wallet', label: 'Credits', icon: Wallet },
-    { to: '/spare', label: 'Spare minutes', icon: Timer },
-    { to: '/opportunities', label: 'Opportunities', icon: BriefcaseBusiness },
-    { to: '/history', label: 'History', icon: History },
-    { to: '/about', label: 'About & impact', icon: Info },
+// Tablet/laptop navigation, slim and grouped like the macOS Finder sidebar:
+//   Ask for help · Home, Nearby, My way (every day) · Explore · You · then Settings and About,
+//   with Haatmilao AI at the bottom. Ordered from what people use most to what they open least.
+const SIDE_GROUPS: { title?: string; rows: { to: string; label: string; icon: typeof House }[] }[] =
+  [
+    {
+      rows: [
+        { to: '/', label: 'Home', icon: House },
+        { to: '/nearby', label: 'Nearby', icon: Map },
+        { to: '/route', label: 'My way', icon: Route },
+      ],
+    },
+    {
+      title: 'Explore',
+      rows: [
+        { to: '/tours', label: 'Tours', icon: Mountain },
+        { to: '/spare', label: 'Spare minutes', icon: Timer },
+        { to: '/opportunities', label: 'Opportunities', icon: BriefcaseBusiness },
+      ],
+    },
+    {
+      title: 'You',
+      rows: [
+        { to: '/wallet', label: 'Credits', icon: Wallet },
+        { to: '/history', label: 'History', icon: History },
+        { to: '/me', label: 'Profile', icon: User },
+      ],
+    },
+    {
+      title: 'App',
+      rows: [
+        { to: '/settings', label: 'Settings', icon: SettingsIcon },
+        { to: '/about', label: 'About & impact', icon: Info },
+      ],
+    },
   ]
+
+function SideNav() {
   return (
-    <aside className="ai-bounce-me glass sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-24px)] w-60 shrink-0 flex-col rounded-[22px] px-3 py-5 md:flex lg:w-64">
+    <aside className="ai-bounce-me glass sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-24px)] w-[208px] shrink-0 flex-col rounded-[20px] px-2.5 py-4 md:flex lg:w-[220px]">
       <div className="flex items-center px-2">
-        <LogoAssemble size={30} inline />
+        <LogoAssemble size={26} inline />
         <StreakChip className="ml-auto" />
       </div>
-      <NavLink to="/new" className="btn-primary mt-6 h-11">
-        <Plus size={18} strokeWidth={1.75} />
+      <NavLink to="/new" className="btn-primary mt-5 h-9 rounded-[10px] text-[13px]">
+        <Plus size={16} strokeWidth={1.75} />
         Ask for help
       </NavLink>
-      <nav className="mt-6" aria-label="Main">
-        <ul className="space-y-1">
-          {rows.map(({ to, label, icon: Icon }) => (
-            <li key={to}>
-              <NavLink
-                to={to}
-                end={to === '/'}
-                className={({ isActive }) =>
-                  `flex h-10 items-center gap-3 rounded-[10px] px-3 text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-surface/80 text-ink-950 shadow-[inset_0_1px_0_white,0_1px_3px_rgb(27_26_23/0.1)]'
-                      : 'text-ink-700 hover:bg-surface/50 hover:text-ink-950'
-                  }`
-                }
-              >
-                <Icon size={18} strokeWidth={1.5} className="shrink-0" />
-                {label}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
+      <nav className="no-scrollbar mt-3 min-h-0 flex-1 overflow-y-auto" aria-label="Main">
+        {SIDE_GROUPS.map((group, i) => (
+          <div key={i} className="mt-3">
+            {group.title && (
+              <p className="mb-1 px-2.5 text-[11px] font-semibold text-ink-500">{group.title}</p>
+            )}
+            <ul className="space-y-0.5">
+              {group.rows.map(({ to, label, icon: Icon }) => (
+                <li key={to}>
+                  <NavLink
+                    to={to}
+                    end={to === '/'}
+                    className={({ isActive }) =>
+                      `flex h-8 items-center gap-2.5 rounded-[8px] px-2.5 text-[13px] font-medium transition-colors ${
+                        isActive
+                          ? 'bg-surface/80 text-ink-950 shadow-[inset_0_1px_0_white,0_1px_3px_rgb(27_26_23/0.1)]'
+                          : 'text-ink-700 hover:bg-surface/50 hover:text-ink-950'
+                      }`
+                    }
+                  >
+                    <Icon size={16} strokeWidth={1.6} className="shrink-0" />
+                    {label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </nav>
       {/* Haatmilao AI sits at the bottom of the sidebar on tablets and laptops */}
-      <div className="mt-auto space-y-3">
+      <div className="pt-3">
         <AiLauncher />
-        <p className="px-3 text-xs leading-5 text-ink-500">Help from people already on your way</p>
       </div>
     </aside>
   )

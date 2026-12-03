@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { timeAgo } from '../lib/format'
 import { Card, EmptyState, PageHeader, Spinner } from '../components/ui'
+import { StreakHistoryCard } from '../components/StreakCard'
 import type { LedgerRow } from '../types'
 
 const KIND_LABEL: Record<LedgerRow['kind'], string> = {
@@ -16,7 +17,8 @@ const KIND_LABEL: Record<LedgerRow['kind'], string> = {
   tour: 'Completed tour',
 }
 
-// Time-credit wallet: the balance and every movement, straight from the ledger table.
+// Time-credit wallet: the balance, the helping streak with its 12-week history, and every movement
+// straight from the ledger table.
 export default function Wallet() {
   const { profile } = useSession()
   const [rows, setRows] = useState<LedgerRow[] | null>(null)
@@ -45,11 +47,10 @@ export default function Wallet() {
             Earn credits by helping. Spend them when you ask. When someone accepts your request, the
             credits are held, and they move only after the QR handshake.
           </p>
-          <p className="mt-2 text-sm leading-5 text-ink-500">
-            Bonus: help 3 days in a row and get +1 every day you keep going; help on 5 days in a
-            week and get +2.
-          </p>
         </Card>
+
+        {/* the streak and its history (the streak chip and Home's streak card open this page) */}
+        <StreakHistoryCard />
 
         <section>
           <p className="mb-2 text-[13px] font-medium text-ink-700">History</p>

@@ -164,6 +164,12 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 - **Tests**: `npm test` (Node's built-in runner, no extra package): ring maths, relay planner and more, 17 tests.
 - **Logo**: A · Linked codes, full kit. App icons are `public/icons/*-v2.png` (rendered straight from `brand/` SVGs; iPhone uses the full-bleed `haatmilao-ios-icon.svg`). Fixed 3 Dec: icons had been exported as a plain white square.
 
+- **Calmer Home, Profile + Settings, streak history** (3 Dec, late): Home drops the repeats (Open near you tile,
+  quick actions); "Me" is now **Profile** (URL stays `/me`) with a "More" list and a gear; new **Settings**
+  (`/settings`): your information, appearance, email, circles, about, sign out, delete account. Credits page shows
+  the **helping streak**: now / best / helping days and a 12-week grid (`streakHistory` in `src/lib/streak.ts`,
+  tested). Slim grouped sidebar. Plan: `planning/plans/2026-12-03-home-profile-settings.md`.
+
 ## Not built yet (in order)
 
 1. **Spare Minutes**: "I have 10 free minutes at the library" → quick asks nearby.

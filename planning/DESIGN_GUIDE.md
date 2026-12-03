@@ -35,7 +35,8 @@ The user asked for a premium, Mac-like feel. Design + options on record: `docs/s
 - **Dark mode = macOS dark:** neutral system grays (page `#1c1c1e`, cards `#2c2c2e`, fills `#3a3a3c`), `btn-primary` =
   macOS blue default button (`#0a84ff`, white text), `btn-glass` = light-gray push button with white text, selected
   chips and segments deep green (`#1c9160`→`#137a4b`) with white text, sidebar current page green tint, blue focus ring. All in the dark-theme block at the end of `src/index.css`.
-- **Navigation:** floating glass tab bar on phones (10 px above the safe area), floating glass sidebar on tablets/laptops.
+- **Navigation:** floating glass tab bar on phones (10 px above the safe area): Home, Nearby, Ask, My way, Profile. Slim glass sidebar on tablets/laptops (208 px, 220 px from 1024 px; 32 px rows, 13 px text), grouped like the macOS Finder: Ask for help · Home, Nearby, My way · Explore (Tours, Spare minutes, Opportunities) · You (Credits, History, Profile) · App (Settings, About), Haatmilao AI at the bottom.
+- **Home shows each thing once:** streak, Credits + Helped, the feature ring, My way + In progress, Nearby now (with the open count). No quick-action tiles (they repeated the navigation).
 - **Motion allowed:** backdrop fly-in + drift + per-object bob + tilt; logo builds once (links fly in and hook), then every 8 s its lines redraw into two line-drawn hands (green + graphite, Lucide handshake), they shake ("haat milao"), and the lines become the logo again; replays every 7.5 s;
   the feature ring (cover-flow, 5 cards visible, steady self-turn ~6 s per card, swipe, every card's scene loops);
   one short entrance per page. Animate only transform/opacity.

@@ -1,18 +1,16 @@
 // Home: the dashboard people see first. Everything at a glance, each part a door to its screen:
-//   streak (first, as the owner asked) · credits, helps, open requests near you ·
+//   streak (first, as the owner asked) · credits and helps ·
 //   the feature ring (the welcome page's turning ring, 5 cards in view; the front card opens it) ·
-//   four quick actions (Ask, Map, Tours, Haatmilao AI) · my daily trip and Route Twins · what is in progress · nearest open asks.
+//   my daily trip and Route Twins · what is in progress · nearest open asks (with how many are open).
+// No quick-action tiles: Ask, the map and Haatmilao AI are already in the navigation, so Home shows
+// each thing once (owner, 3 Dec: "less crowded").
 // Under 1100 px: one centred column. From 1100 px: see .dash-grid in index.css.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import {
   ChevronRight,
   HandHeart,
-  MapPinned,
-  Mountain,
-  Plus,
   Route,
-  Sparkles,
   UsersRound,
   Wallet,
 } from 'lucide-react'
@@ -24,7 +22,6 @@ import { DEFAULT_CENTER, distanceM } from '../lib/geo'
 import { clock } from '../lib/format'
 import { StreakCard } from '../components/StreakCard'
 import { PostCard } from '../components/PostCard'
-import { openAssistant } from '../components/Assistant'
 import { Card } from '../components/ui'
 import { FeatureRing, type RingLinks } from '../components/FeatureRing'
 import { FEATURES, type Feature } from '../components/featureCards'
@@ -174,27 +171,15 @@ export default function Dashboard() {
           <StreakCard />
         </div>
         <div className="min-w-0 dash-stats">
-          <div className="grid h-full grid-cols-3 gap-2.5">
+          {/* two numbers only; how many asks are open nearby is on the "Nearby now" heading */}
+          <div className="grid h-full grid-cols-2 gap-2.5">
             <Stat to="/wallet" icon={Wallet} value={profile?.credits ?? 0} label="Credits" />
             <Stat to="/history" icon={HandHeart} value={profile?.helps_given ?? 0} label="Helped" />
-            <Stat to="/nearby" icon={MapPinned} value={posts.length} label="Open near you" />
           </div>
         </div>
         <div className="min-w-0 dash-ring">
           <h2 className="mb-1 px-1 text-[15px] font-semibold text-ink-950">Explore Haatmilao</h2>
           <FeatureRing items={RING_ITEMS} links={RING_LINKS} label="Haatmilao features" />
-        </div>
-        <div className="min-w-0 dash-quick">
-          <div>
-            <h2 className="mb-2 px-1 text-[15px] font-semibold text-ink-950">Quick actions</h2>
-            {/* four doors only, to keep Home calm; the rest is in the ring, Me and the side menu */}
-            <div className="grid grid-cols-4 gap-2.5">
-              <Action to="/new" icon={Plus} label="Ask for help" strong />
-              <Action to="/nearby" icon={MapPinned} label="Map" />
-              <Action to="/tours" icon={Mountain} label="Tours" />
-              <Action onClick={openAssistant} icon={Sparkles} label="Haatmilao AI" />
-            </div>
-          </div>
         </div>
         {/* My way + what is in progress, kept together */}
         <div className="min-w-0 space-y-4 dash-mine">
@@ -243,7 +228,11 @@ export default function Dashboard() {
           </Section>
         </div>
         <div className="min-w-0 dash-nearby">
-          <Section title="Nearby now" to="/nearby" more="See all on the map">
+          <Section
+            title={posts.length > 0 ? `Nearby now · ${posts.length} open` : 'Nearby now'}
+            to="/nearby"
+            more="Map"
+          >
             {nearest.length === 0 ? (
               <Card className="p-4 text-sm leading-5 text-ink-500">
                 No open requests near you right now.
@@ -309,44 +298,5 @@ function Section({
       </div>
       {children}
     </section>
-  )
-}
-
-// A square tile: a link, or a button (for opening Haatmilao AI)
-function Action({
-  to,
-  onClick,
-  icon: Icon,
-  label,
-  strong = false,
-}: {
-  to?: string
-  onClick?: () => void
-  icon: IconType
-  label: string
-  strong?: boolean
-}) {
-  const inner = (
-    <Card
-      className={`flex h-full flex-col items-start gap-2 p-3 transition-transform active:scale-[0.97] ${
-        strong ? 'bg-accent! text-white' : ''
-      }`}
-    >
-      <Icon size={20} strokeWidth={1.7} className={strong ? 'text-white' : 'text-accent-strong'} />
-      <span
-        className={`text-[13px] leading-4 font-medium ${strong ? 'text-white' : 'text-ink-900'}`}
-      >
-        {label}
-      </span>
-    </Card>
-  )
-  return to ? (
-    <Link to={to} className="block">
-      {inner}
-    </Link>
-  ) : (
-    <button onClick={onClick} className="block w-full text-left">
-      {inner}
-    </button>
   )
 }
