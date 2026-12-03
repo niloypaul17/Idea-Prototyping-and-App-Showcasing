@@ -29,20 +29,22 @@ WHERE WE ARE (all working, tested and deployed; check `git status`/`git log orig
 - SAFE COMMANDS ONLY (user's rule): no taskkill/kill, no background servers, no long inline `node -e`; checks are
   short script files run against the live URL.
 
-NEXT GOALS (the full plan: planning/plans/2026-12-03-app-interior-and-innovations.md, phases 3-8, in order;
-`npm run build` after each step, deploy, check screenshots at 375 px)
-1. Spare Minutes: "I have 10 free minutes at <place>" -> quick asks nearby that fit; remove its "Coming soon" on the welcome ring.
-2. Route Twins: same repeat_daily route (start+end within 600 m, leave within 20 min), women-only option; remove "Coming soon".
-3. AI assistant: floating Ask-AI button + sheet; Edge Function `ai-assistant` with 5 guardrail layers (rate/length,
-   harmful/PII block, Haatmilao-only topic gate, action allow-list + user confirms, output schema check); off-topic
-   test set -> refusal accuracy for ICRPSET.
-4. Opportunities: Jobs / Internships / To-let with filters; listings labelled Demo with made-up organisations; free
-   apply with a PDF CV to a private bucket only the poster reads; ring cover-flow for featured items.
-5. History tab, weekly streak bonus credits (ledger kind 'bonus'), delete account (type DELETE; Edge Function).
-6. /unslop pass, ICRPSET evaluation script + numbers, README report with screenshots.
-Workflow for each feature (see "Skills" in CLAUDE.md): plan -> TDD for testable logic -> build -> verify.
-After each feature: update planning/STATUS.md, ROADMAP.md, PROJECT_DETAILS.md decisions, commit as Arnob-HRes,
-`git pull`, ask before pushing, deploy with `npx vercel deploy --prod --yes`.
+DONE SINCE (3 Dec, late night): helping streak (+1 daily from 3 days in a row, +2 for 5 days a week; card at the top of
+Nearby + chip in the top bar), AI assistant (Ask AI in the top bar; 5 safety layers; eval 24/24:
+node scripts/eval-assistant.mjs), Opportunities BACKEND (tables listings/applications, private "cvs" bucket, 18 demo
+listings with made-up organisations, apply/status functions; node scripts/e2e-opportunities.mjs passes).
+
+NEXT GOALS (in order; build, deploy, check at 375 px after each)
+1. Opportunities SCREENS: /opportunities page (Jobs | Internships | To-let tabs, filters: field, work mode, paid only,
+   rent, for whom; "Demo" badge + note), listing detail with Apply (note + PDF CV up to 2 MB to
+   cvs/<listing>/<me>.pdf, then rpc apply_to_listing; demo listings: no upload), "Post an opportunity" form,
+   poster's applicants list (signed CV link, set_application_status), quick links on Nearby + sidebar.
+2. History tab (/history): my asks, helps given, relays, applications; link from Me and the sidebar.
+3. Delete account: Edge Function with the service key; refuse while a help/relay is in progress; type DELETE in Me.
+4. Spare Minutes, then Route Twins (opt-in, women-only option); remove their "Coming soon" labels.
+5. Update the assistant's prompt as each feature ships (it lists "coming soon" items).
+6. /unslop pass, README report with screenshots and the eval numbers.
+Note: 3 Dec 2026 is a THURSDAY; the deadline 8 Dec 2026 is a TUESDAY (older notes said Wed/Mon).
 
 THINGS I STILL HAVE TO DO MYSELF
 - Groq key (free, no card): console.groq.com → sign in → API Keys → Create API Key (name: haatmilao) → Copy.
