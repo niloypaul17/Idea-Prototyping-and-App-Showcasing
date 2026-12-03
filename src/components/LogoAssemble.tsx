@@ -26,7 +26,8 @@ export function LogoAssemble({
 }) {
   return (
     <div className={`logo-build flex items-center ${inline ? 'gap-2' : 'flex-col'} ${className}`}>
-      <div className="relative" style={{ width: size, height: size }}>
+      {/* logo-mark: the square the logo sits in (LeaveOverlay measures it to fly onto it) */}
+      <div className="logo-mark relative" style={{ width: size, height: size }}>
         <svg
           className="logo-click text-accent"
           width={size}

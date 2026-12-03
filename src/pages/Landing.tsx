@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Backdrop } from '../components/Backdrop'
 import { LogoAssemble } from '../components/LogoAssemble'
@@ -7,6 +8,14 @@ import { FeatureRing } from '../components/FeatureRing'
 // Below: the logo builds itself, the headline, a turning ring of feature cards, and three steps,
 // over a moving background that reacts to tilt. Laptop: text on the left, the ring on the right.
 export default function Landing() {
+  // after signing out, the logo flies onto this page's logo, which then restarts its animation
+  const [logoRun, setLogoRun] = useState(0)
+  useEffect(() => {
+    const restart = () => setLogoRun((n) => n + 1)
+    window.addEventListener('hm-welcome-logo-restart', restart)
+    return () => window.removeEventListener('hm-welcome-logo-restart', restart)
+  }, [])
+
   return (
     <div className="relative min-h-dvh overflow-x-clip">
       <Backdrop />
@@ -33,7 +42,10 @@ export default function Landing() {
 
         <div className="lg:grid lg:min-h-[calc(100dvh-88px)] lg:grid-cols-[minmax(0,1fr)_540px] lg:items-center lg:gap-10 lg:px-4 lg:pb-12">
           <section className="px-4 pt-4 text-center lg:pt-0 lg:text-left">
-            <LogoAssemble size={56} className="lg:items-start" />
+            {/* data-hero-logo: where the logo lands after signing out (LeaveOverlay) */}
+            <div data-hero-logo>
+              <LogoAssemble key={logoRun} size={56} className="lg:items-start" />
+            </div>
             <h1 className="rise-in mt-4 text-[28px] font-semibold leading-[34px] tracking-tight text-ink-950 [animation-delay:300ms] lg:mt-6 lg:text-[50px] lg:leading-[54px]">
               Help from people already on your way
             </h1>

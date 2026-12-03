@@ -1,0 +1,93 @@
+/* Leaving the app (LeaveOverlay.tsx): blur + big logo in the middle, then the logo flies onto the
+   welcome page's logo while the blur clears. */
+.leave {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+}
+.leave-veil {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-paper) 55%, transparent);
+  backdrop-filter: blur(22px) saturate(1.3);
+  animation: leave-veil-in 0.5s ease-out backwards;
+  transition: opacity 0.9s ease;
+}
+.leave-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.leave-logo {
+  animation: leave-logo-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1.15) backwards;
+  transition:
+    transform 0.9s cubic-bezier(0.65, 0, 0.25, 1),
+    opacity 0.35s ease;
+}
+.leave-label {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-ink-700);
+  animation: leave-label-in 0.5s 0.25s ease-out backwards;
+  transition: opacity 0.3s ease;
+}
+.leave-dots span {
+  animation: leave-dot 1.2s infinite;
+}
+.leave-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.leave-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+/* reveal: the welcome page shows through, the words go, the logo is flying (inline transform) */
+.leave-reveal .leave-veil,
+.leave-handoff .leave-veil {
+  opacity: 0;
+}
+.leave-reveal .leave-label,
+.leave-handoff .leave-label {
+  opacity: 0;
+}
+/* handoff: the welcome page's own logo takes over */
+.leave-handoff .leave-logo {
+  opacity: 0;
+}
+/* the welcome logo stays hidden until the flying logo has landed on it */
+html.hm-leaving [data-hero-logo] {
+  opacity: 0;
+}
+[data-hero-logo] {
+  transition: opacity 0.35s ease;
+}
+@keyframes leave-veil-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes leave-logo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes leave-label-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes leave-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.2;
+  }
+  30% {
+    opacity: 1;
+  }
+}

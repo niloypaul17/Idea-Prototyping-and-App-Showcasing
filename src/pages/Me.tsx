@@ -10,6 +10,7 @@ import {
   Share2,
   Users,
 } from 'lucide-react'
+import { leaveApp } from '../components/LeaveOverlay'
 import { supabase, errorText } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { averageRating, clock } from '../lib/format'
@@ -254,7 +255,11 @@ export default function Me() {
             <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
           </Link>
           <button
-            onClick={() => supabase.auth.signOut()}
+            onClick={() =>
+              void leaveApp('logout', async () => {
+                await supabase.auth.signOut()
+              })
+            }
             className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-ink-100/40"
           >
             <LogOut size={18} strokeWidth={1.5} className="text-ink-500" />
@@ -280,18 +285,23 @@ function DeleteAccount() {
   async function remove() {
     setBusy(true)
     setError('')
-    const { error } = await supabase.functions.invoke('delete-account', {
-      body: { confirm: typed },
-    })
-    if (error) {
-      const body = await (error as { context?: Response }).context?.json?.().catch(() => null)
-      setError(body?.error ?? errorText(error))
+    try {
+      // the leaving animation runs while the account is deleted; on a problem it goes away again
+      await leaveApp('delete', async () => {
+        const { error } = await supabase.functions.invoke('delete-account', {
+          body: { confirm: typed },
+        })
+        if (error) {
+          const body = await (error as { context?: Response }).context?.json?.().catch(() => null)
+          throw new Error(body?.error ?? errorText(error))
+        }
+        sessionStorage.clear()
+        await supabase.auth.signOut()
+      })
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not delete the account.')
       setBusy(false)
-      return
     }
-    sessionStorage.clear()
-    await supabase.auth.signOut()
-    window.location.replace('/welcome')
   }
 
   if (!open)

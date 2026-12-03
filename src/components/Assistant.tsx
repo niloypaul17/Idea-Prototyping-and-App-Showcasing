@@ -1,8 +1,9 @@
 // Haatmilao AI: the in-app assistant.
 //
-// Opening it sends one smooth, glowing green sound-wave across the whole screen: it grows out from
-// the middle to full width as it rises, swells, then settles down onto a floating glass panel (the
-// app gives a little bounce as it passes)
+// Opening it is a water drop falling into still water: a glass drop falls, lands in the lower middle
+// of the screen (the app gives a little bounce), a tiny droplet jumps back up, and rings of light
+// spread out across the screen and fade (the first two bend the app behind them like real
+// ripples) while the floating glass panel rises
 // about one fifth of the screen tall: its edge is a turning green glass gradient with a soft glow,
 // and sound-waves ride along the top. The rest of the app stays visible; tap outside to close.
 // The mic (useVoice) understands Bangla, English and Banglish mixed, on every phone; the waves move
@@ -23,7 +24,7 @@ import './assistant.css'
 const STORE = 'hm-assistant-chat'
 const OPEN_EVENT = 'hm-open-assistant'
 const MAX = 400
-const BURST_MS = 1200
+const BURST_MS = 1500 // the drop and its rings (assistant.css)
 const SUGGESTIONS = [
   'How do credits work?',
   'Help me ask for something',
@@ -62,12 +63,6 @@ const WAVES = [
   { d: wavePath(300, 9, 30), cls: 'ai-wave-3' },
 ]
 
-// the opening sound-wave: one smooth sine line, twice the screen width so it can flow sideways.
-// Phones get one long, low wave across the screen (the laptop shape squeezed onto a narrow
-// screen turns into a steep zigzag).
-const SWEEP = wavePath(600, 60, 200)
-const SWEEP_PHONE = wavePath(1200, 30, 200)
-
 type Phase = 'closed' | 'opening' | 'open' | 'closing'
 
 export function Assistant() {
@@ -101,8 +96,9 @@ export function Assistant() {
     const show = () => {
       setPhase('opening')
       // the app (page, bars) gives a small bounce as the wave hits it; see .ai-bounce in assistant.css
-      document.documentElement.classList.add('ai-bounce')
-      window.setTimeout(() => document.documentElement.classList.remove('ai-bounce'), 900)
+      // ...when the drop lands (0.3 s in)
+      window.setTimeout(() => document.documentElement.classList.add('ai-bounce'), 300)
+      window.setTimeout(() => document.documentElement.classList.remove('ai-bounce'), 1200)
       window.setTimeout(() => setPhase((p) => (p === 'opening' ? 'open' : p)), BURST_MS)
     }
     window.addEventListener(OPEN_EVENT, show)
@@ -166,7 +162,6 @@ export function Assistant() {
   }
 
   if (phase === 'closed') return null
-  const sweep = window.innerWidth < 640 ? SWEEP_PHONE : SWEEP
   const listening = voice.status === 'listening'
   const mood = listening ? 'is-listening' : busy || voice.status === 'working' ? 'is-thinking' : ''
 
@@ -181,26 +176,27 @@ export function Assistant() {
       {/* invisible: tapping anywhere outside the panel closes it */}
       <button className="ai-catch" onClick={close} aria-label="Close Haatmilao AI" tabIndex={-1} />
 
-      {/* the opening sound-wave, only while opening: a soft wide glow band and a bright line */}
+      {/* the opening water drop, only while opening */}
       {phase === 'opening' && (
-        <div className="ai-burst" aria-hidden>
-          <div className="ai-sweep-move">
-            <svg className="ai-sweep" viewBox="0 0 1200 400" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="ai-sweep-grad" x1="0" x2="1" y1="0" y2="0">
-                  <stop offset="0" stopColor="#5fd39c" stopOpacity="0" />
-                  <stop offset="0.2" stopColor="#2bb077" />
-                  <stop offset="0.5" stopColor="#e6fff2" />
-                  <stop offset="0.8" stopColor="#2bb077" />
-                  <stop offset="1" stopColor="#5fd39c" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              <g className="ai-sweep-amp">
-                <path className="ai-sweep-band" d={sweep} vectorEffect="non-scaling-stroke" />
-                <path className="ai-sweep-line" d={sweep} vectorEffect="non-scaling-stroke" />
-              </g>
-            </svg>
-          </div>
+        <div className="ai-burst ai-splash" aria-hidden>
+          <svg className="ai-drop" viewBox="0 0 14 20">
+            <defs>
+              <radialGradient id="ai-drop-fill" cx="0.35" cy="0.6" r="0.75">
+                <stop offset="0" stopColor="#ffffff" />
+                <stop offset="0.35" stopColor="#a7f0cd" />
+                <stop offset="1" stopColor="#1f9a64" />
+              </radialGradient>
+            </defs>
+            <path d="M7 0C7 0 0 9 0 13a7 7 0 0 0 14 0C14 9 7 0 7 0Z" fill="url(#ai-drop-fill)" />
+          </svg>
+          <span className="ai-flash" />
+          <span className="ai-jet" />
+          {[0, 1].map((i) => (
+            <span key={`g${i}`} className="ai-refract" style={{ '--i': i } as CSSProperties} />
+          ))}
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className="ai-ripple" style={{ '--i': i } as CSSProperties} />
+          ))}
         </div>
       )}
 

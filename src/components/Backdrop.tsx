@@ -248,7 +248,8 @@ export function Backdrop({ live = true }: { live?: boolean }) {
           style={
             live
               ? LAYER_STYLE[layer]
-              : { ...LAYER_STYLE[layer], opacity: LAYER_STYLE[layer].opacity * 0.6 }
+              : // inside the app: fainter and sharp (no blur), so it never looks foggy
+                { opacity: LAYER_STYLE[layer].opacity * 0.6 }
           }
         >
           {OBJECTS.map((o, i) =>

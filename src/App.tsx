@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { useSession } from './hooks/useSession'
 import { isSupabaseConfigured } from './lib/supabase'
 import { AppShell } from './components/AppShell'
+import { LeaveOverlay } from './components/LeaveOverlay'
 import { Notice, Spinner } from './components/ui'
 import Landing from './pages/Landing'
 import Auth from './pages/Auth'
@@ -45,6 +46,8 @@ export default function App() {
 
   return (
     <Suspense fallback={<Spinner />}>
+      {/* sign-out / delete-account animation, above every screen */}
+      <LeaveOverlay />
       <Routes>
         <Route
           path="/welcome"
