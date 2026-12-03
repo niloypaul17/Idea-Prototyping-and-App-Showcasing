@@ -13,6 +13,7 @@ Updated after every big change, so anyone (or any new session) can see the curre
 | AI              | Supabase Edge Function `ai-writer` (Gemini; Groq fallback once `GROQ_API_KEY` is added) |
 | Logo + brand    | `brand/` (usage guide in `brand/README.md`, board slides in `brand/board/`)             |
 | Screenshots     | `docs/screenshots/<width>/` (375, 414, 768, 1440)                                       |
+| Claude skills   | Superpowers (all) + ECC skills, hooks off, project only (`.claude/settings.local.json`); rules in `CLAUDE.md` → Skills |
 
 ## Demo accounts (password = `DEMO_PASSWORD` in `.env.local`, never committed)
 

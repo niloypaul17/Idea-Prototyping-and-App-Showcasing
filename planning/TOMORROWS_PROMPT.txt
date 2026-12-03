@@ -40,6 +40,9 @@ NEXT GOALS (in this order; run `npm run build` after each step, then deploy and 
 4. /unslop pass on every screen (375 and 414 px), fix what it finds.
 5. Evaluation script for ICRPSET (AI accuracy on a labelled set + response times from ai_requests) → numbers in README.
 6. README as a short project report with screenshots; update docs/screenshots.
+Workflow for each feature (see "Skills" in CLAUDE.md): superpowers:brainstorming (short) -> superpowers:writing-plans
+(save in planning/plans/) -> build (TDD for testable logic; ECC react/postgres/bengali-nlp skills as needed) ->
+superpowers:verification-before-completion. ECC is on for this project with hooks off; no paid-API skills.
 After each feature: update planning/STATUS.md, ROADMAP.md, PROJECT_DETAILS.md decisions, commit as Arnob-HRes,
 `git pull`, ask before pushing, deploy with `npx vercel deploy --prod --yes`.
 

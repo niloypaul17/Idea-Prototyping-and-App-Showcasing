@@ -15,6 +15,9 @@ dist/
 # Supabase local temp
 supabase/.temp
 
+# Claude Code personal settings (plugins for this PC only)
+.claude/settings.local.json
+
 # Local code graph (graphify)
 graphify-out/
 

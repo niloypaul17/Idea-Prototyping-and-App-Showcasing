@@ -18,6 +18,35 @@
 - Run the `/unslop` skill on each screen once it is built, so nothing looks AI-generated.
 - Make the logo with the `/logo-design:logo-design` skill (name: Haatmilao).
 
+## Skills (all free: Superpowers and ECC are MIT, run locally, no paid service)
+
+Superpowers (all 15 skills) is on for every project. ECC (`ecc@synced`, v2.2.3) is on for this project only,
+in `.claude/settings.local.json`, with its hooks **off** (only skills and commands).
+
+How we work, in order:
+
+1. **New feature or change** → `superpowers:brainstorming` (short: the deadline is close; the idea is in `planning/IDEA.md`).
+2. **Before coding** → `superpowers:writing-plans`. Save plans in `planning/plans/YYYY-MM-DD-<feature>.md`.
+3. **Building** → `superpowers:executing-plans`; `superpowers:test-driven-development` for logic that can be tested
+   (Postgres functions, matching, credits, the AI writer's parsing); `superpowers:dispatching-parallel-agents` /
+   `superpowers:subagent-driven-development` only when the user asks for agents.
+4. **Bugs** → `superpowers:systematic-debugging` first, no guessing.
+5. **Before saying "done"** → `superpowers:verification-before-completion` (run `npm run build`, check the app at 375 and 414 px).
+6. **Review** → `superpowers:requesting-code-review`; when given feedback, `superpowers:receiving-code-review`.
+7. **Branches** → work stays on `main` (small team, short deadline); `using-git-worktrees` / `finishing-a-development-branch` only if the user asks for a branch.
+8. **Repeated workflow** (stop for the day, deploy, re-seed) → `superpowers:writing-skills` to turn it into a project skill in `.claude/skills/`.
+
+ECC skills that fit this stack (React + Vite + TypeScript PWA, Supabase Postgres, Gemini/Groq, Bangla):
+`react-patterns`, `react-performance`, `react-testing`, `typescript-patterns`, `vite-patterns`, `frontend-patterns`,
+`frontend-a11y`, `accessibility`, `make-interfaces-feel-better`, `postgres-patterns`, `database-migrations`,
+`api-design`, `error-handling`, `security-review`, `security-scan`, `e2e-testing`, `browser-qa`, `verification-loop`,
+`tdd-workflow`, `deployment-patterns`, `bengali-nlp`, `cost-aware-llm-pipeline` (stay inside free AI limits),
+`eval-harness` / `ai-regression-testing` (ICRPSET evaluation numbers), `search-first`, `frontend-slides` (pitch deck).
+
+**Don't use** ECC skills that need a paid account or API: `exa-search`, `fal-ai-media`, `x-api`, `videodb`,
+`agent-payment-x402`, `roundhouse-x402`, `council-multi-model`, `deepseek-harness-setup`, `mailtrap-email-integration`,
+`jira-integration`, `ecc-tools-cost-audit`. If a skill asks for a key, card or paid plan: stop and say so.
+
 ## "Stop for the day"
 
 When the user says "stop for the day" (or similar):
