@@ -11,10 +11,12 @@ export function PostCard({
   post,
   distance,
   onTheWay,
+  tag,
 }: {
   post: Post
   distance?: number
   onTheWay?: { eta: number }
+  tag?: string // a small note in the top line, e.g. "Outside your circles" (Quick scan)
 }) {
   const cat = CATEGORIES[post.category]
   const Icon = cat.icon
@@ -34,6 +36,7 @@ export function PostCard({
           <span className="truncate">{cat.label}</span>
           {post.type === 'offer' && <span className="text-accent-strong">Offer</span>}
           {urgent && <span className="text-urgent">Urgent</span>}
+          {tag && <span className="truncate text-accent-strong">{tag}</span>}
         </span>
         <span className="mt-0.5 block text-[15px] font-medium leading-5 text-ink-950">
           {post.title}

@@ -54,6 +54,8 @@ export default function NewPost() {
   const [error, setError] = useState('')
   const [listening, setListening] = useState(false)
   const [dest, setDest] = useState<Place | null>(null) // relay drop-off
+  // Quick scan sharing: null = follow the default (on for urgent / blood) until the person flips it
+  const [shareNearby, setShareNearby] = useState<boolean | null>(null)
   const [lang, setLang] = useState<'bn-BD' | 'en-US'>('bn-BD')
   const recognition = useRef<Recognition | null>(null)
 
@@ -145,6 +147,11 @@ export default function NewPost() {
       })
       if (res.error) setError(errorText(res.error))
     }
+    if (!error && openNearby) {
+      // share with people nearby outside the circle (Quick scan). If this fails the request is
+      // still posted, just circle-only, so it doesn't stop the person.
+      await supabase.rpc('set_open_nearby', { p_post: data, p_on: true })
+    }
     setBusy(null)
     if (error) return setError(errorText(error))
     void refresh()
@@ -154,6 +161,9 @@ export default function NewPost() {
   const set = <K extends keyof AiCard>(key: K, value: AiCard[K]) =>
     setCard((c) => c && { ...c, [key]: value })
   const blocked = card?.safety === 'block'
+  // shared with people nearby? the person's choice, or by default urgent / blood asks
+  const openNearby =
+    shareNearby ?? (card?.urgency === 'high' || card?.category === 'urgent')
 
   return (
     <div className="page md:pt-4">
@@ -355,6 +365,32 @@ export default function NewPost() {
                 ))}
               </div>
             </Field>
+
+            {/* Quick scan: let people nearby outside the circle see and take this request */}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={openNearby}
+              onClick={() => setShareNearby(!openNearby)}
+              className="flex w-full items-center gap-3 rounded-[12px] bg-ink-100/60 p-3 text-left"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium text-ink-950">
+                  Also show to people nearby outside my circle
+                </span>
+                <span className="block text-xs leading-4 text-ink-500">
+                  They find it with Quick scan. Your exact spot is still shared only with the person
+                  who helps.
+                </span>
+              </span>
+              <span
+                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${openNearby ? 'bg-accent' : 'bg-ink-300/60'}`}
+              >
+                <span
+                  className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform ${openNearby ? 'translate-x-5' : ''}`}
+                />
+              </span>
+            </button>
 
             {card.study_hint && (
               <div className="rounded-[10px] bg-accent-tint p-3 text-sm leading-5 text-accent-strong">

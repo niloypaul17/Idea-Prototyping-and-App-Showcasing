@@ -18,6 +18,8 @@ export type AssistantAction =
         | '/spare'
         | '/tours'
         | '/settings'
+        | '/active'
+        | '/scan'
     }
   | { type: 'draft_request'; text: string }
 
@@ -41,6 +43,8 @@ const PAGES: Record<string, string> = {
   '/spare': 'Spare minutes',
   '/tours': 'Tours',
   '/settings': 'Settings',
+  '/active': 'Active now',
+  '/scan': 'Quick scan',
 }
 export const pageName = (to: string) => PAGES[to] ?? null
 

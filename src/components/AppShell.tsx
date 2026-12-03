@@ -17,6 +17,8 @@ import { LogoAssemble } from './LogoAssemble'
 import { Backdrop } from './Backdrop'
 import { StreakChip } from './StreakCard'
 import { AiLauncher, Assistant } from './Assistant'
+import { NowIcons, NowRows } from './NowButtons'
+import { ActiveProvider } from '../hooks/useActive'
 
 const tabs = [
   { to: '/', label: 'Home', icon: House },
@@ -32,16 +34,19 @@ const tabs = [
 // Both bars are floating liquid-glass panels over a still version of the welcome page's backdrop.
 export function AppShell() {
   return (
-    <div className="relative min-h-dvh md:flex">
-      <Backdrop live={false} />
-      <SideNav />
-      <TopBar />
-      <main className="ai-bounce-me mx-auto w-full max-w-[480px] pb-[calc(92px+env(safe-area-inset-bottom))] md:mx-0 md:max-w-none md:flex-1 md:pb-0">
-        <Outlet />
-      </main>
-      <BottomNav />
-      <Assistant />
-    </div>
+    // ActiveProvider loads "Active now" once for the top bar, the sidebar and Home
+    <ActiveProvider>
+      <div className="relative min-h-dvh md:flex">
+        <Backdrop live={false} />
+        <SideNav />
+        <TopBar />
+        <main className="ai-bounce-me mx-auto w-full max-w-[480px] pb-[calc(92px+env(safe-area-inset-bottom))] md:mx-0 md:max-w-none md:flex-1 md:pb-0">
+          <Outlet />
+        </main>
+        <BottomNav />
+        <Assistant />
+      </div>
+    </ActiveProvider>
   )
 }
 
@@ -52,6 +57,8 @@ function TopBar() {
       <div className="glass mx-auto flex h-12 max-w-[456px] items-center rounded-[18px] px-3">
         <LogoAssemble size={26} inline />
         <div className="ml-auto flex items-center gap-1.5">
+          {/* Active now + Quick scan, one tap from every screen */}
+          <NowIcons />
           <AiLauncher compact />
           <StreakChip />
         </div>
@@ -143,7 +150,11 @@ function SideNav() {
         <Plus size={16} strokeWidth={1.75} />
         Ask for help
       </NavLink>
-      <nav className="no-scrollbar mt-3 min-h-0 flex-1 overflow-y-auto" aria-label="Main">
+      {/* Active now + Quick scan, right under Ask so they are easy to find */}
+      <div className="mt-3">
+        <NowRows />
+      </div>
+      <nav className="no-scrollbar mt-1 min-h-0 flex-1 overflow-y-auto" aria-label="Main">
         {SIDE_GROUPS.map((group, i) => (
           <div key={i} className="mt-3">
             {group.title && (

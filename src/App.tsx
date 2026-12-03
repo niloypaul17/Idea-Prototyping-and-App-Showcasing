@@ -19,6 +19,8 @@ const MyWay = lazy(() => import('./pages/MyWay'))
 const Wallet = lazy(() => import('./pages/Wallet'))
 const Me = lazy(() => import('./pages/Me'))
 const Settings = lazy(() => import('./pages/Settings'))
+const Active = lazy(() => import('./pages/Active'))
+const Scan = lazy(() => import('./pages/Scan'))
 const About = lazy(() => import('./pages/About'))
 const Opportunities = lazy(() => import('./pages/Opportunities'))
 const Opportunity = lazy(() => import('./pages/Opportunity'))
@@ -92,6 +94,8 @@ export default function App() {
           <Route path="me" element={<Me />} />
           <Route path="profile" element={<Navigate to="/me" replace />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="active" element={<Active />} />
+          <Route path="scan" element={<Scan />} />
           <Route path="opportunities" element={<Opportunities />} />
           <Route path="opportunities/new" element={<PostOpportunity />} />
           <Route path="opportunities/:id" element={<Opportunity />} />

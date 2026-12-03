@@ -31,6 +31,7 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 | Publish to the live site            | `npx vercel deploy --prod --yes`                                                                       |
 | Apply new database migrations       | `npx supabase db push --remote --yes`                                                                  |
 | Deploy the AI function              | `npx supabase functions deploy ai-writer --remote --no-verify-jwt --use-api --yes`                     |
+| Quick scan: SQL rules test (rolled back) | `npx supabase db query --remote --yes -f tests/sql/quick_scan.test.sql` (no output = all checks passed) |
 | Deploy the AI assistant            | `npx supabase functions deploy ai-assistant --no-verify-jwt --use-api --yes` (run by the owner with `!`) |
 | Re-seed demo data (safe to repeat)  | `node scripts/seed-demo.mjs`                                                                           |
 | End-to-end backend test             | `node scripts/e2e-flow.mjs`                                                                            |
@@ -170,6 +171,12 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
   (`/settings`): your information, appearance, email, circles, about, sign out, delete account. Credits page shows
   the **helping streak**: now / best / helping days and a 12-week grid (`streakHistory` in `src/lib/streak.ts`,
   tested). Slim grouped sidebar. Plan: `planning/plans/2026-12-03-home-profile-settings.md`.
+
+- **Active now + Quick scan** (3 Dec, late): `/active` lists helps, relay legs and tours still going on (`src/lib/active.ts`,
+  tested; loaded once by `ActiveProvider`); `/scan` lists open requests near you from any circle that shares them
+  (migration `20261205100000_quick_scan.sql`: `open_nearby`, new post visibility rule, `quick_scan`, `set_open_nearby`;
+  SQL test `tests/sql/quick_scan.test.sql`). Ask has the "Also show to people nearby" switch. Buttons: `NowButtons.tsx`.
+  Plan: `planning/plans/2026-12-03-active-now-and-quick-scan.md`.
 
 ## Not built yet (in order)
 

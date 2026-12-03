@@ -1,5 +1,5 @@
 // Home: the dashboard people see first. Everything at a glance, each part a door to its screen:
-//   streak (first, as the owner asked) · credits and helps ·
+//   Active now + Quick scan (two big buttons) · streak · credits and helps ·
 //   the feature ring (the welcome page's turning ring, 5 cards in view; the front card opens it) ·
 //   my daily trip and Route Twins · what is in progress · nearest open asks (with how many are open).
 // No quick-action tiles: Ask, the map and Haatmilao AI are already in the navigation, so Home shows
@@ -21,6 +21,7 @@ import { useLocation } from '../hooks/useLocation'
 import { DEFAULT_CENTER, distanceM } from '../lib/geo'
 import { clock } from '../lib/format'
 import { StreakCard } from '../components/StreakCard'
+import { NowTiles } from '../components/NowButtons'
 import { PostCard } from '../components/PostCard'
 import { Card } from '../components/ui'
 import { FeatureRing, type RingLinks } from '../components/FeatureRing'
@@ -164,6 +165,11 @@ export default function Dashboard() {
           {firstName ? `Hi, ${firstName}` : 'Welcome'}
         </h1>
       </header>
+
+      {/* Active now + Quick scan first, big and easy to spot (owner, 3 Dec) */}
+      <div className="mb-4">
+        <NowTiles />
+      </div>
 
       {/* one column in this order; from 1100 px two columns by area (see .dash-grid in index.css) */}
       <div className="dash-grid">

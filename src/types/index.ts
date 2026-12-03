@@ -58,6 +58,7 @@ export interface Post {
   helper_id: string | null
   matched_via: string | null
   ai_drafted: boolean
+  open_nearby?: boolean // shared with people nearby outside the circle (Quick scan)
   study_hint: string | null
   matched_at: string | null
   done_at: string | null
