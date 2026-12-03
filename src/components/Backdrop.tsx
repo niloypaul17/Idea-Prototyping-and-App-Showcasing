@@ -1,0 +1,264 @@
+// Moving background behind the welcome and sign-in pages: Dhaka-commute objects (QR squares, map pins,
+// rickshaw wheels, bus tickets, route dots, the logo's links) in three depth layers.
+// - First load: the objects fly in.
+// - Then they drift slowly, and tilting the phone (or moving the mouse) shifts them;
+//   near layers move more than far ones, which gives depth.
+// - iPhone only shares tilt after a tap and a yes, so we ask on the first tap that is not a button or link.
+// - `live={false}` draws the same objects standing still (used behind the app's own screens).
+// The loop writes transforms straight to the three layers, so React never re-renders.
+import { useEffect, useRef } from 'react'
+import { RING_L, RING_R } from './Logo'
+import './welcome.css'
+
+type Kind = 'qr' | 'pin' | 'wheel' | 'ticket' | 'route' | 'link'
+type Obj = { kind: Kind; x: number; y: number; size: number; rot: number; layer: 0 | 1 | 2 }
+
+// x / y in % of the screen; layer 0 = far, 2 = near
+const OBJECTS: Obj[] = [
+  { kind: 'qr', x: 14, y: 12, size: 56, rot: -12, layer: 1 },
+  { kind: 'pin', x: 86, y: 9, size: 40, rot: 8, layer: 2 },
+  { kind: 'wheel', x: 92, y: 36, size: 84, rot: 0, layer: 0 },
+  { kind: 'ticket', x: 6, y: 42, size: 70, rot: 18, layer: 2 },
+  { kind: 'route', x: 50, y: 22, size: 130, rot: -6, layer: 0 },
+  { kind: 'link', x: 78, y: 60, size: 52, rot: 14, layer: 1 },
+  { kind: 'pin', x: 22, y: 70, size: 34, rot: -10, layer: 0 },
+  { kind: 'qr', x: 90, y: 84, size: 46, rot: 20, layer: 2 },
+  { kind: 'wheel', x: 10, y: 92, size: 64, rot: 0, layer: 1 },
+  { kind: 'ticket', x: 58, y: 94, size: 60, rot: -14, layer: 0 },
+  { kind: 'route', x: 36, y: 52, size: 110, rot: 160, layer: 1 },
+  { kind: 'link', x: 30, y: 30, size: 30, rot: -20, layer: 0 },
+  { kind: 'pin', x: 66, y: 44, size: 28, rot: 4, layer: 0 },
+  { kind: 'qr', x: 48, y: 76, size: 34, rot: 8, layer: 1 },
+]
+const DEPTH = [0.35, 0.65, 1]
+const LAYER_STYLE = [{ opacity: 0.55, filter: 'blur(1.5px)' }, { opacity: 0.8 }, { opacity: 1 }]
+const SHIFT = 30 // px a near object moves at full tilt
+const DRIFT = 12 // px of slow drift over time
+
+const glassFill = 'rgb(255 255 255 / 0.55)'
+const edge = 'rgb(15 122 77 / 0.35)'
+
+function Shape({ kind, size }: { kind: Kind; size: number }) {
+  const common = { width: size, height: size, 'aria-hidden': true } as const
+  switch (kind) {
+    case 'qr':
+      return (
+        <svg viewBox="0 0 48 48" {...common}>
+          <rect x="1" y="1" width="46" height="46" rx="11" fill={glassFill} stroke={edge} />
+          {[
+            [9, 9],
+            [27, 9],
+            [9, 27],
+          ].map(([x, y]) => (
+            <rect
+              key={`${x}${y}`}
+              x={x}
+              y={y}
+              width="12"
+              height="12"
+              rx="3.5"
+              fill="none"
+              stroke="var(--color-accent)"
+              strokeOpacity="0.5"
+              strokeWidth="2.5"
+            />
+          ))}
+          <rect
+            x="29"
+            y="29"
+            width="8"
+            height="8"
+            rx="2"
+            fill="var(--color-accent)"
+            fillOpacity="0.45"
+          />
+        </svg>
+      )
+    case 'pin':
+      return (
+        <svg viewBox="0 0 40 48" {...common}>
+          <path
+            d="M20 46s16-14.5 16-26A16 16 0 0 0 4 20c0 11.5 16 26 16 26Z"
+            fill={glassFill}
+            stroke={edge}
+          />
+          <circle cx="20" cy="20" r="6" fill="var(--color-accent)" fillOpacity="0.5" />
+        </svg>
+      )
+    case 'wheel':
+      return (
+        <svg viewBox="0 0 80 80" {...common}>
+          <circle
+            cx="40"
+            cy="40"
+            r="37"
+            fill={glassFill}
+            stroke="rgb(176 120 32 / 0.4)"
+            strokeWidth="3"
+          />
+          <circle cx="40" cy="40" r="6" fill="rgb(176 120 32 / 0.45)" />
+          {Array.from({ length: 8 }, (_, i) => {
+            const a = (i * Math.PI) / 4
+            return (
+              <line
+                key={i}
+                x1="40"
+                y1="40"
+                x2={40 + 33 * Math.cos(a)}
+                y2={40 + 33 * Math.sin(a)}
+                stroke="rgb(176 120 32 / 0.3)"
+                strokeWidth="1.5"
+              />
+            )
+          })}
+        </svg>
+      )
+    case 'ticket':
+      return (
+        <svg viewBox="0 0 70 40" width={size} height={size * 0.57} aria-hidden>
+          <path
+            d="M6 2h58a4 4 0 0 1 4 4v9a5 5 0 0 0 0 10v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v-9a5 5 0 0 0 0-10V6a4 4 0 0 1 4-4Z"
+            fill={glassFill}
+            stroke="rgb(176 120 32 / 0.4)"
+          />
+          <line
+            x1="48"
+            y1="6"
+            x2="48"
+            y2="34"
+            stroke="rgb(176 120 32 / 0.35)"
+            strokeDasharray="3 3"
+          />
+          <rect x="10" y="12" width="28" height="4" rx="2" fill="rgb(176 120 32 / 0.3)" />
+          <rect x="10" y="22" width="18" height="4" rx="2" fill="rgb(176 120 32 / 0.22)" />
+        </svg>
+      )
+    case 'route':
+      return (
+        <svg viewBox="0 0 130 60" width={size} height={size * 0.46} aria-hidden>
+          <path
+            d="M6 52 C 40 50, 46 12, 80 14 S 118 8, 124 6"
+            fill="none"
+            stroke="var(--color-accent)"
+            strokeOpacity="0.45"
+            strokeWidth="2.5"
+            strokeDasharray="5 6"
+            strokeLinecap="round"
+          />
+          <circle cx="124" cy="6" r="4" fill="var(--color-accent)" fillOpacity="0.55" />
+          <circle cx="6" cy="52" r="4" fill={glassFill} stroke={edge} strokeWidth="2" />
+        </svg>
+      )
+    case 'link':
+      return (
+        <svg viewBox="40 48 176 160" {...common}>
+          <g fill="var(--color-accent)" fillOpacity="0.32">
+            <path d={RING_L} />
+            <path d={RING_R} />
+          </g>
+        </svg>
+      )
+  }
+}
+
+export function Backdrop({ live = true }: { live?: boolean }) {
+  const layerRefs = useRef<(HTMLDivElement | null)[]>([])
+
+  useEffect(() => {
+    if (!live || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let tx = 0 // where tilt/mouse wants us, -1..1
+    let ty = 0
+    let x = 0 // where we are now (eased toward tx/ty)
+    let y = 0
+    const clamp = (v: number) => Math.max(-1, Math.min(1, v))
+
+    const onOrient = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null || e.beta == null) return
+      tx = clamp(e.gamma / 25) // left-right tilt
+      ty = clamp((e.beta - 45) / 25) // forward-back, around a phone held at ~45°
+    }
+    const onMouse = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      tx = clamp((e.clientX / innerWidth) * 2 - 1)
+      ty = clamp((e.clientY / innerHeight) * 2 - 1)
+    }
+
+    // iPhone: motion data needs permission, asked from a tap. Skip taps on buttons/links so a tap on
+    // "Create account" just does that.
+    const Orientation = window.DeviceOrientationEvent as unknown as
+      { requestPermission?: () => Promise<'granted' | 'denied'> } | undefined
+    const needsAsk = typeof Orientation?.requestPermission === 'function'
+    const ask = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.('a, button, input, label')) return
+      window.removeEventListener('touchend', ask)
+      Orientation!.requestPermission!()
+        .then((r) => r === 'granted' && window.addEventListener('deviceorientation', onOrient))
+        .catch(() => {}) // said no: the slow drift keeps going
+    }
+    if (needsAsk) window.addEventListener('touchend', ask)
+    else window.addEventListener('deviceorientation', onOrient)
+    window.addEventListener('pointermove', onMouse)
+
+    let raf = 0
+    let prev = performance.now()
+    const frame = (now: number) => {
+      const dt = Math.min(now - prev, 50) / 16
+      prev = now
+      x += (tx - x) * 0.06 * dt
+      y += (ty - y) * 0.06 * dt
+      const t = now / 1000
+      layerRefs.current.forEach((el, i) => {
+        if (!el) return
+        const dir = i === 1 ? -1 : 1 // middle layer drifts the other way, so layers slide past each other
+        const dx = (x * SHIFT + Math.sin(t / 6.5 + i) * DRIFT * dir) * DEPTH[i]
+        const dy = (y * SHIFT + Math.cos(t / 8.3 + i) * DRIFT * dir) * DEPTH[i]
+        el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`
+      })
+      raf = requestAnimationFrame(frame)
+    }
+    raf = requestAnimationFrame(frame)
+
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('touchend', ask)
+      window.removeEventListener('deviceorientation', onOrient)
+      window.removeEventListener('pointermove', onMouse)
+    }
+  }, [live])
+
+  return (
+    <div className="backdrop" data-live={live} aria-hidden>
+      {[0, 1, 2].map((layer) => (
+        <div
+          key={layer}
+          ref={(el) => {
+            layerRefs.current[layer] = el
+          }}
+          className="backdrop-layer"
+          style={
+            live
+              ? LAYER_STYLE[layer]
+              : { ...LAYER_STYLE[layer], opacity: LAYER_STYLE[layer].opacity * 0.6 }
+          }
+        >
+          {OBJECTS.map((o, i) =>
+            o.layer === layer ? (
+              <div
+                key={i}
+                className="bd-obj"
+                style={{
+                  left: `${o.x}%`,
+                  top: `${o.y}%`,
+                  rotate: `${o.rot}deg`,
+                  ['--d' as string]: `${i * 70}ms`,
+                }}
+              >
+                <Shape kind={o.kind} size={o.size} />
+              </div>
+            ) : null,
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
