@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router'
 import { Info, Map, Plus, Route, User, Wallet } from 'lucide-react'
 import { LogoAssemble } from './LogoAssemble'
 import { Backdrop } from './Backdrop'
+import { StreakChip } from './StreakCard'
 
 const tabs = [
   { to: '/', label: 'Nearby', icon: Map },
@@ -35,6 +36,7 @@ function TopBar() {
     <header className="sticky top-0 z-[900] px-3 pt-[calc(8px+env(safe-area-inset-top))] md:hidden">
       <div className="glass mx-auto flex h-12 max-w-[456px] items-center rounded-[18px] px-3">
         <LogoAssemble size={26} inline />
+        <StreakChip className="ml-auto" />
       </div>
     </header>
   )
@@ -83,8 +85,9 @@ function SideNav() {
   ]
   return (
     <aside className="glass sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-24px)] w-60 shrink-0 flex-col rounded-[22px] px-3 py-5 md:flex lg:w-64">
-      <div className="px-2">
+      <div className="flex items-center px-2">
         <LogoAssemble size={30} inline />
+        <StreakChip className="ml-auto" />
       </div>
       <NavLink to="/new" className="btn-primary mt-6 h-11">
         <Plus size={18} strokeWidth={1.75} />

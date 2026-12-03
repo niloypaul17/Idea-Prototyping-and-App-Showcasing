@@ -11,6 +11,8 @@ const KIND_LABEL: Record<LedgerRow['kind'], string> = {
   hold: 'Spent on a request',
   refund: 'Returned',
   earn: 'Earned',
+  bonus_day: 'Streak bonus',
+  bonus_week: 'Weekly bonus',
 }
 
 // Time-credit wallet: the balance and every movement, straight from the ledger table.
@@ -41,6 +43,10 @@ export default function Wallet() {
           <p className="mt-3 text-sm leading-5 text-ink-500">
             Earn credits by helping. Spend them when you ask. When someone accepts your request, the
             credits are held, and they move only after the QR handshake.
+          </p>
+          <p className="mt-2 text-sm leading-5 text-ink-500">
+            Bonus: help 3 days in a row and get +1 every day you keep going; help on 5 days in a
+            week and get +2.
           </p>
         </Card>
 

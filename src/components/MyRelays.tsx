@@ -49,9 +49,12 @@ export function MyRelays() {
                 <Package size={18} strokeWidth={1.75} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-medium text-ink-950">{h.title}</span>
+                <span className="block truncate text-[15px] font-medium text-ink-950">
+                  {h.title}
+                </span>
                 <span className="block truncate text-xs text-ink-500">
-                  Hop {h.hop_no} of {h.hops} · {h.pickup_label} → {h.drop_label} · {clock(h.pickup_at)}
+                  Hop {h.hop_no} of {h.hops} · {h.pickup_label} → {h.drop_label} ·{' '}
+                  {clock(h.pickup_at)}
                 </span>
                 <span className="mt-0.5 block text-xs font-medium text-accent-strong">
                   {STATUS[h.status]} · {plural(h.credits, 'credit')}

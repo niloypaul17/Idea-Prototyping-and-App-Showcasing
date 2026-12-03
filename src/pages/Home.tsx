@@ -8,6 +8,7 @@ import { DEFAULT_CENTER, distanceM } from '../lib/geo'
 import { MapView } from '../components/MapView'
 import { PostCard } from '../components/PostCard'
 import { EmptyState, Notice, Spinner } from '../components/ui'
+import { StreakCard } from '../components/StreakCard'
 import type { LatLng } from '../types'
 
 const FILTERS = [
@@ -81,6 +82,11 @@ export default function Home() {
         </div>
         <span className="font-mono text-xs tabular-nums text-ink-500">{posts.length} open</span>
       </header>
+
+      {/* the helping streak comes first, so people see it as soon as they open the app */}
+      <div className="px-4 pb-3 md:px-6">
+        <StreakCard />
+      </div>
 
       <div className="lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[400px_minmax(0,1fr)] xl:grid-cols-[460px_minmax(0,1fr)]">
         <div className="relative md:px-6 lg:order-2 lg:h-full lg:pb-6 lg:pl-0">

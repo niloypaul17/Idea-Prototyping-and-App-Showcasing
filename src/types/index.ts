@@ -130,7 +130,7 @@ export interface LedgerRow {
   id: string
   post_id: string | null
   amount: number
-  kind: 'welcome' | 'hold' | 'refund' | 'earn'
+  kind: 'welcome' | 'hold' | 'refund' | 'earn' | 'bonus_day' | 'bonus_week'
   note: string
   created_at: string
 }
