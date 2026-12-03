@@ -1,20 +1,18 @@
 // Home: the dashboard people see first. Everything at a glance, each part a door to its screen:
 //   streak (first, as the owner asked) · credits, helps, open requests near you ·
 //   the feature ring (the welcome page's turning ring, 5 cards in view; the front card opens it) ·
-//   quick actions · my daily trip and Route Twins · what is in progress · nearest open asks.
+//   four quick actions (Ask, Map, Tours, Haatmilao AI) · my daily trip and Route Twins · what is in progress · nearest open asks.
 // Under 1100 px: one centred column. From 1100 px: see .dash-grid in index.css.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import {
-  BriefcaseBusiness,
   ChevronRight,
   HandHeart,
-  History,
   MapPinned,
+  Mountain,
   Plus,
   Route,
   Sparkles,
-  Timer,
   UsersRound,
   Wallet,
 } from 'lucide-react'
@@ -189,13 +187,12 @@ export default function Dashboard() {
         <div className="min-w-0 dash-quick">
           <div>
             <h2 className="mb-2 px-1 text-[15px] font-semibold text-ink-950">Quick actions</h2>
-            <div className="grid grid-cols-3 gap-2.5 min-[1100px]:grid-cols-6">
+            {/* four doors only, to keep Home calm; the rest is in the ring, Me and the side menu */}
+            <div className="grid grid-cols-4 gap-2.5">
               <Action to="/new" icon={Plus} label="Ask for help" strong />
               <Action to="/nearby" icon={MapPinned} label="Map" />
-              <Action to="/spare" icon={Timer} label="Spare minutes" />
-              <Action to="/opportunities" icon={BriefcaseBusiness} label="Opportunities" />
+              <Action to="/tours" icon={Mountain} label="Tours" />
               <Action onClick={openAssistant} icon={Sparkles} label="Haatmilao AI" />
-              <Action to="/history" icon={History} label="History" />
             </div>
           </div>
         </div>

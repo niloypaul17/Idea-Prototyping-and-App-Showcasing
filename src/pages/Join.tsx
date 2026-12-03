@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { supabase, errorText } from '../lib/supabase'
+import { afterLoginPath } from '../lib/afterLogin'
 import { currentPosition } from '../lib/geo'
 import { useSession } from '../hooks/useSession'
 import { Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
@@ -26,7 +27,7 @@ export default function Join() {
     if (error) return setError(errorText(error))
     await refresh()
     setCircleId(data)
-    navigate('/', { replace: true })
+    navigate(afterLoginPath(), { replace: true })
   }
 
   async function create(e: FormEvent) {

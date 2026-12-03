@@ -7,7 +7,9 @@ import {
   History,
   Info,
   LogOut,
+  Mountain,
   Share2,
+  Timer,
   Users,
 } from 'lucide-react'
 import { leaveApp } from '../components/LeaveOverlay'
@@ -234,6 +236,16 @@ export default function Me() {
                 {circle && <span className="font-mono">{circle.code}</span>}
               </span>
             </span>
+            <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
+          </Link>
+          <Link to="/tours" className="flex items-center gap-3 px-4 py-3.5 hover:bg-ink-100/40">
+            <Mountain size={18} strokeWidth={1.5} className="text-ink-500" />
+            <span className="flex-1 text-sm text-ink-900">Tours</span>
+            <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
+          </Link>
+          <Link to="/spare" className="flex items-center gap-3 px-4 py-3.5 hover:bg-ink-100/40">
+            <Timer size={18} strokeWidth={1.5} className="text-ink-500" />
+            <span className="flex-1 text-sm text-ink-900">Spare minutes</span>
             <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
           </Link>
           <Link

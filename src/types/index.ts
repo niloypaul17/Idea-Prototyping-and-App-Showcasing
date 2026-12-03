@@ -132,7 +132,7 @@ export interface LedgerRow {
   id: string
   post_id: string | null
   amount: number
-  kind: 'welcome' | 'hold' | 'refund' | 'earn' | 'bonus_day' | 'bonus_week'
+  kind: 'welcome' | 'hold' | 'refund' | 'earn' | 'bonus_day' | 'bonus_week' | 'tour'
   note: string
   created_at: string
 }
@@ -159,4 +159,54 @@ export interface AiCard {
 export interface LatLng {
   lat: number
   lng: number
+}
+
+// Tours (migration 20261205090000_tours.sql): plan a trip with friends
+export interface Tour {
+  id: string
+  created_by: string | null
+  title: string
+  destination: string
+  start_date: string // 'YYYY-MM-DD'
+  end_date: string
+  meet_label: string | null
+  meet_lat: number | null
+  meet_lng: number | null
+  meet_at: string | null
+  invite_code: string
+  status: 'planning' | 'done'
+  completed_at: string | null
+  created_at: string
+}
+
+export interface TourMember {
+  tour_id: string
+  user_id: string
+  role: 'owner' | 'member'
+  joined_at: string
+  confirmed_done: boolean
+  profiles?: { full_name: string } | null
+}
+
+export interface TourItem {
+  id: string
+  tour_id: string
+  kind: 'plan' | 'check'
+  day: string | null
+  at_time: string | null // 'HH:MM:SS'
+  text: string
+  assigned_to: string | null
+  done: boolean
+  created_by: string | null
+  created_at: string
+}
+
+export interface TourCost {
+  id: string
+  tour_id: string
+  paid_by: string
+  amount: number
+  note: string
+  created_by: string | null
+  created_at: string
 }

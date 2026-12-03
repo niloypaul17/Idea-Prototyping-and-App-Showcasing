@@ -1,7 +1,8 @@
 import { lazy, Suspense, type ReactNode } from 'react'
-import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { useSession } from './hooks/useSession'
 import { isSupabaseConfigured } from './lib/supabase'
+import { rememberPath } from './lib/afterLogin'
 import { AppShell } from './components/AppShell'
 import { LeaveOverlay } from './components/LeaveOverlay'
 import { Notice, Spinner } from './components/ui'
@@ -23,12 +24,20 @@ const Opportunity = lazy(() => import('./pages/Opportunity'))
 const PostOpportunity = lazy(() => import('./pages/PostOpportunity'))
 const History = lazy(() => import('./pages/History'))
 const Spare = lazy(() => import('./pages/Spare'))
+const Tours = lazy(() => import('./pages/Tours'))
+const TourNew = lazy(() => import('./pages/TourNew'))
+const Tour = lazy(() => import('./pages/Tour'))
+const TourJoin = lazy(() => import('./pages/TourJoin'))
 
 // Signed-in screens only. Without a session -> welcome page; without a circle -> join one.
 function Protected({ children, needCircle = true }: { children: ReactNode; needCircle?: boolean }) {
   const { loading, session, circles } = useSession()
+  const { pathname } = useLocation()
   if (loading) return <Spinner />
-  if (!session) return <Navigate to="/welcome" replace />
+  if (!session) {
+    rememberPath(pathname) // a tour invite link opened while signed out: come back after sign-in
+    return <Navigate to="/welcome" replace />
+  }
   if (needCircle && circles.length === 0) return <Navigate to="/join" replace />
   return children
 }
@@ -85,6 +94,10 @@ export default function App() {
           <Route path="opportunities/:id" element={<Opportunity />} />
           <Route path="history" element={<History />} />
           <Route path="spare" element={<Spare />} />
+          <Route path="tours" element={<Tours />} />
+          <Route path="tours/new" element={<TourNew />} />
+          <Route path="tours/join/:code" element={<TourJoin />} />
+          <Route path="tours/:id" element={<Tour />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

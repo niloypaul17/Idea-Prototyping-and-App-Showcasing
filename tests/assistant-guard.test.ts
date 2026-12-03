@@ -138,6 +138,8 @@ test('the assistant may offer to open History', () => {
 test('the assistant may offer to open Spare minutes', () => {
   const a = checkOutput({ on_topic: true, reply: 'Opening Spare minutes.', action: { type: 'navigate', to: '/spare' } })
   assert.deepEqual(a.action, { type: 'navigate', to: '/spare' })
+  const t = checkOutput({ on_topic: true, reply: 'Opening Tours.', action: { type: 'navigate', to: '/tours' } })
+  assert.deepEqual(t.action, { type: 'navigate', to: '/tours' })
 })
 
 test('the assistant may open the Nearby map, now at /nearby (/ is the Home dashboard)', () => {

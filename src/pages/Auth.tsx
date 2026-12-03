@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
+import { afterLoginPath } from '../lib/afterLogin'
 import { Button, Field, Notice, inputClass } from '../components/ui'
 import { Wordmark } from '../components/Logo'
 import { Backdrop } from '../components/Backdrop'
@@ -46,7 +47,7 @@ export default function Auth() {
     if (result.error) return setError(errorText(result.error))
     if (!result.data.session)
       return setError('Check your email to confirm the account, then sign in.')
-    navigate('/', { replace: true })
+    navigate(afterLoginPath(), { replace: true })
   }
 
   return (

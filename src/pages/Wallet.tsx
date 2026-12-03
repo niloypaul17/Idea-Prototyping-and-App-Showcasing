@@ -13,6 +13,7 @@ const KIND_LABEL: Record<LedgerRow['kind'], string> = {
   earn: 'Earned',
   bonus_day: 'Streak bonus',
   bonus_week: 'Weekly bonus',
+  tour: 'Completed tour',
 }
 
 // Time-credit wallet: the balance and every movement, straight from the ledger table.

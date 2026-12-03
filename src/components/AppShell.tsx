@@ -6,6 +6,7 @@ import {
   Timer,
   House,
   Map,
+  Mountain,
   Plus,
   Route,
   User,
@@ -97,6 +98,7 @@ function BottomNav() {
 function SideNav() {
   const rows = [
     ...tabs.filter((t) => !t.primary),
+    { to: '/tours', label: 'Tours', icon: Mountain },
     { to: '/wallet', label: 'Credits', icon: Wallet },
     { to: '/spare', label: 'Spare minutes', icon: Timer },
     { to: '/opportunities', label: 'Opportunities', icon: BriefcaseBusiness },
