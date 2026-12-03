@@ -145,8 +145,8 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
   Carriers see "Relays for you" on My way. Live via realtime. Tables `relay_hops`, `relay_declines`, `relay_codes`
   (migrations `20261204090000_relay.sql` + `..091000_relay_grants.sql`). End-to-end: `node scripts/e2e-relay.mjs`.
 - **Themes + in-app logo** (3 Dec, night): Light / Dark / System in Me → Appearance (saved per browser, set before
-  first paint, whole-page cross-fade when switching; System follows the device live). Dark glass, silver primary
-  button, dark map tiles. Animated handshake logo in the phone top bar and the laptop sidebar. Stay-signed-in
+  first paint, whole-page cross-fade when switching; System follows the device live). Dark mode in macOS style (neutral grays, blue primary
+  button, gray push buttons and chips), dark map tiles. Animated handshake logo in the phone top bar and the laptop sidebar. Stay-signed-in
   settings made explicit in `src/lib/supabase.ts`. Plan for the rest: `planning/plans/2026-12-03-app-interior-and-innovations.md`.
 - **Handshake logo** (3 Dec, night): the page opens with lines drawing two hands (green + graphite); they shake,
   then the lines become the logo; it rests and repeats every 9 s. Fixed a stray dark dot (round line-ends of

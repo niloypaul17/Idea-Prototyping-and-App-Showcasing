@@ -17,7 +17,7 @@
             pref === 'dark' ||
             (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
           document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-          if (dark) document.querySelector('meta[name="theme-color"]').content = '#11110f'
+          if (dark) document.querySelector('meta[name="theme-color"]').content = '#1c1c1e'
         } catch (e) {}
       })()
     </script>

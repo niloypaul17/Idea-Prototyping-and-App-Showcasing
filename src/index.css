@@ -256,88 +256,109 @@
 /* ---------- Dark theme ----------
    html[data-theme] is set before the first paint (script in index.html) from the saved choice:
    light, dark, or system (follows the phone/computer). Only the colour variables change, so every
-   screen follows. The glass and buttons get their dark versions below. */
+   screen follows. The glass and buttons get their dark versions below.
+   Palette = macOS dark mode: neutral system grays (no warm tint), Apple's dark red/orange, and the
+   brand green kept for highlights. */
 html[data-theme='dark'] {
-  --color-ink-950: #f4f3ef;
-  --color-ink-900: #e8e6e0;
-  --color-ink-700: #c6c3ba;
-  --color-ink-500: #9b978d;
-  --color-ink-300: #5f5c55;
-  --color-ink-100: #2f2e2a;
-  --color-paper: #11110f;
-  --color-surface: #24231f;
-  --color-accent: #2bb077;
+  --color-ink-950: #ffffff;
+  --color-ink-900: #f5f5f7; /* label */
+  --color-ink-700: #c7c7cc;
+  --color-ink-500: #98989d; /* secondary label (systemGray) */
+  --color-ink-300: #636366; /* systemGray2 */
+  --color-ink-100: #3a3a3c; /* fills and separators (systemGray4) */
+  --color-paper: #1c1c1e; /* window background */
+  --color-surface: #2c2c2e; /* cards, fields, selected segment */
+  --color-accent: #30c77e;
   --color-accent-strong: #5fd39c;
-  --color-accent-tint: #15372a;
-  --color-urgent: #ff7a6e;
-  --color-urgent-tint: #3b1916;
-  --color-caution: #e6ad4c;
-  --color-caution-tint: #352a13;
+  --color-accent-tint: #173527;
+  --color-urgent: #ff453a; /* Apple dark red */
+  --color-urgent-tint: #3d1a18;
+  --color-caution: #ff9f0a; /* Apple dark orange */
+  --color-caution-tint: #3a2a10;
   --bd-fill: rgb(255 255 255 / 0.06);
-  --hand-dark: #e8e6e0;
+  --hand-dark: #f5f5f7;
 }
 html[data-theme='dark'] .glass {
-  background: linear-gradient(180deg, rgb(40 39 35 / 0.5), rgb(36 35 31 / 0.4));
-  border-color: rgb(255 255 255 / 0.09);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.07),
-    0 0 0 1px rgb(0 0 0 / 0.3),
-    0 12px 32px -14px rgb(0 0 0 / 0.6);
-}
-html[data-theme='dark'] .glass-strong {
-  background: linear-gradient(180deg, rgb(40 39 35 / 0.72), rgb(36 35 31 / 0.62));
+  background: linear-gradient(180deg, rgb(58 58 60 / 0.55), rgb(44 44 46 / 0.45));
   border-color: rgb(255 255 255 / 0.1);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.08),
-    0 0 0 1px rgb(0 0 0 / 0.3),
+    0 0 0 1px rgb(0 0 0 / 0.35),
+    0 12px 32px -14px rgb(0 0 0 / 0.6);
+}
+html[data-theme='dark'] .glass-strong {
+  background: linear-gradient(180deg, rgb(58 58 60 / 0.78), rgb(44 44 46 / 0.7));
+  border-color: rgb(255 255 255 / 0.1);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    0 0 0 1px rgb(0 0 0 / 0.35),
     0 14px 36px -16px rgb(0 0 0 / 0.65);
 }
 html[data-theme='dark'] .glass-lite {
-  background: linear-gradient(180deg, rgb(40 39 35 / 0.84), rgb(36 35 31 / 0.74));
-  border-color: rgb(255 255 255 / 0.07);
+  background: linear-gradient(180deg, rgb(52 52 54 / 0.9), rgb(44 44 46 / 0.86));
+  border-color: rgb(255 255 255 / 0.08);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.06),
-    0 0 0 1px rgb(0 0 0 / 0.3),
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 0 0 1px rgb(0 0 0 / 0.35),
     0 6px 18px -14px rgb(0 0 0 / 0.6);
 }
-/* dark mode primary = light silver glass with dark text (like macOS's default button in dark mode) */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-theme='dark'] .glass,
+  html[data-theme='dark'] .glass-strong {
+    background: rgb(44 44 46 / 0.96);
+  }
+}
+/* dark mode primary = macOS default button: system blue with a soft sheen and white text */
 html[data-theme='dark'] .btn-primary {
-  color: #1b1a17;
-  background: linear-gradient(180deg, #fbfaf7 0%, #e4e2dc 55%, #cfccc4 100%);
-  border-color: rgb(0 0 0 / 0.5);
+  color: #fff;
+  background: linear-gradient(180deg, #3a95ff 0%, #0a84ff 50%, #0071e3 100%);
+  border-color: rgb(0 0 0 / 0.45);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 -1px 0 rgb(0 0 0 / 0.15),
     0 1px 2px rgb(0 0 0 / 0.4),
-    0 8px 20px -10px rgb(0 0 0 / 0.7);
+    0 8px 20px -10px rgb(10 132 255 / 0.55);
 }
 html[data-theme='dark'] .btn-primary:hover {
-  filter: brightness(1.04);
+  filter: brightness(1.08);
 }
+/* dark mode secondary = macOS push button: light gray glass with white text */
 html[data-theme='dark'] .btn-glass {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.05));
-  border-color: rgb(255 255 255 / 0.12);
+  color: var(--color-ink-950);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.17));
+  border-color: rgb(255 255 255 / 0.08);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.1),
-    0 0 0 1px rgb(0 0 0 / 0.35),
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 0 0 1px rgb(0 0 0 / 0.4),
+    0 1px 2px rgb(0 0 0 / 0.3),
     0 6px 16px -10px rgb(0 0 0 / 0.6);
 }
 html[data-theme='dark'] .btn-glass:hover {
   background-color: rgb(255 255 255 / 0.06);
 }
+/* selected filter chips (bg-ink-900 text-paper) would turn near-white in dark mode;
+   macOS uses a mid gray with white text for the selected segment */
+html[data-theme='dark'] .bg-ink-900.text-paper {
+  background-color: #636366;
+  color: #fff;
+}
 html[data-theme='dark'] .hairline {
   border-color: rgb(255 255 255 / 0.1);
+}
+/* macOS uses a blue focus ring in dark mode */
+html[data-theme='dark'] :focus-visible {
+  outline-color: #0a84ff;
 }
 /* OpenStreetMap tiles are light; flip them to a dark map */
 html[data-theme='dark'] .leaflet-tile {
   filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
 }
 html[data-theme='dark'] .leaflet-container {
-  background: #1a1a17;
+  background: #1c1c1e;
 }
 html[data-theme='dark'] .leaflet-control-attribution,
 html[data-theme='dark'] .leaflet-bar a {
-  background: rgb(36 35 31 / 0.85);
+  background: rgb(44 44 46 / 0.88);
   color: var(--color-ink-700);
 }
 

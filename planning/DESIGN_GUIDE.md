@@ -32,6 +32,9 @@ The user asked for a premium, Mac-like feel. Design + options on record: `docs/s
 - **Buttons:** `btn-primary` = graphite glass (dark sheen, bright inner top edge, fine rim, 1 px press), `btn-glass` =
   frosted white. Radius 12. Green is the brand colour (logo, route lines, small highlights), not a button colour.
   Use the `Button` component in `ui.tsx`; it maps kinds to these.
+- **Dark mode = macOS dark:** neutral system grays (page `#1c1c1e`, cards `#2c2c2e`, fills `#3a3a3c`), `btn-primary` =
+  macOS blue default button (`#0a84ff`, white text), `btn-glass` = light-gray push button with white text, selected
+  chips mid gray `#636366` with white text, blue focus ring. All in the dark-theme block at the end of `src/index.css`.
 - **Navigation:** floating glass tab bar on phones (10 px above the safe area), floating glass sidebar on tablets/laptops.
 - **Motion allowed:** backdrop fly-in + drift + per-object bob + tilt; logo builds once (links fly in and hook), then every 8 s its lines redraw into two line-drawn hands (green + graphite, Lucide handshake), they shake ("haat milao"), and the lines become the logo again; replays every 7.5 s;
   the feature ring (cover-flow, 5 cards visible, steady self-turn ~6 s per card, swipe, every card's scene loops);
