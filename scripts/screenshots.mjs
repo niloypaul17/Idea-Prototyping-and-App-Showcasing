@@ -66,6 +66,8 @@ for (const width of widths) {
   await page.fill('input[type=password]', env.DEMO_PASSWORD)
   await page.click('button[type=submit]')
   await page.waitForURL(`${base}/`)
+  await shot('00-home')
+  await page.goto(`${base}/nearby`)
   await shot('02-nearby')
 
   await page.goto(`${base}/new`)

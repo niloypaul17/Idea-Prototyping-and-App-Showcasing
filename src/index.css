@@ -366,3 +366,39 @@ html.theme-fade *::after {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Home dashboard (Dashboard.tsx): one column on phones in DOM order; on laptops the main parts
+   on the left and My way + quick actions on the right */
+.dash-grid {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 768px) {
+  .dash-grid {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-areas:
+      'streak way'
+      'stats quick'
+      'progress quick'
+      'nearby quick';
+    align-items: start;
+  }
+  .dash-streak {
+    grid-area: streak;
+  }
+  .dash-stats {
+    grid-area: stats;
+  }
+  .dash-quick {
+    grid-area: quick;
+  }
+  .dash-way {
+    grid-area: way;
+  }
+  .dash-progress {
+    grid-area: progress;
+  }
+  .dash-nearby {
+    grid-area: nearby;
+  }
+}

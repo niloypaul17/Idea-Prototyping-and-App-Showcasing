@@ -4,6 +4,7 @@ import {
   History,
   Info,
   Timer,
+  House,
   Map,
   Plus,
   Route,
@@ -16,10 +17,10 @@ import { StreakChip } from './StreakCard'
 import { AiLauncher, Assistant } from './Assistant'
 
 const tabs = [
-  { to: '/', label: 'Nearby', icon: Map },
-  { to: '/route', label: 'My way', icon: Route },
+  { to: '/', label: 'Home', icon: House },
+  { to: '/nearby', label: 'Nearby', icon: Map },
   { to: '/new', label: 'Ask', icon: Plus, primary: true },
-  { to: '/wallet', label: 'Credits', icon: Wallet },
+  { to: '/route', label: 'My way', icon: Route },
   { to: '/me', label: 'Me', icon: User },
 ]
 
@@ -96,6 +97,7 @@ function BottomNav() {
 function SideNav() {
   const rows = [
     ...tabs.filter((t) => !t.primary),
+    { to: '/wallet', label: 'Credits', icon: Wallet },
     { to: '/spare', label: 'Spare minutes', icon: Timer },
     { to: '/opportunities', label: 'Opportunities', icon: BriefcaseBusiness },
     { to: '/history', label: 'History', icon: History },

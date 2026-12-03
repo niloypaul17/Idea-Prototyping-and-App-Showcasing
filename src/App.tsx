@@ -7,6 +7,7 @@ import { Notice, Spinner } from './components/ui'
 import Landing from './pages/Landing'
 import Auth from './pages/Auth'
 import Home from './pages/Home'
+import Dashboard from './pages/Dashboard'
 
 // Screens other than the first ones load on demand, so the app opens fast on mobile data.
 const Join = lazy(() => import('./pages/Join'))
@@ -69,7 +70,8 @@ export default function App() {
             </Protected>
           }
         >
-          <Route index element={<Home />} />
+          <Route index element={<Dashboard />} />
+          <Route path="nearby" element={<Home />} />
           <Route path="new" element={<NewPost />} />
           <Route path="post/:id" element={<PostDetail />} />
           <Route path="route" element={<MyWay />} />

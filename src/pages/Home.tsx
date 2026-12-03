@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { BriefcaseBusiness, ChevronRight, LocateFixed, Timer } from 'lucide-react'
+import { LocateFixed, Timer } from 'lucide-react'
 import { useSession } from '../hooks/useSession'
 import { useOpenPosts } from '../hooks/usePosts'
 import { useLocation } from '../hooks/useLocation'
@@ -8,7 +8,6 @@ import { DEFAULT_CENTER, distanceM } from '../lib/geo'
 import { MapView } from '../components/MapView'
 import { PostCard } from '../components/PostCard'
 import { EmptyState, Notice, Spinner } from '../components/ui'
-import { StreakCard } from '../components/StreakCard'
 import type { LatLng } from '../types'
 
 const FILTERS = [
@@ -18,7 +17,8 @@ const FILTERS = [
   { key: 'urgent', label: 'Urgent' },
 ] as const
 
-// "Nearby": the live map of open requests in my circle, nearest first.
+// "Nearby" (/nearby): the live map of open requests in my circle, nearest first.
+// The streak and the other parts of the app are on the Home dashboard (Dashboard.tsx).
 export default function Home() {
   const { circle, circles, setCircleId, session } = useSession()
   const { posts, loading, error } = useOpenPosts(circle?.id)
@@ -91,27 +91,6 @@ export default function Home() {
           </Link>
         </div>
       </header>
-
-      {/* the helping streak comes first, so people see it as soon as they open the app */}
-      <div className="px-4 pb-3 md:px-6">
-        <StreakCard />
-        {/* phones: a way into jobs, internships and to-let (laptops have it in the sidebar) */}
-        <Link
-          to="/opportunities"
-          className="glass-lite mt-2.5 flex items-center gap-3 rounded-2xl px-4 py-3 md:hidden"
-        >
-          <span className="flex size-9 items-center justify-center rounded-[10px] bg-accent-tint text-accent-strong">
-            <BriefcaseBusiness size={18} strokeWidth={1.6} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-medium text-ink-950">Opportunities</span>
-            <span className="block truncate text-xs text-ink-500">
-              Jobs, internships, rooms to let
-            </span>
-          </span>
-          <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
-        </Link>
-      </div>
 
       <div className="lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[400px_minmax(0,1fr)] xl:grid-cols-[460px_minmax(0,1fr)]">
         <div className="relative md:px-6 lg:order-2 lg:h-full lg:pb-6 lg:pl-0">

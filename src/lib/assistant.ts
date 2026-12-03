@@ -7,6 +7,7 @@ export type AssistantAction =
       type: 'navigate'
       to:
         | '/'
+        | '/nearby'
         | '/route'
         | '/new'
         | '/wallet'
@@ -26,7 +27,8 @@ export type ChatTurn = {
 }
 
 const PAGES: Record<string, string> = {
-  '/': 'Nearby',
+  '/': 'Home',
+  '/nearby': 'Nearby',
   '/route': 'My way',
   '/new': 'Ask',
   '/wallet': 'Credits',

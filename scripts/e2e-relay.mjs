@@ -64,9 +64,10 @@ await addTrip(c1, kuril, 'Kuril bus stop', banani, 'Banani 11', 5, 'bus')
 await addTrip(c2, banani, 'Banani 11', mohakhali, 'Mohakhali', 25, 'rickshaw')
 log('Carriers have trips', `${c1.name} Kuril → Banani at +5 min, ${c2.name} Banani → Mohakhali at +25 min`)
 
+let postId
 try {
   // 1. relay post + drop-off
-  const postId = must(
+  postId = must(
     await sender.client.rpc('create_post', {
       p_circle: circleId,
       p_type: 'ask',
@@ -137,6 +138,8 @@ try {
   log('Delivered and paid', `${sender.name} −2, ${c1.name} +1, ${c2.name} +1`)
 } finally {
   for (const t of trips) await t.who.client.from('trips').delete().eq('id', t.id)
+  // if the test stopped early, don't leave its post open in the demo circle
+  if (postId) await sender.client.rpc('cancel_post', { p_post: postId })
   console.log('  (test trips removed)')
 }
 console.log('\nRelay Chain works end to end.')

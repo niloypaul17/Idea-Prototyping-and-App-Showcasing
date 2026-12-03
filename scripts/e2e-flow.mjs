@@ -93,6 +93,9 @@ must(
     to_lng: 90.43,
     mode: 'walk',
     leaves_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+    // the same daily trip the demo seed gives Rafi, so this test keeps the Mitu + Rafi Route Twins pair
+    repeat_daily: true,
+    twins: true,
   }),
   'trip',
 )

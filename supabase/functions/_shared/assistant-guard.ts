@@ -14,7 +14,7 @@ export const MAX_INPUT = 400
 export const MAX_REPLY = 600
 export const MAX_DRAFT = 300
 
-export const ROUTES = ['/', '/route', '/new', '/wallet', '/me', '/about', '/opportunities', '/history', '/spare'] as const
+export const ROUTES = ['/', '/nearby', '/route', '/new', '/wallet', '/me', '/about', '/opportunities', '/history', '/spare'] as const
 export type Route = (typeof ROUTES)[number]
 export type Action = { type: 'navigate'; to: Route } | { type: 'draft_request'; text: string }
 
