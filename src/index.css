@@ -336,11 +336,24 @@ html[data-theme='dark'] .btn-glass {
 html[data-theme='dark'] .btn-glass:hover {
   background-color: rgb(255 255 255 / 0.06);
 }
-/* selected filter chips (bg-ink-900 text-paper) would turn near-white in dark mode;
-   macOS uses a mid gray with white text for the selected segment */
-html[data-theme='dark'] .bg-ink-900.text-paper {
-  background-color: #636366;
+/* Selected chips (bg-ink-900 text-paper) and selected segments (bg-surface text-ink-950: Appearance,
+   My way, New post, Tour tabs) are hard to see on dark gray, so in dark mode they turn brand green
+   with white text, like the Spare-minutes choice. These class pairs are only used for selected states. */
+html[data-theme='dark'] .bg-ink-900.text-paper,
+html[data-theme='dark'] .bg-surface.text-ink-950 {
+  /* deeper than the accent so white text stays readable (about 4.5:1) */
+  background: linear-gradient(180deg, #1c9160 0%, #137a4b 100%);
   color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 1px 3px rgb(0 0 0 / 0.4),
+    0 4px 12px -6px rgb(48 199 126 / 0.5);
+}
+/* laptop sidebar: the current page gets a green tint and green text (the phone tab bar already uses green) */
+html[data-theme='dark'] .bg-surface\/80.text-ink-950 {
+  background-color: var(--color-accent-tint);
+  color: var(--color-accent-strong);
+  box-shadow: inset 0 0 0 1px rgb(48 199 126 / 0.25);
 }
 html[data-theme='dark'] .hairline {
   border-color: rgb(255 255 255 / 0.1);
