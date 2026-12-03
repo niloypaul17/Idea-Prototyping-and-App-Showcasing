@@ -179,7 +179,14 @@ export default function Dashboard() {
         </div>
         <div className="min-w-0 dash-ring">
           <h2 className="mb-1 px-1 text-[15px] font-semibold text-ink-950">Explore Haatmilao</h2>
-          <FeatureRing items={RING_ITEMS} links={RING_LINKS} label="Haatmilao features" />
+          {/* smaller than the welcome page ring, and bent up like a smile */}
+          <FeatureRing
+            items={RING_ITEMS}
+            links={RING_LINKS}
+            label="Haatmilao features"
+            compact
+            smile={34}
+          />
         </div>
         {/* My way + what is in progress, kept together */}
         <div className="min-w-0 space-y-4 dash-mine">

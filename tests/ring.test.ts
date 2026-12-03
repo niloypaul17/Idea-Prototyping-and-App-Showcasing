@@ -32,7 +32,16 @@ test('nearestIndex picks the card closest to the front', () => {
 })
 
 test('slotLook: centre card is full size and flat', () => {
-  assert.deepEqual(slotLook(0, 400), { x: 0, z: 0, rotate: 0, scale: 1, opacity: 1, dim: 0 })
+  assert.deepEqual(slotLook(0, 400), {
+    x: 0,
+    y: 0,
+    z: 0,
+    rotate: 0,
+    tilt: 0,
+    scale: 1,
+    opacity: 1,
+    dim: 0,
+  })
 })
 
 test('slotLook: side cards sit left/right, turn inward and shrink with distance', () => {
@@ -71,4 +80,26 @@ test('releaseVelocity: a quick flick keeps its speed, a held finger lets go with
   assert.equal(releaseVelocity(8, 200), 0)
   assert.equal(releaseVelocity(30, 16), 12)
   assert.equal(releaseVelocity(-30, 16), -12)
+})
+
+// Home's ring bends up like a smile: side cards rise and tilt along the curve; without `smile` it is flat.
+test('slotLook smile: side cards rise more the further out, centre sits lowest', () => {
+  const c = slotLook(0, 400, 36)
+  const one = slotLook(1, 400, 36)
+  const two = slotLook(2, 400, 36)
+  assert.ok(c.y > one.y && one.y > two.y) // screen y grows downward, so smaller = higher
+  assert.equal(slotLook(-1, 400, 36).y, one.y) // both sides rise the same
+  assert.equal(c.y - two.y, 36) // the outer cards rise by `smile` px
+})
+
+test('slotLook smile: left cards tilt one way, right cards the other, like the edge of a smile', () => {
+  assert.ok(slotLook(1, 400, 36).tilt < 0) // right side: turned anticlockwise
+  assert.ok(slotLook(-1, 400, 36).tilt > 0) // left side: turned clockwise
+  assert.ok(Math.abs(slotLook(2, 400, 36).tilt) > Math.abs(slotLook(1, 400, 36).tilt))
+  assert.equal(slotLook(0, 400, 36).tilt, 0)
+})
+
+test('slotLook without smile stays flat (welcome page)', () => {
+  assert.equal(slotLook(2, 400).y, 0)
+  assert.equal(slotLook(2, 400).tilt, 0)
 })

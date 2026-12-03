@@ -6,7 +6,8 @@
 // The motion runs in one requestAnimationFrame loop that writes styles straight to the cards,
 // so React only re-renders when the centre card changes.
 // Also used on the Home dashboard with its own cards: `items` picks the cards and `links` makes
-// each one open its part of the app (tap the front card, or its "Open" button).
+// each one open its part of the app (tap the front card, or its "Open" button); there it is also
+// `compact` (smaller) and bends up like a smile (`smile`, maths in slotLook).
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
@@ -23,10 +24,14 @@ export function FeatureRing({
   items = FEATURES,
   links,
   label = 'What Haatmilao does',
+  compact = false,
+  smile = 0,
 }: {
   items?: Feature[]
   links?: RingLinks
   label?: string
+  compact?: boolean // smaller cards and stage (Home)
+  smile?: number // px the outer cards rise: the row bends up like a smile (Home); 0 = flat
 }) {
   const COUNT = items.length
   const STEP = 360 / COUNT
@@ -86,8 +91,8 @@ export function FeatureRing({
       cardRefs.current.forEach((el, i) => {
         if (!el) return
         const slot = cardOffset(s.angle, i, COUNT) / STEP // card-steps from the centre
-        const look = slotLook(slot, width)
-        el.style.transform = `translate(-50%, -50%) translate3d(${look.x}px, 0, ${look.z}px) rotateY(${look.rotate}deg) scale(${look.scale.toFixed(3)})`
+        const look = slotLook(slot, width, smile)
+        el.style.transform = `translate(-50%, -50%) translate3d(${look.x}px, ${look.y}px, ${look.z}px) rotateZ(${look.tilt}deg) rotateY(${look.rotate}deg) scale(${look.scale.toFixed(3)})`
         el.style.opacity = String(look.opacity)
         el.style.setProperty('--dim', String(look.dim))
         el.style.zIndex = String(100 - Math.round(Math.abs(slot) * 10))
@@ -103,7 +108,7 @@ export function FeatureRing({
     }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
-  }, [COUNT, STEP])
+  }, [COUNT, STEP, smile])
 
   // Bring card i to the front (shortest way round).
   const goTo = useCallback(
@@ -168,7 +173,7 @@ export function FeatureRing({
     <div className="relative">
       <div
         ref={stageRef}
-        className="ring-stage"
+        className={`ring-stage ${compact ? 'ring-compact' : ''}`}
         role="region"
         aria-roledescription="carousel"
         aria-label={label}

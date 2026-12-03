@@ -84,6 +84,30 @@
     zoom: 1.05;
   }
 }
+/* Home's ring: about 15% smaller cards on a shorter stage (owner, 3 Dec: "a little bit small").
+   Its smile curve comes from slotLook in src/lib/ring.ts. */
+.ring-compact {
+  height: 236px;
+}
+.ring-compact .ring-face {
+  zoom: 0.65;
+}
+@media (min-width: 768px) {
+  .ring-compact {
+    height: 256px;
+  }
+  .ring-compact .ring-face {
+    zoom: 0.72;
+  }
+}
+@media (min-width: 1024px) {
+  .ring-compact {
+    height: 310px;
+  }
+  .ring-compact .ring-face {
+    zoom: 0.9;
+  }
+}
 
 /* ---------- Card scenes: every card loops its little animation (5 s) ---------- */
 .fx-draw {
