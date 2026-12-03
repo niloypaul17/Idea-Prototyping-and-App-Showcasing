@@ -186,3 +186,6 @@ Never paste keys into chat or commit them.
 | 2026-12-03 | Home dashboard is the first screen; the map moves to /nearby; tabs Home/Nearby/Ask/My way/Me | Owner asked for one place to see everything; streak still comes first |
 | 2026-12-03 | Haatmilao AI: water-wave opening + small app bounce, then a floating panel (~1/4 screen) instead of a full-screen veil | Owner: the full-screen colour swipe and veil felt wrong; wanted green glass water and a short floating panel |
 | 2026-12-03 | In CSS write only `backdrop-filter` (build adds -webkit-) | Writing both made the build drop the standard one, so Chrome showed no blur |
+| 2026-12-03 | Voice typing = record a clip + Gemini speech-to-text (voice-to-text Edge Function) instead of the browser's SpeechRecognition | Owner: mic stuck, not listening on phones, wanted Bangla + English + Banglish together; browser recognition is one language at a time and missing/flaky on many phones. Same free Gemini key |
+| 2026-12-03 | Haatmilao AI opening = one smooth glowing sound-wave across the screen (not water) | Owner: "one sound wave that goes the whole screen with smooth" |
+| 2026-12-03 | Home shows the welcome page's feature ring | Owner asked for the 5-card ring on Home |

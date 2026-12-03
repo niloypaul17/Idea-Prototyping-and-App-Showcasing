@@ -35,6 +35,10 @@ node scripts/eval-assistant.mjs), Opportunities (backend + screens: /opportuniti
 Haatmilao AI redesign (green button at the foot of the sidebar / AI chip on phones, full-screen glass wave burst,
 slim glass bar, mic voice typing).
 
+ALSO DONE (3 Dec, late night, later): Home has the turning feature ring; Home layout fixed for mid-size
+windows; AI voice typing now records + Gemini (voice-to-text function) for Bangla/English/Banglish mixed, on
+every phone; replies type out; opening is one smooth sound-wave. Ask the owner to try voice on their phone.
+
 ALSO DONE (3 Dec, late night): Home dashboard is now the first screen (map at /nearby); Haatmilao AI opens
 with a green glass water wave + small bounce and floats as a short glass panel; voice typing shows clear
 errors. If voice typing still fails for the owner, ask which browser and what message it shows now.

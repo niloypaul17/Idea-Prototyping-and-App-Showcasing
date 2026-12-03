@@ -59,6 +59,7 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] **Route Twins** (3 Dec, e2e passes): people with the same daily route (repeat_daily trips) find each other; women-only option
 - [x] **Home dashboard** as the first screen; map moved to /nearby (3 Dec)
 - [x] **Haatmilao AI redesign**: water-wave opening, app bounce, floating short panel, clear voice errors (3 Dec)
+- [x] **Home ring + layout fix; AI voice via Gemini (Bangla/English/Banglish), typing replies, sound-wave opening** (3 Dec)
 - [ ] Groq fallback key added (user) and tested
 - [ ] Logo: user to confirm A or ask for new concepts
 

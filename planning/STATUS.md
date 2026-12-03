@@ -1,7 +1,7 @@
 # Status: where everything is
 
 Updated after every big change, so anyone (or any new session) can see the current state at a glance.
-**Last updated: Thu 3 Dec 2026, late night (Home dashboard first; Haatmilao AI water-wave redesign).** Deadline: **11:59 PM, Tue 8 Dec 2026** (5 days left).
+**Last updated: Thu 3 Dec 2026, late night (Home ring + layout fix; AI voice typing via Gemini; typing replies; sound-wave opening).** Deadline: **11:59 PM, Tue 8 Dec 2026** (5 days left).
 
 ## Live
 
@@ -58,6 +58,15 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 - **Browsers**: 2023+ Chrome/Edge/Firefox/Samsung Internet/Safari; older ones see an "update your browser" note.
   16 px fields (no iPhone zoom), light colour scheme forced.
 - **PWA**: installable, offline app shell, cached map tiles; reloads itself into new versions after a deploy.
+- **Home ring + voice rebuild** (3 Dec, late night): Home has the welcome page's turning ring (7 cards, 5 in
+  view, front card opens its screen: `FeatureRing` now takes `items` + `links`). Layout: one centred column
+  below 1100 px, matched two-column grid above (was stretched at 768-1024 px). Haatmilao AI voice typing no
+  longer uses the browser's speech recognition (one language at a time, missing or hanging on many phones):
+  `useVoice` records a clip (MediaRecorder), stops after a 1.4 s pause (`src/lib/voice.ts`, tested), and the
+  new Edge Function `voice-to-text` (Gemini, signed-in only, 30/hour, ~1 MB max, audio not stored) writes it
+  down: Bangla, English and Banglish mixed, no language button. Replies type themselves out. Opening is now one
+  smooth glowing sound-wave across the screen (gentler wave on phones). Checked end to end with a fake mic
+  (Windows speech WAV): stopped by itself after 3.5 s, words exact, reply came back.
 - **Home dashboard** (3 Dec, late night): `/` is now `Dashboard.tsx`: streak first, then Credits / Helped /
   Open near you, quick actions (Ask, Map, Spare minutes, Opportunities, Haatmilao AI, History), My way with the
   Route Twins count, In progress, Nearby now. Phones: one column; laptops: two (`.dash-grid` in index.css).
