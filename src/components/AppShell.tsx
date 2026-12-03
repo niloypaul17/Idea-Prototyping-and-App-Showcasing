@@ -3,6 +3,7 @@ import { Info, Map, Plus, Route, User, Wallet } from 'lucide-react'
 import { LogoAssemble } from './LogoAssemble'
 import { Backdrop } from './Backdrop'
 import { StreakChip } from './StreakCard'
+import { Assistant, AskAiChip } from './Assistant'
 
 const tabs = [
   { to: '/', label: 'Nearby', icon: Map },
@@ -26,6 +27,7 @@ export function AppShell() {
         <Outlet />
       </main>
       <BottomNav />
+      <Assistant />
     </div>
   )
 }
@@ -36,7 +38,10 @@ function TopBar() {
     <header className="sticky top-0 z-[900] px-3 pt-[calc(8px+env(safe-area-inset-top))] md:hidden">
       <div className="glass mx-auto flex h-12 max-w-[456px] items-center rounded-[18px] px-3">
         <LogoAssemble size={26} inline />
-        <StreakChip className="ml-auto" />
+        <div className="ml-auto flex items-center gap-1.5">
+          <AskAiChip />
+          <StreakChip />
+        </div>
       </div>
     </header>
   )

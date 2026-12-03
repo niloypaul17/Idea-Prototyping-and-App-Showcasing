@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { Mic, MicOff, Sparkles } from 'lucide-react'
 import { useSession } from '../hooks/useSession'
 import { writeRequest } from '../lib/ai'
@@ -44,7 +44,9 @@ type Recognition = {
 export default function NewPost() {
   const { circle, profile, refresh } = useSession()
   const navigate = useNavigate()
-  const [text, setText] = useState('')
+  // the AI assistant can open this page with a drafted request (after the user confirms it)
+  const location = useLocation()
+  const [text, setText] = useState(() => (location.state as { draft?: string } | null)?.draft ?? '')
   const [card, setCard] = useState<AiCard | null>(null)
   const [aiNote, setAiNote] = useState('')
   const [spot, setSpot] = useState<LatLng | null>(null)

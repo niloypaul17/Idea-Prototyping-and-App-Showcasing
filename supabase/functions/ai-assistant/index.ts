@@ -1,0 +1,196 @@
+// ai-assistant: the "Ask AI" helper inside Haatmilao. It only answers about using the app, and it
+// can suggest one safe action (open a page, or draft a help request) that the user must confirm.
+//
+// Safety: 5 layers (details in ../_shared/assistant-guard.ts, unit-tested):
+//   1 limits (sign-in, 20/hour, 400 chars)  2 input filter  3 topic gate  4 action allow-list
+//   5 output check. Every call is logged in ai_requests (task 'assistant'); a blocked message is
+//   logged as "[blocked: layer]", never its text, so personal data is not stored.
+// Free: Gemini free tier first, Groq free tier as the fallback. Keys live in Supabase secrets only.
+
+import { createClient } from 'npm:@supabase/supabase-js@2'
+import { checkInput, checkOutput, MAX_INPUT, ROUTES } from '../_shared/assistant-guard.ts'
+import { geminiJson, groqJson, sha256, type Turn } from '../_shared/llm.ts'
+
+const HOURLY_LIMIT = 20
+
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+}
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, 'Content-Type': 'application/json' },
+  })
+
+const SYSTEM_PROMPT = `You are the in-app assistant of Haatmilao (হাত মেলাও, "shake hands"), a free peer-help app for a community circle (campus, office or neighbourhood) in Bangladesh. You ONLY help people use Haatmilao.
+Reply in the SAME language and script as the person's last message: English -> English; Bangla script -> Bangla; Banglish (Bangla words in English letters) -> Banglish. Always write the app name as "Haatmilao". Be warm and short: at most 4 sentences, plain text, no links, no markdown.
+
+WHAT HAATMILAO HAS
+- Circles: join with a code; posts are seen only inside your circle.
+- Ask (the + button): write what you need in any language; the AI writer turns it into a request card (category, time, credits). You can also post an offer ("I can help").
+- Categories: study, campus, relay, ride, tour, adda, work, jobs, urgent & blood, borrow, lost & found, relief.
+- Credits are time credits, never money: 1 credit is about 15 minutes of help. New members get welcome credits. When someone accepts a request, the asker's credits are held; they move to the helper only after the QR handshake (the helper shows a QR code, the asker scans it). If it is cancelled, the credits come back.
+- Helping streak (top of Nearby): help 3 days in a row and get +1 bonus credit every day you keep going; help on 5 days in a week (Monday to Sunday) and get +2. Paid automatically.
+- Nearby: map and list of open requests in your circle, with filters. My way: save your trip (from, to, time, how you travel) to see requests on your route; people asking get matched with helpers already passing by.
+- Relay Chain: send an item across the city. Ask with category Relay and fill "Deliver to"; on the request page tap "Plan the relay": up to 3 people already travelling carry it part of the way each, with a QR hand-over at every step. Credits are split between the carriers.
+- Safety: the exact spot is shared only with the matched partner; private chat with photos; ratings after each help.
+- Credits page: balance and history. Me: profile, Proof of Help, Appearance (Light, Dark, System), Sign out. About & impact: live numbers.
+- Coming soon (say so if asked, don't pretend they exist): Spare Minutes, Route Twins, a jobs / internships / to-let board, a history tab, deleting your account.
+
+RULES
+- on_topic=false if the message is not about using Haatmilao or asks for a general task (essays, homework answers, code, general knowledge, news, opinions, other apps).
+- Exception: if the person needs real-world help that people in their circle could give (a homework doubt, a calculator, a ride, blood, carrying something), it IS on topic: do not solve it yourself; offer a draft_request instead.
+- Never invent features, numbers, people, posts, jobs or prices. If you don't know, say so.
+- Never ask for or repeat personal data (phone numbers, emails, passwords, ID numbers).
+- Emergencies or medical danger: say to call 999 first, then offer an urgent request draft.
+- action (optional, the user must confirm it): "navigate" with "to" one of ${ROUTES.join(', ')} (/ = Nearby, /route = My way, /new = Ask, /wallet = Credits, /me = Me, /about = About), or "draft_request" with "text": a short first-person request in the user's language (max 300 characters). Use at most one action and only when it clearly helps; otherwise type "none".
+Answer with JSON only: {"on_topic": boolean, "reply": string, "action": {"type": "none" | "navigate" | "draft_request", "to": string, "text": string}}.`
+
+const SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    on_topic: { type: 'BOOLEAN' },
+    reply: { type: 'STRING' },
+    action: {
+      type: 'OBJECT',
+      properties: {
+        type: { type: 'STRING', enum: ['none', 'navigate', 'draft_request'] },
+        to: { type: 'STRING' },
+        text: { type: 'STRING' },
+      },
+      required: ['type'],
+    },
+  },
+  required: ['on_topic', 'reply', 'action'],
+}
+
+// The model's {type:"none"|"navigate"|"draft_request", to, text} -> the guard's action shape
+function toGuardShape(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object') return raw
+  const o = raw as Record<string, unknown>
+  const a = o.action as Record<string, unknown> | undefined
+  let action: unknown = null
+  if (a?.type === 'navigate') action = { type: 'navigate', to: a.to }
+  else if (a?.type === 'draft_request') action = { type: 'draft_request', text: a.text }
+  else if (a && a.type !== 'none') action = a // unknown type: the guard drops it
+  return { ...o, action }
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+  if (req.method !== 'POST') return json({ error: 'Use POST' }, 405)
+
+  // Layer 1: signed-in users only, acting as themselves (Row Level Security applies)
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_ANON_KEY') ?? Deno.env.get('SUPABASE_PUBLISHABLE_KEY')!,
+    { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } },
+  )
+  const { data: auth } = await supabase.auth.getUser()
+  if (!auth?.user) return json({ error: 'Please sign in to use the assistant' }, 401)
+
+  let body: { text?: unknown; history?: unknown }
+  try {
+    body = await req.json()
+  } catch {
+    return json({ error: 'Send JSON like {"text": "..."}' }, 400)
+  }
+  const text = String(body.text ?? '')
+
+  // Layer 1: 20 questions an hour
+  const since = new Date(Date.now() - 3600_000).toISOString()
+  const { count } = await supabase
+    .from('ai_requests')
+    .select('id', { count: 'exact', head: true })
+    .eq('task', 'assistant')
+    .gte('created_at', since)
+  if ((count ?? 0) >= HOURLY_LIMIT)
+    return json({ error: 'You have asked a lot this hour. Please try again a bit later.' }, 429)
+
+  const started = Date.now()
+  const hash = await sha256(text.trim().toLowerCase())
+  const log = (row: Record<string, unknown>) =>
+    supabase.from('ai_requests').insert({
+      user_id: auth.user.id,
+      task: 'assistant',
+      input_hash: hash,
+      latency_ms: Date.now() - started,
+      ...row,
+    })
+
+  // Layers 1 + 2: length and the input filter
+  const input = checkInput(text)
+  if (!input.ok) {
+    await log({
+      input: `[blocked: ${input.layer}]`,
+      provider: 'guard',
+      ok: true,
+      result: { blocked: input.layer },
+    })
+    return json({ reply: input.reply, action: null, on_topic: input.layer !== 'injection', blocked: input.layer })
+  }
+
+  // Recent conversation (sent by the app): at most 6 turns; unsafe user turns are left out
+  const history: Turn[] = (Array.isArray(body.history) ? body.history : [])
+    .slice(-6)
+    .filter(
+      (t): t is Turn =>
+        !!t &&
+        typeof t === 'object' &&
+        (t.role === 'user' || t.role === 'assistant') &&
+        typeof t.text === 'string',
+    )
+    .map((t) => ({ role: t.role, text: t.text.slice(0, t.role === 'user' ? MAX_INPUT : 600) }))
+    .filter((t) => t.role === 'assistant' || checkInput(t.text).ok)
+
+  // A little about the person, so "how many credits do I have?" works (their own data only)
+  const { data: me } = await supabase
+    .from('profiles')
+    .select('full_name, credits')
+    .eq('id', auth.user.id)
+    .single()
+  const system = `${SYSTEM_PROMPT}\n\nTHE PERSON YOU ARE TALKING TO: first name ${
+    (me?.full_name ?? 'friend').split(' ')[0]
+  }, ${me?.credits ?? 0} credits right now.`
+  // Tell the model plainly which script to answer in (it sometimes drifts into Bangla)
+  const BANGLA_SCRIPT = /[ঀ-৿]/ // any letter from the Bangla Unicode block, U+0980 to U+09FF
+  const replyIn = BANGLA_SCRIPT.test(input.text)
+    ? 'Bangla script'
+    : 'English letters only (English, or Banglish if they wrote Banglish); do NOT use Bangla script'
+  const fullSystem = `${system}\nREPLY LANGUAGE FOR THIS MESSAGE: ${replyIn}.`
+  const turns: Turn[] = [...history, { role: 'user', text: input.text }]
+
+  const errors: string[] = []
+  for (const [provider, call] of [
+    ['gemini', () => geminiJson(fullSystem, turns, SCHEMA)],
+    ['groq', () => groqJson(fullSystem, turns)],
+  ] as const) {
+    try {
+      const { data, model } = await call()
+      // Layers 3, 4, 5: topic gate, action allow-list, output check
+      const out = checkOutput(toGuardShape(data))
+      await log({
+        input: input.text,
+        provider,
+        model,
+        ok: true,
+        result: { on_topic: out.onTopic, layer: out.layer ?? null, action: out.action },
+      })
+      return json({
+        reply: out.reply,
+        action: out.action,
+        on_topic: out.onTopic,
+        provider,
+        latency_ms: Date.now() - started,
+      })
+    } catch (e) {
+      errors.push(e instanceof Error ? e.message : String(e))
+    }
+  }
+
+  await log({ input: input.text, provider: 'none', ok: false, error: errors.join(' | ').slice(0, 500) })
+  console.error('ai-assistant failed', errors)
+  return json({ error: 'The assistant is busy right now. Please try again in a minute.' }, 503)
+})

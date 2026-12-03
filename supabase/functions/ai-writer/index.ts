@@ -273,6 +273,7 @@ Deno.serve(async (req) => {
   const { count } = await supabase
     .from('ai_requests')
     .select('id', { count: 'exact', head: true })
+    .eq('task', 'writer') // the assistant has its own limit
     .gte('created_at', since)
   if ((count ?? 0) >= HOURLY_LIMIT) {
     return json(
