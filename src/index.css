@@ -358,3 +358,11 @@ html.theme-fade *::after {
   animation-duration: 450ms;
   animation-timing-function: var(--ease-out);
 }
+
+/* rows that scroll sideways (filter chips) without showing a scrollbar */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

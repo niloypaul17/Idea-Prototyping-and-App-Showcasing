@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   BriefcaseBusiness,
   ChevronRight,
+  History,
   Info,
   LogOut,
   Share2,
@@ -242,6 +243,11 @@ export default function Me() {
             <span className="flex-1 text-sm text-ink-900">Opportunities</span>
             <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
           </Link>
+          <Link to="/history" className="flex items-center gap-3 px-4 py-3.5 hover:bg-ink-100/40">
+            <History size={18} strokeWidth={1.5} className="text-ink-500" />
+            <span className="flex-1 text-sm text-ink-900">History</span>
+            <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
+          </Link>
           <Link to="/about" className="flex items-center gap-3 px-4 py-3.5 hover:bg-ink-100/40">
             <Info size={18} strokeWidth={1.5} className="text-ink-500" />
             <span className="flex-1 text-sm text-ink-900">About and impact</span>
@@ -255,7 +261,75 @@ export default function Me() {
             <span className="flex-1 text-sm text-ink-900">Sign out</span>
           </button>
         </Card>
+
+        <DeleteAccount />
       </div>
     </div>
+  )
+}
+
+// Permanently delete my account. The delete-account Edge Function checks it's really me, refuses
+// while someone is counting on me (a help or relay in progress), removes my private files and
+// then the account; the database removes the rest.
+function DeleteAccount() {
+  const [open, setOpen] = useState(false)
+  const [typed, setTyped] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function remove() {
+    setBusy(true)
+    setError('')
+    const { error } = await supabase.functions.invoke('delete-account', {
+      body: { confirm: typed },
+    })
+    if (error) {
+      const body = await (error as { context?: Response }).context?.json?.().catch(() => null)
+      setError(body?.error ?? errorText(error))
+      setBusy(false)
+      return
+    }
+    sessionStorage.clear()
+    await supabase.auth.signOut()
+    window.location.replace('/welcome')
+  }
+
+  if (!open)
+    return (
+      <button
+        onClick={() => setOpen(true)}
+        className="mx-auto block px-3 py-2 text-[13px] text-ink-500 hover:text-urgent"
+      >
+        Delete my account
+      </button>
+    )
+
+  return (
+    <Card className="space-y-3 p-4">
+      <p className="text-[15px] font-semibold text-urgent">Delete my account</p>
+      <p className="text-sm leading-5 text-ink-700">
+        This deletes your profile, credits, requests, chats, trips, listings, applications and CVs
+        for good. It can’t be undone. Requests you helped with stay in the other person’s history
+        without your name.
+      </p>
+      <Field label="Type DELETE to confirm">
+        <input
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          autoCapitalize="characters"
+          autoComplete="off"
+          className={inputClass}
+        />
+      </Field>
+      {error && <Notice>{error}</Notice>}
+      <div className="grid grid-cols-2 gap-2">
+        <Button kind="secondary" onClick={() => setOpen(false)} disabled={busy}>
+          Keep it
+        </Button>
+        <Button kind="danger" busy={busy} disabled={typed !== 'DELETE'} onClick={remove}>
+          Delete forever
+        </Button>
+      </div>
+    </Card>
   )
 }

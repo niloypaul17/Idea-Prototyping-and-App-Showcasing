@@ -19,6 +19,7 @@ const About = lazy(() => import('./pages/About'))
 const Opportunities = lazy(() => import('./pages/Opportunities'))
 const Opportunity = lazy(() => import('./pages/Opportunity'))
 const PostOpportunity = lazy(() => import('./pages/PostOpportunity'))
+const History = lazy(() => import('./pages/History'))
 
 // Signed-in screens only. Without a session -> welcome page; without a circle -> join one.
 function Protected({ children, needCircle = true }: { children: ReactNode; needCircle?: boolean }) {
@@ -76,6 +77,7 @@ export default function App() {
           <Route path="opportunities" element={<Opportunities />} />
           <Route path="opportunities/new" element={<PostOpportunity />} />
           <Route path="opportunities/:id" element={<Opportunity />} />
+          <Route path="history" element={<History />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

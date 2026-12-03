@@ -129,3 +129,8 @@ test('the assistant may offer to open Opportunities', () => {
   const a = checkOutput({ on_topic: true, reply: 'Opening Opportunities.', action: { type: 'navigate', to: '/opportunities' } })
   assert.deepEqual(a.action, { type: 'navigate', to: '/opportunities' })
 })
+
+test('the assistant may offer to open History', () => {
+  const a = checkOutput({ on_topic: true, reply: 'Opening History.', action: { type: 'navigate', to: '/history' } })
+  assert.deepEqual(a.action, { type: 'navigate', to: '/history' })
+})

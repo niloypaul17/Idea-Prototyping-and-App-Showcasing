@@ -109,6 +109,13 @@ for (const width of widths) {
   await shot('13-to-let')
   await page.goto(`${base}/opportunities/new`)
   await shot('14-post-opportunity')
+  await page.goto(`${base}/history`)
+  await page.waitForTimeout(1200)
+  await shot('15-history')
+  await page.goto(`${base}/me`)
+  await page.click('text=Delete my account')
+  await page.locator('text=Type DELETE to confirm').scrollIntoViewIfNeeded()
+  await shot('16-delete-account') // only opens the panel; nothing is deleted
   // ASSIST=1 also opens the AI assistant and asks one question (uses one AI call per width)
   if (process.env.ASSIST) {
     await page.goto(`${base}/`)

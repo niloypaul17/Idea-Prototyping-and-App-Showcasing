@@ -1,0 +1,174 @@
+// History: everything I have done in Haatmilao, newest first: requests I asked, helps I gave,
+// offers I posted, relay legs I carried and applications I sent. The merge is buildHistory()
+// in src/lib/history.ts (unit-tested); this page only loads the rows and draws the list.
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router'
+import {
+  BriefcaseBusiness,
+  ChevronRight,
+  HandHeart,
+  HandHelping,
+  Megaphone,
+  Truck,
+  type LucideIcon,
+} from 'lucide-react'
+import { supabase, errorText } from '../lib/supabase'
+import { useSession } from '../hooks/useSession'
+import { timeAgo } from '../lib/format'
+import {
+  buildHistory,
+  type HistoryApp,
+  type HistoryHop,
+  type HistoryItem,
+  type HistoryKind,
+  type HistoryPost,
+} from '../lib/history'
+import { EmptyState, Notice, PageHeader, Spinner } from '../components/ui'
+
+const KIND: Record<HistoryKind, { label: string; icon: LucideIcon }> = {
+  asked: { label: 'Asked', icon: HandHelping },
+  helped: { label: 'Helped', icon: HandHeart },
+  offered: { label: 'Offered', icon: Megaphone },
+  carried: { label: 'Relay', icon: Truck },
+  applied: { label: 'Applied', icon: BriefcaseBusiness },
+}
+const FILTERS: { key: 'all' | HistoryKind; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'asked', label: 'Asked' },
+  { key: 'helped', label: 'Helped' },
+  { key: 'carried', label: 'Relays' },
+  { key: 'applied', label: 'Applied' },
+]
+
+export default function History() {
+  const { session } = useSession()
+  const me = session?.user.id ?? ''
+  const [items, setItems] = useState<HistoryItem[] | null>(null)
+  const [error, setError] = useState('')
+  const [filter, setFilter] = useState<'all' | HistoryKind>('all')
+
+  useEffect(() => {
+    if (!me) return
+    const postCols =
+      'id, title, type, status, author_id, requester_id, helper_id, created_at, matched_at, done_at'
+    Promise.all([
+      supabase
+        .from('posts')
+        .select(postCols)
+        .or(`author_id.eq.${me},requester_id.eq.${me},helper_id.eq.${me}`)
+        .order('created_at', { ascending: false })
+        .limit(200),
+      supabase
+        .from('relay_hops')
+        .select('id, post_id, hop_no, status, drop_label, pickup_at, delivered_at, credits')
+        .eq('carrier_id', me)
+        .limit(100),
+      supabase
+        .from('applications')
+        .select('id, listing_id, status, created_at, listing:listings(title, kind)')
+        .eq('applicant_id', me)
+        .limit(100),
+    ]).then(([posts, hops, apps]) => {
+      const failed = posts.error ?? hops.error ?? apps.error
+      if (failed) setError(errorText(failed))
+      setItems(
+        buildHistory(me, {
+          posts: (posts.data as HistoryPost[]) ?? [],
+          hops: (hops.data as HistoryHop[]) ?? [],
+          apps: (apps.data as unknown as HistoryApp[]) ?? [],
+        }),
+      )
+    })
+  }, [me])
+
+  const shown = useMemo(
+    () =>
+      (items ?? []).filter(
+        (i) =>
+          filter === 'all' || i.kind === filter || (filter === 'asked' && i.kind === 'offered'),
+      ),
+    [items, filter],
+  )
+  const count = (k: HistoryKind) => (items ?? []).filter((i) => i.kind === k).length
+
+  return (
+    <div className="mx-auto max-w-[760px] pb-6">
+      <PageHeader title="History" subtitle="Everything you asked, gave and applied for" />
+
+      {items && items.length > 0 && (
+        <div className="grid grid-cols-3 gap-2 px-4 md:px-6">
+          {(['helped', 'asked', 'applied'] as const).map((k) => (
+            <div key={k} className="glass-lite rounded-2xl px-3 py-2.5 text-center">
+              <p className="text-xl font-semibold text-ink-950 tabular-nums">
+                {k === 'helped' ? count('helped') + count('carried') : count(k)}
+              </p>
+              <p className="text-xs text-ink-500">{KIND[k].label}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div
+        className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto px-4 md:px-6"
+        role="tablist"
+        aria-label="Show"
+      >
+        {FILTERS.map((f) => (
+          <button
+            key={f.key}
+            role="tab"
+            aria-selected={filter === f.key}
+            onClick={() => setFilter(f.key)}
+            className={`h-9 shrink-0 rounded-full px-4 text-[13px] font-medium transition-colors ${
+              filter === f.key ? 'bg-ink-900 text-paper' : 'hairline bg-surface/70 text-ink-700'
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-3 px-4 md:px-6">
+        {error && <Notice>{error}</Notice>}
+        {items === null ? (
+          <Spinner />
+        ) : shown.length === 0 ? (
+          <EmptyState title="Nothing here yet">
+            When you ask, help, carry a relay or apply, it shows up here.
+          </EmptyState>
+        ) : (
+          <ol className="glass-lite divide-y divide-ink-900/8 overflow-hidden rounded-2xl">
+            {shown.map((i) => {
+              const { icon: Icon, label } = KIND[i.kind]
+              return (
+                <li key={i.key}>
+                  <Link
+                    to={i.to}
+                    className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface"
+                  >
+                    <span
+                      className={`flex size-9 shrink-0 items-center justify-center rounded-[10px] ${
+                        i.kind === 'helped' || i.kind === 'carried'
+                          ? 'bg-accent-tint text-accent-strong'
+                          : 'bg-ink-100 text-ink-700'
+                      }`}
+                    >
+                      <Icon size={17} strokeWidth={1.6} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] text-ink-950">{i.title}</span>
+                      <span className="block text-xs text-ink-500">
+                        {label} · {i.status} · {timeAgo(i.at)}
+                      </span>
+                    </span>
+                    <ChevronRight size={17} strokeWidth={1.5} className="shrink-0 text-ink-300" />
+                  </Link>
+                </li>
+              )
+            })}
+          </ol>
+        )}
+      </div>
+    </div>
+  )
+}

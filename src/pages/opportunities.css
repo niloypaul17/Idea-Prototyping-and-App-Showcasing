@@ -95,9 +95,3 @@
   color: #fff;
   background: rgb(255 255 255 / 0.22);
 }
-.no-scrollbar {
-  scrollbar-width: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
