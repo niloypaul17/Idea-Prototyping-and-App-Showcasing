@@ -334,23 +334,82 @@
   }
 }
 
-/* ---------- Logo build-up (every time the welcome page opens) ---------- */
+/* ---------- Logo: handshake, then the logo builds (LogoAssemble.tsx; replays every 7.5 s) ----------
+   0.0-0.6 s  the two hands slide in from the sides and clasp
+   0.7-1.9 s  they shake up and down three times
+   1.9-2.3 s  the hands shrink away
+   2.1-3.3 s  the logo's two links fly in and hook together, with a small "click"
+   3.3 s      the name fades in (first time only; it sits outside the replaying box) */
+.logo-hands {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  overflow: visible;
+  pointer-events: none;
+  animation: hands-out 400ms var(--ease-out) 1900ms both;
+}
+.logo-hands .hand-l {
+  animation: hand-l 600ms var(--ease-out) both;
+}
+.logo-hands .hand-r {
+  animation: hand-r 600ms var(--ease-out) both;
+}
+.hands-shake {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hands-shake 400ms ease-in-out 700ms 3 both;
+}
+/* let the links fly in from outside the logo's box without being cut off */
+.logo-build svg {
+  overflow: visible;
+}
 .logo-build .ring-l,
 .logo-build .ring-r {
   transform-box: fill-box;
   transform-origin: center;
 }
 .logo-build .ring-l {
-  animation: ring-l 1300ms var(--ease-out) 300ms both;
+  animation: ring-l 1200ms var(--ease-out) 2100ms both;
 }
 .logo-build .ring-r {
-  animation: ring-r 1300ms var(--ease-out) 300ms both;
+  animation: ring-r 1200ms var(--ease-out) 2100ms both;
 }
 .logo-build .logo-click {
-  animation: logo-click 460ms ease-out 1500ms both;
+  animation: logo-click 460ms ease-out 3200ms both;
 }
 .logo-build .logo-word {
-  animation: logo-word 700ms var(--ease-out) 1650ms both;
+  animation: logo-word 700ms var(--ease-out) 3300ms both;
+}
+@keyframes hand-l {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+}
+@keyframes hand-r {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+@keyframes hands-shake {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-6px) rotate(-4deg);
+  }
+  70% {
+    transform: translateY(5px) rotate(3deg);
+  }
+}
+@keyframes hands-out {
+  to {
+    opacity: 0;
+    scale: 0.5;
+  }
 }
 @keyframes ring-l {
   from {
