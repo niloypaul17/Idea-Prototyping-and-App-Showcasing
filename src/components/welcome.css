@@ -335,9 +335,9 @@
 }
 
 /* ---------- Logo: handshake, then the logo builds (LogoAssemble.tsx; replays every 7.5 s) ----------
-   0.0-0.6 s  the two hands slide in from the sides and clasp
-   0.7-1.9 s  they shake up and down three times
-   1.9-2.3 s  the hands shrink away
+   0.0-0.6 s  a small 3D handshake fades and grows in
+   0.7-1.9 s  it shakes up and down three times, pivoting like a real wrist
+   1.9-2.3 s  it shrinks away
    2.1-3.3 s  the logo's two links fly in and hook together, with a small "click"
    3.3 s      the name fades in (first time only; it sits outside the replaying box) */
 .logo-hands {
@@ -345,19 +345,16 @@
   left: 50%;
   top: 50%;
   translate: -50% -50%;
-  overflow: visible;
   pointer-events: none;
-  animation: hands-out 400ms var(--ease-out) 1900ms both;
-}
-.logo-hands .hand-l {
-  animation: hand-l 600ms var(--ease-out) both;
-}
-.logo-hands .hand-r {
-  animation: hand-r 600ms var(--ease-out) both;
+  filter: drop-shadow(0 6px 10px rgb(27 26 23 / 0.18));
+  animation:
+    hands-in 600ms var(--ease-out) both,
+    hands-out 400ms var(--ease-out) 1900ms both;
 }
 .hands-shake {
-  transform-box: fill-box;
-  transform-origin: center;
+  display: block;
+  max-width: none;
+  transform-origin: 50% 70%;
   animation: hands-shake 400ms ease-in-out 700ms 3 both;
 }
 /* let the links fly in from outside the logo's box without being cut off */
@@ -381,16 +378,11 @@
 .logo-build .logo-word {
   animation: logo-word 700ms var(--ease-out) 3300ms both;
 }
-@keyframes hand-l {
+@keyframes hands-in {
   from {
     opacity: 0;
-    transform: translateX(-40px);
-  }
-}
-@keyframes hand-r {
-  from {
-    opacity: 0;
-    transform: translateX(40px);
+    scale: 0.6;
+    filter: blur(4px) drop-shadow(0 6px 10px rgb(27 26 23 / 0));
   }
 }
 @keyframes hands-shake {
@@ -399,10 +391,10 @@
     transform: translateY(0) rotate(0deg);
   }
   30% {
-    transform: translateY(-6px) rotate(-4deg);
+    transform: translateY(-5px) rotate(-5deg);
   }
   70% {
-    transform: translateY(5px) rotate(3deg);
+    transform: translateY(4px) rotate(3deg);
   }
 }
 @keyframes hands-out {

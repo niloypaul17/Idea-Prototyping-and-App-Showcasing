@@ -33,7 +33,7 @@ The user asked for a premium, Mac-like feel. Design + options on record: `docs/s
   frosted white. Radius 12. Green is the brand colour (logo, route lines, small highlights), not a button colour.
   Use the `Button` component in `ui.tsx`; it maps kinds to these.
 - **Navigation:** floating glass tab bar on phones (10 px above the safe area), floating glass sidebar on tablets/laptops.
-- **Motion allowed:** backdrop fly-in + drift + per-object bob + tilt; logo = a handshake (green + graphite hands clasp and shake, "haat milao"), then the logo builds; replays every 7.5 s;
+- **Motion allowed:** backdrop fly-in + drift + per-object bob + tilt; logo = a small 3D handshake (Microsoft Fluent Emoji, MIT, recoloured to a natural skin tone) that shakes, "haat milao", then the logo builds; replays every 7.5 s;
   the feature ring (cover-flow, 5 cards visible, steady self-turn ~6 s per card, swipe, every card's scene loops);
   one short entrance per page. Animate only transform/opacity.
   Motion still plays when the device asks for "reduced motion" (this PC has Windows "Animation effects" off, and
