@@ -1,7 +1,8 @@
 // Home: the dashboard people see first. Everything at a glance, each part a door to its screen:
 //   streak (first, as the owner asked) · credits, helps, open requests near you ·
-//   what is in progress for me · my daily trip and Route Twins · quick actions · nearest open asks.
-// Phones: one column (quick actions right after the numbers). Laptops: two columns (.dash-grid).
+//   the feature ring (the welcome page's turning ring, 5 cards in view; the front card opens it) ·
+//   quick actions · my daily trip and Route Twins · what is in progress · nearest open asks.
+// Under 1100 px: one centred column. From 1100 px: see .dash-grid in index.css.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import {
@@ -27,7 +28,62 @@ import { StreakCard } from '../components/StreakCard'
 import { PostCard } from '../components/PostCard'
 import { openAssistant } from '../components/Assistant'
 import { Card } from '../components/ui'
+import { FeatureRing, type RingLinks } from '../components/FeatureRing'
+import { FEATURES, type Feature } from '../components/featureCards'
 import type { Post, Trip } from '../types'
+
+// The Home ring: 7 of the welcome page's cards, worded for someone already using the app, each
+// opening its screen (5 are in view at a time, like the welcome page)
+const RING_TEXT: Record<string, Pick<Feature, 'label' | 'title' | 'line'>> = {
+  route: {
+    label: 'My way',
+    title: 'Help on a trip you already make',
+    line: 'Save your daily trip and see asks along it.',
+  },
+  writer: {
+    label: 'Ask for help',
+    title: 'Ask in Bangla, English or Banglish',
+    line: 'Type it the way you talk; the app fills in the rest.',
+  },
+  relay: {
+    label: 'Relay Chain',
+    title: 'Send something hand to hand',
+    line: 'People already travelling carry it, one leg each.',
+  },
+  spare: {
+    label: 'Spare minutes',
+    title: 'Got ten free minutes?',
+    line: 'See quick asks you can finish in the time you have.',
+  },
+  twins: {
+    label: 'Route Twins',
+    title: 'Same route, every day',
+    line: 'Go together with people on your trip; women-only option.',
+  },
+  credits: {
+    label: 'Credits',
+    title: 'Pay with time, never money',
+    line: 'Help someone today, get help back tomorrow.',
+  },
+  blood: {
+    label: 'Urgent nearby',
+    title: 'Urgent asks go first',
+    line: 'Blood and other urgent requests near you, on the map.',
+  },
+}
+const RING_ITEMS: Feature[] = Object.keys(RING_TEXT).map((key) => ({
+  ...FEATURES.find((f) => f.key === key)!,
+  ...RING_TEXT[key],
+}))
+const RING_LINKS: RingLinks = {
+  route: { to: '/route', cta: 'Open My way' },
+  writer: { to: '/new', cta: 'Ask now' },
+  relay: { to: '/new', cta: 'Send something' },
+  spare: { to: '/spare', cta: 'Find quick asks' },
+  twins: { to: '/route', cta: 'Find Route Twins' },
+  credits: { to: '/wallet', cta: 'See my credits' },
+  blood: { to: '/nearby', cta: 'Open the map' },
+}
 
 // "Good morning" etc. in Dhaka time
 function greeting() {
@@ -103,7 +159,7 @@ export default function Dashboard() {
   const firstName = profile?.full_name?.split(' ')[0] ?? ''
 
   return (
-    <div className="mx-auto max-w-[1100px] px-4 pt-3 pb-8 md:px-6 md:pt-6">
+    <div className="mx-auto max-w-[720px] px-4 pt-3 pb-8 md:px-6 md:pt-6 min-[1100px]:max-w-[1120px]">
       <header className="mb-4">
         <p className="text-[13px] text-ink-500">
           {greeting()}
@@ -114,22 +170,26 @@ export default function Dashboard() {
         </h1>
       </header>
 
-      {/* phones: one column in this order; laptops: two columns (see .dash-grid in index.css) */}
+      {/* one column in this order; from 1100 px two columns by area (see .dash-grid in index.css) */}
       <div className="dash-grid">
         <div className="min-w-0 dash-streak">
           <StreakCard />
         </div>
         <div className="min-w-0 dash-stats">
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid h-full grid-cols-3 gap-2.5">
             <Stat to="/wallet" icon={Wallet} value={profile?.credits ?? 0} label="Credits" />
             <Stat to="/history" icon={HandHeart} value={profile?.helps_given ?? 0} label="Helped" />
             <Stat to="/nearby" icon={MapPinned} value={posts.length} label="Open near you" />
           </div>
         </div>
+        <div className="min-w-0 dash-ring">
+          <h2 className="mb-1 px-1 text-[15px] font-semibold text-ink-950">Explore Haatmilao</h2>
+          <FeatureRing items={RING_ITEMS} links={RING_LINKS} label="Haatmilao features" />
+        </div>
         <div className="min-w-0 dash-quick">
           <div>
             <h2 className="mb-2 px-1 text-[15px] font-semibold text-ink-950">Quick actions</h2>
-            <div className="grid grid-cols-3 gap-2.5 md:grid-cols-2">
+            <div className="grid grid-cols-3 gap-2.5 min-[1100px]:grid-cols-6">
               <Action to="/new" icon={Plus} label="Ask for help" strong />
               <Action to="/nearby" icon={MapPinned} label="Map" />
               <Action to="/spare" icon={Timer} label="Spare minutes" />
@@ -139,7 +199,8 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
-        <div className="min-w-0 dash-way">
+        {/* My way + what is in progress, kept together */}
+        <div className="min-w-0 space-y-4 dash-mine">
           <Link to="/route" className="block">
             <Card className="flex items-center gap-3 p-4 transition-transform active:scale-[0.99]">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-accent-tint text-accent-strong">
@@ -168,8 +229,6 @@ export default function Dashboard() {
               <ChevronRight size={18} strokeWidth={1.6} className="shrink-0 text-ink-300" />
             </Card>
           </Link>
-        </div>
-        <div className="min-w-0 dash-progress">
           <Section title="In progress" to="/history" more="History">
             {mine === null ? (
               <div className="h-20" />
@@ -220,7 +279,7 @@ function Stat({
   label: string
 }) {
   return (
-    <Link to={to}>
+    <Link to={to} className="block h-full">
       <Card className="h-full p-3 transition-transform active:scale-[0.98]">
         <Icon size={17} strokeWidth={1.7} className="text-accent-strong" />
         <p className="mt-2 font-mono text-[22px] leading-7 font-semibold tabular-nums text-ink-950">

@@ -367,24 +367,28 @@ html.theme-fade *::after {
   display: none;
 }
 
-/* Home dashboard (Dashboard.tsx): one column on phones in DOM order; on laptops the main parts
-   on the left and My way + quick actions on the right */
+/* Home dashboard (Dashboard.tsx). Under 1100 px: one centred column in DOM order (streak, numbers,
+   ring, quick actions, My way + in progress, nearby). From 1100 px: streak and numbers side by side at
+   the same height, the six quick actions in one row, the ring across, then mine | nearby. No part
+   spans rows, so nothing is stretched out of proportion when the window changes size. */
 .dash-grid {
   display: grid;
   gap: 1rem;
 }
-@media (min-width: 768px) {
+@media (min-width: 1100px) {
   .dash-grid {
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
-      'streak way'
-      'stats quick'
-      'progress quick'
-      'nearby quick';
-    align-items: start;
+      'streak stats'
+      'quick quick'
+      'ring ring'
+      'mine nearby';
   }
   .dash-streak {
     grid-area: streak;
+  }
+  .dash-streak > * {
+    height: 100%;
   }
   .dash-stats {
     grid-area: stats;
@@ -392,13 +396,15 @@ html.theme-fade *::after {
   .dash-quick {
     grid-area: quick;
   }
-  .dash-way {
-    grid-area: way;
+  .dash-ring {
+    grid-area: ring;
   }
-  .dash-progress {
-    grid-area: progress;
+  .dash-mine {
+    grid-area: mine;
+    align-self: start;
   }
   .dash-nearby {
     grid-area: nearby;
+    align-self: start;
   }
 }

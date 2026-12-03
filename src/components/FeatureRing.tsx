@@ -5,19 +5,32 @@
 // - Every card's small scene animates on a loop (CSS in welcome.css).
 // The motion runs in one requestAnimationFrame loop that writes styles straight to the cards,
 // so React only re-renders when the centre card changes.
+// Also used on the Home dashboard with its own cards: `items` picks the cards and `links` makes
+// each one open its part of the app (tap the front card, or its "Open" button).
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
+import { useNavigate } from 'react-router'
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import { cardOffset, nearestIndex, releaseVelocity, slotLook, snapTarget } from '../lib/ring'
-import { FEATURES } from './featureCards'
+import { FEATURES, type Feature } from './featureCards'
 import './welcome.css'
 
-const COUNT = FEATURES.length
-const STEP = 360 / COUNT
+export type RingLinks = Record<string, { to: string; cta: string }>
 const DEG_PER_PX = 0.22 // how far the ring turns per pixel of swipe
 const IDLE_MS = 1800 // wait this long after a touch before turning on its own again
 const AUTO_DEG_PER_S = 7 // steady self-turn speed: about 6 seconds per card
 
-export function FeatureRing() {
+export function FeatureRing({
+  items = FEATURES,
+  links,
+  label = 'What Haatmilao does',
+}: {
+  items?: Feature[]
+  links?: RingLinks
+  label?: string
+}) {
+  const COUNT = items.length
+  const STEP = 360 / COUNT
+  const navigate = useNavigate()
   const stageRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<(HTMLDivElement | null)[]>([])
   const [active, setActive] = useState(0)
@@ -90,15 +103,18 @@ export function FeatureRing() {
     }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
-  }, [])
+  }, [COUNT, STEP])
 
   // Bring card i to the front (shortest way round).
-  const goTo = useCallback((i: number) => {
-    const s = m.current
-    s.velocity = 0
-    s.target = s.angle - cardOffset(s.angle, i, COUNT)
-    s.lastInput = performance.now()
-  }, [])
+  const goTo = useCallback(
+    (i: number) => {
+      const s = m.current
+      s.velocity = 0
+      s.target = s.angle - cardOffset(s.angle, i, COUNT)
+      s.lastInput = performance.now()
+    },
+    [COUNT],
+  )
   const step = (dir: 1 | -1) => {
     const s = m.current
     goTo((nearestIndex(s.target ?? s.angle, COUNT) + dir + COUNT) % COUNT)
@@ -155,7 +171,7 @@ export function FeatureRing() {
         className="ring-stage"
         role="region"
         aria-roledescription="carousel"
-        aria-label="What Haatmilao does"
+        aria-label={label}
         tabIndex={0}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -177,9 +193,10 @@ export function FeatureRing() {
           if (e.key === 'ArrowRight') step(1)
         }}
       >
-        {FEATURES.map((f, i) => {
+        {items.map((f, i) => {
           const Icon = f.icon
           const Scene = f.scene
+          const link = links?.[f.key]
           return (
             <div
               key={f.key}
@@ -192,7 +209,9 @@ export function FeatureRing() {
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${COUNT}: ${f.title}`}
               onClick={() => {
-                if (!m.current.moved && i !== m.current.active) goTo(i)
+                if (m.current.moved) return
+                if (i !== m.current.active) goTo(i)
+                else if (link) navigate(link.to) // the front card opens its screen
               }}
             >
               {/* ring-face carries the look; it is zoomed down on small screens (welcome.css) */}
@@ -215,6 +234,11 @@ export function FeatureRing() {
                   <Scene />
                 </div>
                 <p className="mt-2.5 text-[13px] leading-[18px] text-ink-500">{f.line}</p>
+                {link && (
+                  <span className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-3 text-[13px] font-medium text-white">
+                    {link.cta} <ArrowRight size={14} strokeWidth={2} />
+                  </span>
+                )}
               </div>
             </div>
           )
@@ -231,7 +255,7 @@ export function FeatureRing() {
           <ChevronLeft size={18} strokeWidth={1.5} />
         </button>
         <div className="flex gap-1.5" aria-hidden>
-          {FEATURES.map((f, i) => (
+          {items.map((f, i) => (
             <span
               key={f.key}
               className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${i === active ? 'w-4 bg-ink-900' : 'w-1.5 bg-ink-300/70'}`}
