@@ -7,22 +7,16 @@
 // Under 1100 px: one centred column. From 1100 px: see .dash-grid in index.css.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import {
-  ChevronRight,
-  HandHeart,
-  Route,
-  UsersRound,
-  Wallet,
-} from 'lucide-react'
+import { ChevronRight, Clock3, HandHeart, MapPinned, Route, Wallet } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { useOpenPosts } from '../hooks/usePosts'
 import { useLocation } from '../hooks/useLocation'
-import { DEFAULT_CENTER, distanceM } from '../lib/geo'
-import { clock } from '../lib/format'
+import { DEFAULT_CENTER, distanceM, formatDistance } from '../lib/geo'
+import { clock, timeAgo } from '../lib/format'
+import { CATEGORIES } from '../lib/categories'
 import { StreakCard } from '../components/StreakCard'
 import { NowTiles } from '../components/NowButtons'
-import { PostCard } from '../components/PostCard'
 import { Card } from '../components/ui'
 import { FeatureRing, type RingLinks } from '../components/FeatureRing'
 import { FEATURES, type Feature } from '../components/featureCards'
@@ -176,29 +170,16 @@ export default function Dashboard() {
         <div className="min-w-0 dash-streak">
           <StreakCard />
         </div>
-        <div className="min-w-0 dash-stats">
-          {/* two numbers only; how many asks are open nearby is on the "Nearby now" heading */}
-          <div className="grid h-full grid-cols-2 gap-2.5">
+        {/* beside the streak on laptops: the two numbers, and My way under them */}
+        <div className="min-w-0 space-y-2.5 dash-stats">
+          <div className="grid grid-cols-2 gap-2.5">
             <Stat to="/wallet" icon={Wallet} value={profile?.credits ?? 0} label="Credits" />
             <Stat to="/history" icon={HandHeart} value={profile?.helps_given ?? 0} label="Helped" />
           </div>
-        </div>
-        <div className="min-w-0 dash-ring">
-          <h2 className="mb-1 px-1 text-[15px] font-semibold text-ink-950">Explore Haatmilao</h2>
-          {/* a little smaller than the welcome page ring */}
-          <FeatureRing
-            items={RING_ITEMS}
-            links={RING_LINKS}
-            label="Haatmilao features"
-            compact
-          />
-        </div>
-        {/* My way + what is in progress, kept together */}
-        <div className="min-w-0 space-y-4 dash-mine">
           <Link to="/route" className="block">
-            <Card className="flex items-center gap-3 p-4 transition-transform active:scale-[0.99]">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-accent-tint text-accent-strong">
-                <Route size={20} strokeWidth={1.6} />
+            <Card className="flex items-center gap-3 p-3.5 transition-transform active:scale-[0.99]">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-tint text-accent-strong">
+                <Route size={19} strokeWidth={1.6} />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-[15px] font-medium text-ink-950">My way</p>
@@ -208,55 +189,59 @@ export default function Dashboard() {
                     : trip
                       ? `To ${trip.to_label || 'your stop'} · leaves ${clock(trip.leaves_at)}`
                       : 'Add the trip you make every day'}
+                  {trip?.twins &&
+                    (twins === 0
+                      ? ' · Route Twins on'
+                      : ` · ${twins} Route ${twins === 1 ? 'Twin' : 'Twins'}`)}
                 </p>
-                {trip?.twins && (
-                  <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-accent-strong">
-                    <UsersRound size={13} strokeWidth={1.8} />
-                    {twins === 0
-                      ? 'Route Twins on · none yet'
-                      : twins === 1
-                        ? '1 Route Twin'
-                        : `${twins} Route Twins`}
-                  </p>
-                )}
               </div>
               <ChevronRight size={18} strokeWidth={1.6} className="shrink-0 text-ink-300" />
             </Card>
           </Link>
-          <Section title="In progress" to="/history" more="History">
+        </div>
+        <div className="min-w-0 dash-ring">
+          <h2 className="mb-1 px-1 text-[15px] font-semibold text-ink-950">Explore Haatmilao</h2>
+          {/* a little smaller than the welcome page ring */}
+          <FeatureRing items={RING_ITEMS} links={RING_LINKS} label="Haatmilao features" compact />
+        </div>
+        {/* the two lists, as matching frosted panels side by side on laptops (same height) */}
+        <div className="min-w-0 dash-mine">
+          <Panel
+            icon={Clock3}
+            title="In progress"
+            count={mine?.length ? `${mine.length}` : undefined}
+            to="/history"
+            more="History"
+          >
             {mine === null ? (
-              <div className="h-20" />
+              <div className="h-16" />
             ) : mine.length === 0 ? (
-              <Card className="p-4 text-sm leading-5 text-ink-500">
+              <p className="px-4 py-5 text-sm leading-5 text-ink-500">
                 Nothing in progress. Ask for something you need, or help someone nearby.
-              </Card>
+              </p>
             ) : (
-              <div className="space-y-2.5">
-                {mine.map((p) => (
-                  <PostCard key={p.id} post={p} />
-                ))}
-              </div>
+              mine.map((p) => <PostRow key={p.id} post={p} />)
             )}
-          </Section>
+          </Panel>
         </div>
         <div className="min-w-0 dash-nearby">
-          <Section
-            title={posts.length > 0 ? `Nearby now · ${posts.length} open` : 'Nearby now'}
+          <Panel
+            icon={MapPinned}
+            title="Nearby now"
+            count={posts.length > 0 ? `${posts.length} open` : undefined}
             to="/nearby"
             more="Map"
           >
             {nearest.length === 0 ? (
-              <Card className="p-4 text-sm leading-5 text-ink-500">
+              <p className="px-4 py-5 text-sm leading-5 text-ink-500">
                 No open requests near you right now.
-              </Card>
+              </p>
             ) : (
-              <div className="space-y-2.5">
-                {nearest.map(({ post, distance }) => (
-                  <PostCard key={post.id} post={post} distance={distance} />
-                ))}
-              </div>
+              nearest.map(({ post, distance }) => (
+                <PostRow key={post.id} post={post} distance={distance} />
+              ))
             )}
-          </Section>
+          </Panel>
         </div>
       </div>
     </div>
@@ -277,38 +262,104 @@ function Stat({
   label: string
 }) {
   return (
-    <Link to={to} className="block h-full">
-      <Card className="h-full p-3 transition-transform active:scale-[0.98]">
-        <Icon size={17} strokeWidth={1.7} className="text-accent-strong" />
-        <p className="mt-2 font-mono text-[22px] leading-7 font-semibold tabular-nums text-ink-950">
-          {value}
-        </p>
-        <p className="text-xs leading-4 text-ink-500">{label}</p>
+    <Link to={to} className="block">
+      <Card className="flex items-center gap-3 p-3.5 transition-transform active:scale-[0.98]">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-tint text-accent-strong">
+          <Icon size={19} strokeWidth={1.7} />
+        </span>
+        <span>
+          <span className="block font-mono text-[22px] leading-7 font-semibold tabular-nums text-ink-950">
+            {value}
+          </span>
+          <span className="block text-xs leading-4 text-ink-500">{label}</span>
+        </span>
       </Card>
     </Link>
   )
 }
 
-function Section({
+// A macOS-widget-style panel: one frosted surface (real blur, so the background shapes never show
+// sharply behind text), a header with an icon, a count and a link, the rows grouped on an inset
+// sheet that fills the panel, so side-by-side panels end level.
+function Panel({
+  icon: Icon,
   title,
+  count,
   to,
   more,
   children,
 }: {
+  icon: IconType
   title: string
+  count?: string
   to: string
   more: string
   children: ReactNode
 }) {
   return (
-    <section>
-      <div className="mb-2 flex items-baseline justify-between px-1">
+    <section className="glass-strong flex h-full flex-col rounded-[22px] p-2">
+      <header className="flex items-center gap-2.5 px-2 pt-1.5 pb-2.5">
+        <span className="flex size-8 items-center justify-center rounded-[10px] bg-accent-tint text-accent-strong">
+          <Icon size={16} strokeWidth={1.8} />
+        </span>
         <h2 className="text-[15px] font-semibold text-ink-950">{title}</h2>
-        <Link to={to} className="text-[13px] font-medium text-accent-strong">
+        {count && (
+          <span className="rounded-full bg-ink-100 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-ink-700">
+            {count}
+          </span>
+        )}
+        <Link
+          to={to}
+          className="ml-auto flex items-center text-[13px] font-medium text-accent-strong"
+        >
           {more}
+          <ChevronRight size={15} strokeWidth={1.8} />
         </Link>
+      </header>
+      {/* the sheet fills the panel, so side-by-side panels end level */}
+      <div className="flex-1 divide-y divide-ink-900/8 overflow-hidden rounded-[16px] bg-surface/60">
+        {children}
       </div>
-      {children}
     </section>
+  )
+}
+
+// One request as a compact row inside a Panel
+function PostRow({ post, distance }: { post: Post; distance?: number }) {
+  const cat = CATEGORIES[post.category]
+  const Icon = cat.icon
+  const urgent = post.urgency === 'high'
+  return (
+    <Link
+      to={`/post/${post.id}`}
+      className="flex items-center gap-3 px-3 py-3 transition-colors hover:bg-ink-100/40"
+    >
+      <span
+        className={`flex size-10 shrink-0 items-center justify-center rounded-[12px] ${urgent ? 'bg-urgent-tint text-urgent' : 'bg-ink-100 text-ink-700'}`}
+      >
+        <Icon size={18} strokeWidth={1.6} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[14px] font-medium leading-5 text-ink-950">
+          {post.title}
+        </span>
+        <span className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-ink-500">
+          {urgent && <span className="font-medium text-urgent">Urgent</span>}
+          {urgent && <span aria-hidden>·</span>}
+          <span className="truncate">{post.place_label || cat.label}</span>
+          {distance !== undefined && (
+            <>
+              <span aria-hidden>·</span>
+              <span className="shrink-0 tabular-nums">{formatDistance(distance)}</span>
+            </>
+          )}
+          <span aria-hidden>·</span>
+          <span className="shrink-0">{timeAgo(post.created_at)}</span>
+        </span>
+      </span>
+      <span className="shrink-0 rounded-full bg-accent-tint px-2 py-1 text-[11px] font-semibold tabular-nums text-accent-strong">
+        {post.credits} {post.credits === 1 ? 'credit' : 'credits'}
+      </span>
+    </Link>
   )
 }

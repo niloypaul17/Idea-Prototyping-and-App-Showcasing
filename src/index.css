@@ -452,7 +452,8 @@ html.theme-fade *::after {
 
 /* Home dashboard (Dashboard.tsx). Under 1100 px: one centred column in DOM order (streak, numbers,
    ring, My way + in progress, nearby). From 1100 px: streak and numbers side by side at
-   the same height, the ring across, then mine | nearby. No part
+   the same height (My way under the numbers), the ring across, then the In progress and Nearby now
+   panels side by side at equal height. No part
    spans rows, so nothing is stretched out of proportion when the window changes size. */
 .dash-grid {
   display: grid;
@@ -478,12 +479,11 @@ html.theme-fade *::after {
   .dash-ring {
     grid-area: ring;
   }
+  /* In progress and Nearby now stretch to the same height; their panels end level (footer at the bottom) */
   .dash-mine {
     grid-area: mine;
-    align-self: start;
   }
   .dash-nearby {
     grid-area: nearby;
-    align-self: start;
   }
 }
