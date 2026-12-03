@@ -8,6 +8,7 @@ import { DEFAULT_CENTER, currentPosition, placeName } from '../lib/geo'
 import { supabase, errorText } from '../lib/supabase'
 import { MapView } from '../components/MapView'
 import { Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
+import { PlaceSearch, type Place } from '../components/PlaceSearch'
 import type { AiCard, Category, LatLng } from '../types'
 
 const EMPTY: AiCard = {
@@ -50,6 +51,7 @@ export default function NewPost() {
   const [busy, setBusy] = useState<'ai' | 'post' | null>(null)
   const [error, setError] = useState('')
   const [listening, setListening] = useState(false)
+  const [dest, setDest] = useState<Place | null>(null) // relay drop-off
   const [lang, setLang] = useState<'bn-BD' | 'en-US'>('bn-BD')
   const recognition = useRef<Recognition | null>(null)
 
@@ -131,6 +133,16 @@ export default function NewPost() {
       p_ai_drafted: Boolean(aiNote),
       p_study_hint: card.study_hint || null,
     })
+    if (!error && card.category === 'relay' && dest) {
+      // a relay also needs its drop-off; the chain is planned on the request page
+      const res = await supabase.rpc('set_relay_destination', {
+        p_post: data,
+        p_label: dest.label,
+        p_lat: dest.point.lat,
+        p_lng: dest.point.lng,
+      })
+      if (res.error) setError(errorText(res.error))
+    }
     setBusy(null)
     if (error) return setError(errorText(error))
     void refresh()
@@ -251,6 +263,14 @@ export default function NewPost() {
                 ))}
               </select>
             </Field>
+            {card.category === 'relay' && (
+              <Field
+                label="Deliver to"
+                hint="Where the item must go. People already heading that way carry it."
+              >
+                <PlaceSearch value={dest} onChange={setDest} />
+              </Field>
+            )}
             <Field label="Title">
               <input
                 className={inputClass}
@@ -363,7 +383,12 @@ export default function NewPost() {
               className="w-full"
               onClick={post}
               busy={busy === 'post'}
-              disabled={blocked || card.title.trim().length < 3 || !spot}
+              disabled={
+                blocked ||
+                card.title.trim().length < 3 ||
+                !spot ||
+                (card.category === 'relay' && !dest)
+              }
             >
               Post to {circle?.name ?? 'circle'}
             </Button>

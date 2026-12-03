@@ -1,7 +1,7 @@
 # Status: where everything is
 
 Updated after every big change, so anyone (or any new session) can see the current state at a glance.
-**Last updated: Wed 3 Dec 2026, evening (welcome page + glass theme live).** Deadline: **11:59 PM, Mon 8 Dec 2026** (5 days left).
+**Last updated: Wed 3 Dec 2026, late night (Relay Chain live).** Deadline: **11:59 PM, Mon 8 Dec 2026** (5 days left).
 
 ## Live
 
@@ -33,6 +33,7 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 | Deploy the AI function              | `npx supabase functions deploy ai-writer --remote --no-verify-jwt --use-api --yes`                     |
 | Re-seed demo data (safe to repeat)  | `node scripts/seed-demo.mjs`                                                                           |
 | End-to-end backend test             | `node scripts/e2e-flow.mjs`                                                                            |
+| End-to-end Relay Chain test         | `node scripts/e2e-relay.mjs` (the demo user with most credits sends, two others carry)                 |
 | Screenshots + sideways-scroll check | `node scripts/screenshots.mjs [url] [widths]` e.g. `https://haatmilao.vercel.app 320,375,414,768,1440` |
 
 ## Built and working
@@ -53,6 +54,13 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 - **Browsers**: 2023+ Chrome/Edge/Firefox/Samsung Internet/Safari; older ones see an "update your browser" note.
   16 px fields (no iPhone zoom), light colour scheme forced.
 - **PWA**: installable, offline app shell, cached map tiles; reloads itself into new versions after a deploy.
+- **Relay Chain** (3 Dec, late night): Ask → category Relay → "Deliver to" (OpenStreetMap search). On the request
+  page "Plan the relay" calls the `relay-plan` Edge Function, which reads the circle's saved trips on the server
+  (they stay private), runs the planner (`supabase/functions/_shared/relay.ts`, 8 unit tests) and shows a chain of
+  up to 3 carriers with places and times. "Ask these carriers" holds the credits; each carrier says yes/no (a no
+  refunds and re-plans without them); every hand-over is a QR handshake and each carrier is paid their share at it.
+  Carriers see "Relays for you" on My way. Live via realtime. Tables `relay_hops`, `relay_declines`, `relay_codes`
+  (migrations `20261204090000_relay.sql` + `..091000_relay_grants.sql`). End-to-end: `node scripts/e2e-relay.mjs`.
 - **Themes + in-app logo** (3 Dec, night): Light / Dark / System in Me → Appearance (saved per browser, set before
   first paint, whole-page cross-fade when switching; System follows the device live). Dark glass, silver primary
   button, dark map tiles. Animated handshake logo in the phone top bar and the laptop sidebar. Stay-signed-in
@@ -70,14 +78,13 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
   Spec + the 2 other options on record: `docs/superpowers/specs/2026-12-03-welcome-glass-design.md`.
 - **Liquid glass theme**: `glass` / `glass-strong` / `glass-lite` + `btn-primary` / `btn-glass` in `src/index.css`;
   floating glass tab bar and sidebar; still backdrop behind every screen. Rules in `planning/DESIGN_GUIDE.md`.
-- **Tests**: `npm test` (Node's built-in runner, no extra package): ring maths, 5 tests.
+- **Tests**: `npm test` (Node's built-in runner, no extra package): ring maths, relay planner and more, 17 tests.
 - **Logo**: A · Linked codes, full kit. App icons are `public/icons/*-v2.png` (rendered straight from `brand/` SVGs; iPhone uses the full-bleed `haatmilao-ios-icon.svg`). Fixed 3 Dec: icons had been exported as a plain white square.
 
 ## Not built yet (in order)
 
-1. **Relay Chain** (headline innovation): split a delivery into hops by people already travelling, QR handover per hop.
-2. **Spare Minutes**: "I have 10 free minutes at the library" → quick asks nearby.
-3. **Route Twins**: people with the same daily route (`repeat_daily` trips) find each other; women-only option.
+1. **Spare Minutes**: "I have 10 free minutes at the library" → quick asks nearby.
+2. **Route Twins**: people with the same daily route (`repeat_daily` trips) find each other; women-only option.
 4. `/unslop` full pass on every screen after the innovations.
 5. Evaluation script (AI accuracy + response time from `ai_requests`) for ICRPSET.
 6. README as a short project report (problem, solution, architecture, AI method, evaluation, SDGs, setup, screenshots).

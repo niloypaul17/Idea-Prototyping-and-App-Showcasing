@@ -16,6 +16,7 @@ import {
   Spinner,
   inputClass,
 } from '../components/ui'
+import { MyRelays } from '../components/MyRelays'
 import type { LatLng, Post, Trip } from '../types'
 
 const MODES = [
@@ -103,6 +104,7 @@ export default function MyWay() {
           <Notice>{error}</Notice>
         </div>
       )}
+      <MyRelays />
       {trip ? (
         <div className="rise-in">
           <div className="md:px-4">

@@ -210,6 +210,16 @@
   font-size: 10px;
 }
 
+/* Relay chain: the line of the hop that is moving right now pulses (RelayPanel) */
+.relay-moving {
+  animation: relay-pulse 1.6s ease-in-out infinite;
+}
+@keyframes relay-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
 /* One short entrance for the main content of a page */
 @keyframes rise-in {
   from {

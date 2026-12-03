@@ -92,7 +92,6 @@ export const FEATURES: Feature[] = [
     label: 'Relay Chain',
     title: 'Hand it along the way',
     line: 'A delivery passed between people already travelling.',
-    soon: true,
     scene: RelayScene,
   },
   {

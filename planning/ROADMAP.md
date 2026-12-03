@@ -49,7 +49,7 @@ Six days. Polish ONE core flow instead of building many half-done features.
 
 ## Next: the innovations (Tier 2, in this order)
 
-- [ ] **Relay Chain**: split a long delivery into hops by people already travelling; QR handover at each hop; live status
+- [x] **Relay Chain**: split a long delivery into hops by people already travelling; QR handover at each hop; live status (3 Dec, e2e passes)
 - [ ] **Spare Minutes**: “I have 10 free minutes at the library” → quick asks nearby
 - [ ] **Route Twins**: people with the same daily route (repeat_daily trips) find each other; women-only option
 - [ ] Groq fallback key added (user) and tested

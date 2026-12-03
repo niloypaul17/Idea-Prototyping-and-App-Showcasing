@@ -10,6 +10,7 @@ import { MapView } from '../components/MapView'
 import { RouteLine } from '../components/RouteLine'
 import { QrScan, QrShow, handshakePayload } from '../components/Qr'
 import { Avatar, Button, Card, Notice, Spinner } from '../components/ui'
+import { RelayPanel } from '../components/RelayPanel'
 import type { LatLng, Message, Post, Profile, Suggestion } from '../types'
 
 // One request from start to finish: open -> matched (chat + QR handshake) -> done (rating).
@@ -95,6 +96,8 @@ export default function PostDetail() {
   const isParticipant = isAuthor || isRequester || isHelper
   const partnerId = isRequester ? post.helper_id : post.requester_id
   const partner = partnerId ? people[partnerId] : undefined
+  // a relay "ask" is carried by a chain of people, so it gets its own panel
+  const isRelay = post.category === 'relay' && post.type === 'ask' && post.dest_lat != null
 
   return (
     <div className="page pb-8 md:pt-4">
@@ -190,8 +193,20 @@ export default function PostDetail() {
 
         {error && <Notice>{error}</Notice>}
 
+        {isRelay && me && <RelayPanel post={post} me={me} onChanged={load} />}
+        {isRelay && post.status === 'open' && isAuthor && (
+          <Button
+            kind="danger"
+            className="w-full"
+            busy={busy}
+            onClick={() => call('cancel_post', { p_post: post.id })}
+          >
+            Cancel request
+          </Button>
+        )}
+
         {/* OPEN */}
-        {post.status === 'open' && isAuthor && (
+        {!isRelay && post.status === 'open' && isAuthor && (
           <>
             <Suggestions postId={post.id} />
             <Button
@@ -204,7 +219,7 @@ export default function PostDetail() {
             </Button>
           </>
         )}
-        {post.status === 'open' && !isAuthor && (
+        {!isRelay && post.status === 'open' && !isAuthor && (
           <Card className="p-4">
             <p className="text-sm leading-5 text-ink-700">
               {post.type === 'ask'
@@ -224,7 +239,7 @@ export default function PostDetail() {
         )}
 
         {/* MATCHED */}
-        {post.status === 'matched' && isParticipant && partner && (
+        {!isRelay && post.status === 'matched' && isParticipant && partner && (
           <>
             <Card className="flex items-center gap-3 p-4">
               <Avatar name={partner.full_name} />
@@ -265,7 +280,7 @@ export default function PostDetail() {
         )}
 
         {/* DONE */}
-        {post.status === 'done' && (
+        {!isRelay && post.status === 'done' && (
           <>
             <Card className="flex items-start gap-3 p-4">
               <CircleCheck size={20} strokeWidth={1.5} className="mt-0.5 text-accent" />

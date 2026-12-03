@@ -63,6 +63,30 @@ export interface Post {
   done_at: string | null
   created_at: string
   expires_at: string
+  // relay posts only: where the item must go
+  dest_label: string
+  dest_lat: number | null
+  dest_lng: number | null
+}
+
+// One hop of a Relay Chain (table relay_hops)
+export interface RelayHop {
+  id: string
+  post_id: string
+  hop_no: number
+  carrier_id: string
+  pickup_label: string
+  pickup_lat: number
+  pickup_lng: number
+  drop_label: string
+  drop_lat: number
+  drop_lng: number
+  pickup_at: string
+  drop_at: string
+  credits: number
+  status: 'asked' | 'accepted' | 'carrying' | 'delivered'
+  picked_at: string | null
+  delivered_at: string | null
 }
 
 export interface Message {

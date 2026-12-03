@@ -83,6 +83,12 @@ for (const width of widths) {
     await shot('04-request')
   }
 
+  // RELAY_POST=<post id> also shows a relay's chain (e2e-relay.mjs prints one)
+  if (process.env.RELAY_POST) {
+    await page.goto(`${base}/post/${process.env.RELAY_POST}`)
+    await shot('08-relay')
+  }
+
   await page.goto(`${base}/route`)
   await shot('05-my-way')
   await page.goto(`${base}/wallet`)
