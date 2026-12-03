@@ -189,3 +189,10 @@ Never paste keys into chat or commit them.
 | 2026-12-03 | Voice typing = record a clip + Gemini speech-to-text (voice-to-text Edge Function) instead of the browser's SpeechRecognition | Owner: mic stuck, not listening on phones, wanted Bangla + English + Banglish together; browser recognition is one language at a time and missing/flaky on many phones. Same free Gemini key |
 | 2026-12-03 | Haatmilao AI opening = one smooth glowing sound-wave across the screen (not water) | Owner: "one sound wave that goes the whole screen with smooth" |
 | 2026-12-03 | Home shows the welcome page's feature ring | Owner asked for the 5-card ring on Home |
+| 2026-12-03 | Haatmilao AI opening = a water drop falling into still water, rings spreading across the screen (replaces the sound-wave) | Owner: "imagine a water drop falling in water... make it like that" |
+| 2026-12-03 | Sign out / Delete account: app blurs, big animated logo + "Logging out"/"Deleting your account", then it flies onto the welcome page's logo | Owner described this transition |
+| 2026-12-03 | In-app glass clearer (half the blur, less white), background shapes not blurred | Owner: "more like glass and less foggy... background less blurry" |
+| 2026-12-03 | Tours: members-only trip planning (plan, checklist, cost notes, people), join by invite link or 8-letter code, max 30 people | Owner asked for a tour planning section with groups inside the app |
+| 2026-12-03 | Tour costs are notes only, split evenly, with a "who pays whom" suggestion; no money moves in Haatmilao | Keeps it free and safe; credits stay time credits, never money |
+| 2026-12-03 | Tour credits: +2 each when the tour is done (3+ people, >half confirm after the last day, within 14 days); only confirmed members who joined before the start; once per tour, once per 30 days | Owner: "everyone will earn credits for completing successful tour"; the limits stop fake tours made to farm credits |
+| 2026-12-03 | Home keeps four quick actions (Ask, Map, Tours, Haatmilao AI); Spare minutes and Tours added to Me | Owner: "make sure it does not look like too much is going on; simple and premium" |

@@ -60,6 +60,7 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] **Home dashboard** as the first screen; map moved to /nearby (3 Dec)
 - [x] **Haatmilao AI redesign**: water-wave opening, app bounce, floating short panel, clear voice errors (3 Dec)
 - [x] **Home ring + layout fix; AI voice via Gemini (Bangla/English/Banglish), typing replies, sound-wave opening** (3 Dec)
+- [x] **Tours** (plan a trip with friends; +2 tour credits for a completed tour) + calmer Home (4 quick actions) + water-drop AI opening + sign-out/delete logo animation + clearer glass (3 Dec)
 - [ ] Groq fallback key added (user) and tested
 - [ ] Logo: user to confirm A or ask for new concepts
 

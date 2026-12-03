@@ -1,7 +1,7 @@
 === NEXT SESSION PROMPT (paste this to start the next session) ===
-Written: late night, Wed 3 Dec 2026 (for Day 3, Thu 4 Dec)
-Today is Day 3. Days left after today: 4 (submit by the afternoon of Mon 8 Dec).
-Deadline: 11:59 PM, Mon 8 Dec 2026.
+Written: late night, Thu 3 Dec 2026 (for Fri 4 Dec)
+Days left after Fri 4 Dec: 4 (submit well before the deadline).
+Deadline: 11:59 PM, Tue 8 Dec 2026.
 
 We are continuing "Haatmilao" (হাত মেলাও, "shake hands") for JARVIS 5.0 (Track 3) and ICRPSET 2026, in
 "C:\Compitation\JARVIS 5.0 and ICRPSET\jarvis-project"
@@ -35,6 +35,14 @@ node scripts/eval-assistant.mjs), Opportunities (backend + screens: /opportuniti
 Haatmilao AI redesign (green button at the foot of the sidebar / AI chip on phones, full-screen glass wave burst,
 slim glass bar, mic voice typing).
 
+LATEST (3 Dec, late night, last): TOURS (/tours): plan a trip with friends (plan, checklist, cost notes with
+"who pays whom", invite link/code, members only); +2 credits each for a completed tour (3+ people, more than
+half tap "We did it" after the last day; joined before it started; once per 30 days). Checked live with
+scripts/e2e-tours.mjs and the rolled-back SQL test tests/sql/tours.test.sql. Home now has four quick actions
+(Ask, Map, Tours, Haatmilao AI). Haatmilao AI opens with a water drop falling into still water. Sign out /
+Delete account: blur + big logo + "Logging out", then the logo flies onto the welcome page. Clearer glass.
+66 unit tests pass. Commits c2b6afb and 9a20840 may still be unpushed: check `git log origin/main..`.
+
 ALSO DONE (3 Dec, late night, later): Home has the turning feature ring; Home layout fixed for mid-size
 windows; AI voice typing now records + Gemini (voice-to-text function) for Bangla/English/Banglish mixed, on
 every phone; replies type out; opening is one smooth sound-wave. Ask the owner to try voice on their phone.
@@ -49,7 +57,7 @@ asked for is now built, deployed and tested end to end (scripts/e2e-*.mjs). 49 u
 NEXT GOALS (in order; build, deploy, check at 375 px after each)
 1. /unslop pass on every screen (anthropic-skills:unslop); fix anything that looks generic.
 2. Re-run the AI evaluation (node scripts/eval-assistant.mjs) now that the assistant knows the new pages;
-   add cases for Opportunities, Spare Minutes, Route Twins, History, Delete account.
+   add cases for Opportunities, Spare Minutes, Route Twins, History, Delete account, Tours.
 3. README as a short project report: problem, the five innovations, screenshots (docs/screenshots), eval numbers,
    safety (5 AI layers, RLS, private CVs, women-only), how to run, free stack.
 4. Small user test (3-5 people) and note the numbers; test on a real phone over mobile data.
@@ -66,6 +74,8 @@ THINGS I STILL HAVE TO DO MYSELF
 - Check ICRPSET registration + payment and that the team entry matches the repo.
 - iPhone: delete the old Home Screen icon and add it again (Safari → Share → Add to Home Screen).
 - On my own devices, once: Ctrl+Shift+R (phone: close all Haatmilao tabs and reopen) to drop the old offline copy.
+- Try Haatmilao AI voice typing on my phone in Bangla and Banglish (could not be tested on the PC).
+- Try Tours with 2 friends: plan one, send the link, check it opens for them.
 - Later: test on a real phone over mobile data; small user test with 3–5 people.
 
 When I say "stop for the day": follow the "Stop for the day" steps in CLAUDE.md, and keep planning/STATUS.md current.

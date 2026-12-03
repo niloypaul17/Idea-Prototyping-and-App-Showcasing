@@ -1,7 +1,7 @@
 # Status: where everything is
 
 Updated after every big change, so anyone (or any new session) can see the current state at a glance.
-**Last updated: Thu 3 Dec 2026, late night (Home ring + layout fix; AI voice typing via Gemini; typing replies; sound-wave opening).** Deadline: **11:59 PM, Tue 8 Dec 2026** (5 days left).
+**Last updated: Thu 3 Dec 2026, late night (Tours with tour credits; calmer Home; water-drop AI opening; sign-out / delete animation; clearer glass).** Deadline: **11:59 PM, Tue 8 Dec 2026** (5 days left).
 
 ## Live
 
@@ -35,7 +35,9 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 | End-to-end backend test             | `node scripts/e2e-flow.mjs`                                                                            |
 | End-to-end Opportunities test       | `node scripts/e2e-opportunities.mjs` (apply, private CV, shortlist; cleans up after itself)            |
 | Haatmilao AI evaluation (24 cases)  | `node scripts/eval-assistant.mjs` → `docs/eval/assistant-eval.json` (last: 24/24)                     |
-| Unit tests (49)                     | `npm test`                                                                                             |
+| Unit tests (66)                     | `npm test`                                                                                             |
+| Tours: SQL rules test (rolled back) | `npx supabase db query --remote --yes -f tests/sql/tours.test.sql` (no output = all checks passed)     |
+| End-to-end Tours test               | `node scripts/e2e-tours.mjs` (Mitu plans a tour, Rafi sees the invite; deletes the tour after)         |
 | E2E: delete account / spare / twins | `node scripts/e2e-delete-account.mjs` (throwaway account) · `node scripts/e2e-spare.mjs` · `node scripts/e2e-twins.mjs` |
 | End-to-end Relay Chain test         | `node scripts/e2e-relay.mjs` (the demo user with most credits sends, two others carry)                 |
 | Screenshots + sideways-scroll check | `node scripts/screenshots.mjs [url] [widths]` e.g. `https://haatmilao.vercel.app 320,375,414,768,1440` |
@@ -58,6 +60,23 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 - **Browsers**: 2023+ Chrome/Edge/Firefox/Samsung Internet/Safari; older ones see an "update your browser" note.
   16 px fields (no iPhone zoom), light colour scheme forced.
 - **PWA**: installable, offline app shell, cached map tiles; reloads itself into new versions after a deploy.
+- **Tours** (3 Dec, late night; `/tours`): plan a trip with friends. Plan a tour (name, where, first/last
+  day, optional meeting point from the place search and time) → invite link `/tours/join/CODE` or the 8-letter
+  code (signed-in only, up to 30 people; a link opened while signed out comes back after sign-in:
+  `src/lib/afterLogin.ts`). Members only (RLS). Tabs: Plan (day by day with times), Checklist (who brings
+  what, tick), Costs (who paid what, split evenly in whole poisha, "who pays whom": `src/lib/tours.ts`, tested;
+  notes only, no money moves), People (leave, or the planner deletes). Tour credits (`confirm_tour_done`):
+  after the last day members tap "We did it"; with 3+ people and more than half confirming (within 14 days)
+  each confirmed member who joined before the start date gets +2 (ledger kind `tour`), at most once per tour
+  and once per 30 days. SQL test `tests/sql/tours.test.sql` (rolled back) checks every rule.
+  Migration `20261205090000_tours.sql`. Haatmilao AI knows Tours (`/tours` route allowed).
+- **Calmer Home** (3 Dec, late night): four quick actions only (Ask for help, Map, Tours, Haatmilao AI);
+  Spare minutes and Tours are also in Me's list; Opportunities and History stay in Me and the sidebar.
+- **Water-drop opening, leaving animation, clearer glass** (3 Dec, late night): Haatmilao AI opens with a
+  drop falling into still water (splash, rings of light spreading across the screen with a bending-glass
+  band). Sign out / Delete account: the app blurs, the big animated logo appears with "Logging out" /
+  "Deleting your account", then the welcome page shows and the logo flies onto its logo
+  (`LeaveOverlay.tsx`). In-app glass: half the blur, less white; background shapes sharp (no blur).
 - **Home ring + voice rebuild** (3 Dec, late night): Home has the welcome page's turning ring (7 cards, 5 in
   view, front card opens its screen: `FeatureRing` now takes `items` + `links`). Layout: one centred column
   below 1100 px, matched two-column grid above (was stretched at 768-1024 px). Haatmilao AI voice typing no
