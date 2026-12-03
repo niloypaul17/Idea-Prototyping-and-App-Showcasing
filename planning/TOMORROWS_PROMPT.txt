@@ -1,6 +1,6 @@
 === NEXT SESSION PROMPT (paste this to start the next session) ===
 Written: late night, Thu 3 Dec 2026 (for Fri 4 Dec)
-Days left after Fri 4 Dec: 4 (submit well before the deadline).
+Days left after Fri 4 Dec: 4 (Sat 5, Sun 6, Mon 7, Tue 8). Submit well before the deadline.
 Deadline: 11:59 PM, Tue 8 Dec 2026.
 
 We are continuing "Haatmilao" (হাত মেলাও, "shake hands") for JARVIS 5.0 (Track 3) and ICRPSET 2026, in
@@ -9,73 +9,75 @@ GitHub: https://github.com/niloypaul17/Idea-Prototyping-and-App-Showcasing  ·  
 
 FIRST
 1. `git pull` (the repo also gets updates from teammates and other sessions).
-1. Read CLAUDE.md, then planning/STATUS.md (start here: URLs, accounts, demo users, commands, what is built,
-   open items), then planning/IDEA.md, planning/PROJECT_DETAILS.md (decisions log), planning/ROADMAP.md,
-   planning/DESIGN_GUIDE.md, brand/README.md.
-2. In a fresh terminal Node may be missing from PATH:
+2. Read CLAUDE.md, then planning/STATUS.md (URLs, accounts, demo users, commands, what is built, open items),
+   planning/IDEA.md, planning/PROJECT_DETAILS.md (decisions log), planning/ROADMAP.md, planning/DESIGN_GUIDE.md,
+   brand/README.md, and the top entry of planning/DAILY_LOG.md.
+3. In a fresh terminal Node may be missing from PATH:
    PowerShell: $env:Path = "C:\Program Files\nodejs;" + $env:Path    Bash: export PATH="/c/Program Files/nodejs:$PATH"
+4. Run `graphify update .` (local, free) so graphify-out/GRAPH_REPORT.md is current.
 
-WHERE WE ARE (all working, tested and deployed; check `git status`/`git log origin/main..` for anything not pushed)
-- Backend on Supabase: tables with strict RLS, on-the-way matching, escrow time credits, QR handshake, ratings,
-  trips, presence, private chat photos. scripts/e2e-flow.mjs passes end to end.
-- AI request writer Edge Function (Gemini with model fallback; Groq fallback once its key is added), cache + rate limit.
-- All core screens + welcome page with handshake logo, liquid glass, Light/Dark/System themes (Settings -> Appearance),
-  animated logo in the app bars, stay-signed-in until Sign out.
-- RELAY CHAIN DONE (3 Dec late night): Ask -> category Relay -> "Deliver to"; request page -> Plan the relay
-  (Edge Function relay-plan + supabase/functions/_shared/relay.ts, 8 unit tests) -> Ask these carriers -> carriers
-  say yes on "Relays for you" (My way) -> QR hand-over per hop, each carrier paid. `node scripts/e2e-relay.mjs` passes.
-- npm test: 17 passing. Live check at 375 px: no sideways scroll on any screen (incl. the relay page).
-- The user has permitted Supabase migrations/function deploys (--yes) and Vercel production deploys for this build.
-- SAFE COMMANDS ONLY (user's rule): no taskkill/kill, no background servers, no long inline `node -e`; checks are
-  short script files run against the live URL.
+TURN ON ALL THE SKILLS I CHOSE (all free, run locally; no paid service)
+- Superpowers, all 15 skills, every time, in the order CLAUDE.md gives:
+  brainstorming (short) -> writing-plans (planning/plans/YYYY-MM-DD-<feature>.md) -> executing-plans,
+  test-driven-development for testable logic, systematic-debugging for bugs,
+  verification-before-completion before saying "done", requesting-code-review / receiving-code-review,
+  writing-skills for repeated workflows. Agents only when I ask for them.
+- ECC skills (ecc@synced, hooks off) that fit this stack: react-patterns, react-performance, react-testing,
+  typescript-patterns, vite-patterns, frontend-patterns, frontend-a11y, accessibility,
+  make-interfaces-feel-better, postgres-patterns, database-migrations, api-design, error-handling,
+  security-review, security-scan, e2e-testing, browser-qa, verification-loop, tdd-workflow, deployment-patterns,
+  bengali-nlp, cost-aware-llm-pipeline, eval-harness, ai-regression-testing, search-first, frontend-slides.
+  Never the paid ones (exa-search, fal-ai-media, x-api, videodb, agent-payment-x402, roundhouse-x402,
+  council-multi-model, deepseek-harness-setup, mailtrap-email-integration, jira-integration, ecc-tools-cost-audit).
+- /unslop (anthropic-skills:unslop) on every screen once it is built; /logo-design:logo-design for logos and icons.
+- If any skill asks for a key, a card or a paid plan: stop and tell me.
 
-DONE SINCE (3 Dec, late night): helping streak (+1 daily from 3 days in a row, +2 for 5 days a week; card at the top of
-Nearby + chip in the top bar), AI assistant (Ask AI in the top bar; 5 safety layers; eval 24/24:
-node scripts/eval-assistant.mjs), Opportunities (backend + screens: /opportunities, apply with private PDF CV, poster's applicants; e2e passes),
-Haatmilao AI redesign (green button at the foot of the sidebar / AI chip on phones, full-screen glass wave burst,
-slim glass bar, mic voice typing).
+THEN WAIT: after reading and turning on the skills, tell me in a few lines where we are and wait. I will say
+what to do next. Don't start building before I say.
 
-LATEST (3 Dec, late night, last): TOURS (/tours): plan a trip with friends (plan, checklist, cost notes with
-"who pays whom", invite link/code, members only); +2 credits each for a completed tour (3+ people, more than
-half tap "We did it" after the last day; joined before it started; once per 30 days). Checked live with
-scripts/e2e-tours.mjs and the rolled-back SQL test tests/sql/tours.test.sql. Home now has four quick actions
-(Ask, Map, Tours, Haatmilao AI). Haatmilao AI opens with a wave of rings across the screen (no drop: owner's choice). Sign out /
-Delete account: blur + big logo + "Logging out", then the logo flies onto the welcome page. Clearer glass.
-66 unit tests pass. Commits c2b6afb and 9a20840 may still be unpushed: check `git log origin/main..`.
+MY STANDING RULES
+- 100% free. Never put API keys in client code or commits.
+- Commit as Arnob-HRes. Pull before work and before pushing. PUSH EVERY TIME without asking, and deploy to
+  Vercel after each change (`npx vercel deploy --prod --yes`), then check the live site.
+- Glass must stay clear (never misty or opaque, also in dark mode).
+- Safe commands only: no taskkill/kill, no background servers, no long inline scripts.
+- Mobile-first at 375–414 px, no sideways scroll; also good on laptops.
+- After every big change: update planning/STATUS.md, tick planning/ROADMAP.md, refresh this file.
 
-ALSO DONE (3 Dec, late night, later): Home has the turning feature ring; Home layout fixed for mid-size
-windows; AI voice typing now records + Gemini (voice-to-text function) for Bangla/English/Banglish mixed, on
-every phone; replies type out; opening is one smooth sound-wave. Ask the owner to try voice on their phone.
+WHERE WE ARE (all built, tested and deployed; 78 unit tests pass)
+- Core: on-the-way matching, escrow time credits, QR handshake, ratings, trips, realtime chat with photos
+  (Supabase with strict RLS; scripts/e2e-flow.mjs passes).
+- Innovations: Relay Chain, helping streak, Haatmilao AI (5 safety layers, voice in Bangla/English/Banglish),
+  Opportunities, History, Delete account, Spare Minutes, Route Twins, Tours.
+- Done 3 Dec (late session):
+  - Mac-like dark mode with green selected buttons.
+  - "Me" is now Profile, and there is a new Settings page.
+  - Credits shows the streak history.
+  - Thinner, ordered sidebar; clearer glass.
+  - Home is calmer; its two lists are matching frosted panels.
+  - Active now (/active) and Quick scan (/scan, migration 20261205100000_quick_scan.sql applied and its SQL
+    test passed) have our own icons drawn from the logo; the sidebar shows them only when not on Home.
+- Not yet checked on a real phone: the top-bar icons (may be crowded at 375 px), the panels, the sidebar animation.
 
-ALSO DONE (3 Dec, late night): Home dashboard is now the first screen (map at /nearby); Haatmilao AI opens
-with a green glass water wave + small bounce and floats as a short glass panel; voice typing shows clear
-errors. If voice typing still fails for the owner, ask which browser and what message it shows now.
-
-ALSO DONE (3 Dec, night): History tab, Delete my account, Spare Minutes, Route Twins. Every feature the owner
-asked for is now built, deployed and tested end to end (scripts/e2e-*.mjs). 49 unit tests pass.
-
-NEXT GOALS (in order; build, deploy, check at 375 px after each)
-1. /unslop pass on every screen (anthropic-skills:unslop); fix anything that looks generic.
-2. Re-run the AI evaluation (node scripts/eval-assistant.mjs) now that the assistant knows the new pages;
-   add cases for Opportunities, Spare Minutes, Route Twins, History, Delete account, Tours.
-3. README as a short project report: problem, the five innovations, screenshots (docs/screenshots), eval numbers,
-   safety (5 AI layers, RLS, private CVs, women-only), how to run, free stack.
-4. Small user test (3-5 people) and note the numbers; test on a real phone over mobile data.
-5. Demo video (40 s - 2 min) and the Google Drive folder; submit well before 11:59 PM Tue 8 Dec.
-Note: 3 Dec 2026 is a THURSDAY; the deadline 8 Dec 2026 is a TUESDAY.
+IDEAS FOR WHAT'S LEFT (only when I say so)
+1. /unslop pass on every screen.
+2. Re-run the AI evaluation (node scripts/eval-assistant.mjs) with cases for the newer pages
+   (Settings, Active now, Quick scan, Tours, Opportunities…).
+3. README as a short project report (problem, innovations, screenshots, eval numbers, safety, free stack, how to run).
+4. Small user test (3–5 people) + real phone over mobile data.
+5. Demo video (40 s – 2 min), Google Drive folder, submit well before 11:59 PM Tue 8 Dec.
+Note: 3 Dec 2026 is a THURSDAY; 8 Dec 2026 is a TUESDAY.
 
 THINGS I STILL HAVE TO DO MYSELF
-- Groq key (free, no card): console.groq.com → sign in → API Keys → Create API Key (name: haatmilao) → Copy.
-  Then supabase.com/dashboard → project "Jarvis 5.0 & ICPRSET" → Edge Functions → Secrets →
-  Name GROQ_API_KEY, Value = the key → Save. Then tell Claude "groq done" so it can test.
+- Groq key (free, no card): console.groq.com → API Keys → Create API Key (name: haatmilao) → Copy. Then
+  supabase.com/dashboard → project "Jarvis 5.0 & ICPRSET" → Edge Functions → Secrets → GROQ_API_KEY → Save.
+  Then tell Claude "groq done".
 - Supabase → Authentication → URL Configuration: Site URL https://haatmilao.vercel.app ;
   Redirect URLs https://haatmilao.vercel.app/** and http://localhost:5173/** → Save.
-- Logo: keep A (recommended) or ask for 3 new concepts.
 - Check ICRPSET registration + payment and that the team entry matches the repo.
-- iPhone: delete the old Home Screen icon and add it again (Safari → Share → Add to Home Screen).
-- On my own devices, once: Ctrl+Shift+R (phone: close all Haatmilao tabs and reopen) to drop the old offline copy.
-- Try Haatmilao AI voice typing on my phone in Bangla and Banglish (could not be tested on the PC).
-- Try Tours with 2 friends: plan one, send the link, check it opens for them.
+- Look at the new Home, Settings, Active now and Quick scan on my phone and laptop; say what to change.
+- Try Quick scan on my phone (allow location) and Haatmilao AI voice typing in Bangla/Banglish.
+- Try Tours with 2 friends.
 - Later: test on a real phone over mobile data; small user test with 3–5 people.
 
 When I say "stop for the day": follow the "Stop for the day" steps in CLAUDE.md, and keep planning/STATUS.md current.

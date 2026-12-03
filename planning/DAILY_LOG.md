@@ -2,6 +2,41 @@
 
 One entry per working day, newest first. Written when the user says "stop for the day".
 
+## Day 3: Thu 3 Dec 2026 (late session; the Day 2 heading below should read Thu, not Wed)
+
+**Done**
+
+- Dark mode made Mac-like: blue primary buttons, light-gray glass buttons, green for every selected button/tab.
+- Home calmer, with nothing repeated (quick-action tiles removed; "open near you" folded into the Nearby heading).
+- "Me" renamed **Profile**; new **Settings** page (your information, appearance, email, circles, about, sign out,
+  delete account).
+- **Streak history** (12-week grid, total, best) on Credits.
+- Sidebar thinner (208/220 px) and in a clear order.
+- Glass clearer, never misty (also in dark mode). Light-mode background more visible. Home ring a little smaller
+  (the "smile" curve was tried and reverted at the owner's request).
+- **Active now** (/active) and **Quick scan** (/scan):
+  - Active now lists helps, relay legs and tours still going on (`src/lib/active.ts`, unit tests).
+  - Quick scan shows requests near you from any circle whose author shares them ("Also show to people nearby";
+    on by default for urgent asks). Migration `20261205100000_quick_scan.sql` and SQL test, both run on the live
+    database.
+  - Both are on Home (big tiles), in the phone top bar and in the sidebar. The sidebar hides them on Home and
+    slides them open on other screens.
+  - Our own icons, made with /logo-design from the logo (`NowGlyphs.tsx`, `brand/icons/`).
+- Home bottom: In progress / Nearby now as matching frosted panels (equal height on laptops); My way beside the
+  streak.
+- 78 unit tests pass. Everything deployed to Vercel and pushed as Arnob-HRes.
+
+**Not done / waiting**
+
+- Not yet looked at on a real phone at 375/414 px: new top-bar icons (crowding?), panels, sidebar animation.
+- /unslop full pass, AI eval re-run with the new pages, README report, user test, demo video, submission.
+- User: Groq key, Supabase URL configuration, ICRPSET registration check.
+
+**Notes**
+
+- Owner's rules confirmed today: push every time without asking; glass must stay clear; everything free.
+- The owner will say what to build next at the start of the next session.
+
 ## Day 2: Wed 3 Dec 2026
 
 **Done**

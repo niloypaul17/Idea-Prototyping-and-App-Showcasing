@@ -61,6 +61,9 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] **Haatmilao AI redesign**: water-wave opening, app bounce, floating short panel, clear voice errors (3 Dec)
 - [x] **Home ring + layout fix; AI voice via Gemini (Bangla/English/Banglish), typing replies, sound-wave opening** (3 Dec)
 - [x] **Tours** (plan a trip with friends; +2 tour credits for a completed tour) + calmer Home (4 quick actions) + water-drop AI opening + sign-out/delete logo animation + clearer glass (3 Dec)
+- [x] **Mac-like dark mode** (blue buttons, green selected state), **Profile** (was Me) + new **Settings** tab (your information, appearance, account, sign out, delete), **streak history** on Credits, thinner ordered sidebar, clearer glass, stronger light-mode background, smaller Home ring (3 Dec, late)
+- [x] **Active now** (/active: helps, relay legs, tours going on) + **Quick scan** (/scan: requests near you from any circle that shares them; opt-in, urgent by default; migration + SQL test) on Home, phone top bar and sidebar; sidebar shows them only off Home with a slide-open animation; own icons drawn from the logo (3 Dec, late)
+- [x] Home bottom as matching frosted panels (In progress / Nearby now) (3 Dec, late)
 - [ ] Groq fallback key added (user) and tested
 - [ ] Logo: user to confirm A or ask for new concepts
 
