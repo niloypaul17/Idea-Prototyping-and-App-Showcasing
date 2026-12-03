@@ -23,7 +23,7 @@ import './assistant.css'
 const STORE = 'hm-assistant-chat'
 const OPEN_EVENT = 'hm-open-assistant'
 const MAX = 400
-const BURST_MS = 1200 // the rings (assistant.css)
+const BURST_MS = 1700 // the rings cross the whole page (assistant.css)
 const SUGGESTIONS = [
   'How do credits work?',
   'Help me ask for something',

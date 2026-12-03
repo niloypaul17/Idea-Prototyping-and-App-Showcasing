@@ -37,12 +37,12 @@ for (const width of [375, 1440]) {
     const st = window.setTimeout
     window.__held = []
     window.setTimeout = (fn, ms, ...a) =>
-      ms === 1200 ? (window.__held.push(fn), 0) : st(fn, ms, ...a)
+      ms === 1700 ? (window.__held.push(fn), 0) : st(fn, ms, ...a)
   })
   await page.click('[aria-label="Open Haatmilao AI"]:visible')
   // freeze every animation at exact moments (screenshots are slower than the 1.2 s burst)
   await page.waitForSelector('.ai-ripple')
-  for (const at of [150, 400, 700, 1000]) {
+  for (const at of [150, 400, 700, 1000, 1300]) {
     await page.evaluate(
       (ms) =>
         document.getAnimations().forEach((a) => {
