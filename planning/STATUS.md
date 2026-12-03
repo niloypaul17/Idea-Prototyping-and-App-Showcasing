@@ -1,7 +1,7 @@
 # Status: where everything is
 
 Updated after every big change, so anyone (or any new session) can see the current state at a glance.
-**Last updated: Thu 3 Dec 2026, night (all requested features live: + History, Delete account, Spare Minutes, Route Twins).** Deadline: **11:59 PM, Tue 8 Dec 2026** (5 days left).
+**Last updated: Thu 3 Dec 2026, late night (Home dashboard first; Haatmilao AI water-wave redesign).** Deadline: **11:59 PM, Tue 8 Dec 2026** (5 days left).
 
 ## Live
 
@@ -58,6 +58,19 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 - **Browsers**: 2023+ Chrome/Edge/Firefox/Samsung Internet/Safari; older ones see an "update your browser" note.
   16 px fields (no iPhone zoom), light colour scheme forced.
 - **PWA**: installable, offline app shell, cached map tiles; reloads itself into new versions after a deploy.
+- **Home dashboard** (3 Dec, late night): `/` is now `Dashboard.tsx`: streak first, then Credits / Helped /
+  Open near you, quick actions (Ask, Map, Spare minutes, Opportunities, Haatmilao AI, History), My way with the
+  Route Twins count, In progress, Nearby now. Phones: one column; laptops: two (`.dash-grid` in index.css).
+  The map moved to `/nearby` (streak + Opportunities cards removed from it). Tabs: Home, Nearby, Ask, My way,
+  Me (Credits is on Home, Me and the sidebar).
+- **Haatmilao AI redesign** (3 Dec, late night): opening sends a green glass water wave up the screen (two
+  masked layers with flowing crests, frosted front layer, glass highlight on the crest), the app bounces a
+  little (`.ai-bounce-me` on main, top bar, bottom nav, sidebar), then a floating glass panel (~27% of the
+  screen) with a turning green gradient edge, soft glow and sound-waves on top. App stays visible; tap outside
+  closes. Voice typing now explains errors (blocked mic, no speech, no internet, language) and keeps the words
+  when a browser never marks them final. "VOICE বাংলা/English" button = the language the mic listens for.
+  Fixed: glass blur was never shown in Chrome in assistant.css (build kept only -webkit-backdrop-filter).
+  Frames check: `node scripts/shots-assistant.mjs <base> <dir>` (ASK=1 asks one question).
 - **Route Twins** (3 Dec, night): on My way under the map, for trips saved as every day. Switch "Find Route Twins"
   on per trip; `my_route_twins()` (SQL, security definer) matches circle members' daily trips with start and end
   within 600 m and leaving within 20 min (Dhaka time). Returns first name, place names, time, mode, distances; never

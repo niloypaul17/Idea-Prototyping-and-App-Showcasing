@@ -57,6 +57,8 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] **Delete my account** (type DELETE; Edge Function with the server key; e2e on a throwaway account) (3 Dec)
 - [x] **Spare Minutes** (3 Dec, e2e passes): “I have 10 free minutes at the library” → quick asks nearby
 - [x] **Route Twins** (3 Dec, e2e passes): people with the same daily route (repeat_daily trips) find each other; women-only option
+- [x] **Home dashboard** as the first screen; map moved to /nearby (3 Dec)
+- [x] **Haatmilao AI redesign**: water-wave opening, app bounce, floating short panel, clear voice errors (3 Dec)
 - [ ] Groq fallback key added (user) and tested
 - [ ] Logo: user to confirm A or ask for new concepts
 

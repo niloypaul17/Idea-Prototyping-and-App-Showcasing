@@ -35,6 +35,10 @@ node scripts/eval-assistant.mjs), Opportunities (backend + screens: /opportuniti
 Haatmilao AI redesign (green button at the foot of the sidebar / AI chip on phones, full-screen glass wave burst,
 slim glass bar, mic voice typing).
 
+ALSO DONE (3 Dec, late night): Home dashboard is now the first screen (map at /nearby); Haatmilao AI opens
+with a green glass water wave + small bounce and floats as a short glass panel; voice typing shows clear
+errors. If voice typing still fails for the owner, ask which browser and what message it shows now.
+
 ALSO DONE (3 Dec, night): History tab, Delete my account, Spare Minutes, Route Twins. Every feature the owner
 asked for is now built, deployed and tested end to end (scripts/e2e-*.mjs). 49 unit tests pass.
 
