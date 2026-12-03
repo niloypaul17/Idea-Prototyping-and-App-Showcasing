@@ -31,6 +31,7 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 | Publish to the live site            | `npx vercel deploy --prod --yes`                                                                       |
 | Apply new database migrations       | `npx supabase db push --remote --yes`                                                                  |
 | Deploy the AI function              | `npx supabase functions deploy ai-writer --remote --no-verify-jwt --use-api --yes`                     |
+| Deploy the AI assistant            | `npx supabase functions deploy ai-assistant --no-verify-jwt --use-api --yes` (run by the owner with `!`) |
 | Re-seed demo data (safe to repeat)  | `node scripts/seed-demo.mjs`                                                                           |
 | End-to-end backend test             | `node scripts/e2e-flow.mjs`                                                                            |
 | End-to-end Opportunities test       | `node scripts/e2e-opportunities.mjs` (apply, private CV, shortlist; cleans up after itself)            |
