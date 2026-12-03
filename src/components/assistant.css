@@ -89,18 +89,14 @@
 }
 
 /* ---------- The opening wave (opening only) ----------
-   Rings spread out from one point (--x, --y) across the whole screen: each ring is one big flat
+   Rings spread out from the middle of the AI panel (--x, --y; see .ai-dock) across the whole screen: each ring is one big flat
    ellipse (water seen at an angle) scaled up from nothing. .ai-refract rings blur and brighten the
    app in a thin band, like light bending in a ripple. Rings: 0-1.5 s (BURST_MS in Assistant.tsx
    opens the panel at 1.2 s while the last rings fade). */
 .ai-splash {
   --x: 50%;
-  --y: 66%;
-}
-@media (min-width: 768px) {
-  .ai-splash {
-    --y: 60%;
-  }
+  /* the centre of .ai-dock: 12px above the bottom, plus half its height */
+  --y: calc(100% - 12px - env(safe-area-inset-bottom) - clamp(110px, 13.5dvh, 150px));
 }
 /* the rings: a flat ellipse three times wider than tall, big enough to cross the whole screen */
 .ai-ripple,
@@ -116,16 +112,16 @@
   opacity: 0;
 }
 .ai-ripple {
-  border: 2px solid rgb(255 255 255 / 0.9);
+  border: 4px solid rgb(255 255 255 / 0.9);
   box-shadow:
-    0 0 0 1px rgb(43 176 119 / 0.35),
-    0 0 22px rgb(43 176 119 / 0.45),
-    inset 0 0 22px rgb(95 211 156 / 0.4);
+    0 0 0 2px rgb(43 176 119 / 0.4),
+    0 0 34px rgb(43 176 119 / 0.5),
+    inset 0 0 32px rgb(95 211 156 / 0.45);
   animation: ai-ripple 1.15s calc(var(--i) * 0.11s) cubic-bezier(0.15, 0.55, 0.3, 1) both;
 }
 .ai-refract {
   backdrop-filter: blur(3px) saturate(1.8) brightness(1.08);
-  mask: radial-gradient(closest-side, transparent 88%, #000 94%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 82%, #000 91%, transparent 100%);
   animation: ai-ripple 1.15s calc(0.02s + var(--i) * 0.11s) cubic-bezier(0.15, 0.55, 0.3, 1) both;
 }
 @keyframes ai-ripple {
