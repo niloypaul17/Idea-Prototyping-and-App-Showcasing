@@ -1,7 +1,7 @@
 // Moving background behind the welcome and sign-in pages: Dhaka-commute objects (QR squares, map pins,
 // rickshaw wheels, bus tickets, route dots, the logo's links) in three depth layers.
 // - First load: the objects fly in.
-// - Then they drift slowly, and tilting the phone (or moving the mouse) shifts them;
+// - Then they drift and bob slowly on their own, and tilting the phone (or moving the mouse) shifts them;
 //   near layers move more than far ones, which gives depth.
 // - iPhone only shares tilt after a tap and a yes, so we ask on the first tap that is not a button or link.
 // - `live={false}` draws the same objects standing still (used behind the app's own screens).
@@ -33,7 +33,7 @@ const OBJECTS: Obj[] = [
 const DEPTH = [0.35, 0.65, 1]
 const LAYER_STYLE = [{ opacity: 0.55, filter: 'blur(1.5px)' }, { opacity: 0.8 }, { opacity: 1 }]
 const SHIFT = 30 // px a near object moves at full tilt
-const DRIFT = 12 // px of slow drift over time
+const DRIFT = 22 // px of slow drift over time (halved if the computer asks for less motion)
 
 const glassFill = 'rgb(255 255 255 / 0.55)'
 const edge = 'rgb(15 122 77 / 0.35)'
@@ -165,7 +165,9 @@ export function Backdrop({ live = true }: { live?: boolean }) {
   const layerRefs = useRef<(HTMLDivElement | null)[]>([])
 
   useEffect(() => {
-    if (!live || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!live) return
+    // Windows "Animation effects" off (or a phone's "reduce motion") still moves, just half as much
+    const drift = matchMedia('(prefers-reduced-motion: reduce)').matches ? DRIFT / 2 : DRIFT
     let tx = 0 // where tilt/mouse wants us, -1..1
     let ty = 0
     let x = 0 // where we are now (eased toward tx/ty)
@@ -210,8 +212,8 @@ export function Backdrop({ live = true }: { live?: boolean }) {
       layerRefs.current.forEach((el, i) => {
         if (!el) return
         const dir = i === 1 ? -1 : 1 // middle layer drifts the other way, so layers slide past each other
-        const dx = (x * SHIFT + Math.sin(t / 6.5 + i) * DRIFT * dir) * DEPTH[i]
-        const dy = (y * SHIFT + Math.cos(t / 8.3 + i) * DRIFT * dir) * DEPTH[i]
+        const dx = (x * SHIFT + Math.sin(t / 6.5 + i) * drift * dir) * DEPTH[i]
+        const dy = (y * SHIFT + Math.cos(t / 8.3 + i) * drift * dir) * DEPTH[i]
         el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`
       })
       raf = requestAnimationFrame(frame)
@@ -253,7 +255,15 @@ export function Backdrop({ live = true }: { live?: boolean }) {
                   ['--d' as string]: `${i * 70}ms`,
                 }}
               >
-                <Shape kind={o.kind} size={o.size} />
+                <span
+                  className="bd-float"
+                  style={{
+                    ['--fdur' as string]: `${6 + (i % 4) * 1.5}s`,
+                    ['--fdel' as string]: `${-i * 0.9}s`,
+                  }}
+                >
+                  <Shape kind={o.kind} size={o.size} />
+                </span>
               </div>
             ) : null,
           )}

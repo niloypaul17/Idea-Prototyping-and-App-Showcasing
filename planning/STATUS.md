@@ -53,7 +53,11 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 - **Browsers**: 2023+ Chrome/Edge/Firefox/Samsung Internet/Safari; older ones see an "update your browser" note.
   16 px fields (no iPhone zoom), light colour scheme forced.
 - **PWA**: installable, offline app shell, cached map tiles; reloads itself into new versions after a deploy.
-- **Welcome page** (3 Dec, evening): moving backdrop (fly-in, drift, tilt on phones / mouse on laptops; iPhone asks for
+- **Welcome page v2** (3 Dec, late): Sign in / Sign up at the top; graphite Mac-style primary buttons; cover-flow
+  ring with 5 cards visible, steady self-turn, every card animating on a loop, pause button; 3-step strip replaces the
+  small live numbers (numbers stay on About); logo builds every time the page opens; motion works with Windows
+  "Animation effects" off.
+- **Welcome page v1** (3 Dec, evening): moving backdrop (fly-in, drift, tilt on phones / mouse on laptops; iPhone asks for
   motion on the first tap that isn't a button), logo builds itself on the first ever visit, 3D feature ring of 9 cards
   (auto-turn, swipe with momentum, tap a side card, arrows/keys; each card's scene plays when it reaches the front).
   Spec + the 2 other options on record: `docs/superpowers/specs/2026-12-03-welcome-glass-design.md`.

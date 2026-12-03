@@ -1,26 +1,27 @@
-// Welcome page feature ring: the app's features as cards on a slowly turning 3D ring.
-// - The front card is big; cards further round are smaller and fainter (maths in src/lib/ring.ts).
-// - It turns on its own, slowing down as each card reaches the front. Swipe to spin it (with momentum);
-//   tap a side card to bring it forward; arrow keys and the two buttons work too.
-// - A card's small animation plays every time it reaches the front.
+// Welcome page feature ring: the app's features as cards in an endless, slowly turning cover-flow.
+// - Five cards show: the centre one big, two on each side smaller and turned inward (maths in src/lib/ring.ts).
+// - It turns on its own at a slow, steady speed. Swipe to spin it (with momentum); tap a side card to
+//   bring it forward; arrow keys, the arrow buttons and a pause button work too.
+// - Every card's small scene animates on a loop (CSS in welcome.css).
 // The motion runs in one requestAnimationFrame loop that writes styles straight to the cards,
-// so React only re-renders when the front card changes.
+// so React only re-renders when the centre card changes.
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { cardLook, cardOffset, nearestIndex, releaseVelocity, snapTarget } from '../lib/ring'
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
+import { cardOffset, nearestIndex, releaseVelocity, slotLook, snapTarget } from '../lib/ring'
 import { FEATURES } from './featureCards'
 import './welcome.css'
 
 const COUNT = FEATURES.length
 const STEP = 360 / COUNT
 const DEG_PER_PX = 0.22 // how far the ring turns per pixel of swipe
-const IDLE_MS = 2600 // wait this long after a touch before turning on its own
-const FRONT_DEG = 9 // a card counts as "at the front" within this many degrees
+const IDLE_MS = 1800 // wait this long after a touch before turning on its own again
+const AUTO_DEG_PER_S = 7 // steady self-turn speed: about 6 seconds per card
 
 export function FeatureRing() {
   const stageRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<(HTMLDivElement | null)[]>([])
   const [active, setActive] = useState(0)
+  const [paused, setPaused] = useState(false)
   // Motion state lives in a ref so the loop can change it every frame without re-rendering.
   const m = useRef({
     angle: 0,
@@ -35,12 +36,12 @@ export function FeatureRing() {
     lastT: 0,
     lastInput: 0,
     hold: false, // mouse over the ring or keyboard focus in it: stop turning on its own
+    paused: false, // the pause button
     active: 0,
   })
 
   useEffect(() => {
     const s = m.current
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)')
     s.lastInput = performance.now()
     let raf = 0
     let prev = performance.now()
@@ -62,31 +63,28 @@ export function FeatureRing() {
             s.angle = s.target
             s.target = null
           }
-        } else if (now - s.lastInput > IDLE_MS && !s.hold && !reduce.matches) {
-          // turn on its own: slow near a centred card, quicker between cards
-          const off =
-            Math.abs(cardOffset(s.angle, nearestIndex(s.angle, COUNT), COUNT)) / (STEP / 2)
-          s.angle -= ((1.6 + 11 * off) * (dt * 16)) / 1000
+        } else if (now - s.lastInput > IDLE_MS && !s.hold && !s.paused) {
+          // turn on its own, slowly and steadily
+          s.angle -= (AUTO_DEG_PER_S * dt * 16) / 1000
         }
       }
 
       const width = stageRef.current?.clientWidth ?? 360
-      const radius = width < 600 ? 250 : width < 900 ? 330 : 380
       cardRefs.current.forEach((el, i) => {
         if (!el) return
-        const off = cardOffset(s.angle, i, COUNT)
-        const look = cardLook(off)
-        el.style.transform = `translate(-50%, -50%) translateZ(${-radius}px) rotateY(${off}deg) translateZ(${radius}px) scale(${look.scale})`
+        const slot = cardOffset(s.angle, i, COUNT) / STEP // card-steps from the centre
+        const look = slotLook(slot, width)
+        el.style.transform = `translate(-50%, -50%) translate3d(${look.x}px, 0, ${look.z}px) rotateY(${look.rotate}deg) scale(${look.scale.toFixed(3)})`
         el.style.opacity = String(look.opacity)
-        el.style.zIndex = String(200 - Math.round(Math.abs(off)))
+        el.style.setProperty('--dim', String(look.dim))
+        el.style.zIndex = String(100 - Math.round(Math.abs(slot) * 10))
         el.style.visibility = look.opacity === 0 ? 'hidden' : 'visible'
       })
 
       const n = nearestIndex(s.angle, COUNT)
-      const front = Math.abs(cardOffset(s.angle, n, COUNT)) < FRONT_DEG ? n : -1
-      if (front !== s.active) {
-        s.active = front
-        setActive(front)
+      if (n !== s.active) {
+        s.active = n
+        setActive(n)
       }
       raf = requestAnimationFrame(frame)
     }
@@ -197,24 +195,27 @@ export function FeatureRing() {
                 if (!m.current.moved && i !== m.current.active) goTo(i)
               }}
             >
-              <div className="flex items-center gap-2">
-                <span className="flex size-7 items-center justify-center rounded-lg bg-accent-tint text-accent-strong">
-                  <Icon size={16} strokeWidth={1.75} />
-                </span>
-                <span className="text-[12px] font-medium text-ink-700">{f.label}</span>
-                {f.soon && (
-                  <span className="ml-auto rounded-full bg-ink-100 px-2 py-0.5 text-[11px] text-ink-500">
-                    Coming soon
+              {/* ring-face carries the look; it is zoomed down on small screens (welcome.css) */}
+              <div className="ring-face">
+                <div className="flex items-center gap-2">
+                  <span className="flex size-7 items-center justify-center rounded-lg bg-accent-tint text-accent-strong">
+                    <Icon size={16} strokeWidth={1.75} />
                   </span>
-                )}
+                  <span className="text-[12px] font-medium text-ink-700">{f.label}</span>
+                  {f.soon && (
+                    <span className="ml-auto rounded-full bg-ink-100 px-2 py-0.5 text-[11px] text-ink-500">
+                      Coming soon
+                    </span>
+                  )}
+                </div>
+                <p className="mt-2.5 text-[17px] font-semibold leading-6 tracking-tight text-ink-950">
+                  {f.title}
+                </p>
+                <div className="ring-scene mt-2.5">
+                  <Scene />
+                </div>
+                <p className="mt-2.5 text-[13px] leading-[18px] text-ink-500">{f.line}</p>
               </div>
-              <p className="mt-2.5 text-[17px] font-semibold leading-6 tracking-tight text-ink-950">
-                {f.title}
-              </p>
-              <div className="ring-scene mt-2.5">
-                <Scene />
-              </div>
-              <p className="mt-2.5 text-[13px] leading-[18px] text-ink-500">{f.line}</p>
             </div>
           )
         })}
@@ -233,7 +234,7 @@ export function FeatureRing() {
           {FEATURES.map((f, i) => (
             <span
               key={f.key}
-              className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${i === active ? 'w-4 bg-accent' : 'w-1.5 bg-ink-300/70'}`}
+              className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${i === active ? 'w-4 bg-ink-900' : 'w-1.5 bg-ink-300/70'}`}
             />
           ))}
         </div>
@@ -244,6 +245,18 @@ export function FeatureRing() {
           onClick={() => step(1)}
         >
           <ChevronRight size={18} strokeWidth={1.5} />
+        </button>
+        <button
+          type="button"
+          className="btn-glass size-10 rounded-full p-0"
+          aria-label={paused ? 'Play' : 'Pause'}
+          aria-pressed={paused}
+          onClick={() => {
+            m.current.paused = !paused
+            setPaused(!paused)
+          }}
+        >
+          {paused ? <Play size={16} strokeWidth={1.75} /> : <Pause size={16} strokeWidth={1.75} />}
         </button>
       </div>
     </div>

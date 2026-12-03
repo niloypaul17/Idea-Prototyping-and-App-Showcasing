@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {
   wrapAngle,
   cardOffset,
-  cardLook,
+  slotLook,
   nearestIndex,
   snapTarget,
   releaseVelocity,
@@ -31,13 +31,32 @@ test('nearestIndex picks the card closest to the front', () => {
   assert.equal(nearestIndex(-3600 - 90, 8), 2)
 })
 
-test('cardLook: front card is full size, side cards shrink, back cards hide', () => {
-  assert.deepEqual(cardLook(0), { scale: 1, opacity: 1 })
-  assert.ok(cardLook(90).scale < cardLook(30).scale)
-  assert.ok(cardLook(-90).scale < cardLook(-30).scale)
-  assert.ok(cardLook(90).opacity < cardLook(30).opacity)
-  assert.equal(cardLook(150).opacity, 0)
-  assert.equal(cardLook(-150).opacity, 0)
+test('slotLook: centre card is full size and flat', () => {
+  assert.deepEqual(slotLook(0, 400), { x: 0, z: 0, rotate: 0, scale: 1, opacity: 1, dim: 0 })
+})
+
+test('slotLook: side cards sit left/right, turn inward and shrink with distance', () => {
+  assert.equal(slotLook(1, 400).x, 108)
+  assert.equal(slotLook(-1, 400).x, -108)
+  assert.ok(slotLook(1, 400).rotate < 0 && slotLook(-1, 400).rotate > 0)
+  assert.ok(slotLook(2, 400).scale < slotLook(1, 400).scale)
+  assert.ok(slotLook(1, 400).scale < slotLook(0, 400).scale)
+  const mid = slotLook(1.5, 400).x
+  assert.ok(mid > slotLook(1, 400).x && mid < slotLook(2, 400).x)
+})
+
+test('slotLook: five cards show solid (centre + two each side), the rest hide', () => {
+  assert.equal(slotLook(1, 400).opacity, 1)
+  assert.equal(slotLook(2, 400).opacity, 1)
+  assert.equal(slotLook(-2, 400).opacity, 1)
+  assert.equal(slotLook(3, 400).opacity, 0)
+  assert.equal(slotLook(-4, 400).opacity, 0)
+})
+
+test('slotLook: side cards are softly veiled, more the further out they are', () => {
+  assert.ok(slotLook(1, 400).dim > 0)
+  assert.ok(slotLook(2, 400).dim > slotLook(1, 400).dim)
+  assert.ok(slotLook(2, 400).dim < 0.5)
 })
 
 test('snapTarget turns the ring to the nearest card without spinning round', () => {

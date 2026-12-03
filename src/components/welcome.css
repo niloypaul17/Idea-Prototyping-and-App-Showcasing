@@ -1,20 +1,22 @@
 /* Welcome page motion: feature ring, card scenes, moving backdrop, logo build-up.
-   Only transform and opacity are animated (plus SVG stroke offsets), so phones keep 60 fps. */
+   Only transform and opacity are animated (plus SVG stroke offsets), so phones keep 60 fps.
+   Motion plays even when the computer asks for "reduced motion" (Windows "Animation effects" off),
+   because the welcome page is meant to move; it is gentle, and the ring has a pause button. */
 
-/* ---------- Feature ring ---------- */
+/* ---------- Feature ring (cover-flow, 5 cards visible) ---------- */
 .ring-stage {
   position: relative;
-  height: 356px;
-  perspective: 1000px;
-  perspective-origin: 50% 45%;
+  height: 268px;
+  perspective: 900px;
+  perspective-origin: 50% 50%;
   overflow: hidden;
   touch-action: pan-y; /* vertical swipes still scroll the page */
   user-select: none;
   -webkit-user-select: none;
   cursor: grab;
-  /* side cards fade out at the edges instead of being cut off */
-  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  /* outer cards fade into the edges instead of being cut off */
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 }
 .ring-stage:active {
   cursor: grabbing;
@@ -22,22 +24,37 @@
 .ring-stage:focus-visible {
   outline-offset: -2px;
 }
+/* the moving box: only position, the look is on .ring-face */
 .ring-card {
   position: absolute;
   left: 50%;
   top: 50%;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+.ring-face {
+  position: relative;
   width: 248px;
   padding: 16px;
   border-radius: 24px;
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-  /* frosted white without a live blur: blurring 9 moving 3D cards is too slow on cheap phones */
-  background: linear-gradient(180deg, rgb(255 255 255), rgb(250 250 248));
+  zoom: 0.76; /* whole card drawn smaller on phones, text and scene included */
+  /* solid frosted white: a live blur on 9 moving 3D cards is too slow on cheap phones */
+  background: linear-gradient(180deg, rgb(255 255 255), rgb(249 249 247));
   border: 1px solid rgb(255 255 255 / 0.9);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255),
-    0 0 0 1px rgb(27 26 23 / 0.05),
-    0 18px 40px -18px rgb(27 26 23 / 0.35);
+    0 0 0 1px rgb(27 26 23 / 0.06),
+    0 20px 40px -20px rgb(27 26 23 / 0.4);
+}
+/* soft veil over side cards (strength --dim comes from FeatureRing) */
+.ring-face::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--color-paper);
+  opacity: var(--dim, 0);
+  pointer-events: none;
 }
 .ring-scene {
   height: 132px;
@@ -49,23 +66,22 @@
 }
 @media (min-width: 768px) {
   .ring-stage {
-    height: 380px;
+    height: 300px;
   }
-  .ring-card {
-    width: 264px;
+  .ring-face {
+    zoom: 0.84;
   }
 }
 @media (min-width: 1024px) {
   .ring-stage {
-    height: 460px;
+    height: 380px;
   }
-  .ring-card {
-    width: 300px;
-    padding: 20px;
+  .ring-face {
+    zoom: 1.05;
   }
 }
 
-/* ---------- Card scenes: base state = finished; animations play when the card is at the front ---------- */
+/* ---------- Card scenes: every card loops its little animation (5 s) ---------- */
 .fx-draw {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
@@ -73,9 +89,6 @@
 .fx-walk {
   offset-distance: 52%;
   offset-rotate: 0deg;
-}
-.fx-roll {
-  transform: translateY(0);
 }
 .fx-hop {
   transform: translateX(150px);
@@ -86,117 +99,191 @@
 .fx-scan {
   opacity: 0;
 }
-
-.ring-card[data-active='true'] .fx-pop {
-  animation: fx-pop 460ms var(--ease-out) var(--d, 0ms) both;
+.ring-card .fx-pop {
+  animation: fx-pop 5s var(--ease-out) var(--d, 0ms) infinite both;
 }
-.ring-card[data-active='true'] .fx-rise {
-  animation: fx-rise 520ms var(--ease-out) var(--d, 0ms) both;
+.ring-card .fx-rise {
+  animation: fx-rise 5s var(--ease-out) var(--d, 0ms) infinite both;
 }
-.ring-card[data-active='true'] .fx-draw {
-  animation: fx-draw 1400ms var(--ease-out) var(--d, 0ms) both;
+.ring-card .fx-draw {
+  animation: fx-draw 5s var(--ease-out) var(--d, 0ms) infinite both;
 }
-.ring-card[data-active='true'] .fx-walk {
-  animation: fx-walk 1500ms ease-in-out 150ms both;
+.ring-card .fx-walk {
+  animation: fx-walk 5s ease-in-out 150ms infinite both;
 }
-.ring-card[data-active='true'] .fx-type {
-  animation: fx-type 1200ms steps(24, end) 200ms both;
+.ring-card .fx-type {
+  animation: fx-type 5s linear 200ms infinite both;
 }
-.ring-card[data-active='true'] .fx-scan {
-  animation: fx-scan 1300ms ease-in-out 100ms both;
+.ring-card .fx-scan {
+  animation: fx-scan 5s ease-in-out 100ms infinite both;
 }
-.ring-card[data-active='true'] .fx-roll {
-  animation: fx-roll 700ms var(--ease-out) 500ms both;
+.ring-card .fx-roll {
+  animation: fx-roll 5s var(--ease-out) infinite both;
 }
-.ring-card[data-active='true'] .fx-beat {
-  animation: fx-beat 900ms ease-out 300ms both;
+.ring-card .fx-beat {
+  animation: fx-beat 1.8s ease-out infinite both;
 }
-.ring-card[data-active='true'] .fx-hop {
-  animation: fx-hop 2200ms ease-in-out 200ms both;
+.ring-card .fx-hop {
+  animation: fx-hop 5s ease-in-out infinite both;
 }
-.ring-card[data-active='true'] .fx-fill {
-  animation: fx-fill 1400ms var(--ease-out) 100ms both;
+.ring-card .fx-fill {
+  animation: fx-fill 5s var(--ease-out) infinite both;
 }
 
 @keyframes fx-pop {
-  from {
+  0% {
     opacity: 0;
     transform: scale(0.85);
   }
+  10%,
+  88% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
 }
 @keyframes fx-rise {
-  from {
+  0% {
     opacity: 0;
     transform: translateY(10px);
   }
+  12%,
+  88% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
 }
 @keyframes fx-draw {
-  from {
+  0% {
     stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  32%,
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
   }
 }
 @keyframes fx-walk {
-  from {
+  0% {
     offset-distance: 0%;
+    opacity: 1;
+  }
+  36%,
+  90% {
+    offset-distance: 52%;
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 52%;
+    opacity: 0;
   }
 }
 @keyframes fx-type {
-  from {
+  0% {
     clip-path: inset(0 100% 0 0 round 16px);
+    opacity: 1;
   }
-  to {
+  30%,
+  90% {
     clip-path: inset(0 0 0 0 round 16px);
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0 0 0 0 round 16px);
+    opacity: 0;
   }
 }
 @keyframes fx-scan {
   0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  5% {
+    opacity: 1;
+  }
+  25% {
+    transform: translateY(80px);
+  }
+  45% {
     opacity: 1;
     transform: translateY(0);
   }
-  50% {
-    transform: translateY(80px);
-  }
-  90% {
-    opacity: 1;
-  }
+  50%,
   100% {
     opacity: 0;
     transform: translateY(0);
   }
 }
 @keyframes fx-roll {
-  from {
+  0%,
+  20% {
     transform: translateY(-40px);
+  }
+  34%,
+  100% {
+    transform: translateY(0);
   }
 }
 @keyframes fx-beat {
   0%,
+  40%,
   100% {
     transform: scale(1);
   }
-  30% {
+  12% {
     transform: scale(1.35);
   }
-  60% {
+  24% {
     transform: scale(0.95);
   }
 }
 @keyframes fx-hop {
   0% {
+    opacity: 0;
     transform: translateX(0);
   }
-  35%,
-  50% {
+  6% {
+    opacity: 1;
+  }
+  28%,
+  42% {
     transform: translateX(75px);
   }
-  85%,
+  68%,
+  90% {
+    opacity: 1;
+    transform: translateX(150px);
+  }
   100% {
+    opacity: 0;
     transform: translateX(150px);
   }
 }
 @keyframes fx-fill {
-  from {
+  0% {
     stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  40%,
+  90% {
+    stroke-dashoffset: 0.25;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0.25;
+    opacity: 0;
   }
 }
 
@@ -222,8 +309,15 @@
   position: absolute;
   translate: -50% -50%;
 }
+.bd-float {
+  display: block;
+}
 .backdrop[data-live='true'] .bd-obj {
   animation: bd-in 1300ms var(--ease-out) var(--d, 0ms) both;
+}
+/* each object also bobs and tilts a little on its own, at its own pace */
+.backdrop[data-live='true'] .bd-float {
+  animation: bd-float var(--fdur, 7s) ease-in-out var(--fdel, 0s) infinite alternate;
 }
 @keyframes bd-in {
   from {
@@ -231,53 +325,59 @@
     transform: translateY(46px) scale(0.6);
   }
 }
+@keyframes bd-float {
+  from {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate(6px, -14px) rotate(6deg);
+  }
+}
 
-/* ---------- Logo build-up (first visit only) ---------- */
+/* ---------- Logo build-up (every time the welcome page opens) ---------- */
 .logo-build .ring-l,
 .logo-build .ring-r {
   transform-box: fill-box;
   transform-origin: center;
 }
 .logo-build .ring-l {
-  animation: ring-l 1000ms var(--ease-out) 250ms both;
+  animation: ring-l 1300ms var(--ease-out) 300ms both;
 }
 .logo-build .ring-r {
-  animation: ring-r 1000ms var(--ease-out) 250ms both;
+  animation: ring-r 1300ms var(--ease-out) 300ms both;
 }
 .logo-build .logo-click {
-  animation: logo-click 420ms ease-out 1150ms both;
+  animation: logo-click 460ms ease-out 1500ms both;
 }
 .logo-build .logo-word {
-  animation: fx-rise 600ms var(--ease-out) 1300ms both;
+  animation: logo-word 700ms var(--ease-out) 1650ms both;
 }
 @keyframes ring-l {
   from {
     opacity: 0;
-    transform: translate(-70%, 22%) rotate(-28deg);
+    transform: translate(-170%, 45%) rotate(-60deg) scale(0.7);
   }
-  60% {
+  55% {
     opacity: 1;
   }
 }
 @keyframes ring-r {
   from {
     opacity: 0;
-    transform: translate(70%, -22%) rotate(28deg);
+    transform: translate(170%, -45%) rotate(60deg) scale(0.7);
   }
-  60% {
+  55% {
     opacity: 1;
   }
 }
 @keyframes logo-click {
   40% {
-    transform: scale(1.08);
+    transform: scale(1.1);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .ring-card *,
-  .backdrop *,
-  .logo-build * {
-    animation: none !important;
+@keyframes logo-word {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }

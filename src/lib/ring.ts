@@ -27,14 +27,29 @@ export function snapTarget(angle: number, count: number): number {
   return Math.round(angle / step) * step + 0
 }
 
-/** Size and visibility of a card by its distance from the front: big in the middle, smaller and
- *  fainter to the sides, hidden behind the ring. */
-export function cardLook(offsetDeg: number): { scale: number; opacity: number } {
-  const a = Math.abs(offsetDeg)
-  if (a >= 120) return { scale: 0.62, opacity: 0 }
+/** Where a card sits, by its slot `p` = how many card-steps it is from the centre (fractional while
+ *  turning; minus = left). Cover-flow layout: the centre card is flat and full size; the two cards on
+ *  each side step outwards, turn inward, sink back and shrink, so five cards show; the rest fade out.
+ *  Cards stay solid (no see-through overlap); `dim` is a soft veil (0..1) laid over side cards.
+ *  `width` = width of the ring area in px. */
+export function slotLook(
+  p: number,
+  width: number,
+): { x: number; z: number; rotate: number; scale: number; opacity: number; dim: number } {
+  const a = Math.min(Math.abs(p), 3)
+  const side = Math.sign(p)
+  // x for slots 0, 1, 2, 3 as a share of the width, joined by straight lines
+  const stops = [0, 0.27, 0.44, 0.54]
+  const k = Math.min(Math.floor(a), 2)
+  const x = width * (stops[k] + (stops[k + 1] - stops[k]) * (a - k))
+  const opacity = a <= 2 ? 1 : Math.max(0, 1 - (a - 2) / 0.7)
   return {
-    scale: 1 - 0.3 * Math.min(a / 90, 1.27),
-    opacity: 1 - (a / 120) ** 1.6,
+    x: Math.round(side * x) + 0,
+    z: -Math.round(a * 60) + 0,
+    rotate: -side * Math.min(a, 2) * 22 + 0,
+    scale: 1 - 0.13 * a,
+    opacity: Math.round(opacity * 1000) / 1000,
+    dim: Math.round(Math.min(a, 2) * 0.17 * 1000) / 1000,
   }
 }
 

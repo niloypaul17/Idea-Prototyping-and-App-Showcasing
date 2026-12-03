@@ -119,7 +119,9 @@
 }
 
 /* ---------- Mac-style buttons ----------
-   Soft top-to-bottom sheen, a bright inner top edge, a fine darker rim, and a 1 px press. */
+   Primary = graphite glass (like Apple's dark buttons): soft top-to-bottom sheen, a bright inner top
+   edge, a fine dark rim, and a 1 px press. Secondary = frosted white glass. Green stays for the brand
+   (logo, route lines, small highlights), not for buttons. */
 @utility btn-primary {
   display: inline-flex;
   align-items: center;
@@ -131,22 +133,22 @@
   font-size: 15px;
   font-weight: 500;
   color: white;
-  background: linear-gradient(180deg, #13895a 0%, #0f7a4d 55%, #0c6a42 100%);
-  border: 1px solid rgb(8 64 40 / 0.55);
+  background: linear-gradient(180deg, #45433e 0%, #2a2925 48%, #1b1a17 100%);
+  border: 1px solid rgb(0 0 0 / 0.7);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.28),
-    inset 0 -1px 0 rgb(0 0 0 / 0.12),
-    0 1px 2px rgb(27 26 23 / 0.18),
-    0 6px 16px -8px rgb(15 122 77 / 0.6);
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(0 0 0 / 0.3),
+    0 1px 2px rgb(27 26 23 / 0.25),
+    0 8px 20px -10px rgb(27 26 23 / 0.6);
   transition:
     filter 150ms var(--ease-out),
     transform 150ms var(--ease-out);
   &:hover {
-    filter: brightness(1.06);
+    filter: brightness(1.18);
   }
   &:active {
     transform: translateY(1px);
-    filter: brightness(0.95);
+    filter: brightness(0.92);
   }
   &:disabled {
     opacity: 0.5;

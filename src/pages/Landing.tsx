@@ -1,36 +1,39 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { supabase } from '../lib/supabase'
 import { Backdrop } from '../components/Backdrop'
 import { LogoAssemble } from '../components/LogoAssemble'
 import { FeatureRing } from '../components/FeatureRing'
 
-// First screen for visitors: the logo builds itself (first visit only), a turning ring of feature cards,
-// and two actions, over a moving background that reacts to tilt.
-// Phone: one column. Laptop: logo, headline and actions on the left, the ring on the right.
+// First screen for visitors. Sign in / Sign up sit at the top so they are one tap away.
+// Below: the logo builds itself, the headline, a turning ring of feature cards, and three steps,
+// over a moving background that reacts to tilt. Laptop: text on the left, the ring on the right.
 export default function Landing() {
-  const [stats, setStats] = useState<{
-    helps_done: number
-    minutes_helped: number
-    members: number
-  } | null>(null)
-  useEffect(() => {
-    supabase.rpc('impact_stats').then(({ data }) => data && setStats(data))
-  }, [])
-
   return (
     <div className="relative min-h-dvh overflow-x-clip">
       <Backdrop />
       <div className="mx-auto w-full max-w-[480px] md:max-w-[640px] lg:max-w-[1120px]">
-        <header className="flex justify-end px-4 pt-4 lg:px-8 lg:pt-6">
-          <Link to="/login" className="btn-glass h-10 rounded-full px-4 text-sm">
-            Sign in
+        <header className="flex items-center justify-between gap-2 px-4 pt-4 lg:px-8 lg:pt-6">
+          <Link
+            to="/about"
+            className="rounded-full px-2 py-2 text-[14px] font-medium text-ink-700 hover:text-ink-950"
+          >
+            How it works
           </Link>
+          <nav className="flex gap-2" aria-label="Account">
+            <Link to="/login" className="btn-glass h-10 rounded-full px-4 text-[14px]">
+              Sign in
+            </Link>
+            <Link
+              to="/login?mode=signup"
+              className="btn-primary h-10 rounded-full px-4 text-[14px]"
+            >
+              Sign up
+            </Link>
+          </nav>
         </header>
 
-        <div className="lg:grid lg:min-h-[calc(100dvh-88px)] lg:grid-cols-[minmax(0,1fr)_520px] lg:items-center lg:gap-10 lg:px-4 lg:pb-12">
-          <section className="px-4 pt-1 text-center lg:pt-0 lg:text-left">
-            <LogoAssemble size={60} className="lg:items-start" />
+        <div className="lg:grid lg:min-h-[calc(100dvh-88px)] lg:grid-cols-[minmax(0,1fr)_540px] lg:items-center lg:gap-10 lg:px-4 lg:pb-12">
+          <section className="px-4 pt-4 text-center lg:pt-0 lg:text-left">
+            <LogoAssemble size={56} className="lg:items-start" />
             <h1 className="rise-in mt-4 text-[28px] font-semibold leading-[34px] tracking-tight text-ink-950 [animation-delay:300ms] lg:mt-6 lg:text-[50px] lg:leading-[54px]">
               Help from people already on your way
             </h1>
@@ -38,60 +41,40 @@ export default function Landing() {
               Ask, and someone heading that way picks it up. You meet, scan, and pay in time
               credits, never money.
             </p>
-            {/* laptop: actions and numbers under the headline */}
-            <Actions className="hidden lg:mt-8 lg:flex lg:max-w-[420px]" />
-            <Stats stats={stats} className="hidden lg:mt-10 lg:grid lg:max-w-[480px]" />
+            {/* laptop: the three steps under the headline */}
+            <Steps className="hidden lg:mt-10 lg:grid lg:max-w-[520px]" />
           </section>
 
-          <section className="mt-3 lg:mt-0" aria-label="Features">
+          <section className="mt-4 lg:mt-0" aria-label="Features">
             <FeatureRing />
           </section>
         </div>
 
-        {/* phones and tablets: actions and numbers after the ring */}
+        {/* phones and tablets: the three steps after the ring */}
         <div className="px-4 pb-10 pt-5 lg:hidden">
-          <Actions className="flex" />
-          <Stats stats={stats} className="mt-5 grid" />
+          <Steps className="grid" />
         </div>
       </div>
     </div>
   )
 }
 
-function Actions({ className }: { className: string }) {
+// How it works in three short steps (replaces the live numbers, which stay on the About page).
+function Steps({ className }: { className: string }) {
+  const steps = [
+    ['Ask', 'In Bangla, English or Banglish'],
+    ['Meet', 'Someone on the way scans your QR'],
+    ['Pay in time', 'Credits move, never money'],
+  ]
   return (
-    <div className={`gap-3 ${className}`}>
-      <Link to="/login?mode=signup" className="btn-primary flex-1">
-        Create account
-      </Link>
-      <Link to="/about" className="btn-glass">
-        How it works
-      </Link>
-    </div>
-  )
-}
-
-function Stats({
-  stats,
-  className,
-}: {
-  stats: { helps_done: number; minutes_helped: number; members: number } | null
-  className: string
-}) {
-  return (
-    <div className={`glass grid-cols-3 rounded-2xl text-center ${className}`}>
-      {[
-        ['Helps done', stats?.helps_done],
-        ['Minutes given', stats?.minutes_helped],
-        ['Members', stats?.members],
-      ].map(([label, value], i) => (
-        <div key={label as string} className={`px-2 py-3 ${i ? 'border-l border-ink-900/8' : ''}`}>
-          <p className="font-mono text-[20px] font-medium tabular-nums text-ink-950">
-            {value ?? '–'}
-          </p>
-          <p className="mt-0.5 text-xs text-ink-500">{label}</p>
-        </div>
+    <ol className={`glass grid-cols-3 rounded-2xl text-left ${className}`}>
+      {steps.map(([title, text], i) => (
+        <li key={title} className={`px-3 py-3 ${i ? 'border-l border-ink-900/8' : ''}`}>
+          <span className="font-mono text-[11px] text-ink-500">0{i + 1}</span>
+          <p className="mt-0.5 text-[14px] font-semibold text-ink-950">{title}</p>
+          <p className="mt-0.5 text-[12px] leading-4 text-ink-500">{text}</p>
+        </li>
       ))}
-    </div>
+    </ol>
   )
 }

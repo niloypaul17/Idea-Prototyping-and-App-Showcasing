@@ -29,12 +29,15 @@ The user asked for a premium, Mac-like feel. Design + options on record: `docs/s
   drift, tilt/mouse parallax). App screens, About, Join: still.
 - **Glass surfaces** (utilities in `src/index.css`): `glass` (bars, panels, cards), `glass-strong` (forms, long text),
   `glass-lite` (no blur; anything repeated down a list). Blur only on a few large surfaces per screen.
-- **Buttons:** `btn-primary` (green sheen, bright inner top edge, fine rim, 1 px press) and `btn-glass`. Radius 12.
+- **Buttons:** `btn-primary` = graphite glass (dark sheen, bright inner top edge, fine rim, 1 px press), `btn-glass` =
+  frosted white. Radius 12. Green is the brand colour (logo, route lines, small highlights), not a button colour.
   Use the `Button` component in `ui.tsx`; it maps kinds to these.
 - **Navigation:** floating glass tab bar on phones (10 px above the safe area), floating glass sidebar on tablets/laptops.
-- **Motion allowed:** backdrop fly-in + drift + tilt; logo build-up on the first ever visit; the feature ring's slow
-  turn, swipe and per-card scene animation; one short entrance per page. Animate only transform/opacity.
-  Everything stops under "reduce motion"; the ring pauses on hover/focus.
+- **Motion allowed:** backdrop fly-in + drift + per-object bob + tilt; logo build-up every time the welcome page opens;
+  the feature ring (cover-flow, 5 cards visible, steady self-turn ~6 s per card, swipe, every card's scene loops);
+  one short entrance per page. Animate only transform/opacity.
+  Motion still plays when the device asks for "reduced motion" (this PC has Windows "Animation effects" off, and
+  judges' laptops may too); the backdrop drift is halved then. The ring has a pause button and pauses on hover/focus.
 - **Still true:** one accent colour (rickshaw green), no emoji, no hype copy, lucide icons, 4 px grid, readable text
   (≥ 4.5:1 on glass), no sideways scroll.
 
