@@ -95,6 +95,20 @@ for (const width of widths) {
   await shot('06-credits')
   await page.goto(`${base}/me`)
   await shot('07-me')
+  // opportunities: list, one listing, the to-let tab and the post form
+  await page.goto(`${base}/opportunities`)
+  await page.waitForSelector('a[href^="/opportunities/"]', { timeout: 10000 }).catch(() => {})
+  await shot('11-opportunities')
+  const listing = await page.locator('a.glass-lite[href^="/opportunities/"]').first().getAttribute('href').catch(() => null)
+  if (listing) {
+    await page.goto(`${base}${listing}`)
+    await shot('12-opportunity')
+  }
+  await page.goto(`${base}/opportunities?kind=to_let`)
+  await page.waitForTimeout(800)
+  await shot('13-to-let')
+  await page.goto(`${base}/opportunities/new`)
+  await shot('14-post-opportunity')
   // ASSIST=1 also opens the AI assistant and asks one question (uses one AI call per width)
   if (process.env.ASSIST) {
     await page.goto(`${base}/`)

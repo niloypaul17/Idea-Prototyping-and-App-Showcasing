@@ -3,7 +3,10 @@ import { supabase } from './supabase'
 // What the ai-assistant Edge Function may suggest. The app checks it again and the person must
 // tap to confirm; nothing happens on its own.
 export type AssistantAction =
-  | { type: 'navigate'; to: '/' | '/route' | '/new' | '/wallet' | '/me' | '/about' }
+  | {
+      type: 'navigate'
+      to: '/' | '/route' | '/new' | '/wallet' | '/me' | '/about' | '/opportunities'
+    }
   | { type: 'draft_request'; text: string }
 
 export type ChatTurn = {
@@ -20,6 +23,7 @@ const PAGES: Record<string, string> = {
   '/wallet': 'Credits',
   '/me': 'Me',
   '/about': 'About & impact',
+  '/opportunities': 'Opportunities',
 }
 export const pageName = (to: string) => PAGES[to] ?? null
 

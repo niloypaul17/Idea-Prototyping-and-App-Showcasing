@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { BadgeCheck, ChevronRight, Info, LogOut, Share2, Users } from 'lucide-react'
+import {
+  BadgeCheck,
+  BriefcaseBusiness,
+  ChevronRight,
+  Info,
+  LogOut,
+  Share2,
+  Users,
+} from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { averageRating, clock } from '../lib/format'
@@ -224,6 +232,14 @@ export default function Me() {
                 {circle && <span className="font-mono">{circle.code}</span>}
               </span>
             </span>
+            <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
+          </Link>
+          <Link
+            to="/opportunities"
+            className="flex items-center gap-3 px-4 py-3.5 hover:bg-ink-100/40"
+          >
+            <BriefcaseBusiness size={18} strokeWidth={1.5} className="text-ink-500" />
+            <span className="flex-1 text-sm text-ink-900">Opportunities</span>
             <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
           </Link>
           <Link to="/about" className="flex items-center gap-3 px-4 py-3.5 hover:bg-ink-100/40">

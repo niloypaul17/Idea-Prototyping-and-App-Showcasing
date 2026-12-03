@@ -124,3 +124,8 @@ test('a reply that leaks personal data is replaced', () => {
   assert.equal(r.layer, 'output_filter')
   assert.doesNotMatch(r.reply, /0171/)
 })
+
+test('the assistant may offer to open Opportunities', () => {
+  const a = checkOutput({ on_topic: true, reply: 'Opening Opportunities.', action: { type: 'navigate', to: '/opportunities' } })
+  assert.deepEqual(a.action, { type: 'navigate', to: '/opportunities' })
+})
