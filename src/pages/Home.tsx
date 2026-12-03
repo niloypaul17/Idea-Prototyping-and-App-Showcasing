@@ -94,7 +94,7 @@ export default function Home() {
           {position && (
             <button
               onClick={() => setCenter({ ...position })}
-              className="absolute bottom-3 right-3 z-[500] md:right-9 lg:bottom-9 lg:right-3 flex size-11 items-center justify-center rounded-[12px] glass text-ink-700 hover:bg-white/80"
+              className="absolute bottom-3 right-3 z-[500] md:right-9 lg:bottom-9 lg:right-3 flex size-11 items-center justify-center rounded-[12px] glass text-ink-700 hover:bg-surface/80"
               aria-label="Centre on me"
             >
               <LocateFixed size={18} strokeWidth={1.5} />
@@ -115,7 +115,7 @@ export default function Home() {
                 aria-selected={filter === f.key}
                 onClick={() => setFilter(f.key)}
                 className={`h-9 rounded-[10px] text-[13px] font-medium transition-colors ${
-                  filter === f.key ? 'bg-ink-900 text-white' : 'text-ink-700 hover:bg-ink-100'
+                  filter === f.key ? 'bg-ink-900 text-paper' : 'text-ink-700 hover:bg-ink-100'
                 }`}
               >
                 {f.label}

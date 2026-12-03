@@ -11,6 +11,15 @@ export const isSupabaseConfigured = Boolean(url && anonKey) && !url.includes('yo
 export const supabase = createClient(
   isSupabaseConfigured ? url : 'https://placeholder.supabase.co',
   isSupabaseConfigured ? anonKey : 'placeholder',
+  {
+    auth: {
+      // Stay signed in: the session is kept in this browser (localStorage) and its token renewed
+      // in the background, so people stay logged in on phone and laptop until they press Sign out.
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true, // finish Google sign-in when it returns to the app
+    },
+  },
 )
 
 // Supabase errors carry a readable message (our SQL functions raise friendly ones).

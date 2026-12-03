@@ -35,7 +35,7 @@ const LAYER_STYLE = [{ opacity: 0.55, filter: 'blur(1.5px)' }, { opacity: 0.8 },
 const SHIFT = 30 // px a near object moves at full tilt
 const DRIFT = 22 // px of slow drift over time (halved if the computer asks for less motion)
 
-const glassFill = 'rgb(255 255 255 / 0.55)'
+const glassFill = 'var(--bd-fill)' // frosted fill; darker in dark mode (index.css)
 const edge = 'rgb(15 122 77 / 0.35)'
 
 function Shape({ kind, size }: { kind: Kind; size: number }) {
@@ -44,7 +44,15 @@ function Shape({ kind, size }: { kind: Kind; size: number }) {
     case 'qr':
       return (
         <svg viewBox="0 0 48 48" {...common}>
-          <rect x="1" y="1" width="46" height="46" rx="11" fill={glassFill} stroke={edge} />
+          <rect
+            x="1"
+            y="1"
+            width="46"
+            height="46"
+            rx="11"
+            style={{ fill: glassFill }}
+            stroke={edge}
+          />
           {[
             [9, 9],
             [27, 9],
@@ -79,7 +87,7 @@ function Shape({ kind, size }: { kind: Kind; size: number }) {
         <svg viewBox="0 0 40 48" {...common}>
           <path
             d="M20 46s16-14.5 16-26A16 16 0 0 0 4 20c0 11.5 16 26 16 26Z"
-            fill={glassFill}
+            style={{ fill: glassFill }}
             stroke={edge}
           />
           <circle cx="20" cy="20" r="6" fill="var(--color-accent)" fillOpacity="0.5" />
@@ -92,7 +100,7 @@ function Shape({ kind, size }: { kind: Kind; size: number }) {
             cx="40"
             cy="40"
             r="37"
-            fill={glassFill}
+            style={{ fill: glassFill }}
             stroke="rgb(176 120 32 / 0.4)"
             strokeWidth="3"
           />
@@ -118,7 +126,7 @@ function Shape({ kind, size }: { kind: Kind; size: number }) {
         <svg viewBox="0 0 70 40" width={size} height={size * 0.57} aria-hidden>
           <path
             d="M6 2h58a4 4 0 0 1 4 4v9a5 5 0 0 0 0 10v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v-9a5 5 0 0 0 0-10V6a4 4 0 0 1 4-4Z"
-            fill={glassFill}
+            style={{ fill: glassFill }}
             stroke="rgb(176 120 32 / 0.4)"
           />
           <line
@@ -146,7 +154,7 @@ function Shape({ kind, size }: { kind: Kind; size: number }) {
             strokeLinecap="round"
           />
           <circle cx="124" cy="6" r="4" fill="var(--color-accent)" fillOpacity="0.55" />
-          <circle cx="6" cy="52" r="4" fill={glassFill} stroke={edge} strokeWidth="2" />
+          <circle cx="6" cy="52" r="4" style={{ fill: glassFill }} stroke={edge} strokeWidth="2" />
         </svg>
       )
     case 'link':

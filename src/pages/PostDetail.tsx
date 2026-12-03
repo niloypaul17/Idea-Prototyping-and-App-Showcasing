@@ -144,7 +144,7 @@ export default function PostDetail() {
               ['Minutes', post.minutes],
               ['Status', statusLabel(post.status)],
             ].map(([k, v]) => (
-              <div key={k as string} className="rounded-2xl bg-white/70 px-2 py-2.5">
+              <div key={k as string} className="rounded-2xl bg-surface/70 px-2 py-2.5">
                 <dt className="text-xs text-ink-500">{k}</dt>
                 <dd className="mt-0.5 font-mono text-[15px] font-medium tabular-nums text-ink-950">
                   {v}
@@ -569,7 +569,7 @@ function Chat({
             <ImagePlus size={18} strokeWidth={1.5} />
           </Button>
           <input
-            className="hairline h-12 min-w-0 flex-1 rounded-[12px] bg-white/80 px-3 text-base focus:border-accent focus:outline-none"
+            className="hairline h-12 min-w-0 flex-1 rounded-[12px] bg-surface/80 px-3 text-base focus:border-accent focus:outline-none"
             placeholder="Message"
             maxLength={1000}
             value={text}
@@ -625,7 +625,7 @@ function Rating({ postId, partnerName }: { postId: string; partnerName: string }
         ))}
       </div>
       <input
-        className="hairline mt-2 h-12 w-full rounded-[12px] bg-white/80 px-3 text-base focus:border-accent focus:outline-none"
+        className="hairline mt-2 h-12 w-full rounded-[12px] bg-surface/80 px-3 text-base focus:border-accent focus:outline-none"
         placeholder="A word about the help (optional)"
         maxLength={280}
         value={comment}

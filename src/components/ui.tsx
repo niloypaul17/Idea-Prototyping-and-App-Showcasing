@@ -10,7 +10,7 @@ const buttonStyles: Record<ButtonKind, string> = {
   primary: 'btn-primary',
   secondary: 'btn-glass',
   quiet:
-    'inline-flex h-12 items-center justify-center gap-2 rounded-[12px] px-4 text-[15px] font-medium text-ink-700 transition-colors hover:bg-white/60 active:bg-white/80',
+    'inline-flex h-12 items-center justify-center gap-2 rounded-[12px] px-4 text-[15px] font-medium text-ink-700 transition-colors hover:bg-surface/60 active:bg-surface/80',
   danger: 'btn-glass text-urgent!',
 }
 
@@ -112,7 +112,7 @@ export function Field({
 }
 
 export const inputClass =
-  'hairline h-12 w-full rounded-[12px] bg-white/80 px-3 text-base text-ink-900 shadow-[inset_0_1px_2px_rgb(27_26_23/0.06)] transition-colors placeholder:text-ink-300 focus:border-accent focus:bg-white focus:outline-none'
+  'hairline h-12 w-full rounded-[12px] bg-surface/80 px-3 text-base text-ink-900 shadow-[inset_0_1px_2px_rgb(27_26_23/0.06)] transition-colors placeholder:text-ink-300 focus:border-accent focus:bg-surface focus:outline-none'
 
 // Page title row used at the top of every tab
 export function PageHeader({

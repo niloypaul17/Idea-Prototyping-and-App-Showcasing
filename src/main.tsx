@@ -5,6 +5,7 @@ import './index.css'
 import App from './App'
 import { SessionProvider } from './hooks/useSession'
 import { startPwa } from './lib/pwa'
+import { watchSystemTheme } from './lib/theme'
 
 // index.html shows an "update your browser" message on browsers that cannot draw the styles; keep it.
 const modernBrowser = window.CSS?.supports?.('color', 'color-mix(in srgb, red, blue)')
@@ -20,4 +21,7 @@ if (modernBrowser)
     </StrictMode>,
   )
 
-if (modernBrowser) startPwa()
+if (modernBrowser) {
+  startPwa()
+  watchSystemTheme()
+}

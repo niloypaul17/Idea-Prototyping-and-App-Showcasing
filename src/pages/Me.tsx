@@ -6,6 +6,7 @@ import { useSession } from '../hooks/useSession'
 import { averageRating, clock } from '../lib/format'
 import { CATEGORIES } from '../lib/categories'
 import { Avatar, Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
+import { AppearancePicker } from '../components/AppearancePicker'
 import type { Post } from '../types'
 
 // Profile, skills, circles and Proof of Help (every help confirmed by a QR handshake).
@@ -152,7 +153,7 @@ export default function Me() {
             ['Minutes', minutes],
             ['Rating', rating ? `★ ${rating}` : '–'],
           ].map(([k, v]) => (
-            <div key={k as string} className="rounded-2xl bg-white/70 px-2 py-3">
+            <div key={k as string} className="rounded-2xl bg-surface/70 px-2 py-3">
               <p className="font-mono text-[18px] font-medium tabular-nums text-ink-950">{v}</p>
               <p className="mt-0.5 text-xs text-ink-500">{k}</p>
             </div>
@@ -210,6 +211,8 @@ export default function Me() {
             </Card>
           )}
         </section>
+
+        <AppearancePicker />
 
         <Card className="divide-y divide-ink-900/8">
           <Link to="/join" className="flex items-center gap-3 px-4 py-3.5 hover:bg-ink-100/40">

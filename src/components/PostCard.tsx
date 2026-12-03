@@ -22,7 +22,7 @@ export function PostCard({
   return (
     <Link
       to={`/post/${post.id}`}
-      className="glass-lite flex gap-3 rounded-2xl p-4 transition-colors hover:bg-white"
+      className="glass-lite flex gap-3 rounded-2xl p-4 transition-colors hover:bg-surface"
     >
       <span
         className={`flex size-10 shrink-0 items-center justify-center rounded-[10px] ${urgent ? 'bg-urgent-tint text-urgent' : 'bg-ink-100 text-ink-700'}`}

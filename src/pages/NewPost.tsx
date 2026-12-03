@@ -156,7 +156,7 @@ export default function NewPost() {
           </label>
           <textarea
             id="need"
-            className="hairline mt-1.5 min-h-28 w-full resize-none rounded-[12px] bg-white/80 p-3 text-base leading-6 placeholder:text-ink-300 focus:border-accent focus:outline-none"
+            className="hairline mt-1.5 min-h-28 w-full resize-none rounded-[12px] bg-surface/80 p-3 text-base leading-6 placeholder:text-ink-300 focus:border-accent focus:outline-none"
             placeholder="charger ta hall e rekhe aschi, keu library te ante parbe?"
             maxLength={500}
             value={text}
@@ -180,7 +180,7 @@ export default function NewPost() {
                 </Button>
                 <button
                   type="button"
-                  className="hairline h-12 rounded-r-[10px] border-l-0 bg-white/80 px-2 font-mono text-xs text-ink-700"
+                  className="hairline h-12 rounded-r-[10px] border-l-0 bg-surface/80 px-2 font-mono text-xs text-ink-700"
                   onClick={() => setLang(lang === 'bn-BD' ? 'en-US' : 'bn-BD')}
                   aria-label="Speech language"
                 >
@@ -231,7 +231,7 @@ export default function NewPost() {
                   key={t}
                   type="button"
                   onClick={() => set('type', t)}
-                  className={`h-9 rounded-lg text-[13px] font-medium ${card.type === t ? 'bg-white text-ink-950 shadow-sm' : 'text-ink-500'}`}
+                  className={`h-9 rounded-lg text-[13px] font-medium ${card.type === t ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
                 >
                   {t === 'ask' ? 'I need help' : 'I can help'}
                 </button>
@@ -262,7 +262,7 @@ export default function NewPost() {
             </Field>
             <Field label="Details">
               <textarea
-                className="hairline min-h-20 w-full resize-none rounded-[12px] bg-white/80 p-3 text-base leading-6 focus:border-accent focus:outline-none"
+                className="hairline min-h-20 w-full resize-none rounded-[12px] bg-surface/80 p-3 text-base leading-6 focus:border-accent focus:outline-none"
                 maxLength={600}
                 value={card.description}
                 onChange={(e) => set('description', e.target.value)}
@@ -326,7 +326,7 @@ export default function NewPost() {
                     key={u}
                     type="button"
                     onClick={() => set('urgency', u)}
-                    className={`h-9 rounded-lg text-[13px] font-medium capitalize ${card.urgency === u ? 'bg-white text-ink-950 shadow-sm' : 'text-ink-500'}`}
+                    className={`h-9 rounded-lg text-[13px] font-medium capitalize ${card.urgency === u ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
                   >
                     {u === 'high' ? 'Urgent' : u}
                   </button>

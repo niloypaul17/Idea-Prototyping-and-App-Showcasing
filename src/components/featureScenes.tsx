@@ -50,11 +50,11 @@ export function RouteScene() {
       </svg>
       {/* Rafi walking along the route */}
       <span
-        className="fx-walk absolute left-0 top-0 size-3 rounded-full border-2 border-white bg-ink-900 shadow"
+        className="fx-walk absolute left-0 top-0 size-3 rounded-full border-2 border-surface bg-ink-900 shadow"
         style={{ offsetPath: `path("${route}")` }}
       />
       <span
-        className="fx-pop absolute right-1 bottom-2 rounded-full bg-white px-2 py-1 font-mono text-[11px] text-accent-strong shadow-sm"
+        className="fx-pop absolute right-1 bottom-2 rounded-full bg-surface px-2 py-1 font-mono text-[11px] text-accent-strong shadow-sm"
         style={d(1300)}
       >
         8 min · on your way
@@ -66,7 +66,7 @@ export function RouteScene() {
 export function WriterScene() {
   return (
     <div className="w-full flex h-full flex-col justify-center gap-2 px-3" style={{ height: H }}>
-      <p className="fx-type self-start rounded-2xl rounded-bl-md bg-white px-3 py-2 text-[12px] leading-4 text-ink-900 shadow-sm">
+      <p className="fx-type self-start rounded-2xl rounded-bl-md bg-surface px-3 py-2 text-[12px] leading-4 text-ink-900 shadow-sm">
         amar recursion e help lagbe, library te 15 min
       </p>
       <div className="flex flex-wrap gap-1.5">
@@ -89,7 +89,7 @@ const QR_BITS = '1110111 1000101 1011101 0010100 1101011 0100110 1011101'.split(
 export function QrScene() {
   return (
     <div className="w-full flex items-center justify-center gap-4" style={{ height: H }}>
-      <div className="relative size-[92px] overflow-hidden rounded-xl bg-white p-2 shadow-sm">
+      <div className="relative size-[92px] overflow-hidden rounded-xl bg-surface p-2 shadow-sm">
         <svg viewBox="0 0 7 7" className="size-full" aria-hidden>
           {QR_BITS.flatMap((row, y) =>
             [...row].map((b, x) =>
@@ -134,7 +134,7 @@ export function CreditsScene() {
         <span className="text-[13px] text-ink-500">credits</span>
       </div>
       <p
-        className="fx-rise mt-2 flex items-center justify-between rounded-xl bg-white px-3 py-2 text-[12px] shadow-sm"
+        className="fx-rise mt-2 flex items-center justify-between rounded-xl bg-surface px-3 py-2 text-[12px] shadow-sm"
         style={d(1000)}
       >
         <span className="text-ink-700">Walked Mitu to Kuratoli</span>
@@ -160,7 +160,7 @@ export function ProofScene() {
         {['Figma', 'Study help', 'On time', 'Verified by QR'].map((t, i) => (
           <span
             key={t}
-            className="fx-pop inline-flex items-center gap-1 rounded-full bg-white px-2 py-1 text-[11px] font-medium text-ink-700 shadow-sm"
+            className="fx-pop inline-flex items-center gap-1 rounded-full bg-surface px-2 py-1 text-[11px] font-medium text-ink-700 shadow-sm"
             style={d(500 + i * 180)}
           >
             {i === 3 && <BadgeCheck size={12} strokeWidth={2} className="text-accent" />}
@@ -185,7 +185,7 @@ export function BloodScene() {
       ].map(([name, km], i) => (
         <p
           key={name}
-          className="fx-rise flex items-center justify-between rounded-xl bg-white px-3 py-2 text-[12px] shadow-sm"
+          className="fx-rise flex items-center justify-between rounded-xl bg-surface px-3 py-2 text-[12px] shadow-sm"
           style={d(700 + i * 300)}
         >
           <span className="text-ink-900">{name}</span>
@@ -204,12 +204,12 @@ export function RelayScene() {
       <div className="relative flex h-full items-center justify-between">
         {stops.map((s) => (
           <div key={s} className="flex flex-col items-center gap-2 pt-6">
-            <span className="size-3 rounded-full border-2 border-white bg-accent shadow" />
+            <span className="size-3 rounded-full border-2 border-surface bg-accent shadow" />
             <span className="text-[11px] text-ink-700">{s}</span>
           </div>
         ))}
       </div>
-      <span className="fx-hop absolute left-[22px] top-[34px] flex size-7 items-center justify-center rounded-lg bg-white text-ink-900 shadow">
+      <span className="fx-hop absolute left-[22px] top-[34px] flex size-7 items-center justify-center rounded-lg bg-surface text-ink-900 shadow">
         <Package size={15} strokeWidth={1.75} />
       </span>
     </div>
@@ -276,7 +276,7 @@ export function TwinsScene() {
       <span className="absolute left-3 top-1 text-[11px] text-ink-500">You · Bashundhara</span>
       <span className="absolute bottom-1 left-3 text-[11px] text-ink-500">Arif · Bashundhara</span>
       <span
-        className="fx-pop absolute right-2 top-[78px] rounded-full bg-white px-2 py-1 text-[11px] font-medium text-ink-700 shadow-sm"
+        className="fx-pop absolute right-2 top-[78px] rounded-full bg-surface px-2 py-1 text-[11px] font-medium text-ink-700 shadow-sm"
         style={d(1100)}
       >
         Same bus · 8:10

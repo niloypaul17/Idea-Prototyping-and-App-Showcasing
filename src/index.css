@@ -17,6 +17,8 @@
   --color-ink-300: #b9b5ab;
   --color-ink-100: #ecebe6;
   --color-paper: #f7f6f3;
+  /* card / field / pill surface: white in light mode, warm graphite in dark mode */
+  --color-surface: #ffffff;
 
   /* rickshaw green accent */
   --color-accent: #0f7a4d;
@@ -31,6 +33,12 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* backdrop object fill (light mode; dark value in the dark-theme block at the end) */
+:root {
+  --bd-fill: rgb(255 255 255 / 0.55);
+  --hand-dark: #2a2925; /* the graphite hand in the logo animation (light in dark mode) */
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
@@ -38,6 +46,9 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     color-scheme: light;
+  }
+  html[data-theme='dark'] {
+    color-scheme: dark;
   }
   /* no double-tap zoom delay on buttons and links */
   a,
@@ -213,4 +224,111 @@
   .rise-in {
     animation: none;
   }
+}
+
+/* ---------- Dark theme ----------
+   html[data-theme] is set before the first paint (script in index.html) from the saved choice:
+   light, dark, or system (follows the phone/computer). Only the colour variables change, so every
+   screen follows. The glass and buttons get their dark versions below. */
+html[data-theme='dark'] {
+  --color-ink-950: #f4f3ef;
+  --color-ink-900: #e8e6e0;
+  --color-ink-700: #c6c3ba;
+  --color-ink-500: #9b978d;
+  --color-ink-300: #5f5c55;
+  --color-ink-100: #2f2e2a;
+  --color-paper: #11110f;
+  --color-surface: #24231f;
+  --color-accent: #2bb077;
+  --color-accent-strong: #5fd39c;
+  --color-accent-tint: #15372a;
+  --color-urgent: #ff7a6e;
+  --color-urgent-tint: #3b1916;
+  --color-caution: #e6ad4c;
+  --color-caution-tint: #352a13;
+  --bd-fill: rgb(255 255 255 / 0.06);
+  --hand-dark: #e8e6e0;
+}
+html[data-theme='dark'] .glass {
+  background: rgb(36 35 31 / 0.55);
+  border-color: rgb(255 255 255 / 0.09);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 0 0 1px rgb(0 0 0 / 0.3),
+    0 12px 32px -14px rgb(0 0 0 / 0.6);
+}
+html[data-theme='dark'] .glass-strong {
+  background: rgb(36 35 31 / 0.78);
+  border-color: rgb(255 255 255 / 0.1);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 0 0 1px rgb(0 0 0 / 0.3),
+    0 14px 36px -16px rgb(0 0 0 / 0.65);
+}
+html[data-theme='dark'] .glass-lite {
+  background: rgb(36 35 31 / 0.86);
+  border-color: rgb(255 255 255 / 0.07);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 0 0 1px rgb(0 0 0 / 0.3),
+    0 6px 18px -14px rgb(0 0 0 / 0.6);
+}
+/* dark mode primary = light silver glass with dark text (like macOS's default button in dark mode) */
+html[data-theme='dark'] .btn-primary {
+  color: #1b1a17;
+  background: linear-gradient(180deg, #fbfaf7 0%, #e4e2dc 55%, #cfccc4 100%);
+  border-color: rgb(0 0 0 / 0.5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 1px 2px rgb(0 0 0 / 0.4),
+    0 8px 20px -10px rgb(0 0 0 / 0.7);
+}
+html[data-theme='dark'] .btn-primary:hover {
+  filter: brightness(1.04);
+}
+html[data-theme='dark'] .btn-glass {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.05));
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 0 0 1px rgb(0 0 0 / 0.35),
+    0 6px 16px -10px rgb(0 0 0 / 0.6);
+}
+html[data-theme='dark'] .btn-glass:hover {
+  background-color: rgb(255 255 255 / 0.06);
+}
+html[data-theme='dark'] .hairline {
+  border-color: rgb(255 255 255 / 0.1);
+}
+/* OpenStreetMap tiles are light; flip them to a dark map */
+html[data-theme='dark'] .leaflet-tile {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
+}
+html[data-theme='dark'] .leaflet-container {
+  background: #1a1a17;
+}
+html[data-theme='dark'] .leaflet-control-attribution,
+html[data-theme='dark'] .leaflet-bar a {
+  background: rgb(36 35 31 / 0.85);
+  color: var(--color-ink-700);
+}
+
+/* Switching theme: browsers with View Transitions cross-fade the whole page (lib/theme.ts);
+   others get this short colour fade. */
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition:
+    background-color 350ms var(--ease-out),
+    color 350ms var(--ease-out),
+    border-color 350ms var(--ease-out),
+    fill 350ms var(--ease-out),
+    stroke 350ms var(--ease-out) !important;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 450ms;
+  animation-timing-function: var(--ease-out);
 }

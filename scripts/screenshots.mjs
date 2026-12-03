@@ -6,6 +6,7 @@
 //   widths   default 375,414 (the competition range), e.g. 320,360,375,390,414,768,1024,1440
 //            Under 768 the page is emulated as a phone (touch, mobile browser); 768 and up as tablet/laptop.
 // Output: $SHOTS_DIR (default docs/screenshots) /<width>/<screen>.png
+// Theme: THEME=dark or THEME=light (default: the browser's own setting).
 import { existsSync, mkdirSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { loadEnv } from './lib/env.mjs'
@@ -38,6 +39,9 @@ for (const width of widths) {
     geolocation: { latitude: 23.8219, longitude: 90.4262 }, // AIUB
     permissions: ['geolocation'],
   })
+  // THEME=dark (or light) picks the app theme before the page loads
+  if (process.env.THEME)
+    await context.addInitScript((t) => localStorage.setItem('hm-theme', t), process.env.THEME)
   const page = await context.newPage()
 
   const shot = async (name) => {

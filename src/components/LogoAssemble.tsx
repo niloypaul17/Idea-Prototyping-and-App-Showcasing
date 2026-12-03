@@ -14,9 +14,18 @@ const HAND_DARK = [
   'm21 3 1 11h-2',
 ]
 
-export function LogoAssemble({ size = 64, className = '' }: { size?: number; className?: string }) {
+// inline = small logo + name side by side, for the app's top bar and side bar (the name stays still).
+export function LogoAssemble({
+  size = 64,
+  inline = false,
+  className = '',
+}: {
+  size?: number
+  inline?: boolean
+  className?: string
+}) {
   return (
-    <div className={`logo-build flex flex-col items-center ${className}`}>
+    <div className={`logo-build flex items-center ${inline ? 'gap-2' : 'flex-col'} ${className}`}>
       <div className="relative" style={{ width: size, height: size }}>
         <svg
           className="logo-click text-accent"
@@ -46,7 +55,13 @@ export function LogoAssemble({ size = 64, className = '' }: { size?: number; cla
         >
           <g className="hands-shake">
             {HAND_DARK.map((d) => (
-              <path key={d} className="hand-line" d={d} pathLength={1} stroke="#2a2925" />
+              <path
+                key={d}
+                className="hand-line"
+                d={d}
+                pathLength={1}
+                style={{ stroke: 'var(--hand-dark)' }}
+              />
             ))}
             {HAND_GREEN.map((d) => (
               <path
@@ -60,9 +75,13 @@ export function LogoAssemble({ size = 64, className = '' }: { size?: number; cla
           </g>
         </svg>
       </div>
-      <span className="logo-word mt-2 text-[22px] font-semibold tracking-tight text-ink-950">
-        Haatmilao
-      </span>
+      {inline ? (
+        <span className="text-[18px] font-semibold tracking-tight text-ink-950">Haatmilao</span>
+      ) : (
+        <span className="logo-word mt-2 text-[22px] font-semibold tracking-tight text-ink-950">
+          Haatmilao
+        </span>
+      )}
     </div>
   )
 }

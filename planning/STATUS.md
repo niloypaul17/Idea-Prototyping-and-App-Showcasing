@@ -53,6 +53,10 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 - **Browsers**: 2023+ Chrome/Edge/Firefox/Samsung Internet/Safari; older ones see an "update your browser" note.
   16 px fields (no iPhone zoom), light colour scheme forced.
 - **PWA**: installable, offline app shell, cached map tiles; reloads itself into new versions after a deploy.
+- **Themes + in-app logo** (3 Dec, night): Light / Dark / System in Me → Appearance (saved per browser, set before
+  first paint, whole-page cross-fade when switching; System follows the device live). Dark glass, silver primary
+  button, dark map tiles. Animated handshake logo in the phone top bar and the laptop sidebar. Stay-signed-in
+  settings made explicit in `src/lib/supabase.ts`. Plan for the rest: `planning/plans/2026-12-03-app-interior-and-innovations.md`.
 - **Handshake logo** (3 Dec, night): the page opens with lines drawing two hands (green + graphite); they shake,
   then the lines become the logo; it rests and repeats every 9 s. Fixed a stray dark dot (round line-ends of
   undrawn hand lines; they now go fully transparent).
