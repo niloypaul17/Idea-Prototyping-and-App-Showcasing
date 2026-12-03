@@ -30,36 +30,43 @@ export async function geminiJson(
     ),
   ] as string[]
   let last: ProviderError | null = null
-  for (const model of models) {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        signal: AbortSignal.timeout(15000),
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: system }] },
-          contents: turns.map((t) => ({
-            role: t.role === 'user' ? 'user' : 'model',
-            parts: [{ text: t.text }],
-          })),
-          generationConfig: {
-            temperature: 0.3,
-            maxOutputTokens: 600,
-            responseMimeType: 'application/json',
-            responseSchema: schema,
-          },
-        }),
-      },
-    )
-    if (res.ok) {
-      const body = await res.json()
-      const out = body?.candidates?.[0]?.content?.parts?.[0]?.text
-      if (!out) throw new ProviderError('Gemini returned no text')
-      return { data: JSON.parse(out), model }
+  // Two rounds: if every model is briefly overloaded (503/429/500), wait 1.5 s and try once more.
+  for (let round = 0; round < 2; round++) {
+    if (round === 1) {
+      if (!last || ![429, 500, 503].includes(last.status ?? 0)) break
+      await new Promise((r) => setTimeout(r, 1500))
     }
-    last = new ProviderError(`Gemini ${model}: ${res.status}`, res.status)
-    if ([400, 401, 403].includes(res.status)) break // key or request problem: other models won't help
+    for (const model of models) {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          signal: AbortSignal.timeout(15000),
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: system }] },
+            contents: turns.map((t) => ({
+              role: t.role === 'user' ? 'user' : 'model',
+              parts: [{ text: t.text }],
+            })),
+            generationConfig: {
+              temperature: 0.3,
+              maxOutputTokens: 600,
+              responseMimeType: 'application/json',
+              responseSchema: schema,
+            },
+          }),
+        },
+      )
+      if (res.ok) {
+        const body = await res.json()
+        const out = body?.candidates?.[0]?.content?.parts?.[0]?.text
+        if (!out) throw new ProviderError('Gemini returned no text')
+        return { data: JSON.parse(out), model }
+      }
+      last = new ProviderError(`Gemini ${model}: ${res.status}`, res.status)
+      if ([400, 401, 403].includes(res.status)) break // key or request problem: other models won't help
+    }
   }
   throw last ?? new ProviderError('Gemini failed')
 }

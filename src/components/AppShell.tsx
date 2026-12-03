@@ -3,7 +3,7 @@ import { Info, Map, Plus, Route, User, Wallet } from 'lucide-react'
 import { LogoAssemble } from './LogoAssemble'
 import { Backdrop } from './Backdrop'
 import { StreakChip } from './StreakCard'
-import { Assistant, AskAiChip } from './Assistant'
+import { AiLauncher, Assistant } from './Assistant'
 
 const tabs = [
   { to: '/', label: 'Nearby', icon: Map },
@@ -39,7 +39,7 @@ function TopBar() {
       <div className="glass mx-auto flex h-12 max-w-[456px] items-center rounded-[18px] px-3">
         <LogoAssemble size={26} inline />
         <div className="ml-auto flex items-center gap-1.5">
-          <AskAiChip />
+          <AiLauncher compact />
           <StreakChip />
         </div>
       </div>
@@ -120,9 +120,11 @@ function SideNav() {
           ))}
         </ul>
       </nav>
-      <p className="mt-auto px-3 text-xs leading-5 text-ink-500">
-        Help from people already on your way
-      </p>
+      {/* Haatmilao AI sits at the bottom of the sidebar on tablets and laptops */}
+      <div className="mt-auto space-y-3">
+        <AiLauncher />
+        <p className="px-3 text-xs leading-5 text-ink-500">Help from people already on your way</p>
+      </div>
     </aside>
   )
 }

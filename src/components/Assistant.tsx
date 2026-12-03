@@ -1,32 +1,25 @@
-// "Ask AI": a floating button and a chat sheet for help with using Haatmilao.
-// The answers come from the ai-assistant Edge Function (5 safety layers, see
+// Haatmilao AI: the in-app assistant.
+//
+// Opening it plays a full-screen glass "burst": a soft green glass wave rises from the bottom,
+// glowing sound-waves sweep across, the screen edges light up green, and it settles into a slim
+// full-width glass bar at the bottom (animated glass edge with a green glow). Replies float above
+// the bar as glass bubbles. The mic uses the browser's free speech recognition; the waves grow
+// while you speak. All motion is CSS + SVG (assistant.css), no libraries.
+//
+// Answers come from the ai-assistant Edge Function (5 safety layers, see
 // supabase/functions/_shared/assistant-guard.ts). A suggested action is only a button: the
 // person decides. The chat is kept for this browser tab only (sessionStorage).
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { ArrowRight, PenLine, Send, Sparkles, X } from 'lucide-react'
+import { ArrowRight, ArrowUp, Mic, PenLine, Sparkles, X } from 'lucide-react'
 import { askAssistant, pageName, type ChatTurn } from '../lib/assistant'
+import { canDictate, useDictation } from '../hooks/useDictation'
+import './assistant.css'
 
 const STORE = 'hm-assistant-chat'
 const OPEN_EVENT = 'hm-open-assistant'
-
-// Any button can open the assistant (the phone top bar uses this)
-export const openAssistant = () => window.dispatchEvent(new Event(OPEN_EVENT))
-
-// Phone top bar: a small "Ask AI" chip (the floating button is for tablets and laptops)
-export function AskAiChip() {
-  return (
-    <button
-      onClick={openAssistant}
-      className="flex h-8 items-center gap-1 rounded-full bg-accent-tint px-2.5 text-[13px] font-semibold text-accent-strong"
-      aria-label="Ask AI about Haatmilao"
-    >
-      <Sparkles size={15} strokeWidth={2} aria-hidden />
-      Ask AI
-    </button>
-  )
-}
 const MAX = 400
+const BURST_MS = 950
 const SUGGESTIONS = [
   'How do credits work?',
   'Help me ask for something',
@@ -34,8 +27,41 @@ const SUGGESTIONS = [
   'How do I keep my streak?',
 ]
 
+// Any button can open Haatmilao AI
+export const openAssistant = () => window.dispatchEvent(new Event(OPEN_EVENT))
+
+// Laptop sidebar (bottom) and phone top bar launchers
+export function AiLauncher({ compact = false }: { compact?: boolean }) {
+  return (
+    <button
+      onClick={openAssistant}
+      className={`ai-launch ${compact ? 'h-8 px-2.5 text-[13px]' : 'h-12 w-full px-4 text-[15px]'}`}
+      aria-label="Open Haatmilao AI"
+    >
+      <Sparkles size={compact ? 15 : 18} strokeWidth={2} aria-hidden />
+      {compact ? 'AI' : 'Haatmilao AI'}
+    </button>
+  )
+}
+
+// One glowing sine wave, drawn twice as wide as the screen so it can slide sideways forever.
+function wavePath(wavelength: number, amp: number, mid = 80) {
+  let d = `M 0 ${mid}`
+  for (let x = 0; x <= 2400; x += 12) {
+    d += ` L ${x} ${(mid + amp * Math.sin((2 * Math.PI * x) / wavelength)).toFixed(1)}`
+  }
+  return d
+}
+const WAVES = [
+  { d: wavePath(400, 26), cls: 'ai-wave-1' },
+  { d: wavePath(600, 34), cls: 'ai-wave-2' },
+  { d: wavePath(300, 16), cls: 'ai-wave-3' },
+]
+
+type Phase = 'closed' | 'opening' | 'open' | 'closing'
+
 export function Assistant() {
-  const [open, setOpen] = useState(false)
+  const [phase, setPhase] = useState<Phase>('closed')
   const [turns, setTurns] = useState<ChatTurn[]>(() => {
     try {
       return JSON.parse(sessionStorage.getItem(STORE) ?? '[]')
@@ -46,36 +72,54 @@ export function Assistant() {
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [lang, setLang] = useState<'bn-BD' | 'en-US'>('bn-BD')
   const endRef = useRef<HTMLDivElement>(null)
-  const inputRef = useRef<HTMLTextAreaElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
   const navigate = useNavigate()
+  const turnsRef = useRef(turns)
+  turnsRef.current = turns
+
+  const dictation = useDictation({
+    lang,
+    onInterim: (t) => setText(t),
+    onFinal: (t) => void send(t), // like Siri: when you stop speaking, it asks
+  })
+
+  useEffect(() => {
+    const show = () => {
+      setPhase('opening')
+      window.setTimeout(() => setPhase((p) => (p === 'opening' ? 'open' : p)), BURST_MS)
+    }
+    window.addEventListener(OPEN_EVENT, show)
+    return () => window.removeEventListener(OPEN_EVENT, show)
+  }, [])
 
   useEffect(() => {
     sessionStorage.setItem(STORE, JSON.stringify(turns.slice(-20)))
     endRef.current?.scrollIntoView({ block: 'end' })
   }, [turns, busy])
 
+  // Esc closes; focus the box once the burst is over
   useEffect(() => {
-    const show = () => setOpen(true)
-    window.addEventListener(OPEN_EVENT, show)
-    return () => window.removeEventListener(OPEN_EVENT, show)
-  }, [])
-
-  // Esc closes; focus the box when it opens
-  useEffect(() => {
-    if (!open) return
-    inputRef.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    if (phase === 'open') inputRef.current?.focus()
+    if (phase === 'closed') return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+  }, [phase]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  function close() {
+    if (dictation.listening) dictation.toggle()
+    setPhase('closing')
+    window.setTimeout(() => setPhase('closed'), 320)
+  }
 
   async function send(message: string) {
     const q = message.trim()
-    if (!q || busy) return
+    if (q.length < 2 || busy) return
     setError('')
     setText('')
-    const before = turns
+    const before = turnsRef.current
     setTurns([...before, { role: 'user', text: q }])
     setBusy(true)
     try {
@@ -95,182 +139,183 @@ export function Assistant() {
   }
 
   function go(to: string, state?: unknown) {
-    setOpen(false)
+    close()
     navigate(to, state ? { state } : undefined)
   }
 
+  if (phase === 'closed') return null
+  const mood = dictation.listening ? 'is-listening' : busy ? 'is-thinking' : ''
+
   return (
-    <>
-      {!open && (
-        <button
-          onClick={() => setOpen(true)}
-          className="glass-strong fixed right-6 bottom-6 z-[1100] hidden h-12 items-center gap-2 rounded-full px-4 text-[15px] font-medium text-ink-950 shadow-lg transition-transform active:scale-95 md:flex"
-          aria-label="Ask AI about Haatmilao"
-        >
-          <Sparkles size={18} strokeWidth={1.75} className="text-accent" />
-          Ask AI
-        </button>
-      )}
+    <div
+      className={`ai-stage ai-${phase} ${mood}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Haatmilao AI"
+    >
+      {/* glass veil over the app; tap it to close */}
+      <button className="ai-veil" onClick={close} aria-label="Close Haatmilao AI" tabIndex={-1} />
+      {/* the burst: a glass wave rising from the bottom, and a ring of light */}
+      <div className="ai-burst" aria-hidden />
+      <div className="ai-ring" aria-hidden />
+      {/* screen edges glow green (Siri / Galaxy style) */}
+      <div className="ai-edge" aria-hidden />
+      {/* glowing sound-waves behind the bar */}
+      <svg className="ai-waves" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden>
+        <defs>
+          <linearGradient id="ai-wave-grad" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stopColor="#5fd39c" stopOpacity="0" />
+            <stop offset="0.25" stopColor="#2bb077" />
+            <stop offset="0.5" stopColor="#a7f0cd" />
+            <stop offset="0.75" stopColor="#0f8a5f" />
+            <stop offset="1" stopColor="#5fd39c" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {WAVES.map((w) => (
+          <g key={w.cls} className={`ai-wave ${w.cls}`}>
+            <path d={w.d} />
+          </g>
+        ))}
+      </svg>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-[1200]"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Haatmilao assistant"
-        >
-          <button
-            className="absolute inset-0 bg-ink-950/25"
-            onClick={() => setOpen(false)}
-            aria-label="Close assistant"
-            tabIndex={-1}
-          />
-          <section className="glass-strong absolute inset-x-0 bottom-0 flex h-[78dvh] flex-col rounded-t-[26px] md:inset-x-auto md:right-6 md:bottom-6 md:h-[600px] md:w-[400px] md:rounded-[26px]">
-            <header className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3">
-              <span className="flex size-8 items-center justify-center rounded-full bg-accent-tint text-accent-strong">
-                <Sparkles size={16} strokeWidth={1.75} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[15px] font-semibold text-ink-950">Haatmilao assistant</p>
-                <p className="text-[11px] text-ink-500">Only about this app · can make mistakes</p>
-              </div>
-              {turns.length > 0 && (
-                <button
-                  onClick={() => setTurns([])}
-                  className="rounded-lg px-2 py-1 text-xs text-ink-500 hover:bg-ink-100"
-                >
-                  Clear
-                </button>
-              )}
-              <button
-                onClick={() => setOpen(false)}
-                className="flex size-9 items-center justify-center rounded-lg text-ink-700 hover:bg-ink-100"
-                aria-label="Close"
-              >
-                <X size={18} strokeWidth={1.75} />
+      {/* conversation: glass bubbles floating above the bar */}
+      <div className="ai-thread" aria-live="polite">
+        <div className="mx-auto w-full max-w-[720px] space-y-2.5 px-4">
+          <div className="flex items-center justify-center gap-2 pb-1">
+            <span className="ai-name">
+              <Sparkles size={14} strokeWidth={2} aria-hidden /> Haatmilao AI
+            </span>
+            {turns.length > 0 && (
+              <button onClick={() => setTurns([])} className="ai-chip">
+                Clear
               </button>
-            </header>
+            )}
+          </div>
 
-            <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
-              {turns.length === 0 && (
-                <div>
-                  <p className="text-sm leading-5 text-ink-700">
-                    Hi! I can help you use Haatmilao: asking for help, credits, your streak, Relay
-                    Chain and staying safe. I can also open a page or draft a request for you.
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {SUGGESTIONS.map((s) => (
-                      <button
-                        key={s}
-                        onClick={() => void send(s)}
-                        className="hairline rounded-full bg-surface/70 px-3 py-1.5 text-[13px] text-ink-900 hover:bg-surface"
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {turns.map((t, i) =>
-                t.role === 'user' ? (
-                  <p
-                    key={i}
-                    className="ml-auto w-fit max-w-[85%] rounded-[18px] rounded-br-md bg-ink-900 px-3.5 py-2 text-sm leading-5 text-paper"
-                  >
-                    {t.text}
-                  </p>
-                ) : (
-                  <div key={i} className="max-w-[90%]">
-                    <p className="hairline w-fit rounded-[18px] rounded-bl-md bg-surface/80 px-3.5 py-2 text-sm leading-5 text-ink-950">
-                      {t.text}
-                    </p>
-                    {t.action?.type === 'navigate' && (
-                      <button
-                        onClick={() => go(t.action!.type === 'navigate' ? t.action!.to : '/')}
-                        className="btn-glass mt-2 h-9 px-3 text-[13px]"
-                      >
-                        Open {pageName(t.action.to)}
-                        <ArrowRight size={15} strokeWidth={1.75} />
-                      </button>
-                    )}
-                    {t.action?.type === 'draft_request' && (
-                      <div className="glass-lite mt-2 rounded-[16px] p-3">
-                        <p className="text-[11px] font-medium text-ink-500">Draft request</p>
-                        <p className="mt-0.5 text-sm text-ink-950">{t.action.text}</p>
-                        <button
-                          onClick={() =>
-                            t.action?.type === 'draft_request' &&
-                            go('/new', { draft: t.action.text })
-                          }
-                          className="btn-primary mt-2 h-9 px-3 text-[13px]"
-                        >
-                          <PenLine size={15} strokeWidth={1.75} />
-                          Use this draft
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ),
-              )}
-              {busy && (
-                <p
-                  className="flex w-fit gap-1 rounded-[18px] bg-surface/80 px-3.5 py-3"
-                  aria-label="Thinking"
-                >
-                  {[0, 1, 2].map((d) => (
-                    <span
-                      key={d}
-                      className="typing-dot size-1.5 rounded-full bg-ink-500"
-                      style={{ animationDelay: `${d * 160}ms` }}
-                    />
-                  ))}
-                </p>
-              )}
-              {error && <p className="text-sm text-urgent">{error}</p>}
-              <div ref={endRef} />
-            </div>
-
-            <form
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault()
-                void send(text)
-              }}
-              className="border-t border-ink-900/8 px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]"
-            >
-              <div className="flex items-end gap-2">
-                <textarea
-                  ref={inputRef}
-                  value={text}
-                  maxLength={MAX}
-                  rows={1}
-                  onChange={(e) => setText(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault()
-                      void send(text)
-                    }
-                  }}
-                  placeholder="Ask about Haatmilao…"
-                  aria-label="Your question"
-                  className="hairline max-h-28 min-h-11 flex-1 resize-none rounded-[14px] bg-surface/80 px-3 py-2.5 text-base leading-6 focus:border-accent focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={busy || text.trim().length < 2}
-                  className="btn-primary size-11 shrink-0 rounded-full p-0 disabled:opacity-40"
-                  aria-label="Send"
-                >
-                  <Send size={17} strokeWidth={1.75} />
-                </button>
+          {turns.length === 0 && (
+            <div className="ai-bubble ai-bubble-ai mx-auto text-center">
+              Hi! Ask me anything about Haatmilao: asking for help, credits, your streak, Relay
+              Chain or staying safe. Type, or tap the mic and speak Bangla or English.
+              <div className="mt-3 flex flex-wrap justify-center gap-2">
+                {SUGGESTIONS.map((s) => (
+                  <button key={s} onClick={() => void send(s)} className="ai-chip">
+                    {s}
+                  </button>
+                ))}
               </div>
-              <p className="mt-1.5 text-[11px] text-ink-500">
-                Don’t share phone numbers or passwords here. Powered by free Gemini / Groq.
+            </div>
+          )}
+
+          {turns.map((t, i) =>
+            t.role === 'user' ? (
+              <p key={i} className="ai-bubble ai-bubble-me">
+                {t.text}
               </p>
-            </form>
-          </section>
+            ) : (
+              <div key={i} className="max-w-[92%]">
+                <p className="ai-bubble ai-bubble-ai">{t.text}</p>
+                {t.action?.type === 'navigate' && (
+                  <button
+                    onClick={() => go(t.action!.type === 'navigate' ? t.action!.to : '/')}
+                    className="ai-chip ai-chip-strong mt-2"
+                  >
+                    Open {pageName(t.action.to)}
+                    <ArrowRight size={15} strokeWidth={1.75} />
+                  </button>
+                )}
+                {t.action?.type === 'draft_request' && (
+                  <div className="ai-bubble ai-bubble-ai mt-2">
+                    <p className="text-[11px] font-medium text-ink-500">Draft request</p>
+                    <p className="mt-0.5">{t.action.text}</p>
+                    <button
+                      onClick={() =>
+                        t.action?.type === 'draft_request' && go('/new', { draft: t.action.text })
+                      }
+                      className="ai-chip ai-chip-strong mt-2"
+                    >
+                      <PenLine size={15} strokeWidth={1.75} />
+                      Use this draft
+                    </button>
+                  </div>
+                )}
+              </div>
+            ),
+          )}
+          {busy && (
+            <p className="ai-bubble ai-bubble-ai flex w-fit gap-1.5 py-3" aria-label="Thinking">
+              {[0, 1, 2].map((d) => (
+                <span
+                  key={d}
+                  className="typing-dot size-1.5 rounded-full bg-accent"
+                  style={{ animationDelay: `${d * 160}ms` }}
+                />
+              ))}
+            </p>
+          )}
+          {error && <p className="ai-bubble ai-bubble-ai text-urgent">{error}</p>}
+          <div ref={endRef} />
         </div>
-      )}
-    </>
+      </div>
+
+      {/* the slim full-width glass bar */}
+      <form
+        className="ai-bar"
+        onSubmit={(e: FormEvent) => {
+          e.preventDefault()
+          void send(text)
+        }}
+      >
+        <div className="mx-auto flex h-16 w-full max-w-[760px] items-center gap-1.5 px-3">
+          <span className="ai-orb" aria-hidden>
+            <Sparkles size={16} strokeWidth={2} />
+          </span>
+          <input
+            ref={inputRef}
+            value={text}
+            maxLength={MAX}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={dictation.listening ? 'Listening…' : 'Ask Haatmilao AI…'}
+            aria-label="Your question"
+            className="h-11 min-w-0 flex-1 bg-transparent px-1 text-base text-ink-950 placeholder:text-ink-500 focus:outline-none"
+          />
+          {canDictate && (
+            <>
+              <button
+                type="button"
+                onClick={() => setLang(lang === 'bn-BD' ? 'en-US' : 'bn-BD')}
+                className="ai-icon-btn text-[12px] font-semibold"
+                aria-label={`Voice language: ${lang === 'bn-BD' ? 'Bangla' : 'English'}`}
+              >
+                {lang === 'bn-BD' ? 'বাং' : 'EN'}
+              </button>
+              <button
+                type="button"
+                onClick={dictation.toggle}
+                className={`ai-icon-btn ${dictation.listening ? 'ai-mic-on' : ''}`}
+                aria-label={dictation.listening ? 'Stop listening' : 'Speak'}
+                aria-pressed={dictation.listening}
+              >
+                <Mic size={18} strokeWidth={1.9} />
+              </button>
+            </>
+          )}
+          <button
+            type="submit"
+            disabled={busy || text.trim().length < 2}
+            className="ai-send"
+            aria-label="Send"
+          >
+            <ArrowUp size={18} strokeWidth={2.2} />
+          </button>
+          <button type="button" onClick={close} className="ai-icon-btn" aria-label="Close">
+            <X size={18} strokeWidth={1.9} />
+          </button>
+        </div>
+        <p className="ai-note">
+          Only about Haatmilao · can make mistakes
+          <span className="hidden sm:inline"> · don’t share phone numbers or passwords</span>
+        </p>
+      </form>
+    </div>
   )
 }

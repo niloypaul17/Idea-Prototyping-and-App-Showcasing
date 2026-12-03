@@ -98,7 +98,7 @@ for (const width of widths) {
   // ASSIST=1 also opens the AI assistant and asks one question (uses one AI call per width)
   if (process.env.ASSIST) {
     await page.goto(`${base}/`)
-    await page.click('[aria-label="Ask AI about Haatmilao"]:visible')
+    await page.click('[aria-label="Open Haatmilao AI"]:visible')
     await page.click('text=Help me ask for something')
     await page.waitForSelector('text=Clear', { timeout: 5000 }).catch(() => {})
     await page.waitForFunction(() => !document.querySelector('[aria-label="Thinking"]'), null, { timeout: 30000 }).catch(() => {})
