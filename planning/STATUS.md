@@ -73,8 +73,8 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 - **Calmer Home** (3 Dec, late night): four quick actions only (Ask for help, Map, Tours, Haatmilao AI);
   Spare minutes and Tours are also in Me's list; Opportunities and History stay in Me and the sidebar.
 - **Water-drop opening, leaving animation, clearer glass** (3 Dec, late night): Haatmilao AI opens with a
-  wave: rings of light spread from the lower middle across the screen, with a bending-glass band (no drop,
-  owner's choice). Sign out / Delete account: the app blurs, the big animated logo appears with "Logging out" /
+  wave: thin rings of light spread from the bottom centre about halfway up the screen and fade (no drop,
+  owner's choice), drawn on one canvas (`src/lib/wave.ts`) so phones stay smooth. Sign out / Delete account: the app blurs, the big animated logo appears with "Logging out" /
   "Deleting your account", then the welcome page shows and the logo flies onto its logo
   (`LeaveOverlay.tsx`). In-app glass: half the blur, less white; background shapes sharp (no blur).
 - **Home ring + voice rebuild** (3 Dec, late night): Home has the welcome page's turning ring (7 cards, 5 in

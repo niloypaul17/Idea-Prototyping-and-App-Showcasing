@@ -32,13 +32,13 @@ for (const width of [375, 1440]) {
   await page.waitForURL(`${base}/`)
   await page.waitForTimeout(2500)
   mkdirSync(`${out}/${width}`, { recursive: true })
-  // hold the app's 1.7 s "opening is over" timer and the animation frames, so the frames below
+  // hold the app's 1.48 s "opening is over" timer and the animation frames, so the frames below
   // can be taken slowly: the wave canvas is drawn by requestAnimationFrame, fed fake times here
   await page.evaluate(() => {
     const st = window.setTimeout
     window.__held = []
     window.setTimeout = (fn, ms, ...a) =>
-      ms === 1700 ? (window.__held.push(fn), 0) : st(fn, ms, ...a)
+      ms === 1480 ? (window.__held.push(fn), 0) : st(fn, ms, ...a)
     window.__raf = []
     window.__realRaf = window.requestAnimationFrame
     window.requestAnimationFrame = (cb) => (window.__raf.push(cb), 1)
@@ -46,7 +46,7 @@ for (const width of [375, 1440]) {
   })
   await page.click('[aria-label="Open Haatmilao AI"]:visible')
   await page.waitForSelector('.ai-wave-canvas')
-  for (const at of [150, 400, 700, 1000, 1300]) {
+  for (const at of [150, 400, 700, 1000]) {
     await page.evaluate((ms) => {
       // CSS animations (bounce, panel) frozen at the same moment
       document.getAnimations().forEach((a) => {

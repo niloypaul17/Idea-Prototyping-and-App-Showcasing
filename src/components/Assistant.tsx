@@ -24,7 +24,7 @@ import './assistant.css'
 const STORE = 'hm-assistant-chat'
 const OPEN_EVENT = 'hm-open-assistant'
 const MAX = 400
-const BURST_MS = WAVE_MS // the rings cross the whole page (src/lib/wave.ts)
+const BURST_MS = WAVE_MS // the rings (src/lib/wave.ts)
 const SUGGESTIONS = [
   'How do credits work?',
   'Help me ask for something',
@@ -401,8 +401,8 @@ function TypedText({ text, onDone }: { text: string; onDone: () => void }) {
   )
 }
 
-// The opening wave on one screen-sized canvas: each frame draws the rings from src/lib/wave.ts
-// (a soft green glow, then a bright white line). Cheap enough for phones.
+// The opening wave on one screen-sized canvas: each frame draws the thin rings from src/lib/wave.ts
+// (a faint green glow under a 2 px white line), from the bottom centre. Cheap enough for phones.
 function WaveCanvas() {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
@@ -426,11 +426,11 @@ function WaveCanvas() {
         if (!r) continue
         ctx.beginPath()
         ctx.ellipse(x, y, r.rx, r.ry, 0, 0, Math.PI * 2)
-        ctx.lineWidth = r.width * 4 // wide soft green glow
-        ctx.strokeStyle = `rgb(43 176 119 / ${0.22 * r.alpha})`
+        ctx.lineWidth = r.width * 6 // faint green glow
+        ctx.strokeStyle = `rgb(43 176 119 / ${0.12 * r.alpha})`
         ctx.stroke()
-        ctx.lineWidth = r.width * 2
-        ctx.strokeStyle = `rgb(95 211 156 / ${0.45 * r.alpha})`
+        ctx.lineWidth = r.width * 2.5
+        ctx.strokeStyle = `rgb(95 211 156 / ${0.3 * r.alpha})`
         ctx.stroke()
         ctx.lineWidth = r.width // the bright line
         ctx.strokeStyle = `rgb(255 255 255 / ${0.92 * r.alpha})`

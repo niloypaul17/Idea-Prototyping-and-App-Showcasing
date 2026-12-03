@@ -89,8 +89,9 @@
 }
 
 /* ---------- The opening wave (opening only) ----------
-   Drawn on one canvas by WaveCanvas (Assistant.tsx) from src/lib/wave.ts. It used to be six giant
-   CSS rings with shadows and glass blur, which phones could not paint smoothly. */
+   Thin rings from the bottom centre, about halfway up: drawn on one canvas by WaveCanvas
+   (Assistant.tsx) from src/lib/wave.ts. Giant CSS rings with shadows and glass blur were too heavy
+   for phones. */
 .ai-wave-canvas {
   position: absolute;
   inset: 0;
@@ -135,11 +136,11 @@ html.ai-bounce .ai-bounce-me {
 .ai-closing .ai-dock {
   animation: ai-dock-out 0.3s ease both;
 }
+/* no blur in here: blurring the panel while it moves made phones redo its glass every frame */
 @keyframes ai-dock-in {
   from {
     opacity: 0;
     transform: translateY(46px) scale(0.9);
-    filter: blur(10px);
   }
 }
 @keyframes ai-dock-out {
