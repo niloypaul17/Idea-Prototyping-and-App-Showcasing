@@ -207,3 +207,4 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 - Someone on the live site posted "General greeting and connection" (Adda, marked urgent, ~104 km away). Real data,
   not demo data: leave it, or remove it from the Supabase table editor before the demo.
 - GitHub pushes do not auto-deploy (repo is on niloypaul17's account); publish with the Vercel command above.
+- **Home panels, sidebar reveal, own icons** (3 Dec, late): In progress / Nearby now are matching frosted panels (equal height on laptops), My way sits under Credits / Helped. The sidebar hides Active now + Quick scan on Home and slides them open elsewhere (`.now-reveal`). Both buttons use our own icons drawn from the logo (`src/components/NowGlyphs.tsx`, masters in `brand/icons/`). Not yet checked on a real phone.
