@@ -1,7 +1,7 @@
-// The Haatmilao logo for the welcome page ("haat milao" = shake hands). Pure CSS motion (welcome.css):
-//   1. once, on arrival: the logo's two links fly in and hook together, then the name fades in;
-//   2. then on a loop (every 8 s): the logo turns into lines, the lines redraw as two hands
-//      (green and graphite = two people), the hands shake, and the lines turn back into the logo.
+// The Haatmilao logo for the welcome page ("haat milao" = shake hands). Pure CSS motion (welcome.css),
+// one 9 s loop that starts as the page opens:
+//   lines draw two hands (green and graphite = two people) -> they shake -> the lines become the logo
+//   -> the logo rests -> it turns back into lines and the hands return. The name fades in once.
 import { RING_L, RING_R } from './Logo'
 import './welcome.css'
 
@@ -29,9 +29,9 @@ export function LogoAssemble({ size = 64, className = '' }: { size?: number; cla
           role="img"
           aria-label="Haatmilao"
         >
-          {/* each link flies in; then its fill fades and its outline undraws/redraws (pathLength=1 for the dash maths) */}
-          <path className="ring-l logo-line" d={RING_L} pathLength={1} />
-          <path className="ring-r logo-line" d={RING_R} pathLength={1} />
+          {/* each link's outline draws, then it fills; later it empties and undraws (pathLength=1 for the dash maths) */}
+          <path className="logo-line" d={RING_L} pathLength={1} />
+          <path className="logo-line" d={RING_R} pathLength={1} />
         </svg>
         <svg
           className="logo-hands"

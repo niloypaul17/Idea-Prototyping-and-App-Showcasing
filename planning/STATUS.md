@@ -53,8 +53,9 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 - **Browsers**: 2023+ Chrome/Edge/Firefox/Samsung Internet/Safari; older ones see an "update your browser" note.
   16 px fields (no iPhone zoom), light colour scheme forced.
 - **PWA**: installable, offline app shell, cached map tiles; reloads itself into new versions after a deploy.
-- **Handshake logo** (3 Dec, night): the logo builds once, then every 8 s its outline redraws into two line hands
-  (green + graphite), they shake, and the lines turn back into the logo.
+- **Handshake logo** (3 Dec, night): the page opens with lines drawing two hands (green + graphite); they shake,
+  then the lines become the logo; it rests and repeats every 9 s. Fixed a stray dark dot (round line-ends of
+  undrawn hand lines; they now go fully transparent).
 - **Welcome page v2** (3 Dec, late): Sign in / Sign up at the top; graphite Mac-style primary buttons; cover-flow
   ring with 5 cards visible, steady self-turn, every card animating on a loop, pause button; 3-step strip replaces the
   small live numbers (numbers stay on About); logo builds every time the page opens; motion works with Windows
