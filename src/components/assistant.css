@@ -88,11 +88,11 @@
   pointer-events: none !important;
 }
 
-/* ---------- The opening water drop (opening only) ----------
-   A drop falls to the impact point (--x, --y), a tiny droplet jumps back up, and rings spread out
-   across the screen: each ring is one big flat ellipse (water seen at an angle) scaled up from
-   nothing. .ai-refract rings blur and brighten the app in a thin band, like light bending in a
-   ripple. Timeline: drop 0-0.34 s, rings 0.3-1.5 s (BURST_MS in Assistant.tsx). */
+/* ---------- The opening wave (opening only) ----------
+   Rings spread out from one point (--x, --y) across the whole screen: each ring is one big flat
+   ellipse (water seen at an angle) scaled up from nothing. .ai-refract rings blur and brighten the
+   app in a thin band, like light bending in a ripple. Rings: 0-1.5 s (BURST_MS in Assistant.tsx
+   opens the panel at 1.2 s while the last rings fade). */
 .ai-splash {
   --x: 50%;
   --y: 66%;
@@ -100,92 +100,6 @@
 @media (min-width: 768px) {
   .ai-splash {
     --y: 60%;
-  }
-}
-.ai-drop {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: 14px;
-  height: 20px;
-  margin: -20px 0 0 -7px;
-  overflow: visible;
-  filter: drop-shadow(0 0 8px rgb(43 176 119 / 0.7));
-  animation: ai-drop-fall 0.34s cubic-bezier(0.5, 0, 0.9, 0.6) both;
-}
-@keyframes ai-drop-fall {
-  0% {
-    transform: translateY(-58vh) scale(0.85, 1);
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  90% {
-    transform: translateY(-6px) scale(0.85, 1.2);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(4px) scale(1.6, 0.35);
-    opacity: 0;
-  }
-}
-/* the little droplet that jumps back up from the middle */
-.ai-jet {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: 7px;
-  height: 7px;
-  margin: -4px 0 0 -3.5px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff, #5fd39c 60%, #1f9a64);
-  box-shadow: 0 0 8px rgb(43 176 119 / 0.7);
-  opacity: 0;
-  animation: ai-jet 0.5s 0.34s cubic-bezier(0.3, 0.6, 0.6, 1) both;
-}
-@keyframes ai-jet {
-  0% {
-    transform: translateY(0) scale(0.4);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  50% {
-    transform: translateY(-58px) scale(1);
-  }
-  100% {
-    transform: translateY(0) scale(0.5);
-    opacity: 0;
-  }
-}
-/* a soft glow where the drop lands */
-.ai-flash {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: 220px;
-  height: 70px;
-  margin: -35px 0 0 -110px;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgb(167 240 205 / 0.8),
-    rgb(43 176 119 / 0.25) 60%,
-    transparent
-  );
-  opacity: 0;
-  animation: ai-flash 0.6s 0.3s ease-out both;
-}
-@keyframes ai-flash {
-  0% {
-    transform: scale(0.3);
-    opacity: 0.9;
-  }
-  100% {
-    transform: scale(1.8);
-    opacity: 0;
   }
 }
 /* the rings: a flat ellipse three times wider than tall, big enough to cross the whole screen */
@@ -207,12 +121,12 @@
     0 0 0 1px rgb(43 176 119 / 0.35),
     0 0 22px rgb(43 176 119 / 0.45),
     inset 0 0 22px rgb(95 211 156 / 0.4);
-  animation: ai-ripple 1.15s calc(0.3s + var(--i) * 0.11s) cubic-bezier(0.15, 0.55, 0.3, 1) both;
+  animation: ai-ripple 1.15s calc(var(--i) * 0.11s) cubic-bezier(0.15, 0.55, 0.3, 1) both;
 }
 .ai-refract {
   backdrop-filter: blur(3px) saturate(1.8) brightness(1.08);
   mask: radial-gradient(closest-side, transparent 88%, #000 94%, transparent 100%);
-  animation: ai-ripple 1.15s calc(0.32s + var(--i) * 0.11s) cubic-bezier(0.15, 0.55, 0.3, 1) both;
+  animation: ai-ripple 1.15s calc(0.02s + var(--i) * 0.11s) cubic-bezier(0.15, 0.55, 0.3, 1) both;
 }
 @keyframes ai-ripple {
   0% {

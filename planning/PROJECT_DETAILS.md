@@ -196,3 +196,4 @@ Never paste keys into chat or commit them.
 | 2026-12-03 | Tour costs are notes only, split evenly, with a "who pays whom" suggestion; no money moves in Haatmilao | Keeps it free and safe; credits stay time credits, never money |
 | 2026-12-03 | Tour credits: +2 each when the tour is done (3+ people, >half confirm after the last day, within 14 days); only confirmed members who joined before the start; once per tour, once per 30 days | Owner: "everyone will earn credits for completing successful tour"; the limits stop fake tours made to farm credits |
 | 2026-12-03 | Home keeps four quick actions (Ask, Map, Tours, Haatmilao AI); Spare minutes and Tours added to Me | Owner: "make sure it does not look like too much is going on; simple and premium" |
+| 2026-12-03 | Haatmilao AI opening: only the wave (rings spreading across the screen), no falling drop, droplet or glow | Owner: "i dont want the water drop to show just the wave animation" |

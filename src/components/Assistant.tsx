@@ -1,9 +1,8 @@
 // Haatmilao AI: the in-app assistant.
 //
-// Opening it is a water drop falling into still water: a glass drop falls, lands in the lower middle
-// of the screen (the app gives a little bounce), a tiny droplet jumps back up, and rings of light
-// spread out across the screen and fade (the first two bend the app behind them like real
-// ripples) while the floating glass panel rises
+// Opening it sends a wave across the screen: rings of light spread out from the lower middle and fade
+// (the app gives a little bounce; the first two rings bend the app behind them like real ripples)
+// while the floating glass panel rises
 // about one fifth of the screen tall: its edge is a turning green glass gradient with a soft glow,
 // and sound-waves ride along the top. The rest of the app stays visible; tap outside to close.
 // The mic (useVoice) understands Bangla, English and Banglish mixed, on every phone; the waves move
@@ -24,7 +23,7 @@ import './assistant.css'
 const STORE = 'hm-assistant-chat'
 const OPEN_EVENT = 'hm-open-assistant'
 const MAX = 400
-const BURST_MS = 1500 // the drop and its rings (assistant.css)
+const BURST_MS = 1200 // the rings (assistant.css)
 const SUGGESTIONS = [
   'How do credits work?',
   'Help me ask for something',
@@ -96,9 +95,9 @@ export function Assistant() {
     const show = () => {
       setPhase('opening')
       // the app (page, bars) gives a small bounce as the wave hits it; see .ai-bounce in assistant.css
-      // ...when the drop lands (0.3 s in)
-      window.setTimeout(() => document.documentElement.classList.add('ai-bounce'), 300)
-      window.setTimeout(() => document.documentElement.classList.remove('ai-bounce'), 1200)
+      // ...as the first ring goes out
+      window.setTimeout(() => document.documentElement.classList.add('ai-bounce'), 60)
+      window.setTimeout(() => document.documentElement.classList.remove('ai-bounce'), 960)
       window.setTimeout(() => setPhase((p) => (p === 'opening' ? 'open' : p)), BURST_MS)
     }
     window.addEventListener(OPEN_EVENT, show)
@@ -176,21 +175,9 @@ export function Assistant() {
       {/* invisible: tapping anywhere outside the panel closes it */}
       <button className="ai-catch" onClick={close} aria-label="Close Haatmilao AI" tabIndex={-1} />
 
-      {/* the opening water drop, only while opening */}
+      {/* the opening wave (rings spreading across the screen), only while opening */}
       {phase === 'opening' && (
         <div className="ai-burst ai-splash" aria-hidden>
-          <svg className="ai-drop" viewBox="0 0 14 20">
-            <defs>
-              <radialGradient id="ai-drop-fill" cx="0.35" cy="0.6" r="0.75">
-                <stop offset="0" stopColor="#ffffff" />
-                <stop offset="0.35" stopColor="#a7f0cd" />
-                <stop offset="1" stopColor="#1f9a64" />
-              </radialGradient>
-            </defs>
-            <path d="M7 0C7 0 0 9 0 13a7 7 0 0 0 14 0C14 9 7 0 7 0Z" fill="url(#ai-drop-fill)" />
-          </svg>
-          <span className="ai-flash" />
-          <span className="ai-jet" />
           {[0, 1].map((i) => (
             <span key={`g${i}`} className="ai-refract" style={{ '--i': i } as CSSProperties} />
           ))}

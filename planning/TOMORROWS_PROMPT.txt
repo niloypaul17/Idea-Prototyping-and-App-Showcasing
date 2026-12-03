@@ -39,7 +39,7 @@ LATEST (3 Dec, late night, last): TOURS (/tours): plan a trip with friends (plan
 "who pays whom", invite link/code, members only); +2 credits each for a completed tour (3+ people, more than
 half tap "We did it" after the last day; joined before it started; once per 30 days). Checked live with
 scripts/e2e-tours.mjs and the rolled-back SQL test tests/sql/tours.test.sql. Home now has four quick actions
-(Ask, Map, Tours, Haatmilao AI). Haatmilao AI opens with a water drop falling into still water. Sign out /
+(Ask, Map, Tours, Haatmilao AI). Haatmilao AI opens with a wave of rings across the screen (no drop: owner's choice). Sign out /
 Delete account: blur + big logo + "Logging out", then the logo flies onto the welcome page. Clearer glass.
 66 unit tests pass. Commits c2b6afb and 9a20840 may still be unpushed: check `git log origin/main..`.
 
