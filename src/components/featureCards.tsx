@@ -100,7 +100,6 @@ export const FEATURES: Feature[] = [
     label: 'Spare Minutes',
     title: 'Use ten free minutes',
     line: 'Quick asks that fit the time you have where you are.',
-    soon: true,
     scene: SpareScene,
   },
   {

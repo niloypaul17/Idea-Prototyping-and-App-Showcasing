@@ -1,5 +1,15 @@
 import { NavLink, Outlet } from 'react-router'
-import { BriefcaseBusiness, History, Info, Map, Plus, Route, User, Wallet } from 'lucide-react'
+import {
+  BriefcaseBusiness,
+  History,
+  Info,
+  Timer,
+  Map,
+  Plus,
+  Route,
+  User,
+  Wallet,
+} from 'lucide-react'
 import { LogoAssemble } from './LogoAssemble'
 import { Backdrop } from './Backdrop'
 import { StreakChip } from './StreakCard'
@@ -86,6 +96,7 @@ function BottomNav() {
 function SideNav() {
   const rows = [
     ...tabs.filter((t) => !t.primary),
+    { to: '/spare', label: 'Spare minutes', icon: Timer },
     { to: '/opportunities', label: 'Opportunities', icon: BriefcaseBusiness },
     { to: '/history', label: 'History', icon: History },
     { to: '/about', label: 'About & impact', icon: Info },

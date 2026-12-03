@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { BriefcaseBusiness, ChevronRight, LocateFixed } from 'lucide-react'
+import { BriefcaseBusiness, ChevronRight, LocateFixed, Timer } from 'lucide-react'
 import { useSession } from '../hooks/useSession'
 import { useOpenPosts } from '../hooks/usePosts'
 import { useLocation } from '../hooks/useLocation'
@@ -80,7 +80,16 @@ export default function Home() {
             <p className="mt-0.5 truncate text-sm text-ink-500">{circle?.name}</p>
           )}
         </div>
-        <span className="font-mono text-xs tabular-nums text-ink-500">{posts.length} open</span>
+        <div className="flex shrink-0 items-center gap-2.5">
+          <span className="font-mono text-xs tabular-nums text-ink-500">{posts.length} open</span>
+          {/* Spare Minutes: "I have 15 minutes here" -> asks that fit, quick place questions */}
+          <Link
+            to="/spare"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent-tint px-3 text-[13px] font-medium text-accent-strong"
+          >
+            <Timer size={15} strokeWidth={1.9} /> Spare minutes
+          </Link>
+        </div>
       </header>
 
       {/* the helping streak comes first, so people see it as soon as they open the app */}
@@ -97,7 +106,7 @@ export default function Home() {
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-medium text-ink-950">Opportunities</span>
             <span className="block truncate text-xs text-ink-500">
-              Jobs, internships and rooms to let · free to apply
+              Jobs, internships, rooms to let
             </span>
           </span>
           <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
