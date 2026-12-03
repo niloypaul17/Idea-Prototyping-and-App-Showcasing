@@ -84,28 +84,28 @@
     zoom: 1.05;
   }
 }
-/* Home's ring: about 15% smaller cards on a shorter stage (owner, 3 Dec: "a little bit small").
-   Its smile curve comes from slotLook in src/lib/ring.ts. */
+/* Home's ring: the same ring about 10% smaller (owner, 3 Dec: "like before but a little bit small").
+   Stage height and card size keep the same proportion as the full ring, so no card is cut off. */
 .ring-compact {
-  height: 236px;
+  height: 240px;
 }
 .ring-compact .ring-face {
-  zoom: 0.65;
+  zoom: 0.68;
 }
 @media (min-width: 768px) {
   .ring-compact {
-    height: 256px;
+    height: 268px;
   }
   .ring-compact .ring-face {
-    zoom: 0.72;
+    zoom: 0.75;
   }
 }
 @media (min-width: 1024px) {
   .ring-compact {
-    height: 310px;
+    height: 340px;
   }
   .ring-compact .ring-face {
-    zoom: 0.9;
+    zoom: 0.94;
   }
 }
 
