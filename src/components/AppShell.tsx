@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import {
   BriefcaseBusiness,
   History,
@@ -140,6 +140,7 @@ const SIDE_GROUPS: { title?: string; rows: { to: string; label: string; icon: ty
   ]
 
 function SideNav() {
+  const onHome = useLocation().pathname === '/'
   return (
     <aside className="ai-bounce-me glass sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-24px)] w-[208px] shrink-0 flex-col rounded-[20px] px-2.5 py-4 md:flex lg:w-[220px]">
       <div className="flex items-center px-2">
@@ -150,9 +151,14 @@ function SideNav() {
         <Plus size={16} strokeWidth={1.75} />
         Ask for help
       </NavLink>
-      {/* Active now + Quick scan, right under Ask so they are easy to find */}
-      <div className="mt-3">
-        <NowRows />
+      {/* Active now + Quick scan, right under Ask. Hidden on Home (Home has them as big buttons);
+          on every other screen they slide open (.now-reveal in index.css) */}
+      <div className="now-reveal" data-open={!onHome} inert={onHome}>
+        <div className="min-h-0 overflow-hidden">
+          <div className="pt-3">
+            <NowRows />
+          </div>
+        </div>
       </div>
       <nav className="no-scrollbar mt-1 min-h-0 flex-1 overflow-y-auto" aria-label="Main">
         {SIDE_GROUPS.map((group, i) => (

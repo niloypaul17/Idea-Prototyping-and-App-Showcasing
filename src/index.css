@@ -487,3 +487,26 @@ html.theme-fade *::after {
     grid-area: nearby;
   }
 }
+
+/* Sidebar: Active now + Quick scan are hidden on Home (Home shows them as big buttons) and slide open
+   on every other screen: the height grows from 0 (grid row 0fr -> 1fr), with a fade and a small drop. */
+.now-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    grid-template-rows 380ms var(--ease-out),
+    opacity 260ms var(--ease-out),
+    transform 380ms var(--ease-out);
+}
+.now-reveal[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .now-reveal {
+    transition: none;
+  }
+}
