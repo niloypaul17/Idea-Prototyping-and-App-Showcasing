@@ -89,57 +89,13 @@
 }
 
 /* ---------- The opening wave (opening only) ----------
-   Rings spread out from the middle of the AI panel (--x, --y; see .ai-dock) across the whole screen: each ring is one big flat
-   ellipse (water seen at an angle) scaled up from nothing. .ai-refract rings blur and brighten the
-   app in a thin band, like light bending in a ripple. Rings: 0-1.7 s (BURST_MS in Assistant.tsx). */
-.ai-splash {
-  --x: 50%;
-  /* the centre of .ai-dock: 12px above the bottom, plus half its height */
-  --y: calc(100% - 12px - env(safe-area-inset-bottom) - clamp(110px, 13.5dvh, 150px));
-}
-/* the rings: a wide ellipse sized so that at full size it has just passed the top corners of the
-   page (it starts near the bottom, so it reaches up one screen height); an even speed lets you see
-   it travel up the whole page before it fades */
-.ai-ripple,
-.ai-refract {
+   Drawn on one canvas by WaveCanvas (Assistant.tsx) from src/lib/wave.ts. It used to be six giant
+   CSS rings with shadows and glass blur, which phones could not paint smoothly. */
+.ai-wave-canvas {
   position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: max(280vw, 240vh);
-  height: 200vh;
-  margin: -100vh 0 0 calc(-1 * max(140vw, 120vh));
-  border-radius: 50%;
-  transform: scale(0.01);
-  opacity: 0;
-}
-.ai-ripple {
-  border: 5px solid rgb(255 255 255 / 0.9);
-  box-shadow:
-    0 0 0 2px rgb(43 176 119 / 0.4),
-    0 0 40px rgb(43 176 119 / 0.5),
-    inset 0 0 36px rgb(95 211 156 / 0.45);
-  animation: ai-ripple 1.4s calc(var(--i) * 0.1s) cubic-bezier(0.3, 0.3, 0.6, 1) both;
-}
-.ai-refract {
-  backdrop-filter: blur(3px) saturate(1.8) brightness(1.08);
-  mask: radial-gradient(closest-side, transparent 86%, #000 93%, transparent 100%);
-  animation: ai-ripple 1.4s calc(0.02s + var(--i) * 0.1s) cubic-bezier(0.3, 0.3, 0.6, 1) both;
-}
-@keyframes ai-ripple {
-  0% {
-    transform: scale(0.01);
-    opacity: 0;
-  }
-  6% {
-    opacity: 1;
-  }
-  75% {
-    opacity: 0.85;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 0;
-  }
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 /* the app bounces a little as the wave hits it (class added for 0.9 s by Assistant.tsx) */

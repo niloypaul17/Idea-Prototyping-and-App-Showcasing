@@ -32,28 +32,34 @@ for (const width of [375, 1440]) {
   await page.waitForURL(`${base}/`)
   await page.waitForTimeout(2500)
   mkdirSync(`${out}/${width}`, { recursive: true })
-  // hold the app's 1.5 s "opening is over" timer, so the frames below can be taken slowly
+  // hold the app's 1.7 s "opening is over" timer and the animation frames, so the frames below
+  // can be taken slowly: the wave canvas is drawn by requestAnimationFrame, fed fake times here
   await page.evaluate(() => {
     const st = window.setTimeout
     window.__held = []
     window.setTimeout = (fn, ms, ...a) =>
       ms === 1700 ? (window.__held.push(fn), 0) : st(fn, ms, ...a)
+    window.__raf = []
+    window.__realRaf = window.requestAnimationFrame
+    window.requestAnimationFrame = (cb) => (window.__raf.push(cb), 1)
+    window.__tClick = performance.now()
   })
   await page.click('[aria-label="Open Haatmilao AI"]:visible')
-  // freeze every animation at exact moments (screenshots are slower than the 1.2 s burst)
-  await page.waitForSelector('.ai-ripple')
+  await page.waitForSelector('.ai-wave-canvas')
   for (const at of [150, 400, 700, 1000, 1300]) {
-    await page.evaluate(
-      (ms) =>
-        document.getAnimations().forEach((a) => {
-          a.pause()
-          a.currentTime = ms
-        }),
-      at,
-    )
+    await page.evaluate((ms) => {
+      // CSS animations (bounce, panel) frozen at the same moment
+      document.getAnimations().forEach((a) => {
+        a.pause()
+        a.currentTime = ms
+      })
+      window.__raf.splice(0).forEach((cb) => cb(window.__tClick + ms))
+    }, at)
     await page.screenshot({ path: `${out}/${width}/burst-${at}.png` })
   }
   await page.evaluate(() => {
+    window.requestAnimationFrame = window.__realRaf
+    window.__raf.splice(0).forEach((cb) => window.requestAnimationFrame(cb))
     document.getAnimations().forEach((a) => a.play())
     window.__held.forEach((fn) => fn())
   })

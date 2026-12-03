@@ -18,12 +18,13 @@ import { ArrowRight, ArrowUp, LoaderCircle, Mic, PenLine, Sparkles, Square, X } 
 import { askAssistant, pageName, type ChatTurn } from '../lib/assistant'
 import { canRecord, useVoice } from '../hooks/useVoice'
 import { typedLength } from '../lib/voice'
+import { RINGS, WAVE_MS, ringAt, waveCenter } from '../lib/wave'
 import './assistant.css'
 
 const STORE = 'hm-assistant-chat'
 const OPEN_EVENT = 'hm-open-assistant'
 const MAX = 400
-const BURST_MS = 1700 // the rings cross the whole page (assistant.css)
+const BURST_MS = WAVE_MS // the rings cross the whole page (src/lib/wave.ts)
 const SUGGESTIONS = [
   'How do credits work?',
   'Help me ask for something',
@@ -177,13 +178,8 @@ export function Assistant() {
 
       {/* the opening wave (rings spreading across the screen), only while opening */}
       {phase === 'opening' && (
-        <div className="ai-burst ai-splash" aria-hidden>
-          {[0, 1].map((i) => (
-            <span key={`g${i}`} className="ai-refract" style={{ '--i': i } as CSSProperties} />
-          ))}
-          {[0, 1, 2, 3].map((i) => (
-            <span key={i} className="ai-ripple" style={{ '--i': i } as CSSProperties} />
-          ))}
+        <div className="ai-burst" aria-hidden>
+          <WaveCanvas />
         </div>
       )}
 
@@ -403,4 +399,47 @@ function TypedText({ text, onDone }: { text: string; onDone: () => void }) {
       </span>
     </>
   )
+}
+
+// The opening wave on one screen-sized canvas: each frame draws the rings from src/lib/wave.ts
+// (a soft green glow, then a bright white line). Cheap enough for phones.
+function WaveCanvas() {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const canvas = ref.current
+    const ctx = canvas?.getContext('2d')
+    if (!canvas || !ctx) return
+    const dpr = Math.min(2, window.devicePixelRatio || 1) // 2x is sharp enough and half the work of 3x
+    const w = window.innerWidth
+    const h = window.innerHeight
+    canvas.width = Math.round(w * dpr)
+    canvas.height = Math.round(h * dpr)
+    ctx.scale(dpr, dpr)
+    const { x, y } = waveCenter(w, h)
+    const t0 = performance.now()
+    let frame = 0
+    const draw = (now: number) => {
+      const t = now - t0
+      ctx.clearRect(0, 0, w, h)
+      for (let i = 0; i < RINGS; i++) {
+        const r = ringAt(t, i, w, h)
+        if (!r) continue
+        ctx.beginPath()
+        ctx.ellipse(x, y, r.rx, r.ry, 0, 0, Math.PI * 2)
+        ctx.lineWidth = r.width * 4 // wide soft green glow
+        ctx.strokeStyle = `rgb(43 176 119 / ${0.22 * r.alpha})`
+        ctx.stroke()
+        ctx.lineWidth = r.width * 2
+        ctx.strokeStyle = `rgb(95 211 156 / ${0.45 * r.alpha})`
+        ctx.stroke()
+        ctx.lineWidth = r.width // the bright line
+        ctx.strokeStyle = `rgb(255 255 255 / ${0.92 * r.alpha})`
+        ctx.stroke()
+      }
+      if (t < WAVE_MS) frame = requestAnimationFrame(draw)
+    }
+    frame = requestAnimationFrame(draw)
+    return () => cancelAnimationFrame(frame)
+  }, [])
+  return <canvas ref={ref} className="ai-wave-canvas" />
 }
