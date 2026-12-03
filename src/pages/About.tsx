@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { Card } from '../components/ui'
+import { Backdrop } from '../components/Backdrop'
 
 interface Impact {
   helps_done: number
@@ -47,6 +48,7 @@ export default function About() {
 
   return (
     <div className="mx-auto min-h-dvh w-full max-w-[480px] pb-12 md:max-w-[720px] md:pt-6">
+      <Backdrop live={false} />
       <header className="flex items-center gap-2 px-2 pt-3">
         <button
           onClick={() => navigate(-1)}

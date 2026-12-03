@@ -4,6 +4,7 @@ import { supabase, errorText } from '../lib/supabase'
 import { currentPosition } from '../lib/geo'
 import { useSession } from '../hooks/useSession'
 import { Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
+import { Backdrop } from '../components/Backdrop'
 
 // Circles are the groups help happens in: a campus, office, neighbourhood or trip.
 // Join one with its code, or start a new one and share the code.
@@ -48,6 +49,7 @@ export default function Join() {
 
   return (
     <div className="mx-auto min-h-dvh w-full max-w-[480px] pb-10 md:pt-12">
+      <Backdrop live={false} />
       <PageHeader
         title={circles.length ? 'Circles' : 'Join a circle'}
         subtitle="Help happens inside a circle: your campus, office, area or trip group"

@@ -156,7 +156,7 @@ export default function NewPost() {
           </label>
           <textarea
             id="need"
-            className="hairline mt-1.5 min-h-28 w-full resize-none rounded-[10px] bg-white p-3 text-base leading-6 placeholder:text-ink-300 focus:border-accent focus:outline-none"
+            className="hairline mt-1.5 min-h-28 w-full resize-none rounded-[12px] bg-white/80 p-3 text-base leading-6 placeholder:text-ink-300 focus:border-accent focus:outline-none"
             placeholder="charger ta hall e rekhe aschi, keu library te ante parbe?"
             maxLength={500}
             value={text}
@@ -180,7 +180,7 @@ export default function NewPost() {
                 </Button>
                 <button
                   type="button"
-                  className="hairline h-12 rounded-r-[10px] border-l-0 bg-white px-2 font-mono text-xs text-ink-700"
+                  className="hairline h-12 rounded-r-[10px] border-l-0 bg-white/80 px-2 font-mono text-xs text-ink-700"
                   onClick={() => setLang(lang === 'bn-BD' ? 'en-US' : 'bn-BD')}
                   aria-label="Speech language"
                 >
@@ -262,7 +262,7 @@ export default function NewPost() {
             </Field>
             <Field label="Details">
               <textarea
-                className="hairline min-h-20 w-full resize-none rounded-[10px] bg-white p-3 text-base leading-6 focus:border-accent focus:outline-none"
+                className="hairline min-h-20 w-full resize-none rounded-[12px] bg-white/80 p-3 text-base leading-6 focus:border-accent focus:outline-none"
                 maxLength={600}
                 value={card.description}
                 onChange={(e) => set('description', e.target.value)}

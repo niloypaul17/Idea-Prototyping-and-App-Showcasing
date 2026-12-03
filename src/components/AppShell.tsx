@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router'
 import { Info, Map, Plus, Route, User, Wallet } from 'lucide-react'
 import { Wordmark } from './Logo'
+import { Backdrop } from './Backdrop'
 
 const tabs = [
   { to: '/', label: 'Nearby', icon: Map },
@@ -13,11 +14,13 @@ const tabs = [
 // Layout for signed-in screens.
 // Phones (under 768px, the competition's 375–414px range): page on top, fixed bottom navigation.
 // Tablets and laptops (768px and up): a side navigation column and a wider content area.
+// Both bars are floating liquid-glass panels over a still version of the welcome page's backdrop.
 export function AppShell() {
   return (
-    <div className="min-h-dvh bg-paper md:flex">
+    <div className="relative min-h-dvh md:flex">
+      <Backdrop live={false} />
       <SideNav />
-      <main className="mx-auto w-full max-w-[480px] pb-[calc(76px+env(safe-area-inset-bottom))] md:mx-0 md:max-w-none md:flex-1 md:pb-0">
+      <main className="mx-auto w-full max-w-[480px] pb-[calc(92px+env(safe-area-inset-bottom))] md:mx-0 md:max-w-none md:flex-1 md:pb-0">
         <Outlet />
       </main>
       <BottomNav />
@@ -28,10 +31,10 @@ export function AppShell() {
 function BottomNav() {
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-[1000] mx-auto w-full max-w-[480px] border-t border-ink-900/8 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-[1000] mx-auto w-[calc(100%-24px)] max-w-[456px] md:hidden"
       aria-label="Main"
     >
-      <ul className="grid h-[64px] grid-cols-5">
+      <ul className="glass grid h-[64px] grid-cols-5 rounded-[22px]">
         {tabs.map(({ to, label, icon: Icon, primary }) => (
           <li key={to}>
             <NavLink
@@ -44,7 +47,7 @@ function BottomNav() {
               }
             >
               {primary ? (
-                <span className="flex size-9 items-center justify-center rounded-[10px] bg-accent text-white">
+                <span className="btn-primary size-10 rounded-[12px] p-0">
                   <Icon size={20} strokeWidth={1.75} />
                 </span>
               ) : (
@@ -67,14 +70,11 @@ function SideNav() {
     { to: '/about', label: 'About & impact', icon: Info },
   ]
   return (
-    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-ink-900/8 bg-white/60 px-3 py-5 md:flex lg:w-64">
+    <aside className="glass sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-24px)] w-60 shrink-0 flex-col rounded-[22px] px-3 py-5 md:flex lg:w-64">
       <div className="px-2">
         <Wordmark />
       </div>
-      <NavLink
-        to="/new"
-        className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-accent px-4 text-[15px] font-medium text-white hover:bg-accent-strong"
-      >
+      <NavLink to="/new" className="btn-primary mt-6 h-11">
         <Plus size={18} strokeWidth={1.75} />
         Ask for help
       </NavLink>
@@ -88,8 +88,8 @@ function SideNav() {
                 className={({ isActive }) =>
                   `flex h-10 items-center gap-3 rounded-[10px] px-3 text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-ink-100 text-ink-950'
-                      : 'text-ink-700 hover:bg-ink-100/60 hover:text-ink-950'
+                      ? 'bg-white/80 text-ink-950 shadow-[inset_0_1px_0_white,0_1px_3px_rgb(27_26_23/0.1)]'
+                      : 'text-ink-700 hover:bg-white/50 hover:text-ink-950'
                   }`
                 }
               >

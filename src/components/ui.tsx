@@ -5,11 +5,13 @@ import { initials } from '../lib/format'
 
 type ButtonKind = 'primary' | 'secondary' | 'quiet' | 'danger'
 
+// Mac-style buttons: btn-primary / btn-glass are defined in src/index.css.
 const buttonStyles: Record<ButtonKind, string> = {
-  primary: 'bg-accent text-white hover:bg-accent-strong',
-  secondary: 'hairline bg-white text-ink-900 hover:bg-ink-100',
-  quiet: 'text-ink-700 hover:bg-ink-100',
-  danger: 'hairline bg-white text-urgent hover:bg-urgent-tint',
+  primary: 'btn-primary',
+  secondary: 'btn-glass',
+  quiet:
+    'inline-flex h-12 items-center justify-center gap-2 rounded-[12px] px-4 text-[15px] font-medium text-ink-700 transition-colors hover:bg-white/60 active:bg-white/80',
+  danger: 'btn-glass text-urgent!',
 }
 
 export function Button({
@@ -21,7 +23,7 @@ export function Button({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { kind?: ButtonKind; busy?: boolean }) {
   return (
     <button
-      className={`inline-flex h-12 items-center justify-center gap-2 rounded-[10px] px-4 text-[15px] font-medium transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:opacity-50 ${buttonStyles[kind]} ${className}`}
+      className={`disabled:opacity-50 ${buttonStyles[kind]} ${className}`}
       disabled={busy || rest.disabled}
       {...rest}
     >
@@ -88,7 +90,7 @@ export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
 }
 
 export function Card({ className = '', children }: { className?: string; children: ReactNode }) {
-  return <div className={`hairline rounded-2xl bg-white ${className}`}>{children}</div>
+  return <div className={`glass rounded-2xl ${className}`}>{children}</div>
 }
 
 export function Field({
@@ -110,7 +112,7 @@ export function Field({
 }
 
 export const inputClass =
-  'hairline h-12 w-full rounded-[10px] bg-white px-3 text-base text-ink-900 placeholder:text-ink-300 focus:border-accent focus:outline-none'
+  'hairline h-12 w-full rounded-[12px] bg-white/80 px-3 text-base text-ink-900 shadow-[inset_0_1px_2px_rgb(27_26_23/0.06)] transition-colors placeholder:text-ink-300 focus:border-accent focus:bg-white focus:outline-none'
 
 // Page title row used at the top of every tab
 export function PageHeader({

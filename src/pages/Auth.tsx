@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { Button, Field, Notice, inputClass } from '../components/ui'
 import { Wordmark } from '../components/Logo'
+import { Backdrop } from '../components/Backdrop'
 
 // Sign in or create an account with email + password (and Google when it is switched on in Supabase).
 export default function Auth() {
@@ -49,17 +50,18 @@ export default function Auth() {
   }
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-[480px] px-4 pt-4 md:pt-16">
+    <div className="mx-auto min-h-dvh w-full max-w-[480px] px-4 pt-4 pb-10 md:pt-16">
+      <Backdrop />
       <Link
         to="/welcome"
-        className="inline-flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
+        className="btn-glass size-11 rounded-full p-0 text-ink-700"
         aria-label="Back"
       >
         <ArrowLeft size={20} strokeWidth={1.5} />
       </Link>
-      <div className="rise-in pt-6">
+      <div className="rise-in glass-strong mt-4 rounded-[24px] p-5">
         <Wordmark />
-        <h1 className="mt-6 text-[24px] font-semibold leading-8 tracking-tight text-ink-950">
+        <h1 className="mt-5 text-[24px] font-semibold leading-8 tracking-tight text-ink-950">
           {mode === 'signup' ? 'Create your account' : 'Sign in'}
         </h1>
         <p className="mt-1 text-sm text-ink-500">

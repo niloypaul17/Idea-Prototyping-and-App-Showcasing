@@ -29,3 +29,6 @@ Thumbs.db
 # Vite
 dist-ssr/
 *.local
+
+# Superpowers plan workspaces and screenshots (scratch)
+.superpowers/
