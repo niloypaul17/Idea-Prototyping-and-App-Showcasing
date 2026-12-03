@@ -304,6 +304,18 @@
     radial-gradient(55% 40% at 95% 30%, rgb(214 160 60 / 0.14), transparent 70%),
     radial-gradient(70% 50% at 40% 100%, rgb(15 122 77 / 0.12), transparent 70%), var(--color-paper);
 }
+/* light mode: richer washes and a soft shadow under each object, so the background shows clearly
+   through the glass (owner, 3 Dec: "make the background more visible in light mode") */
+html:not([data-theme='dark']) .backdrop {
+  background:
+    radial-gradient(60% 45% at 12% 8%, rgb(15 122 77 / 0.26), transparent 70%),
+    radial-gradient(55% 40% at 95% 30%, rgb(214 160 60 / 0.24), transparent 70%),
+    radial-gradient(70% 50% at 40% 100%, rgb(15 122 77 / 0.2), transparent 70%),
+    radial-gradient(45% 35% at 70% 65%, rgb(214 160 60 / 0.12), transparent 70%), var(--color-paper);
+}
+html:not([data-theme='dark']) .bd-float {
+  filter: drop-shadow(0 6px 12px rgb(27 26 23 / 0.1));
+}
 .backdrop-layer {
   position: absolute;
   inset: -48px;
