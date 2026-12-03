@@ -53,10 +53,10 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] **Helping streak** with daily (+1) and weekly (+2) bonus credits, first thing on Nearby (3 Dec)
 - [x] **Haatmilao AI** assistant: 5 safety layers, eval 24/24; glass wave burst + slim glass bar + voice typing (3 Dec)
 - [x] **Opportunities**: jobs, internships, to-let, demo listings, free apply with private PDF CV, poster view (3 Dec, e2e passes)
-- [ ] **History tab**: my asks, helps, relays, applications
-- [ ] **Delete my account** (type DELETE; Edge Function with the server key)
-- [ ] **Spare Minutes**: “I have 10 free minutes at the library” → quick asks nearby
-- [ ] **Route Twins**: people with the same daily route (repeat_daily trips) find each other; women-only option
+- [x] **History tab**: my asks, helps, relays, applications (3 Dec)
+- [x] **Delete my account** (type DELETE; Edge Function with the server key; e2e on a throwaway account) (3 Dec)
+- [x] **Spare Minutes** (3 Dec, e2e passes): “I have 10 free minutes at the library” → quick asks nearby
+- [x] **Route Twins** (3 Dec, e2e passes): people with the same daily route (repeat_daily trips) find each other; women-only option
 - [ ] Groq fallback key added (user) and tested
 - [ ] Logo: user to confirm A or ask for new concepts
 

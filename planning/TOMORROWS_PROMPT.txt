@@ -35,13 +35,18 @@ node scripts/eval-assistant.mjs), Opportunities (backend + screens: /opportuniti
 Haatmilao AI redesign (green button at the foot of the sidebar / AI chip on phones, full-screen glass wave burst,
 slim glass bar, mic voice typing).
 
+ALSO DONE (3 Dec, night): History tab, Delete my account, Spare Minutes, Route Twins. Every feature the owner
+asked for is now built, deployed and tested end to end (scripts/e2e-*.mjs). 49 unit tests pass.
+
 NEXT GOALS (in order; build, deploy, check at 375 px after each)
-1. History tab (/history): my asks, helps given, relays, applications; link from Me and the sidebar.
-2. Delete account: Edge Function with the service key; refuse while a help/relay is in progress; type DELETE in Me.
-3. Spare Minutes, then Route Twins (opt-in, women-only option); remove their "Coming soon" labels.
-4. Update the assistant's prompt as each feature ships (it lists "coming soon" items).
-5. /unslop pass, README report with screenshots and the eval numbers.
-Note: 3 Dec 2026 is a THURSDAY; the deadline 8 Dec 2026 is a TUESDAY (older notes said Wed/Mon).
+1. /unslop pass on every screen (anthropic-skills:unslop); fix anything that looks generic.
+2. Re-run the AI evaluation (node scripts/eval-assistant.mjs) now that the assistant knows the new pages;
+   add cases for Opportunities, Spare Minutes, Route Twins, History, Delete account.
+3. README as a short project report: problem, the five innovations, screenshots (docs/screenshots), eval numbers,
+   safety (5 AI layers, RLS, private CVs, women-only), how to run, free stack.
+4. Small user test (3-5 people) and note the numbers; test on a real phone over mobile data.
+5. Demo video (40 s - 2 min) and the Google Drive folder; submit well before 11:59 PM Tue 8 Dec.
+Note: 3 Dec 2026 is a THURSDAY; the deadline 8 Dec 2026 is a TUESDAY.
 
 THINGS I STILL HAVE TO DO MYSELF
 - Groq key (free, no card): console.groq.com → sign in → API Keys → Create API Key (name: haatmilao) → Copy.

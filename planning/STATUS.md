@@ -1,7 +1,7 @@
 # Status: where everything is
 
 Updated after every big change, so anyone (or any new session) can see the current state at a glance.
-**Last updated: Thu 3 Dec 2026, evening (Opportunities + Haatmilao AI redesign live).** Deadline: **11:59 PM, Tue 8 Dec 2026** (5 days left).
+**Last updated: Thu 3 Dec 2026, night (all requested features live: + History, Delete account, Spare Minutes, Route Twins).** Deadline: **11:59 PM, Tue 8 Dec 2026** (5 days left).
 
 ## Live
 
@@ -35,7 +35,8 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 | End-to-end backend test             | `node scripts/e2e-flow.mjs`                                                                            |
 | End-to-end Opportunities test       | `node scripts/e2e-opportunities.mjs` (apply, private CV, shortlist; cleans up after itself)            |
 | Haatmilao AI evaluation (24 cases)  | `node scripts/eval-assistant.mjs` → `docs/eval/assistant-eval.json` (last: 24/24)                     |
-| Unit tests (42)                     | `npm test`                                                                                             |
+| Unit tests (49)                     | `npm test`                                                                                             |
+| E2E: delete account / spare / twins | `node scripts/e2e-delete-account.mjs` (throwaway account) · `node scripts/e2e-spare.mjs` · `node scripts/e2e-twins.mjs` |
 | End-to-end Relay Chain test         | `node scripts/e2e-relay.mjs` (the demo user with most credits sends, two others carry)                 |
 | Screenshots + sideways-scroll check | `node scripts/screenshots.mjs [url] [widths]` e.g. `https://haatmilao.vercel.app 320,375,414,768,1440` |
 
@@ -57,6 +58,25 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 - **Browsers**: 2023+ Chrome/Edge/Firefox/Samsung Internet/Safari; older ones see an "update your browser" note.
   16 px fields (no iPhone zoom), light colour scheme forced.
 - **PWA**: installable, offline app shell, cached map tiles; reloads itself into new versions after a deploy.
+- **Route Twins** (3 Dec, night): on My way under the map, for trips saved as every day. Switch "Find Route Twins"
+  on per trip; `my_route_twins()` (SQL, security definer) matches circle members' daily trips with start and end
+  within 600 m and leaving within 20 min (Dhaka time). Returns first name, place names, time, mode, distances; never
+  coordinates. "Go together?" → `ask_route_twin` (only for a real match, max 5 waiting) → `answer_route_twin`; full
+  names after yes; a no hides you from each other. Women only: matched only with women, hidden from men; gender is
+  self-declared once, kept in `private_details` (only you can read it). Demo pair: Mitu + Rafi (seed).
+  Migration `20261204140000_route_twins.sql`. E2E: `node scripts/e2e-twins.mjs`.
+- **Spare Minutes** (3 Dec, night): "Spare minutes" button on Nearby, sidebar row, `/spare`. Pick 5/10/15/30 min →
+  open asks you can walk to, do and walk back from in that time (`fitSpareMinutes`, `src/lib/spare.ts`, 2 tests).
+  Quick questions about a place (`place_questions` / `place_answers`): one-line answers, once each, not your own,
+  max 5 open, close after 3 h, older answers fade. No credits (nothing to game). Migration
+  `20261204130000_spare_minutes.sql`. E2E: `node scripts/e2e-spare.mjs`.
+- **Delete my account** (3 Dec, night): Me → "Delete my account" → type DELETE. Edge Function `delete-account`
+  checks the caller's own token, refuses while a help/relay is in progress (`account_blockers`), removes their CVs,
+  CVs sent to their listings and their chat photos, then deletes the auth user (database cascades the rest).
+  `posts.requester_id/helper_id` now `on delete set null` so the other person keeps their history.
+  E2E on a throwaway account: `node scripts/e2e-delete-account.mjs`.
+- **History** (3 Dec, night): `/history` (Me → History, sidebar). One timeline of asks, helps, offers, relay legs
+  and applications with filters and counts (`buildHistory`, `src/lib/history.ts`, 3 tests).
 - **Opportunities** (3 Dec, evening): `/opportunities` (sidebar on laptops; card on Nearby + row in Me on phones).
   Jobs | Internships | To-let tabs, search, filters (field, on-site/remote, paid only, rent, who a room is for;
   `filterListings` in `src/lib/opportunities.ts`, 4 unit tests), featured cover-flow row (tilts on phones).
