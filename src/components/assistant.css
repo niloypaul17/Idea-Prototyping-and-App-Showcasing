@@ -551,6 +551,5 @@ html[data-theme='dark'] .ai-bubble {
 }
 html[data-theme='dark'] .ai-veil {
   background:
-    linear-gradient(to top, rgb(43 176 119 / 0.18), transparent 55%),
-    rgb(10 12 11 / 0.84);
+    linear-gradient(to top, rgb(43 176 119 / 0.18), transparent 55%), rgb(10 12 11 / 0.84);
 }

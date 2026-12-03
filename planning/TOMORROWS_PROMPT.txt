@@ -9,10 +9,10 @@ GitHub: https://github.com/niloypaul17/Idea-Prototyping-and-App-Showcasing  ·  
 
 FIRST
 1. `git pull` (the repo also gets updates from teammates and other sessions).
-2. Read CLAUDE.md, then planning/STATUS.md (start here: URLs, accounts, demo users, commands, what is built,
+1. Read CLAUDE.md, then planning/STATUS.md (start here: URLs, accounts, demo users, commands, what is built,
    open items), then planning/IDEA.md, planning/PROJECT_DETAILS.md (decisions log), planning/ROADMAP.md,
    planning/DESIGN_GUIDE.md, brand/README.md.
-3. In a fresh terminal Node may be missing from PATH:
+2. In a fresh terminal Node may be missing from PATH:
    PowerShell: $env:Path = "C:\Program Files\nodejs;" + $env:Path    Bash: export PATH="/c/Program Files/nodejs:$PATH"
 
 WHERE WE ARE (all working, tested and deployed; check `git status`/`git log origin/main..` for anything not pushed)
@@ -31,19 +31,16 @@ WHERE WE ARE (all working, tested and deployed; check `git status`/`git log orig
 
 DONE SINCE (3 Dec, late night): helping streak (+1 daily from 3 days in a row, +2 for 5 days a week; card at the top of
 Nearby + chip in the top bar), AI assistant (Ask AI in the top bar; 5 safety layers; eval 24/24:
-node scripts/eval-assistant.mjs), Opportunities BACKEND (tables listings/applications, private "cvs" bucket, 18 demo
-listings with made-up organisations, apply/status functions; node scripts/e2e-opportunities.mjs passes).
+node scripts/eval-assistant.mjs), Opportunities (backend + screens: /opportunities, apply with private PDF CV, poster's applicants; e2e passes),
+Haatmilao AI redesign (green button at the foot of the sidebar / AI chip on phones, full-screen glass wave burst,
+slim glass bar, mic voice typing).
 
 NEXT GOALS (in order; build, deploy, check at 375 px after each)
-1. Opportunities SCREENS: /opportunities page (Jobs | Internships | To-let tabs, filters: field, work mode, paid only,
-   rent, for whom; "Demo" badge + note), listing detail with Apply (note + PDF CV up to 2 MB to
-   cvs/<listing>/<me>.pdf, then rpc apply_to_listing; demo listings: no upload), "Post an opportunity" form,
-   poster's applicants list (signed CV link, set_application_status), quick links on Nearby + sidebar.
-2. History tab (/history): my asks, helps given, relays, applications; link from Me and the sidebar.
-3. Delete account: Edge Function with the service key; refuse while a help/relay is in progress; type DELETE in Me.
-4. Spare Minutes, then Route Twins (opt-in, women-only option); remove their "Coming soon" labels.
-5. Update the assistant's prompt as each feature ships (it lists "coming soon" items).
-6. /unslop pass, README report with screenshots and the eval numbers.
+1. History tab (/history): my asks, helps given, relays, applications; link from Me and the sidebar.
+2. Delete account: Edge Function with the service key; refuse while a help/relay is in progress; type DELETE in Me.
+3. Spare Minutes, then Route Twins (opt-in, women-only option); remove their "Coming soon" labels.
+4. Update the assistant's prompt as each feature ships (it lists "coming soon" items).
+5. /unslop pass, README report with screenshots and the eval numbers.
 Note: 3 Dec 2026 is a THURSDAY; the deadline 8 Dec 2026 is a TUESDAY (older notes said Wed/Mon).
 
 THINGS I STILL HAVE TO DO MYSELF

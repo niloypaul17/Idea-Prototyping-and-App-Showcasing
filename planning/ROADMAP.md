@@ -50,12 +50,17 @@ Six days. Polish ONE core flow instead of building many half-done features.
 ## Next: the innovations (Tier 2, in this order)
 
 - [x] **Relay Chain**: split a long delivery into hops by people already travelling; QR handover at each hop; live status (3 Dec, e2e passes)
+- [x] **Helping streak** with daily (+1) and weekly (+2) bonus credits, first thing on Nearby (3 Dec)
+- [x] **Haatmilao AI** assistant: 5 safety layers, eval 24/24; glass wave burst + slim glass bar + voice typing (3 Dec)
+- [x] **Opportunities**: jobs, internships, to-let, demo listings, free apply with private PDF CV, poster view (3 Dec, e2e passes)
+- [ ] **History tab**: my asks, helps, relays, applications
+- [ ] **Delete my account** (type DELETE; Edge Function with the server key)
 - [ ] **Spare Minutes**: “I have 10 free minutes at the library” → quick asks nearby
 - [ ] **Route Twins**: people with the same daily route (repeat_daily trips) find each other; women-only option
 - [ ] Groq fallback key added (user) and tested
 - [ ] Logo: user to confirm A or ask for new concepts
 
-## Day 6: Sun 7 Dec (Prove it and ship)
+## Day 6: Mon 7 Dec (Prove it and ship)
 
 - [ ] Evaluation script → AI metrics (accuracy/relevance, response time) for ICRPSET
 - [ ] Small user test (3–5 people), record the numbers
@@ -63,7 +68,7 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] Deploy on Vercel → https://haatmilao.vercel.app (3 Dec, all screens checked at 375/414 px)
 - [ ] Test on a real phone over mobile data
 
-## Day 7: Mon 8 Dec (Submit)
+## Day 7: Tue 8 Dec (Submit)
 
 - [ ] Record the demo video (40s–2min)
 - [ ] Google Drive folder ("Anyone with the link can view")

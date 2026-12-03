@@ -1,7 +1,7 @@
 # Status: where everything is
 
 Updated after every big change, so anyone (or any new session) can see the current state at a glance.
-**Last updated: Wed 3 Dec 2026, late night (Relay Chain live).** Deadline: **11:59 PM, Mon 8 Dec 2026** (5 days left).
+**Last updated: Thu 3 Dec 2026, evening (Opportunities + Haatmilao AI redesign live).** Deadline: **11:59 PM, Tue 8 Dec 2026** (5 days left).
 
 ## Live
 
@@ -10,7 +10,7 @@ Updated after every big change, so anyone (or any new session) can see the curre
 | Live app        | https://haatmilao.vercel.app (Vercel Hobby, account `arnob-hres`, project `haatmilao`)  |
 | Code            | https://github.com/niloypaul17/Idea-Prototyping-and-App-Showcasing (branch `main`)      |
 | Database + auth | Supabase project "Jarvis 5.0 & ICPRSET", ref `hgvqfpjllyqdpzcursum`                     |
-| AI              | Supabase Edge Function `ai-writer` (Gemini; Groq fallback once `GROQ_API_KEY` is added) |
+| AI              | Edge Functions `ai-writer` + `ai-assistant` (Gemini, 3 models, one retry when overloaded; Groq fallback once `GROQ_API_KEY` is added) |
 | Logo + brand    | `brand/` (usage guide in `brand/README.md`, board slides in `brand/board/`)             |
 | Screenshots     | `docs/screenshots/<width>/` (375, 414, 768, 1440)                                       |
 | Claude skills   | Superpowers (all) + ECC skills, hooks off, project only (`.claude/settings.local.json`); rules in `CLAUDE.md` → Skills |
@@ -33,6 +33,9 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 | Deploy the AI function              | `npx supabase functions deploy ai-writer --remote --no-verify-jwt --use-api --yes`                     |
 | Re-seed demo data (safe to repeat)  | `node scripts/seed-demo.mjs`                                                                           |
 | End-to-end backend test             | `node scripts/e2e-flow.mjs`                                                                            |
+| End-to-end Opportunities test       | `node scripts/e2e-opportunities.mjs` (apply, private CV, shortlist; cleans up after itself)            |
+| Haatmilao AI evaluation (24 cases)  | `node scripts/eval-assistant.mjs` → `docs/eval/assistant-eval.json` (last: 24/24)                     |
+| Unit tests (42)                     | `npm test`                                                                                             |
 | End-to-end Relay Chain test         | `node scripts/e2e-relay.mjs` (the demo user with most credits sends, two others carry)                 |
 | Screenshots + sideways-scroll check | `node scripts/screenshots.mjs [url] [widths]` e.g. `https://haatmilao.vercel.app 320,375,414,768,1440` |
 
@@ -54,6 +57,25 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 - **Browsers**: 2023+ Chrome/Edge/Firefox/Samsung Internet/Safari; older ones see an "update your browser" note.
   16 px fields (no iPhone zoom), light colour scheme forced.
 - **PWA**: installable, offline app shell, cached map tiles; reloads itself into new versions after a deploy.
+- **Opportunities** (3 Dec, evening): `/opportunities` (sidebar on laptops; card on Nearby + row in Me on phones).
+  Jobs | Internships | To-let tabs, search, filters (field, on-site/remote, paid only, rent, who a room is for;
+  `filterListings` in `src/lib/opportunities.ts`, 4 unit tests), featured cover-flow row (tilts on phones).
+  18 demo listings with made-up organisations, badged "Demo". Free apply: note + PDF CV (max 2 MB) to the private
+  `cvs` bucket (`<listing>/<applicant>.pdf`), only the applicant and the poster can open it (2-minute links);
+  demo listings save the note but take no CV. Poster sees applicants, opens CVs, Shortlist / Not this time,
+  closes the listing. Anyone posts for free (`/opportunities/new`). Migrations `20261204110000_opportunities.sql`,
+  `..111000_withdraw_application.sql`, `..112000_more_featured.sql`. E2E: `node scripts/e2e-opportunities.mjs`.
+- **Haatmilao AI** (3 Dec): green "Haatmilao AI" button at the foot of the laptop sidebar, green "AI" chip in the
+  phone top bar. Opening plays a full-screen glass wave burst (green glass wave + ring of light + glowing screen
+  edges, sound-waves), then a slim full-width frosted bar at the bottom with an animated glowing glass edge; replies
+  float above as glass bubbles. Mic = free browser voice typing (Bangla/English), waves grow while listening and it
+  sends when you stop. Pure CSS/SVG (`src/components/assistant.css`). Server: `ai-assistant` with 5 safety layers
+  (`_shared/assistant-guard.ts`, 14 tests): limits, crisis (999), personal data, harmful, prompt injection; output
+  checked again (topic, links stripped, allowed actions only, drafts re-checked). Actions only after a tap.
+  20 questions/hour per user. Eval 24/24. Knows Opportunities and can open it.
+- **Helping streak** (3 Dec): card at the top of Nearby + flame chip in the top bar. +1 credit a day from 3 days in a
+  row, +2 for 5 helping days in a Mon–Sun week; paid by a database trigger, once per day/week (unique index).
+  `src/lib/streak.ts` (7 tests), SQL test `tests/sql/streak_bonus.test.sql` (rolls back).
 - **Relay Chain** (3 Dec, late night): Ask → category Relay → "Deliver to" (OpenStreetMap search). On the request
   page "Plan the relay" calls the `relay-plan` Edge Function, which reads the circle's saved trips on the server
   (they stay private), runs the planner (`supabase/functions/_shared/relay.ts`, 8 unit tests) and shows a chain of
