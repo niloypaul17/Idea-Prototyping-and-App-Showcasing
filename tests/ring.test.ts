@@ -1,7 +1,14 @@
 // Tests for the feature ring maths (run with `npm test`; Node runs TypeScript directly).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { wrapAngle, cardOffset, cardLook, nearestIndex, snapTarget } from '../src/lib/ring.ts'
+import {
+  wrapAngle,
+  cardOffset,
+  cardLook,
+  nearestIndex,
+  snapTarget,
+  releaseVelocity,
+} from '../src/lib/ring.ts'
 
 test('wrapAngle keeps angles in (-180, 180]', () => {
   assert.equal(wrapAngle(190), -170)
@@ -37,4 +44,12 @@ test('snapTarget turns the ring to the nearest card without spinning round', () 
   assert.equal(snapTarget(-50, 8), -45)
   assert.equal(snapTarget(-3600 - 50, 8), -3600 - 45)
   assert.equal(snapTarget(10, 8), 0)
+})
+
+test('releaseVelocity: a quick flick keeps its speed, a held finger lets go without a fling', () => {
+  assert.equal(releaseVelocity(8, 16), 8)
+  assert.equal(releaseVelocity(-8, 40), -8)
+  assert.equal(releaseVelocity(8, 200), 0)
+  assert.equal(releaseVelocity(30, 16), 12)
+  assert.equal(releaseVelocity(-30, 16), -12)
 })

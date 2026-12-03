@@ -37,3 +37,10 @@ export function cardLook(offsetDeg: number): { scale: number; opacity: number } 
     opacity: 1 - (a / 120) ** 1.6,
   }
 }
+
+/** Speed the ring keeps when a swipe ends (degrees per 16 ms). A finger that stopped moving before
+ *  letting go (more than 80 ms since the last move) gives no fling; very fast flicks are capped. */
+export function releaseVelocity(velocity: number, msSinceLastMove: number): number {
+  if (msSinceLastMove > 80) return 0
+  return Math.max(-12, Math.min(12, velocity))
+}

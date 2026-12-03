@@ -7,7 +7,7 @@
 // so React only re-renders when the front card changes.
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { cardLook, cardOffset, nearestIndex, snapTarget } from '../lib/ring'
+import { cardLook, cardOffset, nearestIndex, releaseVelocity, snapTarget } from '../lib/ring'
 import { FEATURES } from './featureCards'
 import './welcome.css'
 
@@ -143,6 +143,7 @@ export function FeatureRing() {
     s.lastInput = performance.now()
     if (s.dragging) {
       s.dragging = false
+      s.velocity = releaseVelocity(s.velocity, performance.now() - s.lastT)
       if (Math.abs(s.velocity) <= 0.03) s.target = snapTarget(s.angle, COUNT)
     } else if (s.target === null && Math.abs(s.velocity) <= 0.03) {
       s.target = snapTarget(s.angle, COUNT)
@@ -168,7 +169,10 @@ export function FeatureRing() {
         onPointerLeave={(e) => {
           if (e.pointerType === 'mouse') m.current.hold = false
         }}
-        onFocus={() => (m.current.hold = true)}
+        onFocus={(e) => {
+          // only keyboard focus pauses the ring; a tap also focuses it, and must not stop it for good
+          if (e.currentTarget.matches(':focus-visible')) m.current.hold = true
+        }}
         onBlur={() => (m.current.hold = false)}
         onKeyDown={(e) => {
           if (e.key === 'ArrowLeft') step(-1)
