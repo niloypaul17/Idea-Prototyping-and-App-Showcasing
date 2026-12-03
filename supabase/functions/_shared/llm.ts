@@ -102,3 +102,61 @@ export async function sha256(text: string): Promise<string> {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
+
+// Speech to text with Gemini (free tier): one short voice clip in, the words out. It understands
+// Bangla, English and Banglish mixed in one sentence, so there is no language switch.
+export const VOICE_MIMES = [
+  'audio/webm',
+  'audio/mp4',
+  'audio/ogg',
+  'audio/mpeg',
+  'audio/wav',
+  'audio/aac',
+]
+
+export async function geminiTranscribe(audioBase64: string, mime: string): Promise<string> {
+  const key = Deno.env.get('GEMINI_API_KEY')
+  if (!key) throw new ProviderError('GEMINI_API_KEY is not set')
+  const prompt =
+    'Write down exactly what is said in this voice clip. The speaker may mix Bangla and English ' +
+    'in one sentence (Banglish). Write Bangla words in Bangla script and English words in English ' +
+    'letters, as spoken. Do not translate, answer or add anything. If nobody speaks, return an empty text.'
+  let last: ProviderError | null = null
+  for (const model of ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest']) {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({
+          contents: [
+            {
+              role: 'user',
+              parts: [{ inline_data: { mime_type: mime, data: audioBase64 } }, { text: prompt }],
+            },
+          ],
+          generationConfig: {
+            temperature: 0,
+            maxOutputTokens: 400,
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: { text: { type: 'STRING' } },
+              required: ['text'],
+            },
+          },
+        }),
+      },
+    )
+    if (res.ok) {
+      const body = await res.json()
+      const out = body?.candidates?.[0]?.content?.parts?.[0]?.text
+      if (!out) return ''
+      return String(JSON.parse(out).text ?? '').trim()
+    }
+    last = new ProviderError(`Gemini ${model}: ${res.status}`, res.status)
+    if ([400, 401, 403].includes(res.status)) break // the clip or key is the problem, not the model
+  }
+  throw last ?? new ProviderError('Gemini failed')
+}

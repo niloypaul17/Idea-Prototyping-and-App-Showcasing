@@ -1,21 +1,23 @@
 // Haatmilao AI: the in-app assistant.
 //
-// Opening it sends a green glass water wave up from the bottom of the screen: two layers of
-// "water" with flowing wavy crests (the front one is frosted glass over the app), the app gives a
-// little bounce as the wave hits it, and the water drains back down into a floating glass panel
+// Opening it sends one smooth, glowing green sound-wave across the whole screen: it grows out from
+// the middle to full width as it rises, swells, then settles down onto a floating glass panel (the
+// app gives a little bounce as it passes)
 // about one fifth of the screen tall: its edge is a turning green glass gradient with a soft glow,
 // and sound-waves ride along the top. The rest of the app stays visible; tap outside to close.
-// The mic uses the browser's free speech recognition; the waves grow while you speak.
+// The mic (useVoice) understands Bangla, English and Banglish mixed, on every phone; the waves move
+// with your voice. Replies type themselves out (typedLength in src/lib/voice.ts).
 // All motion is CSS + SVG (assistant.css), no libraries.
 //
 // Answers come from the ai-assistant Edge Function (5 safety layers, see
 // supabase/functions/_shared/assistant-guard.ts). A suggested action is only a button: the
 // person decides. The chat is kept for this browser tab only (sessionStorage).
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { ArrowRight, ArrowUp, Mic, PenLine, Sparkles, X } from 'lucide-react'
+import { ArrowRight, ArrowUp, LoaderCircle, Mic, PenLine, Sparkles, Square, X } from 'lucide-react'
 import { askAssistant, pageName, type ChatTurn } from '../lib/assistant'
-import { canDictate, useDictation } from '../hooks/useDictation'
+import { canRecord, useVoice } from '../hooks/useVoice'
+import { typedLength } from '../lib/voice'
 import './assistant.css'
 
 const STORE = 'hm-assistant-chat'
@@ -60,10 +62,11 @@ const WAVES = [
   { d: wavePath(300, 9, 30), cls: 'ai-wave-3' },
 ]
 
-// the highlight line on the water's crest: the same curve as the wave mask in assistant.css
-// (one 600 px wave, repeated), so it sits exactly on the edge of the water
-const CREST =
-  'M 0 30 Q 150 2 300 30 Q 450 58 600 30 Q 750 2 900 30 Q 1050 58 1200 30 Q 1350 2 1500 30 Q 1650 58 1800 30 Q 1950 2 2100 30 Q 2250 58 2400 30'
+// the opening sound-wave: one smooth sine line, twice the screen width so it can flow sideways.
+// Phones get one long, low wave across the screen (the laptop shape squeezed onto a narrow
+// screen turns into a steep zigzag).
+const SWEEP = wavePath(600, 60, 200)
+const SWEEP_PHONE = wavePath(1200, 30, 200)
 
 type Phase = 'closed' | 'opening' | 'open' | 'closing'
 
@@ -79,17 +82,18 @@ export function Assistant() {
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [lang, setLang] = useState<'bn-BD' | 'en-US'>('bn-BD')
+  const [typing, setTyping] = useState<number | null>(null) // the reply now being typed out
   const threadRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const navigate = useNavigate()
   const turnsRef = useRef(turns)
   turnsRef.current = turns
 
-  const dictation = useDictation({
-    lang,
-    onInterim: (t) => setText(t),
-    onFinal: (t) => void send(t), // like Siri: when you stop speaking, it asks
+  const voice = useVoice({
+    onText: (t) => {
+      setText(t)
+      void send(t) // like a voice assistant: when you stop speaking, it asks
+    },
     onError: (m) => setError(m),
   })
 
@@ -125,7 +129,8 @@ export function Assistant() {
   }, [phase]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function close() {
-    if (dictation.listening) dictation.toggle()
+    voice.cancel()
+    setTyping(null)
     setPhase('closing')
     window.setTimeout(() => setPhase('closed'), 320)
   }
@@ -143,6 +148,7 @@ export function Assistant() {
       setTurns((t) => {
         const copy = [...t]
         if (res.blocked) copy[copy.length - 1] = { ...copy[copy.length - 1], blocked: true }
+        setTyping(copy.length) // the new reply's place in the list: type it out
         return [
           ...copy,
           { role: 'assistant', text: res.reply, action: res.action, blocked: res.blocked },
@@ -160,11 +166,14 @@ export function Assistant() {
   }
 
   if (phase === 'closed') return null
-  const mood = dictation.listening ? 'is-listening' : busy ? 'is-thinking' : ''
+  const sweep = window.innerWidth < 640 ? SWEEP_PHONE : SWEEP
+  const listening = voice.status === 'listening'
+  const mood = listening ? 'is-listening' : busy || voice.status === 'working' ? 'is-thinking' : ''
 
   return (
     <div
       className={`ai-stage ai-${phase} ${mood}`}
+      style={{ '--ai-level': voice.level } as CSSProperties}
       role="dialog"
       aria-modal="true"
       aria-label="Haatmilao AI"
@@ -172,14 +181,24 @@ export function Assistant() {
       {/* invisible: tapping anywhere outside the panel closes it */}
       <button className="ai-catch" onClick={close} aria-label="Close Haatmilao AI" tabIndex={-1} />
 
-      {/* the water wave, only while opening: a back layer and a frosted glass front layer, each
-          with a flowing crest; the front crest has a bright glass highlight line */}
+      {/* the opening sound-wave, only while opening: a soft wide glow band and a bright line */}
       {phase === 'opening' && (
         <div className="ai-burst" aria-hidden>
-          <div className="ai-water ai-water-back" />
-          <div className="ai-water ai-water-front">
-            <svg className="ai-crest" width="2400" height="60" viewBox="0 0 2400 60">
-              <path d={CREST} />
+          <div className="ai-sweep-move">
+            <svg className="ai-sweep" viewBox="0 0 1200 400" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="ai-sweep-grad" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0" stopColor="#5fd39c" stopOpacity="0" />
+                  <stop offset="0.2" stopColor="#2bb077" />
+                  <stop offset="0.5" stopColor="#e6fff2" />
+                  <stop offset="0.8" stopColor="#2bb077" />
+                  <stop offset="1" stopColor="#5fd39c" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <g className="ai-sweep-amp">
+                <path className="ai-sweep-band" d={sweep} vectorEffect="non-scaling-stroke" />
+                <path className="ai-sweep-line" d={sweep} vectorEffect="non-scaling-stroke" />
+              </g>
             </svg>
           </div>
         </div>
@@ -216,7 +235,7 @@ export function Assistant() {
                   or Relay Chain.
                   <span className="hidden sm:inline">
                     {' '}
-                    Type, or tap the mic and speak Bangla or English.
+                    Type, or tap the mic and talk in Bangla, English or Banglish.
                   </span>
                 </p>
                 <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3">
@@ -236,17 +255,25 @@ export function Assistant() {
                     </p>
                   ) : (
                     <div key={i} data-turn className="max-w-[94%]">
-                      <p className="ai-bubble ai-bubble-ai">{t.text}</p>
-                      {t.action?.type === 'navigate' && (
-                        <button
-                          onClick={() => go(t.action!.type === 'navigate' ? t.action!.to : '/')}
-                          className="ai-chip ai-chip-strong mt-1.5"
-                        >
-                          Open {pageName(t.action.to)}
-                          <ArrowRight size={15} strokeWidth={1.75} />
-                        </button>
-                      )}
-                      {t.action?.type === 'draft_request' && (
+                      <p className="ai-bubble ai-bubble-ai">
+                        {i === typing ? (
+                          <TypedText text={t.text} onDone={() => setTyping(null)} />
+                        ) : (
+                          t.text
+                        )}
+                      </p>
+                      {i === typing
+                        ? null
+                        : t.action?.type === 'navigate' && (
+                            <button
+                              onClick={() => go(t.action!.type === 'navigate' ? t.action!.to : '/')}
+                              className="ai-chip ai-chip-strong mt-1.5"
+                            >
+                              Open {pageName(t.action.to)}
+                              <ArrowRight size={15} strokeWidth={1.75} />
+                            </button>
+                          )}
+                      {i !== typing && t.action?.type === 'draft_request' && (
                         <div className="ai-bubble ai-bubble-ai mt-1.5">
                           <p className="text-[11px] font-medium text-ink-500">Draft request</p>
                           <p className="mt-0.5">{t.action.text}</p>
@@ -300,36 +327,44 @@ export function Assistant() {
               value={text}
               maxLength={MAX}
               onChange={(e) => setText(e.target.value)}
-              placeholder={dictation.listening ? 'Listening…' : 'Ask anything…'}
+              placeholder={
+                listening
+                  ? 'Listening…'
+                  : voice.status === 'working'
+                    ? 'Writing what you said…'
+                    : 'Ask anything…'
+              }
               aria-label="Your question"
               className="h-10 min-w-0 flex-1 bg-transparent px-1 text-base text-ink-950 placeholder:text-ink-500 focus:outline-none"
             />
-            {canDictate && (
-              <>
-                {/* which language the mic listens for (tap to switch) */}
-                <button
-                  type="button"
-                  onClick={() => setLang(lang === 'bn-BD' ? 'en-US' : 'bn-BD')}
-                  className="ai-lang"
-                  title="Voice typing language: tap to switch"
-                  aria-label={`Voice typing language: ${lang === 'bn-BD' ? 'Bangla' : 'English'}. Tap to switch.`}
-                >
-                  <span className="ai-lang-cap">Voice</span>
-                  {lang === 'bn-BD' ? 'বাংলা' : 'English'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setError('')
-                    dictation.toggle()
-                  }}
-                  className={`ai-icon-btn ${dictation.listening ? 'ai-mic-on' : ''}`}
-                  aria-label={dictation.listening ? 'Stop listening' : 'Speak'}
-                  aria-pressed={dictation.listening}
-                >
+            {canRecord && (
+              // one mic for Bangla, English and Banglish; its ring grows with your voice
+              <button
+                type="button"
+                onClick={() => {
+                  setError('')
+                  voice.toggle()
+                }}
+                disabled={voice.status === 'working'}
+                className={`ai-icon-btn ${listening ? 'ai-mic-on' : ''}`}
+                style={
+                  listening
+                    ? { boxShadow: `0 0 0 ${3 + voice.level * 12}px rgb(43 176 119 / 0.28)` }
+                    : undefined
+                }
+                aria-label={
+                  listening ? 'Stop and send' : voice.status === 'working' ? 'Writing' : 'Speak'
+                }
+                aria-pressed={listening}
+              >
+                {listening ? (
+                  <Square size={14} strokeWidth={2.4} fill="currentColor" />
+                ) : voice.status === 'working' ? (
+                  <LoaderCircle size={18} strokeWidth={2} className="animate-spin" />
+                ) : (
                   <Mic size={18} strokeWidth={1.9} />
-                </button>
-              </>
+                )}
+              </button>
             )}
             <button
               type="submit"
@@ -357,5 +392,32 @@ export function Assistant() {
         </div>
       </div>
     </div>
+  )
+}
+
+// A reply that types itself out, a few letters at a time (about 2 seconds for any length).
+// Screen readers get the whole reply at once; the moving letters are hidden from them.
+function TypedText({ text, onDone }: { text: string; onDone: () => void }) {
+  const [shown, setShown] = useState(0)
+  const done = useRef(onDone)
+  done.current = onDone
+  useEffect(() => {
+    const start = performance.now()
+    let raf = requestAnimationFrame(function tick(now) {
+      const n = typedLength(now - start, text.length)
+      setShown(n)
+      if (n < text.length) raf = requestAnimationFrame(tick)
+      else done.current()
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [text])
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>
+        {text.slice(0, shown)}
+        <span className="ai-caret" />
+      </span>
+    </>
   )
 }

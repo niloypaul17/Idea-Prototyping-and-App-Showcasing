@@ -88,116 +88,78 @@
   pointer-events: none !important;
 }
 
-/* ---------- The water wave (opening only) ----------
-   Each layer is a block of "water" whose top edge is a wave: a mask made of one 600 px wave tile
-   (repeated sideways) on top of a solid block. Sliding the tile sideways makes the crest flow.
-   The front layer is frosted glass (it blurs the app behind it); the back layer is deeper green.
-   Both rise from the bottom, slosh, and drain back down while the panel appears. */
-.ai-water {
+/* ---------- The opening sound-wave (opening only) ----------
+   One smooth glowing sine line across the whole screen. It grows out from the middle to full width
+   while rising from the bottom, swells in the middle of the screen, then glides down onto the panel
+   and fades as the panel's own waves take over. It also flows sideways the whole time. */
+.ai-sweep-move {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 62vh;
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='60'%3E%3Cpath d='M0 30 Q150 2 300 30 Q450 58 600 30 V60 H0 Z'/%3E%3C/svg%3E");
-  mask:
-    var(--wave) 0 0 / 600px 60px repeat-x,
-    linear-gradient(#000, #000) 0 59px / 100% calc(100% - 59px) no-repeat;
-  transform: translateY(100%);
+  inset: 0;
+  animation: ai-sweep-y 1.2s cubic-bezier(0.45, 0, 0.2, 1) both;
 }
-.ai-water-back {
-  background: linear-gradient(
-    to top,
-    rgb(11 110 75 / 0.55),
-    rgb(43 176 119 / 0.38) 60%,
-    rgb(95 211 156 / 0.3)
-  );
-  animation:
-    ai-tide 1.2s cubic-bezier(0.3, 0.7, 0.3, 1) both,
-    ai-flow-back 1.2s linear both;
-}
-.ai-water-front {
-  background:
-    linear-gradient(to bottom, rgb(255 255 255 / 0.35), transparent 60px),
-    linear-gradient(to top, rgb(43 176 119 / 0.42), rgb(167 240 205 / 0.22));
-  backdrop-filter: blur(14px) saturate(1.7) brightness(1.05);
-  animation:
-    ai-tide-front 1.2s cubic-bezier(0.3, 0.7, 0.3, 1) both,
-    ai-flow-front 1.2s linear both;
-}
-/* rise to about 40% of the screen with a little overshoot, settle, then drain away */
-@keyframes ai-tide {
-  0% {
-    transform: translateY(100%);
-  }
-  38% {
-    transform: translateY(2%);
-  }
-  52% {
-    transform: translateY(8%);
-  }
-  100% {
-    transform: translateY(100%);
-  }
-}
-@keyframes ai-tide-front {
-  0% {
-    transform: translateY(100%);
-  }
-  34% {
-    transform: translateY(8%);
-  }
-  50% {
-    transform: translateY(13%);
-  }
-  100% {
-    transform: translateY(102%);
-  }
-}
-/* the crests flow sideways: the back one way, the front the other */
-@keyframes ai-flow-back {
-  from {
-    mask-position:
-      -300px 0,
-      0 59px;
-  }
-  to {
-    mask-position:
-      900px 0,
-      0 59px;
-  }
-}
-@keyframes ai-flow-front {
-  from {
-    mask-position:
-      0 0,
-      0 59px;
-  }
-  to {
-    mask-position:
-      -1200px 0,
-      0 59px;
-  }
-}
-/* the glass highlight riding on the front crest (moves with the mask, so it stays on the edge) */
-.ai-crest {
+.ai-sweep {
   position: absolute;
-  left: 0;
-  top: 0;
-  max-width: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: visible;
-  animation: ai-crest-flow 1.2s linear both;
+  filter: drop-shadow(0 0 10px rgb(43 176 119 / 0.85)) drop-shadow(0 0 28px rgb(95 211 156 / 0.5));
 }
-.ai-crest path {
+.ai-sweep-amp {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: ai-sweep-amp 1.2s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.ai-sweep path {
   fill: none;
-  stroke: rgb(255 255 255 / 0.95);
-  stroke-width: 2.5;
-  filter: drop-shadow(0 0 6px rgb(95 211 156 / 0.9));
+  stroke-linecap: round;
+  animation: ai-sweep-flow 1.2s linear both;
 }
-@keyframes ai-crest-flow {
-  from {
-    transform: translateX(0);
+.ai-sweep-line {
+  stroke: url(#ai-sweep-grad);
+  stroke-width: 3.5;
+}
+/* a wide, faint band around the line: the "glass" around the sound */
+.ai-sweep-band {
+  stroke: url(#ai-sweep-grad);
+  stroke-width: 34;
+  opacity: 0.14;
+}
+@keyframes ai-sweep-y {
+  0% {
+    transform: translateY(46vh);
+    opacity: 0;
   }
+  12% {
+    opacity: 1;
+  }
+  45% {
+    transform: translateY(0);
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(24vh);
+    opacity: 0;
+  }
+}
+@keyframes ai-sweep-amp {
+  0% {
+    transform: scale(0.15, 0.1);
+  }
+  40% {
+    transform: scale(1, 1.1);
+  }
+  60% {
+    transform: scale(1, 0.85);
+  }
+  100% {
+    transform: scale(1, 0.25);
+  }
+}
+/* one wavelength is 600 units: slide two of them for a smooth, seamless flow */
+@keyframes ai-sweep-flow {
   to {
     transform: translateX(-1200px);
   }
@@ -235,7 +197,7 @@ html.ai-bounce .ai-bounce-me {
   margin: 0 auto;
   height: clamp(220px, 27dvh, 300px); /* a little over 1/5, so a reply fits */
   /* 'backwards', not 'both': a filter held after the animation would stop the glass blur inside */
-  animation: ai-dock-in 0.7s 0.5s cubic-bezier(0.2, 1.25, 0.32, 1) backwards;
+  animation: ai-dock-in 0.7s 0.7s cubic-bezier(0.2, 1.25, 0.32, 1) backwards;
 }
 .ai-closing .ai-dock {
   animation: ai-dock-out 0.3s ease both;
@@ -442,20 +404,14 @@ html.ai-bounce .ai-bounce-me {
   }
 }
 .is-listening .ai-wave {
-  animation: ai-amp-loud 0.45s ease-in-out infinite alternate;
+  /* follow the voice: --ai-level (0 to 1) is set by Assistant.tsx from the mic loudness */
+  animation: none;
+  transform: scaleY(calc(0.5 + var(--ai-level, 0) * 1.8));
+  transition: transform 0.12s linear;
 }
 .is-thinking .ai-wave {
   animation: ai-amp 0.9s ease-in-out infinite alternate;
 }
-@keyframes ai-amp-loud {
-  from {
-    transform: scaleY(0.7);
-  }
-  to {
-    transform: scaleY(1.6);
-  }
-}
-
 /* ---------- Inside the panel ---------- */
 .ai-thread {
   position: relative; /* so a reply's offsetTop is measured from here */
@@ -546,32 +502,6 @@ html.ai-bounce .ai-bounce-me {
   background: color-mix(in srgb, var(--color-surface) 75%, transparent);
   border: 1px solid color-mix(in srgb, var(--color-accent) 20%, transparent);
 }
-.ai-lang {
-  display: flex;
-  flex-shrink: 0;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: 46px;
-  height: 38px;
-  padding: 0 6px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.1;
-  color: var(--color-accent-strong);
-  transition: background 0.2s;
-}
-.ai-lang:hover {
-  background: color-mix(in srgb, var(--color-ink-100) 80%, transparent);
-}
-.ai-lang-cap {
-  font-size: 8.5px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-ink-500);
-}
 .ai-note {
   flex-shrink: 0;
   padding: 4px 0 7px;
@@ -632,18 +562,29 @@ html.ai-bounce .ai-bounce-me {
 .ai-mic-on {
   color: #fff;
   background: var(--color-accent);
-  animation: ai-mic-pulse 1.2s ease-out infinite;
+  transition: box-shadow 0.1s linear; /* the ring follows the voice (inline style) */
+}
+.ai-icon-btn:disabled {
+  opacity: 0.7;
+}
+/* the blinking caret at the end of a reply that is typing itself out */
+.ai-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  border-radius: 1px;
+  background: var(--color-accent);
+  animation: ai-caret 0.8s steps(1) infinite;
+}
+@keyframes ai-caret {
+  50% {
+    opacity: 0;
+  }
 }
 .ai-mic-on:hover {
   background: var(--color-accent);
-}
-@keyframes ai-mic-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgb(43 176 119 / 0.55);
-  }
-  100% {
-    box-shadow: 0 0 0 14px rgb(43 176 119 / 0);
-  }
 }
 .ai-send {
   display: flex;
@@ -675,9 +616,4 @@ html[data-theme='dark'] .ai-panel {
   box-shadow:
     0 24px 60px -20px rgb(0 0 0 / 0.7),
     inset 0 1px 0 rgb(255 255 255 / 0.08);
-}
-html[data-theme='dark'] .ai-water-front {
-  background:
-    linear-gradient(to bottom, rgb(255 255 255 / 0.18), transparent 60px),
-    linear-gradient(to top, rgb(43 176 119 / 0.4), rgb(15 138 95 / 0.2));
 }

@@ -22,14 +22,23 @@ for (const width of [375, 1440]) {
   await page.waitForURL(`${base}/`)
   await page.waitForTimeout(2500)
   mkdirSync(`${out}/${width}`, { recursive: true })
+  // hold the app's 1.2 s "opening is over" timer, so the frames below can be taken slowly
+  await page.evaluate(() => {
+    const st = window.setTimeout
+    window.__held = []
+    window.setTimeout = (fn, ms, ...a) => (ms === 1200 ? (window.__held.push(fn), 0) : st(fn, ms, ...a))
+  })
   await page.click('[aria-label="Open Haatmilao AI"]:visible')
   // freeze every animation at exact moments (screenshots are slower than the 1.2 s burst)
-  await page.waitForSelector('.ai-water-front')
+  await page.waitForSelector('.ai-sweep')
   for (const at of [200, 380, 560, 800]) {
     await page.evaluate((ms) => document.getAnimations().forEach((a) => { a.pause(); a.currentTime = ms }), at)
     await page.screenshot({ path: `${out}/${width}/burst-${at}.png` })
   }
-  await page.evaluate(() => document.getAnimations().forEach((a) => a.play()))
+  await page.evaluate(() => {
+    document.getAnimations().forEach((a) => a.play())
+    window.__held.forEach((fn) => fn())
+  })
   await page.waitForTimeout(1600)
   const h = await page.evaluate(() => document.querySelector('.ai-dock')?.getBoundingClientRect().height)
   await page.screenshot({ path: `${out}/${width}/settled.png` })
