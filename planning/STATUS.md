@@ -1,7 +1,7 @@
 # Status: where everything is
 
 Updated after every big change, so anyone (or any new session) can see the current state at a glance.
-**Last updated: Wed 3 Dec 2026, end of day 2.** Deadline: **11:59 PM, Mon 8 Dec 2026** (5 days left).
+**Last updated: Wed 3 Dec 2026, evening (welcome page + glass theme live).** Deadline: **11:59 PM, Mon 8 Dec 2026** (5 days left).
 
 ## Live
 
@@ -53,6 +53,13 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 - **Browsers**: 2023+ Chrome/Edge/Firefox/Samsung Internet/Safari; older ones see an "update your browser" note.
   16 px fields (no iPhone zoom), light colour scheme forced.
 - **PWA**: installable, offline app shell, cached map tiles; reloads itself into new versions after a deploy.
+- **Welcome page** (3 Dec, evening): moving backdrop (fly-in, drift, tilt on phones / mouse on laptops; iPhone asks for
+  motion on the first tap that isn't a button), logo builds itself on the first ever visit, 3D feature ring of 9 cards
+  (auto-turn, swipe with momentum, tap a side card, arrows/keys; each card's scene plays when it reaches the front).
+  Spec + the 2 other options on record: `docs/superpowers/specs/2026-12-03-welcome-glass-design.md`.
+- **Liquid glass theme**: `glass` / `glass-strong` / `glass-lite` + `btn-primary` / `btn-glass` in `src/index.css`;
+  floating glass tab bar and sidebar; still backdrop behind every screen. Rules in `planning/DESIGN_GUIDE.md`.
+- **Tests**: `npm test` (Node's built-in runner, no extra package): ring maths, 5 tests.
 - **Logo**: A · Linked codes, full kit. App icons are `public/icons/*-v2.png` (rendered straight from `brand/` SVGs; iPhone uses the full-bleed `haatmilao-ios-icon.svg`). Fixed 3 Dec: icons had been exported as a plain white square.
 
 ## Not built yet (in order)

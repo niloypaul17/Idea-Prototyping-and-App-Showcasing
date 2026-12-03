@@ -37,7 +37,9 @@ NEXT GOALS (in this order; run `npm run build` after each step, then deploy and 
    - This is the main demo flow (IDEA.md). Backup demo: Ask → on-the-way helper → chat → QR → credits.
 2. Spare Minutes: "I have 10 free minutes at <place>" → show quick asks nearby that fit.
 3. Route Twins: match people with the same repeat_daily route; women-only option.
-4. /unslop pass on every screen (375 and 414 px), fix what it finds.
+4. /unslop pass on every screen (375 and 414 px), fix what it finds. (Welcome page + liquid glass theme are DONE and live
+   since 3 Dec evening; the design guide now allows glass + the listed motion. Relay/Spare/Route Twins cards on the welcome
+   ring say "Coming soon": remove that label as each one ships.)
 5. Evaluation script for ICRPSET (AI accuracy on a labelled set + response times from ai_requests) → numbers in README.
 6. README as a short project report with screenshots; update docs/screenshots.
 Workflow for each feature (see "Skills" in CLAUDE.md): superpowers:brainstorming (short) -> superpowers:writing-plans

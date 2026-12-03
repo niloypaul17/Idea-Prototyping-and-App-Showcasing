@@ -21,6 +21,8 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] User: Supabase project + keys in `.env.local`, Gemini key
 - [x] Database schema, SQL migrations, strict RLS, indexes
 - [x] Auth: email/password (+ Google), protected routes
+- [x] Welcome page redesign: moving tilt backdrop, logo build-up (first visit), 3D feature ring (9 cards, swipe, auto-turn)
+- [x] Liquid glass theme + Mac-style buttons across the app (floating glass tab bar / sidebar)
 
 ## Day 3: Thu 4 Dec (Core flow)
 

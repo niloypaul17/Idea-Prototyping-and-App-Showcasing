@@ -19,6 +19,25 @@ When a screen is finished, run `/unslop` on it as a final check.
 - **Type:** Inter Tight (interface, 400/500/600) + JetBrains Mono (ETAs, codes, credits, distances). Sentence case.
 - **Radius:** controls 10, cards 16, sheets 20. **Icons:** lucide, 18px, stroke 1.5.
 
+## Liquid glass + motion (set 3 Dec 2026, replaces the earlier "flat, no motion" rules)
+
+The user asked for a premium, Mac-like feel. Design + options on record: `docs/superpowers/specs/2026-12-03-welcome-glass-design.md`
+(built with approach 1: hand-written CSS 3D + SVG, no libraries; Motion and Three.js kept as options).
+
+- **Backdrop** (`src/components/Backdrop.tsx`): Dhaka-commute objects (QR squares, map pins, rickshaw wheels, bus tickets,
+  route dots, the logo's links) in 3 depth layers over soft green/amber washes. Welcome and sign-in: live (fly in, slow
+  drift, tilt/mouse parallax). App screens, About, Join: still.
+- **Glass surfaces** (utilities in `src/index.css`): `glass` (bars, panels, cards), `glass-strong` (forms, long text),
+  `glass-lite` (no blur; anything repeated down a list). Blur only on a few large surfaces per screen.
+- **Buttons:** `btn-primary` (green sheen, bright inner top edge, fine rim, 1 px press) and `btn-glass`. Radius 12.
+  Use the `Button` component in `ui.tsx`; it maps kinds to these.
+- **Navigation:** floating glass tab bar on phones (10 px above the safe area), floating glass sidebar on tablets/laptops.
+- **Motion allowed:** backdrop fly-in + drift + tilt; logo build-up on the first ever visit; the feature ring's slow
+  turn, swipe and per-card scene animation; one short entrance per page. Animate only transform/opacity.
+  Everything stops under "reduce motion"; the ring pauses on hover/focus.
+- **Still true:** one accent colour (rickshaw green), no emoji, no hype copy, lucide icons, 4 px grid, readable text
+  (≥ 4.5:1 on glass), no sideways scroll.
+
 ## Logo
 
 **Final: A · Linked codes** (chosen 3 Dec). Two rounded QR squares hooked like chain links: two people, one handshake, one relay.
@@ -35,14 +54,14 @@ Flat, one solid colour, works at 16px and in one colour. No gradient tile, spark
 ## Craft rules (from unslop)
 
 - **Spacing:** everything on a 4px grid; equal things get equal sizes; space inside a group is smaller than space between groups.
-- **Colour:** one neutral ramp for backgrounds, surfaces, borders and text; three text roles (primary, secondary, muted); one accent used rarely; semantic colours only for meaning. No hue gradients, gradient text, glows, coloured shadows or colour blobs.
+- **Colour:** one neutral ramp for backgrounds, surfaces, borders and text; three text roles (primary, secondary, muted); one accent used rarely; semantic colours only for meaning. No gradient text or neon glows. (Glass sheens, soft backdrop washes and the button's green shadow are allowed: see Liquid glass.)
 - **Icons:** lucide only, one size (18px) and one stroke (1.5), coloured like their text. No emoji in the interface.
 - **Copy:** says what the app does in plain words; no exclamation marks; no "Welcome back! 👋"; short labels; no hype words (supercharge, seamless, unlock, magic, AI-powered everywhere); no invented claims; realistic demo data.
 - **Type:** one family (plus at most a mono for figures); weights 400/500, 600 rarely; sentence case, no uppercase tracked labels; `tabular-nums` for numbers.
 - **Layout:** one primary and at most one secondary action per screen.
 - **Details:** nested radius (inner = outer − padding); controls 8–10, cards 12–16; quiet hairline borders; visible focus ring; stat cards are just label + number + comparison.
 - **Visuals:** no decorative blobs, orbs, robots or holographic brains. Richness comes from real content: avatars, a well-drawn chart, the AI result itself.
-- **Motion:** no looping pulse or float, no `transition-all`, no hover scale on cards; name transitions (`transition-colors`); one easing curve; at most one short entrance on load.
+- **Motion:** only the motion listed under Liquid glass + motion; no `transition-all`, no hover scale on cards; name transitions (`transition-colors`); one easing curve (`--ease-out`).
 
 ## Template check
 
