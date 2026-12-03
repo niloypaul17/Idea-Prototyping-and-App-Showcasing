@@ -91,6 +91,9 @@ for (const width of widths) {
 
   await page.goto(`${base}/route`)
   await shot('05-my-way')
+  await page.locator('text=Route Twins').first().scrollIntoViewIfNeeded().catch(() => {})
+  await page.waitForTimeout(800)
+  await shot('18-route-twins')
   await page.goto(`${base}/wallet`)
   await shot('06-credits')
   await page.goto(`${base}/me`)

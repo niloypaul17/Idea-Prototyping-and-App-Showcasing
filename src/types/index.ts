@@ -111,6 +111,8 @@ export interface Trip {
   leaves_at: string
   repeat_daily: boolean
   active: boolean
+  twins: boolean // Route Twins switched on for this trip
+  twins_women_only: boolean
 }
 
 export interface Suggestion {

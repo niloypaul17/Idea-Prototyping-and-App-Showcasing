@@ -17,6 +17,7 @@ import {
   inputClass,
 } from '../components/ui'
 import { MyRelays } from '../components/MyRelays'
+import { RouteTwins } from '../components/RouteTwins'
 import type { LatLng, Post, Trip } from '../types'
 
 const MODES = [
@@ -122,6 +123,9 @@ export default function MyWay() {
               className="h-[34dvh] min-h-52 md:h-[40dvh] md:rounded-2xl"
             />
           </div>
+          <section className="px-4 pt-4">
+            <RouteTwins trip={trip} onTripChange={load} />
+          </section>
           <section className="space-y-2 px-4 pt-4">
             <p className="text-[13px] font-medium text-ink-700">
               Requests within 600 m of your route

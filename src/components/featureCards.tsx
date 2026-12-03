@@ -108,7 +108,6 @@ export const FEATURES: Feature[] = [
     label: 'Route Twins',
     title: 'Same route, every day',
     line: 'Meet people who take your bus, with a women-only option.',
-    soon: true,
     scene: TwinsScene,
   },
 ]

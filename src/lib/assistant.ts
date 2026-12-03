@@ -5,7 +5,16 @@ import { supabase } from './supabase'
 export type AssistantAction =
   | {
       type: 'navigate'
-      to: '/' | '/route' | '/new' | '/wallet' | '/me' | '/about' | '/opportunities' | '/history'
+      to:
+        | '/'
+        | '/route'
+        | '/new'
+        | '/wallet'
+        | '/me'
+        | '/about'
+        | '/opportunities'
+        | '/history'
+        | '/spare'
     }
   | { type: 'draft_request'; text: string }
 
@@ -25,6 +34,7 @@ const PAGES: Record<string, string> = {
   '/about': 'About & impact',
   '/opportunities': 'Opportunities',
   '/history': 'History',
+  '/spare': 'Spare minutes',
 }
 export const pageName = (to: string) => PAGES[to] ?? null
 

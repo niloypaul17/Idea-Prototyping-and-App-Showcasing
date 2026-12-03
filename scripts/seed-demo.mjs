@@ -57,7 +57,9 @@ const posts = [
 ]
 
 const trips = {
-  rafi: { from_label: 'Kuril bus stop', from_lat: 23.8205, from_lng: 90.421, to_label: 'Kuratoli gate', to_lat: 23.824, to_lng: 90.43, mode: 'walk', leaves_in: 5 },
+  // Mitu and Rafi make the same walk every day around the same time, with Route Twins on: a demo pair
+  rafi: { from_label: 'Kuril bus stop', from_lat: 23.8205, from_lng: 90.421, to_label: 'Kuratoli gate', to_lat: 23.824, to_lng: 90.43, mode: 'walk', leaves_in: 5, twins: true },
+  mitu: { from_label: 'Kuril flyover stop', from_lat: 23.8209, from_lng: 90.4216, to_label: 'AIUB gate', to_lat: 23.8236, to_lng: 90.4295, mode: 'walk', leaves_in: 12, twins: true },
   arif: { from_label: 'Bashundhara gate', from_lat: 23.8155, from_lng: 90.4255, to_label: 'AIUB', to_lat: 23.8223, to_lng: 90.4273, mode: 'bus', leaves_in: 15 },
   nusrat: { from_label: 'AIUB', from_lat: 23.8223, from_lng: 90.4273, to_label: 'Kurmitola Hospital', to_lat: 23.8185, to_lng: 90.4092, mode: 'rickshaw', leaves_in: 30 },
 }
