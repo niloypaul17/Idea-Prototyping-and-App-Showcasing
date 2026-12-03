@@ -27,7 +27,7 @@ The user asked for a premium, Mac-like feel. Design + options on record: `docs/s
 - **Backdrop** (`src/components/Backdrop.tsx`): Dhaka-commute objects (QR squares, map pins, rickshaw wheels, bus tickets,
   route dots, the logo's links) in 3 depth layers over soft green/amber washes. Welcome and sign-in: live (fly in, slow
   drift, tilt/mouse parallax). App screens, About, Join: still.
-- **Glass surfaces** (utilities in `src/index.css`): `glass` (bars, panels, cards), `glass-strong` (forms, long text),
+- **Glass surfaces** (utilities in `src/index.css`), clear not misty (diagonal shine, see-through middle, 6 px blur, bright edges; dark mode = see-through dark tint, never a light-gray fill): `glass` (bars, panels, cards), `glass-strong` (forms, long text),
   `glass-lite` (no blur; anything repeated down a list). Blur only on a few large surfaces per screen.
 - **Buttons:** `btn-primary` = graphite glass (dark sheen, bright inner top edge, fine rim, 1 px press), `btn-glass` =
   frosted white. Radius 12. Green is the brand colour (logo, route lines, small highlights), not a button colour.
