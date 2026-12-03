@@ -33,7 +33,7 @@ export function AppShell() {
       <Backdrop live={false} />
       <SideNav />
       <TopBar />
-      <main className="mx-auto w-full max-w-[480px] pb-[calc(92px+env(safe-area-inset-bottom))] md:mx-0 md:max-w-none md:flex-1 md:pb-0">
+      <main className="ai-bounce-me mx-auto w-full max-w-[480px] pb-[calc(92px+env(safe-area-inset-bottom))] md:mx-0 md:max-w-none md:flex-1 md:pb-0">
         <Outlet />
       </main>
       <BottomNav />
@@ -45,7 +45,7 @@ export function AppShell() {
 // Phones: a slim glass bar on top with the animated logo (the handshake plays here too).
 function TopBar() {
   return (
-    <header className="sticky top-0 z-[900] px-3 pt-[calc(8px+env(safe-area-inset-top))] md:hidden">
+    <header className="ai-bounce-me sticky top-0 z-[900] px-3 pt-[calc(8px+env(safe-area-inset-top))] md:hidden">
       <div className="glass mx-auto flex h-12 max-w-[456px] items-center rounded-[18px] px-3">
         <LogoAssemble size={26} inline />
         <div className="ml-auto flex items-center gap-1.5">
@@ -60,7 +60,7 @@ function TopBar() {
 function BottomNav() {
   return (
     <nav
-      className="fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-[1000] mx-auto w-[calc(100%-24px)] max-w-[456px] md:hidden"
+      className="ai-bounce-me fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-[1000] mx-auto w-[calc(100%-24px)] max-w-[456px] md:hidden"
       aria-label="Main"
     >
       <ul className="glass grid h-[64px] grid-cols-5 rounded-[22px]">
@@ -102,7 +102,7 @@ function SideNav() {
     { to: '/about', label: 'About & impact', icon: Info },
   ]
   return (
-    <aside className="glass sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-24px)] w-60 shrink-0 flex-col rounded-[22px] px-3 py-5 md:flex lg:w-64">
+    <aside className="ai-bounce-me glass sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-24px)] w-60 shrink-0 flex-col rounded-[22px] px-3 py-5 md:flex lg:w-64">
       <div className="flex items-center px-2">
         <LogoAssemble size={30} inline />
         <StreakChip className="ml-auto" />
