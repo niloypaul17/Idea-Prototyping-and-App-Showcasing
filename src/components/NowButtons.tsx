@@ -1,10 +1,10 @@
 // The two "right now" buttons (owner, 3 Dec), the same look everywhere so they're easy to spot:
-//   Active now (green pulse icon, with a count): helps, relay legs and tours still going on -> /active
-//   Quick scan (amber radar icon): open requests near you, from any circle that shares them -> /scan
+//   Active now (green linked-squares icon, with a count): helps, relay legs and tours still going on -> /active
+//   Quick scan (amber ripple icon): open requests near you, from any circle that shares them -> /scan
 // NowTiles = two big cards on Home · NowIcons = small buttons in the phone top bar ·
 // NowRows = two rows at the top of the laptop sidebar.
 import { NavLink, Link } from 'react-router'
-import { Activity, Radar } from 'lucide-react'
+import { ActiveGlyph, ScanGlyph } from './NowGlyphs'
 import { useActive } from '../hooks/useActive'
 
 // coloured icon chip: green for Active now, amber for Quick scan
@@ -35,7 +35,7 @@ export function NowTiles() {
         <span
           className={`relative flex size-11 shrink-0 items-center justify-center rounded-[12px] ${CHIP.active}`}
         >
-          <Activity size={21} strokeWidth={1.8} />
+          <ActiveGlyph size={22} />
           <Badge count={count} className="absolute -top-1.5 -right-1.5" />
         </span>
         <span className="min-w-0">
@@ -52,7 +52,7 @@ export function NowTiles() {
         <span
           className={`flex size-11 shrink-0 items-center justify-center rounded-[12px] ${CHIP.scan}`}
         >
-          <Radar size={21} strokeWidth={1.8} />
+          <ScanGlyph size={22} />
         </span>
         <span className="min-w-0">
           <span className="block text-[15px] font-semibold text-ink-950">Quick scan</span>
@@ -72,7 +72,7 @@ export function NowIcons() {
         aria-label={`Active now: ${count} going on`}
         className={`relative flex size-8 items-center justify-center rounded-full ${CHIP.active}`}
       >
-        <Activity size={16} strokeWidth={2} />
+        <ActiveGlyph size={17} />
         <Badge count={count} className="absolute -top-1 -right-1.5" />
       </Link>
       <Link
@@ -80,7 +80,7 @@ export function NowIcons() {
         aria-label="Quick scan: help nearby"
         className={`flex size-8 items-center justify-center rounded-full ${CHIP.scan}`}
       >
-        <Radar size={16} strokeWidth={2} />
+        <ScanGlyph size={17} />
       </Link>
     </>
   )
@@ -99,7 +99,7 @@ export function NowRows() {
       <li>
         <NavLink to="/active" className={row}>
           <span className={`flex size-6 items-center justify-center rounded-[7px] ${CHIP.active}`}>
-            <Activity size={14} strokeWidth={2} />
+            <ActiveGlyph size={15} />
           </span>
           Active now
           <Badge count={count} className="ml-auto" />
@@ -108,7 +108,7 @@ export function NowRows() {
       <li>
         <NavLink to="/scan" className={row}>
           <span className={`flex size-6 items-center justify-center rounded-[7px] ${CHIP.scan}`}>
-            <Radar size={14} strokeWidth={2} />
+            <ScanGlyph size={15} />
           </span>
           Quick scan
         </NavLink>

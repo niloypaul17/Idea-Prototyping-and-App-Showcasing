@@ -1,7 +1,8 @@
 // Active now: everything you're part of that is still going on (helps, relay legs, tours), the
 // things that need you first. Data: useActive (loaded once in AppShell), rules: src/lib/active.ts.
 import { Link } from 'react-router'
-import { ChevronRight, HandHeart, Mountain, Package, Radar } from 'lucide-react'
+import { ChevronRight, HandHeart, Mountain, Package } from 'lucide-react'
+import { ScanGlyph } from '../components/NowGlyphs'
 import { useActive } from '../hooks/useActive'
 import type { ActiveKind } from '../lib/active'
 import { Card, PageHeader, Spinner } from '../components/ui'
@@ -38,7 +39,7 @@ export default function Active() {
             </p>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <Link to="/scan" className="btn-glass h-11 text-sm">
-                <Radar size={17} strokeWidth={1.7} />
+                <ScanGlyph size={18} />
                 Quick scan
               </Link>
               <Link to="/tours" className="btn-glass h-11 text-sm">
