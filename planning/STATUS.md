@@ -175,7 +175,8 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 - **Active now + Quick scan** (3 Dec, late): `/active` lists helps, relay legs and tours still going on (`src/lib/active.ts`,
   tested; loaded once by `ActiveProvider`); `/scan` lists open requests near you from any circle that shares them
   (migration `20261205100000_quick_scan.sql`: `open_nearby`, new post visibility rule, `quick_scan`, `set_open_nearby`;
-  SQL test `tests/sql/quick_scan.test.sql`). Ask has the "Also show to people nearby" switch. Buttons: `NowButtons.tsx`.
+  SQL test `tests/sql/quick_scan.test.sql`, passed 3 Dec on the live database). Ask has the "Also show to people nearby"
+  switch. Buttons: `NowButtons.tsx`. Migration applied 3 Dec.
   Plan: `planning/plans/2026-12-03-active-now-and-quick-scan.md`.
 
 ## Not built yet (in order)
