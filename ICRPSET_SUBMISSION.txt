@@ -5,21 +5,98 @@ Haatmilao: AI-Powered Peer Help That Rides Along Your Day
 
 DESCRIPTION
 -----------
-Haatmilao (Bangla হাত মেলাও, "shake hands") is a location-based peer help app. Its main
-objective is to connect people who need help with people who can give it, using the
-trips they already make and the time they already have.
+Haatmilao (Bangla হাত মেলাও, "shake hands") is a location-based peer help app for
+students and city people in Bangladesh. Its main objective is to connect people who
+need help with people who can give it, using the trips they already make and the time
+they already have.
 
 Most help apps only look at who is nearby right now. Haatmilao also looks at where
-people are going and when, so help can happen without anyone making an extra trip.
+people are going and when, so help happens on the way, without anyone making an extra
+trip.
 
-How it works:
-- Post a request by typing or speaking in Bangla, English or Banglish. The AI turns it
-  into a clear request.
-- The app finds the best helpers by their route, time, skills and rating.
-- Items can travel through a Relay Chain, handed from one commuter to the next, each
-  already going part of the way.
-- Every help is confirmed with a QR handshake, which proves both people really met.
-- Help is paid in time credits, never money, so anyone can take part.
 
-Haatmilao is free, works on any phone or computer, and protects privacy: your exact
-location is shared only with the person you are matched with.
+THE PROBLEM
+-----------
+Every day people face small problems that someone nearby could easily solve: a charger
+left at the hostel, lunch or medicine to send across the city, a question about an
+assignment, a fair CNG fare, someone to travel home with. Today this help is scattered
+across Facebook groups, with no trust, no proof and no matching by place or time.
+Paid services cost money that many students don't have.
+
+
+HOW HAATMILAO HELPS
+-------------------
+Ask in your own words
+  Type or speak your request in Bangla, English or Banglish. The AI understands it
+  and turns it into a clear request with the right category, urgency and time.
+
+Help on the way
+  The app finds helpers whose daily route passes your request, and explains in one
+  line why each person is a good match.
+
+Relay Chain
+  Items travel across the campus or city by being handed from one commuter to the
+  next, each one already going part of the way. The app plans the whole chain.
+
+Route Twins
+  Find people who make the same trip as you at the same time every day, to travel
+  together. There is a women-only option.
+
+Spare Minutes
+  Waiting at a bus stop or between classes? The app shows small tasks and quick
+  questions about the place that fit the minutes you have.
+
+QR Handshake
+  Every help ends with a handshake: one person shows a QR code and the other scans
+  it. This proves the help really happened, and it gives the app its name.
+
+Time credits, never money
+  Help is paid in time credits (1 credit = about 15 minutes of help). Credits are
+  held safely until the handshake, so the system is fair and anyone can take part.
+
+More in the app
+  - Live map of requests and offers near you
+  - Chat with photos on every request, and ratings after help
+  - Circles for campuses, offices and neighbourhoods
+  - Opportunities: jobs, internships and rooms to rent
+  - Tours: plan trips with friends and split costs
+  - Haatmilao AI assistant that answers questions, with voice input
+  - Helping streaks, history and a Proof of Help profile
+
+
+SAFETY AND PRIVACY
+------------------
+- Your exact location is shown only to the person you are matched with.
+- The AI checks requests for scams and unsafe content.
+- Report, block and admin tools keep each community safe.
+- You can delete your account and data at any time.
+
+
+SDG IMPACT
+----------
+SDG 4  Quality Education: peer study help and skill sharing
+SDG 5  Gender Equality: women-only matching for safer travel
+SDG 8  Decent Work: free access to jobs, internships and small work
+SDG 10 Reduced Inequalities: time credits, so help never depends on money
+SDG 11 Sustainable Cities and Communities: neighbours helping neighbours
+SDG 13 Climate Action: help on trips people already make, so fewer extra rides
+
+
+BUILT WITH
+----------
+- React, Vite and TypeScript: the app, installable on any phone or computer (PWA)
+- Tailwind CSS: design
+- Supabase: database (PostgreSQL), login, real-time updates, file storage and
+  server functions
+- Google Gemini AI, with Groq as a backup: request understanding, voice to text and
+  the assistant
+- OpenStreetMap and Leaflet: maps
+- Vercel: hosting
+
+Everything is built with free and open-source tools.
+
+
+LINKS
+-----
+Live app:    https://haatmilao.vercel.app
+Source code: https://github.com/niloypaul17/Idea-Prototyping-and-App-Showcasing
