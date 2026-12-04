@@ -1,6 +1,6 @@
 === NEXT SESSION PROMPT (paste this to start the next session) ===
-Written: late night, Thu 3 Dec 2026 (for Fri 4 Dec)
-Days left after Fri 4 Dec: 4 (Sat 5, Sun 6, Mon 7, Tue 8). Submit well before the deadline.
+Written: end of day, Fri 4 Dec 2026 (for Sat 5 Dec)
+Days left after Sat 5 Dec: 3 (Sun 6, Mon 7, Tue 8). Submit well before the deadline.
 Deadline: 11:59 PM, Tue 8 Dec 2026.
 
 We are continuing "Haatmilao" (হাত মেলাও, "shake hands") for JARVIS 5.0 (Track 3) and ICRPSET 2026, in
@@ -84,7 +84,9 @@ WHERE WE ARE (all built, tested and deployed; 89 unit tests pass)
 - Done 4 Dec, night: TESTING MODE. Nobody new can register (the database refuses; main admins can invite one email
   with allow_signup). A "Haatmilao is in testing" popup on the welcome and sign-in pages; all buttons stay visible.
   Terms and privacy page at /terms. To reopen registration: see STATUS.md.
-- Not yet checked on a real phone: the lens with a finger, the fold into the sign-in ring, the top-bar icons, the panels.
+- Done 4 Dec, end of day: Settings → "Delete my account" is a red pill; "Delete forever" is solid red.
+- Not yet checked on a real phone: the lens with a finger, the fold into the sign-in ring, the top-bar icons, the panels,
+  the admin screens and the testing popup.
 - scripts/screenshots.mjs stops at "Delete my account" (older issue: the button moved to Settings); fix when needed.
 
 IDEAS FOR WHAT'S LEFT (only when I say so)
@@ -105,6 +107,7 @@ THINGS I STILL HAVE TO DO MYSELF
   Redirect URLs https://haatmilao.vercel.app/** and http://localhost:5173/** → Save.
 - Check ICRPSET registration + payment and that the team entry matches the repo.
 - Look at the new Home, Settings, Active now and Quick scan on my phone and laptop; say what to change.
+- Try the admin panel (arnob.admin@haatmilao.test) and the circle admin (nusrat.demo) on my phone.
 - Try the welcome lens and the Sign in / Sign up morph on my phone and laptop; decide what Apple / Google do.
 - Try Quick scan on my phone (allow location) and Haatmilao AI voice typing in Bangla/Banglish.
 - Try Tours with 2 friends.

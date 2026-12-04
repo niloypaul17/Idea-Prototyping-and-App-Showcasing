@@ -1,7 +1,7 @@
 # Status: where everything is
 
 Updated after every big change, so anyone (or any new session) can see the current state at a glance.
-**Last updated: Fri 4 Dec 2026, night (testing mode: registration closed in the database, testing popup, Terms and privacy page; before that the admin panels).** Deadline: **11:59 PM, Tue 8 Dec 2026** (4 days left).
+**Last updated: Fri 4 Dec 2026, end of day (red Delete buttons in Settings; testing mode: registration closed in the database, testing popup, Terms and privacy page; before that the admin panels).** Deadline: **11:59 PM, Tue 8 Dec 2026** (4 days left).
 
 ## Live
 
@@ -140,7 +140,7 @@ delete from public.app_admins where email like '%.admin@haatmilao.test';
   Quick questions about a place (`place_questions` / `place_answers`): one-line answers, once each, not your own,
   max 5 open, close after 3 h, older answers fade. No credits (nothing to game). Migration
   `20261204130000_spare_minutes.sql`. E2E: `node scripts/e2e-spare.mjs`.
-- **Delete my account** (3 Dec, night): Me → "Delete my account" → type DELETE. Edge Function `delete-account`
+- **Delete my account** (3 Dec, night; moved to Settings, red buttons 4 Dec): Settings → red "Delete my account" pill → type DELETE → solid red "Delete forever". Edge Function `delete-account`
   checks the caller's own token, refuses while a help/relay is in progress (`account_blockers`), removes their CVs,
   CVs sent to their listings and their chat photos, then deletes the auth user (database cascades the rest).
   `posts.requester_id/helper_id` now `on delete set null` so the other person keeps their history.

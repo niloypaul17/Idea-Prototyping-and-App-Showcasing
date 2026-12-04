@@ -73,6 +73,7 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] **Active now** (/active: helps, relay legs, tours going on) + **Quick scan** (/scan: requests near you from any circle that shares them; opt-in, urgent by default; migration + SQL test) on Home, phone top bar and sidebar; sidebar shows them only off Home with a slide-open animation; own icons drawn from the logo (3 Dec, late)
 - [x] Home bottom as matching frosted panels (In progress / Nearby now) (3 Dec, late)
 - [x] **Admin panels** (4 Dec): report and block for everyone, circle admin (reports, members, announcements), main admin (people, circles, reports, bans, notice); other people's credits made private
+- [x] Delete account buttons in red (Settings pill + solid "Delete forever") (4 Dec)
 - [x] **Testing mode** (4 Dec): registration closed by the database, testing popup on welcome and sign in, Terms and privacy page
 - [ ] Real admin emails from the owner → swap into `app_admins` (SQL in STATUS.md)
 - [ ] Groq fallback key added (user) and tested

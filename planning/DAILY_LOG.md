@@ -2,6 +2,43 @@
 
 One entry per working day, newest first. Written when the user says "stop for the day".
 
+## Day 4: Fri 4 Dec 2026
+
+**Done**
+
+- Welcome and sign in polished (plan `planning/plans/2026-12-04-welcome-auth-polish.md`):
+  - Liquid theme lens: a small oval blob with a clear-glass rim that shows the page in the other theme.
+  - Sign in / Sign up: the cards fold into icon tiles on a spinning ring, then glide onto the sign-in ring.
+    Back plays it backwards. The logo loop runs in the ring's middle.
+  - Fixes: second sign in after coming back, PC lens, email sheet ✕, phone taps.
+  - Speed pass (measured): welcome 3 → 21 fps, sign in 8 → 37 fps at phone speed.
+- **Admin panels** (plan `planning/plans/2026-12-04-admin-panels.md`):
+  - Report and block for everyone.
+  - Circle admin (/circle-admin/<id>): reports, members, announcements.
+  - Main admin (/admin): people, circles, reports, ban/unban with a reason, notice for everyone.
+  - Main admins are Arnob and Niloy (demo emails for now). Banned people see a suspended screen.
+  - Others' credit balances made private. Admins never see emails, chats, locations, CVs or credits.
+- **Testing mode**:
+  - Nobody new can register (database trigger; a main admin can invite one email).
+  - "Haatmilao is in testing" popup on the welcome and sign-in pages. Every button stays visible.
+  - Terms and privacy page (/terms), linked from the popup and About.
+- Delete account: the Settings button and "Delete forever" are now red.
+- All tests pass: 89 unit tests, the SQL tests and the e2e scripts (flow, admin, relay, delete account).
+  Everything deployed and pushed as Arnob-HRes.
+
+**Not done / waiting**
+
+- Real admin emails from the owner (swap SQL in STATUS.md).
+- Not yet checked on a real phone: the lens with a finger, the fold, the admin screens and the testing popup.
+- /unslop full pass, AI eval re-run, README report, user test, demo video, submission.
+- User: Groq key, Supabase URL configuration, ICRPSET registration check.
+- `scripts/screenshots.mjs` still stops at "Delete my account" (the button moved to Settings).
+
+**Notes**
+
+- Owner: don't hide buttons or features in testing mode; only block registration.
+- After a deploy the installed app (PWA) may show the old version until it is reloaded once or twice.
+
 ## Day 3: Thu 3 Dec 2026 (late session; the Day 2 heading below should read Thu, not Wed)
 
 **Done**
