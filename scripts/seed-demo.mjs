@@ -104,4 +104,28 @@ for (const [key, t] of Object.entries(trips)) {
   console.log(`✔ trip: ${people.find((p) => p.key === key).name}, ${t.from_label} → ${t.to_label}`)
 }
 
+// Main admins (demo accounts until the team's real emails replace them in app_admins), and a circle
+// admin for AIUB Campus so the circle admin screen can be shown: Nusrat.
+const adminPeople = [
+  { email: 'arnob.admin@haatmilao.test', name: 'Arnob Sarker Supta' },
+  { email: 'niloy.admin@haatmilao.test', name: 'Niloy Paul' },
+]
+const admins = []
+for (const a of adminPeople) {
+  const u = await demoUser(env, a)
+  must(await u.client.rpc('join_circle', { p_code: 'AIUB26' }), `join ${a.email}`)
+  must(await u.client.from('profiles').update({ full_name: a.name }).eq('id', u.id), `profile ${a.email}`)
+  admins.push(u)
+  console.log(`✔ main admin: ${a.name}`)
+}
+must(
+  await admins[0].client.rpc('set_member_role', {
+    p_circle: circleId,
+    p_user: users.nusrat.id,
+    p_role: 'admin',
+  }),
+  'Nusrat circle admin',
+)
+console.log('✔ circle admin: Nusrat Jahan (AIUB Campus)')
+
 console.log('\nDemo data ready. Sign in as any demo person with DEMO_PASSWORD, e.g. mitu.demo@haatmilao.test')
