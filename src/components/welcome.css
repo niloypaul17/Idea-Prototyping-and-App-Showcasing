@@ -606,9 +606,10 @@
   opacity: 0;
   transition: opacity 0.25s ease;
 }
-/* the flying logo stays above the folding cards */
+/* the flying logo stays above the folding cards, only while it flies: after landing it must sit under
+   the theme lens again, or the lens could not show it in the other theme */
 .welcome-leaving [data-hero-logo],
-.welcome-back [data-hero-logo] {
+.welcome-logo-still [data-hero-logo] {
   position: relative;
   z-index: 60;
 }
