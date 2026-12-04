@@ -43,6 +43,7 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] Dashboard, profile, About/Impact page (problem, solution, SDGs)
 - [x] Seed script with realistic demo data
 - [x] PWA (vite-plugin-pwa), app icon
+- [x] Polish (4 Dec): liquid theme lens on welcome, icon-ring sign in / sign up, concentric corners, trimmed phone Home, AI panel during the wave
 - [ ] `/unslop` pass on every screen; check at 375px and 414px (first check done 3 Dec: no sideways scroll, screenshots in `docs/screenshots/`; full pass after the innovations)
 - [x] Works on every device and browser: phone design kept at 375–414 px, side nav + list/map split on tablets and laptops (3 Dec)
 - [x] App reloads itself into new versions after a deploy (3 Dec)

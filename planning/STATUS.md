@@ -1,7 +1,7 @@
 # Status: where everything is
 
 Updated after every big change, so anyone (or any new session) can see the current state at a glance.
-**Last updated: Thu 3 Dec 2026, late night (Tours with tour credits; calmer Home; water-drop AI opening; sign-out / delete animation; clearer glass).** Deadline: **11:59 PM, Tue 8 Dec 2026** (5 days left).
+**Last updated: Fri 4 Dec 2026 (liquid theme lens on welcome; icon-ring sign in / sign up; concentric corners; trimmed phone Home; AI panel during the wave).** Deadline: **11:59 PM, Tue 8 Dec 2026** (4 days left).
 
 ## Live
 
@@ -37,7 +37,7 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 | End-to-end backend test             | `node scripts/e2e-flow.mjs`                                                                            |
 | End-to-end Opportunities test       | `node scripts/e2e-opportunities.mjs` (apply, private CV, shortlist; cleans up after itself)            |
 | Haatmilao AI evaluation (24 cases)  | `node scripts/eval-assistant.mjs` → `docs/eval/assistant-eval.json` (last: 24/24)                     |
-| Unit tests (66)                     | `npm test`                                                                                             |
+| Unit tests (86)                     | `npm test`                                                                                             |
 | Tours: SQL rules test (rolled back) | `npx supabase db query --remote --yes -f tests/sql/tours.test.sql` (no output = all checks passed)     |
 | End-to-end Tours test               | `node scripts/e2e-tours.mjs` (Mitu plans a tour, Rafi sees the invite; deletes the tour after)         |
 | E2E: delete account / spare / twins | `node scripts/e2e-delete-account.mjs` (throwaway account) · `node scripts/e2e-spare.mjs` · `node scripts/e2e-twins.mjs` |
@@ -57,6 +57,11 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 - **Screens**: welcome, sign in/up, circles (join/create), Nearby (map + list + filters), Ask (text/voice → AI card),
   request page (suggestions, accept, live chat + photos, QR handshake, rating), My way, Credits, Me (Proof of Help),
   About & impact (live numbers, SDGs).
+- **Welcome + sign in (4 Dec)**: liquid theme lens (`ThemeLens.tsx`, `src/lib/lens.ts`): a blob that follows
+  the cursor or finger and shows the page in the other theme (a second inert copy of the page under
+  `data-scope`; its ring is driven by the real one). Sign in / Sign up: the feature cards morph into a turning
+  icon ring (`src/lib/morph.ts` view transition, `IconOrbit.tsx`, `src/lib/orbit.ts`). Apple and Google
+  buttons are shown only (no action yet). Email opens a glass sheet with the form.
 - **Devices**: phones < 768 px use the competition design (375–414 px, bottom nav), checked down to 320 px;
   tablets/laptops get a side nav, wider pages, list + map split. No sideways scroll at any width tested.
 - **Browsers**: 2023+ Chrome/Edge/Firefox/Samsung Internet/Safari; older ones see an "update your browser" note.

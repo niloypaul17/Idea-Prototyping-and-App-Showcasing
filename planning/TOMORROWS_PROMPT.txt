@@ -44,7 +44,7 @@ MY STANDING RULES
 - Mobile-first at 375–414 px, no sideways scroll; also good on laptops.
 - After every big change: update planning/STATUS.md, tick planning/ROADMAP.md, refresh this file.
 
-WHERE WE ARE (all built, tested and deployed; 78 unit tests pass)
+WHERE WE ARE (all built, tested and deployed; 86 unit tests pass)
 - Core: on-the-way matching, escrow time credits, QR handshake, ratings, trips, realtime chat with photos
   (Supabase with strict RLS; scripts/e2e-flow.mjs passes).
 - Innovations: Relay Chain, helping streak, Haatmilao AI (5 safety layers, voice in Bangla/English/Banglish),
@@ -57,7 +57,17 @@ WHERE WE ARE (all built, tested and deployed; 78 unit tests pass)
   - Home is calmer; its two lists are matching frosted panels.
   - Active now (/active) and Quick scan (/scan, migration 20261205100000_quick_scan.sql applied and its SQL
     test passed) have our own icons drawn from the logo; the sidebar shows them only when not on Home.
-- Not yet checked on a real phone: the top-bar icons (may be crowded at 375 px), the panels, the sidebar animation.
+- Done 4 Dec (plan: planning/plans/2026-12-04-welcome-auth-polish.md):
+  - Welcome: liquid theme lens. A blob follows the cursor (or finger) and shows the page in the other theme
+    (ThemeLens.tsx, src/lib/lens.ts; theme CSS also works under data-scope="dark|light").
+  - Sign in / Sign up: the feature cards morph into a turning icon ring (view transition, src/lib/morph.ts,
+    IconOrbit.tsx). Buttons: Apple and Google are shown only (no action yet; owner decides later), and Email
+    opens a glass sheet with the form. A top button switches between sign in and sign up.
+  - Concentric corners (inner radius = outer − gap) on cards, panels, segments, bottom bar, QR card.
+  - Home on phones: no Active now / Quick scan tiles and no My way card (they are in the top and bottom bars).
+  - Haatmilao AI: the panel rises 0.2 s into the wave, while the rings still spread.
+- Not yet checked on a real phone: the lens with a finger, the card → icon morph, the top-bar icons, the panels.
+- scripts/screenshots.mjs stops at "Delete my account" (older issue: the button moved to Settings); fix when needed.
 
 IDEAS FOR WHAT'S LEFT (only when I say so)
 1. /unslop pass on every screen.
@@ -76,6 +86,7 @@ THINGS I STILL HAVE TO DO MYSELF
   Redirect URLs https://haatmilao.vercel.app/** and http://localhost:5173/** → Save.
 - Check ICRPSET registration + payment and that the team entry matches the repo.
 - Look at the new Home, Settings, Active now and Quick scan on my phone and laptop; say what to change.
+- Try the welcome lens and the Sign in / Sign up morph on my phone and laptop; decide what Apple / Google do.
 - Try Quick scan on my phone (allow location) and Haatmilao AI voice typing in Bangla/Banglish.
 - Try Tours with 2 friends.
 - Later: test on a real phone over mobile data; small user test with 3–5 people.
