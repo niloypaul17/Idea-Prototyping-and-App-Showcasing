@@ -57,7 +57,8 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] Minigames (5 Dec): six daily games, game streak (wins only), points, badges, weekly circle leaderboard, +1 credit per 7 game days; eye-catching Games card on Home; glowing Active now with a glowing dot
 - [x] Welcome blob (lens) removed; Nearby map smaller with rounded corners; spinning SDG wheel on About (5 Dec)
 - [x] Games screens: /unslop pass, all six games played through the real screens on the live site (5 Dec)
-- [ ] Owner to pick which phone-layout design ideas (1–7) to apply
+- [x] Minigames code review: 4 important issues fixed (5 Dec)
+- [ ] Moved to Sun 6 Dec: owner picks the phone-layout design ideas (1–7); optional anti-cheat for the games (plan in TOMORROWS_PROMPT.txt)
 
 ## Next: the innovations (Tier 2, in this order)
 

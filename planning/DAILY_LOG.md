@@ -2,6 +2,41 @@
 
 One entry per working day, newest first. Written when the user says "stop for the day".
 
+## Day 5: Sat 5 Dec 2026
+
+**Done**
+
+- **Minigames** (spec `docs/superpowers/specs/2026-12-04-minigames-design.md`, plan `planning/plans/2026-12-04-minigames.md`):
+  - Six original daily games about Haatmilao's ideas: Relay Rush, Twin Trails, Spare Minutes Dash, Safe or Not?,
+    How Far?, Handshake Beat. One new puzzle a day; the first play counts, later plays are practice.
+  - Scored on the server (Edge Function `games`): the app sends only the answer.
+  - Game streak counts only days you WIN a game; +2 points for the first visit a day (never streak); bonus points
+    at 3/7/14/30 days; +1 credit for every 7 game days (at most one per 7 days); 12 badges; weekly circle leaderboard.
+  - Colourful "Daily games" card on Home; Games in the sidebar and Profile; Haatmilao AI can open it.
+- Active now in the phone top bar glows and has a glowing dot.
+- Welcome blob removed; Nearby map smaller and rounded; spinning SDG wheel on About.
+- /unslop pass on the game screens.
+- Fresh code review: 0 critical, 4 important (double send in Twin Trails, milestone race, midnight, Handshake
+  end), all fixed and tested.
+- Checks: 127 unit tests, games SQL test, scripts/e2e-games.mjs, scripts/play-ui.mjs (all six games through the
+  real screens on the live site). Deployed and pushed as Arnob-HRes.
+
+**Not done / waiting**
+
+- Owner to pick which phone design ideas (1-7) to apply.
+- Cheating by script is still possible (puzzles are built in the browser); the plan to improve it is in
+  `planning/TOMORROWS_PROMPT.txt`.
+- Not yet tried on a real phone: the games (especially Handshake Beat timing), the glowing Active now.
+- Still open from before: /unslop on the other screens, AI eval re-run, README report, user test, demo video,
+  submission; owner's to-dos (admin emails, Groq key, Supabase URLs, ICRPSET check).
+
+**Notes**
+
+- Vercel failed once (195b35b): the app imports `supabase/functions/_shared/games/`, so `.vercelignore` now uploads
+  that one folder (plain logic, no secrets).
+- If a file in `_shared/games/` changes, redeploy both the `games` function and the app.
+- Demo accounts Mitu, Rafi and Nusrat have real test plays, points and badges from today.
+
 ## Day 4: Fri 4 Dec 2026
 
 **Done**

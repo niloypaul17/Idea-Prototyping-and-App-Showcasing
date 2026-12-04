@@ -1,7 +1,7 @@
 # Status: where everything is
 
 Updated after every big change, so anyone (or any new session) can see the current state at a glance.
-**Last updated: Sat 5 Dec 2026, night (Minigames: six daily games, game streak, points, badges, weekly leaderboard, +1 credit per 7 game days; spinning SDG wheel on About; welcome blob removed; smaller rounded Nearby map; glowing Active now).** Deadline: **11:59 PM, Tue 8 Dec 2026** (4 days left).
+**Last updated: Sat 5 Dec 2026, end of day (Minigames reviewed and fixed; six daily games, game streak, points, badges, weekly leaderboard, +1 credit per 7 game days; spinning SDG wheel on About; welcome blob removed; smaller rounded Nearby map; glowing Active now).** Deadline: **11:59 PM, Tue 8 Dec 2026** (4 days left).
 
 ## Live
 
@@ -267,6 +267,8 @@ delete from public.app_admins where email like '%.admin@haatmilao.test';
 - [ ] One-time hard refresh on own devices (Ctrl+Shift+R; on phone close all tabs and reopen) to drop the old offline copy
 
 ## Known issues / notes
+
+- Games: puzzles are built in the browser, so a script can play perfectly (points/streak only; credit capped one per 7 days). Improvement plan: `planning/TOMORROWS_PROMPT.txt` → REMINDER.
 
 - Supabase Free pauses after 7 days idle: open the app before demo day.
 - Free Supabase email only reaches team members, so email confirmation is off.

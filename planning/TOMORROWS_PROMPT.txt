@@ -1,30 +1,55 @@
 === NEXT SESSION PROMPT (paste this to start the next session) ===
-Written: end of day, Fri 4 Dec 2026 (for Sat 5 Dec)
-Days left after Sat 5 Dec: 3 (Sun 6, Mon 7, Tue 8). Submit well before the deadline.
-Deadline: 11:59 PM, Tue 8 Dec 2026.
+Written: end of day, Sat 5 Dec 2026 (for Sun 6 Dec)
+Days left: 3 (Sun 6, Mon 7, Tue 8). Submit well before the deadline: 11:59 PM, Tue 8 Dec 2026.
 
 We are continuing "Haatmilao" (হাত মেলাও, "shake hands") for JARVIS 5.0 (Track 3) and ICRPSET 2026, in
 "C:\Compitation\JARVIS 5.0 and ICRPSET\jarvis-project"
 GitHub: https://github.com/niloypaul17/Idea-Prototyping-and-App-Showcasing  ·  Live: https://haatmilao.vercel.app
 
->>> MINIGAMES: BUILT AND LIVE (5 Dec). Next session: read and turn on the skills as below, then ASK THE OWNER
->>> which phone-layout design ideas (1-7 below) to apply, and do only those.
-- Built: six daily games (/games, /games/:id: Relay Rush, Twin Trails, Spare Minutes Dash, Safe or Not?, How Far?,
-  Handshake Beat), game streak (WIN days only), points (+2 first visit a day), badges, weekly circle leaderboard,
-  +1 credit per 7 game days (max one per 7 days), colourful "Daily games" card on Home, Games in the sidebar and
-  Profile -> More, glowing Active now with a glowing dot, Haatmilao AI can open /games; SDG wheel; no blob; small
-  rounded Nearby map. Design: docs/superpowers/specs/2026-12-04-minigames-design.md; plan:
-  planning/plans/2026-12-04-minigames.md (all tasks done; ledger .superpowers/sdd/2026-12-04-minigames/progress.md).
-- Checks that passed: npm test 127/127, build, lint (no new warnings), scripts/e2e-games.mjs (all 6 scored on the
-  server), scripts/play-ui.mjs played all six games through the real screens on the live site, /unslop pass done, screenshots at 375 and 414 (no sideways
-  scroll).
-- If any file in supabase/functions/_shared/games/ changes, redeploy BOTH the games function and the app (they
-  must build the same daily puzzle).
-- Design ideas waiting for the owner's pick (phone layout looks busy):
-  1. Calmer background shapes inside the app.  2. Top bar: logo + Active now + AI only; Quick scan moves into Ask.
-  3. Home: 4 large labelled tiles instead of the feature ring.  4. Less mono font.  5. One card style, maps all
-  rounded the same.  6. Label the + button "Ask".  7. Shorter text everywhere.
-- Then: /unslop pass on every screen, README report, evaluation numbers, demo video, submission (deadline 8 Dec).
+>>> START OF SESSION: read, turn on the skills (below), say where we are in a few lines, then ASK ME:
+>>>   (a) which phone design ideas (1-7) to apply, and
+>>>   (b) whether to do the anti-cheat improvement for the games now (see REMINDER below).
+>>> Don't build before I answer.
+
+DONE 5 DEC: MINIGAMES (built, reviewed, tested and live)
+- Six daily games (/games, /games/:id): Relay Rush, Twin Trails, Spare Minutes Dash, Safe or Not?, How Far?,
+  Handshake Beat. Game streak = days you WIN a game; +2 points first visit a day (never streak); bonus points at
+  3/7/14/30 days; +1 credit per 7 game days (max one per 7 days); 12 badges; weekly circle leaderboard.
+- Colourful "Daily games" card on Home, Games in the sidebar and Profile -> More, Haatmilao AI opens /games.
+  Active now glows with a glowing dot. Welcome blob removed. Nearby map smaller, rounded. Spinning SDG wheel on About.
+- Scoring on the server: the app sends only the answer; the `games` Edge Function rebuilds the day's puzzle from
+  supabase/functions/_shared/games/ and stores it (record_game_play, migrations 20261208090000 + 20261208100000).
+  The app sends the puzzle's day; another day gets 409 and nothing is stored.
+- Code review (fresh reviewer): 0 critical, 4 important, all fixed. /unslop pass on the game screens done.
+- Checks: npm test 127/127; tests/sql/games.test.sql; node scripts/e2e-games.mjs; node scripts/play-ui.mjs
+  <url> <game id> <out.png> [demo name] (plays a game through the real screens and counts answers sent).
+- If any file in supabase/functions/_shared/games/ changes: redeploy BOTH the games function and the app.
+
+REMINDER: "LEFT AS IS" FROM 5 DEC, AND HOW TO IMPROVE IT
+Problem: every puzzle is built in the browser, so the answer key is there too, and a script can play perfectly
+(scripts/lib/game-answers.mjs does exactly that for testing). The damage is limited: points, leaderboard place and
+a streak; credits stay capped at one per 7 days. Ways to improve, easiest first (ask me before starting):
+1. Hide the answer keys (about 1-2 hours). The `games` function gets a "puzzle" request that returns today's
+   puzzle WITHOUT the answers: Safe or Not? without `safe` and `tip`, How Far? without `km`. The app shows the
+   reveal after each card/round through a small "reveal" request; the server saves each answer as it is given
+   (it can't be changed after the reveal). The app stops importing the answer parts of _shared/games.
+2. Handshake Beat (about 1 hour): the server hands out a start token with the time; on submit it checks that the
+   real time passed matches the taps, and refuses taps that are too perfect (offsets with almost no spread, for
+   example a standard deviation under 5 ms).
+3. Relay Rush and Spare Minutes Dash are puzzles any program can solve; add a time limit (for example 3 minutes,
+   checked with the start token) so a script has no edge over a quick player, or accept it.
+4. Watch list (about 30 min): show main admins people with 10/10 in every game for 5+ days in a row, in the
+   admin panel, so they can look and ban if needed.
+5. Keep the credit cap (one per 7 days) whatever we choose.
+
+DESIGN IDEAS WAITING FOR MY PICK (phone layout looks busy)
+1. Calmer background shapes inside the app.  2. Top bar: logo + Active now + AI only; Quick scan moves into Ask.
+3. Home: 4 large labelled tiles instead of the feature ring.  4. Less mono font.  5. One card style, every map
+rounded the same.  6. Label the + button "Ask".  7. Shorter text everywhere.
+
+AFTER THAT (deadline order)
+- /unslop pass on the other screens; re-run the AI evaluation; README as a short project report; real-phone test
+  and a small user test; demo video; Google Drive folder; submission.
 
 FIRST
 1. `git pull` (the repo also gets updates from teammates and other sessions).
@@ -51,8 +76,8 @@ TURN ON ALL THE SKILLS I CHOSE (all free, run locally; no paid service)
 - /unslop (anthropic-skills:unslop) on every screen once it is built; /logo-design:logo-design for logos and icons.
 - If any skill asks for a key, a card or a paid plan: stop and tell me.
 
-THEN WAIT: after reading and turning on the skills, tell me in a few lines where we are and wait. I will say
-what to do next. Don't start building before I say.
+THEN WAIT: after reading and turning on the skills, tell me in a few lines where we are, ask me (a) and (b) from the
+top of this file, and wait. Don't start building before I say.
 
 MY STANDING RULES
 - 100% free. Never put API keys in client code or commits.
@@ -63,7 +88,7 @@ MY STANDING RULES
 - Mobile-first at 375–414 px, no sideways scroll; also good on laptops.
 - After every big change: update planning/STATUS.md, tick planning/ROADMAP.md, refresh this file.
 
-WHERE WE ARE (all built, tested and deployed; 89 unit tests pass)
+WHERE WE ARE (all built, tested and deployed; 127 unit tests pass; minigames: see the top of this file)
 - Core: on-the-way matching, escrow time credits, QR handshake, ratings, trips, realtime chat with photos
   (Supabase with strict RLS; scripts/e2e-flow.mjs passes).
 - Innovations: Relay Chain, helping streak, Haatmilao AI (5 safety layers, voice in Bangla/English/Banglish),
@@ -120,6 +145,8 @@ IDEAS FOR WHAT'S LEFT (only when I say so)
 Note: 3 Dec 2026 is a THURSDAY; 8 Dec 2026 is a TUESDAY.
 
 THINGS I STILL HAVE TO DO MYSELF
+- Pick the design ideas (1-7) and say yes/no to the anti-cheat improvement (top of this file).
+- Play the six games on my phone, especially Handshake Beat (timing), and look at the glowing Active now.
 - Give Claude the real emails for the two main admins (Arnob Sarker Supta, Niloy Paul); the swap SQL is in STATUS.md.
 - Groq key (free, no card): console.groq.com → API Keys → Create API Key (name: haatmilao) → Copy. Then
   supabase.com/dashboard → project "Jarvis 5.0 & ICPRSET" → Edge Functions → Secrets → GROQ_API_KEY → Save.
