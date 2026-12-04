@@ -12,11 +12,13 @@ export function Sheet({
   title,
   subtitle,
   onClose,
+  dismiss = false,
   children,
 }: {
   title: string
   subtitle?: string
   onClose: () => void
+  dismiss?: boolean // set to true to close it with the same slide-down (e.g. after a success)
   children: ReactNode
 }) {
   const [closing, setClosing] = useState(false)
@@ -32,6 +34,10 @@ export function Sheet({
     setClosing(true)
     window.setTimeout(() => closeRef.current(), CLOSE_MS)
   }, [])
+
+  useEffect(() => {
+    if (dismiss) close()
+  }, [dismiss, close])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()

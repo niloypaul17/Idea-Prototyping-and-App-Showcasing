@@ -5,6 +5,7 @@
 // No quick-action tiles: Ask, the map and Haatmilao AI are already in the navigation, so Home shows
 // each thing once (owner, 3 Dec: "less crowded").
 // Under 1100 px: one centred column. From 1100 px: see .dash-grid in index.css.
+import { Notices } from '../components/Notices'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ChevronRight, Clock3, HandHeart, MapPinned, Route, Wallet } from 'lucide-react'
@@ -159,6 +160,9 @@ export default function Dashboard() {
           {firstName ? `Hi, ${firstName}` : 'Welcome'}
         </h1>
       </header>
+
+      {/* a notice from Haatmilao's admins and my circle's newest announcement, if any */}
+      <Notices />
 
       {/* Active now + Quick scan first, big and easy to spot (owner, 3 Dec) */}
       <div className="mb-4 hidden md:block">

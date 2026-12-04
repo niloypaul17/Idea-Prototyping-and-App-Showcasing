@@ -4,7 +4,7 @@
 // Profile (Me.tsx) shows who you are; this page is where you change it.
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ChevronRight, Info, LogOut, Users } from 'lucide-react'
+import { ChevronRight, Info, LogOut, ShieldCheck, Users } from 'lucide-react'
 import { leaveApp } from '../components/LeaveOverlay'
 import { supabase, errorText } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
@@ -12,7 +12,8 @@ import { Avatar, Button, Card, Field, Notice, PageHeader, inputClass } from '../
 import { AppearancePicker } from '../components/AppearancePicker'
 
 export default function Settings() {
-  const { profile, circles, circle, session } = useSession()
+  const { profile, circles, circle, session, adminCircleIds } = useSession()
+  const managed = circles.filter((c) => adminCircleIds.includes(c.id))
   if (!profile) return null
 
   return (
@@ -50,6 +51,18 @@ export default function Settings() {
             </button>
           </Card>
         </Group>
+
+        {managed.length > 0 && (
+          <Group title="Admin">
+            <Card className="divide-y divide-ink-900/8">
+              {managed.map((c) => (
+                <Row key={c.id} to={`/circle-admin/${c.id}`} icon={ShieldCheck} label={`Manage ${c.name}`}>
+                  Reports, members and announcements
+                </Row>
+              ))}
+            </Card>
+          </Group>
+        )}
 
         <Group title="Blocked people">
           <BlockedPeople />

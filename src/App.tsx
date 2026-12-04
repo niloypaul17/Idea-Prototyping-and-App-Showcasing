@@ -31,6 +31,7 @@ const Tours = lazy(() => import('./pages/Tours'))
 const TourNew = lazy(() => import('./pages/TourNew'))
 const Tour = lazy(() => import('./pages/Tour'))
 const TourJoin = lazy(() => import('./pages/TourJoin'))
+const CircleAdmin = lazy(() => import('./pages/CircleAdmin'))
 
 // Signed-in screens only. Without a session -> welcome page; without a circle -> join one.
 function Protected({ children, needCircle = true }: { children: ReactNode; needCircle?: boolean }) {
@@ -105,6 +106,7 @@ export default function App() {
           <Route path="tours/new" element={<TourNew />} />
           <Route path="tours/join/:code" element={<TourJoin />} />
           <Route path="tours/:id" element={<Tour />} />
+          <Route path="circle-admin/:id" element={<CircleAdmin />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
