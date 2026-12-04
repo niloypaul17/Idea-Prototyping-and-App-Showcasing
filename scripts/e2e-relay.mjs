@@ -21,8 +21,8 @@ const circleId = must(await mitu.client.rpc('join_circle', { p_code: 'AIUB26' })
 must(await rafi.client.rpc('join_circle', { p_code: 'AIUB26' }), 'join (Rafi)')
 must(await arif.client.rpc('join_circle', { p_code: 'AIUB26' }), 'join (Arif)')
 
-const creditsOf = async (u) =>
-  must(await u.client.from('profiles').select('credits').eq('id', u.id).single(), 'credits').credits
+// a balance is private: each person reads their own through my_credits()
+const creditsOf = async (u) => must(await u.client.rpc('my_credits'), 'credits')
 // Credits only move between these three, so whoever has the most sends this time and the other
 // two carry. That keeps the test repeatable without topping anyone up.
 const people = [mitu, rafi, arif]

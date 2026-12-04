@@ -89,6 +89,6 @@ const cv = await rafi.client.storage.from('cvs').createSignedUrl(cvPath, 60)
 if (cv.data?.signedUrl && (await fetch(cv.data.signedUrl)).ok) fail('the CV sent to their listing is still stored')
 log('Their request, listing and the CV sent to them are gone')
 
-const rafiStill = must(await rafi.client.from('profiles').select('credits').eq('id', rafi.id).single(), 'Rafi')
+const rafiStill = { credits: must(await rafi.client.rpc('my_credits'), 'Rafi') }
 log('Rafi is untouched', `${rafiStill.credits} credits`)
 console.log('\nDelete account works end to end.')

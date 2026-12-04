@@ -43,10 +43,7 @@ console.log('   ', JSON.stringify(ai.card))
 
 // 2. Post it at the AIUB library
 const library = { lat: 23.82205, lng: 90.42752 }
-const before = must(
-  await mitu.client.from('profiles').select('credits').eq('id', mitu.id).single(),
-  'credits',
-).credits
+const before = must(await mitu.client.rpc('my_credits'), 'credits')
 const postId = must(
   await mitu.client.rpc('create_post', {
     p_circle: circleId,
@@ -110,10 +107,7 @@ log(
 
 // 4. Rafi accepts -> Mitu's credits are held
 must(await rafi.client.rpc('accept_post', { p_post: postId, p_via: 'on_the_way' }), 'accept')
-const held = must(
-  await mitu.client.from('profiles').select('credits').eq('id', mitu.id).single(),
-  'credits',
-).credits
+const held = must(await mitu.client.rpc('my_credits'), 'credits')
 log('Accepted, credits held', `Mitu ${before} -> ${held}`)
 const exactNow = must(
   await rafi.client.from('post_locations').select('*').eq('post_id', postId),
@@ -147,18 +141,16 @@ const wrong = await mitu.client.rpc('confirm_handshake', {
   p_code: '000000' === code ? '111111' : '000000',
 })
 log('Wrong code refused', wrong.error?.message ?? 'NOT REFUSED')
-const rafiBefore = must(
-  await rafi.client.from('profiles').select('credits').eq('id', rafi.id).single(),
-  'credits',
-).credits
+const rafiBefore = must(await rafi.client.rpc('my_credits'), 'credits')
 must(
   await mitu.client.rpc('confirm_handshake', { p_post: postId, p_code: code }),
   'confirm handshake',
 )
-const rafiAfter = must(
-  await rafi.client.from('profiles').select('credits, helps_given').eq('id', rafi.id).single(),
-  'credits',
-)
+// a balance is private: only its owner reads it, through my_credits()
+const rafiAfter = {
+  credits: must(await rafi.client.rpc('my_credits'), 'credits'),
+  ...must(await rafi.client.from('profiles').select('helps_given').eq('id', rafi.id).single(), 'helps'),
+}
 log(
   'Handshake confirmed, credits released',
   `Rafi ${rafiBefore} -> ${rafiAfter.credits}, helps given ${rafiAfter.helps_given}`,
