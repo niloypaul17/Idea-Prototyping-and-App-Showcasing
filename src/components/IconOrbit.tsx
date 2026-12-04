@@ -6,7 +6,9 @@
 // starting at the angle the welcome ring stopped at (`startAngle`). The icons start still and a little
 // small, so the glide lands cleanly; then the ring grows and spins up, and keeps turning slowly.
 // Drag it sideways to spin it.
-import { memo, useEffect, useRef, type PointerEvent } from 'react'
+// Back to the welcome page is the same thing backwards: `angleOut` always holds the ring's angle, so the
+// welcome page's tiles can start exactly where these icons are (Auth.tsx, FeatureRing `arriveAngle`).
+import { memo, useEffect, useRef, type PointerEvent, type RefObject } from 'react'
 import { FEATURES } from './featureCards'
 import { LogoMark } from './Logo'
 import { orbitRadius, orbitSlot } from '../lib/orbit'
@@ -31,9 +33,11 @@ function place(i: number, angle: number, r: number) {
 export const IconOrbit = memo(function IconOrbit({
   morphing,
   startAngle = 0,
+  angleOut,
 }: {
   morphing: boolean
   startAngle?: number
+  angleOut?: RefObject<number>
 }) {
   const stageRef = useRef<HTMLDivElement>(null)
   const iconRefs = useRef<(HTMLDivElement | null)[]>([])
@@ -62,6 +66,7 @@ export const IconOrbit = memo(function IconOrbit({
         s.angle -= s.speed * dt
         s.speed += (s.base - s.speed) * (1 - Math.pow(0.12, dt)) // eases back to the steady turn
       }
+      if (angleOut) angleOut.current = s.angle
       const r = radiusFor(window.innerWidth)
       stage.style.setProperty('--orbit-r', `${r}px`)
       iconRefs.current.forEach((el, i) => {
@@ -78,7 +83,7 @@ export const IconOrbit = memo(function IconOrbit({
       window.clearTimeout(start)
       cancelAnimationFrame(raf)
     }
-  }, [morphing])
+  }, [morphing, angleOut])
 
   // drag sideways to spin; let go and it coasts back to its steady turn
   function down(e: PointerEvent) {

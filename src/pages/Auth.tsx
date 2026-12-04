@@ -5,6 +5,7 @@ import { supabase, errorText } from '../lib/supabase'
 import { afterLoginPath } from '../lib/afterLogin'
 import { Button, Field, Notice, inputClass } from '../components/ui'
 import { Backdrop } from '../components/Backdrop'
+import { morphTo } from '../lib/morph'
 import { IconOrbit } from '../components/IconOrbit'
 import '../components/auth.css'
 
@@ -27,6 +28,7 @@ export default function Auth() {
   })
   const [sheet, setSheet] = useState<'closed' | 'open' | 'closing'>('closed')
   const [leaving, setLeaving] = useState(false)
+  const angle = useRef(0) // the icon ring's angle right now (for the way back)
   const navigate = useNavigate()
   const verb = mode === 'signup' ? 'Sign up' : 'Sign in'
 
@@ -45,9 +47,13 @@ export default function Auth() {
           onClick={(e) => {
             e.preventDefault()
             if (leaving) return
-            // a short exit (the ring shrinks away, buttons sink), then the welcome page plays its own entry
+            // the way in, backwards: the bar and buttons sink while the ring settles back to its start
+            // size, then its icons glide onto the welcome page's tiles, which open into cards there
             setLeaving(true)
-            window.setTimeout(() => navigate('/welcome'), 320)
+            window.setTimeout(
+              () => morphTo(navigate, '/welcome', { fromAuth: true, orbitAngle: angle.current }),
+              320,
+            )
           }}
           className="btn-glass size-11 rounded-full p-0 text-ink-700"
           aria-label="Back"
@@ -69,7 +75,7 @@ export default function Auth() {
       <h1 className="sr-only">{mode === 'signup' ? 'Create your Haatmilao account' : 'Sign in to Haatmilao'}</h1>
 
       <main className="flex flex-1 items-center">
-        <IconOrbit morphing={entry.morphing} startAngle={entry.angle} />
+        <IconOrbit morphing={entry.morphing} startAngle={entry.angle} angleOut={angle} />
       </main>
 
       <div className="auth-actions space-y-2.5">

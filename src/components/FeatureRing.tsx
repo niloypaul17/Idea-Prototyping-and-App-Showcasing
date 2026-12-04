@@ -15,6 +15,9 @@
 // tiles spread onto the same flat ring the sign-in page shows (src/lib/orbit.ts). Then `onLeft(angle)`
 // is called and the page changes; the tiles carry view-transition names, so they glide onto the
 // sign-in ring (IconOrbit.tsx), which starts at that same angle.
+// `arriveAngle` (back from the sign-in page) plays the same thing backwards: the ring starts folded at the
+// sign-in ring's angle (so the icons glide onto the tiles), waits for the glide, then the tiles unfold
+// into cards while the spin slows to the normal turn.
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
@@ -29,6 +32,7 @@ const IDLE_MS = 1800 // wait this long after a touch before turning on its own a
 const AUTO_DEG_PER_S = 7 // steady self-turn speed: about 6 seconds per card
 const FOLD_MS = 700 // cards -> icon tiles before the page changes
 const FOLD_SPIN_DEG_PER_S = 110 // extra spin at the end of the fold
+export const ARRIVE_HOLD_MS = 540 // coming back: stay folded while the icons glide in (auth.css 0.52 s)
 const TILE_PX = 56 // icon tile size (same as the sign-in ring's icons, auth.css .orbit-icon)
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
@@ -52,6 +56,7 @@ export function FeatureRing({
   tiles = false,
   leaving = false,
   onLeft,
+  arriveAngle,
 }: {
   items?: Feature[]
   links?: RingLinks
@@ -61,6 +66,7 @@ export function FeatureRing({
   tiles?: boolean // icon tiles for folding into the sign-in ring (welcome page only)
   leaving?: boolean // fold the cards into icon tiles
   onLeft?: (angle: number) => void // the fold is done; angle = where the ring stopped
+  arriveAngle?: number // back from the sign-in page: start folded at this angle, then unfold
 }) {
   const COUNT = items.length
   const STEP = 360 / COUNT
@@ -76,7 +82,7 @@ export function FeatureRing({
   const [paused, setPaused] = useState(false)
   // Motion state lives in a ref so the loop can change it every frame without re-rendering.
   const m = useRef({
-    angle: 0,
+    angle: arriveAngle ?? 0,
     velocity: 0, // degrees per 16 ms
     target: null as number | null, // angle we are easing to
     pointerId: -1,
@@ -92,6 +98,8 @@ export function FeatureRing({
     active: 0,
     foldStart: 0, // when the fold into icon tiles began (0 = not folding)
     folded: false,
+    // coming back: when the unfold starts (0 = not arriving); set when the loop starts
+    unfoldStart: arriveAngle === undefined ? 0 : -1,
   })
 
   // Sign in / Sign up tapped: start folding (the loop below does the motion)
@@ -118,6 +126,7 @@ export function FeatureRing({
     if (isMirror) return // the real ring moves the copy
     const s = m.current
     s.lastInput = performance.now()
+    if (s.unfoldStart === -1) s.unfoldStart = performance.now() + ARRIVE_HOLD_MS
     let raf = 0
     let prev = performance.now()
 
@@ -125,9 +134,24 @@ export function FeatureRing({
       const dt = Math.min(now - prev, 50) / 16 // in 16 ms steps; capped so a paused tab does not jump
       prev = now
       // fold progress 0..1 (eased); while folding the ring spins up and ignores touches
-      const fold = s.foldStart ? easeInOut(Math.min(1, (now - s.foldStart) / FOLD_MS)) : 0
+      let fold = s.foldStart ? easeInOut(Math.min(1, (now - s.foldStart) / FOLD_MS)) : 0
+      // coming back: folded and still during the glide, then unfolding (the fold backwards)
+      let unfolding = false
+      if (s.unfoldStart > 0 && !s.foldStart) {
+        unfolding = true
+        fold = 1 - easeInOut(Math.max(0, Math.min(1, (now - s.unfoldStart) / FOLD_MS)))
+        if (fold <= 0) {
+          s.unfoldStart = 0
+          unfolding = false
+          s.lastInput = now - IDLE_MS // carry on turning at once, no pause
+          tileRefs.current.forEach((t) => t && (t.style.visibility = 'hidden'))
+        }
+      }
       if (s.foldStart) {
         s.angle -= ((AUTO_DEG_PER_S + FOLD_SPIN_DEG_PER_S * fold) * dt * 16) / 1000
+      } else if (unfolding) {
+        // the spin winds down as the cards open (none while still gliding in)
+        if (now >= s.unfoldStart) s.angle -= ((AUTO_DEG_PER_S + FOLD_SPIN_DEG_PER_S * fold) * dt * 16) / 1000
       } else if (!s.dragging) {
         if (Math.abs(s.velocity) > 0.03) {
           // momentum after a swipe, slowing down by friction
@@ -182,7 +206,8 @@ export function FeatureRing({
           c.style.opacity = String(opacity)
           c.style.setProperty('--dim', String(look.dim))
           c.style.zIndex = String(z)
-          c.style.visibility = opacity === 0 ? 'hidden' : 'visible'
+          // '' (not 'visible'): the lens copy's cards must stay hidden while the lens is closed
+          c.style.visibility = opacity === 0 ? 'hidden' : ''
         }
       })
       if (fold >= 1 && !s.folded) {
@@ -221,6 +246,7 @@ export function FeatureRing({
 
   function onPointerDown(e: PointerEvent) {
     const s = m.current
+    if (s.foldStart || s.unfoldStart) return // no swiping while it folds or unfolds
     s.pointerId = e.pointerId
     s.startX = s.lastX = e.clientX
     s.lastT = performance.now()

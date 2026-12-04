@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState, type MouseEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useCallback, useEffect, useLayoutEffect, useState, type MouseEvent } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { morphTo } from '../lib/morph'
 import { Backdrop } from '../components/Backdrop'
 import { LogoAssemble } from '../components/LogoAssemble'
-import { FeatureRing } from '../components/FeatureRing'
+import { ARRIVE_HOLD_MS, FeatureRing } from '../components/FeatureRing'
 import { ThemeLens } from '../components/ThemeLens'
 
 // First screen for visitors. Sign in / Sign up sit at the top so they are one tap away.
@@ -13,8 +13,23 @@ import { ThemeLens } from '../components/ThemeLens'
 // Sign in / Sign up: the lens closes, the text fades and lifts away, the logo flies from the top into the
 // middle of the ring, and the ring spins up while its cards fold into icon tiles (FeatureRing `leaving`);
 // then the page changes and logo and tiles glide onto the sign-in ring (view transition,
-// src/lib/morph.ts). Plays even with "reduce motion" on (owner's choice, welcome.css).
+// src/lib/morph.ts). Back from sign in is the same, backwards: the icons glide onto the folded tiles
+// and the logo onto the ring's middle, then the tiles open into cards, the logo flies home to the top and
+// the text comes back. Plays even with "reduce motion" on (owner's choice, welcome.css).
 const FLY_MS = 700 // = FeatureRing's FOLD_MS, so the logo lands as the cards finish folding
+const FLY_EASE = 'cubic-bezier(0.65, 0, 0.35, 1)'
+
+// how far the top logo must move to sit in the middle of the card ring
+function logoToRing() {
+  const mark = document.querySelector<HTMLElement>('[data-hero-logo] .logo-mark')
+  const ring = [...document.querySelectorAll<HTMLElement>('.ring-stage')].find((el) => !el.closest('.lens-copy'))
+  if (!mark || !ring) return null
+  const a = mark.getBoundingClientRect()
+  const b = ring.getBoundingClientRect()
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2)
+  const dy = b.top + b.height / 2 - (a.top + a.height / 2)
+  return { mark, transform: `translate(${dx}px, ${dy}px) scale(1.3)` }
+}
 export default function Landing() {
   // after signing out, the logo flies onto this page's logo, which then restarts its animation
   const [logoRun, setLogoRun] = useState(0)
@@ -25,6 +40,37 @@ export default function Landing() {
   }, [])
 
   const navigate = useNavigate()
+  const { state, pathname } = useLocation()
+  // back from the sign-in page (with the ring's angle there)
+  const [back] = useState(() => {
+    const st = state as { fromAuth?: boolean; orbitAngle?: number } | null
+    return st?.fromAuth ? { angle: st.orbitAngle ?? 0 } : null
+  })
+  const [arriving, setArriving] = useState(Boolean(back))
+  // coming back: the logo starts in the ring's middle (before the first paint, so the view transition
+  // lands it there), waits for the glide, then flies home while the cards open and the text returns
+  useLayoutEffect(() => {
+    if (!back) return
+    const fly = logoToRing()
+    if (fly) {
+      fly.mark.style.transition = 'none'
+      fly.mark.style.transform = fly.transform
+    }
+    const home = window.setTimeout(() => {
+      if (fly) {
+        fly.mark.style.transition = `transform ${FLY_MS}ms ${FLY_EASE}`
+        fly.mark.style.transform = ''
+      }
+      setArriving(false)
+    }, ARRIVE_HOLD_MS)
+    // forget the "came back" note, so a reload just shows the page
+    const done = window.setTimeout(() => navigate(pathname, { replace: true }), ARRIVE_HOLD_MS + FLY_MS + 50)
+    return () => {
+      window.clearTimeout(home)
+      window.clearTimeout(done)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, [])
   const [leaving, setLeaving] = useState<string | null>(null) // where we are going
   // a normal click on Sign in / Sign up (ctrl/cmd-click still opens a new tab)
   const go = (e: MouseEvent, to: string) => {
@@ -35,15 +81,10 @@ export default function Landing() {
   // leaving: fly the top logo into the middle of the card ring (where the sign-in page's logo sits)
   useEffect(() => {
     if (!leaving) return
-    const mark = document.querySelector<HTMLElement>('[data-hero-logo] .logo-mark')
-    const ring = [...document.querySelectorAll<HTMLElement>('.ring-stage')].find((el) => !el.closest('.lens-copy'))
-    if (!mark || !ring) return
-    const a = mark.getBoundingClientRect()
-    const b = ring.getBoundingClientRect()
-    const dx = b.left + b.width / 2 - (a.left + a.width / 2)
-    const dy = b.top + b.height / 2 - (a.top + a.height / 2)
-    mark.style.transition = `transform ${FLY_MS}ms cubic-bezier(0.65, 0, 0.35, 1)`
-    mark.style.transform = `translate(${dx}px, ${dy}px) scale(1.3)`
+    const fly = logoToRing()
+    if (!fly) return
+    fly.mark.style.transition = `transform ${FLY_MS}ms ${FLY_EASE}`
+    fly.mark.style.transform = fly.transform
   }, [leaving])
   // the cards have folded into icons: change page; the sign-in ring starts at the same angle
   const onLeft = useCallback(
@@ -54,10 +95,18 @@ export default function Landing() {
   )
 
   return (
-    <div className={`relative min-h-dvh overflow-x-clip ${leaving ? 'welcome-leaving' : ''}`}>
+    <div
+      className={`relative min-h-dvh overflow-x-clip ${leaving ? 'welcome-leaving' : ''} ${back ? 'welcome-back' : ''} ${arriving ? 'welcome-arriving' : ''}`}
+    >
       <Backdrop />
-      <WelcomeBody logoRun={logoRun} go={go} leaving={Boolean(leaving)} onLeft={onLeft} />
-      <ThemeLens off={Boolean(leaving)}>
+      <WelcomeBody
+        logoRun={logoRun}
+        go={go}
+        leaving={Boolean(leaving)}
+        onLeft={onLeft}
+        arriveAngle={back?.angle}
+      />
+      <ThemeLens off={Boolean(leaving) || arriving}>
         <Backdrop />
         <WelcomeBody logoRun={logoRun} copy />
       </ThemeLens>
@@ -74,12 +123,14 @@ function WelcomeBody({
   go,
   leaving = false,
   onLeft,
+  arriveAngle,
 }: {
   logoRun: number
   copy?: boolean
   go?: (e: MouseEvent, to: string) => void
   leaving?: boolean
   onLeft?: (angle: number) => void
+  arriveAngle?: number
 }) {
   return (
     <>
@@ -128,7 +179,13 @@ function WelcomeBody({
           </section>
 
           <section className="mt-4 lg:mt-0" aria-label="Features">
-            <FeatureRing isMirror={copy} tiles={!copy} leaving={leaving} onLeft={onLeft} />
+            <FeatureRing
+              isMirror={copy}
+              tiles={!copy}
+              leaving={leaving}
+              onLeft={onLeft}
+              arriveAngle={arriveAngle}
+            />
           </section>
         </div>
 
