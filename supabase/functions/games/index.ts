@@ -41,17 +41,21 @@ Deno.serve(async (req) => {
 
   const text = await req.text()
   if (text.length > MAX_BODY) return json({ error: 'Answer too long' }, 400)
-  let body: { game?: string; answer?: unknown }
+  let body: { game?: string; answer?: unknown; day?: string }
   try {
     body = JSON.parse(text)
   } catch {
     return json({ error: 'Bad request' }, 400)
   }
+  if (!body || typeof body !== 'object' || typeof body.game !== 'string' || !Object.hasOwn(GAMES, body.game))
+    return json({ error: 'Unknown game' }, 400)
   const def = GAMES[body.game as GameId]
-  if (!def) return json({ error: 'Unknown game' }, 400)
 
-  // today's puzzle, rebuilt here; the answer must fit it
+  // today's puzzle, rebuilt here; the answer must fit it. The app says which day's puzzle it showed: if
+  // midnight passed while playing, refuse (nothing stored) so the new day's play is not used up.
   const day = dhakaDay()
+  if (body.day !== undefined && body.day !== day)
+    return json({ error: "A new day has started. Reload for today's puzzle.", day }, 409)
   const puzzle = def.make(dailySeed(def.id, day))
   const answer = def.check(puzzle, body.answer)
   if (answer === null) return json({ error: 'That answer does not fit today\'s puzzle' }, 400)

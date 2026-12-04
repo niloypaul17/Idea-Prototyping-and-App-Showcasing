@@ -41,7 +41,12 @@ export function AppShell() {
   // +2 game points for the first visit of the day (asked once a day per browser, see src/lib/games.ts)
   const me = useSession().session?.user.id
   useEffect(() => {
-    if (me) void checkInToday(me)
+    if (!me) return
+    void checkInToday(me)
+    // also when coming back to an app left open past midnight (asked at most once a day anyway)
+    const back = () => document.visibilityState === 'visible' && void checkInToday(me)
+    document.addEventListener('visibilitychange', back)
+    return () => document.removeEventListener('visibilitychange', back)
   }, [me])
   return (
     // ActiveProvider loads "Active now" once for the top bar, the sidebar and Home

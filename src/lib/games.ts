@@ -4,9 +4,11 @@
 import { supabase } from './supabase'
 import type { GameId, GameResult } from '../../supabase/functions/_shared/games/core.ts'
 
+export type StoredPlay = { score: number; max: number; won: boolean; points: number }
 export type SubmitResult = {
   day: string
   result: GameResult
+  play: StoredPlay // on a repeat: the play stored earlier today (the one that counts)
   repeat: boolean
   points: number
   streak: number
@@ -27,6 +29,13 @@ export type GameSummary = {
 }
 export type BoardRow = { user_id: string; first_name: string; points: number; place: number }
 
+// an error from the games function, with its HTTP status (409 = a new day started while playing)
+export class GameError extends Error {
+  constructor(message: string, readonly status?: number) {
+    super(message)
+  }
+}
+
 // the function's own { error } message if there is one
 async function messageOf(error: unknown, fallback: string) {
   try {
@@ -38,9 +47,13 @@ async function messageOf(error: unknown, fallback: string) {
   return fallback
 }
 
-export async function submitGame(game: GameId, answer: unknown): Promise<SubmitResult> {
-  const { data, error } = await supabase.functions.invoke('games', { body: { game, answer } })
-  if (error) throw new Error(await messageOf(error, 'Could not save your play. Check your connection and try again.'))
+// `day` = the Dhaka day whose puzzle was shown; the server refuses it (409) if midnight passed meanwhile
+export async function submitGame(game: GameId, answer: unknown, day: string): Promise<SubmitResult> {
+  const { data, error } = await supabase.functions.invoke('games', { body: { game, answer, day } })
+  if (error) {
+    const status = (error as { context?: Response }).context?.status
+    throw new GameError(await messageOf(error, 'Could not save your play. Check your connection and try again.'), status)
+  }
   return data as SubmitResult
 }
 

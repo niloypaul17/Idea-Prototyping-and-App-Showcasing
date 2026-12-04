@@ -1,13 +1,13 @@
 // One game (/games/:id). The first finished play of the day is today's scored play: its answer goes to
 // the server, which scores it (src/lib/games.ts -> Edge Function `games`). After that the game can be
 // played again for practice: a fresh random puzzle, scored here, nothing stored.
-import { lazy, Suspense, useMemo, useState, type ComponentType, type LazyExoticComponent } from 'react'
+import { lazy, Suspense, useMemo, useRef, useState, type ComponentType, type LazyExoticComponent } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { ArrowLeft, Award, Flame, RotateCcw, Sparkles, Wallet } from 'lucide-react'
 import { Button, Notice, Spinner } from '../components/ui'
 import { useGames } from '../hooks/useGames'
 import { gameMeta } from '../games/meta'
-import { submitGame, type SubmitResult } from '../lib/games'
+import { GameError, submitGame, type SubmitResult } from '../lib/games'
 import { badgeLabel } from '../lib/gameStreak'
 import { GAMES } from '../../supabase/functions/_shared/games/index.ts'
 import { dailySeed, type GameId, type GameResult } from '../../supabase/functions/_shared/games/core.ts'
@@ -36,6 +36,7 @@ export default function GamePlay() {
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState<string | null>(null)
   const [round, setRound] = useState(0) // remounts the game for a new practice puzzle
+  const finished = useRef(false) // a finished game is handled once, even if a screen reports it twice
 
   const playedToday = Boolean(summary?.plays_today.some((p) => p.game === id))
   const practice = practiceSeed !== null || playedToday
@@ -47,7 +48,8 @@ export default function GamePlay() {
   const Screen = SCREENS[meta.id]
 
   async function done(answer: unknown) {
-    if (!def || !puzzle || !meta) return
+    if (!def || !puzzle || !meta || !summary || finished.current) return
+    finished.current = true
     if (practice) {
       const checked = def.check(puzzle, answer)
       const result: GameResult = checked
@@ -59,17 +61,24 @@ export default function GamePlay() {
     setSending(true)
     setSendError(null)
     try {
-      const server = await submitGame(meta.id, answer)
+      const server = await submitGame(meta.id, answer, summary.today)
       setOutcome({ practice: false, server })
       reload()
     } catch (e) {
+      finished.current = false // let them send it again
       setSendError(e instanceof Error ? e.message : 'Could not save your play.')
+      if (e instanceof GameError && e.status === 409) {
+        reload() // midnight passed: load the new day's puzzle (nothing was stored)
+        setRound((n) => n + 1)
+      }
     } finally {
       setSending(false)
     }
   }
 
   function practiceAgain() {
+    finished.current = false
+    setSendError(null)
     setOutcome(null)
     setPracticeSeed(Math.floor(Math.random() * 2 ** 31))
     setRound((n) => n + 1)
@@ -130,8 +139,13 @@ export default function GamePlay() {
 }
 
 function ResultSheet({ outcome, onPractice }: { outcome: Outcome; onPractice: () => void }) {
-  const result = outcome.practice ? outcome.result : outcome.server.result
   const server = outcome.practice ? null : outcome.server
+  // on a repeat, show the play stored earlier today: that is the one that counts
+  const result: GameResult = outcome.practice
+    ? outcome.result
+    : outcome.server.repeat && outcome.server.play
+      ? { ...outcome.server.play, detail: 'Your first play today is the one that counts' }
+      : outcome.server.result
   return (
     <div className="fixed inset-0 z-[1200] flex items-end justify-center bg-ink-950/30 p-3 md:items-center" role="dialog" aria-modal="true" aria-label="Result">
       <div className="game-result-pop glass-strong w-full max-w-[440px] rounded-[24px] p-5 pb-[calc(20px+env(safe-area-inset-bottom))]">

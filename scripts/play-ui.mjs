@@ -1,6 +1,7 @@
 // Plays one daily game through the real screens on the live site, as the demo user Mitu, and saves a
 // screenshot of the result sheet. Checks the whole path: game screen -> games Edge Function -> result.
-// Run: node scripts/play-ui.mjs <base url> <game id> <out.png>
+// Run: node scripts/play-ui.mjs <base url> <game id> <out.png> [demo name, default mitu]
+//   Also counts the answers sent to the server: a finished game must send exactly one.
 //   safe-or-not answers "Safe" every time; twin-trails tries pairs until all match; the others play
 //   today's puzzle well, worked out from the same shared rules the app and the server use.
 import { existsSync } from 'node:fs'
@@ -10,7 +11,7 @@ import { GAMES } from '../supabase/functions/_shared/games/index.ts'
 import { dailySeed, dhakaDay } from '../supabase/functions/_shared/games/core.ts'
 import { BEST } from './lib/game-answers.mjs'
 
-const [base, game, out] = process.argv.slice(2)
+const [base, game, out, who = 'mitu'] = process.argv.slice(2)
 if (!base || !game || !out) throw new Error('usage: node scripts/play-ui.mjs <base url> <game id> <out.png>')
 const env = loadEnv()
 const chrome = [
@@ -24,10 +25,12 @@ const page = await context.newPage()
 await page.goto(`${base}/login`)
 await page.getByRole('button', { name: 'I understand' }).click({ timeout: 4000 }).catch(() => {})
 await page.getByRole('button', { name: /with email/ }).click()
-await page.fill('input[type=email]', 'mitu.demo@haatmilao.test')
+await page.fill('input[type=email]', `${who}.demo@haatmilao.test`)
 await page.fill('input[type=password]', env.DEMO_PASSWORD)
 await page.click('button[type=submit]')
 await page.waitForURL(`${base}/`)
+let sent = 0
+page.on('request', (r) => r.method() === 'POST' && r.url().includes('/functions/v1/games') && sent++)
 await page.goto(`${base}/games/${game}`)
 await page.waitForTimeout(2500)
 
@@ -84,5 +87,8 @@ if (game === 'safe-or-not') {
 await page.getByRole('dialog', { name: 'Result' }).waitFor({ timeout: 15000 })
 await page.waitForTimeout(600)
 await page.screenshot({ path: out })
+await page.waitForTimeout(3000) // anything sent twice would show up here
 console.log(await page.getByRole('dialog', { name: 'Result' }).innerText())
+console.log(`answers sent to the server: ${sent}`)
+if (sent > 1) process.exitCode = 1
 await browser.close()

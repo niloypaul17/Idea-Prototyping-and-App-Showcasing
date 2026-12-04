@@ -45,6 +45,15 @@ const unknown = await play('chess', [])
 if (!unknown.error) fail('an unknown game should be refused')
 log('unknown game refused')
 
+// an answer to another day's puzzle (started before midnight, sent after) is refused with 409, not stored
+const stale = await rafi.client.functions.invoke('games', { body: { game: 'how-far', answer: [1, 2, 3, 4, 5], day: '2000-01-01' } })
+if (stale.error?.context?.status !== 409) fail(`an answer for another day should get 409, got ${stale.error?.context?.status ?? 'success'}`)
+log('answer for another day refused (409, new day)')
+
+const odd = await rafi.client.functions.invoke('games', { body: { game: 'constructor', answer: [] } })
+if (odd.error?.context?.status !== 400) fail(`game "constructor" should get 400, got ${odd.error?.context?.status}`)
+log('odd game name refused (400)')
+
 const summary = must(await rafi.client.rpc('my_game_summary'), 'summary')
 if (summary.plays_today.length < Object.keys(GAMES).length) fail('summary should list today\'s plays')
 log('summary', `streak ${summary.streak}, ${summary.points_today} points today`)

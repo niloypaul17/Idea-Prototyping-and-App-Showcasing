@@ -34,9 +34,11 @@ export default function HandshakeBeat({ puzzle, onDone, color, busy }: ScreenPro
         return
       }
       const next = puzzle.beats.findIndex((b) => b >= now)
+      const last = puzzle.beats[puzzle.beats.length - 1]
       const prev = next <= 0 ? 0 : puzzle.beats[next - 1]
-      const target = next < 0 ? puzzle.endMs : puzzle.beats[next]
-      const t = Math.min(1, Math.max(0, (now - prev) / Math.max(1, target - prev)))
+      // after the last beat there is nothing to meet: the hands stay apart and the flash fades out
+      const target = next < 0 ? last : puzzle.beats[next]
+      const t = next < 0 ? 0 : Math.min(1, Math.max(0, (now - prev) / Math.max(1, target - prev)))
       const half = (stage.current?.clientWidth ?? 360) / 2 - 44 // px from the middle to the edge
       const gap = (1 - t * t) * half + 30 // closing faster near the beat; 30 px apart = palms touching
       if (left.current) left.current.style.transform = `translateX(${-gap}px) rotate(${-20 + 20 * t}deg)`
@@ -51,6 +53,7 @@ export default function HandshakeBeat({ puzzle, onDone, color, busy }: ScreenPro
   const tap = useCallback(() => {
     if (phase !== 'playing' || taps.current.length >= MAX_TAPS) return
     const at = Math.round(performance.now() - start.current)
+    if (at > puzzle.endMs) return // the round is over; a late tap would make the answer invalid
     const last = taps.current[taps.current.length - 1] ?? 0
     taps.current.push(Math.max(at, last))
     // nearest beat not yet hit, for the on-screen mark only (the server scores the real thing)

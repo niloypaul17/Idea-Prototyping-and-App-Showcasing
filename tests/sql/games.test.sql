@@ -15,6 +15,8 @@ declare
 begin
   assert u is not null, 'demo user rafi not found';
   select credits into bal0 from public.profiles where id = u;
+  -- start from no badges (rafi may have earned some in live tests; all rolled back at the end)
+  delete from public.game_badges where user_id = u;
 
   -- a first win: play points + the first_win badge, streak 1
   r := public.record_game_play(u, 'how-far', '2025-10-01', 8, 10, true, 13, '[1,2,3]');

@@ -1,7 +1,7 @@
 // Twin Trails screen: 12 cards face down. Tap two; if they are the same trip at the same time they stay
 // up (Route Twins), otherwise they turn back. Find all six pairs in as few turns as you can.
 // Rules: twin-trails.ts.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Bike, Bus, Car, Footprints, Users } from 'lucide-react'
 import type { TrailsPuzzle } from '../../supabase/functions/_shared/games/twin-trails.ts'
 import type { ScreenProps } from './types'
@@ -21,12 +21,20 @@ export default function TwinTrails({ puzzle, onDone, color, busy }: ScreenProps<
     return () => window.clearTimeout(t)
   }, [open])
 
+  // all twins found: send the flips once, a moment later (refs, so a re-render never sends them again)
+  const sent = useRef(false)
+  const latest = useRef({ onDone, flips })
   useEffect(() => {
-    if (done) {
-      const t = window.setTimeout(() => onDone(flips), 600)
-      return () => window.clearTimeout(t)
-    }
-  }, [done, flips, onDone])
+    latest.current = { onDone, flips }
+  })
+  useEffect(() => {
+    if (!done || sent.current) return
+    const t = window.setTimeout(() => {
+      sent.current = true
+      latest.current.onDone(latest.current.flips)
+    }, 600)
+    return () => window.clearTimeout(t)
+  }, [done])
 
   function tap(i: number) {
     if (busy || done || open.length >= 2 || open.includes(i) || matched.has(i)) return
