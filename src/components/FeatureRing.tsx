@@ -210,7 +210,9 @@ export function FeatureRing({
           c.style.visibility = opacity === 0 ? 'hidden' : ''
         }
       })
-      if (fold >= 1 && !s.folded) {
+      // only a fold started by Sign in / Sign up counts (coming back the ring also starts folded,
+      // and counting that would use up this call, so a second trip would never change page)
+      if (s.foldStart && fold >= 1 && !s.folded) {
         s.folded = true
         onLeftRef.current?.(s.angle)
       }
