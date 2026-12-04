@@ -1,7 +1,7 @@
 # Status: where everything is
 
 Updated after every big change, so anyone (or any new session) can see the current state at a glance.
-**Last updated: Fri 4 Dec 2026 (liquid theme lens on welcome; icon-ring sign in / sign up; concentric corners; trimmed phone Home; AI panel during the wave).** Deadline: **11:59 PM, Tue 8 Dec 2026** (4 days left).
+**Last updated: Fri 4 Dec 2026, evening (admin panels: report and block, circle admin, main admin with bans; credits made private).** Deadline: **11:59 PM, Tue 8 Dec 2026** (4 days left).
 
 ## Live
 
@@ -21,6 +21,15 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 `mitu.demo` (Mitu Rahman), `rafi.demo` (Rafi Hasan, recursion/DS/C++, walks Kuril → Kuratoli),
 `nusrat.demo` (Nusrat Jahan, Figma), `tanvir.demo` (Tanvir Ahmed, drives to Banani),
 `sadia.demo` (Sadia Islam, blood donor), `arif.demo` (Arif Chowdhury, bus from Bashundhara).
+Nusrat is the **circle admin** of AIUB26 (made by the seed script).
+
+**Main admins (demo emails for now):** `arnob.admin@haatmilao.test` (Arnob Sarker Supta) and
+`niloy.admin@haatmilao.test` (Niloy Paul), same password. They see **Admin panel** in the sidebar and in Settings.
+When the owner gives the real emails, run once (SQL editor or `npx supabase db query --remote --yes "..."`):
+```sql
+insert into public.app_admins (email) values ('REAL-ARNOB-EMAIL'), ('REAL-NILOY-EMAIL');
+delete from public.app_admins where email like '%.admin@haatmilao.test';
+```
 
 ## Commands (in the project folder; in a fresh terminal first run `$env:Path = "C:\Program Files\nodejs;" + $env:Path`)
 
@@ -37,7 +46,10 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 | End-to-end backend test             | `node scripts/e2e-flow.mjs`                                                                            |
 | End-to-end Opportunities test       | `node scripts/e2e-opportunities.mjs` (apply, private CV, shortlist; cleans up after itself)            |
 | Haatmilao AI evaluation (24 cases)  | `node scripts/eval-assistant.mjs` → `docs/eval/assistant-eval.json` (last: 24/24)                     |
-| Unit tests (86)                     | `npm test`                                                                                             |
+| Unit tests (89)                     | `npm test`                                                                                             |
+| Privacy / moderation / admin SQL tests | `npx supabase db query --remote --yes -f tests/sql/<privacy|moderation|admin>.test.sql` (no ERROR = pass) |
+| End-to-end ban test                 | `node scripts/e2e-admin.mjs` (bans and unbans a throwaway account, deletes it after)                  |
+| Deploy the ban function             | `npx supabase functions deploy admin-ban --no-verify-jwt --use-api --yes`                             |
 | Tours: SQL rules test (rolled back) | `npx supabase db query --remote --yes -f tests/sql/tours.test.sql` (no output = all checks passed)     |
 | End-to-end Tours test               | `node scripts/e2e-tours.mjs` (Mitu plans a tour, Rafi sees the invite; deletes the tour after)         |
 | E2E: delete account / spare / twins | `node scripts/e2e-delete-account.mjs` (throwaway account) · `node scripts/e2e-spare.mjs` · `node scripts/e2e-twins.mjs` |
@@ -193,6 +205,22 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
   SQL test `tests/sql/quick_scan.test.sql`, passed 3 Dec on the live database). Ask has the "Also show to people nearby"
   switch. Buttons: `NowButtons.tsx`. Migration applied 3 Dec.
   Plan: `planning/plans/2026-12-03-active-now-and-quick-scan.md`.
+- **Admin panels** (4 Dec, evening; spec `docs/superpowers/specs/2026-12-04-admin-panels-design.md`,
+  plan `planning/plans/2026-12-04-admin-panels.md`):
+  - **Privacy:** other people's credit balance is hidden (column grants on `profiles`; `my_credits()` gives your own).
+    Admins never see email, credits, locations, trips, chats, gender, CVs or AI requests (`tests/sql/privacy.test.sql`).
+  - **Report and block** (everyone): Report on requests, chat messages, people, listings, tours and Spare Minutes
+    questions (`ReportSheet.tsx`, one shared glass `Sheet.tsx`). A report keeps only the reported words, never who
+    reported or the chat. "Also block": blocked people's posts disappear both ways; Settings → Blocked people → Unblock.
+    Migration `20261206100000_moderation.sql`, test `tests/sql/moderation.test.sql`.
+  - **Circle admin** (`/circle-admin/:id`, Settings → Admin → Manage <circle>): numbers for the week, reports
+    (Hide or Dismiss), members (make admin / member, remove; a circle always keeps one admin), announcements
+    shown at the top of Home (`Notices.tsx`, can be closed).
+  - **Main admin** (`/admin`, `/admin/user/:id`): app numbers, a notice for everyone, people (search by name),
+    ban / unban with a reason (Edge Function `admin-ban`; Supabase Auth ban + `bans` table + database guards),
+    every circle (manage, delete after typing its name), every open report. Banned people see a "suspended" screen
+    with the reason. Main admins can't be banned. Migration `20261206110000_main_admin.sql`, tests
+    `tests/sql/admin.test.sql`, `scripts/e2e-admin.mjs`.
 
 ## Not built yet (in order)
 

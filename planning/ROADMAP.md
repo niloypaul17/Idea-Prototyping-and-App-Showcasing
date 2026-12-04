@@ -72,6 +72,8 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] **Mac-like dark mode** (blue buttons, green selected state), **Profile** (was Me) + new **Settings** tab (your information, appearance, account, sign out, delete), **streak history** on Credits, thinner ordered sidebar, clearer glass, stronger light-mode background, smaller Home ring (3 Dec, late)
 - [x] **Active now** (/active: helps, relay legs, tours going on) + **Quick scan** (/scan: requests near you from any circle that shares them; opt-in, urgent by default; migration + SQL test) on Home, phone top bar and sidebar; sidebar shows them only off Home with a slide-open animation; own icons drawn from the logo (3 Dec, late)
 - [x] Home bottom as matching frosted panels (In progress / Nearby now) (3 Dec, late)
+- [x] **Admin panels** (4 Dec): report and block for everyone, circle admin (reports, members, announcements), main admin (people, circles, reports, bans, notice); other people's credits made private
+- [ ] Real admin emails from the owner → swap into `app_admins` (SQL in STATUS.md)
 - [ ] Groq fallback key added (user) and tested
 - [ ] Logo: user to confirm A or ask for new concepts
 

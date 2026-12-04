@@ -128,7 +128,7 @@ function NoticeEditor() {
     <Card className="space-y-3 p-4">
       <div>
         <h2 className="text-[15px] font-medium text-ink-950">Notice for everyone</h2>
-        <p className="text-sm leading-5 text-ink-500">Shown at the top of Home, for example before maintenance.</p>
+        <p className="text-sm leading-5 text-ink-500">Shown at the top of Home, for example before maintenance</p>
       </div>
       {current && (
         <div className="rounded-[12px] bg-accent-tint px-3 py-2.5 text-sm leading-5 text-accent-strong">

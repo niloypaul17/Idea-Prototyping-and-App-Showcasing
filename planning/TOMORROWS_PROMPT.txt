@@ -44,7 +44,7 @@ MY STANDING RULES
 - Mobile-first at 375–414 px, no sideways scroll; also good on laptops.
 - After every big change: update planning/STATUS.md, tick planning/ROADMAP.md, refresh this file.
 
-WHERE WE ARE (all built, tested and deployed; 86 unit tests pass)
+WHERE WE ARE (all built, tested and deployed; 89 unit tests pass)
 - Core: on-the-way matching, escrow time credits, QR handshake, ratings, trips, realtime chat with photos
   (Supabase with strict RLS; scripts/e2e-flow.mjs passes).
 - Innovations: Relay Chain, helping streak, Haatmilao AI (5 safety layers, voice in Bangla/English/Banglish),
@@ -74,6 +74,13 @@ WHERE WE ARE (all built, tested and deployed; 86 unit tests pass)
   - Concentric corners (inner radius = outer − gap) on cards, panels, segments, bottom bar, QR card.
   - Home on phones: no Active now / Quick scan tiles and no My way card (they are in the top and bottom bars).
   - Haatmilao AI: the panel rises 0.2 s into the wave, while the rings still spread.
+- Done 4 Dec, evening (plan: planning/plans/2026-12-04-admin-panels.md): ADMIN PANELS.
+  - Report (flag) on requests, messages, people, listings, tours, Spare questions; "Also block"; Settings → Blocked people.
+  - Circle admin (Nusrat for AIUB26): /circle-admin/<id> from Settings → Admin. Reports, members, announcements.
+  - Main admin (arnob.admin / niloy.admin @haatmilao.test): /admin from the sidebar or Settings. People, circles,
+    reports, ban/unban with a reason, a notice for everyone. Banned people see a "suspended" screen.
+  - Privacy: others' credits are hidden; admins never see emails, chats, locations, CVs or credits.
+  - Tests: privacy/moderation/admin SQL tests and scripts/e2e-admin.mjs all pass.
 - Not yet checked on a real phone: the lens with a finger, the fold into the sign-in ring, the top-bar icons, the panels.
 - scripts/screenshots.mjs stops at "Delete my account" (older issue: the button moved to Settings); fix when needed.
 
@@ -87,6 +94,7 @@ IDEAS FOR WHAT'S LEFT (only when I say so)
 Note: 3 Dec 2026 is a THURSDAY; 8 Dec 2026 is a TUESDAY.
 
 THINGS I STILL HAVE TO DO MYSELF
+- Give Claude the real emails for the two main admins (Arnob Sarker Supta, Niloy Paul); the swap SQL is in STATUS.md.
 - Groq key (free, no card): console.groq.com → API Keys → Create API Key (name: haatmilao) → Copy. Then
   supabase.com/dashboard → project "Jarvis 5.0 & ICPRSET" → Edge Functions → Secrets → GROQ_API_KEY → Save.
   Then tell Claude "groq done".

@@ -118,13 +118,13 @@ export default function AdminPerson() {
           </Button>
         ) : (
           <p className="px-1 text-sm text-ink-500">
-            {isMe ? 'This is you.' : 'Main admins can\'t be banned.'}
+            {isMe ? 'This is you' : "Main admins can't be banned"}
           </p>
         )}
 
         <Section title={`Reports about them (${page.reports.length})`}>
           {page.reports.length === 0 ? (
-            <p className="px-4 py-3.5 text-sm text-ink-500">None.</p>
+            <p className="px-4 py-3.5 text-sm text-ink-500">None</p>
           ) : (
             page.reports.map((r, i) => (
               <div key={i} className="px-4 py-3">
@@ -140,7 +140,7 @@ export default function AdminPerson() {
 
         <Section title="Circles">
           {page.circles.length === 0 ? (
-            <p className="px-4 py-3.5 text-sm text-ink-500">Not in any circle.</p>
+            <p className="px-4 py-3.5 text-sm text-ink-500">Not in any circle</p>
           ) : (
             page.circles.map((c) => (
               <Link
@@ -157,7 +157,7 @@ export default function AdminPerson() {
 
         <Section title="Recent requests">
           {page.posts.length === 0 ? (
-            <p className="px-4 py-3.5 text-sm text-ink-500">None.</p>
+            <p className="px-4 py-3.5 text-sm text-ink-500">None</p>
           ) : (
             page.posts.map((x) => (
               <div key={x.id} className="flex items-center gap-3 px-4 py-3">
