@@ -1,8 +1,10 @@
-/* Sign-in / sign-up page (Auth.tsx, IconOrbit.tsx). */
+/* Sign-in / sign-up page (Auth.tsx, IconOrbit.tsx).
+   Motion plays even with "reduce motion" on (owner's choice, as on the welcome page). */
 
 /* ---------- The turning icon ring ---------- */
 .orbit-stage {
   position: relative;
+  isolation: isolate; /* the icons' z-index stays inside the ring, so they never cover the email sheet */
   width: 100%;
   height: 300px;
   touch-action: pan-y; /* sideways drags spin the ring, up/down still scrolls */
@@ -106,16 +108,6 @@
 ::view-transition-new(root) {
   animation-duration: 0.45s;
 }
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation-duration: 0.01s;
-  }
-  .orbit-ring {
-    transition: none;
-  }
-}
 
 /* ---------- The three sign-in buttons ---------- */
 .auth-btn {
@@ -168,6 +160,11 @@
   transition:
     opacity 0.3s ease,
     transform 0.4s cubic-bezier(0.2, 1, 0.3, 1);
+}
+.auth-sheet-up .orbit-stage {
+  opacity: 0.22;
+  transform: translateY(-14%) scale(0.8);
+  pointer-events: none;
 }
 .auth-sheet-up .auth-actions {
   opacity: 0;
@@ -261,10 +258,4 @@
 .auth-leave .auth-actions {
   opacity: 0;
   transform: translateY(28px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .auth-enter header > *,
-  .auth-enter .auth-actions > * {
-    animation: none;
-  }
 }

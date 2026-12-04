@@ -570,6 +570,16 @@
 .welcome-leaving .logo-hands {
   visibility: hidden;
 }
+/* the name under the logo fades as the logo flies into the ring (Landing.tsx) */
+.welcome-leaving .logo-word {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+/* the flying logo stays above the folding cards */
+.welcome-leaving [data-hero-logo] {
+  position: relative;
+  z-index: 60;
+}
 .welcome-leaving .logo-build .logo-click {
   animation: logo-settle 0.35s cubic-bezier(0.2, 1, 0.3, 1) both;
 }

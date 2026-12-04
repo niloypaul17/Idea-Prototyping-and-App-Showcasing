@@ -63,7 +63,9 @@ WHERE WE ARE (all built, tested and deployed; 86 unit tests pass)
     (ThemeLens.tsx, src/lib/lens.ts; theme CSS also works under data-scope="dark|light").
   - Sign in / Sign up: the cards fold into icon tiles on a spinning ring (FeatureRing `leaving`), then glide onto
     the sign-in ring at the same angle (view transition, src/lib/morph.ts, IconOrbit.tsx); buttons rise in.
-    Back: a short exit, then the welcome page. Buttons: Apple and Google are shown only (no action yet; owner decides later), and Email
+    Back: a short exit, then the welcome page. The top logo flies into the ring's middle during the fold.
+  - The owner's PC has Windows "reduce motion" on: the welcome lens, fold and sign-in ring play anyway (decision).
+  - Email sheet: ✕ works (the swipe bar no longer captures its click); the ring fades back behind the sheet. Buttons: Apple and Google are shown only (no action yet; owner decides later), and Email
     opens a glass sheet with the form. A top button switches between sign in and sign up.
   - Concentric corners (inner radius = outer − gap) on cards, panels, segments, bottom bar, QR card.
   - Home on phones: no Active now / Quick scan tiles and no My way card (they are in the top and bottom bars).

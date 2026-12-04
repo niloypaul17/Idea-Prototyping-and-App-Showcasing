@@ -6,8 +6,12 @@
 // - The blob is a few drops that melt into each other (src/lib/lens.ts): one follows the pointer on a
 //   soft spring, three slosh about inside it so the edge keeps flowing, and two trail behind on looser
 //   springs, so moving pulls out a tail that flows back in when you stop.
-// - Over its edge: clear glass (a bright rim lit from the top left, a soft inner glow, a small
-//   highlight, a soft shadow outside). Never frosted (owner: glass must stay clear). Drawn with layered
+// - Over its edge: clear glass (a thin bright rim lit from the top left, a faint inner glow, a faint
+//   shadow outside). No round highlight spot: with it the blob looked like a camera lens.
+// - Phones: a tap on a button or link never opens it (so Sign in / Sign up stay easy to press);
+//   it opens once the finger moves or rests a moment on the page.
+// - Plays even with "reduce motion" on (as the rest of the welcome page, welcome.css): the owner's
+//   computer has it on, and a still blob is just a circle. Never frosted (owner: glass must stay clear). Drawn with layered
 //   thin strokes cut to inside / outside the blob, not SVG blur filters (lighter to redraw each frame).
 // `off` closes it (while leaving for the sign-in page).
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -46,9 +50,7 @@ export function ThemeLens({ children, off = false }: { children: ReactNode; off?
     const paths = [...svg.querySelectorAll<SVGPathElement>('[data-lens-path]')]
     const outside = svg.querySelector<SVGPathElement>('[data-lens-out]')!
     const shine = svg.querySelector<SVGLinearGradientElement>('#lens-shine')!
-    const spot = svg.querySelector<SVGEllipseElement>('[data-lens-spot]')!
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const size = () => (innerWidth >= 1024 ? 70 : innerWidth >= 768 ? 62 : 54) // blob scale
+    const size = () => (innerWidth >= 768 ? 60 : 54) // blob scale (laptops only a little bigger than phones)
     // the pointer, the main drop (spring), and the two trailing drops (looser springs)
     const p = { x: -999, y: -999 }
     const main = { x: -999, y: -999, vx: 0, vy: 0 }
@@ -77,15 +79,30 @@ export function ThemeLens({ children, off = false }: { children: ReactNode; off?
       want = 1
     }
     const onLeave = () => (want = 0)
-    // touch: open while a finger is down (touch events keep coming while the page scrolls)
+    // touch: open while a finger is down (touch events keep coming while the page scrolls), but only
+    // after it moves 10 px or rests 220 ms, and never for a touch that starts on a button or link
+    const touch = { x: 0, y: 0, skip: false, timer: 0 }
     const onTouch = (e: TouchEvent) => {
       const t = e.touches[0]
       if (!t || offRef.current) return
-      aim(t.clientX, t.clientY, e.type === 'touchstart')
-      want = 1
+      if (e.type === 'touchstart') {
+        const el = e.target instanceof Element ? e.target : null
+        touch.skip = Boolean(el?.closest('a, button, input, label, [role="button"]'))
+        touch.x = t.clientX
+        touch.y = t.clientY
+        aim(t.clientX, t.clientY, true)
+        clearTimeout(touch.timer)
+        if (!touch.skip) touch.timer = window.setTimeout(() => (want = 1), 220)
+        return
+      }
+      if (touch.skip) return
+      aim(t.clientX, t.clientY, false)
+      if (Math.hypot(t.clientX - touch.x, t.clientY - touch.y) > 10) want = 1
     }
     const onTouchEnd = (e: TouchEvent) => {
-      if (e.touches.length === 0) want = 0
+      if (e.touches.length) return
+      clearTimeout(touch.timer)
+      want = 0
     }
     addEventListener('pointermove', onMouse, { passive: true })
     addEventListener('pointerdown', onMouse, { passive: true })
@@ -114,13 +131,9 @@ export function ThemeLens({ children, off = false }: { children: ReactNode; off?
       grow += (want - grow) * (1 - Math.pow(want ? 0.86 : 0.8, dt))
       if (!want && grow < 0.01) grow = 0
 
-      if (still) {
-        aim(p.x, p.y, true)
-      } else {
-        spring(main, p.x, p.y, 0.15, 0.7, dt)
-        spring(tails[0], main.x, main.y, tails[0].k, tails[0].damp, dt)
-        spring(tails[1], tails[0].x, tails[0].y, tails[1].k, tails[1].damp, dt)
-      }
+      spring(main, p.x, p.y, 0.15, 0.7, dt)
+      spring(tails[0], main.x, main.y, tails[0].k, tails[0].damp, dt)
+      spring(tails[1], tails[0].x, tails[0].y, tails[1].k, tails[1].damp, dt)
 
       const show = grow > 0
       if (show !== shown) {
@@ -131,18 +144,16 @@ export function ThemeLens({ children, off = false }: { children: ReactNode; off?
       if (show) {
         const t = now / 1000
         const R = size() * grow
-        const drops: Drop[] = [{ x: main.x, y: main.y, r: R * (still ? 1.3 : 0.82) }]
-        if (!still) {
-          // three uneven drops circling the main one at different speeds (one the other way round):
-          // they push out soft bulges that keep changing, so the blob never settles into a circle
-          // (measured: 15-60% wider one way than the other, always one piece)
-          for (const d of SLOSH) {
-            const a = t * d.speed + d.phase
-            const reach = R * (d.reach + d.wob * Math.sin(t * 1.1 + d.phase * 3))
-            drops.push({ x: main.x + Math.cos(a) * reach, y: main.y + Math.sin(a) * reach, r: R * d.r })
-          }
-          for (const d of tails) drops.push({ x: d.x, y: d.y, r: R * d.r })
+        const drops: Drop[] = [{ x: main.x, y: main.y, r: R * 0.82 }]
+        // three uneven drops circling the main one at different speeds (one the other way round):
+        // they push out soft bulges that keep changing, so the blob never settles into a circle
+        // (measured: 15-60% wider one way than the other, always one piece)
+        for (const d of SLOSH) {
+          const a = t * d.speed + d.phase
+          const reach = R * (d.reach + d.wob * Math.sin(t * 1.1 + d.phase * 3))
+          drops.push({ x: main.x + Math.cos(a) * reach, y: main.y + Math.sin(a) * reach, r: R * d.r })
         }
+        for (const d of tails) drops.push({ x: d.x, y: d.y, r: R * d.r })
         const loops = gooContours(drops, innerWidth < 768 ? 5 : 6)
         if (loops.length) {
           // the copy is cut in its own box's coordinates; the rim is drawn in the screen's
@@ -166,11 +177,6 @@ export function ThemeLens({ children, off = false }: { children: ReactNode; off?
           shine.setAttribute('y1', String(y0))
           shine.setAttribute('x2', String(x1))
           shine.setAttribute('y2', String(y1))
-          spot.setAttribute('cx', String(main.x - R * 0.38))
-          spot.setAttribute('cy', String(main.y - R * 0.5))
-          spot.setAttribute('rx', String(R * 0.34))
-          spot.setAttribute('ry', String(R * 0.15))
-          spot.setAttribute('transform', `rotate(-28 ${main.x - R * 0.38} ${main.y - R * 0.5})`)
         }
       }
       raf = requestAnimationFrame(frame)
@@ -204,11 +210,7 @@ export function ThemeLens({ children, off = false }: { children: ReactNode; off?
             <stop offset="0.7" stopColor="#fff" stopOpacity="0.08" />
             <stop offset="1" stopColor="#fff" stopOpacity="0.75" />
           </linearGradient>
-          <radialGradient id="lens-spot-fill">
-            <stop offset="0" stopColor="#fff" stopOpacity="0.5" />
-            <stop offset="1" stopColor="#fff" stopOpacity="0" />
-          </radialGradient>
-          {/* only inside the blob (glow, highlight) / only outside it (shadow) */}
+          {/* only inside the blob (glow) / only outside it (shadow) */}
           <clipPath id="lens-inside">
             <path data-lens-path />
           </clipPath>
@@ -219,18 +221,14 @@ export function ThemeLens({ children, off = false }: { children: ReactNode; off?
         {/* a soft shadow just outside the edge, a little lower, so the blob floats over the page */}
         <g clipPath="url(#lens-outside)" fill="none" stroke="#000">
           <g transform="translate(0 3)">
-            <path data-lens-path strokeWidth="24" strokeOpacity="0.03" />
-            <path data-lens-path strokeWidth="14" strokeOpacity="0.045" />
-            <path data-lens-path strokeWidth="6" strokeOpacity="0.06" />
+            <path data-lens-path strokeWidth="12" strokeOpacity="0.035" />
+            <path data-lens-path strokeWidth="5" strokeOpacity="0.05" />
           </g>
         </g>
         {/* light bending through the liquid glass: a glow along the inside of the edge */}
         <g clipPath="url(#lens-inside)" fill="none" stroke="#fff">
-          <path data-lens-path strokeWidth="22" strokeOpacity="0.07" />
-          <path data-lens-path strokeWidth="12" strokeOpacity="0.1" />
-          <path data-lens-path strokeWidth="5" strokeOpacity="0.16" />
-          {/* the small bright reflection near the top left */}
-          <ellipse data-lens-spot fill="url(#lens-spot-fill)" stroke="none" />
+          <path data-lens-path strokeWidth="10" strokeOpacity="0.06" />
+          <path data-lens-path strokeWidth="4" strokeOpacity="0.12" />
         </g>
         {/* the crisp rim, brightest where the light hits, with a fine dark line for contrast */}
         <path data-lens-path fill="none" stroke="url(#lens-shine)" strokeWidth="1.6" />

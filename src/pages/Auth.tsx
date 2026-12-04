@@ -152,6 +152,8 @@ function EmailSheet({
 
   // swipe down on the top bar of the sheet to close it
   function down(e: PointerEvent) {
+    // not from the ✕ button: capturing the pointer here would take its click away
+    if ((e.target as Element).closest('button')) return
     pull.current = { id: e.pointerId, startY: e.clientY, dy: 0 }
     e.currentTarget.setPointerCapture(e.pointerId)
   }

@@ -63,9 +63,11 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
   highlight, soft shadow). Inside it shows the page in the other theme (a second inert copy of the page under
   `data-scope`; its ring is driven by the real one). Sign in / Sign up: the lens closes and the text fades
   away, the card ring spins up while each card folds into its icon tile (`FeatureRing` `leaving`), then the
-  tiles glide onto the sign-in ring at the same angle (`src/lib/morph.ts` view transition, `IconOrbit.tsx`,
+  tiles glide onto the sign-in ring at the same angle (the top logo flies into the ring's middle first) (`src/lib/morph.ts` view transition, `IconOrbit.tsx`,
   `src/lib/orbit.ts`) and the buttons rise in. Back: the ring shrinks away, then the welcome page. Apple and
-  Google buttons are shown only (no action yet). Email opens a glass sheet with the form.
+  Google buttons are shown only (no action yet). Email opens a glass sheet with the form (✕, Esc, tap
+  outside or swipe down close it; the ring fades back behind it). All of this plays even with Windows
+  "reduce motion" on. On phones a tap on a button never opens the lens.
 - **Devices**: phones < 768 px use the competition design (375–414 px, bottom nav), checked down to 320 px;
   tablets/laptops get a side nav, wider pages, list + map split. No sideways scroll at any width tested.
 - **Browsers**: 2023+ Chrome/Edge/Firefox/Samsung Internet/Safari; older ones see an "update your browser" note.

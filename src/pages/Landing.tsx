@@ -10,9 +10,11 @@ import { ThemeLens } from '../components/ThemeLens'
 // Below: the logo builds itself, the headline, a turning ring of feature cards, and three steps,
 // over a moving background that reacts to tilt. Laptop: text on the left, the ring on the right.
 // The liquid lens (ThemeLens) shows a second copy of the page in the other theme under the cursor/finger.
-// Sign in / Sign up: the lens closes, the page fades and lifts away, and the ring spins up while its
-// cards fold into icon tiles (FeatureRing `leaving`); then the page changes and the tiles glide onto the
-// sign-in ring (view transition, src/lib/morph.ts). Reduce motion / no view transitions: straight there.
+// Sign in / Sign up: the lens closes, the text fades and lifts away, the logo flies from the top into the
+// middle of the ring, and the ring spins up while its cards fold into icon tiles (FeatureRing `leaving`);
+// then the page changes and logo and tiles glide onto the sign-in ring (view transition,
+// src/lib/morph.ts). Plays even with "reduce motion" on (owner's choice, welcome.css).
+const FLY_MS = 700 // = FeatureRing's FOLD_MS, so the logo lands as the cards finish folding
 export default function Landing() {
   // after signing out, the logo flies onto this page's logo, which then restarts its animation
   const [logoRun, setLogoRun] = useState(0)
@@ -28,11 +30,21 @@ export default function Landing() {
   const go = (e: MouseEvent, to: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
     e.preventDefault()
-    const canMorph =
-      'startViewTransition' in document && !matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (canMorph) setLeaving((cur) => cur ?? to)
-    else navigate(to)
+    setLeaving((cur) => cur ?? to)
   }
+  // leaving: fly the top logo into the middle of the card ring (where the sign-in page's logo sits)
+  useEffect(() => {
+    if (!leaving) return
+    const mark = document.querySelector<HTMLElement>('[data-hero-logo] .logo-mark')
+    const ring = [...document.querySelectorAll<HTMLElement>('.ring-stage')].find((el) => !el.closest('.lens-copy'))
+    if (!mark || !ring) return
+    const a = mark.getBoundingClientRect()
+    const b = ring.getBoundingClientRect()
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2)
+    const dy = b.top + b.height / 2 - (a.top + a.height / 2)
+    mark.style.transition = `transform ${FLY_MS}ms cubic-bezier(0.65, 0, 0.35, 1)`
+    mark.style.transform = `translate(${dx}px, ${dy}px) scale(1.3)`
+  }, [leaving])
   // the cards have folded into icons: change page; the sign-in ring starts at the same angle
   const onLeft = useCallback(
     (angle: number) => {

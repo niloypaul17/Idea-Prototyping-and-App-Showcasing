@@ -44,13 +44,11 @@ export const IconOrbit = memo(function IconOrbit({
   useEffect(() => {
     const stage = stageRef.current
     if (!stage) return
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     const s = st.current
     // wait for the morph to land, then grow and spin up (no morph: start right away)
     const startIn = morphing ? MORPH_MS : 80
     const start = window.setTimeout(() => {
-      stage.classList.add('orbit-live')
-      if (still) return
+      stage.classList.add('orbit-live') // turns even with "reduce motion" on (owner's choice, like welcome)
       s.base = BASE_DEG_PER_S
       s.speed = KICK_DEG_PER_S
     }, startIn)
