@@ -50,7 +50,7 @@ delete from public.app_admins where email like '%.admin@haatmilao.test';
 | Deploy the games function           | `npx supabase functions deploy games --no-verify-jwt --use-api --yes` (redeploy whenever a file in `_shared/games/` changes) |
 | Games: SQL rules test (rolled back) | `npx supabase db query --remote --yes -f tests/sql/games.test.sql` (no ERROR = pass)                   |
 | End-to-end games test (server)      | `node scripts/e2e-games.mjs` (Rafi plays all 6 with perfect answers; repeats, bad answers, summary, leaderboard) |
-| Play a game through the real screens | `node scripts/play-ui.mjs https://haatmilao.vercel.app <safe-or-not|twin-trails> <out.png>` (as Mitu) |
+| Play a game through the real screens | `node scripts/play-ui.mjs https://haatmilao.vercel.app <game id> <out.png>` (as Mitu; all six games; the first play of the day is scored) |
 | One phone screenshot                | `node scripts/shot.mjs <url> <out.png> [selector] [width]` (signs in as Mitu; reports sideways scroll) |
 | Privacy / moderation / admin SQL tests | `npx supabase db query --remote --yes -f tests/sql/<privacy|moderation|admin|admin_reads_circles>.test.sql` (no ERROR = pass) |
 | End-to-end ban test                 | `node scripts/e2e-admin.mjs` (bans and unbans a throwaway account, deletes it after)                  |
