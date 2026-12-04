@@ -7,6 +7,8 @@ import { Button, Field, Notice, inputClass } from '../components/ui'
 import { Backdrop } from '../components/Backdrop'
 import { morphTo } from '../lib/morph'
 import { IconOrbit } from '../components/IconOrbit'
+import { TESTING } from '../lib/testing'
+import { TestingNotice } from '../components/TestingNotice'
 import '../components/auth.css'
 
 // Sign in (/login) or sign up (/login?mode=signup).
@@ -14,9 +16,10 @@ import '../components/auth.css'
 // around the logo (IconOrbit; coming from the welcome page the folded feature tiles glide onto it),
 // and three buttons: Apple and Google (shown only for now: the owner will decide later, so they do
 // nothing) and Email, which opens a glass sheet with the form.
+// While TESTING (src/lib/testing.ts): sign in only, no Apple / Google, and the testing notice pops up.
 export default function Auth() {
   const [params, setParams] = useSearchParams()
-  const mode: 'signin' | 'signup' = params.get('mode') === 'signup' ? 'signup' : 'signin'
+  const mode: 'signin' | 'signup' = !TESTING && params.get('mode') === 'signup' ? 'signup' : 'signin'
   const { state } = useLocation()
   // coming from the welcome page with a view transition: the ring glides in from there, at its angle
   const [entry] = useState(() => {
@@ -60,17 +63,24 @@ export default function Auth() {
         >
           <ArrowLeft size={20} strokeWidth={1.5} />
         </Link>
-        <button
-          type="button"
-          onClick={switchMode}
-          className="btn-glass h-11 rounded-full px-5 text-[15px]"
-        >
-          {/* the other page */}
-          <span key={mode} className="rise-in">
-            {mode === 'signup' ? 'Sign in' : 'Sign up'}
-          </span>
-        </button>
+        {TESTING ? (
+          <Link to="/terms" className="btn-glass h-11 rounded-full px-5 text-[15px]">
+            Terms
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={switchMode}
+            className="btn-glass h-11 rounded-full px-5 text-[15px]"
+          >
+            {/* the other page */}
+            <span key={mode} className="rise-in">
+              {mode === 'signup' ? 'Sign in' : 'Sign up'}
+            </span>
+          </button>
+        )}
       </header>
+      <TestingNotice page="signin" delay={entry.morphing ? 1100 : 500} />
 
       <h1 className="sr-only">{mode === 'signup' ? 'Create your Haatmilao account' : 'Sign in to Haatmilao'}</h1>
 
@@ -79,13 +89,17 @@ export default function Auth() {
       </main>
 
       <div className="auth-actions space-y-2.5">
-        {/* Apple and Google: shown only for now (no action yet) */}
-        <button type="button" className="auth-btn auth-apple">
-          <AppleLogo /> {verb} with Apple
-        </button>
-        <button type="button" className="auth-btn auth-google">
-          <GoogleLogo /> {verb} with Google
-        </button>
+        {/* Apple and Google: shown only for now (no action yet); hidden while testing */}
+        {!TESTING && (
+          <>
+            <button type="button" className="auth-btn auth-apple">
+              <AppleLogo /> {verb} with Apple
+            </button>
+            <button type="button" className="auth-btn auth-google">
+              <GoogleLogo /> {verb} with Google
+            </button>
+          </>
+        )}
         <button
           type="button"
           className="auth-btn btn-primary"
@@ -93,6 +107,14 @@ export default function Auth() {
         >
           <Mail size={19} strokeWidth={1.8} /> {verb} with email
         </button>
+        {TESTING && (
+          <p className="pt-1 text-center text-xs leading-5 text-ink-500">
+            In testing: registration is closed. By signing in you agree to the{' '}
+            <Link to="/terms" className="font-medium text-accent-strong hover:underline">
+              Terms and privacy
+            </Link>
+          </p>
+        )}
       </div>
 
       {sheet !== 'closed' && (
@@ -268,6 +290,11 @@ function EmailSheet({
             {mode === 'signup' ? 'Create account' : 'Sign in'}
           </Button>
         </form>
+        {TESTING ? (
+          <p className="mt-4 text-center text-sm text-ink-500">
+            New here? Registration is closed while Haatmilao is in testing.
+          </p>
+        ) : (
         <p className="mt-4 text-center text-sm text-ink-500">
           {mode === 'signup' ? 'Already have an account?' : 'New here?'}{' '}
           <button
@@ -281,6 +308,7 @@ function EmailSheet({
             {mode === 'signup' ? 'Sign in' : 'Create an account'}
           </button>
         </p>
+        )}
       </div>
     </div>
   )

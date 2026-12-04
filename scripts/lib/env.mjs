@@ -28,6 +28,7 @@ export async function demoUser(env, { email, name }) {
   const client = newClient(env)
   let { data, error } = await client.auth.signInWithPassword({ email, password: env.DEMO_PASSWORD })
   if (error) {
+    await allowSignup(env, email) // registration is closed while testing: a main admin lets this email in
     ;({ data, error } = await client.auth.signUp({
       email,
       password: env.DEMO_PASSWORD,
@@ -38,6 +39,19 @@ export async function demoUser(env, { email, name }) {
       throw new Error(`${email}: no session. Turn off "Confirm email" in Supabase Auth.`)
   }
   return { client, id: data.user.id, name }
+}
+
+// Registration is closed (migration 20261207090000_registration_closed.sql): new accounts need an
+// invite. The demo emails are already on the list; for a throwaway test account a main admin calls
+// allow_signup(email). On a fresh project without the admin account yet, the list already covers it.
+const INVITER = 'arnob.admin@haatmilao.test'
+async function allowSignup(env, email) {
+  if (email === INVITER) return
+  const admin = newClient(env)
+  const { error } = await admin.auth.signInWithPassword({ email: INVITER, password: env.DEMO_PASSWORD })
+  if (error) return
+  const r = await admin.rpc('allow_signup', { p_email: email })
+  if (r.error) throw new Error(`allow_signup ${email}: ${r.error.message}`)
 }
 
 // Throw on a Supabase error, so scripts stop at the first problem.

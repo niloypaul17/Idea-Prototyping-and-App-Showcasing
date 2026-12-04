@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { Card } from '../components/ui'
@@ -158,7 +158,10 @@ export default function About() {
 
         <p className="text-xs leading-5 text-ink-500">
           Built for JARVIS 5.0 (AIUB Computer Club) and ICRPSET 2026 with free tools only: React,
-          Supabase, Gemini, OpenStreetMap. Map data © OpenStreetMap contributors.
+          Supabase, Gemini, OpenStreetMap. Map data © OpenStreetMap contributors.{' '}
+          <Link to="/terms" className="font-medium text-accent-strong hover:underline">
+            Terms and privacy
+          </Link>
         </p>
       </div>
     </div>
