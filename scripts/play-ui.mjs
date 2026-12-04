@@ -1,10 +1,14 @@
 // Plays one daily game through the real screens on the live site, as the demo user Mitu, and saves a
 // screenshot of the result sheet. Checks the whole path: game screen -> games Edge Function -> result.
 // Run: node scripts/play-ui.mjs <base url> <game id> <out.png>
-//   Supported: safe-or-not (answers "Safe" every time), twin-trails (tries pairs until all match).
+//   safe-or-not answers "Safe" every time; twin-trails tries pairs until all match; the others play
+//   today's puzzle well, worked out from the same shared rules the app and the server use.
 import { existsSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { loadEnv } from './lib/env.mjs'
+import { GAMES } from '../supabase/functions/_shared/games/index.ts'
+import { dailySeed, dhakaDay } from '../supabase/functions/_shared/games/core.ts'
+import { BEST } from './lib/game-answers.mjs'
 
 const [base, game, out] = process.argv.slice(2)
 if (!base || !game || !out) throw new Error('usage: node scripts/play-ui.mjs <base url> <game id> <out.png>')
@@ -46,6 +50,34 @@ if (game === 'safe-or-not') {
       await page.waitForTimeout(1000) // not twins turn back after 850 ms; twins stay up
       if (!(await isDown(a))) break
     }
+  }
+} else if (game in BEST) {
+  // today's puzzle (a practice puzzle would differ: then the play is checked, the score just isn't perfect)
+  const puzzle = GAMES[game].make(dailySeed(game, dhakaDay()))
+  const answer = BEST[game](puzzle)
+  if (game === 'relay-rush') {
+    for (const id of answer) await page.getByRole('button').filter({ hasText: puzzle.riders[id].name }).click()
+    await page.getByRole('button', { name: /Send the parcel/ }).click()
+  } else if (game === 'spare-dash') {
+    for (const id of answer) await page.getByRole('button', { name: `${puzzle.tasks[id].title}: ` }).click()
+    await page.getByRole('button', { name: /^Done/ }).click()
+  } else if (game === 'how-far') {
+    for (const km of answer) {
+      await page.locator('#km').fill(String(Math.min(25, Math.max(0.5, km))))
+      await page.getByRole('button', { name: 'Guess', exact: true }).click()
+      await page.getByRole('button', { name: /Next round|See my score/ }).click()
+    }
+  } else if (game === 'handshake-beat') {
+    // press Start and schedule a tap on every beat (a little off, like a person) from that same moment
+    await page.evaluate((beats) => {
+      const stage = document.querySelector('button[aria-label="Tap when the hands meet"]')
+      const start = [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Start')
+      start.click()
+      beats.forEach((b, i) =>
+        setTimeout(() => stage.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })), b + (i % 2 ? 25 : -20)),
+      )
+    }, puzzle.beats)
+    await page.getByRole('button', { name: 'See my score' }).click({ timeout: puzzle.endMs + 5000 })
   }
 } else throw new Error(`no auto-play for ${game}`)
 
