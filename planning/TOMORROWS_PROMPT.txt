@@ -81,6 +81,9 @@ WHERE WE ARE (all built, tested and deployed; 89 unit tests pass)
     reports, ban/unban with a reason, a notice for everyone. Banned people see a "suspended" screen.
   - Privacy: others' credits are hidden; admins never see emails, chats, locations, CVs or credits.
   - Tests: privacy/moderation/admin SQL tests and scripts/e2e-admin.mjs all pass.
+- Done 4 Dec, night: TESTING MODE. Nobody new can register (the database refuses; main admins can invite one email
+  with allow_signup). A "Haatmilao is in testing" popup on the welcome and sign-in pages; all buttons stay visible.
+  Terms and privacy page at /terms. To reopen registration: see STATUS.md.
 - Not yet checked on a real phone: the lens with a finger, the fold into the sign-in ring, the top-bar icons, the panels.
 - scripts/screenshots.mjs stops at "Delete my account" (older issue: the button moved to Settings); fix when needed.
 

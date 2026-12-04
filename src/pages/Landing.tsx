@@ -1,4 +1,3 @@
-import { TESTING } from '../lib/testing'
 import { TestingNotice } from '../components/TestingNotice'
 import { useCallback, useEffect, useLayoutEffect, useState, type MouseEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
@@ -156,20 +155,17 @@ function WelcomeBody({
             <Link
               to="/login"
               onClick={(e) => go?.(e, '/login')}
-              className={`${TESTING ? 'btn-primary' : 'btn-glass'} h-10 rounded-full px-4 text-[14px]`}
+              className="btn-glass h-10 rounded-full px-4 text-[14px]"
             >
               Sign in
             </Link>
-            {/* registration is closed while testing (src/lib/testing.ts) */}
-            {!TESTING && (
-              <Link
-                to="/login?mode=signup"
-                onClick={(e) => go?.(e, '/login?mode=signup')}
-                className="btn-primary h-10 rounded-full px-4 text-[14px]"
-              >
-                Sign up
-              </Link>
-            )}
+            <Link
+              to="/login?mode=signup"
+              onClick={(e) => go?.(e, '/login?mode=signup')}
+              className="btn-primary h-10 rounded-full px-4 text-[14px]"
+            >
+              Sign up
+            </Link>
           </nav>
         </header>
 

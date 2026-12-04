@@ -1,7 +1,7 @@
 # Status: where everything is
 
 Updated after every big change, so anyone (or any new session) can see the current state at a glance.
-**Last updated: Fri 4 Dec 2026, evening (admin panels: report and block, circle admin, main admin with bans; credits made private).** Deadline: **11:59 PM, Tue 8 Dec 2026** (4 days left).
+**Last updated: Fri 4 Dec 2026, night (testing mode: registration closed in the database, testing popup, Terms and privacy page; before that the admin panels).** Deadline: **11:59 PM, Tue 8 Dec 2026** (4 days left).
 
 ## Live
 
@@ -221,6 +221,16 @@ delete from public.app_admins where email like '%.admin@haatmilao.test';
     every circle (manage, delete after typing its name), every open report. Banned people see a "suspended" screen
     with the reason. Main admins can't be banned. Migration `20261206110000_main_admin.sql`, tests
     `tests/sql/admin.test.sql`, `scripts/e2e-admin.mjs`.
+- **Testing mode** (4 Dec, night; plan `planning/plans/2026-12-04-testing-mode.md`):
+  - **Registration is closed** by the database: trigger `registration_guard` on `auth.users` refuses every new account
+    unless a main admin let that email in once (`allow_signup(email)`; demo emails are on the list). Migration
+    `20261207090000_registration_closed.sql`, test `tests/sql/registration.test.sql`. Test scripts get invites
+    automatically (`scripts/lib/env.mjs`). Existing accounts sign in as before.
+  - **Popup** "Haatmilao is in testing" on the welcome and sign-in pages (`TestingNotice.tsx`, once per visit).
+    All buttons stay (owner: don't hide buttons); a sign-up attempt says registration is closed.
+  - **Terms and privacy** page `/terms` (linked from the popup and About).
+  - **To open registration later:** `drop trigger registration_guard on auth.users;` and `TESTING = false` in
+    `src/lib/testing.ts`.
 
 ## Not built yet (in order)
 

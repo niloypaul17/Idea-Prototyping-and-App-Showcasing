@@ -16,10 +16,11 @@ import '../components/auth.css'
 // around the logo (IconOrbit; coming from the welcome page the folded feature tiles glide onto it),
 // and three buttons: Apple and Google (shown only for now: the owner will decide later, so they do
 // nothing) and Email, which opens a glass sheet with the form.
-// While TESTING (src/lib/testing.ts): sign in only, no Apple / Google, and the testing notice pops up.
+// While TESTING (src/lib/testing.ts) the testing notice pops up; the database refuses new accounts,
+// and a sign-up attempt shows that registration is closed.
 export default function Auth() {
   const [params, setParams] = useSearchParams()
-  const mode: 'signin' | 'signup' = !TESTING && params.get('mode') === 'signup' ? 'signup' : 'signin'
+  const mode: 'signin' | 'signup' = params.get('mode') === 'signup' ? 'signup' : 'signin'
   const { state } = useLocation()
   // coming from the welcome page with a view transition: the ring glides in from there, at its angle
   const [entry] = useState(() => {
@@ -63,22 +64,16 @@ export default function Auth() {
         >
           <ArrowLeft size={20} strokeWidth={1.5} />
         </Link>
-        {TESTING ? (
-          <Link to="/terms" className="btn-glass h-11 rounded-full px-5 text-[15px]">
-            Terms
-          </Link>
-        ) : (
-          <button
-            type="button"
-            onClick={switchMode}
-            className="btn-glass h-11 rounded-full px-5 text-[15px]"
-          >
-            {/* the other page */}
-            <span key={mode} className="rise-in">
-              {mode === 'signup' ? 'Sign in' : 'Sign up'}
-            </span>
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={switchMode}
+          className="btn-glass h-11 rounded-full px-5 text-[15px]"
+        >
+          {/* the other page */}
+          <span key={mode} className="rise-in">
+            {mode === 'signup' ? 'Sign in' : 'Sign up'}
+          </span>
+        </button>
       </header>
       <TestingNotice page="signin" delay={entry.morphing ? 1100 : 500} />
 
@@ -89,17 +84,13 @@ export default function Auth() {
       </main>
 
       <div className="auth-actions space-y-2.5">
-        {/* Apple and Google: shown only for now (no action yet); hidden while testing */}
-        {!TESTING && (
-          <>
-            <button type="button" className="auth-btn auth-apple">
-              <AppleLogo /> {verb} with Apple
-            </button>
-            <button type="button" className="auth-btn auth-google">
-              <GoogleLogo /> {verb} with Google
-            </button>
-          </>
-        )}
+        {/* Apple and Google: shown only for now (no action yet) */}
+        <button type="button" className="auth-btn auth-apple">
+          <AppleLogo /> {verb} with Apple
+        </button>
+        <button type="button" className="auth-btn auth-google">
+          <GoogleLogo /> {verb} with Google
+        </button>
         <button
           type="button"
           className="auth-btn btn-primary"
@@ -107,14 +98,6 @@ export default function Auth() {
         >
           <Mail size={19} strokeWidth={1.8} /> {verb} with email
         </button>
-        {TESTING && (
-          <p className="pt-1 text-center text-xs leading-5 text-ink-500">
-            In testing: registration is closed. By signing in you agree to the{' '}
-            <Link to="/terms" className="font-medium text-accent-strong hover:underline">
-              Terms and privacy
-            </Link>
-          </p>
-        )}
       </div>
 
       {sheet !== 'closed' && (
@@ -172,6 +155,9 @@ function EmailSheet({
           })
         : await supabase.auth.signInWithPassword({ email, password })
     setBusy(false)
+    // registration is closed while testing: the database refuses new accounts (registration_guard)
+    if (result.error && mode === 'signup' && TESTING)
+      return setError("Registration is closed while Haatmilao is in testing, so you can't create an account yet.")
     if (result.error) return setError(errorText(result.error))
     if (!result.data.session)
       return setError('Check your email to confirm the account, then sign in.')
@@ -290,11 +276,6 @@ function EmailSheet({
             {mode === 'signup' ? 'Create account' : 'Sign in'}
           </Button>
         </form>
-        {TESTING ? (
-          <p className="mt-4 text-center text-sm text-ink-500">
-            New here? Registration is closed while Haatmilao is in testing.
-          </p>
-        ) : (
         <p className="mt-4 text-center text-sm text-ink-500">
           {mode === 'signup' ? 'Already have an account?' : 'New here?'}{' '}
           <button
@@ -308,7 +289,6 @@ function EmailSheet({
             {mode === 'signup' ? 'Sign in' : 'Create an account'}
           </button>
         </p>
-        )}
       </div>
     </div>
   )
