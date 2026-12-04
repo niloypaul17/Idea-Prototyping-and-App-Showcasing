@@ -279,7 +279,8 @@
    screen follows. The glass and buttons get their dark versions below.
    Palette = macOS dark mode: neutral system grays (no warm tint), Apple's dark red/orange, and the
    brand green kept for highlights. */
-html[data-theme='dark'] {
+html[data-theme='dark'],
+[data-scope='dark'] {
   --color-ink-950: #ffffff;
   --color-ink-900: #f5f5f7; /* label */
   --color-ink-700: #c7c7cc;
@@ -298,10 +299,35 @@ html[data-theme='dark'] {
   --bd-fill: rgb(255 255 255 / 0.06);
   --bd-dim: 0.6;
   --hand-dark: #f5f5f7;
+  color-scheme: dark;
+}
+/* A part of the page shown in the other theme (data-scope, used by the welcome page's liquid lens,
+   ThemeLens.tsx): data-scope="dark" uses the block above, data-scope="light" puts the light values
+   back. The dark rules below skip anything inside data-scope="light". Keep these in step with @theme. */
+[data-scope='light'] {
+  --color-ink-950: #1b1a17;
+  --color-ink-900: #262521;
+  --color-ink-700: #4a4842;
+  --color-ink-500: #75726a;
+  --color-ink-300: #b9b5ab;
+  --color-ink-100: #ecebe6;
+  --color-paper: #f7f6f3;
+  --color-surface: #ffffff;
+  --color-accent: #0f7a4d;
+  --color-accent-strong: #0b5f3c;
+  --color-accent-tint: #e7f3ec;
+  --color-urgent: #b3261e;
+  --color-urgent-tint: #fbeceb;
+  --color-caution: #8a5a00;
+  --color-caution-tint: #fbf3e2;
+  --bd-fill: rgb(255 255 255 / 0.75);
+  --bd-dim: 1;
+  --hand-dark: #2a2925;
+  color-scheme: light;
 }
 /* dark glass = a see-through dark tint with a white diagonal shine and bright edges
    (not light-gray fill: that read as mist) */
-html[data-theme='dark'] .glass {
+:is(html[data-theme='dark'], [data-scope='dark']) .glass:not([data-scope='light'] *) {
   background:
     linear-gradient(
       135deg,
@@ -317,7 +343,7 @@ html[data-theme='dark'] .glass {
     0 0 0 1px rgb(0 0 0 / 0.4),
     0 12px 32px -14px rgb(0 0 0 / 0.6);
 }
-html[data-theme='dark'] .glass-strong {
+:is(html[data-theme='dark'], [data-scope='dark']) .glass-strong:not([data-scope='light'] *) {
   background:
     linear-gradient(
       135deg,
@@ -334,7 +360,7 @@ html[data-theme='dark'] .glass-strong {
     0 14px 36px -16px rgb(0 0 0 / 0.65);
 }
 /* no blur here, so a little more tint keeps text readable over the backdrop shapes */
-html[data-theme='dark'] .glass-lite {
+:is(html[data-theme='dark'], [data-scope='dark']) .glass-lite:not([data-scope='light'] *) {
   background:
     linear-gradient(
       135deg,
@@ -351,13 +377,13 @@ html[data-theme='dark'] .glass-lite {
     0 6px 18px -14px rgb(0 0 0 / 0.6);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  html[data-theme='dark'] .glass,
-  html[data-theme='dark'] .glass-strong {
+  :is(html[data-theme='dark'], [data-scope='dark']) .glass:not([data-scope='light'] *),
+  :is(html[data-theme='dark'], [data-scope='dark']) .glass-strong:not([data-scope='light'] *) {
     background: rgb(44 44 46 / 0.96);
   }
 }
 /* dark mode primary = macOS default button: system blue with a soft sheen and white text */
-html[data-theme='dark'] .btn-primary {
+:is(html[data-theme='dark'], [data-scope='dark']) .btn-primary:not([data-scope='light'] *) {
   color: #fff;
   background: linear-gradient(180deg, #3a95ff 0%, #0a84ff 50%, #0071e3 100%);
   border-color: rgb(0 0 0 / 0.45);
@@ -367,11 +393,11 @@ html[data-theme='dark'] .btn-primary {
     0 1px 2px rgb(0 0 0 / 0.4),
     0 8px 20px -10px rgb(10 132 255 / 0.55);
 }
-html[data-theme='dark'] .btn-primary:hover {
+:is(html[data-theme='dark'], [data-scope='dark']) .btn-primary:hover:not([data-scope='light'] *) {
   filter: brightness(1.08);
 }
 /* dark mode secondary = macOS push button: light gray glass with white text */
-html[data-theme='dark'] .btn-glass {
+:is(html[data-theme='dark'], [data-scope='dark']) .btn-glass:not([data-scope='light'] *) {
   color: var(--color-ink-950);
   background: linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.17));
   border-color: rgb(255 255 255 / 0.08);
@@ -381,14 +407,14 @@ html[data-theme='dark'] .btn-glass {
     0 1px 2px rgb(0 0 0 / 0.3),
     0 6px 16px -10px rgb(0 0 0 / 0.6);
 }
-html[data-theme='dark'] .btn-glass:hover {
+:is(html[data-theme='dark'], [data-scope='dark']) .btn-glass:hover:not([data-scope='light'] *) {
   background-color: rgb(255 255 255 / 0.06);
 }
 /* Selected chips (bg-ink-900 text-paper) and selected segments (bg-surface text-ink-950: Appearance,
    My way, New post, Tour tabs) are hard to see on dark gray, so in dark mode they turn brand green
    with white text, like the Spare-minutes choice. These class pairs are only used for selected states. */
-html[data-theme='dark'] .bg-ink-900.text-paper,
-html[data-theme='dark'] .bg-surface.text-ink-950 {
+:is(html[data-theme='dark'], [data-scope='dark']) .bg-ink-900.text-paper:not([data-scope='light'] *),
+:is(html[data-theme='dark'], [data-scope='dark']) .bg-surface.text-ink-950:not([data-scope='light'] *) {
   /* deeper than the accent so white text stays readable (about 4.5:1) */
   background: linear-gradient(180deg, #1c9160 0%, #137a4b 100%);
   color: #fff;
@@ -398,27 +424,27 @@ html[data-theme='dark'] .bg-surface.text-ink-950 {
     0 4px 12px -6px rgb(48 199 126 / 0.5);
 }
 /* laptop sidebar: the current page gets a green tint and green text (the phone tab bar already uses green) */
-html[data-theme='dark'] .bg-surface\/80.text-ink-950 {
+:is(html[data-theme='dark'], [data-scope='dark']) .bg-surface\/80.text-ink-950:not([data-scope='light'] *) {
   background-color: var(--color-accent-tint);
   color: var(--color-accent-strong);
   box-shadow: inset 0 0 0 1px rgb(48 199 126 / 0.25);
 }
-html[data-theme='dark'] .hairline {
+:is(html[data-theme='dark'], [data-scope='dark']) .hairline:not([data-scope='light'] *) {
   border-color: rgb(255 255 255 / 0.1);
 }
 /* macOS uses a blue focus ring in dark mode */
-html[data-theme='dark'] :focus-visible {
+:is(html[data-theme='dark'], [data-scope='dark']) :focus-visible:not([data-scope='light'] *) {
   outline-color: #0a84ff;
 }
 /* OpenStreetMap tiles are light; flip them to a dark map */
-html[data-theme='dark'] .leaflet-tile {
+:is(html[data-theme='dark'], [data-scope='dark']) .leaflet-tile:not([data-scope='light'] *) {
   filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
 }
-html[data-theme='dark'] .leaflet-container {
+:is(html[data-theme='dark'], [data-scope='dark']) .leaflet-container:not([data-scope='light'] *) {
   background: #1c1c1e;
 }
-html[data-theme='dark'] .leaflet-control-attribution,
-html[data-theme='dark'] .leaflet-bar a {
+:is(html[data-theme='dark'], [data-scope='dark']) .leaflet-control-attribution:not([data-scope='light'] *),
+:is(html[data-theme='dark'], [data-scope='dark']) .leaflet-bar a:not([data-scope='light'] *) {
   background: rgb(44 44 46 / 0.88);
   color: var(--color-ink-700);
 }

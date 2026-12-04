@@ -161,7 +161,7 @@ export default function Dashboard() {
       </header>
 
       {/* Active now + Quick scan first, big and easy to spot (owner, 3 Dec) */}
-      <div className="mb-4">
+      <div className="mb-4 hidden md:block">
         <NowTiles />
       </div>
 
@@ -176,8 +176,8 @@ export default function Dashboard() {
             <Stat to="/wallet" icon={Wallet} value={profile?.credits ?? 0} label="Credits" />
             <Stat to="/history" icon={HandHeart} value={profile?.helps_given ?? 0} label="Helped" />
           </div>
-          <Link to="/route" className="block">
-            <Card className="flex items-center gap-3 p-3.5 transition-transform active:scale-[0.99]">
+          <Link to="/route" className="hidden md:block">
+            <Card className="flex items-center gap-3 rounded-[24px] p-3 transition-transform active:scale-[0.99]">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-tint text-accent-strong">
                 <Route size={19} strokeWidth={1.6} />
               </span>
@@ -263,7 +263,7 @@ function Stat({
 }) {
   return (
     <Link to={to} className="block">
-      <Card className="flex items-center gap-3 p-3.5 transition-transform active:scale-[0.98]">
+      <Card className="flex items-center gap-3 rounded-[24px] p-3 transition-transform active:scale-[0.98]">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-tint text-accent-strong">
           <Icon size={19} strokeWidth={1.7} />
         </span>
@@ -299,7 +299,7 @@ function Panel({
   return (
     <section className="glass-strong flex h-full flex-col rounded-[22px] p-2">
       <header className="flex items-center gap-2.5 px-2 pt-1.5 pb-2.5">
-        <span className="flex size-8 items-center justify-center rounded-[10px] bg-accent-tint text-accent-strong">
+        <span className="flex size-8 items-center justify-center rounded-[8px] bg-accent-tint text-accent-strong">
           <Icon size={16} strokeWidth={1.8} />
         </span>
         <h2 className="text-[15px] font-semibold text-ink-950">{title}</h2>
@@ -317,7 +317,7 @@ function Panel({
         </Link>
       </header>
       {/* the sheet fills the panel, so side-by-side panels end level */}
-      <div className="flex-1 divide-y divide-ink-900/8 overflow-hidden rounded-[16px] bg-surface/60">
+      <div className="flex-1 divide-y divide-ink-900/8 overflow-hidden rounded-[14px] bg-surface/60">
         {children}
       </div>
     </section>

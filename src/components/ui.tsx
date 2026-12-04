@@ -90,7 +90,9 @@ export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
 }
 
 export function Card({ className = '', children }: { className?: string; children: ReactNode }) {
-  return <div className={`glass rounded-2xl ${className}`}>{children}</div>
+  return (
+    <div className={`glass ${className.includes('rounded') ? '' : 'rounded-2xl'} ${className}`}>{children}</div>
+  )
 }
 
 export function Field({

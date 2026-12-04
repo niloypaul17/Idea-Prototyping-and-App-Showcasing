@@ -1,12 +1,16 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { useEffect, useState, type MouseEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { morphTo } from '../lib/morph'
 import { Backdrop } from '../components/Backdrop'
 import { LogoAssemble } from '../components/LogoAssemble'
 import { FeatureRing } from '../components/FeatureRing'
+import { ThemeLens } from '../components/ThemeLens'
 
 // First screen for visitors. Sign in / Sign up sit at the top so they are one tap away.
 // Below: the logo builds itself, the headline, a turning ring of feature cards, and three steps,
 // over a moving background that reacts to tilt. Laptop: text on the left, the ring on the right.
+// The liquid lens (ThemeLens) shows a second copy of the page in the other theme under the cursor/finger.
+// Sign in / Sign up open with a view transition: each card shrinks into its icon on the sign-in ring.
 export default function Landing() {
   // after signing out, the logo flies onto this page's logo, which then restarts its animation
   const [logoRun, setLogoRun] = useState(0)
@@ -19,6 +23,27 @@ export default function Landing() {
   return (
     <div className="relative min-h-dvh overflow-x-clip">
       <Backdrop />
+      <WelcomeBody logoRun={logoRun} />
+      <ThemeLens>
+        <Backdrop />
+        <WelcomeBody logoRun={logoRun} copy />
+      </ThemeLens>
+    </div>
+  )
+}
+
+// The page itself. `copy` = the lens copy: its ring follows the real one, and it has no
+// view-transition names or hero-logo marker (those must be unique on the page).
+function WelcomeBody({ logoRun, copy = false }: { logoRun: number; copy?: boolean }) {
+  const navigate = useNavigate()
+  // a normal click: morph the cards into the sign-in ring (ctrl/cmd-click still opens a new tab)
+  const morph = (e: MouseEvent, to: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+    e.preventDefault()
+    morphTo(navigate, to, { fromWelcome: true })
+  }
+  return (
+    <>
       <div className="mx-auto w-full max-w-[480px] md:max-w-[640px] lg:max-w-[1120px]">
         <header className="flex items-center justify-between gap-2 px-4 pt-4 lg:px-8 lg:pt-6">
           <Link
@@ -28,11 +53,16 @@ export default function Landing() {
             How it works
           </Link>
           <nav className="flex gap-2" aria-label="Account">
-            <Link to="/login" className="btn-glass h-10 rounded-full px-4 text-[14px]">
+            <Link
+              to="/login"
+              onClick={(e) => morph(e, '/login')}
+              className="btn-glass h-10 rounded-full px-4 text-[14px]"
+            >
               Sign in
             </Link>
             <Link
               to="/login?mode=signup"
+              onClick={(e) => morph(e, '/login?mode=signup')}
               className="btn-primary h-10 rounded-full px-4 text-[14px]"
             >
               Sign up
@@ -42,8 +72,9 @@ export default function Landing() {
 
         <div className="lg:grid lg:min-h-[calc(100dvh-88px)] lg:grid-cols-[minmax(0,1fr)_540px] lg:items-center lg:gap-10 lg:px-4 lg:pb-12">
           <section className="px-4 pt-4 text-center lg:pt-0 lg:text-left">
-            {/* data-hero-logo: where the logo lands after signing out (LeaveOverlay) */}
-            <div data-hero-logo>
+            {/* data-hero-logo: where the logo lands after signing out (LeaveOverlay); its logo square
+                also morphs into the sign-in page's logo (auth.css) */}
+            <div data-hero-logo={copy ? undefined : ''}>
               <LogoAssemble key={logoRun} size={56} className="lg:items-start" />
             </div>
             <h1 className="rise-in mt-4 text-[28px] font-semibold leading-[34px] tracking-tight text-ink-950 [animation-delay:300ms] lg:mt-6 lg:text-[50px] lg:leading-[54px]">
@@ -58,7 +89,7 @@ export default function Landing() {
           </section>
 
           <section className="mt-4 lg:mt-0" aria-label="Features">
-            <FeatureRing />
+            <FeatureRing isMirror={copy} vtNames={!copy} />
           </section>
         </div>
 
@@ -67,7 +98,7 @@ export default function Landing() {
           <Steps className="grid" />
         </div>
       </div>
-    </div>
+    </>
   )
 }
 

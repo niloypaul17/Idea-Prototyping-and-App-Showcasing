@@ -25,6 +25,9 @@ const STORE = 'hm-assistant-chat'
 const OPEN_EVENT = 'hm-open-assistant'
 const MAX = 400
 const BURST_MS = WAVE_MS // the rings (src/lib/wave.ts)
+// the panel rises while the rings are still spreading (owner, 4 Dec): it starts 0.2 s in (assistant.css
+// .ai-dock) and the text box takes focus once it is up
+const PANEL_MS = 600
 const SUGGESTIONS = [
   'How do credits work?',
   'Help me ask for something',
@@ -67,6 +70,7 @@ type Phase = 'closed' | 'opening' | 'open' | 'closing'
 
 export function Assistant() {
   const [phase, setPhase] = useState<Phase>('closed')
+  const [burst, setBurst] = useState(false) // the opening wave, on until the rings fade
   const [turns, setTurns] = useState<ChatTurn[]>(() => {
     try {
       return JSON.parse(sessionStorage.getItem(STORE) ?? '[]')
@@ -95,11 +99,12 @@ export function Assistant() {
   useEffect(() => {
     const show = () => {
       setPhase('opening')
-      // the app (page, bars) gives a small bounce as the wave hits it; see .ai-bounce in assistant.css
-      // ...as the first ring goes out
-      window.setTimeout(() => document.documentElement.classList.add('ai-bounce'), 60)
-      window.setTimeout(() => document.documentElement.classList.remove('ai-bounce'), 960)
-      window.setTimeout(() => setPhase((p) => (p === 'opening' ? 'open' : p)), BURST_MS)
+      setBurst(true)
+      // the app (page, bars) gives a small bounce as the first ring goes out; see .ai-bounce in assistant.css
+      document.documentElement.classList.add('ai-bounce')
+      window.setTimeout(() => document.documentElement.classList.remove('ai-bounce'), 900)
+      window.setTimeout(() => setPhase((p) => (p === 'opening' ? 'open' : p)), PANEL_MS)
+      window.setTimeout(() => setBurst(false), BURST_MS)
     }
     window.addEventListener(OPEN_EVENT, show)
     return () => window.removeEventListener(OPEN_EVENT, show)
@@ -167,7 +172,7 @@ export function Assistant() {
 
   return (
     <div
-      className={`ai-stage ai-${phase} ${mood}`}
+      className={`ai-stage ai-${phase} ${burst ? 'ai-bursting' : ''} ${mood}`}
       style={{ '--ai-level': voice.level } as CSSProperties}
       role="dialog"
       aria-modal="true"
@@ -176,8 +181,8 @@ export function Assistant() {
       {/* invisible: tapping anywhere outside the panel closes it */}
       <button className="ai-catch" onClick={close} aria-label="Close Haatmilao AI" tabIndex={-1} />
 
-      {/* the opening wave (rings spreading across the screen), only while opening */}
-      {phase === 'opening' && (
+      {/* the opening wave (rings spreading across the screen); the panel comes up while it runs */}
+      {burst && (
         <div className="ai-burst" aria-hidden>
           <WaveCanvas />
         </div>

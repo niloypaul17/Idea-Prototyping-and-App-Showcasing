@@ -30,7 +30,7 @@ export function NowTiles() {
     <div className="grid grid-cols-2 gap-2.5">
       <Link
         to="/active"
-        className="glass flex items-center gap-3 rounded-2xl p-3.5 transition-transform active:scale-[0.98]"
+        className="glass flex items-center gap-3 rounded-[24px] p-3 transition-transform active:scale-[0.98]"
       >
         <span
           className={`relative flex size-11 shrink-0 items-center justify-center rounded-[12px] ${CHIP.active}`}
@@ -47,7 +47,7 @@ export function NowTiles() {
       </Link>
       <Link
         to="/scan"
-        className="glass flex items-center gap-3 rounded-2xl p-3.5 transition-transform active:scale-[0.98]"
+        className="glass flex items-center gap-3 rounded-[24px] p-3 transition-transform active:scale-[0.98]"
       >
         <span
           className={`flex size-11 shrink-0 items-center justify-center rounded-[12px] ${CHIP.scan}`}

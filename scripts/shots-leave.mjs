@@ -11,6 +11,7 @@ const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google
 for (const [w, h] of [[390, 844], [1440, 900]]) {
   const page = await browser.newPage({ viewport: { width: w, height: h } })
   await page.goto(`${base}/login`)
+  await page.getByRole('button', { name: /with email/ }).click() // the form is in a sheet
   await page.fill('input[type=email]', 'mitu.demo@haatmilao.test')
   await page.fill('input[type=password]', env.DEMO_PASSWORD)
   await page.click('button[type=submit]')

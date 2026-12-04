@@ -62,6 +62,9 @@ for (const width of widths) {
   await shot('09-about')
 
   await page.goto(`${base}/login`)
+  await shot('01b-sign-in')
+  // the email form is in a sheet behind the "Sign in with email" button
+  await page.getByRole('button', { name: /with email/ }).click()
   await page.fill('input[type=email]', 'mitu.demo@haatmilao.test')
   await page.fill('input[type=password]', env.DEMO_PASSWORD)
   await page.click('button[type=submit]')

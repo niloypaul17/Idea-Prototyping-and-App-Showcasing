@@ -8,6 +8,9 @@
 // Also used on the Home dashboard with its own cards: `items` picks the cards and `links` makes
 // each one open its part of the app (tap the front card, or its "Open" button); there it is also
 // `compact` (a little smaller).
+// Welcome page only: `mirror` draws a copy that has no motion of its own; the real ring writes the same
+// transforms to it every frame, so the theme lens (ThemeLens.tsx) shows exactly the same ring.
+// `vtNames` gives each card a view-transition name, so it can shrink into its icon on the sign-in page.
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
@@ -20,16 +23,28 @@ const DEG_PER_PX = 0.22 // how far the ring turns per pixel of swipe
 const IDLE_MS = 1800 // wait this long after a touch before turning on its own again
 const AUTO_DEG_PER_S = 7 // steady self-turn speed: about 6 seconds per card
 
+// The copy (mirror) of the welcome ring: its cards and setters, filled in by the copy, used by the real ring.
+type Mirror = {
+  cards: (HTMLDivElement | null)[]
+  setActive: (n: number) => void
+  setPaused: (p: boolean) => void
+}
+let mirror: Mirror | null = null
+
 export function FeatureRing({
   items = FEATURES,
   links,
   label = 'What Haatmilao does',
   compact = false,
+  isMirror = false,
+  vtNames = false,
 }: {
   items?: Feature[]
   links?: RingLinks
   label?: string
   compact?: boolean // smaller cards and stage (Home)
+  isMirror?: boolean // the lens copy: no motion of its own
+  vtNames?: boolean // view-transition names (welcome page only)
 }) {
   const COUNT = items.length
   const STEP = 360 / COUNT
@@ -56,7 +71,17 @@ export function FeatureRing({
     active: 0,
   })
 
+  // the copy registers itself so the real ring can drive it
   useEffect(() => {
+    if (!isMirror) return
+    mirror = { cards: cardRefs.current, setActive, setPaused }
+    return () => {
+      mirror = null
+    }
+  }, [isMirror])
+
+  useEffect(() => {
+    if (isMirror) return // the real ring moves the copy
     const s = m.current
     s.lastInput = performance.now()
     let raf = 0
@@ -90,23 +115,31 @@ export function FeatureRing({
         if (!el) return
         const slot = cardOffset(s.angle, i, COUNT) / STEP // card-steps from the centre
         const look = slotLook(slot, width)
-        el.style.transform = `translate(-50%, -50%) translate3d(${look.x}px, 0, ${look.z}px) rotateY(${look.rotate}deg) scale(${look.scale.toFixed(3)})`
-        el.style.opacity = String(look.opacity)
-        el.style.setProperty('--dim', String(look.dim))
-        el.style.zIndex = String(100 - Math.round(Math.abs(slot) * 10))
-        el.style.visibility = look.opacity === 0 ? 'hidden' : 'visible'
+        const transform = `translate(-50%, -50%) translate3d(${look.x}px, 0, ${look.z}px) rotateY(${look.rotate}deg) scale(${look.scale.toFixed(3)})`
+        // the same look on this card and on its copy in the lens (if there is one)
+        for (const c of [el, mirror?.cards[i]]) {
+          if (!c) continue
+          c.style.transform = transform
+          c.style.opacity = String(look.opacity)
+          c.style.setProperty('--dim', String(look.dim))
+          c.style.zIndex = String(100 - Math.round(Math.abs(slot) * 10))
+          c.style.visibility = look.opacity === 0 ? 'hidden' : 'visible'
+        }
       })
 
       const n = nearestIndex(s.angle, COUNT)
       if (n !== s.active) {
         s.active = n
         setActive(n)
+        mirror?.setActive(n)
       }
       raf = requestAnimationFrame(frame)
     }
-    raf = requestAnimationFrame(frame)
+    // place the cards right away (not one frame later), so a view transition back from the sign-in
+    // page sees them where they belong
+    frame(prev)
     return () => cancelAnimationFrame(raf)
-  }, [COUNT, STEP])
+  }, [COUNT, STEP, isMirror])
 
   // Bring card i to the front (shortest way round).
   const goTo = useCallback(
@@ -207,6 +240,7 @@ export function FeatureRing({
                 cardRefs.current[i] = el
               }}
               className="ring-card"
+              style={vtNames ? { viewTransitionName: `vt-${f.key}` } : undefined}
               data-active={i === active}
               role="group"
               aria-roledescription="slide"
@@ -281,6 +315,7 @@ export function FeatureRing({
           onClick={() => {
             m.current.paused = !paused
             setPaused(!paused)
+            mirror?.setPaused(!paused)
           }}
         >
           {paused ? <Play size={16} strokeWidth={1.75} /> : <Pause size={16} strokeWidth={1.75} />}

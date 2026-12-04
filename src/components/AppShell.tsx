@@ -86,7 +86,7 @@ function BottomNav() {
               }
             >
               {primary ? (
-                <span className="btn-primary size-10 rounded-[12px] p-0">
+                <span className="btn-primary size-10 rounded-[10px] p-0">
                   <Icon size={20} strokeWidth={1.75} />
                 </span>
               ) : (
@@ -173,7 +173,7 @@ function SideNav() {
                     to={to}
                     end={to === '/'}
                     className={({ isActive }) =>
-                      `flex h-8 items-center gap-2.5 rounded-[8px] px-2.5 text-[13px] font-medium transition-colors ${
+                      `flex h-8 items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] font-medium transition-colors ${
                         isActive
                           ? 'bg-surface/80 text-ink-950 shadow-[inset_0_1px_0_white,0_1px_3px_rgb(27_26_23/0.1)]'
                           : 'text-ink-700 hover:bg-surface/50 hover:text-ink-950'

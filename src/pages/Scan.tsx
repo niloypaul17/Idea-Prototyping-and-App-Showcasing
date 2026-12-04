@@ -69,7 +69,7 @@ export default function Scan() {
               role="radio"
               aria-checked={radius === m}
               onClick={() => setRadius(m)}
-              className={`h-9 rounded-[9px] text-[13px] font-medium transition-colors ${
+              className={`h-9 rounded-[8px] text-[13px] font-medium transition-colors ${
                 radius === m ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'
               }`}
             >

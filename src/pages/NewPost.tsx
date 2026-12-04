@@ -255,7 +255,7 @@ export default function NewPost() {
                   key={t}
                   type="button"
                   onClick={() => set('type', t)}
-                  className={`h-9 rounded-lg text-[13px] font-medium ${card.type === t ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
+                  className={`h-9 rounded-[6px] text-[13px] font-medium ${card.type === t ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
                 >
                   {t === 'ask' ? 'I need help' : 'I can help'}
                 </button>
@@ -358,7 +358,7 @@ export default function NewPost() {
                     key={u}
                     type="button"
                     onClick={() => set('urgency', u)}
-                    className={`h-9 rounded-lg text-[13px] font-medium capitalize ${card.urgency === u ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
+                    className={`h-9 rounded-[6px] text-[13px] font-medium capitalize ${card.urgency === u ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
                   >
                     {u === 'high' ? 'Urgent' : u}
                   </button>

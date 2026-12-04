@@ -330,14 +330,14 @@
 }
 /* light mode: richer washes and a soft shadow under each object, so the background shows clearly
    through the glass (owner, 3 Dec: "make the background more visible in light mode") */
-html:not([data-theme='dark']) .backdrop {
+:is(html:not([data-theme='dark']), [data-scope='light']) .backdrop:not([data-scope='dark'] *) {
   background:
     radial-gradient(60% 45% at 12% 8%, rgb(15 122 77 / 0.26), transparent 70%),
     radial-gradient(55% 40% at 95% 30%, rgb(214 160 60 / 0.24), transparent 70%),
     radial-gradient(70% 50% at 40% 100%, rgb(15 122 77 / 0.2), transparent 70%),
     radial-gradient(45% 35% at 70% 65%, rgb(214 160 60 / 0.12), transparent 70%), var(--color-paper);
 }
-html:not([data-theme='dark']) .bd-float {
+:is(html:not([data-theme='dark']), [data-scope='light']) .bd-float:not([data-scope='dark'] *) {
   filter: drop-shadow(0 6px 12px rgb(27 26 23 / 0.1));
 }
 .backdrop-layer {
@@ -504,4 +504,40 @@ html:not([data-theme='dark']) .bd-float {
     opacity: 0;
     transform: translateY(8px);
   }
+}
+
+/* ---------- Liquid theme lens (ThemeLens.tsx) ----------
+   The copy of the welcome page in the other theme, cut to the blob by clip-path (set every frame). */
+.lens-copy {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  visibility: hidden;
+  background: var(--color-paper);
+  color: var(--color-ink-900);
+  overflow-x: clip;
+}
+/* the blob's rim: clear glass, never frosted (owner: glass must stay clear) */
+.lens-rim {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 31;
+  pointer-events: none;
+  visibility: hidden;
+  overflow: visible;
+}
+.lens-edge {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.6);
+  stroke-width: 1.25;
+  filter: drop-shadow(0 0 0.5px rgb(0 0 0 / 0.35)) drop-shadow(0 14px 28px rgb(0 0 0 / 0.2));
+}
+.lens-shine {
+  fill: none;
+  stroke-width: 3;
+  opacity: 0.5;
+  filter: blur(1.4px);
 }

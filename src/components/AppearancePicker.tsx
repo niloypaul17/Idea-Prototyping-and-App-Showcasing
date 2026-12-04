@@ -27,7 +27,7 @@ export function AppearancePicker() {
             role="radio"
             aria-checked={pref === value}
             onClick={() => setPref(value)}
-            className={`flex h-10 items-center justify-center gap-1.5 rounded-[9px] text-[13px] font-medium transition-colors ${
+            className={`flex h-10 items-center justify-center gap-1.5 rounded-[8px] text-[13px] font-medium transition-colors ${
               pref === value
                 ? 'bg-surface text-ink-950 shadow-[0_1px_3px_rgb(0_0_0/0.15)]'
                 : 'text-ink-500 hover:text-ink-900'

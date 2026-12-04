@@ -262,7 +262,7 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
                 key={key}
                 type="button"
                 onClick={() => setMode(key)}
-                className={`flex h-14 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium ${mode === key ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
+                className={`flex h-14 flex-col items-center justify-center gap-1 rounded-[6px] text-[11px] font-medium ${mode === key ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
               >
                 <Icon size={18} strokeWidth={1.5} />
                 {label}
@@ -277,7 +277,7 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
                 key={m}
                 type="button"
                 onClick={() => setLeaves(m)}
-                className={`h-9 rounded-lg text-[13px] font-medium ${leaves === m ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
+                className={`h-9 rounded-[6px] text-[13px] font-medium ${leaves === m ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
               >
                 {m === 0 ? 'Now' : `${m} min`}
               </button>
