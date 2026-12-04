@@ -93,18 +93,18 @@ export default function Home() {
       </header>
 
       <div className="lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[400px_minmax(0,1fr)] xl:grid-cols-[460px_minmax(0,1fr)]">
-        <div className="relative md:px-6 lg:order-2 lg:h-full lg:pb-6 lg:pl-0">
+        <div className="relative px-4 pt-1 md:px-6 lg:order-2 lg:h-full lg:pb-6 lg:pl-0 lg:pt-0">
           <MapView
             center={mapCenter}
             zoom={16}
             posts={shown.map((s) => s.post)}
             me={position}
-            className="h-[38dvh] min-h-56 md:h-[44dvh] md:rounded-2xl lg:h-full"
+            className="h-[26dvh] min-h-44 rounded-2xl md:h-[32dvh] lg:h-full"
           />
           {position && (
             <button
               onClick={() => setCenter({ ...position })}
-              className="absolute bottom-3 right-3 z-[500] md:right-9 lg:bottom-9 lg:right-3 flex size-11 items-center justify-center rounded-[12px] glass text-ink-700 hover:bg-surface/80"
+              className="absolute bottom-3 right-7 z-[500] md:right-9 lg:bottom-9 lg:right-3 flex size-11 items-center justify-center rounded-[12px] glass text-ink-700 hover:bg-surface/80"
               aria-label="Centre on me"
             >
               <LocateFixed size={18} strokeWidth={1.5} />
