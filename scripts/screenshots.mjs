@@ -63,6 +63,11 @@ for (const width of widths) {
 
   await page.goto(`${base}/login`)
   await shot('01b-sign-in')
+  // testing mode shows a notice first (src/lib/testing.ts): close it
+  await page
+    .getByRole('button', { name: 'I understand' })
+    .click({ timeout: 4000 })
+    .catch(() => {})
   // the email form is in a sheet behind the "Sign in with email" button
   await page.getByRole('button', { name: /with email/ }).click()
   await page.fill('input[type=email]', 'mitu.demo@haatmilao.test')

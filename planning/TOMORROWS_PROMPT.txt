@@ -7,6 +7,24 @@ We are continuing "Haatmilao" (হাত মেলাও, "shake hands") for JAR
 "C:\Compitation\JARVIS 5.0 and ICRPSET\jarvis-project"
 GitHub: https://github.com/niloypaul17/Idea-Prototyping-and-App-Showcasing  ·  Live: https://haatmilao.vercel.app
 
+>>> IN PROGRESS — RESUME HERE (this overrides "THEN WAIT" below: after reading and turning on the skills,
+>>> carry on building straight away; the owner said "start making all now, don't worry about time")
+Feature: MINIGAMES + game streak + rewards, SDG wheel, no blob, smaller map, glowing Active now, design ideas.
+- Design: docs/superpowers/specs/2026-12-04-minigames-design.md (owner approved: all 6 games; points from visits
+  and games, badges, weekly circle leaderboard, streak milestones; the STREAK COUNTS ONLY DAYS YOU WIN A GAME;
+  +1 credit per 7 days in a row, at most one per 7 days).
+- Plan: planning/plans/2026-12-04-minigames.md (Tasks 1–14). Use superpowers:executing-plans on it, with
+  test-driven-development. Progress ledger (local, git-ignored): .superpowers/sdd/2026-12-04-minigames/progress.md
+  ("Task N: complete" lines = done; trust it and `git log` over memory).
+- DONE: Task 1 (blob/lens removed from the welcome page), Task 2 (Nearby map smaller + rounded corners).
+- NEXT: Task 3 SDG wheel on About → Task 4 shared game core → 5 database → 6 games Edge Function → 7 Games hub →
+  8–13 the six games (Relay Rush, Twin Trails, Spare Minutes Dash, Safe or Not?, How Far?, Handshake Beat) → 14 wrap-up.
+- Added by the owner mid-way (do inside Task 7): on PHONES the Games entry must be very visible and eye-catching so
+  people want to tap it; the ACTIVE NOW button in the top bar must glow and have a glowing dot on top, like a
+  notification.
+- Design ideas for the messy phone layout were given to the owner on 4 Dec night; apply only the ones they pick.
+- After EVERY finished task: deploy, commit, pull, push, and update this block (DONE / NEXT).
+
 FIRST
 1. `git pull` (the repo also gets updates from teammates and other sessions).
 2. Read CLAUDE.md, then planning/STATUS.md (URLs, accounts, demo users, commands, what is built, open items),
@@ -87,7 +105,9 @@ WHERE WE ARE (all built, tested and deployed; 89 unit tests pass)
 - Done 4 Dec, end of day: Settings → "Delete my account" is a red pill; "Delete forever" is solid red.
 - Not yet checked on a real phone: the lens with a finger, the fold into the sign-in ring, the top-bar icons, the panels,
   the admin screens and the testing popup.
-- scripts/screenshots.mjs stops at "Delete my account" (older issue: the button moved to Settings); fix when needed.
+- scripts/screenshots.mjs now closes the testing popup first; it still stops after History (older issue:
+  "Delete my account" moved to Settings); fix when needed.
+- The welcome lens/blob was REMOVED on 4 Dec night (owner's request); ignore the lens notes above.
 
 IDEAS FOR WHAT'S LEFT (only when I say so)
 1. /unslop pass on every screen.
