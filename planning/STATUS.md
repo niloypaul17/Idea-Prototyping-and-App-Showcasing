@@ -1,7 +1,7 @@
 # Status: where everything is
 
 Updated after every big change, so anyone (or any new session) can see the current state at a glance.
-**Last updated: Fri 4 Dec 2026, end of day (red Delete buttons in Settings; testing mode: registration closed in the database, testing popup, Terms and privacy page; before that the admin panels).** Deadline: **11:59 PM, Tue 8 Dec 2026** (4 days left).
+**Last updated: Sat 5 Dec 2026, night (Minigames: six daily games, game streak, points, badges, weekly leaderboard, +1 credit per 7 game days; spinning SDG wheel on About; welcome blob removed; smaller rounded Nearby map; glowing Active now).** Deadline: **11:59 PM, Tue 8 Dec 2026** (4 days left).
 
 ## Live
 
@@ -46,7 +46,12 @@ delete from public.app_admins where email like '%.admin@haatmilao.test';
 | End-to-end backend test             | `node scripts/e2e-flow.mjs`                                                                            |
 | End-to-end Opportunities test       | `node scripts/e2e-opportunities.mjs` (apply, private CV, shortlist; cleans up after itself)            |
 | Haatmilao AI evaluation (24 cases)  | `node scripts/eval-assistant.mjs` → `docs/eval/assistant-eval.json` (last: 24/24)                     |
-| Unit tests (89)                     | `npm test`                                                                                             |
+| Unit tests (127)                    | `npm test`                                                                                             |
+| Deploy the games function           | `npx supabase functions deploy games --no-verify-jwt --use-api --yes` (redeploy whenever a file in `_shared/games/` changes) |
+| Games: SQL rules test (rolled back) | `npx supabase db query --remote --yes -f tests/sql/games.test.sql` (no ERROR = pass)                   |
+| End-to-end games test (server)      | `node scripts/e2e-games.mjs` (Rafi plays all 6 with perfect answers; repeats, bad answers, summary, leaderboard) |
+| Play a game through the real screens | `node scripts/play-ui.mjs https://haatmilao.vercel.app <safe-or-not|twin-trails> <out.png>` (as Mitu) |
+| One phone screenshot                | `node scripts/shot.mjs <url> <out.png> [selector] [width]` (signs in as Mitu; reports sideways scroll) |
 | Privacy / moderation / admin SQL tests | `npx supabase db query --remote --yes -f tests/sql/<privacy|moderation|admin|admin_reads_circles>.test.sql` (no ERROR = pass) |
 | End-to-end ban test                 | `node scripts/e2e-admin.mjs` (bans and unbans a throwaway account, deletes it after)                  |
 | Deploy the ban function             | `npx supabase functions deploy admin-ban --no-verify-jwt --use-api --yes`                             |
@@ -58,6 +63,16 @@ delete from public.app_admins where email like '%.admin@haatmilao.test';
 
 ## Built and working
 
+- **Minigames** (5 Dec; `/games`, `/games/:id`): six daily puzzles about Haatmilao's ideas: Relay Rush,
+  Twin Trails, Spare Minutes Dash, Safe or Not?, How Far?, Handshake Beat. Same puzzle for everyone each Dhaka day
+  (seeded); the first finished play counts, later plays are practice. The browser sends only the answer; the `games`
+  Edge Function rebuilds the puzzle from `supabase/functions/_shared/games/` and scores it (`record_game_play`,
+  migration `20261208090000_games.sql`). Game streak = days you WIN a game (visits never count); points: play up to
+  10 + 5 for a win, +2 for the first visit of the day; bonus points at 3/7/14/30 days; +1 credit for every 7 game
+  days in a row (at most one per 7 days); badges; weekly leaderboard per circle. Entries: colourful "Daily games"
+  card on Home, Explore in the sidebar, Profile -> More, and Haatmilao AI can open it. `.vercelignore` uploads
+  `supabase/functions/_shared/games/` (plain logic, no secrets) because the app imports it.
+- **About**: spinning SDG wheel (17 goals, official colours, the 8 Haatmilao serves in full colour).
 - **Backend** (`supabase/migrations/`): profiles, circles, posts, exact locations (only for the matched pair),
   chat messages + private chat photos, escrow credit ledger, QR handshakes, ratings, trips, presence, AI log.
   Strict RLS everywhere; matching, credits and handshake run in Postgres functions.

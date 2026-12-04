@@ -54,6 +54,9 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [ ] `/unslop` pass on every screen; check at 375px and 414px (first check done 3 Dec: no sideways scroll, screenshots in `docs/screenshots/`; full pass after the innovations)
 - [x] Works on every device and browser: phone design kept at 375–414 px, side nav + list/map split on tablets and laptops (3 Dec)
 - [x] App reloads itself into new versions after a deploy (3 Dec)
+- [x] Minigames (5 Dec): six daily games, game streak (wins only), points, badges, weekly circle leaderboard, +1 credit per 7 game days; eye-catching Games card on Home; glowing Active now with a glowing dot
+- [x] Welcome blob (lens) removed; Nearby map smaller with rounded corners; spinning SDG wheel on About (5 Dec)
+- [ ] Owner to pick which phone-layout design ideas (1–7) to apply
 
 ## Next: the innovations (Tier 2, in this order)
 

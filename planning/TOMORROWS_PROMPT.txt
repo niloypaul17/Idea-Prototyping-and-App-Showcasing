@@ -7,29 +7,24 @@ We are continuing "Haatmilao" (হাত মেলাও, "shake hands") for JAR
 "C:\Compitation\JARVIS 5.0 and ICRPSET\jarvis-project"
 GitHub: https://github.com/niloypaul17/Idea-Prototyping-and-App-Showcasing  ·  Live: https://haatmilao.vercel.app
 
->>> IN PROGRESS — RESUME HERE (this overrides "THEN WAIT" below: after reading and turning on the skills,
->>> carry on building straight away; the owner said "start making all now, don't worry about time")
-Feature: MINIGAMES + game streak + rewards, SDG wheel, no blob, smaller map, glowing Active now, design ideas.
-- Design: docs/superpowers/specs/2026-12-04-minigames-design.md (owner approved: all 6 games; points from visits
-  and games, badges, weekly circle leaderboard, streak milestones; the STREAK COUNTS ONLY DAYS YOU WIN A GAME;
-  +1 credit per 7 days in a row, at most one per 7 days).
-- Plan: planning/plans/2026-12-04-minigames.md (Tasks 1–14). Use superpowers:executing-plans on it, with
-  test-driven-development. Progress ledger (local, git-ignored): .superpowers/sdd/2026-12-04-minigames/progress.md
-  ("Task N: complete" lines = done; trust it and `git log` over memory).
-- DONE: Task 1 (blob/lens removed), 2 (Nearby map smaller + rounded), 3 (spinning SDG wheel on About),
-  4 (shared game core: supabase/functions/_shared/games/core.ts), 5 (database: migration 20261208090000_games.sql
-  applied, tests/sql/games.test.sql passes), 6 (Edge Function `games` deployed; scripts/e2e-games.mjs passes),
-  LOGIC of all 6 games (supabase/functions/_shared/games/*.ts, registered in index.ts, 122 unit tests pass,
-  scripts/e2e-games.mjs: all 6 scored 10/10 on the live server).
-- NEXT: Task 7 Games hub (src/lib/games.ts client API, src/hooks/useGames.ts, src/pages/Games.tsx,
-  src/pages/GamePlay.tsx, src/games/meta.ts, routes, sidebar/Profile/Home entries, flashy phone entry, glowing
-  Active now with a glowing dot), then the six game SCREENS (src/games/<Name>.tsx), then Task 14 wrap-up.
-- Quick check of one live page at phone size: node scripts/shot.mjs <url> <out.png> [selector]
-- Added by the owner mid-way (do inside Task 7): on PHONES the Games entry must be very visible and eye-catching so
-  people want to tap it; the ACTIVE NOW button in the top bar must glow and have a glowing dot on top, like a
-  notification.
-- Design ideas for the messy phone layout were given to the owner on 4 Dec night; apply only the ones they pick.
-- After EVERY finished task: deploy, commit, pull, push, and update this block (DONE / NEXT).
+>>> MINIGAMES: BUILT AND LIVE (5 Dec). Next session: read and turn on the skills as below, then ASK THE OWNER
+>>> which phone-layout design ideas (1-7 below) to apply, and do only those.
+- Built: six daily games (/games, /games/:id: Relay Rush, Twin Trails, Spare Minutes Dash, Safe or Not?, How Far?,
+  Handshake Beat), game streak (WIN days only), points (+2 first visit a day), badges, weekly circle leaderboard,
+  +1 credit per 7 game days (max one per 7 days), colourful "Daily games" card on Home, Games in the sidebar and
+  Profile -> More, glowing Active now with a glowing dot, Haatmilao AI can open /games; SDG wheel; no blob; small
+  rounded Nearby map. Design: docs/superpowers/specs/2026-12-04-minigames-design.md; plan:
+  planning/plans/2026-12-04-minigames.md (all tasks done; ledger .superpowers/sdd/2026-12-04-minigames/progress.md).
+- Checks that passed: npm test 127/127, build, lint (no new warnings), scripts/e2e-games.mjs (all 6 scored on the
+  server), scripts/play-ui.mjs safe-or-not + twin-trails on the live site, screenshots at 375 and 414 (no sideways
+  scroll).
+- If any file in supabase/functions/_shared/games/ changes, redeploy BOTH the games function and the app (they
+  must build the same daily puzzle).
+- Design ideas waiting for the owner's pick (phone layout looks busy):
+  1. Calmer background shapes inside the app.  2. Top bar: logo + Active now + AI only; Quick scan moves into Ask.
+  3. Home: 4 large labelled tiles instead of the feature ring.  4. Less mono font.  5. One card style, maps all
+  rounded the same.  6. Label the + button "Ask".  7. Shorter text everywhere.
+- Then: /unslop pass on every screen, README report, evaluation numbers, demo video, submission (deadline 8 Dec).
 
 FIRST
 1. `git pull` (the repo also gets updates from teammates and other sessions).
