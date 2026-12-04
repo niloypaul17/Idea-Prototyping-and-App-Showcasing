@@ -78,7 +78,7 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
               type="button"
               onClick={() => tap(t.id)}
               aria-label={`${t.title}: ${t.minutes} minutes, help ${t.value}${k >= 0 ? `, stop ${k + 1}` : ''}`}
-              className={`absolute flex size-[calc(min(36px,9.5vw))] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-[9px] border-2 text-[10px] font-semibold leading-[11px] shadow-sm transition-transform active:scale-95 ${
+              className={`absolute flex size-[calc(min(36px,9.5vw))] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-[8px] border-2 text-[10px] font-semibold leading-[12px] shadow-sm transition-transform active:scale-95 ${
                 k >= 0 ? 'text-white' : fits ? 'bg-surface text-ink-950' : 'bg-surface/60 text-ink-300'
               }`}
               style={{
@@ -88,7 +88,7 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
                 background: k >= 0 ? color : undefined,
               }}
             >
-              <span className="text-[13px] leading-[14px]">{k >= 0 ? k + 1 : t.value}</span>
+              <span className="text-[13px] leading-4">{k >= 0 ? k + 1 : t.value}</span>
               <span className="font-normal opacity-80">{t.minutes}m</span>
             </button>
           )
@@ -101,7 +101,7 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
           return (
             <li key={t.id} className="flex items-center gap-2 text-[13px] leading-5 text-ink-700">
               <span
-                className="flex size-6 shrink-0 items-center justify-center rounded-[7px] text-[11px] font-semibold"
+                className="flex size-6 shrink-0 items-center justify-center rounded-[8px] text-[11px] font-semibold"
                 style={k >= 0 ? { background: color, color: '#fff' } : { background: 'rgb(27 26 23 / 0.06)' }}
               >
                 {k >= 0 ? k + 1 : ''}

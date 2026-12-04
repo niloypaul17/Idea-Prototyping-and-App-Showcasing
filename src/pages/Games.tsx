@@ -235,7 +235,7 @@ function Badges({ s }: { s: GameSummary }) {
                 {on ? <Award size={20} strokeWidth={1.75} /> : <Lock size={16} strokeWidth={1.75} />}
               </span>
               <span className="mt-1.5 text-[12px] font-medium leading-4 text-ink-900">{badgeLabel(b)}</span>
-              {!on && <span className="mt-0.5 text-[11px] leading-[14px] text-ink-500">{badgeHint(b)}</span>}
+              {!on && <span className="mt-0.5 text-[11px] leading-4 text-ink-500">{badgeHint(b)}</span>}
             </li>
           )
         })}

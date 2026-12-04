@@ -67,7 +67,7 @@ export default function RelayRush({ puzzle, onDone, busy }: ScreenProps<RushPuzz
                 {p.id === puzzle.from && <Package size={14} strokeWidth={2} />}
                 {p.id === puzzle.to && <MapPin size={14} strokeWidth={2} />}
               </span>
-              <span className="mt-0.5 whitespace-nowrap rounded bg-white/85 px-1 text-[10px] font-medium leading-[14px] text-ink-900">
+              <span className="mt-0.5 whitespace-nowrap rounded bg-white/85 px-1 text-[10px] font-medium leading-4 text-ink-900">
                 {p.name}
               </span>
             </span>

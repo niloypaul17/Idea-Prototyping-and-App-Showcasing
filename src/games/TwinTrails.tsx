@@ -64,8 +64,8 @@ export default function TwinTrails({ puzzle, onDone, color, busy }: ScreenProps<
               >
                 {/* back */}
                 <span
-                  className="absolute inset-0 flex items-center justify-center rounded-[14px] text-white [backface-visibility:hidden]"
-                  style={{ background: `linear-gradient(150deg, ${color}, #3b2a8f)` }}
+                  className="absolute inset-0 flex items-center justify-center rounded-[12px] text-white [backface-visibility:hidden]"
+                  style={{ background: color }}
                 >
                   <Users size={22} strokeWidth={1.5} className="opacity-80" />
                 </span>
@@ -76,7 +76,7 @@ export default function TwinTrails({ puzzle, onDone, color, busy }: ScreenProps<
                   }`}
                 >
                   <Mode size={14} strokeWidth={1.75} className="text-ink-500" />
-                  <span className="text-[11px] font-semibold leading-[13px] text-ink-950">
+                  <span className="text-[11px] font-semibold leading-3 text-ink-950">
                     {c.from}
                     <span className="block font-normal text-ink-500">to {c.to}</span>
                   </span>

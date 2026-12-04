@@ -87,7 +87,7 @@ export default function GamePlay() {
           <ArrowLeft size={20} strokeWidth={1.5} />
         </Link>
         <span
-          className="flex size-9 items-center justify-center rounded-[11px] text-white"
+          className="flex size-9 items-center justify-center rounded-[12px] text-white"
           style={{ background: meta.color }}
         >
           <Icon size={18} strokeWidth={1.75} />
