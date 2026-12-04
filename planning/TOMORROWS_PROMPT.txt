@@ -16,9 +16,15 @@ Feature: MINIGAMES + game streak + rewards, SDG wheel, no blob, smaller map, glo
 - Plan: planning/plans/2026-12-04-minigames.md (Tasks 1–14). Use superpowers:executing-plans on it, with
   test-driven-development. Progress ledger (local, git-ignored): .superpowers/sdd/2026-12-04-minigames/progress.md
   ("Task N: complete" lines = done; trust it and `git log` over memory).
-- DONE: Task 1 (blob/lens removed from the welcome page), Task 2 (Nearby map smaller + rounded corners).
-- NEXT: Task 3 SDG wheel on About → Task 4 shared game core → 5 database → 6 games Edge Function → 7 Games hub →
-  8–13 the six games (Relay Rush, Twin Trails, Spare Minutes Dash, Safe or Not?, How Far?, Handshake Beat) → 14 wrap-up.
+- DONE: Task 1 (blob/lens removed), 2 (Nearby map smaller + rounded), 3 (spinning SDG wheel on About),
+  4 (shared game core: supabase/functions/_shared/games/core.ts), 5 (database: migration 20261208090000_games.sql
+  applied, tests/sql/games.test.sql passes), 6 (Edge Function `games` deployed; scripts/e2e-games.mjs passes),
+  Safe or Not? game LOGIC (safe-or-not.ts + bank, registered in _shared/games/index.ts).
+- Order now (ruling): write the LOGIC of the other 5 games first (relay-rush, twin-trails, spare-dash, how-far,
+  handshake-beat: file in _shared/games/, test in tests/game-<id>.test.ts, register in index.ts, add its best answer
+  to scripts/lib/game-answers.mjs, redeploy `games`, run scripts/e2e-games.mjs), then Task 7 Games hub, then the
+  six game SCREENS (src/games/<Name>.tsx), then Task 14 wrap-up.
+- Quick check of one live page at phone size: node scripts/shot.mjs <url> <out.png> [selector]
 - Added by the owner mid-way (do inside Task 7): on PHONES the Games entry must be very visible and eye-catching so
   people want to tap it; the ACTIVE NOW button in the top bar must glow and have a glowing dot on top, like a
   notification.
