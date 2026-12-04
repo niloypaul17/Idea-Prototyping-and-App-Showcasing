@@ -7,6 +7,13 @@ dist
 docs
 planning
 scripts
-supabase
+# supabase/ stays off the server, except the shared game rules: the app builds each daily puzzle
+# from the same code the games Edge Function scores with (plain logic, no secrets)
+supabase/*
+!supabase/functions
+supabase/functions/*
+!supabase/functions/_shared
+supabase/functions/_shared/*
+!supabase/functions/_shared/games
 graphify-out
 .vscode

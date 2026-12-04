@@ -119,10 +119,10 @@ export default function HandshakeBeat({ puzzle, onDone, color, busy }: ScreenPro
           style={{ background: `radial-gradient(circle, ${color}55, transparent 70%)` }}
         />
         <span ref={left} className="absolute will-change-transform" style={{ transform: 'translateX(-130px)' }}>
-          <Hand size={72} strokeWidth={1.5} style={{ color }} className="-rotate-90" />
+          <Hand size={72} strokeWidth={1.5} style={{ color }} className="rotate-90" />
         </span>
         <span ref={right} className="absolute will-change-transform" style={{ transform: 'translateX(130px) scaleX(-1)' }}>
-          <Hand size={72} strokeWidth={1.5} style={{ color: '#6d4bd8' }} className="-rotate-90" />
+          <Hand size={72} strokeWidth={1.5} style={{ color: '#6d4bd8' }} className="rotate-90" />
         </span>
         {mark && (
           <span key={mark.n} className={`game-result-pop absolute top-6 text-[22px] font-semibold ${toneClass[mark.tone]}`} role="status">

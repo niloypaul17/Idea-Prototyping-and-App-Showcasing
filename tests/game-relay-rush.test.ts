@@ -65,6 +65,7 @@ test('make: 8 places, 6 riders, a puzzle that needs 2 or 3 hops at best; same se
     assert.ok(best, `seed ${seed} has a chain`)
     assert.ok(best!.riders.length >= 2 && best!.riders.length <= 3, `seed ${seed}: ${best!.riders.length} hops`)
     for (const r of p.riders) for (let i = 1; i < r.times.length; i++) assert.ok(r.times[i] > r.times[i - 1])
+    for (const r of p.riders) assert.ok(r.times[0] >= 0, `seed ${seed}: ${r.name} starts at minute ${r.times[0]}`)
   }
   assert.deepEqual(relayRush.make(7), relayRush.make(7))
 })

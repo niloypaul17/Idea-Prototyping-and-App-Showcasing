@@ -96,7 +96,7 @@ export default function GamePlay() {
           <h1 className="truncate text-[19px] font-semibold leading-6 text-ink-950">{meta.title}</h1>
           <p className="truncate text-[13px] leading-4 text-ink-500">{meta.rule}</p>
         </div>
-        {practice && (
+        {practice && !(outcome && !outcome.practice) && (
           <span className="ml-auto shrink-0 rounded-full bg-ink-100 px-2.5 py-1 text-[12px] font-medium text-ink-700">
             Practice
           </span>

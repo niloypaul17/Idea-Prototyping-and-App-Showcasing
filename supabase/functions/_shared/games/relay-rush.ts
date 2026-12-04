@@ -98,9 +98,11 @@ export const relayRush: GameDef<RushPuzzle, number[]> = {
     const made: Omit<RushRider, 'id' | 'name'>[] = []
     let ready = 0
     for (let k = 0; k < hops; k++) {
-      const pre = r() < 0.5 ? [spare[randInt(r, 0, spare.length - 1)]] : []
-      const path = [...pre, keys[k], keys[k + 1]]
       const atKey = ready + randInt(r, 1, 6) // passes the hand-over a little after the parcel arrives
+      // sometimes the rider comes from another place first (only if that still starts at minute 0 or later)
+      let pre = r() < 0.5 ? [spare[randInt(r, 0, spare.length - 1)]] : []
+      if (pre.length && atKey - segMinutes(places[pre[0]], places[keys[k]]) < 0) pre = []
+      const path = [...pre, keys[k], keys[k + 1]]
       const lead = pre.length ? segMinutes(places[pre[0]], places[keys[k]]) : 0
       const times = rideFrom(places, path, atKey - lead)
       made.push({ path, times })

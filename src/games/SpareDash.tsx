@@ -63,11 +63,11 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
           )}
         </svg>
         <span
-          className="absolute flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-ink-950 text-white shadow-md"
+          className="absolute flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-ink-950 text-white shadow-md"
           style={{ left: `${cell(0)}%`, top: `${cell(0)}%` }}
           aria-label="Bus stop, you start and end here"
         >
-          <Bus size={18} strokeWidth={1.75} />
+          <Bus size={16} strokeWidth={1.75} />
         </span>
         {puzzle.tasks.map((t) => {
           const k = order.indexOf(t.id)
@@ -78,7 +78,7 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
               type="button"
               onClick={() => tap(t.id)}
               aria-label={`${t.title}: ${t.minutes} minutes, help ${t.value}${k >= 0 ? `, stop ${k + 1}` : ''}`}
-              className={`absolute flex size-11 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-[12px] border-2 text-[11px] font-semibold leading-3 shadow-sm transition-transform active:scale-95 ${
+              className={`absolute flex size-[calc(min(36px,9.5vw))] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-[9px] border-2 text-[10px] font-semibold leading-[11px] shadow-sm transition-transform active:scale-95 ${
                 k >= 0 ? 'text-white' : fits ? 'bg-surface text-ink-950' : 'bg-surface/60 text-ink-300'
               }`}
               style={{
@@ -88,7 +88,7 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
                 background: k >= 0 ? color : undefined,
               }}
             >
-              <span className="text-[14px]">{k >= 0 ? k + 1 : t.value}</span>
+              <span className="text-[13px] leading-[14px]">{k >= 0 ? k + 1 : t.value}</span>
               <span className="font-normal opacity-80">{t.minutes}m</span>
             </button>
           )

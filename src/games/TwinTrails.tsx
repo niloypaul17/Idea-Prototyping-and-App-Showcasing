@@ -49,12 +49,12 @@ export default function TwinTrails({ puzzle, onDone, color, busy }: ScreenProps<
           Turns <span className="font-mono font-medium text-ink-950">{turns}</span>
         </span>
       </div>
-      <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
+      <ul className="mt-3 grid grid-cols-4 gap-2">
         {puzzle.cards.map((c, i) => {
           const up = open.includes(i) || matched.has(i)
           const Mode = MODE_ICON[c.mode as keyof typeof MODE_ICON] ?? Footprints
           return (
-            <li key={i} className="aspect-[3/4] [perspective:700px]">
+            <li key={i} className="aspect-[4/5] [perspective:700px]">
               <button
                 type="button"
                 onClick={() => tap(i)}
@@ -67,20 +67,20 @@ export default function TwinTrails({ puzzle, onDone, color, busy }: ScreenProps<
                   className="absolute inset-0 flex items-center justify-center rounded-[14px] text-white [backface-visibility:hidden]"
                   style={{ background: `linear-gradient(150deg, ${color}, #3b2a8f)` }}
                 >
-                  <Users size={26} strokeWidth={1.5} className="opacity-80" />
+                  <Users size={22} strokeWidth={1.5} className="opacity-80" />
                 </span>
                 {/* face */}
                 <span
-                  className={`absolute inset-0 flex flex-col justify-between rounded-[14px] border p-2 text-left [backface-visibility:hidden] [transform:rotateY(180deg)] ${
+                  className={`absolute inset-0 flex flex-col justify-between rounded-[12px] border p-1.5 text-left [backface-visibility:hidden] [transform:rotateY(180deg)] ${
                     matched.has(i) ? 'border-accent bg-accent-tint' : 'border-ink-900/10 bg-surface'
                   }`}
                 >
-                  <Mode size={16} strokeWidth={1.75} className="text-ink-500" />
-                  <span className="text-[12px] font-semibold leading-4 text-ink-950">
+                  <Mode size={14} strokeWidth={1.75} className="text-ink-500" />
+                  <span className="text-[11px] font-semibold leading-[13px] text-ink-950">
                     {c.from}
                     <span className="block font-normal text-ink-500">to {c.to}</span>
                   </span>
-                  <span className="font-mono text-[14px] font-medium tabular-nums text-ink-950">{c.time}</span>
+                  <span className="font-mono text-[13px] font-medium tabular-nums text-ink-950">{c.time}</span>
                 </span>
               </button>
             </li>
