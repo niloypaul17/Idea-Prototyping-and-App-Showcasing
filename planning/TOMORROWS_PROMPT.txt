@@ -19,11 +19,11 @@ Feature: MINIGAMES + game streak + rewards, SDG wheel, no blob, smaller map, glo
 - DONE: Task 1 (blob/lens removed), 2 (Nearby map smaller + rounded), 3 (spinning SDG wheel on About),
   4 (shared game core: supabase/functions/_shared/games/core.ts), 5 (database: migration 20261208090000_games.sql
   applied, tests/sql/games.test.sql passes), 6 (Edge Function `games` deployed; scripts/e2e-games.mjs passes),
-  Safe or Not? game LOGIC (safe-or-not.ts + bank, registered in _shared/games/index.ts).
-- Order now (ruling): write the LOGIC of the other 5 games first (relay-rush, twin-trails, spare-dash, how-far,
-  handshake-beat: file in _shared/games/, test in tests/game-<id>.test.ts, register in index.ts, add its best answer
-  to scripts/lib/game-answers.mjs, redeploy `games`, run scripts/e2e-games.mjs), then Task 7 Games hub, then the
-  six game SCREENS (src/games/<Name>.tsx), then Task 14 wrap-up.
+  LOGIC of all 6 games (supabase/functions/_shared/games/*.ts, registered in index.ts, 122 unit tests pass,
+  scripts/e2e-games.mjs: all 6 scored 10/10 on the live server).
+- NEXT: Task 7 Games hub (src/lib/games.ts client API, src/hooks/useGames.ts, src/pages/Games.tsx,
+  src/pages/GamePlay.tsx, src/games/meta.ts, routes, sidebar/Profile/Home entries, flashy phone entry, glowing
+  Active now with a glowing dot), then the six game SCREENS (src/games/<Name>.tsx), then Task 14 wrap-up.
 - Quick check of one live page at phone size: node scripts/shot.mjs <url> <out.png> [selector]
 - Added by the owner mid-way (do inside Task 7): on PHONES the Games entry must be very visible and eye-catching so
   people want to tap it; the ACTIVE NOW button in the top bar must glow and have a glowing dot on top, like a
