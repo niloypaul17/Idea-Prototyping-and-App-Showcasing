@@ -146,3 +146,8 @@ test('the assistant may open the Nearby map, now at /nearby (/ is the Home dashb
   const a = checkOutput({ on_topic: true, reply: 'Opening the map.', action: { type: 'navigate', to: '/nearby' } })
   assert.deepEqual(a.action, { type: 'navigate', to: '/nearby' })
 })
+
+test('checkOutput: the assistant may open the Games page', () => {
+  const a = checkOutput({ on_topic: true, reply: 'Opening Games.', action: { type: 'navigate', to: '/games' } })
+  assert.deepEqual(a.action, { type: 'navigate', to: '/games' })
+})
