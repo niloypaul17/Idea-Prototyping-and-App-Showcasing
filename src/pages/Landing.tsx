@@ -5,13 +5,11 @@ import { morphTo } from '../lib/morph'
 import { Backdrop } from '../components/Backdrop'
 import { LogoAssemble } from '../components/LogoAssemble'
 import { ARRIVE_HOLD_MS, FeatureRing } from '../components/FeatureRing'
-import { ThemeLens } from '../components/ThemeLens'
 
 // First screen for visitors. Sign in / Sign up sit at the top so they are one tap away.
 // Below: the logo builds itself, the headline, a turning ring of feature cards, and three steps,
 // over a moving background that reacts to tilt. Laptop: text on the left, the ring on the right.
-// The liquid lens (ThemeLens) shows a second copy of the page in the other theme under the cursor/finger.
-// Sign in / Sign up: the lens closes, the text fades and lifts away, the logo flies from the top into the
+// Sign in / Sign up: the text fades and lifts away, the logo flies from the top into the
 // middle of the ring, and the ring spins up while its cards fold into icon tiles (FeatureRing `leaving`);
 // then the page changes and logo and tiles glide onto the sign-in ring (view transition,
 // src/lib/morph.ts). Back from sign in is the same, backwards: the icons glide onto the folded tiles
@@ -23,7 +21,7 @@ const FLY_EASE = 'cubic-bezier(0.65, 0, 0.35, 1)'
 // how far the top logo must move to sit in the middle of the card ring
 function logoToRing() {
   const mark = document.querySelector<HTMLElement>('[data-hero-logo] .logo-mark')
-  const ring = [...document.querySelectorAll<HTMLElement>('.ring-stage')].find((el) => !el.closest('.lens-copy'))
+  const ring = document.querySelector<HTMLElement>('.ring-stage')
   if (!mark || !ring) return null
   const a = mark.getBoundingClientRect()
   const b = ring.getBoundingClientRect()
@@ -113,29 +111,21 @@ export default function Landing() {
         onLeft={onLeft}
         arriveAngle={back?.angle}
       />
-      <ThemeLens off={Boolean(leaving) || arriving}>
-        <Backdrop />
-        <WelcomeBody logoRun={logoRun} copy />
-      </ThemeLens>
       {/* in testing: registration is closed (src/lib/testing.ts) */}
       <TestingNotice page="welcome" delay={900} />
     </div>
   )
 }
 
-// The page itself. `copy` = the lens copy: its ring follows the real one, and it has no icon tiles,
-// view-transition names or hero-logo marker (those must be unique on the page).
-// `leave-fade` parts fade away while leaving for Sign in / Sign up (welcome.css).
+// The page itself. `leave-fade` parts fade away while leaving for Sign in / Sign up (welcome.css).
 function WelcomeBody({
   logoRun,
-  copy = false,
   go,
   leaving = false,
   onLeft,
   arriveAngle,
 }: {
   logoRun: number
-  copy?: boolean
   go?: (e: MouseEvent, to: string) => void
   leaving?: boolean
   onLeft?: (angle: number) => void
@@ -173,7 +163,7 @@ function WelcomeBody({
           <section className="px-4 pt-4 text-center lg:pt-0 lg:text-left">
             {/* data-hero-logo: where the logo lands after signing out (LeaveOverlay); its logo square
                 also morphs into the sign-in page's logo (auth.css) */}
-            <div data-hero-logo={copy ? undefined : ''}>
+            <div data-hero-logo="">
               <LogoAssemble key={logoRun} size={56} className="lg:items-start" />
             </div>
             <h1 className="leave-fade rise-in mt-4 text-[28px] font-semibold leading-[34px] tracking-tight text-ink-950 [animation-delay:300ms] lg:mt-6 lg:text-[50px] lg:leading-[54px]">
@@ -189,8 +179,7 @@ function WelcomeBody({
 
           <section className="mt-4 lg:mt-0" aria-label="Features">
             <FeatureRing
-              isMirror={copy}
-              tiles={!copy}
+              tiles
               leaving={leaving}
               onLeft={onLeft}
               arriveAngle={arriveAngle}

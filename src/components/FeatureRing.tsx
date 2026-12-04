@@ -11,8 +11,6 @@
 // Also used on the Home dashboard with its own cards: `items` picks the cards and `links` makes
 // each one open its part of the app (tap the front card, or its "Open" button); there it is also
 // `compact` (a little smaller).
-// Welcome page only: `mirror` draws a copy that has no motion of its own; the real ring writes the same
-// transforms to it every frame, so the theme lens (ThemeLens.tsx) shows exactly the same ring.
 // `tiles` (welcome page only) adds an icon tile for every card. When `leaving` turns on (Sign in /
 // Sign up tapped), the ring spins faster while each card shrinks and fades into its icon tile, and the
 // tiles spread onto the same flat ring the sign-in page shows (src/lib/orbit.ts). Then `onLeft(angle)`
@@ -42,14 +40,6 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 // drawn width of a card (welcome.css: 248 px, zoomed per screen size)
 const cardWidth = () => 248 * (innerWidth >= 1024 ? 1.05 : innerWidth >= 768 ? 0.84 : 0.76)
 
-// The copy (mirror) of the welcome ring: its cards and setters, filled in by the copy, used by the real ring.
-type Mirror = {
-  cards: (HTMLDivElement | null)[]
-  setActive: (n: number) => void
-  setPaused: (p: boolean) => void
-}
-let mirror: Mirror | null = null
-
 // each card's veil element (looked up once) and the last strength written to it
 const veils = new WeakMap<HTMLElement, { el: HTMLElement | null; dim: number }>()
 function setVeil(card: HTMLElement, dim: number) {
@@ -68,7 +58,6 @@ export function FeatureRing({
   links,
   label = 'What Haatmilao does',
   compact = false,
-  isMirror = false,
   tiles = false,
   leaving = false,
   onLeft,
@@ -78,7 +67,6 @@ export function FeatureRing({
   links?: RingLinks
   label?: string
   compact?: boolean // smaller cards and stage (Home)
-  isMirror?: boolean // the lens copy: no motion of its own
   tiles?: boolean // icon tiles for folding into the sign-in ring (welcome page only)
   leaving?: boolean // fold the cards into icon tiles
   onLeft?: (angle: number) => void // the fold is done; angle = where the ring stopped
@@ -129,17 +117,7 @@ export function FeatureRing({
     }
   }, [leaving])
 
-  // the copy registers itself so the real ring can drive it
   useEffect(() => {
-    if (!isMirror) return
-    mirror = { cards: cardRefs.current, setActive, setPaused }
-    return () => {
-      mirror = null
-    }
-  }, [isMirror])
-
-  useEffect(() => {
-    if (isMirror) return // the real ring moves the copy
     const s = m.current
     s.lastInput = performance.now()
     if (s.unfoldStart === -1) s.unfoldStart = performance.now() + ARRIVE_HOLD_MS
@@ -215,16 +193,11 @@ export function FeatureRing({
           tile.style.zIndex = String(o.z + 1)
           tile.style.visibility = 'visible'
         }
-        // the same look on this card and on its copy in the lens (if there is one)
-        for (const c of [el, mirror?.cards[i]]) {
-          if (!c) continue
-          c.style.transform = transform
-          c.style.opacity = String(opacity)
-          setVeil(c, look.dim)
-          c.style.zIndex = String(z)
-          // '' (not 'visible'): the lens copy's cards must stay hidden while the lens is closed
-          c.style.visibility = opacity === 0 ? 'hidden' : ''
-        }
+        el.style.transform = transform
+        el.style.opacity = String(opacity)
+        setVeil(el, look.dim)
+        el.style.zIndex = String(z)
+        el.style.visibility = opacity === 0 ? 'hidden' : ''
       })
       // only a fold started by Sign in / Sign up counts (coming back the ring also starts folded,
       // and counting that would use up this call, so a second trip would never change page)
@@ -237,7 +210,6 @@ export function FeatureRing({
       if (n !== s.active) {
         s.active = n
         setActive(n)
-        mirror?.setActive(n)
       }
       raf = requestAnimationFrame(frame)
     }
@@ -245,7 +217,7 @@ export function FeatureRing({
     // page sees them where they belong
     frame(prev)
     return () => cancelAnimationFrame(raf)
-  }, [COUNT, STEP, isMirror])
+  }, [COUNT, STEP])
 
   // Bring card i to the front (shortest way round).
   const goTo = useCallback(
@@ -442,7 +414,6 @@ export function FeatureRing({
           onClick={() => {
             m.current.paused = !paused
             setPaused(!paused)
-            mirror?.setPaused(!paused)
           }}
         >
           {paused ? <Play size={16} strokeWidth={1.75} /> : <Pause size={16} strokeWidth={1.75} />}

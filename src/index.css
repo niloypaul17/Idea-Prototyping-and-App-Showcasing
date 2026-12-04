@@ -301,8 +301,8 @@ html[data-theme='dark'],
   --hand-dark: #f5f5f7;
   color-scheme: dark;
 }
-/* A part of the page shown in the other theme (data-scope, used by the welcome page's liquid lens,
-   ThemeLens.tsx): data-scope="dark" uses the block above, data-scope="light" puts the light values
+/* A part of the page shown in the other theme (data-scope; no screen uses it since the welcome page's
+   lens was removed, kept so the theme rules stay in one shape): data-scope="dark" uses the block above, data-scope="light" puts the light values
    back. The dark rules below skip anything inside data-scope="light". Keep these in step with @theme. */
 [data-scope='light'] {
   --color-ink-950: #1b1a17;

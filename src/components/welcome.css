@@ -60,7 +60,7 @@
   pointer-events: none;
 }
 /* only the front card and its neighbours play their scene loops; the others pause where they are
-   (each looping scene costs the browser work every frame, twice with the lens copy) */
+   (each looping scene costs the browser work every frame) */
 .ring-card[data-near='false'] .ring-face * {
   animation-play-state: paused !important;
 }
@@ -519,32 +519,6 @@
   }
 }
 
-/* ---------- Liquid theme lens (ThemeLens.tsx) ----------
-   The copy of the welcome page in the other theme, cut to the blob by clip-path (set every frame). */
-.lens-copy {
-  position: absolute;
-  inset: 0;
-  z-index: 30;
-  pointer-events: none;
-  visibility: hidden;
-  /* closed: the browser skips the whole copy (ThemeLens sets 'visible' while it is open) */
-  content-visibility: hidden;
-  background: var(--color-paper);
-  color: var(--color-ink-900);
-  overflow-x: clip;
-}
-/* the blob's rim: clear glass, never frosted (owner: glass must stay clear) */
-.lens-rim {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 31;
-  pointer-events: none;
-  visibility: hidden;
-  overflow: visible;
-}
-
 /* ---------- Leaving for Sign in / Sign up (Landing.tsx, FeatureRing.tsx) ----------
    The cards fold into these icon tiles (same size and look as the sign-in ring's icons,
    auth.css .orbit-icon); the rest of the page fades and lifts away. */
@@ -621,8 +595,7 @@
   opacity: 0;
   transition: opacity 0.25s ease;
 }
-/* the flying logo stays above the folding cards, only while it flies: after landing it must sit under
-   the theme lens again, or the lens could not show it in the other theme */
+/* the flying logo stays above the folding cards while it flies */
 .welcome-leaving [data-hero-logo],
 .welcome-logo-still [data-hero-logo] {
   position: relative;
