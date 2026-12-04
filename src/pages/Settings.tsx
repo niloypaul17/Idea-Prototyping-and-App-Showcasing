@@ -301,7 +301,14 @@ function DeleteAccount() {
         <Button kind="secondary" onClick={() => setOpen(false)} disabled={busy}>
           Keep it
         </Button>
-        <Button kind="danger" busy={busy} disabled={typed !== 'DELETE'} onClick={remove}>
+        {/* solid red (owner): the one action here that can't be undone */}
+        <Button
+          kind="danger"
+          busy={busy}
+          disabled={typed !== 'DELETE'}
+          onClick={remove}
+          className="border-transparent! text-white! [background:var(--color-urgent)]! hover:brightness-110"
+        >
           Delete forever
         </Button>
       </div>
