@@ -22,6 +22,12 @@ export const supabase = createClient(
   },
 )
 
+// The public part of a profile: what anyone signed in may read about someone. The credit balance is
+// private (database column permissions), so never select '*' from profiles; my own balance comes
+// from rpc('my_credits').
+export const PUBLIC_PROFILE =
+  'id, full_name, bio, skills, verified, helps_given, rating_sum, rating_count, created_at'
+
 // Supabase errors carry a readable message (our SQL functions raise friendly ones).
 export function errorText(error: unknown): string {
   if (!error) return ''

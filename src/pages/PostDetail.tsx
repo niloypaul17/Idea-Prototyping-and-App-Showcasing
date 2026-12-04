@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, BadgeCheck, CircleCheck, ImagePlus, Send, Share2, Star } from 'lucide-react'
 import imageCompression from 'browser-image-compression'
-import { supabase, errorText } from '../lib/supabase'
+import { PUBLIC_PROFILE, supabase, errorText } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { CATEGORIES } from '../lib/categories'
 import { clock, timeAgo } from '../lib/format'
@@ -11,7 +11,7 @@ import { RouteLine } from '../components/RouteLine'
 import { QrScan, QrShow, handshakePayload } from '../components/Qr'
 import { Avatar, Button, Card, Notice, Spinner } from '../components/ui'
 import { RelayPanel } from '../components/RelayPanel'
-import type { LatLng, Message, Post, Profile, Suggestion } from '../types'
+import type { LatLng, Message, Post, PublicProfile, Suggestion } from '../types'
 
 // One request from start to finish: open -> matched (chat + QR handshake) -> done (rating).
 export default function PostDetail() {
@@ -21,7 +21,7 @@ export default function PostDetail() {
   const navigate = useNavigate()
   const me = session?.user.id
   const [post, setPost] = useState<Post | null>(null)
-  const [people, setPeople] = useState<Record<string, Profile>>({})
+  const [people, setPeople] = useState<Record<string, PublicProfile>>({})
   const [exact, setExact] = useState<LatLng | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -37,7 +37,7 @@ export default function PostDetail() {
     setPost(data)
     const ids = [data.author_id, data.requester_id, data.helper_id].filter(Boolean) as string[]
     const [{ data: profiles }, { data: loc }] = await Promise.all([
-      supabase.from('profiles').select('*').in('id', ids),
+      supabase.from('profiles').select(PUBLIC_PROFILE).in('id', ids),
       // RLS returns the exact spot only to the author and the matched partner
       supabase.from('post_locations').select('lat, lng').eq('post_id', id).maybeSingle(),
     ])
@@ -432,7 +432,7 @@ function Chat({
 }: {
   postId: string
   me: string
-  people: Record<string, Profile>
+  people: Record<string, PublicProfile>
   readOnly?: boolean
 }) {
   const [messages, setMessages] = useState<Message[]>([])

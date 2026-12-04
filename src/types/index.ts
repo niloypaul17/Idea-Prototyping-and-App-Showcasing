@@ -29,6 +29,9 @@ export interface Profile {
   created_at: string
 }
 
+// What anyone signed in may read about another person (the credit balance is private)
+export type PublicProfile = Omit<Profile, 'credits'>
+
 export interface Circle {
   id: string
   name: string

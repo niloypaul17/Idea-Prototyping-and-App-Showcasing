@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { supabase } from '../lib/supabase'
+import { PUBLIC_PROFILE, supabase } from '../lib/supabase'
 import type { Circle, Profile } from '../types'
 
 // Everything the app needs to know about "me": login, profile, circles and the circle in view.
@@ -35,12 +35,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setLoadedFor(null)
       return
     }
-    const [p, c] = await Promise.all([
-      supabase.from('profiles').select('*').eq('id', s.user.id).single(),
+    const [p, credits, c] = await Promise.all([
+      supabase.from('profiles').select(PUBLIC_PROFILE).eq('id', s.user.id).single(),
+      // my balance is private to me: only this function returns it
+      supabase.rpc('my_credits'),
       // RLS returns only circles I am a member of
       supabase.from('circles').select('id, name, kind, code, center_lat, center_lng').order('name'),
     ])
-    setProfile(p.data ?? null)
+    setProfile(p.data ? { ...p.data, credits: credits.data ?? 0 } : null)
     setCircles(c.data ?? [])
     setLoadedFor(s.user.id)
   }, [])
