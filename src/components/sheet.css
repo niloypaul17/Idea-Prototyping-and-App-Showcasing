@@ -1,0 +1,54 @@
+/* App bottom sheet (Sheet.tsx): the same look and motion as the sign-in page's email sheet
+   (auth.css): clear glass, slides up, swipe down or tap outside to close. On laptops it floats as a
+   card. Drawn in a portal on <body>, above the tab bar (1000) and Haatmilao AI (1200). */
+.app-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  background: rgb(0 0 0 / 0.12);
+  animation: app-fade 0.3s ease both;
+}
+.app-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1310;
+  margin: 0 auto;
+  max-width: 480px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 28px 28px 0 0;
+  padding: 8px 20px calc(20px + env(safe-area-inset-bottom));
+  /* 'backwards': once in, the swipe-down can move it */
+  animation: app-sheet-in 0.5s cubic-bezier(0.2, 1, 0.3, 1) backwards;
+}
+@media (min-width: 768px) {
+  .app-sheet {
+    bottom: 24px;
+    border-radius: 28px;
+    padding-bottom: 20px;
+  }
+}
+.app-sheet-closing .app-sheet {
+  animation: app-sheet-out 0.28s ease both;
+}
+.app-sheet-closing .app-scrim {
+  animation: app-fade 0.28s ease reverse both;
+}
+@keyframes app-sheet-in {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes app-sheet-out {
+  to {
+    transform: translateY(105%);
+  }
+}
+@keyframes app-fade {
+  from {
+    opacity: 0;
+  }
+}

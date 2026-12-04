@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { MapPin, MessageCircleQuestion, Send, Timer } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
+import { ReportButton } from '../components/ReportSheet'
 import { useSession } from '../hooks/useSession'
 import { useOpenPosts } from '../hooks/usePosts'
 import { currentPosition, DEFAULT_CENTER, distanceM, formatDistance } from '../lib/geo'
@@ -210,6 +211,15 @@ function QuestionCard({
       <p className="flex items-center gap-1.5 text-xs text-ink-500">
         <MapPin size={13} strokeWidth={1.75} /> {q.place_label} · {formatDistance(distance)} ·{' '}
         {timeAgo(q.created_at)}
+        {!mine && (
+          <ReportButton
+            kind="place_question"
+            target={q.id}
+            targetUser={q.asked_by}
+            look="icon"
+            className="-my-1 ml-auto"
+          />
+        )}
       </p>
       <p className="mt-1 flex gap-2 text-[15px] font-medium text-ink-950">
         <MessageCircleQuestion

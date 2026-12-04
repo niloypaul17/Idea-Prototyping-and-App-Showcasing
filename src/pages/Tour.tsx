@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
+import { ReportButton } from '../components/ReportSheet'
 import { useSession } from '../hooks/useSession'
 import { datesLabel, dayLabel, dhakaToday, inviteLink, settleUp, tourPhase } from '../lib/tours'
 import { Avatar, Button, Card, EmptyState, Notice, inputClass } from '../components/ui'
@@ -186,7 +187,10 @@ function Header({ tour, members }: { tour: TourT; members: number }) {
         <h1 className="text-[24px] font-semibold leading-8 tracking-tight text-ink-950">
           {tour.title}
         </h1>
-        <TourStatus tour={tour} />
+        <div className="flex shrink-0 items-center gap-1">
+          <TourStatus tour={tour} />
+          <ReportButton kind="tour" target={tour.id} targetUser={tour.created_by} look="icon" />
+        </div>
       </div>
       <div className="mt-2 space-y-1.5 text-sm text-ink-700">
         <p className="flex items-center gap-2">

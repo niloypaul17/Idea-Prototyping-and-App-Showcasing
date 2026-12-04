@@ -67,6 +67,7 @@ export interface Post {
   done_at: string | null
   created_at: string
   expires_at: string
+  hidden_at?: string | null // set when an admin hid it after a report
   // relay posts only: where the item must go
   dest_label: string
   dest_lat: number | null

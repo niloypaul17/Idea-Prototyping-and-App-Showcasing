@@ -1,0 +1,210 @@
+// "Report": a small button that opens a sheet to report a request, message, listing, tour, question or
+// person. The database copies only the reported words into the report (report_content), so admins
+// act on that and never open anyone's chat. Optionally blocks the person too (block_user).
+import { useState } from 'react'
+import { Check, Flag } from 'lucide-react'
+import { supabase, errorText } from '../lib/supabase'
+import { useSession } from '../hooks/useSession'
+import {
+  NOTE_MAX,
+  REPORT_REASONS,
+  kindLabel,
+  noteError,
+  type ReportKind,
+  type ReportReason,
+} from '../lib/moderation'
+import { Sheet } from './Sheet'
+import { Button, Notice, inputClass } from './ui'
+
+export function ReportButton({
+  kind,
+  target,
+  targetUser,
+  targetName,
+  look = 'text',
+  className = '',
+  onBlocked,
+}: {
+  kind: ReportKind
+  target: string
+  targetUser?: string | null // whose it is: offers "Also block" and hides the button on my own things
+  targetName?: string
+  // text: "⚑ Report"; bar: a 44 px icon button like Back/Share in a page header; icon: tiny, in a chat bubble
+  look?: 'text' | 'bar' | 'icon'
+  className?: string
+  onBlocked?: () => void
+}) {
+  const { session } = useSession()
+  const [open, setOpen] = useState(false)
+  const me = session?.user.id
+  if (!me || (targetUser && targetUser === me)) return null // nothing to report on my own
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={`${LOOKS[look]} ${className}`}
+        aria-label={`Report this ${kindLabel(kind)}`}
+      >
+        <Flag size={look === 'bar' ? 18 : look === 'icon' ? 12 : 14} strokeWidth={look === 'bar' ? 1.5 : 1.75} />
+        {look === 'text' && 'Report'}
+      </button>
+      {open && (
+        <ReportSheet
+          kind={kind}
+          target={target}
+          targetUser={targetUser ?? undefined}
+          targetName={targetName}
+          onClose={() => setOpen(false)}
+          onBlocked={onBlocked}
+        />
+      )}
+    </>
+  )
+}
+
+const LOOKS = {
+  text: 'inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2 text-[13px] font-medium text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900',
+  bar: 'flex size-11 items-center justify-center rounded-[10px] text-ink-700 transition-colors hover:bg-ink-100',
+  icon: 'inline-flex size-6 items-center justify-center rounded-md text-ink-500 transition-colors hover:text-ink-900',
+}
+
+function ReportSheet({
+  kind,
+  target,
+  targetUser,
+  targetName,
+  onClose,
+  onBlocked,
+}: {
+  kind: ReportKind
+  target: string
+  targetUser?: string
+  targetName?: string
+  onClose: () => void
+  onBlocked?: () => void
+}) {
+  const [reason, setReason] = useState<ReportReason | null>(null)
+  const [note, setNote] = useState('')
+  const [block, setBlock] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [sent, setSent] = useState(false)
+  const first = targetName?.split(' ')[0] ?? 'this person'
+  const tooLong = noteError(note)
+
+  async function send() {
+    if (!reason) return setError('Pick a reason')
+    if (tooLong) return setError(tooLong)
+    setBusy(true)
+    setError('')
+    const { error } = await supabase.rpc('report_content', {
+      p_kind: kind,
+      p_target: target,
+      p_reason: reason,
+      p_note: note.trim(),
+    })
+    if (error) {
+      setBusy(false)
+      return setError(errorText(error))
+    }
+    if (block && targetUser) {
+      const b = await supabase.rpc('block_user', { p_user: targetUser })
+      if (b.error) {
+        setBusy(false)
+        return setError(errorText(b.error))
+      }
+    }
+    setBusy(false)
+    setSent(true)
+  }
+
+  function done() {
+    onClose()
+    if (block) onBlocked?.()
+  }
+
+  if (sent) {
+    return (
+      <Sheet title="Thanks for telling us" onClose={done}>
+        <div className="rise-in space-y-4">
+          <p className="text-[15px] leading-6 text-ink-700">
+            {kind === 'user' || kind === 'tour' || kind === 'listing'
+              ? "Haatmilao's admins will look at it."
+              : "The circle's admins will look at it."}{' '}
+            They see only what you reported, never your chats.
+            {block && ` You won't see ${first}'s posts any more.`}
+          </p>
+          <Button className="w-full" onClick={done}>
+            Done
+          </Button>
+        </div>
+      </Sheet>
+    )
+  }
+
+  return (
+    <Sheet
+      title={`Report this ${kindLabel(kind)}`}
+      subtitle="Admins see what you reported, not who sent it or your chats."
+      onClose={onClose}
+    >
+      <div className="space-y-4">
+        <fieldset>
+          <legend className="mb-1.5 text-[13px] font-medium text-ink-700">What's wrong?</legend>
+          <div className="space-y-1.5">
+            {REPORT_REASONS.map((r) => {
+              const on = reason === r.value
+              return (
+                <button
+                  key={r.value}
+                  type="button"
+                  onClick={() => setReason(r.value)}
+                  aria-pressed={on}
+                  className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-[12px] px-3 py-2 text-left text-[15px] leading-5 transition-colors ${on ? 'bg-accent-tint text-accent-strong' : 'glass-lite text-ink-900'}`}
+                >
+                  {r.label}
+                  {on && <Check size={16} strokeWidth={2} className="shrink-0" />}
+                </button>
+              )
+            })}
+          </div>
+        </fieldset>
+
+        <label className="block">
+          <span className="mb-1.5 block text-[13px] font-medium text-ink-700">
+            Anything to add? <span className="font-normal text-ink-500">(optional)</span>
+          </span>
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={3}
+            className={`${inputClass} h-auto py-2.5`}
+            placeholder="What happened"
+          />
+          <span className={`mt-1 block text-right font-mono text-xs ${tooLong ? 'text-urgent' : 'text-ink-500'}`}>
+            {note.length}/{NOTE_MAX}
+          </span>
+        </label>
+
+        {targetUser && (
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px] text-ink-900">
+            <input
+              type="checkbox"
+              checked={block}
+              onChange={(e) => setBlock(e.target.checked)}
+              className="size-5 accent-[var(--color-accent)]"
+            />
+            Also block {first}
+          </label>
+        )}
+
+        {error && <Notice>{error}</Notice>}
+        <Button className="w-full" busy={busy} onClick={send}>
+          Send report
+        </Button>
+      </div>
+    </Sheet>
+  )
+}

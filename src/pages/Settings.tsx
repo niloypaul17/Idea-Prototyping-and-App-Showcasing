@@ -1,6 +1,6 @@
 // Settings: everything you change about your account, in one place (owner, 3 Dec):
 //   your information (name, skills, about) · appearance (light / dark / system) · circles ·
-//   about and impact · sign out · delete account.
+//   about and impact · blocked people · sign out · delete account.
 // Profile (Me.tsx) shows who you are; this page is where you change it.
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -8,7 +8,7 @@ import { ChevronRight, Info, LogOut, Users } from 'lucide-react'
 import { leaveApp } from '../components/LeaveOverlay'
 import { supabase, errorText } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
-import { Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
+import { Avatar, Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
 import { AppearancePicker } from '../components/AppearancePicker'
 
 export default function Settings() {
@@ -51,6 +51,10 @@ export default function Settings() {
           </Card>
         </Group>
 
+        <Group title="Blocked people">
+          <BlockedPeople />
+        </Group>
+
         <DeleteAccount />
       </div>
     </div>
@@ -87,6 +91,51 @@ function Row({
       </span>
       <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
     </Link>
+  )
+}
+
+// People I blocked (only I see this list). Unblock brings their posts back.
+function BlockedPeople() {
+  const [people, setPeople] = useState<{ id: string; full_name: string }[] | null>(null)
+  const [busy, setBusy] = useState('')
+
+  async function load() {
+    const { data: blocks } = await supabase.from('blocks').select('blocked_id')
+    const ids = (blocks ?? []).map((b) => b.blocked_id as string)
+    if (ids.length === 0) return setPeople([])
+    const { data } = await supabase.from('profiles').select('id, full_name').in('id', ids)
+    setPeople(data ?? [])
+  }
+  useEffect(() => {
+    void load()
+  }, [])
+
+  async function unblock(id: string) {
+    setBusy(id)
+    await supabase.rpc('unblock_user', { p_user: id })
+    setBusy('')
+    void load()
+  }
+
+  if (!people) return null
+  if (people.length === 0)
+    return (
+      <Card className="px-4 py-3.5 text-sm text-ink-500">
+        Nobody. Blocking someone hides their posts from you and yours from them.
+      </Card>
+    )
+  return (
+    <Card className="divide-y divide-ink-900/8">
+      {people.map((p) => (
+        <div key={p.id} className="flex items-center gap-3 px-4 py-2.5">
+          <Avatar name={p.full_name} size={32} />
+          <span className="min-w-0 flex-1 truncate text-sm text-ink-900">{p.full_name}</span>
+          <Button kind="secondary" className="h-9! px-3! text-sm!" busy={busy === p.id} onClick={() => unblock(p.id)}>
+            Unblock
+          </Button>
+        </div>
+      ))}
+    </Card>
   )
 }
 

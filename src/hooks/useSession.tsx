@@ -12,7 +12,18 @@ interface SessionState {
   circle: Circle | null
   setCircleId: (id: string) => void
   refresh: () => Promise<void>
+  // admin rights, decided by the database (my_admin_status); the app only uses them to show screens
+  isAppAdmin: boolean
+  adminCircleIds: string[]
+  banned: boolean
 }
+
+interface AdminStatus {
+  app_admin: boolean
+  circles: string[]
+  banned: boolean
+}
+const NO_ADMIN: AdminStatus = { app_admin: false, circles: [], banned: false }
 
 const SessionContext = createContext<SessionState | null>(null)
 const CIRCLE_KEY = 'haatmilao.circle'
@@ -24,6 +35,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [circles, setCircles] = useState<Circle[]>([])
+  const [admin, setAdmin] = useState<AdminStatus>(NO_ADMIN)
   const [circleId, setCircleIdState] = useState<string | null>(() =>
     localStorage.getItem(CIRCLE_KEY),
   )
@@ -32,18 +44,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (!s) {
       setProfile(null)
       setCircles([])
+      setAdmin(NO_ADMIN)
       setLoadedFor(null)
       return
     }
-    const [p, credits, c] = await Promise.all([
+    const [p, credits, c, a] = await Promise.all([
       supabase.from('profiles').select(PUBLIC_PROFILE).eq('id', s.user.id).single(),
       // my balance is private to me: only this function returns it
       supabase.rpc('my_credits'),
       // RLS returns only circles I am a member of
       supabase.from('circles').select('id, name, kind, code, center_lat, center_lng').order('name'),
+      supabase.rpc('my_admin_status'),
     ])
     setProfile(p.data ? { ...p.data, credits: credits.data ?? 0 } : null)
     setCircles(c.data ?? [])
+    setAdmin((a.data as AdminStatus | null) ?? NO_ADMIN)
     setLoadedFor(s.user.id)
   }, [])
 
@@ -80,6 +95,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         circle,
         setCircleId,
         refresh: () => load(session),
+        isAppAdmin: admin.app_admin,
+        adminCircleIds: admin.circles,
+        banned: admin.banned,
       }}
     >
       {children}

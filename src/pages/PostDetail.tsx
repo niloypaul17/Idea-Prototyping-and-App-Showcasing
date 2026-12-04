@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, BadgeCheck, CircleCheck, ImagePlus, Send, Share2, Star } from 'lucide-react'
 import imageCompression from 'browser-image-compression'
 import { PUBLIC_PROFILE, supabase, errorText } from '../lib/supabase'
+import { ReportButton } from '../components/ReportSheet'
 import { useSession } from '../hooks/useSession'
 import { CATEGORIES } from '../lib/categories'
 import { clock, timeAgo } from '../lib/format'
@@ -110,18 +111,33 @@ export default function PostDetail() {
           <ArrowLeft size={20} strokeWidth={1.5} />
         </button>
         <span className="text-sm text-ink-500">{cat.label}</span>
-        {post.status === 'open' && (
-          <button
-            className="ml-auto flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
-            aria-label="Share"
-            onClick={() => navigator.share?.({ title: post.title, url: window.location.href })}
-          >
-            <Share2 size={18} strokeWidth={1.5} />
-          </button>
-        )}
+        <span className="ml-auto flex items-center">
+          {post.status === 'open' && (
+            <button
+              className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
+              aria-label="Share"
+              onClick={() => navigator.share?.({ title: post.title, url: window.location.href })}
+            >
+              <Share2 size={18} strokeWidth={1.5} />
+            </button>
+          )}
+          <ReportButton
+            kind="post"
+            target={post.id}
+            targetUser={post.author_id}
+            targetName={author?.full_name}
+            look="bar"
+            onBlocked={() => navigate(-1)}
+          />
+        </span>
       </header>
 
       <div className="rise-in space-y-4 px-4 pt-1">
+        {post.hidden_at && (
+          <Notice tone="caution">
+            An admin hid this request after a report. Only you and your partner can still see it.
+          </Notice>
+        )}
         <section>
           <div className="flex gap-3">
             <span
@@ -260,6 +276,7 @@ export default function PostDetail() {
                   {post.matched_at ? clock(post.matched_at) : ''}
                 </p>
               </div>
+              <ReportButton kind="user" target={partner.id} targetUser={partner.id} targetName={partner.full_name} />
             </Card>
             <Handshake
               post={post}
@@ -537,8 +554,15 @@ function Chat({
                 className={`max-w-[80%] rounded-2xl px-3 py-2 text-[15px] leading-5 ${mine ? 'bg-accent text-white' : 'bg-ink-100 text-ink-900'}`}
               >
                 {!mine && (
-                  <p className="mb-0.5 text-xs font-medium text-ink-500">
+                  <p className="-mr-1 mb-0.5 flex items-center justify-between gap-2 text-xs font-medium text-ink-500">
                     {people[m.sender_id]?.full_name}
+                    <ReportButton
+                      kind="message"
+                      target={m.id}
+                      targetUser={m.sender_id}
+                      targetName={people[m.sender_id]?.full_name}
+                      look="icon"
+                    />
                   </p>
                 )}
                 {m.image_path &&

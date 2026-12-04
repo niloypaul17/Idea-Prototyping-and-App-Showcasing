@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, CalendarClock, FileText, MapPin, Upload } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
+import { ReportButton } from '../components/ReportSheet'
 import { useSession } from '../hooks/useSession'
 import { timeAgo } from '../lib/format'
 import {
@@ -102,12 +103,15 @@ export default function Opportunity() {
 
   return (
     <div className="mx-auto max-w-[720px] px-4 pt-4 pb-8 md:px-6">
-      <button
-        onClick={() => navigate(-1)}
-        className="mb-3 inline-flex h-9 items-center gap-1.5 rounded-full px-2 text-sm text-ink-700 hover:bg-ink-100"
-      >
-        <ArrowLeft size={17} strokeWidth={1.75} /> Back
-      </button>
+      <div className="mb-3 flex items-center justify-between">
+        <button
+          onClick={() => navigate(-1)}
+          className="inline-flex h-9 items-center gap-1.5 rounded-full px-2 text-sm text-ink-700 hover:bg-ink-100"
+        >
+          <ArrowLeft size={17} strokeWidth={1.75} /> Back
+        </button>
+        {!isPoster && <ReportButton kind="listing" target={l.id} targetUser={l.poster_id} />}
+      </div>
 
       <Card className="p-5">
         <p className="flex items-center gap-2 text-[13px] text-ink-500">
