@@ -44,6 +44,7 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] Seed script with realistic demo data
 - [x] PWA (vite-plugin-pwa), app icon
 - [x] Polish (4 Dec): liquid theme lens on welcome, icon-ring sign in / sign up, concentric corners, trimmed phone Home, AI panel during the wave
+- [x] Logo loop: resumes on the welcome page after coming back; the sign-in ring's middle logo animates too
 - [x] Fix (4 Dec): second Sign in / Sign up after coming back did nothing (the arrival used up the fold's page-change call); 3 round trips checked
 - [x] Fix (4 Dec, 3rd round): smaller oval lens; Back plays the sign-in transition backwards; lens copy's cards no longer leak through
 - [x] Fix (4 Dec, 2nd round): PC lens no longer a "camera lens" (reduce-motion froze it), ring turns, fold plays, logo flies into the ring, phone taps on Sign in / up not blocked, email sheet ✕ works and the ring no longer covers it

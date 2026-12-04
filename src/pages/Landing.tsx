@@ -47,6 +47,7 @@ export default function Landing() {
     return st?.fromAuth ? { angle: st.orbitAngle ?? 0 } : null
   })
   const [arriving, setArriving] = useState(Boolean(back))
+  const [logoStill, setLogoStill] = useState(Boolean(back)) // the logo rests until it has landed
   // coming back: the logo starts in the ring's middle (before the first paint, so the view transition
   // lands it there), waits for the glide, then flies home while the cards open and the text returns
   useLayoutEffect(() => {
@@ -64,7 +65,12 @@ export default function Landing() {
       setArriving(false)
     }, ARRIVE_HOLD_MS)
     // forget the "came back" note, so a reload just shows the page
-    const done = window.setTimeout(() => navigate(pathname, { replace: true }), ARRIVE_HOLD_MS + FLY_MS + 50)
+    // landed: its loop carries on from the finished logo (welcome.css .welcome-back), and the
+    // "came back" note is forgotten, so a reload just shows the page
+    const done = window.setTimeout(() => {
+      setLogoStill(false)
+      navigate(pathname, { replace: true })
+    }, ARRIVE_HOLD_MS + FLY_MS + 50)
     return () => {
       window.clearTimeout(home)
       window.clearTimeout(done)
@@ -96,7 +102,7 @@ export default function Landing() {
 
   return (
     <div
-      className={`relative min-h-dvh overflow-x-clip ${leaving ? 'welcome-leaving' : ''} ${back ? 'welcome-back' : ''} ${arriving ? 'welcome-arriving' : ''}`}
+      className={`relative min-h-dvh overflow-x-clip ${leaving ? 'welcome-leaving' : ''} ${back ? 'welcome-back' : ''} ${arriving ? 'welcome-arriving' : ''} ${logoStill ? 'welcome-logo-still' : ''}`}
     >
       <Backdrop />
       <WelcomeBody

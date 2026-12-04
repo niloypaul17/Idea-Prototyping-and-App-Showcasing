@@ -10,7 +10,7 @@
 // welcome page's tiles can start exactly where these icons are (Auth.tsx, FeatureRing `arriveAngle`).
 import { memo, useEffect, useRef, type PointerEvent, type RefObject } from 'react'
 import { FEATURES } from './featureCards'
-import { LogoMark } from './Logo'
+import { LogoAssemble } from './LogoAssemble'
 import { orbitRadius, orbitSlot } from '../lib/orbit'
 import './auth.css'
 
@@ -125,7 +125,8 @@ export const IconOrbit = memo(function IconOrbit({
         <div className="orbit-track" />
         {/* the logo in the middle: the welcome page's logo morphs into it */}
         <div className="orbit-logo glass" style={{ viewTransitionName: 'vt-logo' }}>
-          <LogoMark size={46} className="text-accent" />
+          {/* the same hands -> logo loop as the welcome page, starting on the finished logo (it arrives whole) */}
+          <LogoAssemble size={46} bare fromRest />
         </div>
         {FEATURES.map((f, i) => {
           const Icon = f.icon

@@ -15,17 +15,26 @@ const HAND_DARK = [
 ]
 
 // inline = small logo + name side by side, for the app's top bar and side bar (the name stays still).
+// bare = the mark only, no name (the sign-in ring's middle).
+// fromRest = the loop starts on the finished logo instead of the hands (welcome.css .logo-from-rest),
+// for a logo that has just arrived whole from another page.
 export function LogoAssemble({
   size = 64,
   inline = false,
+  bare = false,
+  fromRest = false,
   className = '',
 }: {
   size?: number
   inline?: boolean
+  bare?: boolean
+  fromRest?: boolean
   className?: string
 }) {
   return (
-    <div className={`logo-build flex items-center ${inline ? 'gap-2' : 'flex-col'} ${className}`}>
+    <div
+      className={`logo-build flex items-center ${inline ? 'gap-2' : 'flex-col'} ${fromRest ? 'logo-from-rest' : ''} ${className}`}
+    >
       {/* logo-mark: the square the logo sits in (LeaveOverlay measures it to fly onto it) */}
       <div className="logo-mark relative" style={{ width: size, height: size }}>
         <svg
@@ -76,7 +85,7 @@ export function LogoAssemble({
           </g>
         </svg>
       </div>
-      {inline ? (
+      {bare ? null : inline ? (
         <span className="text-[18px] font-semibold tracking-tight text-ink-950">Haatmilao</span>
       ) : (
         <span className="logo-word mt-2 text-[22px] font-semibold tracking-tight text-ink-950">

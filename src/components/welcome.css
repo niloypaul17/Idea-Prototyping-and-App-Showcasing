@@ -563,21 +563,36 @@
 }
 /* leaving for Sign in / Sign up: the logo loop stops on the finished logo (it may have been showing the
    hands), with a small settle, so the whole logo glides into the middle of the sign-in ring */
-.welcome-leaving .logo-line,
-.welcome-leaving .hand-line,
-.welcome-leaving .hands-shake,
+/* a logo that arrives whole: its loop starts at 60 % (the finished logo, exactly the still look:
+   filled, outline drawn, hands hidden and at rest), then carries on: hands again, and so on.
+   -5.4 s = 60 % of the 9 s loop. The one-off "click" at 5 s is skipped. */
+.logo-from-rest .logo-line,
+.logo-from-rest .hand-line,
+.logo-from-rest .hands-shake,
 .welcome-back .logo-line,
 .welcome-back .hand-line,
-.welcome-back .hands-shake,
+.welcome-back .hands-shake {
+  animation-delay: -5.4s;
+}
+.logo-from-rest .logo-click,
 .welcome-back .logo-build .logo-click {
   animation: none;
 }
+/* the loop is held on the finished logo while it flies (leaving, and coming back until it lands) */
+.welcome-leaving .logo-line,
+.welcome-leaving .hand-line,
+.welcome-leaving .hands-shake,
+.welcome-logo-still .logo-line,
+.welcome-logo-still .hand-line,
+.welcome-logo-still .hands-shake {
+  animation: none;
+}
 .welcome-leaving .logo-hands,
-.welcome-back .logo-hands {
+.welcome-logo-still .logo-hands {
   visibility: hidden;
 }
-/* back from sign in: the logo arrives whole from the ring and stays the finished logo; its name fades
-   in once the logo is home (Landing.tsx) */
+/* back from sign in: the logo arrives whole from the ring, rests while it flies home, then its loop
+   carries on from the finished logo (above); its name fades in once the logo is home (Landing.tsx) */
 .welcome-back .logo-build .logo-word {
   animation: none;
   transition: opacity 0.45s ease 0.35s;
