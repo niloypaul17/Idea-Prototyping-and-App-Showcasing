@@ -57,11 +57,15 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
 - **Screens**: welcome, sign in/up, circles (join/create), Nearby (map + list + filters), Ask (text/voice → AI card),
   request page (suggestions, accept, live chat + photos, QR handshake, rating), My way, Credits, Me (Proof of Help),
   About & impact (live numbers, SDGs).
-- **Welcome + sign in (4 Dec)**: liquid theme lens (`ThemeLens.tsx`, `src/lib/lens.ts`): a blob that follows
-  the cursor or finger and shows the page in the other theme (a second inert copy of the page under
-  `data-scope`; its ring is driven by the real one). Sign in / Sign up: the feature cards morph into a turning
-  icon ring (`src/lib/morph.ts` view transition, `IconOrbit.tsx`, `src/lib/orbit.ts`). Apple and Google
-  buttons are shown only (no action yet). Email opens a glass sheet with the form.
+- **Welcome + sign in (4 Dec)**: liquid theme lens (`ThemeLens.tsx`, `src/lib/lens.ts`): a soft liquid blob
+  (drops that melt together: marching squares + smooth curve, tested) that follows the cursor or finger, keeps
+  changing shape, stretches a tail when moved, and has a thin clear-glass rim (bright edge, inner glow,
+  highlight, soft shadow). Inside it shows the page in the other theme (a second inert copy of the page under
+  `data-scope`; its ring is driven by the real one). Sign in / Sign up: the lens closes and the text fades
+  away, the card ring spins up while each card folds into its icon tile (`FeatureRing` `leaving`), then the
+  tiles glide onto the sign-in ring at the same angle (`src/lib/morph.ts` view transition, `IconOrbit.tsx`,
+  `src/lib/orbit.ts`) and the buttons rise in. Back: the ring shrinks away, then the welcome page. Apple and
+  Google buttons are shown only (no action yet). Email opens a glass sheet with the form.
 - **Devices**: phones < 768 px use the competition design (375–414 px, bottom nav), checked down to 320 px;
   tablets/laptops get a side nav, wider pages, list + map split. No sideways scroll at any width tested.
 - **Browsers**: 2023+ Chrome/Edge/Firefox/Samsung Internet/Safari; older ones see an "update your browser" note.

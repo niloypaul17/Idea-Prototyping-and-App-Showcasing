@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { ArrowLeft, Mail, X } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { afterLoginPath } from '../lib/afterLogin'
-import { morphTo } from '../lib/morph'
 import { Button, Field, Notice, inputClass } from '../components/ui'
 import { Backdrop } from '../components/Backdrop'
 import { IconOrbit } from '../components/IconOrbit'
@@ -11,20 +10,23 @@ import '../components/auth.css'
 
 // Sign in (/login) or sign up (/login?mode=signup).
 // The page is only: Back, a top button that switches to the other one, the turning ring of feature icons
-// around the logo (IconOrbit; coming from the welcome page the feature cards shrink into these icons),
+// around the logo (IconOrbit; coming from the welcome page the folded feature tiles glide onto it),
 // and three buttons: Apple and Google (shown only for now: the owner will decide later, so they do
 // nothing) and Email, which opens a glass sheet with the form.
 export default function Auth() {
   const [params, setParams] = useSearchParams()
   const mode: 'signin' | 'signup' = params.get('mode') === 'signup' ? 'signup' : 'signin'
   const { state } = useLocation()
-  // the card -> icon morph only runs where the browser has view transitions
-  const [morphing] = useState(
-    () =>
-      Boolean((state as { fromWelcome?: boolean } | null)?.fromWelcome) &&
-      'startViewTransition' in document,
-  )
+  // coming from the welcome page with a view transition: the ring glides in from there, at its angle
+  const [entry] = useState(() => {
+    const st = state as { fromWelcome?: boolean; orbitAngle?: number } | null
+    return {
+      morphing: Boolean(st?.fromWelcome) && 'startViewTransition' in document,
+      angle: st?.orbitAngle ?? 0,
+    }
+  })
   const [sheet, setSheet] = useState<'closed' | 'open' | 'closing'>('closed')
+  const [leaving, setLeaving] = useState(false)
   const navigate = useNavigate()
   const verb = mode === 'signup' ? 'Sign up' : 'Sign in'
 
@@ -32,14 +34,20 @@ export default function Auth() {
     setParams(mode === 'signup' ? {} : { mode: 'signup' }, { replace: true, state })
 
   return (
-    <div className={`relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] ${sheet === 'open' ? 'auth-sheet-up' : ''}`}>
+    // auth-enter: the bar and buttons rise in after the ring lands; auth-leave: everything sinks away
+    <div
+      className={`relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] ${sheet === 'open' ? 'auth-sheet-up' : ''} ${entry.morphing ? 'auth-enter' : ''} ${leaving ? 'auth-leave' : ''}`}
+    >
       <Backdrop />
       <header className="flex items-center justify-between">
         <Link
           to="/welcome"
           onClick={(e) => {
             e.preventDefault()
-            morphTo(navigate, '/welcome') // the icons grow back into the feature cards
+            if (leaving) return
+            // a short exit (the ring shrinks away, buttons sink), then the welcome page plays its own entry
+            setLeaving(true)
+            window.setTimeout(() => navigate('/welcome'), 320)
           }}
           className="btn-glass size-11 rounded-full p-0 text-ink-700"
           aria-label="Back"
@@ -61,7 +69,7 @@ export default function Auth() {
       <h1 className="sr-only">{mode === 'signup' ? 'Create your Haatmilao account' : 'Sign in to Haatmilao'}</h1>
 
       <main className="flex flex-1 items-center">
-        <IconOrbit morphing={morphing} />
+        <IconOrbit morphing={entry.morphing} startAngle={entry.angle} />
       </main>
 
       <div className="auth-actions space-y-2.5">

@@ -84,7 +84,7 @@
 }
 
 /* ---------- Card -> icon morph (view transition from the welcome page and back) ---------- */
-.ring-card,
+.ring-tile,
 .orbit-icon,
 .orbit-logo,
 [data-hero-logo] .logo-mark {
@@ -95,7 +95,7 @@
   view-transition-name: vt-logo;
 }
 ::view-transition-group(.hm-morph) {
-  animation-duration: 0.65s;
+  animation-duration: 0.52s;
   animation-timing-function: cubic-bezier(0.3, 0.9, 0.25, 1);
 }
 ::view-transition-old(.hm-morph),
@@ -217,5 +217,54 @@
 @keyframes auth-fade {
   from {
     opacity: 0;
+  }
+}
+
+/* ---------- Coming in from the welcome page, and leaving with Back ---------- */
+/* after the ring lands, the top bar and the three buttons rise in one after another */
+.auth-enter header > *,
+.auth-enter .auth-actions > * {
+  animation: auth-rise 0.6s cubic-bezier(0.2, 1, 0.3, 1) backwards;
+}
+.auth-enter header > * {
+  animation-delay: 0.3s;
+}
+.auth-enter .auth-actions > :nth-child(1) {
+  animation-delay: 0.38s;
+}
+.auth-enter .auth-actions > :nth-child(2) {
+  animation-delay: 0.45s;
+}
+.auth-enter .auth-actions > :nth-child(3) {
+  animation-delay: 0.52s;
+}
+@keyframes auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+/* Back: the ring shrinks away and the buttons sink, then the welcome page opens */
+.orbit-stage,
+.auth-leave header {
+  transition:
+    opacity 0.3s ease,
+    transform 0.32s cubic-bezier(0.5, 0, 0.75, 0);
+}
+.auth-leave .orbit-stage {
+  opacity: 0;
+  transform: scale(0.85);
+}
+.auth-leave header {
+  opacity: 0;
+}
+.auth-leave .auth-actions {
+  opacity: 0;
+  transform: translateY(28px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-enter header > *,
+  .auth-enter .auth-actions > * {
+    animation: none;
   }
 }

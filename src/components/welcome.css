@@ -529,15 +529,53 @@
   visibility: hidden;
   overflow: visible;
 }
-.lens-edge {
-  fill: none;
-  stroke: rgb(255 255 255 / 0.6);
-  stroke-width: 1.25;
-  filter: drop-shadow(0 0 0.5px rgb(0 0 0 / 0.35)) drop-shadow(0 14px 28px rgb(0 0 0 / 0.2));
+
+/* ---------- Leaving for Sign in / Sign up (Landing.tsx, FeatureRing.tsx) ----------
+   The cards fold into these icon tiles (same size and look as the sign-in ring's icons,
+   auth.css .orbit-icon); the rest of the page fades and lifts away. */
+.ring-tile {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  color: var(--color-accent-strong);
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
 }
-.lens-shine {
-  fill: none;
-  stroke-width: 3;
-  opacity: 0.5;
-  filter: blur(1.4px);
+.leave-fade {
+  transition:
+    opacity 0.45s ease,
+    transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1),
+    filter 0.45s ease;
+}
+.welcome-leaving .leave-fade {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.98);
+  filter: blur(6px);
+  pointer-events: none;
+}
+/* leaving for Sign in / Sign up: the logo loop stops on the finished logo (it may have been showing the
+   hands), with a small settle, so the whole logo glides into the middle of the sign-in ring */
+.welcome-leaving .logo-line,
+.welcome-leaving .hand-line,
+.welcome-leaving .hands-shake {
+  animation: none;
+}
+.welcome-leaving .logo-hands {
+  visibility: hidden;
+}
+.welcome-leaving .logo-build .logo-click {
+  animation: logo-settle 0.35s cubic-bezier(0.2, 1, 0.3, 1) both;
+}
+@keyframes logo-settle {
+  from {
+    opacity: 0.3;
+    transform: scale(0.88);
+  }
 }

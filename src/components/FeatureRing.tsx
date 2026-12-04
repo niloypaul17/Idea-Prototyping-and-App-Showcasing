@@ -10,11 +10,16 @@
 // `compact` (a little smaller).
 // Welcome page only: `mirror` draws a copy that has no motion of its own; the real ring writes the same
 // transforms to it every frame, so the theme lens (ThemeLens.tsx) shows exactly the same ring.
-// `vtNames` gives each card a view-transition name, so it can shrink into its icon on the sign-in page.
+// `tiles` (welcome page only) adds an icon tile for every card. When `leaving` turns on (Sign in /
+// Sign up tapped), the ring spins faster while each card shrinks and fades into its icon tile, and the
+// tiles spread onto the same flat ring the sign-in page shows (src/lib/orbit.ts). Then `onLeft(angle)`
+// is called and the page changes; the tiles carry view-transition names, so they glide onto the
+// sign-in ring (IconOrbit.tsx), which starts at that same angle.
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import { cardOffset, nearestIndex, releaseVelocity, slotLook, snapTarget } from '../lib/ring'
+import { ORBIT_START_SCALE, orbitRadius, orbitSlot } from '../lib/orbit'
 import { FEATURES, type Feature } from './featureCards'
 import './welcome.css'
 
@@ -22,6 +27,13 @@ export type RingLinks = Record<string, { to: string; cta: string }>
 const DEG_PER_PX = 0.22 // how far the ring turns per pixel of swipe
 const IDLE_MS = 1800 // wait this long after a touch before turning on its own again
 const AUTO_DEG_PER_S = 7 // steady self-turn speed: about 6 seconds per card
+const FOLD_MS = 700 // cards -> icon tiles before the page changes
+const FOLD_SPIN_DEG_PER_S = 110 // extra spin at the end of the fold
+const TILE_PX = 56 // icon tile size (same as the sign-in ring's icons, auth.css .orbit-icon)
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+// drawn width of a card (welcome.css: 248 px, zoomed per screen size)
+const cardWidth = () => 248 * (innerWidth >= 1024 ? 1.05 : innerWidth >= 768 ? 0.84 : 0.76)
 
 // The copy (mirror) of the welcome ring: its cards and setters, filled in by the copy, used by the real ring.
 type Mirror = {
@@ -37,20 +49,29 @@ export function FeatureRing({
   label = 'What Haatmilao does',
   compact = false,
   isMirror = false,
-  vtNames = false,
+  tiles = false,
+  leaving = false,
+  onLeft,
 }: {
   items?: Feature[]
   links?: RingLinks
   label?: string
   compact?: boolean // smaller cards and stage (Home)
   isMirror?: boolean // the lens copy: no motion of its own
-  vtNames?: boolean // view-transition names (welcome page only)
+  tiles?: boolean // icon tiles for folding into the sign-in ring (welcome page only)
+  leaving?: boolean // fold the cards into icon tiles
+  onLeft?: (angle: number) => void // the fold is done; angle = where the ring stopped
 }) {
   const COUNT = items.length
   const STEP = 360 / COUNT
   const navigate = useNavigate()
   const stageRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<(HTMLDivElement | null)[]>([])
+  const tileRefs = useRef<(HTMLDivElement | null)[]>([])
+  const onLeftRef = useRef(onLeft)
+  useEffect(() => {
+    onLeftRef.current = onLeft
+  }, [onLeft])
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
   // Motion state lives in a ref so the loop can change it every frame without re-rendering.
@@ -69,7 +90,20 @@ export function FeatureRing({
     hold: false, // mouse over the ring or keyboard focus in it: stop turning on its own
     paused: false, // the pause button
     active: 0,
+    foldStart: 0, // when the fold into icon tiles began (0 = not folding)
+    folded: false,
   })
+
+  // Sign in / Sign up tapped: start folding (the loop below does the motion)
+  useEffect(() => {
+    const s = m.current
+    if (leaving && !s.foldStart) {
+      s.foldStart = performance.now()
+      s.dragging = false
+      s.velocity = 0
+      s.target = null
+    }
+  }, [leaving])
 
   // the copy registers itself so the real ring can drive it
   useEffect(() => {
@@ -90,7 +124,11 @@ export function FeatureRing({
     function frame(now: number) {
       const dt = Math.min(now - prev, 50) / 16 // in 16 ms steps; capped so a paused tab does not jump
       prev = now
-      if (!s.dragging) {
+      // fold progress 0..1 (eased); while folding the ring spins up and ignores touches
+      const fold = s.foldStart ? easeInOut(Math.min(1, (now - s.foldStart) / FOLD_MS)) : 0
+      if (s.foldStart) {
+        s.angle -= ((AUTO_DEG_PER_S + FOLD_SPIN_DEG_PER_S * fold) * dt * 16) / 1000
+      } else if (!s.dragging) {
         if (Math.abs(s.velocity) > 0.03) {
           // momentum after a swipe, slowing down by friction
           s.angle += s.velocity * dt
@@ -111,21 +149,46 @@ export function FeatureRing({
       }
 
       const width = stageRef.current?.clientWidth ?? 360
+      const r = orbitRadius(innerWidth)
+      const k = ORBIT_START_SCALE // the sign-in ring starts this small (auth.css .orbit-ring)
       cardRefs.current.forEach((el, i) => {
         if (!el) return
         const slot = cardOffset(s.angle, i, COUNT) / STEP // card-steps from the centre
         const look = slotLook(slot, width)
-        const transform = `translate(-50%, -50%) translate3d(${look.x}px, 0, ${look.z}px) rotateY(${look.rotate}deg) scale(${look.scale.toFixed(3)})`
+        let transform = `translate(-50%, -50%) translate3d(${look.x}px, 0, ${look.z}px) rotateY(${look.rotate}deg) scale(${look.scale.toFixed(3)})`
+        let opacity = look.opacity
+        let z = 100 - Math.round(Math.abs(slot) * 10)
+        const tile = tileRefs.current[i]
+        if (fold > 0 && tile) {
+          // from its cover-flow place to its place on the flat icon ring, shrinking to tile size
+          const o = orbitSlot(i, COUNT, s.angle, r)
+          const x = lerp(look.x, o.x * k, fold)
+          const y = o.y * k * fold
+          const tileScale = o.scale * k
+          const cardScale = lerp(look.scale, (TILE_PX * tileScale) / cardWidth(), fold)
+          transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${lerp(look.z, 0, fold).toFixed(1)}px) rotateY(${lerp(look.rotate, 0, fold).toFixed(1)}deg) scale(${cardScale.toFixed(3)})`
+          opacity = look.opacity * Math.max(0, 1 - fold / 0.7) // the card fades as its tile appears
+          if (fold > 0.5) z = o.z
+          const tileIn = Math.min(1, Math.max(0, (fold - 0.2) / 0.6))
+          tile.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${(tileScale * lerp(0.55, 1, tileIn)).toFixed(3)})`
+          tile.style.opacity = String((o.opacity * tileIn).toFixed(3))
+          tile.style.zIndex = String(o.z + 1)
+          tile.style.visibility = 'visible'
+        }
         // the same look on this card and on its copy in the lens (if there is one)
         for (const c of [el, mirror?.cards[i]]) {
           if (!c) continue
           c.style.transform = transform
-          c.style.opacity = String(look.opacity)
+          c.style.opacity = String(opacity)
           c.style.setProperty('--dim', String(look.dim))
-          c.style.zIndex = String(100 - Math.round(Math.abs(slot) * 10))
-          c.style.visibility = look.opacity === 0 ? 'hidden' : 'visible'
+          c.style.zIndex = String(z)
+          c.style.visibility = opacity === 0 ? 'hidden' : 'visible'
         }
       })
+      if (fold >= 1 && !s.folded) {
+        s.folded = true
+        onLeftRef.current?.(s.angle)
+      }
 
       const n = nearestIndex(s.angle, COUNT)
       if (n !== s.active) {
@@ -240,7 +303,6 @@ export function FeatureRing({
                 cardRefs.current[i] = el
               }}
               className="ring-card"
-              style={vtNames ? { viewTransitionName: `vt-${f.key}` } : undefined}
               data-active={i === active}
               role="group"
               aria-roledescription="slide"
@@ -280,9 +342,27 @@ export function FeatureRing({
             </div>
           )
         })}
+        {/* the icon tiles the cards fold into (hidden until Sign in / Sign up is tapped) */}
+        {tiles &&
+          items.map((f, i) => {
+            const Icon = f.icon
+            return (
+              <div
+                key={f.key}
+                ref={(el) => {
+                  tileRefs.current[i] = el
+                }}
+                className="ring-tile glass"
+                style={{ viewTransitionName: `vt-${f.key}` }}
+                aria-hidden
+              >
+                <Icon size={22} strokeWidth={1.7} />
+              </div>
+            )
+          })}
       </div>
 
-      <div className="mt-1 flex items-center justify-center gap-3">
+      <div className="leave-fade mt-1 flex items-center justify-center gap-3">
         <button
           type="button"
           className="btn-glass size-10 rounded-full p-0"

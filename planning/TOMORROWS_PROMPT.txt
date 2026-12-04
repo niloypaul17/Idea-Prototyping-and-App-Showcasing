@@ -58,15 +58,17 @@ WHERE WE ARE (all built, tested and deployed; 86 unit tests pass)
   - Active now (/active) and Quick scan (/scan, migration 20261205100000_quick_scan.sql applied and its SQL
     test passed) have our own icons drawn from the logo; the sidebar shows them only when not on Home.
 - Done 4 Dec (plan: planning/plans/2026-12-04-welcome-auth-polish.md):
-  - Welcome: liquid theme lens. A blob follows the cursor (or finger) and shows the page in the other theme
+  - Welcome: liquid theme lens. A soft liquid blob with a thin clear-glass rim follows the cursor (or finger),
+    keeps changing shape and trails a tail when moved; inside it the page shows in the other theme
     (ThemeLens.tsx, src/lib/lens.ts; theme CSS also works under data-scope="dark|light").
-  - Sign in / Sign up: the feature cards morph into a turning icon ring (view transition, src/lib/morph.ts,
-    IconOrbit.tsx). Buttons: Apple and Google are shown only (no action yet; owner decides later), and Email
+  - Sign in / Sign up: the cards fold into icon tiles on a spinning ring (FeatureRing `leaving`), then glide onto
+    the sign-in ring at the same angle (view transition, src/lib/morph.ts, IconOrbit.tsx); buttons rise in.
+    Back: a short exit, then the welcome page. Buttons: Apple and Google are shown only (no action yet; owner decides later), and Email
     opens a glass sheet with the form. A top button switches between sign in and sign up.
   - Concentric corners (inner radius = outer − gap) on cards, panels, segments, bottom bar, QR card.
   - Home on phones: no Active now / Quick scan tiles and no My way card (they are in the top and bottom bars).
   - Haatmilao AI: the panel rises 0.2 s into the wave, while the rings still spread.
-- Not yet checked on a real phone: the lens with a finger, the card → icon morph, the top-bar icons, the panels.
+- Not yet checked on a real phone: the lens with a finger, the fold into the sign-in ring, the top-bar icons, the panels.
 - scripts/screenshots.mjs stops at "Delete my account" (older issue: the button moved to Settings); fix when needed.
 
 IDEAS FOR WHAT'S LEFT (only when I say so)

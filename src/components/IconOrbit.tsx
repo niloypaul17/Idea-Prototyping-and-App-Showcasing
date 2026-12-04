@@ -1,39 +1,45 @@
 // Sign-in / sign-up page: the welcome page's features as a turning ring of icons around the logo,
 // seen a little from above (positions in src/lib/orbit.ts: front icons big and on top, back ones small
 // and behind the logo).
-// Coming from the welcome page, each feature card shrinks into its icon (a view transition: card and
-// icon share the name vt-<key>). The icons start still and a little small, so the morph lands cleanly;
-// then the ring grows and spins up, and keeps turning slowly. Drag it sideways to spin it.
+// Coming from the welcome page, its cards have already folded into icon tiles on the same flat ring
+// (FeatureRing `leaving`); the tiles glide onto these icons (a view transition: both are named vt-<key>),
+// starting at the angle the welcome ring stopped at (`startAngle`). The icons start still and a little
+// small, so the glide lands cleanly; then the ring grows and spins up, and keeps turning slowly.
+// Drag it sideways to spin it.
 import { memo, useEffect, useRef, type PointerEvent } from 'react'
 import { FEATURES } from './featureCards'
 import { LogoMark } from './Logo'
-import { orbitSlot } from '../lib/orbit'
+import { orbitRadius, orbitSlot } from '../lib/orbit'
 import './auth.css'
 
-const MORPH_MS = 650 // how long the card -> icon morph takes (auth.css ::view-transition-group)
+const MORPH_MS = 520 // how long the glide from the welcome page takes (auth.css ::view-transition-group)
 const BASE_DEG_PER_S = 14 // steady turn
 const KICK_DEG_PER_S = 170 // the spin-up once the icons have landed
 
-// ring radius from the window width (the same in render and in the loop, so React and the loop agree);
-// phones fit the screen, tablets and laptops get a wider ring than the 480 px column
-const radiusFor = (w: number) =>
-  w >= 1024 ? 250 : w >= 768 ? 210 : Math.max(110, Math.min(170, (w - 32) / 2 - 30))
+// ring radius from the window width (the same in render and in the loop, so React and the loop agree)
+const radiusFor = orbitRadius
 
 function place(i: number, angle: number, r: number) {
   const s = orbitSlot(i, FEATURES.length, angle, r)
   return {
     transform: `translate(-50%, -50%) translate3d(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px, 0) scale(${s.scale.toFixed(3)})`,
     zIndex: s.z,
-    opacity: 0.5 + 0.5 * ((s.depth + 1) / 2),
+    opacity: s.opacity,
   }
 }
 
-export const IconOrbit = memo(function IconOrbit({ morphing }: { morphing: boolean }) {
+export const IconOrbit = memo(function IconOrbit({
+  morphing,
+  startAngle = 0,
+}: {
+  morphing: boolean
+  startAngle?: number
+}) {
   const stageRef = useRef<HTMLDivElement>(null)
   const iconRefs = useRef<(HTMLDivElement | null)[]>([])
   const r0 = radiusFor(typeof window === 'undefined' ? 390 : window.innerWidth)
   const drag = useRef({ id: -1, lastX: 0, lastT: 0, v: 0 })
-  const st = useRef({ angle: 0, speed: 0, base: 0, dragging: false })
+  const st = useRef({ angle: startAngle, speed: 0, base: 0, dragging: false })
 
   useEffect(() => {
     const stage = stageRef.current
@@ -128,7 +134,7 @@ export const IconOrbit = memo(function IconOrbit({ morphing }: { morphing: boole
               }}
               className="orbit-icon glass"
               style={{
-                ...place(i, 0, r0),
+                ...place(i, startAngle, r0),
                 viewTransitionName: `vt-${f.key}`,
                 ['--i' as string]: i,
               }}

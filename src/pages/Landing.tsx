@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useCallback, useEffect, useState, type MouseEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { morphTo } from '../lib/morph'
 import { Backdrop } from '../components/Backdrop'
@@ -10,7 +10,9 @@ import { ThemeLens } from '../components/ThemeLens'
 // Below: the logo builds itself, the headline, a turning ring of feature cards, and three steps,
 // over a moving background that reacts to tilt. Laptop: text on the left, the ring on the right.
 // The liquid lens (ThemeLens) shows a second copy of the page in the other theme under the cursor/finger.
-// Sign in / Sign up open with a view transition: each card shrinks into its icon on the sign-in ring.
+// Sign in / Sign up: the lens closes, the page fades and lifts away, and the ring spins up while its
+// cards fold into icon tiles (FeatureRing `leaving`); then the page changes and the tiles glide onto the
+// sign-in ring (view transition, src/lib/morph.ts). Reduce motion / no view transitions: straight there.
 export default function Landing() {
   // after signing out, the logo flies onto this page's logo, which then restarts its animation
   const [logoRun, setLogoRun] = useState(0)
@@ -20,11 +22,30 @@ export default function Landing() {
     return () => window.removeEventListener('hm-welcome-logo-restart', restart)
   }, [])
 
+  const navigate = useNavigate()
+  const [leaving, setLeaving] = useState<string | null>(null) // where we are going
+  // a normal click on Sign in / Sign up (ctrl/cmd-click still opens a new tab)
+  const go = (e: MouseEvent, to: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+    e.preventDefault()
+    const canMorph =
+      'startViewTransition' in document && !matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (canMorph) setLeaving((cur) => cur ?? to)
+    else navigate(to)
+  }
+  // the cards have folded into icons: change page; the sign-in ring starts at the same angle
+  const onLeft = useCallback(
+    (angle: number) => {
+      if (leaving) morphTo(navigate, leaving, { fromWelcome: true, orbitAngle: angle })
+    },
+    [leaving, navigate],
+  )
+
   return (
-    <div className="relative min-h-dvh overflow-x-clip">
+    <div className={`relative min-h-dvh overflow-x-clip ${leaving ? 'welcome-leaving' : ''}`}>
       <Backdrop />
-      <WelcomeBody logoRun={logoRun} />
-      <ThemeLens>
+      <WelcomeBody logoRun={logoRun} go={go} leaving={Boolean(leaving)} onLeft={onLeft} />
+      <ThemeLens off={Boolean(leaving)}>
         <Backdrop />
         <WelcomeBody logoRun={logoRun} copy />
       </ThemeLens>
@@ -32,20 +53,26 @@ export default function Landing() {
   )
 }
 
-// The page itself. `copy` = the lens copy: its ring follows the real one, and it has no
+// The page itself. `copy` = the lens copy: its ring follows the real one, and it has no icon tiles,
 // view-transition names or hero-logo marker (those must be unique on the page).
-function WelcomeBody({ logoRun, copy = false }: { logoRun: number; copy?: boolean }) {
-  const navigate = useNavigate()
-  // a normal click: morph the cards into the sign-in ring (ctrl/cmd-click still opens a new tab)
-  const morph = (e: MouseEvent, to: string) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
-    e.preventDefault()
-    morphTo(navigate, to, { fromWelcome: true })
-  }
+// `leave-fade` parts fade away while leaving for Sign in / Sign up (welcome.css).
+function WelcomeBody({
+  logoRun,
+  copy = false,
+  go,
+  leaving = false,
+  onLeft,
+}: {
+  logoRun: number
+  copy?: boolean
+  go?: (e: MouseEvent, to: string) => void
+  leaving?: boolean
+  onLeft?: (angle: number) => void
+}) {
   return (
     <>
       <div className="mx-auto w-full max-w-[480px] md:max-w-[640px] lg:max-w-[1120px]">
-        <header className="flex items-center justify-between gap-2 px-4 pt-4 lg:px-8 lg:pt-6">
+        <header className="leave-fade flex items-center justify-between gap-2 px-4 pt-4 lg:px-8 lg:pt-6">
           <Link
             to="/about"
             className="rounded-full px-2 py-2 text-[14px] font-medium text-ink-700 hover:text-ink-950"
@@ -55,14 +82,14 @@ function WelcomeBody({ logoRun, copy = false }: { logoRun: number; copy?: boolea
           <nav className="flex gap-2" aria-label="Account">
             <Link
               to="/login"
-              onClick={(e) => morph(e, '/login')}
+              onClick={(e) => go?.(e, '/login')}
               className="btn-glass h-10 rounded-full px-4 text-[14px]"
             >
               Sign in
             </Link>
             <Link
               to="/login?mode=signup"
-              onClick={(e) => morph(e, '/login?mode=signup')}
+              onClick={(e) => go?.(e, '/login?mode=signup')}
               className="btn-primary h-10 rounded-full px-4 text-[14px]"
             >
               Sign up
@@ -77,24 +104,24 @@ function WelcomeBody({ logoRun, copy = false }: { logoRun: number; copy?: boolea
             <div data-hero-logo={copy ? undefined : ''}>
               <LogoAssemble key={logoRun} size={56} className="lg:items-start" />
             </div>
-            <h1 className="rise-in mt-4 text-[28px] font-semibold leading-[34px] tracking-tight text-ink-950 [animation-delay:300ms] lg:mt-6 lg:text-[50px] lg:leading-[54px]">
+            <h1 className="leave-fade rise-in mt-4 text-[28px] font-semibold leading-[34px] tracking-tight text-ink-950 [animation-delay:300ms] lg:mt-6 lg:text-[50px] lg:leading-[54px]">
               Help from people already on your way
             </h1>
-            <p className="rise-in mx-auto mt-2 max-w-[340px] text-[15px] leading-[22px] text-ink-700 [animation-delay:380ms] lg:mx-0 lg:mt-4 lg:max-w-[480px] lg:text-[18px] lg:leading-7">
+            <p className="leave-fade rise-in mx-auto mt-2 max-w-[340px] text-[15px] leading-[22px] text-ink-700 [animation-delay:380ms] lg:mx-0 lg:mt-4 lg:max-w-[480px] lg:text-[18px] lg:leading-7">
               Ask, and someone heading that way picks it up. You meet, scan, and pay in time
               credits, never money.
             </p>
             {/* laptop: the three steps under the headline */}
-            <Steps className="hidden lg:mt-10 lg:grid lg:max-w-[520px]" />
+            <Steps className="leave-fade hidden lg:mt-10 lg:grid lg:max-w-[520px]" />
           </section>
 
           <section className="mt-4 lg:mt-0" aria-label="Features">
-            <FeatureRing isMirror={copy} vtNames={!copy} />
+            <FeatureRing isMirror={copy} tiles={!copy} leaving={leaving} onLeft={onLeft} />
           </section>
         </div>
 
         {/* phones and tablets: the three steps after the ring */}
-        <div className="px-4 pb-10 pt-5 lg:hidden">
+        <div className="leave-fade px-4 pb-10 pt-5 lg:hidden">
           <Steps className="grid" />
         </div>
       </div>
