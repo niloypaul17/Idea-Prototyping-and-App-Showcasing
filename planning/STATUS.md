@@ -47,7 +47,7 @@ delete from public.app_admins where email like '%.admin@haatmilao.test';
 | End-to-end Opportunities test       | `node scripts/e2e-opportunities.mjs` (apply, private CV, shortlist; cleans up after itself)            |
 | Haatmilao AI evaluation (24 cases)  | `node scripts/eval-assistant.mjs` → `docs/eval/assistant-eval.json` (last: 24/24)                     |
 | Unit tests (89)                     | `npm test`                                                                                             |
-| Privacy / moderation / admin SQL tests | `npx supabase db query --remote --yes -f tests/sql/<privacy|moderation|admin>.test.sql` (no ERROR = pass) |
+| Privacy / moderation / admin SQL tests | `npx supabase db query --remote --yes -f tests/sql/<privacy|moderation|admin|admin_reads_circles>.test.sql` (no ERROR = pass) |
 | End-to-end ban test                 | `node scripts/e2e-admin.mjs` (bans and unbans a throwaway account, deletes it after)                  |
 | Deploy the ban function             | `npx supabase functions deploy admin-ban --no-verify-jwt --use-api --yes`                             |
 | Tours: SQL rules test (rolled back) | `npx supabase db query --remote --yes -f tests/sql/tours.test.sql` (no output = all checks passed)     |

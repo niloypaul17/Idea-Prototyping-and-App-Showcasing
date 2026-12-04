@@ -52,8 +52,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       supabase.from('profiles').select(PUBLIC_PROFILE).eq('id', s.user.id).single(),
       // my balance is private to me: only this function returns it
       supabase.rpc('my_credits'),
-      // RLS returns only circles I am a member of
-      supabase.from('circles').select('id, name, kind, code, center_lat, center_lng').order('name'),
+      // only circles I am a member of (asked for explicitly: main admins may read every circle)
+      supabase
+        .from('circles')
+        .select('id, name, kind, code, center_lat, center_lng, circle_members!inner(user_id)')
+        .eq('circle_members.user_id', s.user.id)
+        .order('name'),
       supabase.rpc('my_admin_status'),
     ])
     setProfile(p.data ? { ...p.data, credits: credits.data ?? 0 } : null)
