@@ -1,0 +1,45 @@
+// One quick phone screenshot of one page, to check a change on the live site.
+// Run: node scripts/shot.mjs <url> <out.png> [selector to scroll to] [width]
+//   Signs in as the demo user Mitu first when the url is not /about, /terms or /welcome.
+//   Also reports whether the page scrolls sideways.
+import { existsSync } from 'node:fs'
+import { chromium } from 'playwright-core'
+import { loadEnv } from './lib/env.mjs'
+
+const [url, out, selector, w] = process.argv.slice(2)
+if (!url || !out) throw new Error('usage: node scripts/shot.mjs <url> <out.png> [selector] [width]')
+const width = Number(w ?? 375)
+const env = loadEnv()
+const chrome = [
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+]
+const browser = await chromium.launch({ executablePath: chrome.find((p) => existsSync(p)) ?? chrome[0] })
+const context = await browser.newContext({
+  viewport: { width, height: 812 },
+  deviceScaleFactor: 2,
+  isMobile: width < 768,
+  hasTouch: width < 768,
+  geolocation: { latitude: 23.8219, longitude: 90.4262 },
+  permissions: ['geolocation'],
+})
+const page = await context.newPage()
+const base = new URL(url).origin
+
+if (!/\/(about|terms|welcome)/.test(url)) {
+  await page.goto(`${base}/login`)
+  await page.getByRole('button', { name: 'I understand' }).click({ timeout: 4000 }).catch(() => {})
+  await page.getByRole('button', { name: /with email/ }).click()
+  await page.fill('input[type=email]', 'mitu.demo@haatmilao.test')
+  await page.fill('input[type=password]', env.DEMO_PASSWORD)
+  await page.click('button[type=submit]')
+  await page.waitForURL(`${base}/`)
+}
+await page.goto(url)
+await page.waitForTimeout(2500)
+if (selector) await page.locator(selector).first().scrollIntoViewIfNeeded()
+await page.waitForTimeout(800)
+await page.screenshot({ path: out })
+const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+console.log(overflow > 0 ? `scrolls sideways by ${overflow}px` : 'no sideways scroll')
+await browser.close()

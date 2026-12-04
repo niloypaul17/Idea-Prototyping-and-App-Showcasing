@@ -257,6 +257,21 @@
   }
 }
 
+/* The SDG wheel on About turns once a minute (plays with reduce motion on too: owner's rule);
+   hover or keyboard focus pauses it (SdgWheel.tsx) */
+@keyframes sdg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.sdg-spin {
+  animation: sdg-spin 60s linear infinite;
+}
+.sdg-wheel:hover .sdg-spin,
+.sdg-wheel:focus-visible .sdg-spin {
+  animation-play-state: paused;
+}
+
 /* One short entrance for the main content of a page */
 @keyframes rise-in {
   from {

@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { Card } from '../components/ui'
 import { Backdrop } from '../components/Backdrop'
+import { SdgWheel } from '../components/SdgWheel'
 
 interface Impact {
   helps_done: number
@@ -142,7 +143,10 @@ export default function About() {
 
         <section>
           <h2 className="text-[17px] font-semibold text-ink-950">Sustainable Development Goals</h2>
-          <ul className="mt-3 space-y-2">
+          <div className="mt-4">
+            <SdgWheel />
+          </div>
+          <ul className="mt-5 space-y-2">
             {SDGS.map(([n, name, how]) => (
               <li key={n} className="flex gap-3">
                 <span className="w-8 shrink-0 font-mono text-[15px] font-medium tabular-nums text-accent-strong">
