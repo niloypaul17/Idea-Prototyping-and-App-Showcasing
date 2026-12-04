@@ -1,0 +1,95 @@
+// Twin Trails screen: 12 cards face down. Tap two; if they are the same trip at the same time they stay
+// up (Route Twins), otherwise they turn back. Find all six pairs in as few turns as you can.
+// Rules: twin-trails.ts.
+import { useEffect, useState } from 'react'
+import { Bike, Bus, Car, Footprints, Users } from 'lucide-react'
+import type { TrailsPuzzle } from '../../supabase/functions/_shared/games/twin-trails.ts'
+import type { ScreenProps } from './types'
+
+const MODE_ICON = { walk: Footprints, bus: Bus, rickshaw: Bike, CNG: Car } as const
+
+export default function TwinTrails({ puzzle, onDone, color, busy }: ScreenProps<TrailsPuzzle, number[]>) {
+  const [flips, setFlips] = useState<number[]>([])
+  const [open, setOpen] = useState<number[]>([]) // cards face up this turn (0, 1 or 2)
+  const [matched, setMatched] = useState<Set<number>>(new Set())
+  const done = matched.size === puzzle.cards.length
+
+  // two different cards up that are not twins: turn them back after a moment
+  useEffect(() => {
+    if (open.length < 2) return
+    const t = window.setTimeout(() => setOpen([]), 850)
+    return () => window.clearTimeout(t)
+  }, [open])
+
+  useEffect(() => {
+    if (done) {
+      const t = window.setTimeout(() => onDone(flips), 600)
+      return () => window.clearTimeout(t)
+    }
+  }, [done, flips, onDone])
+
+  function tap(i: number) {
+    if (busy || done || open.length >= 2 || open.includes(i) || matched.has(i)) return
+    setFlips((f) => [...f, i])
+    const first = open[0]
+    if (first !== undefined && puzzle.cards[first].pair === puzzle.cards[i].pair) {
+      setMatched((m) => new Set([...m, first, i])) // twins stay face up
+      setOpen([])
+    } else setOpen([...open, i])
+  }
+
+  const turns = Math.floor(flips.length / 2)
+  return (
+    <div>
+      <div className="flex items-center justify-between text-[15px] text-ink-700">
+        <span>
+          Pairs <span className="font-mono font-medium text-ink-950">{matched.size / 2}/6</span>
+        </span>
+        <span>
+          Turns <span className="font-mono font-medium text-ink-950">{turns}</span>
+        </span>
+      </div>
+      <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
+        {puzzle.cards.map((c, i) => {
+          const up = open.includes(i) || matched.has(i)
+          const Mode = MODE_ICON[c.mode as keyof typeof MODE_ICON] ?? Footprints
+          return (
+            <li key={i} className="aspect-[3/4] [perspective:700px]">
+              <button
+                type="button"
+                onClick={() => tap(i)}
+                aria-label={up ? `${c.from} to ${c.to}, ${c.time}, ${c.mode}` : `Card ${i + 1}, face down`}
+                className="relative size-full transition-transform duration-300 [transform-style:preserve-3d]"
+                style={{ transform: up ? 'rotateY(180deg)' : 'none' }}
+              >
+                {/* back */}
+                <span
+                  className="absolute inset-0 flex items-center justify-center rounded-[14px] text-white [backface-visibility:hidden]"
+                  style={{ background: `linear-gradient(150deg, ${color}, #3b2a8f)` }}
+                >
+                  <Users size={26} strokeWidth={1.5} className="opacity-80" />
+                </span>
+                {/* face */}
+                <span
+                  className={`absolute inset-0 flex flex-col justify-between rounded-[14px] border p-2 text-left [backface-visibility:hidden] [transform:rotateY(180deg)] ${
+                    matched.has(i) ? 'border-accent bg-accent-tint' : 'border-ink-900/10 bg-surface'
+                  }`}
+                >
+                  <Mode size={16} strokeWidth={1.75} className="text-ink-500" />
+                  <span className="text-[12px] font-semibold leading-4 text-ink-950">
+                    {c.from}
+                    <span className="block font-normal text-ink-500">to {c.to}</span>
+                  </span>
+                  <span className="font-mono text-[14px] font-medium tabular-nums text-ink-950">{c.time}</span>
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="mt-3 text-[13px] leading-5 text-ink-500">
+        Twins make the same trip at the same time. Watch out: some trips match the places but not the time.
+      </p>
+    </div>
+  )
+}

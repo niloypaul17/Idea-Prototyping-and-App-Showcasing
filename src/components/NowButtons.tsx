@@ -67,13 +67,18 @@ export function NowIcons() {
   const { count } = useActive()
   return (
     <>
+      {/* glows, with a glowing dot on top like a notification, so people notice it (owner, 4 Dec) */}
       <Link
         to="/active"
         aria-label={`Active now: ${count} going on`}
-        className={`relative flex size-8 items-center justify-center rounded-full ${CHIP.active}`}
+        className={`now-glow relative flex size-8 items-center justify-center rounded-full ${CHIP.active}`}
       >
         <ActiveGlyph size={17} />
-        <Badge count={count} className="absolute -top-1 -right-1.5" />
+        {count > 0 ? (
+          <Badge count={count} className="now-dot-badge absolute -top-1 -right-1.5" />
+        ) : (
+          <span className="now-dot absolute -top-0.5 -right-0.5" aria-hidden />
+        )}
       </Link>
       <Link
         to="/scan"

@@ -1,0 +1,148 @@
+/* Games: the hub, the eye-catching Games entry on Home, and shared bits of the game screens.
+   The owner asked for the games to be colourful and eye-catching, so this section may use more colour
+   and motion than the rest of the app (only transform/opacity/background-position animate). */
+
+/* streak card: deep green to teal, a slow light sweep across it */
+.games-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(255 200 87 / 0.35), transparent 55%),
+    linear-gradient(135deg, #0b5e3b 0%, #0f7a4d 45%, #12866f 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 10px 30px -12px rgb(11 94 59 / 0.6);
+}
+.games-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.16) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: games-sweep 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes games-sweep {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+.games-flame {
+  background: linear-gradient(160deg, #ffb347, #ff6a3d);
+  box-shadow: 0 6px 18px -6px rgb(255 106 61 / 0.8);
+  animation: games-flicker 1.8s ease-in-out infinite;
+}
+@keyframes games-flicker {
+  50% {
+    transform: scale(1.06) rotate(-3deg);
+  }
+}
+
+/* a game tile: its own colour on the icon and a thin coloured top edge */
+.game-tile {
+  position: relative;
+  overflow: hidden;
+  transition: transform 160ms var(--ease-out);
+}
+.game-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--game);
+}
+.game-tile:active {
+  transform: scale(0.98);
+}
+.game-tile-icon {
+  background: var(--game);
+  box-shadow: 0 6px 14px -6px var(--game);
+}
+.game-play-chip {
+  background: linear-gradient(90deg, var(--game), color-mix(in srgb, var(--game) 70%, #fff), var(--game));
+  background-size: 200% 100%;
+  animation: games-chip 2.4s linear infinite;
+}
+@keyframes games-chip {
+  to {
+    background-position: -200% 0;
+  }
+}
+.game-badge-on {
+  background: linear-gradient(150deg, #f2c94c, #e08a1e);
+  box-shadow: 0 4px 12px -4px rgb(224 138 30 / 0.8);
+}
+
+/* the Games card on Home (phones first): colourful, with the six game icons floating */
+.games-entry {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(90% 120% at 0% 100%, rgb(109 75 216 / 0.85), transparent 60%),
+    radial-gradient(80% 120% at 100% 0%, rgb(255 140 60 / 0.9), transparent 60%),
+    linear-gradient(120deg, #0f7a4d, #0a7bbd);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 12px 28px -14px rgb(10 123 189 / 0.9);
+}
+.games-entry::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.22) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: games-sweep 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.games-entry-icon {
+  animation: games-bob 2.6s ease-in-out infinite;
+}
+.games-entry-icon:nth-child(2) {
+  animation-delay: -0.4s;
+}
+.games-entry-icon:nth-child(3) {
+  animation-delay: -0.9s;
+}
+.games-entry-icon:nth-child(4) {
+  animation-delay: -1.3s;
+}
+.games-entry-icon:nth-child(5) {
+  animation-delay: -1.7s;
+}
+.games-entry-icon:nth-child(6) {
+  animation-delay: -2.1s;
+}
+@keyframes games-bob {
+  50% {
+    transform: translateY(-5px) rotate(-6deg);
+  }
+}
+.games-entry-cta {
+  background: #fff;
+  color: #0b5e3b;
+  box-shadow: 0 4px 12px -4px rgb(0 0 0 / 0.35);
+}
+
+/* result sheet after a game */
+.game-result-pop {
+  animation: game-pop 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes game-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .games-hero::after,
+  .games-entry::after,
+  .games-flame,
+  .games-entry-icon,
+  .game-play-chip,
+  .game-result-pop {
+    animation: none;
+  }
+}

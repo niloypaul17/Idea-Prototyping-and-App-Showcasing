@@ -1,0 +1,69 @@
+// Talking to the server about games. The browser sends only answers; the `games` Edge Function scores
+// them (supabase/functions/games). Points, badges, the streak and the leaderboard come from the database
+// (migration 20261208090000_games.sql).
+import { supabase } from './supabase'
+import type { GameId, GameResult } from '../../supabase/functions/_shared/games/core.ts'
+
+export type SubmitResult = {
+  day: string
+  result: GameResult
+  repeat: boolean
+  points: number
+  streak: number
+  new_badges: string[]
+  credit: number
+}
+
+export type PlayToday = { game: GameId; score: number; max: number; won: boolean; points: number }
+export type GameSummary = {
+  today: string
+  streak: number
+  won_days: string[]
+  points_today: number
+  points_week: number
+  plays_today: PlayToday[]
+  badges: { badge: string; earned_at: string }[]
+  last_credit_day: string | null
+}
+export type BoardRow = { user_id: string; first_name: string; points: number; place: number }
+
+// the function's own { error } message if there is one
+async function messageOf(error: unknown, fallback: string) {
+  try {
+    const body = await (error as { context?: Response }).context?.json()
+    if (body?.error) return String(body.error)
+  } catch {
+    /* keep the fallback */
+  }
+  return fallback
+}
+
+export async function submitGame(game: GameId, answer: unknown): Promise<SubmitResult> {
+  const { data, error } = await supabase.functions.invoke('games', { body: { game, answer } })
+  if (error) throw new Error(await messageOf(error, 'Could not save your play. Check your connection and try again.'))
+  return data as SubmitResult
+}
+
+export async function loadSummary(): Promise<GameSummary | null> {
+  const { data, error } = await supabase.rpc('my_game_summary')
+  if (error) throw error
+  return data as GameSummary | null
+}
+
+export async function loadLeaderboard(circleId: string): Promise<BoardRow[]> {
+  const { data, error } = await supabase.rpc('game_leaderboard', { p_circle: circleId })
+  if (error) throw error
+  return (data ?? []) as BoardRow[]
+}
+
+// +2 points for the first visit of the day (the database pays it once a day). Asked at most once per
+// day per browser, so it costs nothing on later visits.
+export async function checkInToday(userId: string) {
+  const key = `hm-checkin-${userId}`
+  const today = new Date(Date.now() + 6 * 3600_000).toISOString().slice(0, 10) // Dhaka date
+  if (localStorage.getItem(key) === today) return 0
+  const { data, error } = await supabase.rpc('daily_checkin')
+  if (error) return 0
+  localStorage.setItem(key, today)
+  return (data as number) ?? 0
+}

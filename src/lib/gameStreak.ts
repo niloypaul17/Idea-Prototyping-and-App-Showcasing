@@ -1,0 +1,68 @@
+// The game streak, for the Games page. The database works out and pays the real thing
+// (record_game_play, migration 20261208090000_games.sql); this file only works out what to show.
+// A game day = a Dhaka day on which you won at least one daily game. Tested in tests/game-streak.test.ts.
+
+// game names, also used by badges (kept here so this file has no imports and runs in plain Node tests)
+export const GAME_TITLES: Record<string, string> = {
+  'relay-rush': 'Relay Rush',
+  'twin-trails': 'Twin Trails',
+  'spare-dash': 'Spare Minutes Dash',
+  'safe-or-not': 'Safe or Not?',
+  'how-far': 'How Far?',
+  'handshake-beat': 'Handshake Beat',
+}
+
+export const MILESTONES = [
+  { days: 3, points: 10 },
+  { days: 7, points: 25 },
+  { days: 14, points: 50 },
+  { days: 30, points: 100 },
+]
+export const CREDIT_EVERY = 7 // +1 credit for every 7 game days in a row
+
+const addDays = (d: string, n: number) => {
+  const x = new Date(`${d}T00:00:00Z`)
+  x.setUTCDate(x.getUTCDate() + n)
+  return x.toISOString().slice(0, 10)
+}
+
+// Monday to Sunday of today's week
+export function gameWeek(wonDays: string[], today: string) {
+  const won = new Set(wonDays)
+  const weekday = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7 // Monday = 0
+  const monday = addDays(today, -weekday)
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(monday, i)
+    return { date, won: won.has(date), isToday: date === today }
+  })
+}
+
+export const nextMilestone = (streak: number) => MILESTONES.find((m) => m.days > streak) ?? null
+export const daysToCredit = (streak: number) => CREDIT_EVERY - (streak % CREDIT_EVERY)
+
+export function badgeLabel(badge: string): string {
+  if (badge === 'first_win') return 'First win'
+  if (badge === 'full_house') return 'Full house'
+  if (badge.startsWith('streak_')) return `${badge.slice(7)} days in a row`
+  if (badge.startsWith('master_')) return `${GAME_TITLES[badge.slice(7)] ?? 'Game'} master`
+  return badge
+}
+
+// what each badge is for (shown under locked badges)
+export function badgeHint(badge: string): string {
+  if (badge === 'first_win') return 'Win any daily game'
+  if (badge === 'full_house') return 'Win all six games in one day'
+  if (badge.startsWith('streak_')) return `Win a game ${badge.slice(7)} days in a row`
+  if (badge.startsWith('master_')) return `Win ${GAME_TITLES[badge.slice(7)] ?? 'it'} on 5 days`
+  return ''
+}
+
+export const ALL_BADGES = [
+  'first_win',
+  'streak_3',
+  'streak_7',
+  'streak_14',
+  'streak_30',
+  ...Object.keys(GAME_TITLES).map((g) => `master_${g}`),
+  'full_house',
+]

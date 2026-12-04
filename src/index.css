@@ -551,3 +551,41 @@ html.theme-fade *::after {
     transition: none;
   }
 }
+
+/* Active now in the phone top bar: a soft green glow that breathes, and a glowing dot on top like a
+   notification (owner, 4 Dec). Only box-shadow/opacity/transform animate; still for reduced motion. */
+.now-glow {
+  box-shadow: 0 0 0 0 rgb(15 122 77 / 0.45);
+  animation: now-glow 2.2s ease-in-out infinite;
+}
+@keyframes now-glow {
+  50% {
+    box-shadow: 0 0 0 5px rgb(15 122 77 / 0), 0 0 14px 2px rgb(15 122 77 / 0.55);
+  }
+}
+.now-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: #22c55e;
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 6px 1px rgb(34 197 94 / 0.9);
+  animation: now-dot 1.4s ease-in-out infinite;
+}
+.now-dot-badge {
+  box-shadow: 0 0 8px 1px rgb(15 122 77 / 0.8);
+  animation: now-dot 1.4s ease-in-out infinite;
+}
+@keyframes now-dot {
+  50% {
+    transform: scale(1.25);
+    opacity: 0.75;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .now-glow,
+  .now-dot,
+  .now-dot-badge {
+    animation: none;
+  }
+}

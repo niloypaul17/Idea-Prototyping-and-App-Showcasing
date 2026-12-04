@@ -1,0 +1,185 @@
+// One game (/games/:id). The first finished play of the day is today's scored play: its answer goes to
+// the server, which scores it (src/lib/games.ts -> Edge Function `games`). After that the game can be
+// played again for practice: a fresh random puzzle, scored here, nothing stored.
+import { lazy, Suspense, useMemo, useState, type ComponentType, type LazyExoticComponent } from 'react'
+import { Link, Navigate, useParams } from 'react-router'
+import { ArrowLeft, Award, Flame, RotateCcw, Sparkles, Wallet } from 'lucide-react'
+import { Button, Notice, Spinner } from '../components/ui'
+import { useGames } from '../hooks/useGames'
+import { gameMeta } from '../games/meta'
+import { submitGame, type SubmitResult } from '../lib/games'
+import { badgeLabel } from '../lib/gameStreak'
+import { GAMES } from '../../supabase/functions/_shared/games/index.ts'
+import { dailySeed, type GameId, type GameResult } from '../../supabase/functions/_shared/games/core.ts'
+import type { ScreenProps } from '../games/types'
+import '../games/games.css'
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnyScreen = ComponentType<ScreenProps<any, any>>
+const SCREENS: Record<GameId, LazyExoticComponent<AnyScreen>> = {
+  'relay-rush': lazy(() => import('../games/RelayRush')),
+  'twin-trails': lazy(() => import('../games/TwinTrails')),
+  'spare-dash': lazy(() => import('../games/SpareDash')),
+  'safe-or-not': lazy(() => import('../games/SafeOrNot')),
+  'how-far': lazy(() => import('../games/HowFar')),
+  'handshake-beat': lazy(() => import('../games/HandshakeBeat')),
+}
+
+type Outcome = { practice: true; result: GameResult } | { practice: false; server: SubmitResult }
+
+export default function GamePlay() {
+  const { id = '' } = useParams()
+  const meta = gameMeta(id)
+  const { summary, error, reload } = useGames()
+  const [practiceSeed, setPracticeSeed] = useState<number | null>(null)
+  const [outcome, setOutcome] = useState<Outcome | null>(null)
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState<string | null>(null)
+  const [round, setRound] = useState(0) // remounts the game for a new practice puzzle
+
+  const playedToday = Boolean(summary?.plays_today.some((p) => p.game === id))
+  const practice = practiceSeed !== null || playedToday
+  const seed = practiceSeed ?? (summary && meta ? dailySeed(meta.id, summary.today) : null)
+  const def = meta ? GAMES[meta.id] : null
+  const puzzle = useMemo(() => (def && seed !== null ? def.make(seed) : null), [def, seed])
+
+  if (!meta || !def) return <Navigate to="/games" replace />
+  const Screen = SCREENS[meta.id]
+
+  async function done(answer: unknown) {
+    if (!def || !puzzle || !meta) return
+    if (practice) {
+      const checked = def.check(puzzle, answer)
+      const result: GameResult = checked
+        ? def.score(puzzle, checked)
+        : { score: 0, max: 10, won: false, detail: 'That answer did not fit the puzzle' }
+      setOutcome({ practice: true, result })
+      return
+    }
+    setSending(true)
+    setSendError(null)
+    try {
+      const server = await submitGame(meta.id, answer)
+      setOutcome({ practice: false, server })
+      reload()
+    } catch (e) {
+      setSendError(e instanceof Error ? e.message : 'Could not save your play.')
+    } finally {
+      setSending(false)
+    }
+  }
+
+  function practiceAgain() {
+    setOutcome(null)
+    setPracticeSeed(Math.floor(Math.random() * 2 ** 31))
+    setRound((n) => n + 1)
+  }
+
+  const Icon = meta.icon
+  return (
+    <div className="mx-auto w-full max-w-[720px] pb-8">
+      <header className="flex items-center gap-2 px-2 pt-3">
+        <Link
+          to="/games"
+          className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
+          aria-label="Back to games"
+        >
+          <ArrowLeft size={20} strokeWidth={1.5} />
+        </Link>
+        <span
+          className="flex size-9 items-center justify-center rounded-[11px] text-white"
+          style={{ background: meta.color }}
+        >
+          <Icon size={18} strokeWidth={1.75} />
+        </span>
+        <div className="min-w-0">
+          <h1 className="truncate text-[19px] font-semibold leading-6 text-ink-950">{meta.title}</h1>
+          <p className="truncate text-[13px] leading-4 text-ink-500">{meta.rule}</p>
+        </div>
+        {practice && (
+          <span className="ml-auto shrink-0 rounded-full bg-ink-100 px-2.5 py-1 text-[12px] font-medium text-ink-700">
+            Practice
+          </span>
+        )}
+      </header>
+
+      <div className="px-4 pt-3">
+        {error && <Notice>{error}</Notice>}
+        {practice && !outcome && playedToday && practiceSeed === null && (
+          <div className="mb-3">
+            <Notice tone="info">You played today's puzzle. This one is for practice: it is not counted.</Notice>
+          </div>
+        )}
+        {sendError && (
+          <div className="mb-3">
+            <Notice>{sendError}</Notice>
+          </div>
+        )}
+        {!puzzle ? (
+          <Spinner />
+        ) : (
+          <Suspense fallback={<Spinner />}>
+            <Screen key={`${seed}-${round}`} puzzle={puzzle} onDone={done} color={meta.color} busy={sending} />
+          </Suspense>
+        )}
+      </div>
+
+      {outcome && <ResultSheet outcome={outcome} onPractice={practiceAgain} />}
+    </div>
+  )
+}
+
+function ResultSheet({ outcome, onPractice }: { outcome: Outcome; onPractice: () => void }) {
+  const result = outcome.practice ? outcome.result : outcome.server.result
+  const server = outcome.practice ? null : outcome.server
+  return (
+    <div className="fixed inset-0 z-[1200] flex items-end justify-center bg-ink-950/30 p-3 md:items-center" role="dialog" aria-modal="true" aria-label="Result">
+      <div className="game-result-pop glass-strong w-full max-w-[440px] rounded-[24px] p-5 pb-[calc(20px+env(safe-area-inset-bottom))]">
+        <p className="text-[13px] font-medium text-ink-500">
+          {outcome.practice ? 'Practice, not counted' : server?.repeat ? 'Already played today' : "Today's puzzle"}
+        </p>
+        <h2 className="mt-1 text-[26px] font-semibold leading-8 text-ink-950">
+          {result.won ? 'You won' : 'Not this time'}
+        </h2>
+        <p className="mt-1 text-[15px] leading-6 text-ink-700">{result.detail}</p>
+        <p className="mt-3 font-mono text-[32px] font-medium tabular-nums text-ink-950">
+          {result.score}
+          <span className="text-[18px] text-ink-500">/{result.max}</span>
+        </p>
+
+        {server && !server.repeat && (
+          <ul className="mt-3 space-y-2 text-[15px] text-ink-900">
+            <li className="flex items-center gap-2">
+              <Sparkles size={18} strokeWidth={1.5} className="text-accent-strong" /> +{server.points} points
+            </li>
+            {result.won && (
+              <li className="flex items-center gap-2">
+                <Flame size={18} strokeWidth={1.5} className="text-[#ff6a3d]" /> {server.streak}{' '}
+                {server.streak === 1 ? 'day' : 'days'} in a row
+              </li>
+            )}
+            {server.credit > 0 && (
+              <li className="flex items-center gap-2 font-semibold text-accent-strong">
+                <Wallet size={18} strokeWidth={1.5} /> +1 credit for your 7-day streak
+              </li>
+            )}
+            {server.new_badges.map((b) => (
+              <li key={b} className="flex items-center gap-2">
+                <Award size={18} strokeWidth={1.5} className="text-[#e08a1e]" /> New badge: {badgeLabel(b)}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-5 grid grid-cols-2 gap-2">
+          <Button kind="secondary" onClick={onPractice}>
+            <RotateCcw size={16} strokeWidth={1.75} /> Practice
+          </Button>
+          <Link to="/games" className="btn-primary">
+            All games
+          </Link>
+        </div>
+      </div>
+    </div>
+  )
+}

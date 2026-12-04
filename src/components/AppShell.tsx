@@ -1,6 +1,8 @@
+import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import {
   BriefcaseBusiness,
+  Gamepad2,
   History,
   Info,
   Timer,
@@ -21,6 +23,7 @@ import { AiLauncher, Assistant } from './Assistant'
 import { NowIcons, NowRows } from './NowButtons'
 import { ActiveProvider } from '../hooks/useActive'
 import { useSession } from '../hooks/useSession'
+import { checkInToday } from '../lib/games'
 
 const tabs = [
   { to: '/', label: 'Home', icon: House },
@@ -35,6 +38,11 @@ const tabs = [
 // Tablets and laptops (768px and up): a side navigation column and a wider content area.
 // Both bars are floating liquid-glass panels over a still version of the welcome page's backdrop.
 export function AppShell() {
+  // +2 game points for the first visit of the day (asked once a day per browser, see src/lib/games.ts)
+  const me = useSession().session?.user.id
+  useEffect(() => {
+    if (me) void checkInToday(me)
+  }, [me])
   return (
     // ActiveProvider loads "Active now" once for the top bar, the sidebar and Home
     <ActiveProvider>
@@ -119,6 +127,7 @@ const SIDE_GROUPS: { title?: string; rows: { to: string; label: string; icon: ty
     {
       title: 'Explore',
       rows: [
+        { to: '/games', label: 'Games', icon: Gamepad2 },
         { to: '/tours', label: 'Tours', icon: Mountain },
         { to: '/spare', label: 'Spare minutes', icon: Timer },
         { to: '/opportunities', label: 'Opportunities', icon: BriefcaseBusiness },

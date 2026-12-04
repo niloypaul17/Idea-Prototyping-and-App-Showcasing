@@ -18,6 +18,7 @@ import { clock, timeAgo } from '../lib/format'
 import { CATEGORIES } from '../lib/categories'
 import { StreakCard } from '../components/StreakCard'
 import { NowTiles } from '../components/NowButtons'
+import { GamesEntry } from '../games/GamesEntry'
 import { Card } from '../components/ui'
 import { FeatureRing, type RingLinks } from '../components/FeatureRing'
 import { FEATURES, type Feature } from '../components/featureCards'
@@ -163,6 +164,9 @@ export default function Dashboard() {
 
       {/* a notice from Haatmilao's admins and my circle's newest announcement, if any */}
       <Notices />
+
+      {/* Daily games, big and colourful so people open them (owner, 4 Dec) */}
+      <GamesEntry />
 
       {/* Active now + Quick scan first, big and easy to spot (owner, 3 Dec) */}
       <div className="mb-4 hidden md:block">
