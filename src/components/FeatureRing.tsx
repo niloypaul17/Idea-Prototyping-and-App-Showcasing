@@ -5,6 +5,9 @@
 // - Every card's small scene animates on a loop (CSS in welcome.css).
 // The motion runs in one requestAnimationFrame loop that writes styles straight to the cards,
 // so React only re-renders when the centre card changes.
+// Kept light so it stays smooth on cheap phones (measured, 4 Dec): the side-card veil's strength is written
+// to the veil itself (a CSS variable on the card made the browser restyle the whole card every frame),
+// and only the front card and its two neighbours play their scene loops (data-near); the rest pause.
 // Also used on the Home dashboard with its own cards: `items` picks the cards and `links` makes
 // each one open its part of the app (tap the front card, or its "Open" button); there it is also
 // `compact` (a little smaller).
@@ -46,6 +49,19 @@ type Mirror = {
   setPaused: (p: boolean) => void
 }
 let mirror: Mirror | null = null
+
+// each card's veil element (looked up once) and the last strength written to it
+const veils = new WeakMap<HTMLElement, { el: HTMLElement | null; dim: number }>()
+function setVeil(card: HTMLElement, dim: number) {
+  let v = veils.get(card)
+  if (!v) {
+    v = { el: card.querySelector<HTMLElement>('.ring-veil'), dim: -1 }
+    veils.set(card, v)
+  }
+  if (!v.el || Math.abs(v.dim - dim) < 0.01) return // unchanged: write nothing
+  v.dim = dim
+  v.el.style.opacity = dim.toFixed(2)
+}
 
 export function FeatureRing({
   items = FEATURES,
@@ -204,7 +220,7 @@ export function FeatureRing({
           if (!c) continue
           c.style.transform = transform
           c.style.opacity = String(opacity)
-          c.style.setProperty('--dim', String(look.dim))
+          setVeil(c, look.dim)
           c.style.zIndex = String(z)
           // '' (not 'visible'): the lens copy's cards must stay hidden while the lens is closed
           c.style.visibility = opacity === 0 ? 'hidden' : ''
@@ -332,6 +348,7 @@ export function FeatureRing({
               }}
               className="ring-card"
               data-active={i === active}
+              data-near={Math.min((i - active + COUNT) % COUNT, (active - i + COUNT) % COUNT) <= 1}
               role="group"
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${COUNT}: ${f.title}`}
@@ -366,6 +383,8 @@ export function FeatureRing({
                     {link.cta} <ArrowRight size={14} strokeWidth={2} />
                   </span>
                 )}
+                {/* soft veil over side cards; its strength is written by the loop (setVeil) */}
+                <div className="ring-veil" aria-hidden />
               </div>
             </div>
           )

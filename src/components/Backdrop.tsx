@@ -31,7 +31,9 @@ const OBJECTS: Obj[] = [
   { kind: 'qr', x: 48, y: 76, size: 34, rot: 8, layer: 1 },
 ]
 const DEPTH = [0.35, 0.65, 1]
-const LAYER_STYLE = [{ opacity: 0.55, filter: 'blur(1.5px)' }, { opacity: 0.8 }, { opacity: 1 }]
+// the far layer is also a little blurred: welcome.css .bd-far (on each object, drawn once, not on the
+// whole moving layer, which the browser would have to blur again every frame)
+const LAYER_STYLE = [{ opacity: 0.55 }, { opacity: 0.8 }, { opacity: 1 }]
 const SHIFT = 30 // px a near object moves at full tilt
 const DRIFT = 22 // px of slow drift over time (halved if the computer asks for less motion)
 
@@ -244,7 +246,7 @@ export function Backdrop({ live = true }: { live?: boolean }) {
           ref={(el) => {
             layerRefs.current[layer] = el
           }}
-          className="backdrop-layer"
+          className={`backdrop-layer ${layer === 0 ? 'bd-far' : ''}`}
           style={
             live
               ? LAYER_STYLE[layer]

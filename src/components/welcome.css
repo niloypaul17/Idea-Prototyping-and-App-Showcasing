@@ -50,15 +50,19 @@
     0 0 0 1px rgb(27 26 23 / 0.06),
     0 20px 40px -20px rgb(27 26 23 / 0.4);
 }
-/* soft veil over side cards (strength --dim comes from FeatureRing) */
-.ring-face::after {
-  content: '';
+/* soft veil over side cards (strength written to it by FeatureRing, setVeil) */
+.ring-veil {
   position: absolute;
   inset: -1px;
   border-radius: inherit;
   background: var(--color-paper);
-  opacity: var(--dim, 0);
+  opacity: 0;
   pointer-events: none;
+}
+/* only the front card and its neighbours play their scene loops; the others pause where they are
+   (each looping scene costs the browser work every frame, twice with the lens copy) */
+.ring-card[data-near='false'] .ring-face * {
+  animation-play-state: paused !important;
 }
 .ring-scene {
   height: 132px;
@@ -337,8 +341,16 @@
     radial-gradient(70% 50% at 40% 100%, rgb(15 122 77 / 0.2), transparent 70%),
     radial-gradient(45% 35% at 70% 65%, rgb(214 160 60 / 0.12), transparent 70%), var(--color-paper);
 }
-:is(html:not([data-theme='dark']), [data-scope='light']) .bd-float:not([data-scope='dark'] *) {
+/* the shadow (and the far layer's blur) sit on each object's drawing, not on the moving parts: the
+   browser draws them once, then only moves the result (measured: much smoother on phones) */
+:is(html:not([data-theme='dark']), [data-scope='light']) .bd-float:not([data-scope='dark'] *) > svg {
   filter: drop-shadow(0 6px 12px rgb(27 26 23 / 0.1));
+}
+.bd-far .bd-float > svg {
+  filter: blur(1.5px);
+}
+:is(html:not([data-theme='dark']), [data-scope='light']) .bd-far .bd-float:not([data-scope='dark'] *) > svg {
+  filter: blur(1.5px) drop-shadow(0 6px 12px rgb(27 26 23 / 0.1));
 }
 .backdrop-layer {
   position: absolute;
@@ -357,6 +369,7 @@
 }
 /* each object also bobs and tilts a little on its own, at its own pace */
 .backdrop[data-live='true'] .bd-float {
+  will-change: transform; /* its own layer: the bobbing only moves an already drawn picture */
   animation: bd-float var(--fdur, 7s) ease-in-out var(--fdel, 0s) infinite alternate;
 }
 @keyframes bd-in {
@@ -514,6 +527,8 @@
   z-index: 30;
   pointer-events: none;
   visibility: hidden;
+  /* closed: the browser skips the whole copy (ThemeLens sets 'visible' while it is open) */
+  content-visibility: hidden;
   background: var(--color-paper);
   color: var(--color-ink-900);
   overflow-x: clip;

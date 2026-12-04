@@ -71,6 +71,15 @@
   color: var(--color-accent-strong);
   will-change: transform;
 }
+/* the moving icons are clear glass without the live background blur: blurring what is behind 9 moving
+   squares every frame made the page stutter on phones. Still see-through with a bright edge (glass
+   stays clear, never frosted). Also the welcome page's icon tiles while they fold. */
+.orbit-icon.glass,
+.orbit-logo.glass,
+.ring-tile.glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 /* opened directly (no morph from the welcome page): the icons pop in one after another */
 .orbit-stage:not(.orbit-morph) .orbit-icon {
   animation: orbit-pop 0.6s calc(var(--i) * 45ms) cubic-bezier(0.2, 1.3, 0.3, 1) backwards;

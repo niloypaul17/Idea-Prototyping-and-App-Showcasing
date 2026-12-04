@@ -69,6 +69,9 @@ Circle code **AIUB26** (AIUB Campus). All demo emails end in `@haatmilao.test`:
   (FeatureRing `arriveAngle`, IconOrbit `angleOut`). Email opens a glass sheet with the form (✕, Esc, tap
   outside or swipe down close it; the ring fades back behind it). All of this plays even with Windows
   "reduce motion" on. On phones a tap on a button never opens the lens.
+- **Speed (4 Dec)**: measured with the CPU slowed 4x. Ring veil written to its own element, only the front
+  3 cards animate their scenes, the closed lens copy is skipped (content-visibility), background effects
+  drawn once per object, moving sign-in icons without live blur. Welcome idle 3 -> 21 fps, sign-in 8 -> 37.
 - **Devices**: phones < 768 px use the competition design (375–414 px, bottom nav), checked down to 320 px;
   tablets/laptops get a side nav, wider pages, list + map split. No sideways scroll at any width tested.
 - **Browsers**: 2023+ Chrome/Edge/Firefox/Samsung Internet/Safari; older ones see an "update your browser" note.

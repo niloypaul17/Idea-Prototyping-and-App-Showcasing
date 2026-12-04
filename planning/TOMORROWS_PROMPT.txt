@@ -67,6 +67,8 @@ WHERE WE ARE (all built, tested and deployed; 86 unit tests pass)
     home, then its loop carries on). The top logo flies into the ring's middle during the fold. The sign-in
     ring's middle logo runs the same hands -> logo loop. The lens is a small turning oval.
   - The owner's PC has Windows "reduce motion" on: the welcome lens, fold and sign-in ring play anyway (decision).
+  - Speed pass (measured): welcome and sign-in much lighter; keep new motion cheap (transform/opacity only,
+    no CSS variables written per frame, no live blur on moving things).
   - Email sheet: ✕ works (the swipe bar no longer captures its click); the ring fades back behind the sheet. Buttons: Apple and Google are shown only (no action yet; owner decides later), and Email
     opens a glass sheet with the form. A top button switches between sign in and sign up.
   - Concentric corners (inner radius = outer − gap) on cards, panels, segments, bottom bar, QR card.

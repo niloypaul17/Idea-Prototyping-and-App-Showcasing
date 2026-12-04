@@ -136,6 +136,9 @@ export function ThemeLens({ children, off = false }: { children: ReactNode; off?
       if (show !== shown) {
         shown = show
         wrap.style.visibility = show ? 'visible' : 'hidden'
+        // closed, the browser skips the copy entirely (no style, layout or paint work); its animations
+        // run on the clock, so they are still in step when it opens
+        wrap.style.contentVisibility = show ? 'visible' : 'hidden'
         if (!show) wrap.style.clipPath = 'inset(50%)' // closed: nothing of the copy can show
         svg.style.visibility = show ? 'visible' : 'hidden'
       }
