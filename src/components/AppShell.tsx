@@ -10,6 +10,7 @@ import {
   Plus,
   Route,
   Settings as SettingsIcon,
+  ShieldCheck,
   User,
   Wallet,
 } from 'lucide-react'
@@ -19,6 +20,7 @@ import { StreakChip } from './StreakCard'
 import { AiLauncher, Assistant } from './Assistant'
 import { NowIcons, NowRows } from './NowButtons'
 import { ActiveProvider } from '../hooks/useActive'
+import { useSession } from '../hooks/useSession'
 
 const tabs = [
   { to: '/', label: 'Home', icon: House },
@@ -139,8 +141,13 @@ const SIDE_GROUPS: { title?: string; rows: { to: string; label: string; icon: ty
     },
   ]
 
+// only for Haatmilao's main admins (the database decides who they are)
+const ADMIN_GROUP = { title: 'Admin', rows: [{ to: '/admin', label: 'Admin panel', icon: ShieldCheck }] }
+
 function SideNav() {
   const onHome = useLocation().pathname === '/'
+  const { isAppAdmin } = useSession()
+  const groups = isAppAdmin ? [...SIDE_GROUPS, ADMIN_GROUP] : SIDE_GROUPS
   return (
     <aside className="ai-bounce-me glass sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-24px)] w-[208px] shrink-0 flex-col rounded-[20px] px-2.5 py-4 md:flex lg:w-[220px]">
       <div className="flex items-center px-2">
@@ -161,7 +168,7 @@ function SideNav() {
         </div>
       </div>
       <nav className="no-scrollbar mt-1 min-h-0 flex-1 overflow-y-auto" aria-label="Main">
-        {SIDE_GROUPS.map((group, i) => (
+        {groups.map((group, i) => (
           <div key={i} className="mt-3">
             {group.title && (
               <p className="mb-1 px-2.5 text-[11px] font-semibold text-ink-500">{group.title}</p>

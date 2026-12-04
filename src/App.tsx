@@ -5,6 +5,7 @@ import { isSupabaseConfigured } from './lib/supabase'
 import { rememberPath } from './lib/afterLogin'
 import { AppShell } from './components/AppShell'
 import { LeaveOverlay } from './components/LeaveOverlay'
+import { Suspended } from './components/Suspended'
 import { Notice, Spinner } from './components/ui'
 import Landing from './pages/Landing'
 import Auth from './pages/Auth'
@@ -32,16 +33,19 @@ const TourNew = lazy(() => import('./pages/TourNew'))
 const Tour = lazy(() => import('./pages/Tour'))
 const TourJoin = lazy(() => import('./pages/TourJoin'))
 const CircleAdmin = lazy(() => import('./pages/CircleAdmin'))
+const Admin = lazy(() => import('./pages/Admin'))
+const AdminPerson = lazy(() => import('./pages/AdminPerson'))
 
 // Signed-in screens only. Without a session -> welcome page; without a circle -> join one.
 function Protected({ children, needCircle = true }: { children: ReactNode; needCircle?: boolean }) {
-  const { loading, session, circles } = useSession()
+  const { loading, session, circles, banned } = useSession()
   const { pathname } = useLocation()
   if (loading) return <Spinner />
   if (!session) {
     rememberPath(pathname) // a tour invite link opened while signed out: come back after sign-in
     return <Navigate to="/welcome" replace />
   }
+  if (banned) return <Suspended /> // a main admin suspended this account
   if (needCircle && circles.length === 0) return <Navigate to="/join" replace />
   return children
 }
@@ -107,6 +111,8 @@ export default function App() {
           <Route path="tours/join/:code" element={<TourJoin />} />
           <Route path="tours/:id" element={<Tour />} />
           <Route path="circle-admin/:id" element={<CircleAdmin />} />
+          <Route path="admin" element={<Admin />} />
+          <Route path="admin/user/:id" element={<AdminPerson />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

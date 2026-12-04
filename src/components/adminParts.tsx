@@ -101,6 +101,7 @@ export function ConfirmSheet({
   body,
   action,
   danger = false,
+  ready = true,
   run,
   onClose,
   children,
@@ -109,6 +110,7 @@ export function ConfirmSheet({
   body: ReactNode
   action: string
   danger?: boolean
+  ready?: boolean // false keeps the action off (e.g. until the name is typed)
   run: () => Promise<{ error: unknown }>
   onClose: (done: boolean) => void
   children?: ReactNode
@@ -135,7 +137,7 @@ export function ConfirmSheet({
           <Button kind="secondary" onClick={() => setCancelled(true)} disabled={busy}>
             Cancel
           </Button>
-          <Button kind={danger ? 'danger' : 'primary'} busy={busy} onClick={go}>
+          <Button kind={danger ? 'danger' : 'primary'} busy={busy} disabled={!ready} onClick={go}>
             {action}
           </Button>
         </div>

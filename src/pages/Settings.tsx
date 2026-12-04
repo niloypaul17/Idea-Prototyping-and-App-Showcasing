@@ -12,7 +12,7 @@ import { Avatar, Button, Card, Field, Notice, PageHeader, inputClass } from '../
 import { AppearancePicker } from '../components/AppearancePicker'
 
 export default function Settings() {
-  const { profile, circles, circle, session, adminCircleIds } = useSession()
+  const { profile, circles, circle, session, adminCircleIds, isAppAdmin } = useSession()
   const managed = circles.filter((c) => adminCircleIds.includes(c.id))
   if (!profile) return null
 
@@ -52,9 +52,14 @@ export default function Settings() {
           </Card>
         </Group>
 
-        {managed.length > 0 && (
+        {(managed.length > 0 || isAppAdmin) && (
           <Group title="Admin">
             <Card className="divide-y divide-ink-900/8">
+              {isAppAdmin && (
+                <Row to="/admin" icon={ShieldCheck} label="Admin panel">
+                  People, circles, reports and bans across Haatmilao
+                </Row>
+              )}
               {managed.map((c) => (
                 <Row key={c.id} to={`/circle-admin/${c.id}`} icon={ShieldCheck} label={`Manage ${c.name}`}>
                   Reports, members and announcements
