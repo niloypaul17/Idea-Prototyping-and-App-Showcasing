@@ -24,6 +24,7 @@ const Active = lazy(() => import('./pages/Active'))
 const Scan = lazy(() => import('./pages/Scan'))
 const About = lazy(() => import('./pages/About'))
 const Terms = lazy(() => import('./pages/Terms'))
+const Privacy = lazy(() => import('./pages/Privacy'))
 const Opportunities = lazy(() => import('./pages/Opportunities'))
 const Opportunity = lazy(() => import('./pages/Opportunity'))
 const PostOpportunity = lazy(() => import('./pages/PostOpportunity'))
@@ -79,6 +80,7 @@ export default function App() {
         />
         <Route path="/about" element={<About />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
         <Route
           path="/join"
           element={

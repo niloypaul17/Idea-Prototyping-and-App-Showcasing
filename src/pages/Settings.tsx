@@ -4,7 +4,7 @@
 // Profile (Me.tsx) shows who you are; this page is where you change it.
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ChevronRight, Info, LogOut, ShieldCheck, Users } from 'lucide-react'
+import { ChevronRight, FileText, Info, Lock, LogOut, ShieldCheck, Users } from 'lucide-react'
 import { leaveApp } from '../components/LeaveOverlay'
 import { supabase, errorText } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
@@ -38,6 +38,8 @@ export default function Settings() {
               {circle && <span className="font-mono">{circle.code}</span>}
             </Row>
             <Row to="/about" icon={Info} label="About and impact" />
+            <Row to="/privacy" icon={Lock} label="Privacy policy" />
+            <Row to="/terms" icon={FileText} label="Terms and conditions" />
             <button
               onClick={() =>
                 void leaveApp('logout', async () => {

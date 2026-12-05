@@ -32,3 +32,6 @@ dist-ssr/
 
 # Superpowers plan workspaces and screenshots (scratch)
 .superpowers/
+
+# raw output of npm run security (may hold file paths and redacted findings)
+security-reports/

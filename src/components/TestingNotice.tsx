@@ -1,5 +1,5 @@
 // "Haatmilao is in testing": a popup on the welcome and sign-in pages (owner, 4 Dec).
-// Says registration is closed, that this is a student prototype, and links to Terms and privacy.
+// Says registration is closed, that this is a student prototype, and links to Terms and Privacy.
 // Same glass sheet and motion as the rest of the app (Sheet). Shown once per visit to each page.
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
@@ -50,7 +50,11 @@ export function TestingNotice({ page, delay = 500 }: { page: string; delay?: num
         <p className="text-center text-xs text-ink-500">
           Read the{' '}
           <Link to="/terms" className="font-medium text-accent-strong hover:underline">
-            Terms and privacy
+            Terms
+          </Link>{' '}
+          and{' '}
+          <Link to="/privacy" className="font-medium text-accent-strong hover:underline">
+            Privacy
           </Link>
         </p>
       </div>

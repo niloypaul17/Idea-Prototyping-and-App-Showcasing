@@ -164,7 +164,11 @@ export default function About() {
           Built for JARVIS 5.0 (AIUB Computer Club) and ICRPSET 2026 with free tools only: React,
           Supabase, Gemini, OpenStreetMap. Map data © OpenStreetMap contributors.{' '}
           <Link to="/terms" className="font-medium text-accent-strong hover:underline">
-            Terms and privacy
+            Terms
+          </Link>{' '}
+          and{' '}
+          <Link to="/privacy" className="font-medium text-accent-strong hover:underline">
+            Privacy
           </Link>
         </p>
       </div>
