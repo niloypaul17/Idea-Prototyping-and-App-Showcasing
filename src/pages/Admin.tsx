@@ -242,7 +242,7 @@ function People() {
                 <span className="shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 text-xs text-urgent">Banned</span>
               ) : (
                 p.open_reports > 0 && (
-                  <span className="shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 font-mono text-xs text-urgent">
+                  <span className="tabular-nums shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 text-xs text-urgent">
                     {p.open_reports} {p.open_reports === 1 ? 'report' : 'reports'}
                   </span>
                 )
@@ -295,7 +295,7 @@ function Circles({ onChange }: { onChange: () => void }) {
                 </p>
               </div>
               {c.open_reports > 0 && (
-                <span className="shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 font-mono text-xs text-urgent">
+                <span className="tabular-nums shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 text-xs text-urgent">
                   {c.open_reports} open
                 </span>
               )}
@@ -339,7 +339,7 @@ function Circles({ onChange }: { onChange: () => void }) {
         >
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-medium text-ink-700">
-              Type <span className="font-mono">{remove.name}</span> to confirm
+              Type <span className="tabular-nums">{remove.name}</span> to confirm
             </span>
             <input value={typed} onChange={(e) => setTyped(e.target.value)} className={inputClass} />
           </label>

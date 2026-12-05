@@ -1,6 +1,6 @@
 // Home: the dashboard people see first. Everything at a glance, each part a door to its screen:
 //   Active now + Quick scan (two big buttons) · streak · credits and helps ·
-//   the feature ring (the welcome page's turning ring, 5 cards in view; the front card opens it) ·
+//   Explore: four large tiles on phones, the feature ring on tablets and laptops ·
 //   my daily trip and Route Twins · what is in progress · nearest open asks (with how many are open).
 // No quick-action tiles: Ask, the map and Haatmilao AI are already in the navigation, so Home shows
 // each thing once (owner, 3 Dec: "less crowded").
@@ -8,7 +8,7 @@
 import { Notices } from '../components/Notices'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ChevronRight, Clock3, HandHeart, MapPinned, Route, Wallet } from 'lucide-react'
+import { BriefcaseBusiness, ChevronRight, Clock3, HandHeart, Link2, MapPinned, Mountain, Route, Timer, Wallet } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { useOpenPosts } from '../hooks/usePosts'
@@ -76,6 +76,14 @@ const RING_LINKS: RingLinks = {
   credits: { to: '/wallet', cta: 'See my credits' },
   blood: { to: '/nearby', cta: 'Open the map' },
 }
+
+// Phone Home tiles: the four things that are not already in the bottom bar
+const TILES = [
+  { to: '/new', state: { draft: 'Send this by relay to ' }, label: 'Send by relay', line: 'Hand to hand', icon: Link2, tint: 'bg-accent-tint text-accent-strong' },
+  { to: '/spare', state: undefined, label: 'Spare minutes', line: 'Quick asks nearby', icon: Timer, tint: 'bg-caution-tint text-caution' },
+  { to: '/tours', state: undefined, label: 'Tours', line: 'Plan with friends', icon: Mountain, tint: 'bg-ink-100 text-ink-700' },
+  { to: '/opportunities', state: undefined, label: 'Opportunities', line: 'Jobs and rooms', icon: BriefcaseBusiness, tint: 'bg-ink-100 text-ink-700' },
+]
 
 // "Good morning" etc. in Dhaka time
 function greeting() {
@@ -185,7 +193,7 @@ export default function Dashboard() {
             <Stat to="/history" icon={HandHeart} value={profile?.helps_given ?? 0} label="Helped" />
           </div>
           <Link to="/route" className="hidden md:block">
-            <Card className="flex items-center gap-3 rounded-[24px] p-3 transition-transform active:scale-[0.99]">
+            <Card className="flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.99]">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-tint text-accent-strong">
                 <Route size={19} strokeWidth={1.6} />
               </span>
@@ -208,9 +216,30 @@ export default function Dashboard() {
           </Link>
         </div>
         <div className="min-w-0 dash-ring">
-          <h2 className="mb-1 px-1 text-[15px] font-semibold text-ink-950">Explore Haatmilao</h2>
-          {/* a little smaller than the welcome page ring */}
-          <FeatureRing items={RING_ITEMS} links={RING_LINKS} label="Haatmilao features" compact />
+          <h2 className="mb-2 px-1 text-[15px] font-semibold text-ink-950">Explore</h2>
+          {/* phones: four large labelled tiles (owner, 6 Dec: the ring was busy on a small screen) */}
+          <div className="grid grid-cols-2 gap-2.5 md:hidden">
+            {TILES.map((t) => (
+              <Link
+                key={t.to}
+                to={t.to}
+                state={t.state}
+                className="glass-lite flex min-h-[104px] flex-col justify-between rounded-[16px] p-3"
+              >
+                <span className={`flex size-10 items-center justify-center rounded-[12px] ${t.tint}`}>
+                  <t.icon size={20} strokeWidth={1.6} />
+                </span>
+                <span>
+                  <span className="block text-[15px] font-semibold text-ink-950">{t.label}</span>
+                  <span className="block text-[13px] leading-5 text-ink-500">{t.line}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+          {/* tablets and laptops keep the turning ring, a little smaller than the welcome page's */}
+          <div className="hidden md:block">
+            <FeatureRing items={RING_ITEMS} links={RING_LINKS} label="Haatmilao features" compact />
+          </div>
         </div>
         {/* the two lists, as matching frosted panels side by side on laptops (same height) */}
         <div className="min-w-0 dash-mine">
@@ -271,12 +300,12 @@ function Stat({
 }) {
   return (
     <Link to={to} className="block">
-      <Card className="flex items-center gap-3 rounded-[24px] p-3 transition-transform active:scale-[0.98]">
+      <Card className="flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.98]">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-tint text-accent-strong">
           <Icon size={19} strokeWidth={1.7} />
         </span>
         <span>
-          <span className="block font-mono text-[22px] leading-7 font-semibold tabular-nums text-ink-950">
+          <span className="block text-[22px] leading-7 font-semibold tabular-nums text-ink-950">
             {value}
           </span>
           <span className="block text-xs leading-4 text-ink-500">{label}</span>
@@ -305,7 +334,7 @@ function Panel({
   children: ReactNode
 }) {
   return (
-    <section className="glass-strong flex h-full flex-col rounded-[22px] p-2">
+    <section className="glass-strong flex h-full flex-col rounded-2xl p-2">
       <header className="flex items-center gap-2.5 px-2 pt-1.5 pb-2.5">
         <span className="flex size-8 items-center justify-center rounded-[8px] bg-accent-tint text-accent-strong">
           <Icon size={16} strokeWidth={1.8} />
@@ -325,7 +354,7 @@ function Panel({
         </Link>
       </header>
       {/* the sheet fills the panel, so side-by-side panels end level */}
-      <div className="flex-1 divide-y divide-ink-900/8 overflow-hidden rounded-[14px] bg-surface/60">
+      <div className="flex-1 divide-y divide-ink-900/8 overflow-hidden rounded-[8px] bg-surface/60">
         {children}
       </div>
     </section>

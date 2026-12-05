@@ -11,7 +11,7 @@ const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
 export function StreakCard() {
   const s = useStreak()
-  if (!s) return <div className="glass-lite h-[124px] rounded-[20px]" aria-hidden />
+  if (!s) return <div className="glass-lite h-[124px] rounded-2xl" aria-hidden />
 
   const daily = s.dailyBonusNow
     ? '+1 streak bonus earned today.'
@@ -28,7 +28,7 @@ export function StreakCard() {
   return (
     <Link
       to="/wallet"
-      className="glass-lite flex items-center gap-4 rounded-[20px] p-4 transition-transform active:scale-[0.99]"
+      className="glass-lite flex items-center gap-4 rounded-2xl p-4 transition-transform active:scale-[0.99]"
       aria-label={`Helping streak: ${s.streak} days. ${daily} ${weekly}`}
     >
       <WeekRing count={s.weekCount} />
@@ -87,7 +87,7 @@ function WeekRing({ count }: { count: number }) {
         />
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-        <span className="font-mono text-[17px] font-semibold tabular-nums text-ink-950">
+        <span className="text-[17px] font-semibold tabular-nums text-ink-950">
           {Math.min(count, WEEKLY_DAYS)}/{WEEKLY_DAYS}
         </span>
         <span className="mt-0.5 text-[9px] text-ink-500">this week</span>
@@ -121,11 +121,11 @@ export function StreakChip({ className = '' }: { className?: string }) {
 // week, Monday at the top) so people can look back at their history. Green = helped that day.
 export function StreakHistoryCard() {
   const s = useStreak()
-  if (!s) return <div className="glass-lite h-[260px] rounded-[20px]" aria-hidden />
+  if (!s) return <div className="glass-lite h-[260px] rounded-2xl" aria-hidden />
   const h = streakHistory(s.helpDays, s.today, 12)
 
   return (
-    <section className="glass-lite rounded-[20px] p-4" aria-labelledby="streak-title">
+    <section className="glass-lite rounded-2xl p-4" aria-labelledby="streak-title">
       <div className="flex items-center justify-between">
         <h2
           id="streak-title"
@@ -149,7 +149,7 @@ export function StreakHistoryCard() {
           ['Helping days', String(h.total)],
         ].map(([k, v]) => (
           <div key={k} className="rounded-[12px] bg-ink-100/60 px-2 py-2">
-            <dd className="font-mono text-[17px] font-semibold tabular-nums text-ink-950">{v}</dd>
+            <dd className="text-[17px] font-semibold tabular-nums text-ink-950">{v}</dd>
             <dt className="text-[11px] text-ink-500">{k}</dt>
           </div>
         ))}

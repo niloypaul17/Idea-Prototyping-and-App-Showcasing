@@ -45,7 +45,7 @@ export default function SafeOrNot({ puzzle, onDone, color, busy }: ScreenProps<S
         ))}
       </ol>
 
-      <article key={i} className="game-result-pop glass-strong mt-4 rounded-[24px] p-5">
+      <article key={i} className="game-result-pop glass-strong mt-4 rounded-2xl p-5">
         <p className="text-[13px] font-medium text-ink-500">
           Situation {i + 1} of {puzzle.cards.length}
         </p>

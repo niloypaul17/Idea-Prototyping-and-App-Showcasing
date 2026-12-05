@@ -256,7 +256,8 @@ export function Backdrop({ live = true }: { live?: boolean }) {
           }
         >
           {OBJECTS.map((o, i) =>
-            o.layer === layer ? (
+            // inside the app, calmer (owner, 6 Dec): the near layer and the big route lines are left out
+            o.layer === layer && (live || (o.layer < 2 && o.kind !== 'route')) ? (
               <div
                 key={i}
                 className="bd-obj"

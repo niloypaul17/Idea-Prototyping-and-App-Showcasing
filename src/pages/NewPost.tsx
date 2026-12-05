@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
-import { Mic, MicOff, Sparkles } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { ChevronRight, Mic, MicOff, Sparkles } from 'lucide-react'
+import { ScanGlyph } from '../components/NowGlyphs'
 import { useSession } from '../hooks/useSession'
 import { writeRequest } from '../lib/ai'
 import { CATEGORIES, CATEGORY_KEYS } from '../lib/categories'
@@ -173,6 +174,21 @@ export default function NewPost() {
       />
 
       <div className="rise-in space-y-4 px-4 pb-8">
+        {/* Quick scan moved here from the top bar (owner, 6 Dec): the other side of asking is helping */}
+        <Link
+          to="/scan"
+          className="glass-lite flex items-center gap-3 rounded-[16px] p-3 md:hidden"
+        >
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-caution-tint text-caution">
+            <ScanGlyph size={18} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-medium text-ink-950">Quick scan</span>
+            <span className="block text-[13px] text-ink-500">Help someone nearby instead</span>
+          </span>
+          <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
+        </Link>
+
         {/* Step 1: free text or voice */}
         <Card className="p-4">
           <label htmlFor="need" className="text-[13px] font-medium text-ink-700">
@@ -204,7 +220,7 @@ export default function NewPost() {
                 </Button>
                 <button
                   type="button"
-                  className="hairline h-12 rounded-r-[10px] border-l-0 bg-surface/80 px-2 font-mono text-xs text-ink-700"
+                  className="tabular-nums hairline h-12 rounded-r-[10px] border-l-0 bg-surface/80 px-2 text-xs text-ink-700"
                   onClick={() => setLang(lang === 'bn-BD' ? 'en-US' : 'bn-BD')}
                   aria-label="Speech language"
                 >
@@ -239,7 +255,7 @@ export default function NewPost() {
           <Card className="space-y-4 p-4">
             <div className="flex items-center justify-between">
               <p className="text-[15px] font-medium text-ink-950">Check your request</p>
-              {aiNote && <span className="font-mono text-[11px] text-ink-500">{aiNote}</span>}
+              {aiNote && <span className="tabular-nums text-[11px] text-ink-500">{aiNote}</span>}
             </div>
 
             {card.safety !== 'ok' && (
@@ -323,7 +339,7 @@ export default function NewPost() {
             <div className="grid grid-cols-2 gap-3">
               <Field label="Minutes">
                 <input
-                  className={`${inputClass} font-mono tabular-nums`}
+                  className={`${inputClass} tabular-nums`}
                   type="number"
                   min={5}
                   max={240}
@@ -339,7 +355,7 @@ export default function NewPost() {
               </Field>
               <Field label="Credits" hint="1 credit = 15 min">
                 <input
-                  className={`${inputClass} font-mono tabular-nums`}
+                  className={`${inputClass} tabular-nums`}
                   type="number"
                   min={1}
                   max={8}

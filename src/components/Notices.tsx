@@ -67,7 +67,7 @@ export function Notices() {
       {items.map((n) => {
         const Icon = n.from === 'app' ? ShieldCheck : Megaphone
         return (
-          <Card key={n.id} className="rise-in flex items-start gap-3 rounded-[24px] p-3">
+          <Card key={n.id} className="rise-in flex items-start gap-3 rounded-2xl p-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-tint text-accent-strong">
               <Icon size={19} strokeWidth={1.6} />
             </span>

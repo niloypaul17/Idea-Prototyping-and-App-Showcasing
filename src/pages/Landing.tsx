@@ -207,7 +207,7 @@ function Steps({ className }: { className: string }) {
     <ol className={`glass grid-cols-3 rounded-2xl text-left ${className}`}>
       {steps.map(([title, text], i) => (
         <li key={title} className={`px-3 py-3 ${i ? 'border-l border-ink-900/8' : ''}`}>
-          <span className="font-mono text-[11px] text-ink-500">0{i + 1}</span>
+          <span className="tabular-nums text-[11px] text-ink-500">0{i + 1}</span>
           <p className="mt-0.5 text-[14px] font-semibold text-ink-950">{title}</p>
           <p className="mt-0.5 text-[12px] leading-4 text-ink-500">{text}</p>
         </li>

@@ -341,7 +341,7 @@ function Announce({ circleId }: { circleId: string }) {
             className={`${inputClass} h-auto py-2.5`}
             placeholder="For example: the library closes at 6 today"
           />
-          <span className="mt-1 block text-right font-mono text-xs text-ink-500">{text.length}/280</span>
+          <span className="tabular-nums mt-1 block text-right text-xs text-ink-500">{text.length}/280</span>
         </label>
         {error && <Notice>{error}</Notice>}
         <Button className="w-full" busy={busy} disabled={text.trim().length < 2} onClick={post}>

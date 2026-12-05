@@ -370,7 +370,7 @@ function PlanTab({ tour, items, act }: { tour: TourT; items: TourItem[]; me: str
               <Card className="divide-y divide-ink-100/80 overflow-hidden">
                 {list.map((i) => (
                   <Row key={i.id}>
-                    <span className="w-12 shrink-0 font-mono text-xs text-ink-500">
+                    <span className="tabular-nums w-12 shrink-0 text-xs text-ink-500">
                       {i.at_time?.slice(0, 5) ?? ''}
                     </span>
                     <span className="min-w-0 flex-1 text-sm text-ink-900">{i.text}</span>
@@ -562,13 +562,13 @@ function CostsTab({
       <div className="grid grid-cols-2 gap-2.5">
         <Card className="p-3">
           <p className="text-xs text-ink-500">Spent in all</p>
-          <p className="mt-1 font-mono text-[20px] font-semibold tabular-nums text-ink-950">
+          <p className="mt-1 text-[20px] font-semibold tabular-nums text-ink-950">
             {taka(s.total)}
           </p>
         </Card>
         <Card className="p-3">
           <p className="text-xs text-ink-500">Each person’s share</p>
-          <p className="mt-1 font-mono text-[20px] font-semibold tabular-nums text-ink-950">
+          <p className="mt-1 text-[20px] font-semibold tabular-nums text-ink-950">
             {taka(s.share)}
           </p>
         </Card>
@@ -584,7 +584,7 @@ function CostsTab({
                   <b className="font-medium">{name(t.from)}</b> {t.from === me ? 'pay' : 'pays'}{' '}
                   <b className="font-medium">{name(t.to)}</b>
                 </span>
-                <span className="shrink-0 font-mono text-sm font-semibold tabular-nums">
+                <span className="shrink-0 text-sm font-semibold tabular-nums">
                   {taka(t.amount)}
                 </span>
               </Row>
@@ -603,7 +603,7 @@ function CostsTab({
                   {c.note}
                   <span className="block text-xs text-ink-500">{name(c.paid_by)} paid</span>
                 </span>
-                <span className="shrink-0 font-mono text-sm tabular-nums">{taka(c.amount)}</span>
+                <span className="shrink-0 text-sm tabular-nums">{taka(c.amount)}</span>
                 {(c.created_by === me || c.paid_by === me) && (
                   <RemoveButton
                     label={`Remove ${c.note}`}

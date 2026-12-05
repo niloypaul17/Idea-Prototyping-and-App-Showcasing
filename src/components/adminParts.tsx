@@ -78,7 +78,7 @@ export function Tabs<T extends string>({
           }`}
         >
           {t.label}
-          {t.count ? <span className="ml-1 font-mono text-[12px] text-urgent">{t.count}</span> : null}
+          {t.count ? <span className="tabular-nums ml-1 text-[12px] text-urgent">{t.count}</span> : null}
         </button>
       ))}
     </div>
@@ -88,8 +88,8 @@ export function Tabs<T extends string>({
 // a number with its label, like Home's Credits / Helped tiles
 export function NumberTile({ value, label }: { value: number | string; label: string }) {
   return (
-    <Card className="rounded-[20px] px-3 py-2.5">
-      <p className="font-mono text-[20px] font-semibold leading-7 tabular-nums text-ink-950">{value}</p>
+    <Card className="rounded-2xl px-3 py-2.5">
+      <p className="text-[20px] font-semibold leading-7 tabular-nums text-ink-950">{value}</p>
       <p className="text-xs leading-4 text-ink-500">{label}</p>
     </Card>
   )

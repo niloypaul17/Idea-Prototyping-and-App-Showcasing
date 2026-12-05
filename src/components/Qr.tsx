@@ -23,7 +23,7 @@ export function QrShow({ payload, code }: { payload: string; code: string }) {
     }).then(setSrc)
   }, [payload])
   return (
-    <div className="glass-strong mx-auto w-full max-w-[300px] rounded-[28px] p-4 text-center">
+    <div className="glass-strong mx-auto w-full max-w-[300px] rounded-[20px] p-4 text-center">
       {src ? (
         <img src={src} alt="Handshake QR code" className="mx-auto aspect-square w-full rounded-[12px]" />
       ) : (

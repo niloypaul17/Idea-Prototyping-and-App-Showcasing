@@ -103,7 +103,7 @@ function GameGrid({ s }: { s: GameSummary }) {
             <li key={g.id}>
               <Link
                 to={`/games/${g.id}`}
-                className="game-tile glass flex h-full flex-col rounded-[20px] p-3"
+                className="game-tile glass flex h-full flex-col rounded-2xl p-3"
                 style={{ '--game': g.color } as CSSProperties}
               >
                 <span className="game-tile-icon flex size-10 items-center justify-center rounded-[12px] text-white">
@@ -157,7 +157,7 @@ function Leaderboard() {
   }, [circleId])
 
   return (
-    <section className="glass rounded-[20px] p-4" aria-label="Leaderboard">
+    <section className="glass rounded-2xl p-4" aria-label="Leaderboard">
       <div className="flex items-center gap-2">
         <Trophy size={18} strokeWidth={1.5} className="text-caution" />
         <h2 className="text-[15px] font-semibold text-ink-950">This week</h2>
@@ -202,7 +202,7 @@ function Leaderboard() {
                   {r.first_name || 'Someone'}
                   {mine && <span className="text-ink-500"> (you)</span>}
                 </span>
-                <span className="font-mono text-[14px] tabular-nums text-ink-700">{r.points}</span>
+                <span className="text-[14px] tabular-nums text-ink-700">{r.points}</span>
               </li>
             )
           })}

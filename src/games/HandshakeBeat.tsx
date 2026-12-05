@@ -98,7 +98,7 @@ export default function HandshakeBeat({ puzzle, onDone, color, busy }: ScreenPro
     <div>
       <div className="flex items-center justify-between text-[15px] text-ink-700">
         <span>
-          Hits <span className="font-mono font-medium text-ink-950">{hits}</span>
+          Hits <span className="tabular-nums font-medium text-ink-950">{hits}</span>
           <span className="text-ink-500">/{puzzle.beats.length}</span>
         </span>
         <span className="text-[13px] text-ink-500">14 hits to win</span>

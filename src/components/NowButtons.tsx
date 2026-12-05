@@ -1,7 +1,7 @@
 // The two "right now" buttons (owner, 3 Dec), the same look everywhere so they're easy to spot:
 //   Active now (green linked-squares icon, with a count): helps, relay legs and tours still going on -> /active
 //   Quick scan (amber ripple icon): open requests near you, from any circle that shares them -> /scan
-// NowTiles = two big cards on Home · NowIcons = small buttons in the phone top bar ·
+// NowTiles = two big cards on Home · NowIcons = Active now in the phone top bar (Quick scan is in Ask) ·
 // NowRows = two rows at the top of the laptop sidebar.
 import { NavLink, Link } from 'react-router'
 import { ActiveGlyph, ScanGlyph } from './NowGlyphs'
@@ -17,7 +17,7 @@ function Badge({ count, className = '' }: { count: number; className?: string })
   if (count === 0) return null
   return (
     <span
-      className={`flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[11px] font-semibold leading-none text-white tabular-nums ${className}`}
+      className={`flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-urgent px-1 text-[11px] font-semibold leading-none text-white tabular-nums ${className}`}
     >
       {count > 9 ? '9+' : count}
     </span>
@@ -30,7 +30,7 @@ export function NowTiles() {
     <div className="grid grid-cols-2 gap-2.5">
       <Link
         to="/active"
-        className="glass flex items-center gap-3 rounded-[24px] p-3 transition-transform active:scale-[0.98]"
+        className="glass flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.98]"
       >
         <span
           className={`relative flex size-11 shrink-0 items-center justify-center rounded-[12px] ${CHIP.active}`}
@@ -47,7 +47,7 @@ export function NowTiles() {
       </Link>
       <Link
         to="/scan"
-        className="glass flex items-center gap-3 rounded-[24px] p-3 transition-transform active:scale-[0.98]"
+        className="glass flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.98]"
       >
         <span
           className={`flex size-11 shrink-0 items-center justify-center rounded-[12px] ${CHIP.scan}`}
@@ -79,13 +79,6 @@ export function NowIcons() {
         ) : (
           <span className="now-dot absolute -top-0.5 -right-0.5" aria-hidden />
         )}
-      </Link>
-      <Link
-        to="/scan"
-        aria-label="Quick scan: help nearby"
-        className={`flex size-8 items-center justify-center rounded-full ${CHIP.scan}`}
-      >
-        <ScanGlyph size={17} />
       </Link>
     </>
   )

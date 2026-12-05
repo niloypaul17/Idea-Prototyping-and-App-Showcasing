@@ -33,14 +33,14 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
       <div className="grid grid-cols-2 gap-2">
         <div className="glass-lite rounded-[14px] px-3 py-2">
           <p className="text-[12px] text-ink-500">Minutes left</p>
-          <p className={`font-mono text-[22px] font-medium tabular-nums ${left <= 2 ? 'text-urgent' : 'text-ink-950'}`}>
+          <p className={`text-[22px] font-medium tabular-nums ${left <= 2 ? 'text-urgent' : 'text-ink-950'}`}>
             {left}
             <span className="text-[14px] text-ink-500">/{puzzle.minutes}</span>
           </p>
         </div>
         <div className="glass-lite rounded-[14px] px-3 py-2">
           <p className="text-[12px] text-ink-500">Help done</p>
-          <p className="flex items-center gap-1 font-mono text-[22px] font-medium tabular-nums text-ink-950">
+          <p className="flex items-center gap-1 text-[22px] font-medium tabular-nums text-ink-950">
             {help} <Heart size={16} strokeWidth={2} style={{ color }} />
           </p>
         </div>
@@ -107,7 +107,7 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
                 {k >= 0 ? k + 1 : ''}
               </span>
               <span className="min-w-0 flex-1 truncate">{t.title}</span>
-              <span className="shrink-0 font-mono tabular-nums text-ink-500">
+              <span className="shrink-0 tabular-nums text-ink-500">
                 {t.minutes}m · +{t.value}
               </span>
             </li>

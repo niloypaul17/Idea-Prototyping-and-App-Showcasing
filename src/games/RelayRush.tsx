@@ -103,7 +103,7 @@ export default function RelayRush({ puzzle, onDone, busy }: ScreenProps<RushPuzz
                     {r.path.map((p, i) => (
                       <span key={i} className="whitespace-nowrap">
                         {i > 0 && <span className="text-ink-300">→ </span>}
-                        {place(p).name} <span className="font-mono text-ink-500">{r.times[i]}′</span>
+                        {place(p).name} <span className="tabular-nums text-ink-500">{r.times[i]}′</span>
                       </span>
                     ))}
                   </span>

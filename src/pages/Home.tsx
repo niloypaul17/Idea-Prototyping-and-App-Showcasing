@@ -81,7 +81,7 @@ export default function Home() {
           )}
         </div>
         <div className="flex shrink-0 items-center gap-2.5">
-          <span className="font-mono text-xs tabular-nums text-ink-500">{posts.length} open</span>
+          <span className="text-xs tabular-nums text-ink-500">{posts.length} open</span>
           {/* Spare Minutes: "I have 15 minutes here" -> asks that fit, quick place questions */}
           <Link
             to="/spare"

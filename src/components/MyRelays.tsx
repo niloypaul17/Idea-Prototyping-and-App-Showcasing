@@ -43,7 +43,7 @@ export function MyRelays() {
           <li key={h.hop_id}>
             <Link
               to={`/post/${h.post_id}`}
-              className="glass-lite flex items-center gap-3 rounded-[24px] p-3 hover:bg-surface"
+              className="glass-lite flex items-center gap-3 rounded-2xl p-3 hover:bg-surface"
             >
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-tint text-accent-strong">
                 <Package size={18} strokeWidth={1.75} />

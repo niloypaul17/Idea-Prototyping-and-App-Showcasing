@@ -93,7 +93,7 @@ export default function Me() {
               {profile.skills.map((s) => (
                 <span
                   key={s}
-                  className="rounded-md bg-ink-100 px-2 py-0.5 font-mono text-xs text-ink-700"
+                  className="tabular-nums rounded-md bg-ink-100 px-2 py-0.5 text-xs text-ink-700"
                 >
                   {s}
                 </span>
@@ -112,7 +112,7 @@ export default function Me() {
             ['Rating', rating ? `${rating} of 5` : '–'],
           ].map(([k, v]) => (
             <div key={k as string} className="rounded-2xl bg-surface/70 px-2 py-3">
-              <p className="font-mono text-[18px] font-medium tabular-nums text-ink-950">{v}</p>
+              <p className="text-[18px] font-medium tabular-nums text-ink-950">{v}</p>
               <p className="mt-0.5 text-xs text-ink-500">{k}</p>
             </div>
           ))}

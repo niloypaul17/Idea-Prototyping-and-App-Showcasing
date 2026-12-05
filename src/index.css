@@ -36,7 +36,7 @@
 /* backdrop object fill (light mode; dark value in the dark-theme block at the end) */
 :root {
   --bd-fill: rgb(255 255 255 / 0.75);
-  --bd-dim: 1; /* in-app backdrop strength: full in light mode (owner: "make the background more visible") */
+  --bd-dim: 0.55; /* in-app backdrop strength (owner, 6 Dec: calmer shapes inside the app) */
   --hand-dark: #2a2925; /* the graphite hand in the logo animation (light in dark mode) */
 }
 
@@ -226,6 +226,8 @@
 .leaflet-container {
   font-family: var(--font-sans);
   background: var(--color-ink-100);
+  /* every map in the app has the same corners as a card (owner, 6 Dec) */
+  border-radius: 16px;
 }
 .leaflet-control-attribution {
   font-size: 10px;
@@ -312,7 +314,7 @@ html[data-theme='dark'],
   --color-caution: #ff9f0a; /* Apple dark orange */
   --color-caution-tint: #3a2a10;
   --bd-fill: rgb(255 255 255 / 0.06);
-  --bd-dim: 0.6;
+  --bd-dim: 0.4;
   --hand-dark: #f5f5f7;
   color-scheme: dark;
 }
@@ -336,7 +338,7 @@ html[data-theme='dark'],
   --color-caution: #8a5a00;
   --color-caution-tint: #fbf3e2;
   --bd-fill: rgb(255 255 255 / 0.75);
-  --bd-dim: 1;
+  --bd-dim: 0.55;
   --hand-dark: #2a2925;
   color-scheme: light;
 }
@@ -588,4 +590,15 @@ html.theme-fade *::after {
   .now-dot-badge {
     animation: none;
   }
+}
+
+/* Phone top and bottom bars (Instagram / Facebook style): solid, full width, one hairline. Not glass:
+   they sit over moving content all the time, so a plain surface reads best. */
+.phone-bar {
+  background: var(--color-surface);
+  border-color: rgb(27 26 23 / 0.08);
+}
+:root[data-theme='dark'] .phone-bar {
+  background: #1f1f21;
+  border-color: rgb(255 255 255 / 0.08);
 }

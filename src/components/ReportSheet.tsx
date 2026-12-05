@@ -183,7 +183,7 @@ function ReportSheet({
             className={`${inputClass} h-auto py-2.5`}
             placeholder="What happened"
           />
-          <span className={`mt-1 block text-right font-mono text-xs ${tooLong ? 'text-urgent' : 'text-ink-500'}`}>
+          <span className={`tabular-nums mt-1 block text-right text-xs ${tooLong ? 'text-urgent' : 'text-ink-500'}`}>
             {note.length}/{NOTE_MAX}
           </span>
         </label>

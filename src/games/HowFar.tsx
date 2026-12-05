@@ -72,7 +72,7 @@ export default function HowFar({ puzzle, onDone, color, busy }: ScreenProps<HowF
         <div className="mt-4">
           <label className="flex items-baseline justify-between" htmlFor="km">
             <span className="text-[15px] text-ink-700">Your guess, straight line</span>
-            <span className="font-mono text-[24px] font-medium tabular-nums text-ink-950">{guess.toFixed(1)} km</span>
+            <span className="text-[24px] font-medium tabular-nums text-ink-950">{guess.toFixed(1)} km</span>
           </label>
           <input
             id="km"
@@ -92,8 +92,8 @@ export default function HowFar({ puzzle, onDone, color, busy }: ScreenProps<HowF
       ) : (
         <div className="mt-4">
           <div className="glass-lite rounded-[16px] p-3 text-[15px] leading-6 text-ink-900" role="status">
-            It is <span className="font-mono font-medium">{round.km.toFixed(1)} km</span>. You said{' '}
-            <span className="font-mono font-medium">{guesses[i].toFixed(1)} km</span>:{' '}
+            It is <span className="tabular-nums font-medium">{round.km.toFixed(1)} km</span>. You said{' '}
+            <span className="tabular-nums font-medium">{guesses[i].toFixed(1)} km</span>:{' '}
             {off <= 10 ? 'spot on.' : off <= 25 ? `close, ${off}% off.` : `${off}% off.`}
           </div>
           <Button className="mt-3 w-full" onClick={next} busy={busy}>

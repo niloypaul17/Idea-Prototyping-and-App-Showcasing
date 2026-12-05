@@ -108,7 +108,7 @@ export default function MyWay() {
       <MyRelays />
       {trip ? (
         <div className="rise-in">
-          <div className="md:px-4">
+          <div className="px-4">
             <MapView
               center={{
                 lat: (trip.from_lat + trip.to_lat) / 2,

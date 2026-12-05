@@ -83,7 +83,7 @@ export default function About() {
               ['CO₂ avoided', impact ? `${co2} kg` : undefined],
             ].map(([k, v]) => (
               <Card key={k as string} className="px-4 py-3">
-                <p className="font-mono text-[22px] font-medium tabular-nums text-ink-950">
+                <p className="text-[22px] font-medium tabular-nums text-ink-950">
                   {v ?? '–'}
                 </p>
                 <p className="mt-0.5 text-xs text-ink-500">{k}</p>
@@ -149,7 +149,7 @@ export default function About() {
           <ul className="mt-5 space-y-2">
             {SDGS.map(([n, name, how]) => (
               <li key={n} className="flex gap-3">
-                <span className="w-8 shrink-0 font-mono text-[15px] font-medium tabular-nums text-accent-strong">
+                <span className="w-8 shrink-0 text-[15px] font-medium tabular-nums text-accent-strong">
                   {n}
                 </span>
                 <span className="text-sm leading-5 text-ink-700">

@@ -24,7 +24,7 @@ export function PostCard({
   return (
     <Link
       to={`/post/${post.id}`}
-      className="glass-lite flex gap-3 rounded-[22px] p-3 transition-colors hover:bg-surface"
+      className="glass-lite flex gap-3 rounded-2xl p-3 transition-colors hover:bg-surface"
     >
       <span
         className={`flex size-10 shrink-0 items-center justify-center rounded-[10px] ${urgent ? 'bg-urgent-tint text-urgent' : 'bg-ink-100 text-ink-700'}`}
@@ -48,7 +48,7 @@ export function PostCard({
             <>
               {post.place_label && <span className="truncate">{post.place_label}</span>}
               {distance !== undefined && (
-                <span className="font-mono tabular-nums">{formatDistance(distance)}</span>
+                <span className="tabular-nums">{formatDistance(distance)}</span>
               )}
             </>
           )}
@@ -56,7 +56,7 @@ export function PostCard({
         </span>
       </span>
       <span className="shrink-0 text-right">
-        <span className="block font-mono text-[15px] font-medium tabular-nums text-ink-950">
+        <span className="block text-[15px] font-medium tabular-nums text-ink-950">
           {post.credits}
         </span>
         <span className="block text-[11px] text-ink-500">

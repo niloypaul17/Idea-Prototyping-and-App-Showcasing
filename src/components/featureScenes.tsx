@@ -54,7 +54,7 @@ export function RouteScene() {
         style={{ offsetPath: `path("${route}")` }}
       />
       <span
-        className="fx-pop absolute right-1 bottom-2 rounded-md bg-surface px-2 py-1 font-mono text-[11px] text-accent-strong shadow-sm"
+        className="tabular-nums fx-pop absolute right-1 bottom-2 rounded-md bg-surface px-2 py-1 text-[11px] text-accent-strong shadow-sm"
         style={d(1300)}
       >
         8 min · on your way
@@ -114,7 +114,7 @@ export function QrScene() {
           <BadgeCheck size={18} strokeWidth={1.75} />
         </span>
         <span className="text-[12px] font-medium text-ink-900">Handshake done</span>
-        <span className="font-mono text-[11px] text-ink-500">1 credit moved</span>
+        <span className="tabular-nums text-[11px] text-ink-500">1 credit moved</span>
       </div>
     </div>
   )
@@ -125,7 +125,7 @@ export function CreditsScene() {
     <div className="w-full flex flex-col justify-center px-4" style={{ height: H }}>
       <p className="text-[11px] text-ink-500">Your balance</p>
       <div className="flex items-baseline gap-1.5">
-        <span className="relative inline-block h-[40px] overflow-hidden font-mono text-[34px] font-medium leading-[40px] tabular-nums text-ink-950">
+        <span className="relative inline-block h-[40px] overflow-hidden text-[34px] font-medium leading-[40px] tabular-nums text-ink-950">
           <span className="fx-roll block">
             <span className="block">5</span>
             <span className="block">4</span>
@@ -138,7 +138,7 @@ export function CreditsScene() {
         style={d(1000)}
       >
         <span className="text-ink-700">Walked Mitu to Kuratoli</span>
-        <span className="font-mono font-medium text-accent-strong">+1</span>
+        <span className="tabular-nums font-medium text-accent-strong">+1</span>
       </p>
     </div>
   )
@@ -153,7 +153,7 @@ export function ProofScene() {
         </span>
         <div>
           <p className="text-[13px] font-medium text-ink-950">Nusrat Jahan</p>
-          <p className="font-mono text-[11px] text-ink-500">14 helps · 4.9 rating</p>
+          <p className="tabular-nums text-[11px] text-ink-500">14 helps · 4.9 rating</p>
         </div>
       </div>
       <div className="flex flex-wrap gap-1.5">
@@ -189,7 +189,7 @@ export function BloodScene() {
           style={d(700 + i * 300)}
         >
           <span className="text-ink-900">{name}</span>
-          <span className="font-mono text-ink-500">{km}</span>
+          <span className="tabular-nums text-ink-500">{km}</span>
         </p>
       ))}
     </div>
@@ -235,7 +235,7 @@ export function SpareScene() {
         />
       </svg>
       <div className="min-w-0">
-        <p className="font-mono text-[22px] font-medium leading-7 text-ink-950">10 min</p>
+        <p className="tabular-nums text-[22px] font-medium leading-7 text-ink-950">10 min</p>
         <p className="text-[12px] text-ink-500">free at AIUB library</p>
         <p
           className="fx-pop mt-1.5 inline-block rounded-md bg-accent-tint px-2 py-1 text-[11px] font-medium text-accent-strong"

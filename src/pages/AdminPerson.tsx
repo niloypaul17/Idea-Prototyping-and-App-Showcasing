@@ -93,7 +93,7 @@ export default function AdminPerson() {
           {p.skills.length > 0 && (
             <p className="mt-3 flex flex-wrap gap-1.5">
               {p.skills.map((s) => (
-                <span key={s} className="rounded-md bg-ink-100 px-2 py-0.5 font-mono text-xs text-ink-700">
+                <span key={s} className="tabular-nums rounded-md bg-ink-100 px-2 py-0.5 text-xs text-ink-700">
                   {s}
                 </span>
               ))}

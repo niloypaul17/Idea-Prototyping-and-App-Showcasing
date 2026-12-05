@@ -51,10 +51,10 @@ export default function TwinTrails({ puzzle, onDone, color, busy }: ScreenProps<
     <div>
       <div className="flex items-center justify-between text-[15px] text-ink-700">
         <span>
-          Pairs <span className="font-mono font-medium text-ink-950">{matched.size / 2}/6</span>
+          Pairs <span className="tabular-nums font-medium text-ink-950">{matched.size / 2}/6</span>
         </span>
         <span>
-          Turns <span className="font-mono font-medium text-ink-950">{turns}</span>
+          Turns <span className="tabular-nums font-medium text-ink-950">{turns}</span>
         </span>
       </div>
       <ul className="mt-3 grid grid-cols-4 gap-2">
@@ -88,7 +88,7 @@ export default function TwinTrails({ puzzle, onDone, color, busy }: ScreenProps<
                     {c.from}
                     <span className="block font-normal text-ink-500">to {c.to}</span>
                   </span>
-                  <span className="font-mono text-[13px] font-medium tabular-nums text-ink-950">{c.time}</span>
+                  <span className="text-[13px] font-medium tabular-nums text-ink-950">{c.time}</span>
                 </span>
               </button>
             </li>

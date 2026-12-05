@@ -165,7 +165,7 @@ export default function PostDetail() {
             ].map(([k, v]) => (
               <div key={k as string} className="rounded-2xl bg-surface/70 px-2 py-2.5">
                 <dt className="text-xs text-ink-500">{k}</dt>
-                <dd className="mt-0.5 font-mono text-[15px] font-medium tabular-nums text-ink-950">
+                <dd className="mt-0.5 text-[15px] font-medium tabular-nums text-ink-950">
                   {v}
                 </dd>
               </div>
@@ -176,7 +176,7 @@ export default function PostDetail() {
               {post.tags.map((t) => (
                 <span
                   key={t}
-                  className="rounded-md bg-ink-100 px-2 py-0.5 font-mono text-xs text-ink-700"
+                  className="tabular-nums rounded-md bg-ink-100 px-2 py-0.5 text-xs text-ink-700"
                 >
                   {t}
                 </span>
@@ -375,7 +375,7 @@ function Suggestions({ postId }: { postId: string }) {
                   />
                 </div>
               </div>
-              <span className="font-mono text-xs tabular-nums text-ink-300">
+              <span className="text-xs tabular-nums text-ink-300">
                 {Math.round(s.score)}
               </span>
             </li>
@@ -577,7 +577,7 @@ function Chat({
                   ))}
                 {m.body}
                 <p
-                  className={`mt-0.5 text-right font-mono text-[10px] ${mine ? 'text-white/70' : 'text-ink-500'}`}
+                  className={`tabular-nums mt-0.5 text-right text-[10px] ${mine ? 'text-white/70' : 'text-ink-500'}`}
                 >
                   {clock(m.created_at)}
                 </p>

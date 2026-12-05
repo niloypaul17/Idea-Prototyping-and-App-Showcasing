@@ -40,7 +40,7 @@ export default function Wallet() {
       <div className="rise-in space-y-4 px-4 pb-8">
         <Card className="p-5">
           <p className="text-sm text-ink-500">Balance</p>
-          <p className="mt-1 font-mono text-[44px] font-medium leading-none tabular-nums text-ink-950">
+          <p className="mt-1 text-[44px] font-medium leading-none tabular-nums text-ink-950">
             {profile?.credits ?? 0}
           </p>
           <p className="mt-3 text-sm leading-5 text-ink-500">
@@ -76,7 +76,7 @@ export default function Wallet() {
                     </p>
                   </div>
                   <span
-                    className={`font-mono text-[15px] font-medium tabular-nums ${r.amount > 0 ? 'text-accent-strong' : 'text-ink-700'}`}
+                    className={`text-[15px] font-medium tabular-nums ${r.amount > 0 ? 'text-accent-strong' : 'text-ink-700'}`}
                   >
                     {r.amount > 0 ? '+' : '−'}
                     {Math.abs(r.amount)}

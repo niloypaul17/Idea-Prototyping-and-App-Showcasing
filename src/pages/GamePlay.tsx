@@ -148,7 +148,7 @@ function ResultSheet({ outcome, onPractice }: { outcome: Outcome; onPractice: ()
       : outcome.server.result
   return (
     <div className="fixed inset-0 z-[1200] flex items-end justify-center bg-ink-950/30 p-3 md:items-center" role="dialog" aria-modal="true" aria-label="Result">
-      <div className="game-result-pop glass-strong w-full max-w-[440px] rounded-[24px] p-5 pb-[calc(20px+env(safe-area-inset-bottom))]">
+      <div className="game-result-pop glass-strong w-full max-w-[440px] rounded-[20px] p-5 pb-[calc(20px+env(safe-area-inset-bottom))]">
         <p className="text-[13px] font-medium text-ink-500">
           {outcome.practice ? 'Practice, not counted' : server?.repeat ? 'Already played today' : "Today's puzzle"}
         </p>
@@ -156,7 +156,7 @@ function ResultSheet({ outcome, onPractice }: { outcome: Outcome; onPractice: ()
           {result.won ? 'You won' : 'Not this time'}
         </h2>
         <p className="mt-1 text-[15px] leading-6 text-ink-700">{result.detail}</p>
-        <p className="mt-3 font-mono text-[32px] font-medium tabular-nums text-ink-950">
+        <p className="mt-3 text-[32px] font-medium tabular-nums text-ink-950">
           {result.score}
           <span className="text-[18px] text-ink-500">/{result.max}</span>
         </p>
