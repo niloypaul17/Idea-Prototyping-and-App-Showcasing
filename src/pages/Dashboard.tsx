@@ -1,8 +1,8 @@
 // Home: the dashboard people see first. Everything at a glance, each part a door to its screen:
 //   Active now + Quick scan (two big buttons) · streak · credits and helps ·
-//   Explore: the turning feature ring (phones only) · what is in progress · nearest open asks.
-// Each thing once (owner, 3 Dec: "less crowded"). On tablets and laptops the sidebar already lists every
-// screen, so Home there shows only live information, no doors the sidebar has (owner, 6 Dec).
+//   Explore: the turning feature ring (every screen size, owner 6 Dec) · what is in progress · nearest
+// open asks. Each thing once (owner, 3 Dec: "less crowded"); no plain door cards that only repeat a
+// sidebar row (owner, 6 Dec: the laptop My way card is gone).
 // Under 1100 px: one centred column. From 1100 px: see .dash-grid in index.css.
 import { Notices } from '../components/Notices'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
@@ -164,8 +164,7 @@ export default function Dashboard() {
             <Stat to="/history" icon={HandHeart} value={profile?.helps_given ?? 0} label="Helped" />
           </div>
         </div>
-        {/* phones only: on tablets and laptops every card here is already a sidebar row */}
-        <div className="min-w-0 dash-ring md:hidden">
+        <div className="min-w-0 dash-ring">
           <h2 className="mb-2 px-1 text-[15px] font-semibold text-ink-950">Explore</h2>
           <FeatureRing items={RING_ITEMS} links={RING_LINKS} label="Haatmilao features" compact />
         </div>

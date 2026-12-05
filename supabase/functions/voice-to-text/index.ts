@@ -4,12 +4,13 @@
 // the key stays here (Supabase secret). The audio is not stored; only a hash of the words is logged.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { geminiTranscribe, sha256, VOICE_MIMES } from '../_shared/llm.ts'
+import { APP_ORIGIN, withCors } from '../_shared/cors.ts'
 
 const HOURLY_LIMIT = 30
 const MAX_BASE64 = 1_400_000 // about 1 MB of audio
 
 const cors = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': APP_ORIGIN,
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
@@ -19,7 +20,8 @@ const json = (body: unknown, status = 200) =>
     headers: { ...cors, 'Content-Type': 'application/json' },
   })
 
-Deno.serve(async (req) => {
+// withCors: browsers may call this only from the app itself (../_shared/cors.ts)
+Deno.serve(withCors(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405)
 
@@ -85,4 +87,4 @@ Deno.serve(async (req) => {
     })
     return json({ error: 'Voice typing is busy right now. Please try again or type.' }, 502)
   }
-})
+}))

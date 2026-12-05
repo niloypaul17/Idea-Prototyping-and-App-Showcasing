@@ -507,6 +507,7 @@ html.theme-fade *::after {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       'streak stats'
+      'ring ring'
       'mine nearby';
   }
   .dash-streak {
@@ -517,6 +518,9 @@ html.theme-fade *::after {
   }
   .dash-stats {
     grid-area: stats;
+  }
+  .dash-ring {
+    grid-area: ring;
   }
   /* In progress and Nearby now stretch to the same height; their panels end level (footer at the bottom) */
   .dash-mine {

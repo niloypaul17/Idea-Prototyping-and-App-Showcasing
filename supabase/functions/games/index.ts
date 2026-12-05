@@ -23,9 +23,10 @@ import { GAMES } from '../_shared/games/index.ts'
 import { publicSafe, type SafePuzzle } from '../_shared/games/safe-or-not.ts'
 import { MAX_GUESS_KM, type HowFarPuzzle } from '../_shared/games/how-far.ts'
 import { realTimeOk, type BeatPuzzle } from '../_shared/games/handshake-beat.ts'
+import { APP_ORIGIN, withCors } from '../_shared/cors.ts'
 
 const cors = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': APP_ORIGIN,
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
@@ -50,7 +51,8 @@ function revealOf(game: GameId, puzzle: unknown, i: number) {
   return { km: (puzzle as HowFarPuzzle).rounds[i].km }
 }
 
-Deno.serve(async (req) => {
+// withCors: browsers may call this only from the app itself (../_shared/cors.ts)
+Deno.serve(withCors(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405)
 
@@ -179,4 +181,4 @@ Deno.serve(async (req) => {
     return json({ error: 'Could not save your play. Try again.' }, 500)
   }
   return json({ day, result, ...data })
-})
+}))

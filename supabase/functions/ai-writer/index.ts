@@ -10,6 +10,7 @@
 // The API keys live only in Supabase secrets (GEMINI_API_KEY, GROQ_API_KEY), never in the app.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { APP_ORIGIN, withCors } from '../_shared/cors.ts'
 
 const CATEGORIES = [
   'study',
@@ -29,7 +30,7 @@ const CATEGORIES = [
 const HOURLY_LIMIT = 30
 
 const cors = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': APP_ORIGIN,
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
@@ -246,7 +247,8 @@ async function askGroq(text: string): Promise<{ card: Card; model: string }> {
   return { card: normalize(JSON.parse(data.choices[0].message.content)), model }
 }
 
-Deno.serve(async (req) => {
+// withCors: browsers may call this only from the app itself (../_shared/cors.ts)
+Deno.serve(withCors(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405)
 
@@ -323,4 +325,4 @@ Deno.serve(async (req) => {
   await log({ provider: 'none', ok: false, error: errors.join(' | ').slice(0, 500) })
   console.error('ai-writer failed', errors)
   return json({ error: 'The AI is busy right now. Fill the form by hand. Nothing is lost.' }, 503)
-})
+}))

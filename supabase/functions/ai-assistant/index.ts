@@ -10,11 +10,12 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { checkInput, checkOutput, MAX_INPUT, ROUTES } from '../_shared/assistant-guard.ts'
 import { geminiJson, groqJson, sha256, type Turn } from '../_shared/llm.ts'
+import { APP_ORIGIN, withCors } from '../_shared/cors.ts'
 
 const HOURLY_LIMIT = 20
 
 const cors = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': APP_ORIGIN,
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
@@ -87,7 +88,8 @@ function toGuardShape(raw: unknown): unknown {
   return { ...o, action }
 }
 
-Deno.serve(async (req) => {
+// withCors: browsers may call this only from the app itself (../_shared/cors.ts)
+Deno.serve(withCors(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405)
 
@@ -202,4 +204,4 @@ Deno.serve(async (req) => {
   await log({ input: input.text, provider: 'none', ok: false, error: errors.join(' | ').slice(0, 500) })
   console.error('ai-assistant failed', errors)
   return json({ error: 'The assistant is busy right now. Please try again in a minute.' }, 503)
-})
+}))

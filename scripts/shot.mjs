@@ -2,7 +2,7 @@
 // Run: node scripts/shot.mjs <url> <out.png> [selector to scroll to] [width]
 //   Signs in as the demo user Mitu first when the url is not /about, /terms or /welcome
 //   (or as SHOT_AS=<demo email>, e.g. arnob.admin@haatmilao.test for the admin panel).
-//   Also reports whether the page scrolls sideways.
+//   Also reports whether the page scrolls sideways, and any browser errors (e.g. blocked by the CSP).
 //   SHOT_SCROLLING=1: shoots while scrolling down (to see the phone bottom bar in its small size).
 import { existsSync } from 'node:fs'
 import { chromium } from 'playwright-core'
@@ -26,6 +26,10 @@ const context = await browser.newContext({
   permissions: ['geolocation'],
 })
 const page = await context.newPage()
+// browser errors (e.g. something the Content-Security-Policy blocked) are printed at the end
+const problems = []
+page.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
+page.on('pageerror', (e) => problems.push(e.message))
 const base = new URL(url).origin
 
 if (!/\/(about|terms|welcome)/.test(url)) {
@@ -52,4 +56,5 @@ if (process.env.SHOT_SCROLLING) {
 await page.screenshot({ path: out })
 const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
 console.log(overflow > 0 ? `scrolls sideways by ${overflow}px` : 'no sideways scroll')
+console.log(problems.length ? ['browser errors:', ...problems].join('\n  ') : 'no browser errors')
 await browser.close()

@@ -10,9 +10,10 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { planRelay, type TripIn } from '../_shared/relay.ts'
+import { APP_ORIGIN, withCors } from '../_shared/cors.ts'
 
 const cors = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': APP_ORIGIN,
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
@@ -25,7 +26,8 @@ const minutesInDhaka = (d: Date) => (d.getUTCHours() * 60 + d.getUTCMinutes() + 
 const cell = 0.002 // about 200 m
 const blur = (x: number) => Math.floor(x / cell) * cell + cell / 2
 
-Deno.serve(async (req) => {
+// withCors: browsers may call this only from the app itself (../_shared/cors.ts)
+Deno.serve(withCors(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405)
 
@@ -128,4 +130,4 @@ Deno.serve(async (req) => {
     if (error) return json({ error: error.message }, 400)
   }
   return json({ plan: { hops, arrive_at: at(plan.arriveMin) }, stored: !!body.confirm })
-})
+}))

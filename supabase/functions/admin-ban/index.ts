@@ -6,9 +6,10 @@
 //  4. Record it in the database (set_ban): their open posts close, reports about them close.
 // The server key never leaves this function. Nothing about the person is returned.
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { APP_ORIGIN, withCors } from '../_shared/cors.ts'
 
 const cors = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': APP_ORIGIN,
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
@@ -22,7 +23,8 @@ const json = (body: unknown, status = 200) =>
 const FOREVER = '876000h'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-Deno.serve(async (req) => {
+// withCors: browsers may call this only from the app itself (../_shared/cors.ts)
+Deno.serve(withCors(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405)
 
@@ -79,4 +81,4 @@ Deno.serve(async (req) => {
     return json({ error: 'The account was updated, but saving it failed. Try again.' }, 500)
   }
   return json({ ok: true })
-})
+}))

@@ -42,9 +42,10 @@ Not used: Bandit and pip-audit (they check Python; the project has none). No pai
 
 | # | Finding | Severity | Where | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Missing security headers | Medium | https://haatmilao.vercel.app (`vercel.json`) | Fix proposed, waiting for the owner's OK |
+| 1 | Missing security headers | Medium | https://haatmilao.vercel.app (`vercel.json`) | Fixed and verified live, 6 Dec |
 | 2 | Minigames could be played by a script | Medium (fairness, not data) | `games` Edge Function | Fixed (mostly), 6 Dec |
-| 3 | Edge Functions allow calls from any website (CORS `*`) | Low | all 7 functions | Fix proposed, waiting for the owner's OK |
+| 3 | Edge Functions allow calls from any website (CORS `*`) | Low | all 7 functions | Fixed and verified live, 6 Dec |
+| 7 | Photo compression loaded its worker code from a public CDN at run time | Low | `src/pages/PostDetail.tsx` (browser-image-compression `useWebWorker`) | Fixed, 6 Dec |
 | 4 | Games rate limit is per running copy of the function | Low | `supabase/functions/games/index.ts` | Accepted |
 | 5 | 4 moderate advisories in build tools | Low | `glob`, `minimatch` via `vite-plugin-pwa` → `workbox-build` | Accepted, watch for updates |
 | 6 | Sign-in brute force relies on Supabase's limits | Info | Supabase Auth | Owner to check the dashboard |
@@ -71,8 +72,13 @@ Not used: Bandit and pip-audit (they check Python; the project has none). No pai
      - `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
        `Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), payment=()`
   3. Check every screen on the live site after the deploy (map tiles, photos, chat, voice, QR camera, install).
-- **Verification:** `curl -I` shows the headers; `scripts/play-ui.mjs` and `scripts/shot.mjs` run with no CSP
-  errors in the browser console.
+- **Applied (owner OK, 6 Dec):** exactly as proposed. Inline scripts moved to `public/boot-theme.js` and
+  `public/boot-check.js`; the built `dist/index.html` has no inline script and the bundle has no `eval`.
+- **Verification (done):** `curl -I https://haatmilao.vercel.app` shows all five headers; `scripts/shot.mjs`
+  (which now prints browser errors) on Home, Nearby (map tiles), My way, Ask, Credits, Games, Profile and the
+  welcome page: no browser errors; Safe or Not? played through the live screens (`scripts/play-ui.mjs`).
+  Not checked by a script: camera (QR scan) and microphone (voice) need a real phone; the policy allows both
+  through `Permissions-Policy` (self) and `media-src blob:`.
 
 ### 2. Minigames could be played by a script (Medium, fairness)
 
@@ -100,8 +106,19 @@ Not used: Bandit and pip-audit (they check Python; the project has none). No pai
 - **Evidence:** every function answers `Access-Control-Allow-Origin: *`.
 - **Impact:** small. The functions need the person's sign-in token, which other websites can't read, and no
   cookies are used, so there is no cross-site request forgery. Limiting the origin is defence in depth.
-- **Proposed fix:** one shared helper `_shared/cors.ts` that allows only `https://haatmilao.vercel.app` and
-  `http://localhost:5173` / `:4173`, used by the 7 functions, then redeploy them and re-run the e2e scripts.
+- **Fix (owner OK, 6 Dec):** `supabase/functions/_shared/cors.ts` (`withCors`) wraps all 7 functions; only
+  `https://haatmilao.vercel.app` and `http://localhost:5173` / `:4173` get their own address back, any other site
+  gets the app's address, so its browser refuses the answer. Test: `tests/cors.test.ts` (3 tests).
+- **Verification (done):** a preflight from `https://evil.example` to each of the 7 functions answers
+  `Access-Control-Allow-Origin: https://haatmilao.vercel.app`; `e2e-flow`, `e2e-relay`, `e2e-admin`,
+  `e2e-games` and a game played in the browser all pass.
+
+### 7. Photo compression code from a public CDN (Low, fixed)
+
+- **Evidence:** `browser-image-compression` with `useWebWorker: true` starts a worker that downloads the library
+  from `cdn.jsdelivr.net` while the app runs (found while writing the Content-Security-Policy).
+- **Impact:** code from outside our own site ran in a worker; a changed CDN file could have run in the app.
+- **Fix:** `useWebWorker: false` (chat photos are small, compressing on the page is quick); the CSP also blocks it.
 
 ### 4. Games rate limit per function copy (Low, accepted)
 

@@ -520,7 +520,9 @@ function Chat({
       const small = await imageCompression(file, {
         maxSizeMB: 0.2,
         maxWidthOrHeight: 1280,
-        useWebWorker: true,
+        // on the page itself: the library's worker mode downloads its code from a public CDN at run time,
+        // which our Content-Security-Policy blocks (and we don't load outside code). Photos are small anyway.
+        useWebWorker: false,
       })
       const path = `${postId}/${crypto.randomUUID()}.jpg`
       const up = await supabase.storage

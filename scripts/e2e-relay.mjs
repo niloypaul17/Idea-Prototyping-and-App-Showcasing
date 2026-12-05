@@ -23,6 +23,13 @@ must(await arif.client.rpc('join_circle', { p_code: 'AIUB26' }), 'join (Arif)')
 
 // a balance is private: each person reads their own through my_credits()
 const creditsOf = async (u) => must(await u.client.rpc('my_credits'), 'credits')
+// streak bonus credits paid during this run (helping on a streak day pays +1, see the streak migration)
+const startedAt = new Date().toISOString()
+const bonusOf = async (u) =>
+  must(
+    await u.client.from('credit_ledger').select('amount').in('kind', ['bonus_day', 'bonus_week']).gte('created_at', startedAt),
+    'bonus',
+  ).reduce((n, r) => n + r.amount, 0)
 // Credits only move between these three, so whoever has the most sends this time and the other
 // two carry. That keeps the test repeatable without topping anyone up.
 const people = [mitu, rafi, arif]
@@ -133,8 +140,9 @@ try {
   const post = must(await sender.client.from('posts').select('status').eq('id', postId).single(), 'post')
   if (post.status !== 'done') fail(`post is ${post.status}, expected done`)
   const [s, a, b] = [await creditsOf(sender), await creditsOf(c1), await creditsOf(c2)]
-  if (s !== sender.credits - 2 || a !== c1.credits + 1 || b !== c2.credits + 1)
-    fail(`credits wrong: before ${sender.credits}/${c1.credits}/${c2.credits}, after ${s}/${a}/${b}`)
+  const [bs, ba, bb] = [await bonusOf(sender), await bonusOf(c1), await bonusOf(c2)]
+  if (s !== sender.credits - 2 + bs || a !== c1.credits + 1 + ba || b !== c2.credits + 1 + bb)
+    fail(`credits wrong: before ${sender.credits}/${c1.credits}/${c2.credits}, after ${s}/${a}/${b}, streak bonus ${bs}/${ba}/${bb}`)
   log('Delivered and paid', `${sender.name} −2, ${c1.name} +1, ${c2.name} +1`)
 } finally {
   for (const t of trips) await t.who.client.from('trips').delete().eq('id', t.id)
