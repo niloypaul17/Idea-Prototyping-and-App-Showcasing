@@ -417,7 +417,7 @@ export default function NewPost() {
 
             <Field
               label="Where"
-              hint="Tap the map to move the pin. Others see only a ~200 m area until someone accepts."
+              hint="Tap to move the pin. Others see a ~200 m area until someone accepts."
             >
               <input
                 className={inputClass}

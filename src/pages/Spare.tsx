@@ -135,8 +135,7 @@ export default function Spare() {
         </h2>
         {fits.length === 0 ? (
           <Card className="p-4 text-sm leading-5 text-ink-500">
-            No open asks you can reach and finish in {spare} minutes right now. Try a longer time,
-            or answer a quick question below.
+            Nothing fits {spare} minutes right now. Try a longer time or answer a question below.
           </Card>
         ) : (
           <div className="space-y-2.5">

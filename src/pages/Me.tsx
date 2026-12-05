@@ -138,8 +138,7 @@ export default function Me() {
           </div>
           {helps.length === 0 ? (
             <Card className="p-4 text-sm leading-5 text-ink-500">
-              Every help you give is confirmed with a QR handshake and listed here, a record you can
-              add to a CV.
+              Each help you give is confirmed by QR and listed here. Add it to your CV.
             </Card>
           ) : (
             <Card className="divide-y divide-ink-900/8">

@@ -101,8 +101,7 @@ export default function Tours() {
           <div className="h-24" />
         ) : tours.length === 0 ? (
           <EmptyState title="No tours yet">
-            Plan one and send the invite link to your friends. Finish it together and everyone earns
-            2 credits.
+            Plan one, invite friends, finish it together: 2 credits each.
           </EmptyState>
         ) : (
           <>

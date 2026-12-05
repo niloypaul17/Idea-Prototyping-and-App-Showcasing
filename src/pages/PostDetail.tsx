@@ -342,8 +342,7 @@ function Suggestions({ postId }: { postId: string }) {
         <Spinner label="Matching" />
       ) : rows.length === 0 ? (
         <p className="mt-3 text-sm leading-5 text-ink-500">
-          No one is on the way yet. Your request is live: anyone in the circle can accept it, and it
-          shows up for people who set their way past this spot.
+          No one on the way yet. Your request is live for your circle and for people passing by.
         </p>
       ) : (
         <ul className="mt-3 space-y-3">

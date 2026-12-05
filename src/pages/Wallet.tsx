@@ -44,8 +44,7 @@ export default function Wallet() {
             {profile?.credits ?? 0}
           </p>
           <p className="mt-3 text-sm leading-5 text-ink-500">
-            Earn credits by helping. Spend them when you ask. When someone accepts your request, the
-            credits are held, and they move only after the QR handshake.
+            Earn by helping, spend when you ask. Credits move only after the QR handshake.
           </p>
         </Card>
 

@@ -217,8 +217,7 @@ export default function PostOpportunity() {
         </Card>
 
         <p className="px-1 text-xs leading-5 text-ink-500">
-          Don’t ask applicants for money, and don’t put phone numbers here. Applications and CVs
-          stay private between you and the applicant.
+          No fees and no phone numbers. Applications and CVs stay between you and the applicant.
         </p>
         {error && <Notice>{error}</Notice>}
         <Button type="submit" busy={busy} className="w-full">

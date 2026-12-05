@@ -304,7 +304,7 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
         </Button>
       </Card>
       <p className="px-1 text-xs leading-5 text-ink-500">
-        Your route is private. Others only see that someone will pass their spot, with an ETA.
+        Your route is private. Others only see that someone will pass, and when.
       </p>
     </div>
   )

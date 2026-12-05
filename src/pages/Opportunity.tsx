@@ -151,8 +151,7 @@ export default function Opportunity() {
       {l.is_demo && (
         <div className="mt-3">
           <Notice tone="info">
-            This is a demo listing with a made-up organisation. You can try applying: your note is
-            saved so you can see the steps, but no CV is uploaded and nobody receives it.
+            Demo listing, made-up organisation. You can try applying; no CV is sent to anyone.
           </Notice>
         </div>
       )}
