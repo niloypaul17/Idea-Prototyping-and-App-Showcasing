@@ -46,7 +46,7 @@
   overflow: hidden;
   color: #fff;
   background:
-    radial-gradient(90% 120% at 0% 100%, rgb(109 75 216 / 0.85), transparent 60%),
+    radial-gradient(90% 120% at 0% 100%, rgb(8 92 56 / 0.9), transparent 60%), /* deep green, never purple (owner, 6 Dec) */
     radial-gradient(80% 120% at 100% 0%, rgb(255 140 60 / 0.9), transparent 60%),
     linear-gradient(120deg, #0f7a4d, #0a7bbd);
   box-shadow:
