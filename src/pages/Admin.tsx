@@ -22,8 +22,8 @@ import {
   type AdminReport,
 } from '../components/adminParts'
 
-type Tab = 'overview' | 'people' | 'circles' | 'reports'
-const TABS: Tab[] = ['overview', 'people', 'circles', 'reports']
+type Tab = 'overview' | 'people' | 'circles' | 'reports' | 'games'
+const TABS: Tab[] = ['overview', 'people', 'circles', 'reports', 'games']
 
 interface Overview {
   people: number
@@ -65,12 +65,14 @@ export default function Admin() {
             { id: 'people', label: 'People' },
             { id: 'circles', label: 'Circles' },
             { id: 'reports', label: 'Reports', count: overview?.open_reports },
+            { id: 'games', label: 'Games' },
           ]}
         />
         {tab === 'overview' && <OverviewTab overview={overview} />}
         {tab === 'people' && <People />}
         {tab === 'circles' && <Circles onChange={loadOverview} />}
         {tab === 'reports' && <Reports onChange={loadOverview} />}
+        {tab === 'games' && <GamesWatch />}
       </div>
     </div>
   )
@@ -386,6 +388,54 @@ function Reports({ onChange }: { onChange: () => void }) {
           }
         />
       ))}
+    </div>
+  )
+}
+
+// Games watch list (anti-cheat, owner 6 Dec): people with 5+ days in a row where every scored play (3+ a
+// day) got full marks. Not proof of cheating: open the person, look, and ban only if it is clearly a script.
+interface Watched {
+  user_id: string
+  full_name: string
+  days: number
+  last_day: string
+}
+
+function GamesWatch() {
+  const [rows, setRows] = useState<Watched[] | null>(null)
+  useEffect(() => {
+    void supabase.rpc('game_watch_list').then(({ data }) => setRows((data as Watched[]) ?? []))
+  }, [])
+  if (rows === null) return <Spinner />
+  return (
+    <div className="space-y-3">
+      <p className="px-1 text-[13px] leading-5 text-ink-500">
+        Full marks in every game, 5 or more days in a row. Could be a script; could be a very good player.
+      </p>
+      {rows.length === 0 ? (
+        <Card>
+          <EmptyState title="Nobody to check">No one has a run of perfect days.</EmptyState>
+        </Card>
+      ) : (
+        <Card className="divide-y divide-ink-900/8">
+          {rows.map((w) => (
+            <Link
+              key={`${w.user_id}-${w.last_day}`}
+              to={`/admin/user/${w.user_id}`}
+              className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-ink-100/40"
+            >
+              <Avatar name={w.full_name} size={36} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[15px] text-ink-950">{w.full_name || 'No name'}</p>
+                <p className="truncate text-xs text-ink-500">
+                  {w.days} perfect days in a row, last on {w.last_day}
+                </p>
+              </div>
+              <ChevronRight size={18} strokeWidth={1.5} className="shrink-0 text-ink-300" />
+            </Link>
+          ))}
+        </Card>
+      )}
     </div>
   )
 }

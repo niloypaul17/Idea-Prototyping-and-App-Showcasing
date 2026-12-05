@@ -1,15 +1,15 @@
 // One game (/games/:id). The first finished play of the day is today's scored play: its answer goes to
 // the server, which scores it (src/lib/games.ts -> Edge Function `games`). After that the game can be
 // played again for practice: a fresh random puzzle, scored here, nothing stored.
-import { lazy, Suspense, useMemo, useRef, useState, type ComponentType, type LazyExoticComponent } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType, type LazyExoticComponent } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { ArrowLeft, Award, Flame, RotateCcw, Sparkles, Wallet } from 'lucide-react'
 import { Button, Notice, Spinner } from '../components/ui'
 import { useGames } from '../hooks/useGames'
 import { gameMeta } from '../games/meta'
-import { GameError, submitGame, type SubmitResult } from '../lib/games'
+import { GameError, loadSafePuzzle, revealRound, startPlay, submitGame, type SubmitResult } from '../lib/games'
 import { badgeLabel } from '../lib/gameStreak'
-import { GAMES } from '../../supabase/functions/_shared/games/index.ts'
+import { CLIENT_GAMES, SERVER_PUZZLE } from '../games/registry'
 import { dailySeed, type GameId, type GameResult } from '../../supabase/functions/_shared/games/core.ts'
 import type { ScreenProps } from '../games/types'
 import '../games/games.css'
@@ -41,8 +41,38 @@ export default function GamePlay() {
   const playedToday = Boolean(summary?.plays_today.some((p) => p.game === id))
   const practice = practiceSeed !== null || playedToday
   const seed = practiceSeed ?? (summary && meta ? dailySeed(meta.id, summary.today) : null)
-  const def = meta ? GAMES[meta.id] : null
-  const puzzle = useMemo(() => (def && seed !== null ? def.make(seed) : null), [def, seed])
+  const def = meta ? CLIENT_GAMES[meta.id] : null
+  const fromServer = Boolean(meta && SERVER_PUZZLE.includes(meta.id))
+  const local = useMemo(() => (def && !fromServer && seed !== null ? def.make(seed) : null), [def, fromServer, seed])
+
+  // Safe or Not?: the cards come from the server without answers (practice: a random puzzle and its seed)
+  const [remote, setRemote] = useState<{ key: string; seed: number | null; puzzle: unknown } | null>(null)
+  const [remoteError, setRemoteError] = useState<string | null>(null)
+  const remoteKey = `${practice}-${round}`
+  useEffect(() => {
+    if (!fromServer || !summary) return
+    let live = true
+    loadSafePuzzle(practice)
+      .then((r) => live && setRemote({ key: remoteKey, seed: r.seed, puzzle: r.puzzle }))
+      .catch((e) => live && setRemoteError(e instanceof Error ? e.message : 'Could not load the cards.'))
+    return () => {
+      live = false
+    }
+  }, [fromServer, summary, practice, remoteKey])
+  const puzzle = fromServer ? (remote?.key === remoteKey ? remote.puzzle : null) : local
+
+  // what the server revealed round by round (Safe or Not? practice is scored from these)
+  const revealed = useRef<unknown[]>([])
+  const today = summary?.today
+  const reveal =
+    meta && today && (meta.id === 'safe-or-not' || (meta.id === 'how-far' && !practice))
+      ? async (index: number, answer: unknown) => {
+          const r = await revealRound(meta.id, index, answer, today, practice ? remote?.seed : undefined)
+          revealed.current[index] = r
+          return r
+        }
+      : undefined
+  const onStart = meta?.id === 'handshake-beat' && !practice && today ? () => startPlay(meta.id, today) : undefined
 
   if (!meta || !def) return <Navigate to="/games" replace />
   const Screen = SCREENS[meta.id]
@@ -51,9 +81,13 @@ export default function GamePlay() {
     if (!def || !puzzle || !meta || !summary || finished.current) return
     finished.current = true
     if (practice) {
-      const checked = def.check(puzzle, answer)
+      // Safe or Not?: score against the answers the server revealed
+      const full = fromServer
+        ? { cards: (puzzle as { cards: object[] }).cards.map((c, i) => ({ ...c, ...(revealed.current[i] as object) })) }
+        : puzzle
+      const checked = def.check(full, answer)
       const result: GameResult = checked
-        ? def.score(puzzle, checked)
+        ? def.score(full, checked)
         : { score: 0, max: 10, won: false, detail: 'That answer did not fit the puzzle' }
       setOutcome({ practice: true, result })
       return
@@ -78,6 +112,7 @@ export default function GamePlay() {
 
   function practiceAgain() {
     finished.current = false
+    revealed.current = []
     setSendError(null)
     setOutcome(null)
     setPracticeSeed(Math.floor(Math.random() * 2 ** 31))
@@ -114,6 +149,7 @@ export default function GamePlay() {
 
       <div className="px-4 pt-3">
         {error && <Notice>{error}</Notice>}
+        {remoteError && <Notice>{remoteError}</Notice>}
         {practice && !outcome && playedToday && practiceSeed === null && (
           <div className="mb-3">
             <Notice tone="info">You played today's puzzle. This one is for practice: it is not counted.</Notice>
@@ -128,7 +164,15 @@ export default function GamePlay() {
           <Spinner />
         ) : (
           <Suspense fallback={<Spinner />}>
-            <Screen key={`${seed}-${round}`} puzzle={puzzle} onDone={done} color={meta.color} busy={sending} />
+            <Screen
+              key={`${seed}-${round}`}
+              puzzle={puzzle}
+              onDone={done}
+              color={meta.color}
+              busy={sending}
+              reveal={reveal}
+              onStart={onStart}
+            />
           </Suspense>
         )}
       </div>

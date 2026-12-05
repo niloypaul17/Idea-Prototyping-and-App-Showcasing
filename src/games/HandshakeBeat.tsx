@@ -11,7 +11,9 @@ import type { ScreenProps } from './types'
 const MAX_TAPS = 40
 type Mark = { text: string; tone: 'perfect' | 'good' | 'miss'; n: number }
 
-export default function HandshakeBeat({ puzzle, onDone, color, busy }: ScreenProps<BeatPuzzle, number[]>) {
+export default function HandshakeBeat({ puzzle, onDone, color, busy, onStart }: ScreenProps<BeatPuzzle, number[]>) {
+  const [starting, setStarting] = useState(false)
+  const [startError, setStartError] = useState<string | null>(null)
   const [phase, setPhase] = useState<'ready' | 'playing' | 'over'>('ready')
   const [mark, setMark] = useState<Mark | null>(null)
   const [hits, setHits] = useState(0)
@@ -84,7 +86,20 @@ export default function HandshakeBeat({ puzzle, onDone, color, busy }: ScreenPro
     return () => window.removeEventListener('keydown', key)
   }, [phase, tap])
 
-  function begin() {
+  async function begin() {
+    // a scored play: the server notes the start time first (a play can't come back faster than the song)
+    if (onStart) {
+      setStarting(true)
+      setStartError(null)
+      try {
+        await onStart()
+      } catch (e) {
+        setStartError(e instanceof Error ? e.message : 'Could not start. Try again.')
+        return
+      } finally {
+        setStarting(false)
+      }
+    }
     taps.current = []
     used.current = new Set()
     setHits(0)
@@ -138,9 +153,12 @@ export default function HandshakeBeat({ puzzle, onDone, color, busy }: ScreenPro
       </button>
 
       {phase === 'ready' && (
-        <Button className="mt-4 w-full" onClick={begin}>
-          Start
-        </Button>
+        <>
+          {startError && <p className="mt-3 text-[15px] text-urgent" role="alert">{startError}</p>}
+          <Button className="mt-4 w-full" onClick={() => void begin()} busy={starting}>
+            Start
+          </Button>
+        </>
       )}
       {phase === 'over' && (
         <Button className="mt-4 w-full" onClick={() => onDone([...taps.current])} busy={busy}>

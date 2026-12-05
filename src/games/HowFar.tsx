@@ -7,8 +7,10 @@ import { Button } from '../components/ui'
 import type { HowFarPuzzle } from '../../supabase/functions/_shared/games/how-far.ts'
 import type { ScreenProps } from './types'
 
-export default function HowFar({ puzzle, onDone, color, busy }: ScreenProps<HowFarPuzzle, number[]>) {
+export default function HowFar({ puzzle, onDone, color, busy, reveal }: ScreenProps<HowFarPuzzle, number[]>) {
   const [guesses, setGuesses] = useState<number[]>([])
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const [guess, setGuess] = useState(5)
   const [shown, setShown] = useState(false)
   const i = shown ? guesses.length - 1 : guesses.length
@@ -18,8 +20,22 @@ export default function HowFar({ puzzle, onDone, color, busy }: ScreenProps<HowF
   const b: [number, number] = [round.b.lat, round.b.lng]
   const off = shown ? Math.round((Math.abs(guesses[i] - round.km) / round.km) * 100) : 0
 
-  function submit() {
-    setGuesses((g) => [...g, Math.round(guess * 10) / 10])
+  async function submit() {
+    const g = Math.round(guess * 10) / 10
+    // today's play: the guess is saved on the server first, so it can't change after the answer shows
+    if (reveal) {
+      setSaving(true)
+      setSaveError(null)
+      try {
+        await reveal(guesses.length, g)
+      } catch (e) {
+        setSaveError(e instanceof Error ? e.message : 'Could not save your guess. Try again.')
+        return
+      } finally {
+        setSaving(false)
+      }
+    }
+    setGuesses((all) => [...all, g])
     setShown(true)
   }
   function next() {
@@ -85,7 +101,8 @@ export default function HowFar({ puzzle, onDone, color, busy }: ScreenProps<HowF
             className="mt-2 h-10 w-full"
             style={{ accentColor: color }}
           />
-          <Button className="mt-3 w-full" onClick={submit}>
+          {saveError && <p className="mt-2 text-[15px] text-urgent" role="alert">{saveError}</p>}
+          <Button className="mt-3 w-full" onClick={() => void submit()} busy={saving}>
             Guess
           </Button>
         </div>

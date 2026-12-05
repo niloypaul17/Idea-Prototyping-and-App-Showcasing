@@ -1,7 +1,8 @@
 // Handshake Beat: two hands swing toward each other on a beat that speeds up. Tap the moment they meet.
 // 20 beats; within 60 ms is perfect (1), within 140 ms good (0.6), else a miss. 14 hits or more wins.
 // A timing game can't be fully proven on the server: it still replays the taps against the day's beats,
-// and refuses impossible ones (too many, out of order, or every tap exactly on the beat).
+// and refuses impossible ones (too many, out of order, every tap exactly on the beat, taps too even to be a
+// person, or sent back sooner than the song lasts: see tooPerfect and realTimeOk).
 // Tested in tests/game-handshake-beat.test.ts.
 import { isNumArray, rng, type GameDef } from './core.ts'
 
@@ -34,6 +35,32 @@ export function judgeTaps(beats: number[], taps: number[]) {
   return { perfect, good, miss: beats.length - perfect - good }
 }
 
+// A script taps a fixed delay after every beat; people wobble by tens of ms. If 10 or more taps hit a
+// beat and their offsets (tap - beat) spread by less than 5 ms (standard deviation), it is not a person.
+export function tooPerfect(beats: number[], taps: number[]): boolean {
+  const offsets: number[] = []
+  const used = new Set<number>()
+  for (const b of beats) {
+    let best = -1
+    taps.forEach((t, i) => {
+      if (!used.has(i) && Math.abs(t - b) <= GOOD_MS && (best < 0 || Math.abs(t - b) < Math.abs(taps[best] - b))) best = i
+    })
+    if (best >= 0) {
+      used.add(best)
+      offsets.push(taps[best] - b)
+    }
+  }
+  if (offsets.length < 10) return false
+  const mean = offsets.reduce((s, o) => s + o, 0) / offsets.length
+  const sd = Math.sqrt(offsets.reduce((s, o) => s + (o - mean) ** 2, 0) / offsets.length)
+  return sd < 5
+}
+
+// The server notes when a scored play starts. Sending it back sooner than the song lasts means nobody
+// played it; much later (15 min) means the start belongs to an old try. 1 s slack for clocks and network.
+export const realTimeOk = (p: BeatPuzzle, elapsedMs: number) =>
+  elapsedMs >= p.endMs - 1000 && elapsedMs <= 15 * 60_000
+
 export const handshakeBeat: GameDef<BeatPuzzle, number[]> = {
   id: 'handshake-beat',
   make(seed) {
@@ -51,6 +78,7 @@ export const handshakeBeat: GameDef<BeatPuzzle, number[]> = {
     // a person is never exactly on every beat
     const exact = answer.filter((t) => p.beats.includes(t)).length
     if (answer.length >= 10 && exact === answer.length) return null
+    if (tooPerfect(p.beats, answer)) return null
     return answer
   },
   score(p, taps) {

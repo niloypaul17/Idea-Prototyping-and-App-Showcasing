@@ -7,7 +7,7 @@
 import { loadEnv, demoUser, must } from './lib/env.mjs'
 import { GAMES } from '../supabase/functions/_shared/games/index.ts'
 import { dailySeed, dhakaDay } from '../supabase/functions/_shared/games/core.ts'
-import { BEST } from './lib/game-answers.mjs'
+import { BEST, playLikeTheApp } from './lib/game-answers.mjs'
 
 const env = loadEnv()
 const log = (step, detail = '') => console.log(`✔ ${step}${detail ? `: ${detail}` : ''}`)
@@ -25,7 +25,7 @@ const day = dhakaDay()
 for (const [id, def] of Object.entries(GAMES)) {
   const puzzle = def.make(dailySeed(id, day))
   const best = BEST[id](puzzle)
-  const first = await play(id, best)
+  const first = await playLikeTheApp(rafi.client, id, puzzle, best)
   if (first.error) fail(`${id}: ${first.error.message}`)
   const r = first.data
   if (r.day !== day) fail(`${id}: server day ${r.day} is not ${day} (time zones?)`)

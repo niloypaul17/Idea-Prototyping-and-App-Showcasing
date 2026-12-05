@@ -85,3 +85,18 @@ export const isIntArray = (v: unknown, maxLen: number): v is number[] =>
   Array.isArray(v) && v.length <= maxLen && v.every((x) => Number.isInteger(x))
 export const isNumArray = (v: unknown, maxLen: number): v is number[] =>
   Array.isArray(v) && v.length <= maxLen && v.every((x) => typeof x === 'number' && Number.isFinite(x))
+
+// --- anti-cheat (owner, 6 Dec) ---
+
+// Practice puzzles come from the server with a random seed, never the scored daily one (else a practice
+// reveal would hand out today's answers).
+export const practiceSeedOk = (game: GameId, seed: number, day: string) =>
+  Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff && seed !== dailySeed(game, day)
+
+// One answer per round, saved on the server before that round's answer is shown. They come in order,
+// and a revealed answer can't change (the same one again is fine). Returns the new list, or null.
+export function lockAnswer<T>(saved: T[], index: number, answer: T): T[] | null {
+  if (!Number.isInteger(index) || index < 0 || index > saved.length) return null
+  if (index < saved.length) return JSON.stringify(saved[index]) === JSON.stringify(answer) ? saved : null
+  return [...saved, answer]
+}

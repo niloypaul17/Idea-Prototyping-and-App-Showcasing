@@ -1,6 +1,7 @@
 // One quick phone screenshot of one page, to check a change on the live site.
 // Run: node scripts/shot.mjs <url> <out.png> [selector to scroll to] [width]
-//   Signs in as the demo user Mitu first when the url is not /about, /terms or /welcome.
+//   Signs in as the demo user Mitu first when the url is not /about, /terms or /welcome
+//   (or as SHOT_AS=<demo email>, e.g. arnob.admin@haatmilao.test for the admin panel).
 //   Also reports whether the page scrolls sideways.
 import { existsSync } from 'node:fs'
 import { chromium } from 'playwright-core'
@@ -30,7 +31,7 @@ if (!/\/(about|terms|welcome)/.test(url)) {
   await page.goto(`${base}/login`)
   await page.getByRole('button', { name: 'I understand' }).click({ timeout: 4000 }).catch(() => {})
   await page.getByRole('button', { name: /with email/ }).click()
-  await page.fill('input[type=email]', 'mitu.demo@haatmilao.test')
+  await page.fill('input[type=email]', process.env.SHOT_AS ?? 'mitu.demo@haatmilao.test') // SHOT_AS=<email> to sign in as someone else
   await page.fill('input[type=password]', env.DEMO_PASSWORD)
   await page.click('button[type=submit]')
   await page.waitForURL(`${base}/`)

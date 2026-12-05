@@ -3,6 +3,7 @@
 // (migration 20261208090000_games.sql).
 import { supabase } from './supabase'
 import type { GameId, GameResult } from '../../supabase/functions/_shared/games/core.ts'
+import type { PublicSafePuzzle } from '../../supabase/functions/_shared/games/safe-or-not-rules.ts'
 
 export type StoredPlay = { score: number; max: number; won: boolean; points: number }
 export type SubmitResult = {
@@ -47,15 +48,39 @@ async function messageOf(error: unknown, fallback: string) {
   return fallback
 }
 
-// `day` = the Dhaka day whose puzzle was shown; the server refuses it (409) if midnight passed meanwhile
-export async function submitGame(game: GameId, answer: unknown, day: string): Promise<SubmitResult> {
-  const { data, error } = await supabase.functions.invoke('games', { body: { game, answer, day } })
+// one call to the games function; its error message and status become a GameError
+async function callGames<T>(body: Record<string, unknown>, fallback: string): Promise<T> {
+  const { data, error } = await supabase.functions.invoke('games', { body })
   if (error) {
     const status = (error as { context?: Response }).context?.status
-    throw new GameError(await messageOf(error, 'Could not save your play. Check your connection and try again.'), status)
+    throw new GameError(await messageOf(error, fallback), status)
   }
-  return data as SubmitResult
+  return data as T
 }
+
+// `day` = the Dhaka day whose puzzle was shown; the server refuses it (409) if midnight passed meanwhile
+export const submitGame = (game: GameId, answer: unknown, day: string) =>
+  callGames<SubmitResult>({ game, answer, day }, 'Could not save your play. Check your connection and try again.')
+
+// Anti-cheat (owner, 6 Dec). Safe or Not? cards without answers; practice = a random puzzle (with its seed).
+export const loadSafePuzzle = (practice: boolean) =>
+  callGames<{ day: string; seed: number | null; puzzle: PublicSafePuzzle }>(
+    { op: 'puzzle', game: 'safe-or-not', practice },
+    'Could not load the cards. Check your connection and try again.',
+  )
+
+// Save one round's answer (today's play) and get what to show; `seed` only for practice (nothing saved)
+export const revealRound = (game: GameId, index: number, answer: unknown, day: string, seed?: number | null) =>
+  callGames<{ reveal: unknown }>(
+    { op: 'reveal', game, index, answer, day, ...(seed != null ? { seed } : {}) },
+    'Could not check your answer. Try again.',
+  ).then((r) => r.reveal)
+
+// Handshake Beat: the server notes when today's scored play starts
+export const startPlay = (game: GameId, day: string) =>
+  callGames<{ ok: boolean }>({ op: 'start', game, day }, 'Could not start. Check your connection and try again.').then(
+    () => undefined,
+  )
 
 export async function loadSummary(): Promise<GameSummary | null> {
   const { data, error } = await supabase.rpc('my_game_summary')

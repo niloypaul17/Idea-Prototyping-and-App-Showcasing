@@ -1,21 +1,41 @@
 // Safe or Not? screen: one situation at a time. Choose Safe or Not safe, see whether you were right and a
-// one-line tip, then the next one. After five, the answers go to GamePlay (rules: safe-or-not.ts).
+// one-line tip, then the next one. After five, the answers go to GamePlay (rules: safe-or-not-rules.ts).
+// The app never has the answers (anti-cheat, owner 6 Dec): the cards come without them, and each answer
+// and tip comes from the server (`reveal`) after your pick is saved there.
 import { useState } from 'react'
 import { Check, ShieldAlert, ShieldCheck, X } from 'lucide-react'
 import { Button } from '../components/ui'
-import type { SafeAnswer, SafePuzzle } from '../../supabase/functions/_shared/games/safe-or-not.ts'
+import type {
+  PublicSafePuzzle,
+  SafeAnswer,
+  SafeReveal,
+} from '../../supabase/functions/_shared/games/safe-or-not-rules.ts'
 import type { ScreenProps } from './types'
 
-export default function SafeOrNot({ puzzle, onDone, color, busy }: ScreenProps<SafePuzzle, SafeAnswer>) {
+export default function SafeOrNot({ puzzle, onDone, color, busy, reveal }: ScreenProps<PublicSafePuzzle, SafeAnswer>) {
   const [answers, setAnswers] = useState<boolean[]>([])
+  const [truth, setTruth] = useState<SafeReveal[]>([]) // what the server revealed, card by card
   const [shown, setShown] = useState(false) // the current card's answer is revealed
+  const [asking, setAsking] = useState(false)
+  const [askError, setAskError] = useState<string | null>(null)
   const i = shown ? answers.length - 1 : answers.length
-  const card = puzzle.cards[i]
+  const card = { ...puzzle.cards[i], ...truth[i] }
   const last = answers.length === puzzle.cards.length
 
-  function choose(safe: boolean) {
-    setAnswers((a) => [...a, safe])
-    setShown(true)
+  async function choose(safe: boolean) {
+    if (!reveal || asking) return
+    setAsking(true)
+    setAskError(null)
+    try {
+      const r = (await reveal(answers.length, safe)) as SafeReveal
+      setTruth((t) => [...t, r])
+      setAnswers((a) => [...a, safe])
+      setShown(true)
+    } catch (e) {
+      setAskError(e instanceof Error ? e.message : 'Could not check your answer. Try again.')
+    } finally {
+      setAsking(false)
+    }
   }
   function next() {
     if (last) onDone(answers)
@@ -27,14 +47,14 @@ export default function SafeOrNot({ puzzle, onDone, color, busy }: ScreenProps<S
   return (
     <div>
       <ol className="flex gap-1.5" aria-label="Progress">
-        {puzzle.cards.map((c, k) => (
+        {puzzle.cards.map((_, k) => (
           <li
             key={k}
             className="h-1.5 flex-1 rounded-full"
             style={{
               background:
                 k < answers.length
-                  ? answers[k] === c.safe
+                  ? answers[k] === truth[k]?.safe
                     ? 'var(--color-accent)'
                     : 'var(--color-urgent)'
                   : k === i
@@ -66,19 +86,22 @@ export default function SafeOrNot({ puzzle, onDone, color, busy }: ScreenProps<S
         )}
       </article>
 
+      {askError && <p className="mt-3 text-[15px] text-urgent" role="alert">{askError}</p>}
       <div className="mt-4 grid grid-cols-2 gap-2.5">
         {!shown ? (
           <>
             <button
               type="button"
-              onClick={() => choose(true)}
+              onClick={() => void choose(true)}
+              disabled={asking}
               className="flex h-16 items-center justify-center gap-2 rounded-[18px] bg-accent text-[17px] font-semibold text-white active:scale-[0.98]"
             >
               <ShieldCheck size={22} strokeWidth={1.75} /> Safe
             </button>
             <button
               type="button"
-              onClick={() => choose(false)}
+              onClick={() => void choose(false)}
+              disabled={asking}
               className="flex h-16 items-center justify-center gap-2 rounded-[18px] bg-urgent text-[17px] font-semibold text-white active:scale-[0.98]"
             >
               <ShieldAlert size={22} strokeWidth={1.75} /> Not safe
