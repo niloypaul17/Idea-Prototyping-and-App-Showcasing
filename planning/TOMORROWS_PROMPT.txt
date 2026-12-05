@@ -7,8 +7,7 @@ We are continuing "Haatmilao" (হাত মেলাও, "shake hands") for JAR
 GitHub: https://github.com/niloypaul17/Idea-Prototyping-and-App-Showcasing  ·  Live: https://haatmilao.vercel.app
 
 >>> START OF SESSION: read, turn on the skills (below), say where we are in a few lines, then ASK ME:
->>>   (a) OK to apply the two security fixes in docs/security/REPORT.md (security headers / CSP, and limiting
->>>       the Edge Functions' CORS to the app's own address)?
+>>>   (a) did the ZAP scan run, and what is left on my list (STATUS.md -> Waiting on the user)?
 >>> Don't build before I answer.
 
 DONE 6 DEC (plan planning/plans/2026-12-06-security-design-anticheat.md; all deployed and pushed)
@@ -33,10 +32,10 @@ DONE 6 DEC (plan planning/plans/2026-12-06-security-design-anticheat.md; all dep
   sidebar repeats (no My way card, no ring).
 
 AFTER THAT (deadline order)
-- Apply the approved security fixes, re-run `npm run security` and every e2e script, check all screens live.
+- Security fixes are live (6 Dec evening). Read ZAP's report once the owner has run it; fix anything real.
 - Optional: new mockup board for the new logo (brand/board still shows the old mark).
-- /unslop pass on the other screens; re-run the AI evaluation; README as a short project report; real-phone
-  test and a small user test; demo video; Google Drive folder; submission.
+- Done 6 Dec: /unslop polish, AI evaluation 24/24, README report. Left: real-phone test and a small user test
+  (owner), demo video, Google Drive folder, pitch rehearsal, submission.
 
 FIRST
 1. `git pull` (the repo also gets updates from teammates and other sessions).

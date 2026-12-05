@@ -51,7 +51,7 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] Fix (4 Dec, 3rd round): smaller oval lens; Back plays the sign-in transition backwards; lens copy's cards no longer leak through
 - [x] Fix (4 Dec, 2nd round): PC lens no longer a "camera lens" (reduce-motion froze it), ring turns, fold plays, logo flies into the ring, phone taps on Sign in / up not blocked, email sheet ✕ works and the ring no longer covers it
 - [x] Fix (4 Dec, owner feedback): lens is now a soft liquid blob with a thin clear-glass rim; sign in / up transition is a fold (cards → tiles on a spinning ring) then a glide onto the sign-in ring
-- [ ] `/unslop` pass on every screen; check at 375px and 414px (first check done 3 Dec: no sideways scroll, screenshots in `docs/screenshots/`; full pass after the innovations)
+- [x] `/unslop` pass on every screen (polish pass 6 Dec: 3 small fixes, no heavy slop left); check at 375px and 414px (first check done 3 Dec: no sideways scroll, screenshots in `docs/screenshots/`; full pass after the innovations)
 - [x] Works on every device and browser: phone design kept at 375–414 px, side nav + list/map split on tablets and laptops (3 Dec)
 - [x] App reloads itself into new versions after a deploy (3 Dec)
 - [x] Minigames (5 Dec): six daily games, game streak (wins only), points, badges, weekly circle leaderboard, +1 credit per 7 game days; eye-catching Games card on Home; glowing Active now with a glowing dot
@@ -64,7 +64,7 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] Games anti-cheat 1, 2, 4, 5 with unit, SQL and e2e tests (6 Dec)
 - [x] Free security scanners (`npm run security`) + `docs/security/REPORT.md` (6 Dec)
 - [x] Security headers + CORS fixes applied and checked live (6 Dec)
-- [ ] ZAP scan on localhost (owner starts `npm run preview`)
+- [ ] ZAP scan on localhost (owner starts the preview: `npm run build; if ($?) { npm run preview }`)
 - [x] New main logo (B v2) + original AI icon everywhere; floating bars with a shrinking bottom bar; ring back on phone Home; no sidebar repeats on laptop Home (6 Dec)
 
 ## Next: the innovations (Tier 2, in this order)

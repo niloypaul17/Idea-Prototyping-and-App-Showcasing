@@ -142,7 +142,7 @@ function BottomNav() {
                   {/* the label folds away while the bar is small */}
                   <span
                     aria-hidden
-                    className={`overflow-hidden leading-4 transition-all duration-200 motion-reduce:transition-none ${
+                    className={`overflow-hidden leading-4 transition-[opacity,max-height,margin] duration-200 motion-reduce:transition-none ${
                       compact ? 'max-h-0 opacity-0' : 'mt-0.5 max-h-4 opacity-100'
                     }`}
                   >

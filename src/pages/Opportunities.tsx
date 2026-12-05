@@ -114,7 +114,7 @@ export default function Opportunities() {
           <div className="opp-flow px-4 md:px-6">
             {featured.map((l) => (
               <Link key={l.id} to={`/opportunities/${l.id}`} className="opp-feature">
-                <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-white/85 uppercase">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-white/85">
                   <Pin size={13} strokeWidth={2} aria-hidden /> Featured
                   {l.is_demo && <span className="opp-demo-dark">Demo</span>}
                 </span>

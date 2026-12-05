@@ -249,7 +249,7 @@ function QuestionCard({
           Close my question
         </button>
       ) : answered ? (
-        <p className="mt-2.5 text-xs text-ink-500">You answered. Thank you!</p>
+        <p className="mt-2.5 text-xs text-ink-500">You answered. Thank you.</p>
       ) : (
         <div className="mt-3">
           <div className="flex flex-wrap gap-1.5">

@@ -67,6 +67,11 @@ delete from public.app_admins where email like '%.admin@haatmilao.test';
 
 ## Built and working
 
+- **6 Dec (evening): security fixes live** (`docs/security/REPORT.md` findings 1, 3, 7 fixed and verified):
+  security headers + CSP, CORS only for the app (`withCors`, `tests/cors.test.ts`), no CDN worker for photos.
+  Ring on Home on every screen size. README is now the project report. AI evaluation re-run: 24/24, median 3.3 s.
+  `scripts/shot.mjs` prints browser errors (a CSP block would show there). 136 unit tests.
+
 - **6 Dec (later): owner's follow-ups**: new logo "Finder handshake" everywhere (`Logo.tsx` `LOGO_PATHS`, favicon,
   `public/icons/*-v3.png`, brand/); original Haatmilao AI icon (`AiGlyph` in `NowGlyphs.tsx`); floating rounded phone
   bars, the bottom one shrinks while scrolling down (`useCompactOnScroll`); Home ring back on phones; laptop Home
@@ -282,9 +287,7 @@ delete from public.app_admins where email like '%.admin@haatmilao.test';
 
 ## Waiting on the user
 
-- [ ] OK (or not) for the two proposed security fixes in `docs/security/REPORT.md`: security headers (CSP etc.) and
-      Edge Function CORS limited to the app's own address
-- [ ] Run ZAP once: `npm run build && npm run preview` in a terminal, then `npm run security` in another
+- [ ] Run ZAP once: in PowerShell `npm run build; if ($?) { npm run preview }`, leave it open, then `npm run security` in a second terminal
 
 - [ ] Groq API key → Supabase **Edge Functions → Secrets** as `GROQ_API_KEY` (steps in TOMORROWS_PROMPT.txt)
 - [ ] Supabase **Authentication → URL Configuration**: Site URL `https://haatmilao.vercel.app`; redirect URLs
