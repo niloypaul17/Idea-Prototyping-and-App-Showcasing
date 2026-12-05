@@ -112,7 +112,7 @@ function GameGrid({ s }: { s: GameSummary }) {
                 <span className="mt-2 text-[15px] font-semibold leading-5 text-ink-950">{g.title}</span>
                 <span className="mt-0.5 flex-1 text-[12px] leading-4 text-ink-500">{g.rule}</span>
                 <span
-                  className={`mt-2 inline-flex h-7 items-center gap-1 self-start rounded-full px-2.5 text-[12px] font-semibold ${
+                  className={`mt-2 inline-flex h-7 items-center gap-1 self-start rounded-md px-2.5 text-[12px] font-semibold ${
                     play
                       ? play.won
                         ? 'bg-accent-tint text-accent-strong'

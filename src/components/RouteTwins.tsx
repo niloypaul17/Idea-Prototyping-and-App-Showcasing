@@ -170,7 +170,7 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
                       <p className="truncate text-[15px] font-medium text-ink-950">
                         {t.full_name ?? t.first_name}
                         {t.link_status === 'accepted' && (
-                          <span className="ml-2 rounded-full bg-accent-tint px-2 py-0.5 text-[11px] font-semibold text-accent-strong">
+                          <span className="ml-2 rounded-md bg-accent-tint px-2 py-0.5 text-[11px] font-semibold text-accent-strong">
                             Route Twin
                           </span>
                         )}

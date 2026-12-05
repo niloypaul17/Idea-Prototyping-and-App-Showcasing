@@ -106,7 +106,7 @@ export default function Opportunity() {
       <div className="mb-3 flex items-center justify-between">
         <button
           onClick={() => navigate(-1)}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full px-2 text-sm text-ink-700 hover:bg-ink-100"
+          className="inline-flex h-9 items-center gap-1.5 rounded-[10px] px-2 text-sm text-ink-700 hover:bg-ink-100"
         >
           <ArrowLeft size={17} strokeWidth={1.75} /> Back
         </button>
@@ -136,7 +136,7 @@ export default function Opportunity() {
         {facts.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
             {facts.map((f) => (
-              <span key={f} className="rounded-full bg-ink-100 px-2.5 py-1 text-xs text-ink-700">
+              <span key={f} className="rounded-md bg-ink-100 px-2.5 py-1 text-xs text-ink-700">
                 {f}
               </span>
             ))}
@@ -388,7 +388,7 @@ function PosterPanel({
                 {a.cv_path && (
                   <button
                     onClick={() => openCv(a)}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent-tint px-3 text-[13px] font-medium text-accent-strong"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-accent-tint px-3 text-[13px] font-medium text-accent-strong"
                   >
                     <FileText size={15} strokeWidth={1.75} /> CV
                   </button>

@@ -480,7 +480,7 @@ function CheckTab({
                 {i.text}
               </span>
               {i.assigned_to && (
-                <span className="shrink-0 rounded-full bg-accent-tint px-2 py-0.5 text-[11px] font-medium text-accent-strong">
+                <span className="shrink-0 rounded-md bg-accent-tint px-2 py-0.5 text-[11px] font-medium text-accent-strong">
                   {names[i.assigned_to] ?? 'Someone'}
                 </span>
               )}

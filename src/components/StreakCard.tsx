@@ -103,7 +103,7 @@ export function StreakChip({ className = '' }: { className?: string }) {
   return (
     <Link
       to="/wallet"
-      className={`flex h-8 items-center gap-1 rounded-full bg-ink-100/70 px-2.5 text-[13px] font-semibold tabular-nums text-ink-950 ${className}`}
+      className={`flex h-8 items-center gap-1 rounded-[10px] bg-ink-100/70 px-2.5 text-[13px] font-semibold tabular-nums text-ink-950 ${className}`}
       aria-label={`Helping streak: ${s.streak} days in a row`}
     >
       <Flame

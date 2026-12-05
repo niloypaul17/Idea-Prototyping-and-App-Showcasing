@@ -85,7 +85,7 @@ export default function Home() {
           {/* Spare Minutes: "I have 15 minutes here" -> asks that fit, quick place questions */}
           <Link
             to="/spare"
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent-tint px-3 text-[13px] font-medium text-accent-strong"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-accent-tint px-3 text-[13px] font-medium text-accent-strong"
           >
             <Timer size={15} strokeWidth={1.9} /> Spare minutes
           </Link>

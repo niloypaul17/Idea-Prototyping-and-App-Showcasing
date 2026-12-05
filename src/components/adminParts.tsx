@@ -165,7 +165,7 @@ export function ReportCard({
   return (
     <Card className="p-4">
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-500">
-        <span className="rounded-full bg-ink-100 px-2 py-0.5 font-medium text-ink-700">{what}</span>
+        <span className="rounded-md bg-ink-100 px-2 py-0.5 font-medium text-ink-700">{what}</span>
         {r.target_name ?? 'Someone'}
         {showCircle && r.circle_name && ` · ${r.circle_name}`}
         <span className="ml-auto">
@@ -177,7 +177,7 @@ export function ReportCard({
       </blockquote>
       <p className="mt-2.5 flex flex-wrap gap-1.5">
         {r.reasons.map((x) => (
-          <span key={x} className="rounded-full bg-urgent-tint px-2 py-0.5 text-xs text-urgent">
+          <span key={x} className="rounded-md bg-urgent-tint px-2 py-0.5 text-xs text-urgent">
             {reasonLabel(x)}
           </span>
         ))}

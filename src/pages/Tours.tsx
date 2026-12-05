@@ -28,7 +28,7 @@ export function TourStatus({ tour }: { tour: Pick<Tour, 'start_date' | 'end_date
           : [days === 1 ? 'Tomorrow' : `In ${days} days`, false]
   return (
     <span
-      className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+      className={`shrink-0 rounded-md px-2.5 py-1 text-[11px] font-semibold ${
         strong ? 'bg-accent-tint text-accent-strong' : 'bg-ink-100 text-ink-700'
       }`}
     >
@@ -71,7 +71,7 @@ export default function Tours() {
         title="Tours"
         subtitle="Plan a trip with friends"
         action={
-          <Link to="/tours/new" className="btn-primary h-10 shrink-0 rounded-full px-4 text-sm">
+          <Link to="/tours/new" className="btn-primary h-10 shrink-0 rounded-[10px] px-4 text-sm">
             <Plus size={16} strokeWidth={2} /> Plan a tour
           </Link>
         }

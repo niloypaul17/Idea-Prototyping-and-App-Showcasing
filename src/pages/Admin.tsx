@@ -235,14 +235,14 @@ function People() {
                 </p>
                 <p className="truncate text-xs text-ink-500">
                   {plural(p.circles, 'circle')} · {plural(p.posts, 'post')} · helped {p.helps_given}
-                  {p.rating != null && ` · ${p.rating}★`}
+                  {p.rating != null && ` · rated ${p.rating}`}
                 </p>
               </div>
               {p.banned ? (
-                <span className="shrink-0 rounded-full bg-urgent-tint px-2 py-0.5 text-xs text-urgent">Banned</span>
+                <span className="shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 text-xs text-urgent">Banned</span>
               ) : (
                 p.open_reports > 0 && (
-                  <span className="shrink-0 rounded-full bg-urgent-tint px-2 py-0.5 font-mono text-xs text-urgent">
+                  <span className="shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 font-mono text-xs text-urgent">
                     {p.open_reports} {p.open_reports === 1 ? 'report' : 'reports'}
                   </span>
                 )
@@ -295,7 +295,7 @@ function Circles({ onChange }: { onChange: () => void }) {
                 </p>
               </div>
               {c.open_reports > 0 && (
-                <span className="shrink-0 rounded-full bg-urgent-tint px-2 py-0.5 font-mono text-xs text-urgent">
+                <span className="shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 font-mono text-xs text-urgent">
                   {c.open_reports} open
                 </span>
               )}

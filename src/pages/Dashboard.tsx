@@ -312,7 +312,7 @@ function Panel({
         </span>
         <h2 className="text-[15px] font-semibold text-ink-950">{title}</h2>
         {count && (
-          <span className="rounded-full bg-ink-100 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-ink-700">
+          <span className="rounded-md bg-ink-100 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-ink-700">
             {count}
           </span>
         )}
@@ -365,7 +365,7 @@ function PostRow({ post, distance }: { post: Post; distance?: number }) {
           <span className="shrink-0">{timeAgo(post.created_at)}</span>
         </span>
       </span>
-      <span className="shrink-0 rounded-full bg-accent-tint px-2 py-1 text-[11px] font-semibold tabular-nums text-accent-strong">
+      <span className="shrink-0 rounded-md bg-accent-tint px-2 py-1 text-[11px] font-semibold tabular-nums text-accent-strong">
         {post.credits} {post.credits === 1 ? 'credit' : 'credits'}
       </span>
     </Link>

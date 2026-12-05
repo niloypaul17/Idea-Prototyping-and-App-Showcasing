@@ -338,7 +338,7 @@ export function FeatureRing({
                   </span>
                   <span className="text-[12px] font-medium text-ink-700">{f.label}</span>
                   {f.soon && (
-                    <span className="ml-auto rounded-full bg-ink-100 px-2 py-0.5 text-[11px] text-ink-500">
+                    <span className="ml-auto rounded-md bg-ink-100 px-2 py-0.5 text-[11px] text-ink-500">
                       Coming soon
                     </span>
                   )}
@@ -351,7 +351,7 @@ export function FeatureRing({
                 </div>
                 <p className="mt-2.5 text-[13px] leading-[18px] text-ink-500">{f.line}</p>
                 {link && (
-                  <span className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-3 text-[13px] font-medium text-white">
+                  <span className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-accent px-3 text-[13px] font-medium text-white">
                     {link.cta} <ArrowRight size={14} strokeWidth={2} />
                   </span>
                 )}

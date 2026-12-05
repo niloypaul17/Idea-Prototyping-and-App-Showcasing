@@ -54,7 +54,7 @@ export function RouteScene() {
         style={{ offsetPath: `path("${route}")` }}
       />
       <span
-        className="fx-pop absolute right-1 bottom-2 rounded-full bg-surface px-2 py-1 font-mono text-[11px] text-accent-strong shadow-sm"
+        className="fx-pop absolute right-1 bottom-2 rounded-md bg-surface px-2 py-1 font-mono text-[11px] text-accent-strong shadow-sm"
         style={d(1300)}
       >
         8 min · on your way
@@ -73,7 +73,7 @@ export function WriterScene() {
         {['Study help', '15 min', '1 credit', 'AIUB library'].map((t, i) => (
           <span
             key={t}
-            className="fx-pop rounded-full bg-accent-tint px-2 py-1 text-[11px] font-medium text-accent-strong"
+            className="fx-pop rounded-md bg-accent-tint px-2 py-1 text-[11px] font-medium text-accent-strong"
             style={d(1500 + i * 140)}
           >
             {t}
@@ -160,7 +160,7 @@ export function ProofScene() {
         {['Figma', 'Study help', 'On time', 'Verified by QR'].map((t, i) => (
           <span
             key={t}
-            className="fx-pop inline-flex items-center gap-1 rounded-full bg-surface px-2 py-1 text-[11px] font-medium text-ink-700 shadow-sm"
+            className="fx-pop inline-flex items-center gap-1 rounded-md bg-surface px-2 py-1 text-[11px] font-medium text-ink-700 shadow-sm"
             style={d(500 + i * 180)}
           >
             {i === 3 && <BadgeCheck size={12} strokeWidth={2} className="text-accent" />}
@@ -175,7 +175,7 @@ export function ProofScene() {
 export function BloodScene() {
   return (
     <div className="w-full flex flex-col justify-center gap-2 px-3" style={{ height: H }}>
-      <p className="inline-flex items-center gap-1.5 self-start rounded-full bg-urgent-tint px-2.5 py-1 text-[12px] font-medium text-urgent">
+      <p className="inline-flex items-center gap-1.5 self-start rounded-md bg-urgent-tint px-2.5 py-1 text-[12px] font-medium text-urgent">
         <Droplet size={13} strokeWidth={2} className="fx-beat" />
         Urgent · O+ · Square Hospital
       </p>
@@ -238,7 +238,7 @@ export function SpareScene() {
         <p className="font-mono text-[22px] font-medium leading-7 text-ink-950">10 min</p>
         <p className="text-[12px] text-ink-500">free at AIUB library</p>
         <p
-          className="fx-pop mt-1.5 inline-block rounded-full bg-accent-tint px-2 py-1 text-[11px] font-medium text-accent-strong"
+          className="fx-pop mt-1.5 inline-block rounded-md bg-accent-tint px-2 py-1 text-[11px] font-medium text-accent-strong"
           style={d(1100)}
         >
           3 quick asks fit
@@ -276,7 +276,7 @@ export function TwinsScene() {
       <span className="absolute left-3 top-1 text-[11px] text-ink-500">You · Bashundhara</span>
       <span className="absolute bottom-1 left-3 text-[11px] text-ink-500">Arif · Bashundhara</span>
       <span
-        className="fx-pop absolute right-2 top-[78px] rounded-full bg-surface px-2 py-1 text-[11px] font-medium text-ink-700 shadow-sm"
+        className="fx-pop absolute right-2 top-[78px] rounded-md bg-surface px-2 py-1 text-[11px] font-medium text-ink-700 shadow-sm"
         style={d(1100)}
       >
         Same bus · 8:10

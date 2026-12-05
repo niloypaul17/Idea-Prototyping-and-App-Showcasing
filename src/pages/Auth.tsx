@@ -67,7 +67,7 @@ export default function Auth() {
         <button
           type="button"
           onClick={switchMode}
-          className="btn-glass h-11 rounded-full px-5 text-[15px]"
+          className="btn-glass h-11 rounded-[10px] px-5 text-[15px]"
         >
           {/* the other page */}
           <span key={mode} className="rise-in">
@@ -272,7 +272,7 @@ function EmailSheet({
             />
           </Field>
           {error && <Notice>{error}</Notice>}
-          <Button type="submit" className="h-12 w-full rounded-full" busy={busy}>
+          <Button type="submit" className="h-12 w-full rounded-[10px]" busy={busy}>
             {mode === 'signup' ? 'Create account' : 'Sign in'}
           </Button>
         </form>

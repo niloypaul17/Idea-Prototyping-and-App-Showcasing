@@ -85,7 +85,7 @@ export default function AdminPerson() {
               </p>
               <p className="text-sm text-ink-500">
                 Helped {p.helps_given} {p.helps_given === 1 ? 'time' : 'times'}
-                {p.rating != null && ` · rated ${p.rating}★`}
+                {p.rating != null && ` · rated ${p.rating}`}
               </p>
             </div>
           </div>
@@ -163,7 +163,7 @@ export default function AdminPerson() {
               <div key={x.id} className="flex items-center gap-3 px-4 py-3">
                 <p className="min-w-0 flex-1 truncate text-[15px] text-ink-950">{x.title}</p>
                 {x.hidden && (
-                  <span className="shrink-0 rounded-full bg-urgent-tint px-2 py-0.5 text-xs text-urgent">Hidden</span>
+                  <span className="shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 text-xs text-urgent">Hidden</span>
                 )}
                 <span className="shrink-0 text-xs text-ink-500">{STATUS[x.status] ?? x.status}</span>
               </div>

@@ -276,7 +276,7 @@ function DeleteAccount() {
       // red (owner: "make the delete button a color"), so people can find it
       <button
         onClick={() => setOpen(true)}
-        className="mx-auto flex h-11 items-center justify-center rounded-full bg-urgent-tint px-5 text-[15px] font-medium text-urgent transition-colors hover:bg-urgent hover:text-white"
+        className="mx-auto flex h-11 items-center justify-center rounded-[10px] bg-urgent-tint px-5 text-[15px] font-medium text-urgent transition-colors hover:bg-urgent hover:text-white"
       >
         Delete my account
       </button>

@@ -119,7 +119,7 @@ export default function History() {
             role="tab"
             aria-selected={filter === f.key}
             onClick={() => setFilter(f.key)}
-            className={`h-9 shrink-0 rounded-full px-4 text-[13px] font-medium transition-colors ${
+            className={`h-9 shrink-0 rounded-[10px] px-4 text-[13px] font-medium transition-colors ${
               filter === f.key ? 'bg-ink-900 text-paper' : 'hairline bg-surface/70 text-ink-700'
             }`}
           >

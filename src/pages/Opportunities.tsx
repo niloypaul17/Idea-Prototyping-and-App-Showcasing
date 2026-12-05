@@ -32,7 +32,7 @@ import './opportunities.css'
 const KIND_ICON = { job: BriefcaseBusiness, internship: GraduationCap, to_let: HomeIcon }
 const RENTS = [5000, 8000, 10000, 15000, 25000]
 const selectClass =
-  'hairline h-9 shrink-0 rounded-full bg-surface/80 px-3 text-[13px] text-ink-900 focus:border-accent focus:outline-none'
+  'hairline h-9 shrink-0 rounded-[10px] bg-surface/80 px-3 text-[13px] text-ink-900 focus:border-accent focus:outline-none'
 
 export default function Opportunities() {
   const [params, setParams] = useSearchParams()
@@ -124,7 +124,7 @@ export default function Opportunities() {
                 <span className="mt-1 block truncate text-sm text-white/80">
                   {l.org} · {l.area}
                 </span>
-                <span className="mt-2 inline-block rounded-full bg-white/18 px-2.5 py-1 text-xs font-medium text-white">
+                <span className="mt-2 inline-block rounded-md bg-white/18 px-2.5 py-1 text-xs font-medium text-white">
                   {priceLine(l)}
                 </span>
               </Link>
@@ -135,7 +135,7 @@ export default function Opportunities() {
 
       {/* search and filters */}
       <div className="mt-4 px-4 md:px-6">
-        <label className="hairline flex h-11 items-center gap-2 rounded-full bg-surface/80 px-3.5">
+        <label className="hairline flex h-11 items-center gap-2 rounded-[10px] bg-surface/80 px-3.5">
           <Search size={17} strokeWidth={1.75} className="text-ink-500" aria-hidden />
           <input
             value={query}
@@ -210,7 +210,7 @@ export default function Opportunities() {
               <button
                 onClick={() => setPaidOnly(!paidOnly)}
                 aria-pressed={paidOnly}
-                className={`h-9 shrink-0 rounded-full px-3.5 text-[13px] font-medium transition-colors ${
+                className={`h-9 shrink-0 rounded-[10px] px-3.5 text-[13px] font-medium transition-colors ${
                   paidOnly ? 'bg-accent text-white' : 'hairline bg-surface/80 text-ink-900'
                 }`}
               >

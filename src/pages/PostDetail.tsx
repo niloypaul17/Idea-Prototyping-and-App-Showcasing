@@ -362,8 +362,8 @@ function Suggestions({ postId }: { postId: string }) {
                     />
                   )}
                   {s.rating && (
-                    <span className="ml-1 font-mono text-xs font-normal text-ink-500">
-                      ★ {s.rating}
+                    <span className="ml-1 inline-flex items-center gap-0.5 text-xs font-normal tabular-nums text-ink-500">
+                      <Star size={12} strokeWidth={1.5} aria-label="rating" /> {s.rating}
                     </span>
                   )}
                 </p>

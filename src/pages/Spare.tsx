@@ -259,7 +259,7 @@ function QuestionCard({
                 key={a}
                 disabled={busy}
                 onClick={() => answer(a)}
-                className="hairline h-8 rounded-full bg-surface/80 px-3 text-[13px] text-ink-900 hover:bg-surface"
+                className="hairline h-8 rounded-[10px] bg-surface/80 px-3 text-[13px] text-ink-900 hover:bg-surface"
               >
                 {a}
               </button>
@@ -369,7 +369,7 @@ function AskQuestion({
               type="button"
               key={t}
               onClick={() => setQuestion(t)}
-              className="hairline h-8 rounded-full bg-surface/80 px-3 text-[13px] text-ink-700 hover:bg-surface"
+              className="hairline h-8 rounded-[10px] bg-surface/80 px-3 text-[13px] text-ink-700 hover:bg-surface"
             >
               {t}
             </button>

@@ -13,7 +13,7 @@
   justify-content: center;
   gap: 0.45rem;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: 12px;
   font-weight: 600;
   color: #fff;
   background: linear-gradient(135deg, #0b6e4b 0%, #14935f 40%, #2bb077 72%, #5fd39c 100%);
@@ -368,7 +368,7 @@ html.ai-bounce .ai-bounce-me {
   height: 22px;
   margin-right: 0.3rem;
   padding: 0 0.6rem;
-  border-radius: 999px;
+  border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
   color: #fff;
@@ -409,7 +409,7 @@ html.ai-bounce .ai-bounce-me {
   gap: 0.35rem;
   height: 30px;
   padding: 0 0.8rem;
-  border-radius: 999px;
+  border-radius: 10px;
   font-size: 12.5px;
   color: var(--color-ink-900);
   background: color-mix(in srgb, var(--color-surface) 70%, transparent);

@@ -109,7 +109,7 @@ export default function Me() {
           {[
             ['Helps given', profile.helps_given],
             ['Minutes', minutes],
-            ['Rating', rating ? `★ ${rating}` : '–'],
+            ['Rating', rating ? `${rating} of 5` : '–'],
           ].map(([k, v]) => (
             <div key={k as string} className="rounded-2xl bg-surface/70 px-2 py-3">
               <p className="font-mono text-[18px] font-medium tabular-nums text-ink-950">{v}</p>

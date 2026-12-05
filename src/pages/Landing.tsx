@@ -137,7 +137,7 @@ function WelcomeBody({
         <header className="leave-fade flex items-center justify-between gap-2 px-4 pt-4 lg:px-8 lg:pt-6">
           <Link
             to="/about"
-            className="rounded-full px-2 py-2 text-[14px] font-medium text-ink-700 hover:text-ink-950"
+            className="rounded-md px-2 py-2 text-[14px] font-medium text-ink-700 hover:text-ink-950"
           >
             How it works
           </Link>
@@ -145,14 +145,14 @@ function WelcomeBody({
             <Link
               to="/login"
               onClick={(e) => go?.(e, '/login')}
-              className="btn-glass h-10 rounded-full px-4 text-[14px]"
+              className="btn-glass h-10 rounded-[10px] px-4 text-[14px]"
             >
               Sign in
             </Link>
             <Link
               to="/login?mode=signup"
               onClick={(e) => go?.(e, '/login?mode=signup')}
-              className="btn-primary h-10 rounded-full px-4 text-[14px]"
+              className="btn-primary h-10 rounded-[10px] px-4 text-[14px]"
             >
               Sign up
             </Link>

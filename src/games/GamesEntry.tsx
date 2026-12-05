@@ -33,7 +33,7 @@ export function GamesEntry() {
         <p className="flex items-center gap-2 text-[20px] font-semibold leading-6">
           Daily games
           {streak > 0 && (
-            <span className="inline-flex items-center gap-0.5 rounded-full bg-white/20 px-2 py-0.5 text-[13px] tabular-nums">
+            <span className="inline-flex items-center gap-0.5 rounded-md bg-white/20 px-2 py-0.5 text-[13px] tabular-nums">
               <Flame size={13} strokeWidth={2} /> {streak}
             </span>
           )}
@@ -56,7 +56,7 @@ export function GamesEntry() {
           })}
         </div>
       </div>
-      <span className="games-entry-cta flex h-11 shrink-0 items-center gap-0.5 rounded-full pl-4 pr-3 text-[15px] font-semibold">
+      <span className="games-entry-cta flex h-11 shrink-0 items-center gap-0.5 rounded-[10px] pl-4 pr-3 text-[15px] font-semibold">
         Play <ChevronRight size={17} strokeWidth={2.25} />
       </span>
     </Link>
