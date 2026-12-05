@@ -65,7 +65,7 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] Free security scanners (`npm run security`) + `docs/security/REPORT.md` (6 Dec)
 - [ ] Owner OK for security headers + CORS fixes, then apply and recheck every screen
 - [ ] ZAP scan on localhost (owner starts `npm run preview`)
-- [ ] Owner picks a main icon from `brand/concepts-2026-12-06/concepts.png`, then the full kit
+- [x] New main logo (B v2) + original AI icon everywhere; floating bars with a shrinking bottom bar; ring back on phone Home; no sidebar repeats on laptop Home (6 Dec)
 
 ## Next: the innovations (Tier 2, in this order)
 

@@ -14,7 +14,8 @@
 // person decides. The chat is kept for this browser tab only (sessionStorage).
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { ArrowRight, ArrowUp, LoaderCircle, Mic, PenLine, Sparkles, Square, X } from 'lucide-react'
+import { ArrowRight, ArrowUp, LoaderCircle, Mic, PenLine, Square, X } from 'lucide-react'
+import { AiGlyph } from './NowGlyphs'
 import { askAssistant, pageName, type ChatTurn } from '../lib/assistant'
 import { canRecord, useVoice } from '../hooks/useVoice'
 import { typedLength } from '../lib/voice'
@@ -46,7 +47,7 @@ export function AiLauncher({ compact = false }: { compact?: boolean }) {
       className={`ai-launch ${compact ? 'h-8 px-2.5 text-[13px]' : 'h-12 w-full px-4 text-[15px]'}`}
       aria-label="Open Haatmilao AI"
     >
-      <Sparkles size={compact ? 15 : 18} strokeWidth={2} aria-hidden />
+      <AiGlyph size={compact ? 16 : 19} />
       {compact ? 'AI' : 'Haatmilao AI'}
     </button>
   )
@@ -304,7 +305,7 @@ export function Assistant() {
             }}
           >
             <span className="ai-orb" aria-hidden>
-              <Sparkles size={15} strokeWidth={2} />
+              <AiGlyph size={16} />
             </span>
             <input
               ref={inputRef}

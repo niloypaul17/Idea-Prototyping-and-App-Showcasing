@@ -507,7 +507,6 @@ html.theme-fade *::after {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       'streak stats'
-      'ring ring'
       'mine nearby';
   }
   .dash-streak {
@@ -518,9 +517,6 @@ html.theme-fade *::after {
   }
   .dash-stats {
     grid-area: stats;
-  }
-  .dash-ring {
-    grid-area: ring;
   }
   /* In progress and Nearby now stretch to the same height; their panels end level (footer at the bottom) */
   .dash-mine {
@@ -590,15 +586,4 @@ html.theme-fade *::after {
   .now-dot-badge {
     animation: none;
   }
-}
-
-/* Phone top and bottom bars (Instagram / Facebook style): solid, full width, one hairline. Not glass:
-   they sit over moving content all the time, so a plain surface reads best. */
-.phone-bar {
-  background: var(--color-surface);
-  border-color: rgb(27 26 23 / 0.08);
-}
-:root[data-theme='dark'] .phone-bar {
-  background: #1f1f21;
-  border-color: rgb(255 255 255 / 0.08);
 }

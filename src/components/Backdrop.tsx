@@ -1,5 +1,5 @@
 // Moving background behind the welcome and sign-in pages: Dhaka-commute objects (QR squares, map pins,
-// rickshaw wheels, bus tickets, route dots, the logo's links) in three depth layers.
+// rickshaw wheels, bus tickets, route dots, the logo) in three depth layers.
 // - First load: the objects fly in.
 // - Then they drift and bob slowly on their own, and tilting the phone (or moving the mouse) shifts them;
 //   near layers move more than far ones, which gives depth.
@@ -7,7 +7,7 @@
 // - `live={false}` draws the same objects standing still (used behind the app's own screens).
 // The loop writes transforms straight to the three layers, so React never re-renders.
 import { useEffect, useRef } from 'react'
-import { RING_L, RING_R } from './Logo'
+import { LOGO_PATHS, LOGO_VIEWBOX } from './Logo'
 import './welcome.css'
 
 type Kind = 'qr' | 'pin' | 'wheel' | 'ticket' | 'route' | 'link'
@@ -161,10 +161,11 @@ function Shape({ kind, size }: { kind: Kind; size: number }) {
       )
     case 'link':
       return (
-        <svg viewBox="40 48 176 160" {...common}>
+        <svg viewBox={LOGO_VIEWBOX} {...common}>
           <g fill="var(--color-accent)" fillOpacity="0.32">
-            <path d={RING_L} />
-            <path d={RING_R} />
+            {LOGO_PATHS.map((d) => (
+              <path key={d} d={d} />
+            ))}
           </g>
         </svg>
       )

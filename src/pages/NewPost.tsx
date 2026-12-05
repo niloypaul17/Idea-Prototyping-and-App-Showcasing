@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { ChevronRight, Mic, MicOff, Sparkles } from 'lucide-react'
-import { ScanGlyph } from '../components/NowGlyphs'
+import { ChevronRight, Mic, MicOff } from 'lucide-react'
+import { ScanGlyph, AiGlyph } from '../components/NowGlyphs'
 import { useSession } from '../hooks/useSession'
 import { writeRequest } from '../lib/ai'
 import { CATEGORIES, CATEGORY_KEYS } from '../lib/categories'
@@ -234,7 +234,7 @@ export default function NewPost() {
               busy={busy === 'ai'}
               disabled={text.trim().length < 3}
             >
-              <Sparkles size={18} strokeWidth={1.5} />
+              <AiGlyph size={18} />
               Write the request
             </Button>
           </div>

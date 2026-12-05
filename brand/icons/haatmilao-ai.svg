@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Haatmilao AI: the logo's two brackets, with three small squares between them: the app talking back -->
+  <path d="M3.5 13.5V7A3 3 0 0 1 6.5 4H14"/>
+  <path d="M20.5 10.5V17A3 3 0 0 1 17.5 20H10"/>
+  <rect x="7" y="11" width="2" height="2" rx="0.5" fill="#000" stroke="none"/>
+  <rect x="11" y="11" width="2" height="2" rx="0.5" fill="#000" stroke="none"/>
+  <rect x="15" y="11" width="2" height="2" rx="0.5" fill="#000" stroke="none"/>
+</svg>

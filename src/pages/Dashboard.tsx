@@ -1,20 +1,19 @@
 // Home: the dashboard people see first. Everything at a glance, each part a door to its screen:
 //   Active now + Quick scan (two big buttons) · streak · credits and helps ·
-//   Explore: four large tiles on phones, the feature ring on tablets and laptops ·
-//   my daily trip and Route Twins · what is in progress · nearest open asks (with how many are open).
-// No quick-action tiles: Ask, the map and Haatmilao AI are already in the navigation, so Home shows
-// each thing once (owner, 3 Dec: "less crowded").
+//   Explore: the turning feature ring (phones only) · what is in progress · nearest open asks.
+// Each thing once (owner, 3 Dec: "less crowded"). On tablets and laptops the sidebar already lists every
+// screen, so Home there shows only live information, no doors the sidebar has (owner, 6 Dec).
 // Under 1100 px: one centred column. From 1100 px: see .dash-grid in index.css.
 import { Notices } from '../components/Notices'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { BriefcaseBusiness, ChevronRight, Clock3, HandHeart, Link2, MapPinned, Mountain, Route, Timer, Wallet } from 'lucide-react'
+import { ChevronRight, Clock3, HandHeart, MapPinned, Wallet } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { useOpenPosts } from '../hooks/usePosts'
 import { useLocation } from '../hooks/useLocation'
 import { DEFAULT_CENTER, distanceM, formatDistance } from '../lib/geo'
-import { clock, timeAgo } from '../lib/format'
+import { timeAgo } from '../lib/format'
 import { CATEGORIES } from '../lib/categories'
 import { StreakCard } from '../components/StreakCard'
 import { NowTiles } from '../components/NowButtons'
@@ -22,7 +21,7 @@ import { GamesEntry } from '../games/GamesEntry'
 import { Card } from '../components/ui'
 import { FeatureRing, type RingLinks } from '../components/FeatureRing'
 import { FEATURES, type Feature } from '../components/featureCards'
-import type { Post, Trip } from '../types'
+import type { Post } from '../types'
 
 // The Home ring: 7 of the welcome page's cards, worded for someone already using the app, each
 // opening its screen (5 are in view at a time, like the welcome page)
@@ -77,14 +76,6 @@ const RING_LINKS: RingLinks = {
   blood: { to: '/nearby', cta: 'Open the map' },
 }
 
-// Phone Home tiles: the four things that are not already in the bottom bar
-const TILES = [
-  { to: '/new', state: { draft: 'Send this by relay to ' }, label: 'Send by relay', line: 'Hand to hand', icon: Link2, tint: 'bg-accent-tint text-accent-strong' },
-  { to: '/spare', state: undefined, label: 'Spare minutes', line: 'Quick asks nearby', icon: Timer, tint: 'bg-caution-tint text-caution' },
-  { to: '/tours', state: undefined, label: 'Tours', line: 'Plan with friends', icon: Mountain, tint: 'bg-ink-100 text-ink-700' },
-  { to: '/opportunities', state: undefined, label: 'Opportunities', line: 'Jobs and rooms', icon: BriefcaseBusiness, tint: 'bg-ink-100 text-ink-700' },
-]
-
 // "Good morning" etc. in Dhaka time
 function greeting() {
   const h = Number(
@@ -101,8 +92,6 @@ export default function Dashboard() {
   const { posts } = useOpenPosts(circle?.id)
   const { position } = useLocation(false)
   const [mine, setMine] = useState<Post[] | null>(null)
-  const [trip, setTrip] = useState<Trip | null | undefined>(undefined)
-  const [twins, setTwins] = useState(0)
 
   // what is in progress for me: my open asks/offers and the helps I'm part of
   useEffect(() => {
@@ -116,24 +105,6 @@ export default function Dashboard() {
       .limit(3)
       .then(({ data }) => setMine((data as Post[]) ?? []))
   }, [me])
-
-  // my daily trip and how many Route Twins it has
-  useEffect(() => {
-    supabase
-      .from('trips')
-      .select('*')
-      .eq('active', true)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle()
-      .then(async ({ data }) => {
-        setTrip((data as Trip) ?? null)
-        if (data?.twins) {
-          const { data: t } = await supabase.rpc('my_route_twins')
-          setTwins(((t as { trip_id: string }[]) ?? []).filter((x) => x.trip_id === data.id).length)
-        }
-      })
-  }, [])
 
   const here =
     position ??
@@ -186,60 +157,17 @@ export default function Dashboard() {
         <div className="min-w-0 dash-streak">
           <StreakCard />
         </div>
-        {/* beside the streak on laptops: the two numbers, and My way under them */}
-        <div className="min-w-0 space-y-2.5 dash-stats">
-          <div className="grid grid-cols-2 gap-2.5">
+        {/* beside the streak on laptops: the two numbers */}
+        <div className="min-w-0 dash-stats">
+          <div className="grid h-full grid-cols-2 gap-2.5">
             <Stat to="/wallet" icon={Wallet} value={profile?.credits ?? 0} label="Credits" />
             <Stat to="/history" icon={HandHeart} value={profile?.helps_given ?? 0} label="Helped" />
           </div>
-          <Link to="/route" className="hidden md:block">
-            <Card className="flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.99]">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-tint text-accent-strong">
-                <Route size={19} strokeWidth={1.6} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[15px] font-medium text-ink-950">My way</p>
-                <p className="truncate text-xs leading-5 text-ink-500">
-                  {trip === undefined
-                    ? ' '
-                    : trip
-                      ? `To ${trip.to_label || 'your stop'} · leaves ${clock(trip.leaves_at)}`
-                      : 'Add the trip you make every day'}
-                  {trip?.twins &&
-                    (twins === 0
-                      ? ' · Route Twins on'
-                      : ` · ${twins} Route ${twins === 1 ? 'Twin' : 'Twins'}`)}
-                </p>
-              </div>
-              <ChevronRight size={18} strokeWidth={1.6} className="shrink-0 text-ink-300" />
-            </Card>
-          </Link>
         </div>
-        <div className="min-w-0 dash-ring">
+        {/* phones only: on tablets and laptops every card here is already a sidebar row */}
+        <div className="min-w-0 dash-ring md:hidden">
           <h2 className="mb-2 px-1 text-[15px] font-semibold text-ink-950">Explore</h2>
-          {/* phones: four large labelled tiles (owner, 6 Dec: the ring was busy on a small screen) */}
-          <div className="grid grid-cols-2 gap-2.5 md:hidden">
-            {TILES.map((t) => (
-              <Link
-                key={t.to}
-                to={t.to}
-                state={t.state}
-                className="glass-lite flex min-h-[104px] flex-col justify-between rounded-[16px] p-3"
-              >
-                <span className={`flex size-10 items-center justify-center rounded-[12px] ${t.tint}`}>
-                  <t.icon size={20} strokeWidth={1.6} />
-                </span>
-                <span>
-                  <span className="block text-[15px] font-semibold text-ink-950">{t.label}</span>
-                  <span className="block text-[13px] leading-5 text-ink-500">{t.line}</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-          {/* tablets and laptops keep the turning ring, a little smaller than the welcome page's */}
-          <div className="hidden md:block">
-            <FeatureRing items={RING_ITEMS} links={RING_LINKS} label="Haatmilao features" compact />
-          </div>
+          <FeatureRing items={RING_ITEMS} links={RING_LINKS} label="Haatmilao features" compact />
         </div>
         {/* the two lists, as matching frosted panels side by side on laptops (same height) */}
         <div className="min-w-0 dash-mine">
@@ -299,8 +227,8 @@ function Stat({
   label: string
 }) {
   return (
-    <Link to={to} className="block">
-      <Card className="flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.98]">
+    <Link to={to} className="block h-full">
+      <Card className="flex h-full items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.98]">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-tint text-accent-strong">
           <Icon size={19} strokeWidth={1.7} />
         </span>

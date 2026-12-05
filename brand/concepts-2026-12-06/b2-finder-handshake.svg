@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- B v2 · Finder handshake: two L brackets (two people) offset like hands reaching past each other, around one shared square -->
+  <path fill="#000" d="M28 160 L28 72 A40 40 0 0 1 68 32 L156 32 A16 16 0 0 1 156 64 L68 64 A8 8 0 0 0 60 72 L60 160 A16 16 0 0 1 28 160 Z"/>
+  <path fill="#000" d="M228 96 L228 184 A40 40 0 0 1 188 224 L100 224 A16 16 0 0 1 100 192 L188 192 A8 8 0 0 0 196 184 L196 96 A16 16 0 0 1 228 96 Z"/>
+  <rect fill="#000" x="104" y="104" width="48" height="48" rx="10"/>
+</svg>

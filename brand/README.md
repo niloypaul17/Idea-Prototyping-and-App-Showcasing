@@ -1,10 +1,15 @@
 # Haatmilao logo
 
-**The idea:** two rounded QR squares hooked together like chain links. Two people, one handshake (the QR scan that
-confirms every help), and the links of a relay chain. Each ring passes over the other once and under once, so it reads
-as *linked*, not just overlapping.
+**The idea ("Finder handshake", chosen by the owner on 6 Dec 2026):** two L-shaped brackets, one per person, reach past
+each other around one shared square, like the corner eye of a QR code. Two people, one help, confirmed by the QR scan.
+The brackets are offset on purpose: a closed frame around a square would look like another company's logo (checked
+against the logo library), the open, offset brackets do not.
 
-Board with mockups: [`board/`](board/) (slides 1–5).
+The previous mark (two QR squares hooked like chain links) is kept in [`old-linked-codes/`](old-linked-codes/).
+Icons drawn from the mark: `icons/haatmilao-ai.svg` (Haatmilao AI: the brackets with three small squares),
+`icons/active-now.svg`, `icons/quick-scan.svg`.
+
+Board with mockups (old mark): [`board/`](board/) (slides 1–5). Concepts that led to the new mark: [`concepts-2026-12-06/`](concepts-2026-12-06/).
 
 ## Files
 
@@ -16,7 +21,7 @@ Board with mockups: [`board/`](board/) (slides 1–5).
 | Square spaces (posters, slide title)     | `haatmilao-stacked.svg` · PNG `png/haatmilao-stacked.png`                                        |
 | Symbol alone (avatars, small spaces)     | `haatmilao-symbol.svg` (green), `haatmilao-symbol-white.svg`                                     |
 | App icon                                 | `haatmilao-app-icon.svg` · PNG `png/haatmilao-app-icon.png`; maskable: `haatmilao-maskable.svg`; iPhone (full-bleed, iOS rounds it): `haatmilao-ios-icon.svg` |
-| Under 24 px (favicon)                    | `haatmilao-symbol-small.svg` (thicker rings, no gaps, so it stays clear at 16 px)                |
+| Under 24 px (favicon)                    | `haatmilao-symbol-small.svg` (white mark on the green tile, checked at 16 px)                    |
 | Wordmark alone                           | `haatmilao-wordmark.svg`                                                                         |
 
 The web app uses copies in `public/` (`favicon.svg`, `favicon.ico`, `icons/*.png`) and the same shape in

@@ -10,7 +10,7 @@ import {
   Home as HomeIcon,
   Plus,
   Search,
-  Sparkles,
+  Pin,
 } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import {
@@ -115,7 +115,7 @@ export default function Opportunities() {
             {featured.map((l) => (
               <Link key={l.id} to={`/opportunities/${l.id}`} className="opp-feature">
                 <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-white/85 uppercase">
-                  <Sparkles size={13} strokeWidth={2} aria-hidden /> Featured
+                  <Pin size={13} strokeWidth={2} aria-hidden /> Featured
                   {l.is_demo && <span className="opp-demo-dark">Demo</span>}
                 </span>
                 <span className="mt-auto block text-lg leading-6 font-semibold text-white">

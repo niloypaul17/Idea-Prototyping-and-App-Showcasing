@@ -3,6 +3,7 @@
 //   Signs in as the demo user Mitu first when the url is not /about, /terms or /welcome
 //   (or as SHOT_AS=<demo email>, e.g. arnob.admin@haatmilao.test for the admin panel).
 //   Also reports whether the page scrolls sideways.
+//   SHOT_SCROLLING=1: shoots while scrolling down (to see the phone bottom bar in its small size).
 import { existsSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { loadEnv } from './lib/env.mjs'
@@ -40,6 +41,14 @@ await page.goto(url)
 await page.waitForTimeout(2500)
 if (selector) await page.locator(selector).first().scrollIntoViewIfNeeded()
 await page.waitForTimeout(800)
+if (process.env.SHOT_SCROLLING) {
+  // keep scrolling down in small steps and shoot before the bar's "stopped scrolling" timer runs out
+  for (let i = 0; i < 12; i++) {
+    await page.evaluate(() => window.scrollBy(0, 40))
+    await page.waitForTimeout(60)
+  }
+  await page.waitForTimeout(120)
+}
 await page.screenshot({ path: out })
 const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
 console.log(overflow > 0 ? `scrolls sideways by ${overflow}px` : 'no sideways scroll')

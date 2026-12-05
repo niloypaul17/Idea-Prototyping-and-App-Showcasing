@@ -3,7 +3,7 @@
 // played again for practice: a fresh random puzzle, scored here, nothing stored.
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType, type LazyExoticComponent } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
-import { ArrowLeft, Award, Flame, RotateCcw, Sparkles, Wallet } from 'lucide-react'
+import { ArrowLeft, Award, CirclePlus, Flame, RotateCcw, Wallet } from 'lucide-react'
 import { Button, Notice, Spinner } from '../components/ui'
 import { useGames } from '../hooks/useGames'
 import { gameMeta } from '../games/meta'
@@ -208,7 +208,7 @@ function ResultSheet({ outcome, onPractice }: { outcome: Outcome; onPractice: ()
         {server && !server.repeat && (
           <ul className="mt-3 space-y-2 text-[15px] text-ink-900">
             <li className="flex items-center gap-2">
-              <Sparkles size={18} strokeWidth={1.5} className="text-accent-strong" /> +{server.points} points
+              <CirclePlus size={18} strokeWidth={1.5} className="text-accent-strong" /> +{server.points} points
             </li>
             {result.won && (
               <li className="flex items-center gap-2">

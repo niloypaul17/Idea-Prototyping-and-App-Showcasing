@@ -13,7 +13,7 @@ export default defineConfig({
       // The app registers the service worker itself (src/lib/pwa.ts) so it can reload into new versions.
       registerType: 'autoUpdate',
       injectRegister: false,
-      includeAssets: ['favicon.svg', 'favicon.ico', 'icons/apple-touch-icon-v2.png', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'favicon.ico', 'icons/apple-touch-icon-v3.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'Haatmilao',
         short_name: 'Haatmilao',
@@ -25,10 +25,10 @@ export default defineConfig({
         orientation: 'portrait',
         start_url: '/',
         icons: [
-          { src: '/icons/icon-192-v2.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icons/icon-512-v2.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icons/icon-192-v3.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/icon-512-v3.png', sizes: '512x512', type: 'image/png' },
           {
-            src: '/icons/maskable-512-v2.png',
+            src: '/icons/maskable-512-v3.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',

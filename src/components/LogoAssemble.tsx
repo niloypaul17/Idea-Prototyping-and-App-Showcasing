@@ -2,7 +2,7 @@
 // one 9 s loop that starts as the page opens:
 //   lines draw two hands (green and graphite = two people) -> they shake -> the lines become the logo
 //   -> the logo rests -> it turns back into lines and the hands return. The name fades in once.
-import { RING_L, RING_R } from './Logo'
+import { LOGO_PATHS, LOGO_VIEWBOX } from './Logo'
 import './welcome.css'
 
 // Line-drawn handshake from the Lucide icon set (ISC licence, the same icons the app uses),
@@ -41,16 +41,17 @@ export function LogoAssemble({
           className="logo-click text-accent"
           width={size}
           height={size}
-          viewBox="40 48 176 160"
+          viewBox={LOGO_VIEWBOX}
           fill="currentColor"
           stroke="currentColor"
           strokeWidth={5}
           role="img"
           aria-label="Haatmilao"
         >
-          {/* each link's outline draws, then it fills; later it empties and undraws (pathLength=1 for the dash maths) */}
-          <path className="logo-line" d={RING_L} pathLength={1} />
-          <path className="logo-line" d={RING_R} pathLength={1} />
+          {/* each shape's outline draws, then it fills; later it empties and undraws (pathLength=1 for the dash maths) */}
+          {LOGO_PATHS.map((d) => (
+            <path key={d} className="logo-line" d={d} pathLength={1} />
+          ))}
         </svg>
         <svg
           className="logo-hands"

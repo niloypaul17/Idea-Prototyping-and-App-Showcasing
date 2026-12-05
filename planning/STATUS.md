@@ -67,6 +67,11 @@ delete from public.app_admins where email like '%.admin@haatmilao.test';
 
 ## Built and working
 
+- **6 Dec (later): owner's follow-ups**: new logo "Finder handshake" everywhere (`Logo.tsx` `LOGO_PATHS`, favicon,
+  `public/icons/*-v3.png`, brand/); original Haatmilao AI icon (`AiGlyph` in `NowGlyphs.tsx`); floating rounded phone
+  bars, the bottom one shrinks while scrolling down (`useCompactOnScroll`); Home ring back on phones; laptop Home
+  without sidebar repeats. `SHOT_SCROLLING=1 node scripts/shot.mjs ...` shoots mid-scroll.
+
 - **6 Dec: phone layout pass** (plan `planning/plans/2026-12-06-security-design-anticheat.md`): full-width bottom bar
   (Home, Nearby, Ask, My way, Profile with initials; selected icon fills in green; hides while scrolling down,
   `useHideOnScroll`), plain top bar with logo + Active now (red count badge) + AI; Quick scan row at the top of Ask;
@@ -280,7 +285,6 @@ delete from public.app_admins where email like '%.admin@haatmilao.test';
 - [ ] OK (or not) for the two proposed security fixes in `docs/security/REPORT.md`: security headers (CSP etc.) and
       Edge Function CORS limited to the app's own address
 - [ ] Run ZAP once: `npm run build && npm run preview` in a terminal, then `npm run security` in another
-- [ ] Pick a main icon: `brand/concepts-2026-12-06/concepts.png` (A current, B Finder handshake, C Meeting hands, D Clasp H)
 
 - [ ] Groq API key → Supabase **Edge Functions → Secrets** as `GROQ_API_KEY` (steps in TOMORROWS_PROMPT.txt)
 - [ ] Supabase **Authentication → URL Configuration**: Site URL `https://haatmilao.vercel.app`; redirect URLs

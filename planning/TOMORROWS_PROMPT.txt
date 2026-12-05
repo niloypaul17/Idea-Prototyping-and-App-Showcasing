@@ -9,8 +9,6 @@ GitHub: https://github.com/niloypaul17/Idea-Prototyping-and-App-Showcasing  ·  
 >>> START OF SESSION: read, turn on the skills (below), say where we are in a few lines, then ASK ME:
 >>>   (a) OK to apply the two security fixes in docs/security/REPORT.md (security headers / CSP, and limiting
 >>>       the Edge Functions' CORS to the app's own address)?
->>>   (b) which main icon: brand/concepts-2026-12-06/concepts.png (A current, B Finder handshake = recommended,
->>>       C Meeting hands, D Clasp H)? Then build the full kit for it.
 >>> Don't build before I answer.
 
 DONE 6 DEC (plan planning/plans/2026-12-06-security-design-anticheat.md; all deployed and pushed)
@@ -30,11 +28,13 @@ DONE 6 DEC (plan planning/plans/2026-12-06-security-design-anticheat.md; all dep
 - Security: `npm run security` (npm audit, Gitleaks, Semgrep CE, Trivy, ZAP on localhost only), installed free.
   Results: Gitleaks/Semgrep/Trivy clean; npm audit 0 in the app, 4 moderate in build tools. Report:
   docs/security/REPORT.md. ZAP not run yet (needs `npm run build && npm run preview` started by me).
-- 3 new logo concepts next to the current one: brand/concepts-2026-12-06/concepts.png (nothing replaced yet).
+- New logo "Finder handshake" (B v2, offset so it is not like Square's logo) everywhere; original AI icon; floating
+  rounded phone bars, the bottom one shrinks while scrolling down; ring back on phone Home; laptop Home has no
+  sidebar repeats (no My way card, no ring).
 
 AFTER THAT (deadline order)
 - Apply the approved security fixes, re-run `npm run security` and every e2e script, check all screens live.
-- Logo kit for the chosen icon (only if I pick a new one): favicon, app icons, PWA icons, in-app Logo.tsx.
+- Optional: new mockup board for the new logo (brand/board still shows the old mark).
 - /unslop pass on the other screens; re-run the AI evaluation; README as a short project report; real-phone
   test and a small user test; demo video; Google Drive folder; submission.
 
@@ -63,7 +63,7 @@ TURN ON ALL THE SKILLS I CHOSE (all free, run locally; no paid service)
 - /unslop (anthropic-skills:unslop) on every screen once it is built; /logo-design:logo-design for logos and icons.
 - If any skill asks for a key, a card or a paid plan: stop and tell me.
 
-THEN WAIT: after reading and turning on the skills, tell me in a few lines where we are, ask me (a) and (b) from the
+THEN WAIT: after reading and turning on the skills, tell me in a few lines where we are, ask me (a) from the
 top of this file, and wait. Don't start building before I say.
 
 MY STANDING RULES

@@ -1,23 +1,31 @@
-// Haatmilao logo: two rounded code squares linked like a chain (two people, one handshake, one relay).
-// Each ring passes over the other once and under once; the gaps are real cut-outs, so it works on
-// any background. Masters live in /brand (see brand/README.md).
-export const RING_L =
-  'M84 172H80A36 36 0 0 1 44 136V88A36 36 0 0 1 80 52H128A36 36 0 0 1 164 88V136A36 36 0 0 1 128 172H124V148H128A12 12 0 0 0 140 136V88A12 12 0 0 0 128 76H80A12 12 0 0 0 68 88V136A12 12 0 0 0 80 148H84Z'
-export const RING_R =
-  'M172 84H176A36 36 0 0 1 212 120V168A36 36 0 0 1 176 204H128A36 36 0 0 1 92 168V120A36 36 0 0 1 128 84H132V108H128A12 12 0 0 0 116 120V168A12 12 0 0 0 128 180H176A12 12 0 0 0 188 168V120A12 12 0 0 0 176 108H172Z'
+// Haatmilao logo, "Finder handshake" (owner's pick, 6 Dec): two L-shaped brackets, one per person, reach
+// past each other around one shared square, like the corner eye of a QR code. Two people, one help,
+// confirmed by a scan. Three solid shapes, so it works on any background. Masters live in /brand
+// (see brand/README.md); the old "linked codes" mark is kept in brand/old-linked-codes/.
+export const LOGO_PATHS = [
+  // top-left bracket (one person)
+  'M28 160V72A40 40 0 0 1 68 32H156A16 16 0 0 1 156 64H68A8 8 0 0 0 60 72V160A16 16 0 0 1 28 160Z',
+  // bottom-right bracket (the other person)
+  'M228 96V184A40 40 0 0 1 188 224H100A16 16 0 0 1 100 192H188A8 8 0 0 0 196 184V96A16 16 0 0 1 228 96Z',
+  // the shared square in the middle (the help, the scan)
+  'M114 104H142A10 10 0 0 1 152 114V142A10 10 0 0 1 142 152H114A10 10 0 0 1 104 142V114A10 10 0 0 1 114 104Z',
+]
+// the square the mark is drawn in (a little room around it so round ends aren't cut)
+export const LOGO_VIEWBOX = '24 24 208 208'
 
 export function LogoMark({ size = 28, className = '' }: { size?: number; className?: string }) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="40 48 176 160"
+      viewBox={LOGO_VIEWBOX}
       className={className}
       fill="currentColor"
       aria-hidden
     >
-      <path d={RING_L} />
-      <path d={RING_R} />
+      {LOGO_PATHS.map((d) => (
+        <path key={d} d={d} />
+      ))}
     </svg>
   )
 }

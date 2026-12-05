@@ -1,9 +1,10 @@
-// Our own icons for the two "right now" buttons (owner, 3 Dec: the stock ones looked AI-made).
-// Both are drawn from the Haatmilao mark's rounded QR square, in the same line style as the other
-// icons (stroke in currentColor, so they take the chip's colour). Masters: brand/icons/*.svg.
-//   ActiveGlyph: the logo's two linked squares (one passes over, one under) + a live dot =
+// Our own icons (owner, 3 Dec: the stock ones looked AI-made; 6 Dec: the AI one too). All are drawn
+// from the Haatmilao mark (two brackets around a shared square), in one line style (stroke in
+// currentColor, so they take the button's colour). Masters: brand/icons/*.svg.
+//   ActiveGlyph: the logo's two brackets and shared square + a live dot in the open corner =
 //                "you are linked with someone right now".
 //   ScanGlyph:   the rounded square as a radar ripple around a dot (you) = "who needs help right here".
+//   AiGlyph:     the logo's two brackets with three small squares between them = Haatmilao AI talking.
 type Props = { size?: number; className?: string }
 
 // Below 17 px the line is a little heavier so the shapes don't go faint (drawn on a 256 grid)
@@ -22,12 +23,13 @@ export function ActiveGlyph({ size = 20, className }: Props) {
       strokeWidth={weight(size)}
       strokeLinejoin="round"
     >
-      {/* left square, with a gap where the right one passes over it */}
-      <path d="M117 160H132A28 28 0 0 0 160 132V60A28 28 0 0 0 132 32H60A28 28 0 0 0 32 60V132A28 28 0 0 0 60 160H75" />
-      {/* right square, with a gap where the left one passes over it */}
-      <path d="M181 96H196A28 28 0 0 1 224 124V196A28 28 0 0 1 196 224H124A28 28 0 0 1 96 196V124A28 28 0 0 1 124 96H139" />
+      {/* the two brackets (two people) */}
+      <path d="M36 150V78A40 40 0 0 1 76 38H144" strokeLinecap="round" />
+      <path d="M220 106V178A40 40 0 0 1 180 218H112" strokeLinecap="round" />
+      {/* the shared square */}
+      <rect x="104" y="104" width="48" height="48" rx="12" fill="currentColor" stroke="none" />
       {/* the live dot */}
-      <circle cx="206" cy="50" r="20" fill="currentColor" stroke="none" />
+      <circle cx="206" cy="50" r="22" fill="currentColor" stroke="none" />
     </svg>
   )
 }
@@ -55,6 +57,32 @@ export function ScanGlyph({ size = 20, className }: Props) {
       <path d="M98 220H86A50 50 0 0 1 36 170V158" />
       {/* you */}
       <circle cx="128" cy="128" r="15" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+// Haatmilao AI (replaces the stock "sparkles", owner 6 Dec). Drawn on a 24 grid like the app's other icons.
+export function AiGlyph({ size = 18, className }: Props) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      className={className}
+      aria-hidden
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M3.5 13.5V7A3 3 0 0 1 6.5 4H14" />
+      <path d="M20.5 10.5V17A3 3 0 0 1 17.5 20H10" />
+      <g fill="currentColor" stroke="none">
+        <rect x="7" y="11" width="2" height="2" rx="0.5" />
+        <rect x="11" y="11" width="2" height="2" rx="0.5" />
+        <rect x="15" y="11" width="2" height="2" rx="0.5" />
+      </g>
     </svg>
   )
 }

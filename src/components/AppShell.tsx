@@ -24,7 +24,7 @@ import { NowIcons, NowRows } from './NowButtons'
 import { ActiveProvider } from '../hooks/useActive'
 import { useSession } from '../hooks/useSession'
 import { checkInToday } from '../lib/games'
-import { useHideOnScroll } from '../hooks/useHideOnScroll'
+import { useCompactOnScroll } from '../hooks/useCompactOnScroll'
 import { initials } from '../lib/format'
 
 // Phone tabs. `fill`: the icon fills in when its tab is selected (outline otherwise), like Instagram;
@@ -40,8 +40,8 @@ const tabs = [
 // Layout for signed-in screens.
 // Phones (under 768px, the competition's 375–414px range): page on top, fixed bottom navigation.
 // Tablets and laptops (768px and up): a side navigation column and a wider content area.
-// Phones: plain full-width top and bottom bars (they slide away while scrolling down); laptops: the glass
-// sidebar. Both over a still version of the welcome page's backdrop.
+// Phones: floating rounded glass bars on top and at the bottom (the bottom one gets smaller while you
+// scroll down); laptops: the glass sidebar. All over a still version of the welcome page's backdrop.
 export function AppShell() {
   // +2 game points for the first visit of the day (asked once a day per browser, see src/lib/games.ts)
   const me = useSession().session?.user.id
@@ -60,7 +60,7 @@ export function AppShell() {
         <Backdrop live={false} />
         <SideNav />
         <TopBar />
-        <main className="ai-bounce-me mx-auto w-full max-w-[480px] pb-[calc(80px+env(safe-area-inset-bottom))] md:mx-0 md:max-w-none md:flex-1 md:pb-0">
+        <main className="ai-bounce-me mx-auto w-full max-w-[480px] pb-[calc(92px+env(safe-area-inset-bottom))] md:mx-0 md:max-w-none md:flex-1 md:pb-0">
           <Outlet />
         </main>
         <BottomNav />
@@ -70,19 +70,14 @@ export function AppShell() {
   )
 }
 
-// Phones: a plain bar on top with only three things: the animated logo, Active now and Haatmilao AI.
-// (Quick scan lives in Ask; the streak is on Home.)
+// Phones: a slim floating glass bar on top with three things: the animated logo, Active now and
+// Haatmilao AI. (Quick scan lives in Ask; the streak is on Home.)
 function TopBar() {
-  const hidden = useHideOnScroll()
   return (
-    <header
-      className={`phone-bar ai-bounce-me sticky top-0 z-[900] border-b pt-[env(safe-area-inset-top)] transition-transform duration-200 md:hidden ${
-        hidden ? '-translate-y-full' : ''
-      }`}
-    >
-      <div className="mx-auto flex h-12 max-w-[480px] items-center px-4">
+    <header className="ai-bounce-me sticky top-0 z-[900] px-3 pt-[calc(8px+env(safe-area-inset-top))] md:hidden">
+      <div className="glass mx-auto flex h-12 max-w-[456px] items-center rounded-[18px] px-3">
         <LogoAssemble size={26} inline />
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1.5">
           <NowIcons />
           <AiLauncher compact />
         </div>
@@ -91,26 +86,32 @@ function TopBar() {
   )
 }
 
-// Phones: a full-width bar across the bottom (Instagram / Facebook style). Icon + short label; the
-// selected tab turns green and its icon fills in; Profile shows your initials; Ask is the dark square.
+// Phones: a floating rounded glass bar at the bottom. Icon + short label; the selected tab turns green
+// and its icon fills in; Profile shows your initials; Ask is the dark square. While you scroll down it
+// shrinks (narrower, shorter, no labels) and it grows back when you scroll up or stop.
 function BottomNav() {
-  const hidden = useHideOnScroll()
+  const compact = useCompactOnScroll()
   const name = useSession().profile?.full_name ?? ''
   return (
     <nav
-      className={`phone-bar ai-bounce-me fixed inset-x-0 bottom-0 z-[1000] border-t pb-[env(safe-area-inset-bottom)] transition-transform duration-200 md:hidden ${
-        hidden ? 'translate-y-full' : ''
+      className={`ai-bounce-me fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-[1000] mx-auto w-[calc(100%-24px)] transition-[max-width] duration-300 ease-out motion-reduce:transition-none md:hidden ${
+        compact ? 'max-w-[300px]' : 'max-w-[456px]'
       }`}
       aria-label="Main"
     >
-      <ul className="mx-auto grid h-14 max-w-[480px] grid-cols-5">
+      <ul
+        className={`glass grid grid-cols-5 rounded-[22px] transition-[height] duration-300 ease-out motion-reduce:transition-none ${
+          compact ? 'h-12' : 'h-16'
+        }`}
+      >
         {tabs.map(({ to, label, icon: Icon, primary, fill, profile }) => (
           <li key={to}>
             <NavLink
               to={to}
               end={to === '/'}
+              aria-label={label}
               className={({ isActive }) =>
-                `flex h-full flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${
+                `flex h-full flex-col items-center justify-center text-[11px] transition-colors ${
                   isActive ? 'font-semibold text-accent-strong' : 'font-medium text-ink-500 hover:text-ink-900'
                 }`
               }
@@ -118,7 +119,7 @@ function BottomNav() {
               {({ isActive }) => (
                 <>
                   {primary ? (
-                    <span className="btn-primary h-7 w-10 rounded-[8px] p-0">
+                    <span className="btn-primary h-8 w-11 rounded-[10px] p-0">
                       <Icon size={18} strokeWidth={2} />
                     </span>
                   ) : profile ? (
@@ -138,7 +139,15 @@ function BottomNav() {
                       fillOpacity={0.18}
                     />
                   )}
-                  {label}
+                  {/* the label folds away while the bar is small */}
+                  <span
+                    aria-hidden
+                    className={`overflow-hidden leading-4 transition-all duration-200 motion-reduce:transition-none ${
+                      compact ? 'max-h-0 opacity-0' : 'mt-0.5 max-h-4 opacity-100'
+                    }`}
+                  >
+                    {label}
+                  </span>
                 </>
               )}
             </NavLink>
