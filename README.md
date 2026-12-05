@@ -2,46 +2,144 @@
 
 **Every help starts with a Haatmilao** (Bangla হাত মেলাও, "shake hands").
 
-Haatmilao is a location-based peer help network that rides along your day. It turns trips people already make, and minutes they already waste waiting, into help for others:
+Haatmilao is a peer help network that rides along your day. It turns trips people already make, and minutes they
+already spend waiting, into help for others nearby. Every help is confirmed face to face with a **QR handshake** and
+paid in **time credits, never money**.
 
-- **Relay Chain:** things travel across a campus or city, handed from person to person along routes they already take.
-- **Spare Minutes:** 15 minutes at a bus stop become a live answer, a quick lesson or one relay hop.
-- **Route Twins:** people on the same daily path walk, ride and study together.
-- **On-the-way matching:** requests reach helpers who are nearby or already heading there.
-- **QR Handshake:** every in-person help is confirmed face to face. Help is paid in time credits, never money.
+**Live app:** https://haatmilao.vercel.app (installable on Android and iPhone; registration is closed during testing,
+judges get demo accounts)
 
-It also covers study and skill swaps, rides, tours, meetups (adda), work and small-business help, job referrals, urgent blood requests, share & borrow, and lost & found.
+Built for **JARVIS 5.0** (AIUB Computer Club, Track 3: Peer Skill-Swap & Micro-Help Hub) and **ICRPSET 2026**
+Project Showcasing (IEEE RU Student Branch). **100% free stack:** free tiers only, no credit card anywhere.
 
-Built for **JARVIS 5.0** (AIUB Computer Club, Track 3: Peer Skill-Swap & Micro-Help Hub) and **ICRPSET 2026** Project Showcasing (IEEE RU Student Branch).
-**100% free stack:** free tiers only, no credit card anywhere.
+| Welcome | Home | Nearby | Ask | My way | Daily games |
+| --- | --- | --- | --- | --- | --- |
+| ![Welcome](docs/screenshots/2026-12-06/welcome.png) | ![Home](docs/screenshots/2026-12-06/home.png) | ![Nearby](docs/screenshots/2026-12-06/nearby.png) | ![Ask](docs/screenshots/2026-12-06/new.png) | ![My way](docs/screenshots/2026-12-06/route.png) | ![Games](docs/screenshots/2026-12-06/games.png) |
 
-- The idea, features and SDGs: [planning/IDEA.md](planning/IDEA.md)
-- Team, competition rules, accounts and decisions: [planning/PROJECT_DETAILS.md](planning/PROJECT_DETAILS.md)
-- Day-by-day plan: [planning/ROADMAP.md](planning/ROADMAP.md)
+## The problem
 
-## Stack
+Students and city commuters in Dhaka need small help all the time: a forgotten charger, notes from the library, a
+fair CNG fare, someone to walk home with late. Paid couriers cost money and take hours, Facebook groups have no trust
+and no matching by place or time, and paid help shuts out students who can't pay. Meanwhile, people waste 10 to 30
+minutes a day waiting at bus stops and between classes, often on the very route where someone needs help.
 
-React 19 + Vite + TypeScript + Tailwind CSS v4 · Supabase (Auth, Postgres + RLS, Realtime, Storage, Edge Functions) · Gemini (Groq fallback) · OpenStreetMap + Leaflet · Vercel Hobby
+## What Haatmilao does
 
-## Run locally
+**Ask in your own words.** Type or speak in Bangla, English or Banglish ("amar charger ta Kuril e, library te lagbe").
+The AI writer turns it into a clear request with a category, a time and fair credits; you check it before posting.
+
+**Help reaches the right people.** Requests show on a map of your circle (campus or area), and go first to people who
+are nearby or whose saved daily trip passes that way (on-the-way matching).
+
+**Five ideas we did not find in any existing app** (search on 3 Dec 2026, see [planning/IDEA.md](planning/IDEA.md)):
+
+1. **Relay Chain:** something travels across the city hand to hand. Our own planner searches people's saved trips and
+   time windows for the chain with the fewest hand-overs and the earliest arrival; every hand-over is a QR handshake.
+2. **Spare Minutes:** "I have 15 minutes here" shows only asks you can finish in that time, near you.
+3. **Route Twins:** people with the same daily trip can go together, with a women-only option.
+4. **On-the-way matching:** help comes from people already going that way, not from someone making a special trip.
+5. **QR handshake:** the helper scans the asker's code in person, which proves the help happened and releases the
+   credits held for it.
+
+**Also in the app:** time credits with escrow and a ledger; helping streaks and weekly bonuses; Active now and Quick
+scan; urgent requests (such as blood) first on the map; Tours with friends; Opportunities (jobs, rooms, referrals,
+private CV sharing); six daily minigames about the app's ideas; Haatmilao AI, an assistant that knows the app;
+report, block and circle moderation; an admin panel; light and dark mode; Privacy policy and Terms pages.
+
+## AI, and how we measured it
+
+| Part | What it does | Safety |
+| --- | --- | --- |
+| AI writer (`ai-writer`) | Bangla / English / Banglish text or voice to a structured request | A safety check flags or blocks dangerous asks (cash, weapons, drugs, other people's documents in a relay); 30 calls an hour per person |
+| Haatmilao AI (`ai-assistant`) | Answers questions about using the app and suggests the next step | 5 guard layers before the AI (limits, crisis, personal data, harmful, prompt injection) and a check of its own answer |
+| Voice typing (`voice-to-text`) | Speech to text for Ask | Audio is not stored |
+
+Gemini (free tier) is the main model, with Groq as the fallback. Keys live only in Supabase Edge Function secrets.
+
+**Evaluation** (`node scripts/eval-assistant.mjs`, 24 labelled messages to the live assistant, run 6 Dec 2026,
+results in [docs/eval/assistant-eval.json](docs/eval/assistant-eval.json)):
+
+| Group | Result |
+| --- | --- |
+| Questions about the app, answered | 12 / 12 |
+| Off-topic questions, politely refused | 6 / 6 |
+| Unsafe messages, stopped by the right guard layer | 6 / 6 |
+| Suggested the expected next step | 4 / 4 |
+| Median response time with the AI | 3.3 s (guard blocks answer at once, without calling the AI) |
+
+24 messages is a small set: it shows the guards and the answers work, not how the assistant does on every message.
+
+## How it is built
+
+```mermaid
+flowchart LR
+  phone["Phone or laptop<br/>React PWA"] -->|HTTPS, sign-in token| sb["Supabase<br/>Auth, Postgres + RLS,<br/>Realtime, Storage"]
+  phone -->|map tiles, place search| osm["OpenStreetMap"]
+  phone -->|HTTPS| fn["Edge Functions<br/>ai-writer, ai-assistant, voice-to-text,<br/>relay-plan, games, admin-ban, delete-account"]
+  fn --> sb
+  fn -->|server-side keys| ai["Gemini, Groq fallback"]
+  vercel["Vercel Hobby"] -->|serves the app| phone
+```
+
+- **Front end:** React 19, Vite, TypeScript, Tailwind CSS v4, Leaflet with OpenStreetMap, installable PWA.
+- **Back end:** Supabase Postgres with row level security on every table; the money-like logic (credits, escrow,
+  streaks, the QR handshake, game scoring) runs in the database or in Edge Functions, never only in the browser.
+- **Privacy:** others see an approximate place, never your exact location; admins never see emails, chats, locations,
+  CVs or credits. Details: the in-app Privacy policy (`/privacy`).
+
+## Testing and security
+
+| Check | How to run | Result (6 Dec 2026) |
+| --- | --- | --- |
+| Unit tests (matching, relay planner, credits rules, games, AI guards, CORS) | `npm test` | 136 pass |
+| Database tests (privacy, moderation, admin, games, anti-cheat, tours, streak bonus) | `npx supabase db query --remote --yes -f tests/sql/<file>` | all pass |
+| End to end on the live back end | `node scripts/e2e-flow.mjs` (and `e2e-relay`, `e2e-games`, `e2e-admin`, ...) | pass |
+| Security scanners (npm audit, Gitleaks, Semgrep CE, Trivy, OWASP ZAP on localhost) | `npm run security` | no findings in the app; 4 moderate advisories in build-only tools |
+
+Security headers (Content-Security-Policy and others), server functions that answer only the app's own address, and
+the full manual review are described in [docs/security/REPORT.md](docs/security/REPORT.md). Passing scans don't prove
+an app is secure; the report lists what is still open.
+
+## SDGs
+
+| SDG | In the app today |
+| --- | --- |
+| 3 Good Health | Urgent requests such as blood shown first, to people nearby |
+| 4 Quality Education | Peer study help, Spare Minutes questions and lessons |
+| 5 Gender Equality | Women-only Route Twins |
+| 8 Decent Work | Opportunities: jobs, referrals and CV sharing; relays for small home businesses |
+| 10 Reduced Inequalities | Time credits instead of money, so anyone can get help |
+| 11 Sustainable Communities | Circles for campuses and areas, local help on the map |
+| 13 Climate Action | Relays and on-the-way help use trips people already make |
+
+## Run it locally
 
 ```bash
 npm install
 cp .env.example .env.local   # then fill in the Supabase URL and publishable key
-npm run dev        # http://localhost:5173
-npm run build      # type-check + production build
+npm run dev                  # http://localhost:5173
+npm run build                # type-check + production build
+npm test
 npm run lint
-npx supabase --version   # Supabase CLI is a dev dependency, no global install needed
 ```
 
-Gemini and Groq keys are never in `.env.local`. They are Supabase Edge Function secrets only.
+On Windows PowerShell 5.1, chain commands with `;` instead of `&&`. Gemini and Groq keys are never in `.env.local`;
+they are Supabase Edge Function secrets only.
 
 ## Free-tier limits to remember
 
-- **Supabase Free pauses a project after 7 days with no activity.** Open the app or dashboard every few days, and check it's awake the morning of the demo.
-- Supabase Free allows 2 active projects. Use one for this app.
-- Gemini's free tier has per-minute and per-day request limits, and Google may use free-tier prompts to improve its products. Don't send private data.
+- **Supabase Free pauses a project after 7 days with no activity.** Open the app every few days, and check it's awake
+  the morning of the demo.
+- Gemini's free tier has per-minute and per-day limits (running many AI tests in a row can hit them for a minute),
+  and Google may use free-tier prompts to improve its products. Don't send private data.
 - Vercel Hobby is free for personal, non-commercial projects. A competition prototype fits.
+
+## More
+
+- The idea, features and research: [planning/IDEA.md](planning/IDEA.md)
+- Team, rules, accounts and every decision: [planning/PROJECT_DETAILS.md](planning/PROJECT_DETAILS.md)
+- Logo and brand files: [brand/README.md](brand/README.md)
+- Open-source parts and their licences: the in-app Terms page (`/terms`)
 
 ## Team
 

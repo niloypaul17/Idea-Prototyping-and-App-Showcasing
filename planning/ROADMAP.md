@@ -63,7 +63,7 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] Privacy policy + Terms and conditions pages; no pills, no purple, star icon (6 Dec)
 - [x] Games anti-cheat 1, 2, 4, 5 with unit, SQL and e2e tests (6 Dec)
 - [x] Free security scanners (`npm run security`) + `docs/security/REPORT.md` (6 Dec)
-- [ ] Owner OK for security headers + CORS fixes, then apply and recheck every screen
+- [x] Security headers + CORS fixes applied and checked live (6 Dec)
 - [ ] ZAP scan on localhost (owner starts `npm run preview`)
 - [x] New main logo (B v2) + original AI icon everywhere; floating bars with a shrinking bottom bar; ring back on phone Home; no sidebar repeats on laptop Home (6 Dec)
 
@@ -89,13 +89,13 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] **Testing mode** (4 Dec): registration closed by the database, testing popup on welcome and sign in, Terms and privacy page
 - [ ] Real admin emails from the owner → swap into `app_admins` (SQL in STATUS.md)
 - [ ] Groq fallback key added (user) and tested
-- [ ] Logo: user to confirm A or ask for new concepts
+- [x] Logo: owner picked a new concept (Finder handshake, 6 Dec)
 
 ## Day 6: Mon 7 Dec (Prove it and ship)
 
-- [ ] Evaluation script → AI metrics (accuracy/relevance, response time) for ICRPSET
+- [x] Evaluation script → AI metrics: 24/24, median 3.3 s (re-run 6 Dec)
 - [ ] Small user test (3–5 people), record the numbers
-- [ ] README as a short project report with screenshots
+- [x] README as a short project report with screenshots (6 Dec)
 - [x] Deploy on Vercel → https://haatmilao.vercel.app (3 Dec, all screens checked at 375/414 px)
 - [ ] Test on a real phone over mobile data
 
