@@ -1,6 +1,7 @@
-// The game streak, for the Games page. The database works out and pays the real thing
+// The streak's game side, for the Games page (one streak for games and helping since 7 Dec). The database works out and pays the real thing
 // (record_game_play, migration 20261208090000_games.sql); this file only works out what to show.
-// A game day = a Dhaka day on which you won at least one daily game. Tested in tests/game-streak.test.ts.
+// A streak day = a Dhaka day on which you won at least one daily game or helped someone
+// (migration 20261210090000_one_streak.sql). Tested in tests/game-streak.test.ts.
 
 // game names, also used by badges (kept here so this file has no imports and runs in plain Node tests)
 export const GAME_TITLES: Record<string, string> = {
@@ -52,7 +53,7 @@ export function badgeLabel(badge: string): string {
 export function badgeHint(badge: string): string {
   if (badge === 'first_win') return 'Win any daily game'
   if (badge === 'full_house') return 'Win all six games in one day'
-  if (badge.startsWith('streak_')) return `Win a game ${badge.slice(7)} days in a row`
+  if (badge.startsWith('streak_')) return `Keep your streak ${badge.slice(7)} days, then win a game`
   if (badge.startsWith('master_')) return `Win ${GAME_TITLES[badge.slice(7)] ?? 'it'} on 5 days`
   return ''
 }

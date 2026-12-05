@@ -38,7 +38,7 @@ Not used: Bandit and pip-audit (they check Python; the project has none). No pai
 | Gitleaks, built app `dist/` | no leaks |
 | Semgrep CE (179 files) | 0 findings |
 | Trivy (packages, config, secrets) | 0 findings |
-| OWASP ZAP (localhost, 7 Dec) | 1 Medium (CSP not set), 1 Low (X-Content-Type-Options missing), 1 Info. Both were the local preview only: the live site already sends them (checked with `curl -I`). Fixed: the preview now sends the live headers. Re-run after restarting the preview |
+| OWASP ZAP (localhost, 7 Dec) | 1 Medium (CSP not set), 1 Low (X-Content-Type-Options missing), 1 Info. Both were the local preview only: the live site already sends them (checked with `curl -I`). Fixed: the preview now sends the live headers. Re-run 7 Dec after restarting the preview: both gone. Left: 1 Medium, `style-src 'unsafe-inline'` (finding 8, accepted), 1 Info |
 
 ## Findings
 
@@ -55,6 +55,7 @@ not on PATH). Fixed in `scripts/security-scan.mjs`; ZAP then ran a full spider a
 | 4 | Games rate limit is per running copy of the function | Low | `supabase/functions/games/index.ts` | Accepted |
 | 5 | 4 moderate advisories in build tools | Low | `glob`, `minimatch` via `vite-plugin-pwa` → `workbox-build` | Accepted, watch for updates |
 | 6 | Sign-in brute force relies on Supabase's limits | Info | Supabase Auth | Owner to check the dashboard |
+| 8 | CSP allows inline styles (`style-src 'unsafe-inline'`), found by ZAP | Medium (ZAP's rating) / Low in practice | `vercel.json` | Accepted for now |
 
 ### 1. Missing security headers (Medium)
 
@@ -142,6 +143,14 @@ our computer or on Vercel; none of it is in the app people download (`npm audit 
 
 Passwords are checked by Supabase Auth, which limits sign-in attempts per IP. Registration is closed during testing.
 Owner to-do: Supabase dashboard → Authentication → Rate Limits, confirm the defaults are on.
+
+### 8. Inline styles allowed by the CSP (accepted for now)
+
+ZAP rates `style-src 'unsafe-inline'` Medium. Scripts stay strict (`script-src 'self'`), so injected code can't
+run; the risk left is CSS injection, which would need an HTML injection bug first (React escapes text and the
+app has no `dangerouslySetInnerHTML`). Removing it means checking that no library adds `<style>` tags or
+`style="..."` markup on any screen (map, charts, QR, toasts) and re-testing every screen; not done before the
+deadline without the owner's OK.
 
 ## Checked and found fine
 

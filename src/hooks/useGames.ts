@@ -2,6 +2,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSession } from './useSession'
 import { loadSummary, type GameSummary } from '../lib/games'
+import { refreshStreak } from './useStreak'
+
+// the one streak is also shown by useStreak (sidebar, Home): tell it to reload when a win changed it
+let lastStreak = -1
 
 export function useGames() {
   const { session } = useSession()
@@ -15,6 +19,10 @@ export function useGames() {
       .then((s) => {
         setSummary(s)
         setError(null)
+        if (s && s.streak !== lastStreak) {
+          if (lastStreak !== -1) refreshStreak()
+          lastStreak = s.streak
+        }
       })
       .catch(() => setError('Could not load your games. Check your connection.'))
   }, [me])

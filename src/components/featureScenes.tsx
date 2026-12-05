@@ -428,7 +428,7 @@ export function StreakScene() {
   const days = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
   return (
     <div className="w-full flex flex-col justify-center gap-2.5 px-4" style={{ height: H }}>
-      <p className="text-[12px] text-ink-500">Helped this week</p>
+      <p className="text-[12px] text-ink-500">Your streak this week</p>
       <div className="flex gap-1.5">
         {days.map((day, i) => (
           <span
@@ -446,7 +446,7 @@ export function StreakScene() {
         className="fx-rise flex items-center justify-between rounded-xl bg-surface px-3 py-1.5 text-[12px] shadow-sm"
         style={d(1200)}
       >
-        <span className="text-ink-700">5 days this week</span>
+        <span className="text-ink-700">Helped on 5 days</span>
         <span className="tabular-nums font-medium text-accent-strong">+2 bonus</span>
       </p>
     </div>

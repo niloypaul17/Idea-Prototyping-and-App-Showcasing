@@ -164,9 +164,9 @@ export const FEATURES: Feature[] = [
   {
     key: 'streak',
     icon: Flame,
-    label: 'Helping streak',
-    title: 'Help often, earn a bonus',
-    line: 'Three days in a row or five days a week adds credits.',
+    label: 'Streak',
+    title: 'One streak for helping and games',
+    line: 'Help or win a daily game each day; helping days earn bonus credits.',
     scene: StreakScene,
   },
 ]

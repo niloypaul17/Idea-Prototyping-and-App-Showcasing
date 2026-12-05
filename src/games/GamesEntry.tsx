@@ -13,15 +13,20 @@ export function GamesEntry() {
   const left = GAME_LIST.length - played
   const streak = summary?.streak ?? 0
   const wonToday = summary ? summary.won_days.includes(summary.today) : false
+  const keptToday = summary
+    ? (summary.streak_days ?? summary.won_days).includes(summary.today)
+    : false
   const line = !summary
     ? 'Six quick daily puzzles'
     : left === 0
       ? 'All six played today. Come back tomorrow.'
       : wonToday
         ? `${left} more ${left === 1 ? 'game' : 'games'} today`
-        : streak > 0
-          ? `Win one today to keep your ${streak}-day streak`
-          : 'Win one to start a streak. 7 days = +1 credit'
+        : streak > 0 && !keptToday
+          ? `Win one or help today to keep your ${streak}-day streak`
+          : streak > 0
+            ? `Streak kept today. ${left} ${left === 1 ? 'game' : 'games'} left to play`
+            : 'Win one to start your streak. 7 days = +1 credit'
 
   return (
     <Link

@@ -65,7 +65,7 @@ const RING_TEXT: Record<string, Pick<Feature, 'label' | 'title' | 'line'>> = {
   games: {
     label: 'Daily games',
     title: "Today's six games",
-    line: 'Play a few minutes, keep your game streak.',
+    line: 'Play a few minutes; a win keeps your streak.',
   },
   active: {
     label: 'Active now',
@@ -88,9 +88,9 @@ const RING_TEXT: Record<string, Pick<Feature, 'label' | 'title' | 'line'>> = {
     line: 'See what members posted, or post one free.',
   },
   streak: {
-    label: 'Helping streak',
-    title: 'Keep your streak going',
-    line: 'Help 3 days in a row, or 5 days a week, for bonus credits.',
+    label: 'Streak',
+    title: 'One streak for helping and games',
+    line: 'Help or win a game every day; helping days earn bonus credits.',
   },
 }
 const RING_ITEMS: Feature[] = Object.keys(RING_TEXT).map((key) => ({

@@ -22,6 +22,7 @@ export type GameSummary = {
   today: string
   streak: number
   won_days: string[]
+  streak_days?: string[] // days that count for the one streak (a win or a help); older database: missing
   points_today: number
   points_week: number
   plays_today: PlayToday[]
@@ -32,7 +33,10 @@ export type BoardRow = { user_id: string; first_name: string; points: number; pl
 
 // an error from the games function, with its HTTP status (409 = a new day started while playing)
 export class GameError extends Error {
-  constructor(message: string, readonly status?: number) {
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
     super(message)
   }
 }
@@ -60,7 +64,10 @@ async function callGames<T>(body: Record<string, unknown>, fallback: string): Pr
 
 // `day` = the Dhaka day whose puzzle was shown; the server refuses it (409) if midnight passed meanwhile
 export const submitGame = (game: GameId, answer: unknown, day: string) =>
-  callGames<SubmitResult>({ game, answer, day }, 'Could not save your play. Check your connection and try again.')
+  callGames<SubmitResult>(
+    { game, answer, day },
+    'Could not save your play. Check your connection and try again.',
+  )
 
 // Anti-cheat (owner, 6 Dec). Safe or Not? cards without answers; practice = a random puzzle (with its seed).
 export const loadSafePuzzle = (practice: boolean) =>
@@ -70,7 +77,13 @@ export const loadSafePuzzle = (practice: boolean) =>
   )
 
 // Save one round's answer (today's play) and get what to show; `seed` only for practice (nothing saved)
-export const revealRound = (game: GameId, index: number, answer: unknown, day: string, seed?: number | null) =>
+export const revealRound = (
+  game: GameId,
+  index: number,
+  answer: unknown,
+  day: string,
+  seed?: number | null,
+) =>
   callGames<{ reveal: unknown }>(
     { op: 'reveal', game, index, answer, day, ...(seed != null ? { seed } : {}) },
     'Could not check your answer. Try again.',
@@ -78,9 +91,10 @@ export const revealRound = (game: GameId, index: number, answer: unknown, day: s
 
 // Handshake Beat: the server notes when today's scored play starts
 export const startPlay = (game: GameId, day: string) =>
-  callGames<{ ok: boolean }>({ op: 'start', game, day }, 'Could not start. Check your connection and try again.').then(
-    () => undefined,
-  )
+  callGames<{ ok: boolean }>(
+    { op: 'start', game, day },
+    'Could not start. Check your connection and try again.',
+  ).then(() => undefined)
 
 export async function loadSummary(): Promise<GameSummary | null> {
   const { data, error } = await supabase.rpc('my_game_summary')

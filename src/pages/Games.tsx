@@ -9,14 +9,24 @@ import { useGames } from '../hooks/useGames'
 import { useSession } from '../hooks/useSession'
 import { GAME_LIST } from '../games/meta'
 import { loadLeaderboard, type BoardRow, type GameSummary } from '../lib/games'
-import { ALL_BADGES, badgeHint, badgeLabel, daysToCredit, gameWeek, nextMilestone } from '../lib/gameStreak'
+import {
+  ALL_BADGES,
+  badgeHint,
+  badgeLabel,
+  daysToCredit,
+  gameWeek,
+  nextMilestone,
+} from '../lib/gameStreak'
 import '../games/games.css'
 
 export default function Games() {
   const { summary, error } = useGames()
   return (
     <div className="mx-auto w-full max-w-[720px] pb-8">
-      <PageHeader title="Games" subtitle="A new puzzle every day. Win one to keep your streak." />
+      <PageHeader
+        title="Games"
+        subtitle="A new puzzle every day. One streak for games and helping."
+      />
       <div className="space-y-4 px-4">
         {error && <Notice>{error}</Notice>}
         {!summary && !error && <Spinner />}
@@ -34,9 +44,12 @@ export default function Games() {
 }
 
 function StreakHero({ s }: { s: GameSummary }) {
-  const week = gameWeek(s.won_days, s.today)
+  // the one streak: a day counts if you won a game or helped someone (older database: wins only)
+  const streakDays = s.streak_days ?? s.won_days
+  const week = gameWeek(streakDays, s.today)
   const next = nextMilestone(s.streak)
   const wonToday = s.won_days.includes(s.today)
+  const keptToday = streakDays.includes(s.today)
   const toCredit = daysToCredit(s.streak)
   const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
   return (
@@ -50,7 +63,13 @@ function StreakHero({ s }: { s: GameSummary }) {
             {s.streak} {s.streak === 1 ? 'day' : 'days'}
           </p>
           <p className="text-[13px] leading-5 text-white/85">
-            {wonToday ? 'Won today. See you tomorrow.' : s.streak ? 'Win a game today to keep it going' : 'Win a game to start your streak'}
+            {wonToday
+              ? 'Won today. See you tomorrow.'
+              : keptToday
+                ? 'Streak kept today by helping'
+                : s.streak
+                  ? 'Win a game or help someone today to keep it'
+                  : 'Win a game or help someone to start your streak'}
           </p>
         </div>
       </div>
@@ -74,8 +93,8 @@ function StreakHero({ s }: { s: GameSummary }) {
       </div>
       {next && (
         <p className="mt-3 text-[13px] leading-5 text-white/85">
-          {next.days - s.streak} more {next.days - s.streak === 1 ? 'day' : 'days'} to the {next.days}-day
-          badge and +{next.points} points.
+          {next.days - s.streak} more {next.days - s.streak === 1 ? 'day' : 'days'} to the{' '}
+          {next.days}-day badge and +{next.points} points.
         </p>
       )}
     </section>
@@ -109,7 +128,9 @@ function GameGrid({ s }: { s: GameSummary }) {
                 <span className="game-tile-icon flex size-10 items-center justify-center rounded-[12px] text-white">
                   <Icon size={20} strokeWidth={1.75} />
                 </span>
-                <span className="mt-2 text-[15px] font-semibold leading-5 text-ink-950">{g.title}</span>
+                <span className="mt-2 text-[15px] font-semibold leading-5 text-ink-950">
+                  {g.title}
+                </span>
                 <span className="mt-0.5 flex-1 text-[12px] leading-4 text-ink-500">{g.rule}</span>
                 <span
                   className={`mt-2 inline-flex h-7 items-center gap-1 self-start rounded-md px-2.5 text-[12px] font-semibold ${
@@ -193,7 +214,11 @@ function Leaderboard() {
               >
                 <span
                   className={`flex size-7 items-center justify-center rounded-full text-[13px] font-semibold tabular-nums ${
-                    r.place === 1 ? 'bg-[#f2c94c] text-[#5c4300]' : r.place <= 3 ? 'bg-ink-100 text-ink-900' : 'text-ink-500'
+                    r.place === 1
+                      ? 'bg-[#f2c94c] text-[#5c4300]'
+                      : r.place <= 3
+                        ? 'bg-ink-100 text-ink-900'
+                        : 'text-ink-500'
                   }`}
                 >
                   {r.place === 1 ? <Crown size={14} strokeWidth={2} /> : r.place}
@@ -217,7 +242,10 @@ function Badges({ s }: { s: GameSummary }) {
   return (
     <section aria-label="Badges">
       <h2 className="mb-2 text-[15px] font-semibold text-ink-950">
-        Badges <span className="font-normal text-ink-500">· {earned.size} of {ALL_BADGES.length}</span>
+        Badges{' '}
+        <span className="font-normal text-ink-500">
+          · {earned.size} of {ALL_BADGES.length}
+        </span>
       </h2>
       <ul className="grid grid-cols-3 gap-2">
         {ALL_BADGES.map((b) => {
@@ -232,10 +260,18 @@ function Badges({ s }: { s: GameSummary }) {
                   on ? 'game-badge-on text-white' : 'bg-ink-100 text-ink-500'
                 }`}
               >
-                {on ? <Award size={20} strokeWidth={1.75} /> : <Lock size={16} strokeWidth={1.75} />}
+                {on ? (
+                  <Award size={20} strokeWidth={1.75} />
+                ) : (
+                  <Lock size={16} strokeWidth={1.75} />
+                )}
               </span>
-              <span className="mt-1.5 text-[12px] font-medium leading-4 text-ink-900">{badgeLabel(b)}</span>
-              {!on && <span className="mt-0.5 text-[11px] leading-4 text-ink-500">{badgeHint(b)}</span>}
+              <span className="mt-1.5 text-[12px] font-medium leading-4 text-ink-900">
+                {badgeLabel(b)}
+              </span>
+              {!on && (
+                <span className="mt-0.5 text-[11px] leading-4 text-ink-500">{badgeHint(b)}</span>
+              )}
             </li>
           )
         })}

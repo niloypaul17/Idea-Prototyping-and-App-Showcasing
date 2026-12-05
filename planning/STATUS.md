@@ -67,6 +67,11 @@ delete from public.app_admins where email like '%.admin@haatmilao.test';
 
 ## Built and working
 
+- **7 Dec (later): one streak.** Helping and games share one streak (help or win a game each day). Code,
+  tests (`tests/streak.test.ts`, `tests/sql/one_streak.test.sql`) and migration `20261210090000_one_streak.sql`
+  written; the migration needs the owner's OK to push to the live database, then deploy the app and
+  `ai-assistant`. ZAP second run: clean except `style-src 'unsafe-inline'` (accepted, REPORT finding 8).
+
 - **7 Dec: cards and Active now.** Feature cards now name Niloy and Arnob; 6 new cards (games, Active now,
   Haatmilao AI, Tours, Opportunities, helping streak) on the welcome page, the sign-in icon ring and Home.
   Phone top bar: Active now opens into a pill every 6 s; its dot flashes only for something new.
@@ -292,7 +297,6 @@ delete from public.app_admins where email like '%.admin@haatmilao.test';
 
 ## Waiting on the user
 
-- [ ] Re-run ZAP once more (first run 7 Dec flagged only headers the old preview didn't send): stop the preview (Ctrl+C), start it again with `npm run build; if ($?) { npm run preview }`, then `npm run security` in a second terminal
 
 - [ ] Groq API key → Supabase **Edge Functions → Secrets** as `GROQ_API_KEY` (steps in TOMORROWS_PROMPT.txt)
 - [ ] Supabase **Authentication → URL Configuration**: Site URL `https://haatmilao.vercel.app`; redirect URLs

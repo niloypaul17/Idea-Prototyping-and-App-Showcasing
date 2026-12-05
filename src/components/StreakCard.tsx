@@ -1,7 +1,8 @@
-// Helping streak: the card on Home (StreakCard), the full history on Credits (StreakHistoryCard)
+// The streak (one for helping and games, owner 7 Dec): the card on Home (StreakCard), the full history on Credits (StreakHistoryCard)
 // and a small chip in the top bar /
 // sidebar (StreakChip). Rules (paid by the database, see src/lib/streak.ts):
-//   3 days in a row -> +1 credit each day you keep it going; 5 helping days in a week -> +2.
+//   a streak day = you helped someone or won a daily game. From day 3 of the streak, +1 credit on each
+//   day you help; 5 helping days in a week -> +2. Game rewards: see the Games page.
 import { Link } from 'react-router'
 import { Flame } from 'lucide-react'
 import { useStreak } from '../hooks/useStreak'
@@ -13,13 +14,16 @@ export function StreakCard() {
   const s = useStreak()
   if (!s) return <div className="glass-lite h-[124px] rounded-2xl" aria-hidden />
 
+  const toBonus = DAILY_FROM - s.streak
   const daily = s.dailyBonusNow
     ? '+1 streak bonus earned today.'
-    : s.helpedToday
-      ? `Help ${DAILY_FROM - s.streak} more ${DAILY_FROM - s.streak === 1 ? 'day' : 'days'} in a row to earn +1 a day.`
+    : s.activeToday
+      ? s.streak >= DAILY_FROM
+        ? 'Streak kept today. Help someone to earn +1.'
+        : `Streak kept today. ${toBonus} more ${toBonus === 1 ? 'day' : 'days'}, then each day you help earns +1.`
       : s.streak > 0
-        ? `Help someone today to keep your ${s.streak}-day streak.`
-        : `Help someone today to start a streak. ${DAILY_FROM} days in a row = +1 credit a day.`
+        ? `Help someone or win a game today to keep your ${s.streak}-day streak.`
+        : 'Help someone or win a daily game to start your streak.'
   const weekly =
     s.daysToWeekly === 0
       ? 'Weekly +2 bonus earned.'
@@ -29,7 +33,7 @@ export function StreakCard() {
     <Link
       to="/wallet"
       className="glass-lite flex items-center gap-4 rounded-2xl p-4 transition-transform active:scale-[0.99]"
-      aria-label={`Helping streak: ${s.streak} days. ${daily} ${weekly}`}
+      aria-label={`Streak: ${s.streak} days. ${daily} ${weekly}`}
     >
       <WeekRing count={s.weekCount} />
       <div className="min-w-0 flex-1">
@@ -47,7 +51,7 @@ export function StreakCard() {
             <li
               key={d.date}
               className={`flex size-6 items-center justify-center rounded-full text-[11px] font-medium ${
-                d.helped
+                d.active
                   ? 'bg-accent text-white'
                   : d.isToday
                     ? 'border border-accent text-accent-strong'
@@ -104,7 +108,7 @@ export function StreakChip({ className = '' }: { className?: string }) {
     <Link
       to="/wallet"
       className={`flex h-8 items-center gap-1 rounded-[10px] bg-ink-100/70 px-2.5 text-[13px] font-semibold tabular-nums text-ink-950 ${className}`}
-      aria-label={`Helping streak: ${s.streak} days in a row`}
+      aria-label={`Streak: ${s.streak} days in a row`}
     >
       <Flame
         size={15}
@@ -118,11 +122,11 @@ export function StreakChip({ className = '' }: { className?: string }) {
 }
 
 // Credits page: the streak in full. Now / best / helping days, and a 12-week grid (one column per
-// week, Monday at the top) so people can look back at their history. Green = helped that day.
+// week, Monday at the top) so people can look back at their history. Green = helped or won a game.
 export function StreakHistoryCard() {
   const s = useStreak()
   if (!s) return <div className="glass-lite h-[260px] rounded-2xl" aria-hidden />
-  const h = streakHistory(s.helpDays, s.today, 12)
+  const h = streakHistory([...s.helpDays, ...s.gameDays], s.today, 12)
 
   return (
     <section className="glass-lite rounded-2xl p-4" aria-labelledby="streak-title">
@@ -137,7 +141,7 @@ export function StreakHistoryCard() {
             className={s.streak > 0 ? 'text-urgent' : 'text-ink-300'}
             aria-hidden
           />
-          Helping streak
+          Streak
         </h2>
         <span className="text-xs text-ink-500">Last 12 weeks</span>
       </div>
@@ -146,7 +150,7 @@ export function StreakHistoryCard() {
         {[
           ['Now', `${s.streak} ${s.streak === 1 ? 'day' : 'days'}`],
           ['Best', `${h.best} ${h.best === 1 ? 'day' : 'days'}`],
-          ['Helping days', String(h.total)],
+          ['Streak days', String(h.total)],
         ].map(([k, v]) => (
           <div key={k} className="rounded-[12px] bg-ink-100/60 px-2 py-2">
             <dd className="text-[17px] font-semibold tabular-nums text-ink-950">{v}</dd>
@@ -159,7 +163,7 @@ export function StreakHistoryCard() {
       <div
         className="mt-4 flex justify-center gap-1.5"
         role="img"
-        aria-label={`${h.total} helping days in the last 12 weeks. Best run ${h.best} days in a row.`}
+        aria-label={`${h.total} streak days in the last 12 weeks. Best run ${h.best} days in a row.`}
       >
         <div className="grid grid-rows-7 gap-1" aria-hidden>
           {DAY_LETTERS.map((d, i) => (
@@ -178,7 +182,7 @@ export function StreakHistoryCard() {
               title={`${new Date(`${d.date}T00:00:00`).toLocaleDateString('en-GB', {
                 day: 'numeric',
                 month: 'short',
-              })}${d.helped ? ': helped' : ''}`}
+              })}${d.helped ? ': helped or played' : ''}`}
               className={`size-4 rounded-[4px] ${
                 d.helped
                   ? 'bg-accent'
@@ -195,7 +199,7 @@ export function StreakHistoryCard() {
 
       <div className="mt-3 flex items-center justify-center gap-3 text-[11px] text-ink-500">
         <span className="flex items-center gap-1">
-          <span className="size-2.5 rounded-[3px] bg-accent" /> Helped
+          <span className="size-2.5 rounded-[3px] bg-accent" /> Helped or won a game
         </span>
         <span className="flex items-center gap-1">
           <span className="size-2.5 rounded-[3px] border border-accent" /> Today
@@ -203,8 +207,8 @@ export function StreakHistoryCard() {
       </div>
 
       <p className="mt-3 text-xs leading-5 text-ink-500">
-        {DAILY_FROM} days in a row = +1 credit every day you keep going. {WEEKLY_DAYS} helping days
-        in a week = +2.
+        One streak for helping and games: help someone or win a daily game each day. From day{' '}
+        {DAILY_FROM}, every day you help earns +1 credit. {WEEKLY_DAYS} helping days in a week = +2.
       </p>
     </section>
   )
