@@ -1,155 +1,57 @@
 === NEXT SESSION PROMPT (paste this to start the next session) ===
-Written: Sun 6 Dec 2026, after the security / design / anti-cheat session
-Days left: 3 (Sun 6, Mon 7, Tue 8). Submit well before the deadline: 11:59 PM, Tue 8 Dec 2026.
+Written: 7 Dec 2026, end of session. Deadline: 11:59 PM, Tue 8 Dec 2026. Submit in the afternoon, not at night.
 
-We are continuing "Haatmilao" (হাত মেলাও, "shake hands") for JARVIS 5.0 (Track 3) and ICRPSET 2026, in
+We are continuing "Haatmilao" for JARVIS 5.0 (Track 3) and ICRPSET 2026, in
 "C:\Compitation\JARVIS 5.0 and ICRPSET\jarvis-project"
 GitHub: https://github.com/niloypaul17/Idea-Prototyping-and-App-Showcasing  ·  Live: https://haatmilao.vercel.app
+Usage limit is small: keep replies short, read only what a step needs, don't re-read whole files.
 
->>> START OF SESSION: read, turn on the skills (below), say where we are in a few lines, then ASK ME:
->>>   (a) is the one-streak migration pushed and live (STATUS.md), and what is left on my list
->>>       (STATUS.md -> Waiting on the user)?
->>> Don't build before I answer.
+FIRST (short)
+1. Read CLAUDE.md and planning/STATUS.md (top entries only). Bash: export PATH="/c/Program Files/nodejs:$PATH"
+2. `git status` and `git log --oneline -3`. Commit 3a66960 (one streak) is ON THIS PC ONLY, NOT PUSHED.
+   Don't `git pull --rebase` over it blindly: pull, and if there is a conflict, stop and tell me.
 
-DONE 6 DEC (plan planning/plans/2026-12-06-security-design-anticheat.md; all deployed and pushed)
-- Phone layout, owner's ideas 1-7 + bar "C": full-width solid bottom bar (icon + label, selected icon fills in
-  green, Profile = initials, hides while scrolling down), top bar = logo + Active now (red count) + AI; Quick scan
-  row at the top of Ask; Home has 4 tiles on phones (ring stays on laptops); calmer in-app background; mono only
-  for codes/ETAs; one 16 px card style; maps 16 px corners; shorter copy. Welcome background still follows the
-  mouse (owner: keep).
-- No pill buttons, no purple (games card glow now deep green), star rating is an icon or words. No em dashes,
-  no emoji icons, no "made with AI" tag were found in the code.
-- Privacy policy /privacy and Terms and conditions /terms (LegalPage.tsx); linked from popup, About, Settings.
-- Favicon = the green logo symbol (two rounded QR squares hooked like chain links): public/favicon.svg + .ico.
-- Games anti-cheat 1, 2, 4, 5: Safe or Not? answers never reach the app; answers locked round by round before
-  each reveal (How Far? too); Handshake Beat real-time + too-even checks; Admin panel -> Games watch list; credit
-  cap unchanged. Tests: tests/game-anticheat.test.ts, tests/sql/games_anticheat.test.sql,
-  node scripts/e2e-games-anticheat.mjs (16 checks), node scripts/e2e-games.mjs. 133 unit tests pass.
-- Security: `npm run security` (npm audit, Gitleaks, Semgrep CE, Trivy, ZAP on localhost only), installed free.
-  Results: Gitleaks/Semgrep/Trivy clean; npm audit 0 in the app, 4 moderate in build tools. Report:
-  docs/security/REPORT.md. ZAP not run yet (needs `npm run build && npm run preview` started by me).
-- New logo "Finder handshake" (B v2, offset so it is not like Square's logo) everywhere; original AI icon; floating
-  rounded phone bars, the bottom one shrinks while scrolling down; ring back on phone Home; laptop Home has no
-  sidebar repeats (no My way card, no ring).
+STEP 1: FINISH "ONE STREAK" (code done and committed locally, not live)
+   What it is: a streak day = you helped someone OR won a daily game. Help bonus +1 from day 3 is paid only on
+   days you help; weekly +2 needs 5 helping days; game points and the 7-day game credit use the same streak.
+   a. ASK ME FIRST: "Push migration 20261210090000_one_streak.sql to the live database?"
+      (it adds streak_day/streak_at and replaces game_streak_at, help_bonus, my_game_summary; no data changes)
+      Command after my yes: npx supabase db push --remote --yes
+   b. SQL tests, all must print no ERROR:
+      for t in one_streak streak_bonus games games_anticheat privacy; do
+        npx supabase db query --remote --yes -f tests/sql/$t.test.sql; done
+   c. npm run build ; npm test   (140 unit tests pass)
+   d. Deploy: npx vercel deploy --prod --yes
+      and the AI's knowledge: npx supabase functions deploy ai-assistant --no-verify-jwt --use-api --yes
+   e. Check live: node scripts/shot.mjs https://haatmilao.vercel.app/ out.png "" 390   (also /games, /wallet)
+      Home streak card, sidebar chip and Games page must show the SAME number.
+      Also: node scripts/e2e-games.mjs and node scripts/e2e-relay.mjs
+   f. git pull, git push. Tick STATUS.md ("one streak live").
 
-AFTER THAT (deadline order)
-- Security fixes are live. ZAP second run 7 Dec: clean apart from style-src 'unsafe-inline' (accepted, finding 8).
-- One streak (help or win a game) done in code; check the migration was pushed and the app deployed.
-- Done 7 Dec: cards say Niloy and Arnob, 6 new feature cards, Active now pill with flash-only-when-new dot.
-- Optional: new mockup board for the new logo (brand/board still shows the old mark).
-- Done 6 Dec: /unslop polish, AI evaluation 24/24, README report. Left: real-phone test and a small user test
-  (owner), demo video, Google Drive folder, pitch rehearsal, submission.
+STEP 2: ONLY IF TIME IS LEFT (ask me which)
+   - Optional: drop style-src 'unsafe-inline' from the CSP (REPORT finding 8); needs a full screen re-test.
+   - Optional: new logo mockup board (brand/board still shows the old mark).
+   - Help me with the submission: demo video script, Google Drive folder checklist, pitch notes.
 
-FIRST
-1. `git pull` (the repo also gets updates from teammates and other sessions).
-2. Read CLAUDE.md, then planning/STATUS.md (URLs, accounts, demo users, commands, what is built, open items),
-   planning/IDEA.md, planning/PROJECT_DETAILS.md (decisions log), planning/ROADMAP.md, planning/DESIGN_GUIDE.md,
-   brand/README.md, and the top entry of planning/DAILY_LOG.md.
-3. In a fresh terminal Node may be missing from PATH:
-   PowerShell: $env:Path = "C:\Program Files\nodejs;" + $env:Path    Bash: export PATH="/c/Program Files/nodejs:$PATH"
-4. Run `graphify update .` (local, free) so graphify-out/GRAPH_REPORT.md is current.
+THINGS I (THE OWNER) STILL DO MYSELF
+- Reinstall the app on my phone (new icon); test camera (QR scan) and microphone (voice) on a real phone.
+- Supabase dashboard -> Authentication -> Rate Limits: confirm defaults are on.
+- Real admin emails for Arnob and Niloy (swap SQL in STATUS.md); Groq key as a Supabase secret (free, optional).
+- Small user test (3-5 people), demo video (40 s - 2 min), Google Drive folder ("anyone with the link can view"),
+  pitch rehearsal, submit on 8 Dec.
 
-TURN ON ALL THE SKILLS I CHOSE (all free, run locally; no paid service)
-- Superpowers, all 15 skills, every time, in the order CLAUDE.md gives:
-  brainstorming (short) -> writing-plans (planning/plans/YYYY-MM-DD-<feature>.md) -> executing-plans,
-  test-driven-development for testable logic, systematic-debugging for bugs,
-  verification-before-completion before saying "done", requesting-code-review / receiving-code-review,
-  writing-skills for repeated workflows. Agents only when I ask for them.
-- ECC skills (ecc@synced, hooks off) that fit this stack: react-patterns, react-performance, react-testing,
-  typescript-patterns, vite-patterns, frontend-patterns, frontend-a11y, accessibility,
-  make-interfaces-feel-better, postgres-patterns, database-migrations, api-design, error-handling,
-  security-review, security-scan, e2e-testing, browser-qa, verification-loop, tdd-workflow, deployment-patterns,
-  bengali-nlp, cost-aware-llm-pipeline, eval-harness, ai-regression-testing, search-first, frontend-slides.
-  Never the paid ones (exa-search, fal-ai-media, x-api, videodb, agent-payment-x402, roundhouse-x402,
-  council-multi-model, deepseek-harness-setup, mailtrap-email-integration, jira-integration, ecc-tools-cost-audit).
-- /unslop (anthropic-skills:unslop) on every screen once it is built; /logo-design:logo-design for logos and icons.
-- If any skill asks for a key, a card or a paid plan: stop and tell me.
-
-THEN WAIT: after reading and turning on the skills, tell me in a few lines where we are, ask me (a) from the
-top of this file, and wait. Don't start building before I say.
+DONE (don't redo)
+- 7 Dec: feature cards say Niloy and Arnob; 6 new cards (games, Active now, Haatmilao AI, Tours, Opportunities,
+  streak) on welcome, sign-in ring and Home; Active now pill in the phone top bar, dot flashes only when new;
+  ZAP works and ran twice (clean except style-src 'unsafe-inline', accepted); preview sends the live headers.
+- 6 Dec: security headers + CSP, CORS only for the app, no CDN worker; README project report; AI eval 24/24;
+  /unslop polish; new logo; floating phone bars; games anti-cheat; Privacy and Terms pages.
 
 MY STANDING RULES
-- 100% free. Never put API keys in client code or commits.
-- Commit as Arnob-HRes. Pull before work and before pushing. PUSH EVERY TIME without asking, and deploy to
-  Vercel after each change (`npx vercel deploy --prod --yes`), then check the live site.
-- Glass must stay clear (never misty or opaque, also in dark mode).
-- Safe commands only: no taskkill/kill, no background servers, no long inline scripts.
-- Mobile-first at 375–414 px, no sideways scroll; also good on laptops.
-- After every big change: update planning/STATUS.md, tick planning/ROADMAP.md, refresh this file.
+- 100% free. Never put API keys in client code or commits. Commit as Arnob-HRes.
+- Push and deploy after each change, then check the live site. Ask before changing the live database.
+- Safe commands only: no taskkill, no background servers, no long inline scripts.
+- Mobile-first 375-414 px, no sideways scroll. Glass stays clear. No purple, emoji icons, em dashes.
+- After a big change: update planning/STATUS.md, tick planning/ROADMAP.md, refresh this file.
 
-WHERE WE ARE (all built, tested and deployed; 133 unit tests pass; 6 Dec work: see the top of this file)
-- Core: on-the-way matching, escrow time credits, QR handshake, ratings, trips, realtime chat with photos
-  (Supabase with strict RLS; scripts/e2e-flow.mjs passes).
-- Innovations: Relay Chain, helping streak, Haatmilao AI (5 safety layers, voice in Bangla/English/Banglish),
-  Opportunities, History, Delete account, Spare Minutes, Route Twins, Tours.
-- Done 3 Dec (late session):
-  - Mac-like dark mode with green selected buttons.
-  - "Me" is now Profile, and there is a new Settings page.
-  - Credits shows the streak history.
-  - Thinner, ordered sidebar; clearer glass.
-  - Home is calmer; its two lists are matching frosted panels.
-  - Active now (/active) and Quick scan (/scan, migration 20261205100000_quick_scan.sql applied and its SQL
-    test passed) have our own icons drawn from the logo; the sidebar shows them only when not on Home.
-- Done 4 Dec (plan: planning/plans/2026-12-04-welcome-auth-polish.md):
-  - Welcome: liquid theme lens. A soft liquid blob with a thin clear-glass rim follows the cursor (or finger),
-    keeps changing shape and trails a tail when moved; inside it the page shows in the other theme
-    (ThemeLens.tsx, src/lib/lens.ts; theme CSS also works under data-scope="dark|light").
-  - Sign in / Sign up: the cards fold into icon tiles on a spinning ring (FeatureRing `leaving`), then glide onto
-    the sign-in ring at the same angle (view transition, src/lib/morph.ts, IconOrbit.tsx); buttons rise in.
-    Back: the same thing backwards (icons glide onto the folded tiles, which open into cards; the logo flies
-    home, then its loop carries on). The top logo flies into the ring's middle during the fold. The sign-in
-    ring's middle logo runs the same hands -> logo loop. The lens is a small turning oval.
-  - The owner's PC has Windows "reduce motion" on: the welcome lens, fold and sign-in ring play anyway (decision).
-  - Speed pass (measured): welcome and sign-in much lighter; keep new motion cheap (transform/opacity only,
-    no CSS variables written per frame, no live blur on moving things).
-  - Email sheet: ✕ works (the swipe bar no longer captures its click); the ring fades back behind the sheet. Buttons: Apple and Google are shown only (no action yet; owner decides later), and Email
-    opens a glass sheet with the form. A top button switches between sign in and sign up.
-  - Concentric corners (inner radius = outer − gap) on cards, panels, segments, bottom bar, QR card.
-  - Home on phones: no Active now / Quick scan tiles and no My way card (they are in the top and bottom bars).
-  - Haatmilao AI: the panel rises 0.2 s into the wave, while the rings still spread.
-- Done 4 Dec, evening (plan: planning/plans/2026-12-04-admin-panels.md): ADMIN PANELS.
-  - Report (flag) on requests, messages, people, listings, tours, Spare questions; "Also block"; Settings → Blocked people.
-  - Circle admin (Nusrat for AIUB26): /circle-admin/<id> from Settings → Admin. Reports, members, announcements.
-  - Main admin (arnob.admin / niloy.admin @haatmilao.test): /admin from the sidebar or Settings. People, circles,
-    reports, ban/unban with a reason, a notice for everyone. Banned people see a "suspended" screen.
-  - Privacy: others' credits are hidden; admins never see emails, chats, locations, CVs or credits.
-  - Tests: privacy/moderation/admin SQL tests and scripts/e2e-admin.mjs all pass.
-- Done 4 Dec, night: TESTING MODE. Nobody new can register (the database refuses; main admins can invite one email
-  with allow_signup). A "Haatmilao is in testing" popup on the welcome and sign-in pages; all buttons stay visible.
-  Terms and privacy page at /terms. To reopen registration: see STATUS.md.
-- Done 4 Dec, end of day: Settings → "Delete my account" is a red pill; "Delete forever" is solid red.
-- Not yet checked on a real phone: the lens with a finger, the fold into the sign-in ring, the top-bar icons, the panels,
-  the admin screens and the testing popup.
-- scripts/screenshots.mjs now closes the testing popup first; it still stops after History (older issue:
-  "Delete my account" moved to Settings); fix when needed.
-- The welcome lens/blob was REMOVED on 4 Dec night (owner's request); ignore the lens notes above.
-
-IDEAS FOR WHAT'S LEFT (only when I say so)
-1. /unslop pass on every screen.
-2. Re-run the AI evaluation (node scripts/eval-assistant.mjs) with cases for the newer pages
-   (Settings, Active now, Quick scan, Tours, Opportunities…).
-3. README as a short project report (problem, innovations, screenshots, eval numbers, safety, free stack, how to run).
-4. Small user test (3–5 people) + real phone over mobile data.
-5. Demo video (40 s – 2 min), Google Drive folder, submit well before 11:59 PM Tue 8 Dec.
-Note: 3 Dec 2026 is a THURSDAY; 8 Dec 2026 is a TUESDAY.
-
-THINGS I STILL HAVE TO DO MYSELF
-- Say yes/no to the security fixes and pick a main icon (top of this file).
-- Run ZAP once: `npm run build && npm run preview` in one terminal, then `npm run security` in another.
-- Look at the new bottom bar, top bar and Home tiles on my phone.
-- Play the six games on my phone, especially Handshake Beat (timing), and look at the glowing Active now.
-- Give Claude the real emails for the two main admins (Arnob Sarker Supta, Niloy Paul); the swap SQL is in STATUS.md.
-- Groq key (free, no card): console.groq.com → API Keys → Create API Key (name: haatmilao) → Copy. Then
-  supabase.com/dashboard → project "Jarvis 5.0 & ICPRSET" → Edge Functions → Secrets → GROQ_API_KEY → Save.
-  Then tell Claude "groq done".
-- Supabase → Authentication → URL Configuration: Site URL https://haatmilao.vercel.app ;
-  Redirect URLs https://haatmilao.vercel.app/** and http://localhost:5173/** → Save.
-- Check ICRPSET registration + payment and that the team entry matches the repo.
-- Look at the new Home, Settings, Active now and Quick scan on my phone and laptop; say what to change.
-- Try the admin panel (arnob.admin@haatmilao.test) and the circle admin (nusrat.demo) on my phone.
-- Try the welcome lens and the Sign in / Sign up morph on my phone and laptop; decide what Apple / Google do.
-- Try Quick scan on my phone (allow location) and Haatmilao AI voice typing in Bangla/Banglish.
-- Try Tours with 2 friends.
-- Later: test on a real phone over mobile data; small user test with 3–5 people.
-
-When I say "stop for the day": follow the "Stop for the day" steps in CLAUDE.md, and keep planning/STATUS.md current.
+When I say "stop for the day": follow the "Stop for the day" steps in CLAUDE.md.
