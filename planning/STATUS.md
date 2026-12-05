@@ -1,7 +1,7 @@
 # Status: where everything is
 
 Updated after every big change, so anyone (or any new session) can see the current state at a glance.
-**Last updated: Sat 5 Dec 2026, end of day (Minigames reviewed and fixed; six daily games, game streak, points, badges, weekly leaderboard, +1 credit per 7 game days; spinning SDG wheel on About; welcome blob removed; smaller rounded Nearby map; glowing Active now).** Deadline: **11:59 PM, Tue 8 Dec 2026** (4 days left).
+**Last updated: Sun 6 Dec 2026 (phone layout pass: ideas 1-7 + Instagram/Facebook-style bottom bar; Privacy and Terms pages; no pills/purple; games anti-cheat; free security scanners + report; 3 new logo concepts to pick from).** Deadline: **11:59 PM, Tue 8 Dec 2026** (3 days left).
 
 ## Live
 
@@ -59,9 +59,28 @@ delete from public.app_admins where email like '%.admin@haatmilao.test';
 | End-to-end Tours test               | `node scripts/e2e-tours.mjs` (Mitu plans a tour, Rafi sees the invite; deletes the tour after)         |
 | E2E: delete account / spare / twins | `node scripts/e2e-delete-account.mjs` (throwaway account) · `node scripts/e2e-spare.mjs` · `node scripts/e2e-twins.mjs` |
 | End-to-end Relay Chain test         | `node scripts/e2e-relay.mjs` (the demo user with most credits sends, two others carry)                 |
+| Security scans (free, local)        | `npm run security` → `security-reports/` (git-ignored); report `docs/security/REPORT.md`. ZAP needs `npm run build && npm run preview` running first (localhost only) |
+| Games anti-cheat: SQL test           | `npx supabase db query --remote --yes -f tests/sql/games_anticheat.test.sql` (no ERROR = pass) |
+| Games anti-cheat: end to end         | `node scripts/e2e-games-anticheat.mjs` (as Sadia; needs a day she has not played yet; waits ~16 s for Handshake Beat) |
+| Screenshot as someone else           | `SHOT_AS=arnob.admin@haatmilao.test node scripts/shot.mjs <url> <out.png> "" 375` |
 | Screenshots + sideways-scroll check | `node scripts/screenshots.mjs [url] [widths]` e.g. `https://haatmilao.vercel.app 320,375,414,768,1440` |
 
 ## Built and working
+
+- **6 Dec: phone layout pass** (plan `planning/plans/2026-12-06-security-design-anticheat.md`): full-width bottom bar
+  (Home, Nearby, Ask, My way, Profile with initials; selected icon fills in green; hides while scrolling down,
+  `useHideOnScroll`), plain top bar with logo + Active now (red count badge) + AI; Quick scan row at the top of Ask;
+  Home shows 4 tiles on phones (Send by relay, Spare minutes, Tours, Opportunities), the ring stays on laptops;
+  calmer in-app background (no near layer, fainter); mono only for codes and ETAs; one 16 px card style; every
+  map 16 px corners; no pill buttons; no purple; shorter copy.
+- **6 Dec: Privacy policy `/privacy` and Terms and conditions `/terms`** (shared frame `LegalPage.tsx`).
+- **6 Dec: games anti-cheat** (migrations `20261209090000_games_anticheat.sql` + `..091000_games_anticheat_grants.sql`):
+  Safe or Not? cards come from the `games` function without answers (`safe-or-not-rules.ts` for the app, the bank
+  stays on the server; checked: not in `dist/`); each round's answer is saved in `game_progress` before it is
+  revealed and can't change (How Far? too); Handshake Beat needs a server start and real song time, and refuses
+  too-even taps; Admin panel → Games shows the watch list (`game_watch_list()`). Credit cap unchanged.
+- **6 Dec: security scanning** (`npm run security`, `docs/security/REPORT.md`): Gitleaks (history + dist), Semgrep
+  CE, Trivy: clean; npm audit: 0 in the app, 4 moderate in build tools.
 
 - **Minigames** (5 Dec; `/games`, `/games/:id`): six daily puzzles about Haatmilao's ideas: Relay Rush,
   Twin Trails, Spare Minutes Dash, Safe or Not?, How Far?, Handshake Beat. Same puzzle for everyone each Dhaka day
@@ -258,6 +277,11 @@ delete from public.app_admins where email like '%.admin@haatmilao.test';
 
 ## Waiting on the user
 
+- [ ] OK (or not) for the two proposed security fixes in `docs/security/REPORT.md`: security headers (CSP etc.) and
+      Edge Function CORS limited to the app's own address
+- [ ] Run ZAP once: `npm run build && npm run preview` in a terminal, then `npm run security` in another
+- [ ] Pick a main icon: `brand/concepts-2026-12-06/concepts.png` (A current, B Finder handshake, C Meeting hands, D Clasp H)
+
 - [ ] Groq API key → Supabase **Edge Functions → Secrets** as `GROQ_API_KEY` (steps in TOMORROWS_PROMPT.txt)
 - [ ] Supabase **Authentication → URL Configuration**: Site URL `https://haatmilao.vercel.app`; redirect URLs
       `https://haatmilao.vercel.app/**` and `http://localhost:5173/**`
@@ -268,7 +292,7 @@ delete from public.app_admins where email like '%.admin@haatmilao.test';
 
 ## Known issues / notes
 
-- Games: puzzles are built in the browser, so a script can play perfectly (points/streak only; credit capped one per 7 days). Improvement plan: `planning/TOMORROWS_PROMPT.txt` → REMINDER.
+- Games: after the 6 Dec anti-cheat, How Far? distances can still be computed from the map pins, Relay Rush and Spare Minutes Dash can be solved by a program, and the Safe or Not? bank is in the public repo. Watch list in Admin → Games is the backstop.
 
 - Supabase Free pauses after 7 days idle: open the app before demo day.
 - Free Supabase email only reaches team members, so email confirmation is off.

@@ -58,7 +58,14 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] Welcome blob (lens) removed; Nearby map smaller with rounded corners; spinning SDG wheel on About (5 Dec)
 - [x] Games screens: /unslop pass, all six games played through the real screens on the live site (5 Dec)
 - [x] Minigames code review: 4 important issues fixed (5 Dec)
-- [ ] Moved to Sun 6 Dec: owner picks the phone-layout design ideas (1–7); optional anti-cheat for the games (plan in TOMORROWS_PROMPT.txt)
+- [x] Owner picked: design ideas 1–7, bottom bar C, anti-cheat 1/2/4/5 (6 Dec)
+- [x] Phone layout pass: ideas 1–7 + Instagram/Facebook-style bottom bar, Quick scan in Ask, Home tiles (6 Dec)
+- [x] Privacy policy + Terms and conditions pages; no pills, no purple, star icon (6 Dec)
+- [x] Games anti-cheat 1, 2, 4, 5 with unit, SQL and e2e tests (6 Dec)
+- [x] Free security scanners (`npm run security`) + `docs/security/REPORT.md` (6 Dec)
+- [ ] Owner OK for security headers + CORS fixes, then apply and recheck every screen
+- [ ] ZAP scan on localhost (owner starts `npm run preview`)
+- [ ] Owner picks a main icon from `brand/concepts-2026-12-06/concepts.png`, then the full kit
 
 ## Next: the innovations (Tier 2, in this order)
 

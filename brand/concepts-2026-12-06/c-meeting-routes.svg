@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- C · Meeting routes: two trips from opposite corners turn and run side by side, the way two hands meet -->
+  <path fill="#000" d="M42 206 L42 138 A58 58 0 0 1 100 80 L148 80 A18 18 0 0 1 148 116 L100 116 A22 22 0 0 0 78 138 L78 206 A18 18 0 0 1 42 206 Z"/>
+  <path fill="#000" d="M214 50 L214 118 A58 58 0 0 1 156 176 L108 176 A18 18 0 0 1 108 140 L156 140 A22 22 0 0 0 178 118 L178 50 A18 18 0 0 1 214 50 Z"/>
+</svg>

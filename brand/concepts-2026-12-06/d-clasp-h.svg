@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- D · Clasp H: an H whose crossbar is two hands reaching past each other, one from each side -->
+  <rect fill="#000" x="40" y="40" width="40" height="176" rx="20"/>
+  <rect fill="#000" x="176" y="40" width="40" height="176" rx="20"/>
+  <rect fill="#000" x="60" y="94" width="96" height="30" rx="15"/>
+  <rect fill="#000" x="100" y="132" width="96" height="30" rx="15"/>
+</svg>
