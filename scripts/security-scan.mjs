@@ -12,7 +12,7 @@
 //
 // A missing tool is skipped with a note. Install: see docs/security/REPORT.md, "How to run".
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { delimiter, dirname, join } from 'node:path'
 
 const OUT = 'security-reports'
@@ -32,13 +32,16 @@ const TOOLS = {
 
 // semgrep.exe starts a helper (pysemgrep) from its own folder, so that folder must be on PATH
 const ENV = { ...process.env, SEMGREP_SEND_METRICS: 'off', PYTHONUTF8: '1' }
-ENV.Path = ENV.PATH = [dirname(TOOLS.semgrep), ENV.Path ?? ENV.PATH].join(delimiter)
+// ZAP needs Java; the free Eclipse Temurin JRE is installed but not always on PATH, so add its bin folder
+const ADOPTIUM = 'C:/Program Files/Eclipse Adoptium'
+const java = existsSync(ADOPTIUM) ? readdirSync(ADOPTIUM).map((d) => join(ADOPTIUM, d, 'bin')).find((b) => existsSync(b)) : undefined
+ENV.Path = ENV.PATH = [dirname(TOOLS.semgrep), java, ENV.Path ?? ENV.PATH].filter(Boolean).join(delimiter)
 
 const summary = []
 // run a tool; `ok` decides from the exit code whether it found nothing (true) or something (false)
-function run(label, cmd, args, ok = (code) => code === 0) {
+function run(label, cmd, args, ok = (code) => code === 0, cwd = undefined) {
   console.log(`\n=== ${label}`)
-  const r = spawnSync(cmd, args, { stdio: 'inherit', shell: process.platform === 'win32', env: ENV })
+  const r = spawnSync(cmd, args, { stdio: 'inherit', shell: process.platform === 'win32', env: ENV, cwd })
   if (r.error || r.status === null || r.status === 9009 || r.status === 127) {
     summary.push(`${label}: skipped (not installed)`)
     return
@@ -83,8 +86,9 @@ try {
   up = false
 }
 if (up)
-  run('OWASP ZAP (localhost only)', q(TOOLS.zap), ['-cmd', '-quickurl', LOCAL, '-quickprogress', '-quickout', join(process.cwd(), OUT, 'zap.html')])
-else summary.push(`OWASP ZAP: skipped (start the app first: npm run build && npm run preview, then run this again)`)
+  // zap.bat starts zap-<version>.jar from its own folder, so it runs there; the report is security-reports/zap.html
+  run('OWASP ZAP (localhost only)', q(TOOLS.zap), ['-cmd', '-quickurl', LOCAL, '-quickprogress', '-quickout', q(join(process.cwd(), OUT, 'zap.html'))], (code) => code === 0, dirname(TOOLS.zap))
+else summary.push(`OWASP ZAP: skipped (start the app first: npm run build; if ($?) { npm run preview }  in another PowerShell window, then run this again)`)
 
 writeFileSync(join(OUT, 'summary.txt'), summary.join('\n') + '\n')
 console.log('\n=== Summary\n' + summary.join('\n'))

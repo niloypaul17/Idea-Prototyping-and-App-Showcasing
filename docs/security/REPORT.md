@@ -14,7 +14,9 @@ npm run security
 
 `scripts/security-scan.mjs` runs every tool that is installed, writes raw results to `security-reports/` (not
 committed) and prints a summary. For the OWASP ZAP part, first start the app on this computer in another terminal:
-`npm run build && npm run preview` (http://localhost:4173). ZAP only ever scans localhost.
+`npm run build; if ($?) { npm run preview }` in Windows PowerShell (http://localhost:4173). ZAP only ever scans
+localhost. The preview sends the same security headers as the live site (`vite.config.ts` reads them from
+`vercel.json`), so ZAP checks what production sends. ZAP needs Java; the script finds the free Temurin JRE itself.
 
 | Tool | What it checks | Install (free) |
 | --- | --- | --- |
@@ -36,9 +38,13 @@ Not used: Bandit and pip-audit (they check Python; the project has none). No pai
 | Gitleaks, built app `dist/` | no leaks |
 | Semgrep CE (179 files) | 0 findings |
 | Trivy (packages, config, secrets) | 0 findings |
-| OWASP ZAP (localhost) | not run yet: needs `npm run preview` started by the owner (see How to run) |
+| OWASP ZAP (localhost, 7 Dec) | 1 Medium (CSP not set), 1 Low (X-Content-Type-Options missing), 1 Info. Both were the local preview only: the live site already sends them (checked with `curl -I`). Fixed: the preview now sends the live headers. Re-run after restarting the preview |
 
 ## Findings
+
+Note (7 Dec): the first `npm run security` reported ZAP as "found something", but ZAP had not started (Java was
+not on PATH). Fixed in `scripts/security-scan.mjs`; ZAP then ran a full spider and active scan of localhost.
+
 
 | # | Finding | Severity | Where | Status |
 | --- | --- | --- | --- | --- |

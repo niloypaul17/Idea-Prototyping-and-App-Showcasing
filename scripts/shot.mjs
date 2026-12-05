@@ -16,7 +16,9 @@ const chrome = [
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
 ]
-const browser = await chromium.launch({ executablePath: chrome.find((p) => existsSync(p)) ?? chrome[0] })
+const browser = await chromium.launch({
+  executablePath: chrome.find((p) => existsSync(p)) ?? chrome[0],
+})
 const context = await browser.newContext({
   viewport: { width, height: 812 },
   deviceScaleFactor: 2,
@@ -34,7 +36,10 @@ const base = new URL(url).origin
 
 if (!/\/(about|terms|welcome)/.test(url)) {
   await page.goto(`${base}/login`)
-  await page.getByRole('button', { name: 'I understand' }).click({ timeout: 4000 }).catch(() => {})
+  await page
+    .getByRole('button', { name: 'I understand' })
+    .click({ timeout: 4000 })
+    .catch(() => {})
   await page.getByRole('button', { name: /with email/ }).click()
   await page.fill('input[type=email]', process.env.SHOT_AS ?? 'mitu.demo@haatmilao.test') // SHOT_AS=<email> to sign in as someone else
   await page.fill('input[type=password]', env.DEMO_PASSWORD)
@@ -42,6 +47,12 @@ if (!/\/(about|terms|welcome)/.test(url)) {
   await page.waitForURL(`${base}/`)
 }
 await page.goto(url)
+// close the "in testing" notice if it shows (sign-in page)
+if (/\/(login|welcome)/.test(url))
+  await page
+    .getByRole('button', { name: 'I understand' })
+    .click({ timeout: 5000 })
+    .catch(() => {})
 await page.waitForTimeout(2500)
 if (selector) await page.locator(selector).first().scrollIntoViewIfNeeded()
 await page.waitForTimeout(800)

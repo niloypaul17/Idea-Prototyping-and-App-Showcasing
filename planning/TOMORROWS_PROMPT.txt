@@ -7,7 +7,8 @@ We are continuing "Haatmilao" (হাত মেলাও, "shake hands") for JAR
 GitHub: https://github.com/niloypaul17/Idea-Prototyping-and-App-Showcasing  ·  Live: https://haatmilao.vercel.app
 
 >>> START OF SESSION: read, turn on the skills (below), say where we are in a few lines, then ASK ME:
->>>   (a) did the ZAP scan run, and what is left on my list (STATUS.md -> Waiting on the user)?
+>>>   (a) did the second ZAP run (after restarting the preview) come back clean, and what is left on my list
+>>>       (STATUS.md -> Waiting on the user)?
 >>> Don't build before I answer.
 
 DONE 6 DEC (plan planning/plans/2026-12-06-security-design-anticheat.md; all deployed and pushed)
@@ -32,7 +33,8 @@ DONE 6 DEC (plan planning/plans/2026-12-06-security-design-anticheat.md; all dep
   sidebar repeats (no My way card, no ring).
 
 AFTER THAT (deadline order)
-- Security fixes are live (6 Dec evening). Read ZAP's report once the owner has run it; fix anything real.
+- Security fixes are live. ZAP ran 7 Dec (only preview headers, fixed); read the second run's security-reports/zap.html.
+- Done 7 Dec: cards say Niloy and Arnob, 6 new feature cards, Active now pill with flash-only-when-new dot.
 - Optional: new mockup board for the new logo (brand/board still shows the old mark).
 - Done 6 Dec: /unslop polish, AI evaluation 24/24, README report. Left: real-phone test and a small user test
   (owner), demo video, Google Drive folder, pitch rehearsal, submission.

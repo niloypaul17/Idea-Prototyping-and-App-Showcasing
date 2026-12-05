@@ -2,9 +2,27 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { readFileSync } from 'node:fs'
+
+// The live site's security headers come from vercel.json. `npm run preview` sends the same ones, so a local
+// OWASP ZAP scan (npm run security) checks what production really sends. Only change: no
+// upgrade-insecure-requests, because the preview runs on plain http://localhost.
+type VercelHeaders = { source: string; headers: { key: string; value: string }[] }[]
+const vercelHeaders = (JSON.parse(readFileSync('vercel.json', 'utf8')).headers as VercelHeaders)
+  .find((h) => h.source === '/(.*)')!
+  .headers.map(
+    ({ key, value }) =>
+      [
+        key,
+        key === 'Content-Security-Policy'
+          ? value.replace('; upgrade-insecure-requests', '')
+          : value,
+      ] as const,
+  )
 
 // https://vite.dev/config/
 export default defineConfig({
+  preview: { headers: Object.fromEntries(vercelHeaders) },
   plugins: [
     react(),
     tailwindcss(),
@@ -13,7 +31,12 @@ export default defineConfig({
       // The app registers the service worker itself (src/lib/pwa.ts) so it can reload into new versions.
       registerType: 'autoUpdate',
       injectRegister: false,
-      includeAssets: ['favicon.svg', 'favicon.ico', 'icons/apple-touch-icon-v3.png', 'apple-touch-icon.png'],
+      includeAssets: [
+        'favicon.svg',
+        'favicon.ico',
+        'icons/apple-touch-icon-v3.png',
+        'apple-touch-icon.png',
+      ],
       manifest: {
         name: 'Haatmilao',
         short_name: 'Haatmilao',

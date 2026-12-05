@@ -123,3 +123,14 @@ export function buildActive({
   // stable sort by rank: within a rank, the order above (helps, relays, tours) stays
   return items.sort((a, b) => a.rank - b.rank)
 }
+
+/** True when something in Active now was not there the last time you opened the Active now screen
+ *  (the phone top bar dot flashes only then). `seen` = ids saved when you last opened it. */
+export function hasUnseen(items: ActiveItem[] | null, seen: string[]): boolean {
+  return (items ?? []).some((i) => !seen.includes(i.id))
+}
+
+/** The ids to save as seen when you open the Active now screen (only what is still going on). */
+export function markSeen(items: ActiveItem[] | null): string[] {
+  return (items ?? []).map((i) => i.id)
+}

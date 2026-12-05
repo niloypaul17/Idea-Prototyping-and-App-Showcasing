@@ -134,3 +134,20 @@ test('tour starting today or tomorrow says so', () => {
   })
   assert.equal(items[0].label, 'Tour starts tomorrow')
 })
+
+// The top bar dot flashes only when Active now has something you haven't seen on the Active now screen.
+import { hasUnseen, markSeen } from '../src/lib/active.ts'
+const it = (id: string) => ({ id, kind: 'help', title: 't', label: 'l', to: '/', rank: 1 }) as never
+
+test('hasUnseen: true only when an item was not seen yet', () => {
+  assert.equal(hasUnseen([], []), false)
+  assert.equal(hasUnseen([it('post:a')], []), true)
+  assert.equal(hasUnseen([it('post:a')], ['post:a']), false)
+  assert.equal(hasUnseen([it('post:a'), it('hop:b')], ['post:a']), true)
+  assert.equal(hasUnseen(null, []), false) // still loading
+})
+
+test('markSeen keeps only the ids still going on', () => {
+  assert.deepEqual(markSeen([it('post:a'), it('tour:c')]), ['post:a', 'tour:c'])
+  assert.deepEqual(markSeen(null), [])
+})

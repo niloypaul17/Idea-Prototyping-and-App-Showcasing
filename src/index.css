@@ -430,8 +430,10 @@ html[data-theme='dark'],
 /* Selected chips (bg-ink-900 text-paper) and selected segments (bg-surface text-ink-950: Appearance,
    My way, New post, Tour tabs) are hard to see on dark gray, so in dark mode they turn brand green
    with white text, like the Spare-minutes choice. These class pairs are only used for selected states. */
-:is(html[data-theme='dark'], [data-scope='dark']) .bg-ink-900.text-paper:not([data-scope='light'] *),
-:is(html[data-theme='dark'], [data-scope='dark']) .bg-surface.text-ink-950:not([data-scope='light'] *) {
+:is(html[data-theme='dark'], [data-scope='dark'])
+  .bg-ink-900.text-paper:not([data-scope='light'] *),
+:is(html[data-theme='dark'], [data-scope='dark'])
+  .bg-surface.text-ink-950:not([data-scope='light'] *) {
   /* deeper than the accent so white text stays readable (about 4.5:1) */
   background: linear-gradient(180deg, #1c9160 0%, #137a4b 100%);
   color: #fff;
@@ -441,7 +443,8 @@ html[data-theme='dark'],
     0 4px 12px -6px rgb(48 199 126 / 0.5);
 }
 /* laptop sidebar: the current page gets a green tint and green text (the phone tab bar already uses green) */
-:is(html[data-theme='dark'], [data-scope='dark']) .bg-surface\/80.text-ink-950:not([data-scope='light'] *) {
+:is(html[data-theme='dark'], [data-scope='dark'])
+  .bg-surface\/80.text-ink-950:not([data-scope='light'] *) {
   background-color: var(--color-accent-tint);
   color: var(--color-accent-strong);
   box-shadow: inset 0 0 0 1px rgb(48 199 126 / 0.25);
@@ -460,7 +463,8 @@ html[data-theme='dark'],
 :is(html[data-theme='dark'], [data-scope='dark']) .leaflet-container:not([data-scope='light'] *) {
   background: #1c1c1e;
 }
-:is(html[data-theme='dark'], [data-scope='dark']) .leaflet-control-attribution:not([data-scope='light'] *),
+:is(html[data-theme='dark'], [data-scope='dark'])
+  .leaflet-control-attribution:not([data-scope='light'] *),
 :is(html[data-theme='dark'], [data-scope='dark']) .leaflet-bar a:not([data-scope='light'] *) {
   background: rgb(44 44 46 / 0.88);
   color: var(--color-ink-700);
@@ -554,15 +558,34 @@ html.theme-fade *::after {
   }
 }
 
-/* Active now in the phone top bar: a soft green glow that breathes, and a glowing dot on top like a
-   notification (owner, 4 Dec). Only box-shadow/opacity/transform animate; still for reduced motion. */
-.now-glow {
-  box-shadow: 0 0 0 0 rgb(15 122 77 / 0.45);
-  animation: now-glow 2.2s ease-in-out infinite;
+/* Active now in the phone top bar (owner, 7 Dec): every 6 s the icon opens into a pill that says
+   "Active now", holds it for about 2.5 s, then closes back into the icon. The dot or count on top
+   flashes only when something is new (.now-flash). Still (icon only) for reduced motion. */
+.now-pill-label {
+  max-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  animation: now-pill 6s cubic-bezier(0.22, 1, 0.36, 1) 1.2s infinite;
 }
-@keyframes now-glow {
+@keyframes now-pill {
+  0% {
+    max-width: 0;
+    margin-left: 0;
+    opacity: 0;
+  }
+  9%,
   50% {
-    box-shadow: 0 0 0 5px rgb(15 122 77 / 0), 0 0 14px 2px rgb(15 122 77 / 0.55);
+    max-width: 84px;
+    margin-left: 6px;
+    opacity: 1;
+  }
+  59%,
+  100% {
+    max-width: 0;
+    margin-left: 0;
+    opacity: 0;
   }
 }
 .now-dot {
@@ -571,23 +594,20 @@ html.theme-fade *::after {
   border-radius: 9999px;
   background: #22c55e;
   border: 1.5px solid #fff;
-  box-shadow: 0 0 6px 1px rgb(34 197 94 / 0.9);
-  animation: now-dot 1.4s ease-in-out infinite;
 }
-.now-dot-badge {
-  box-shadow: 0 0 8px 1px rgb(15 122 77 / 0.8);
-  animation: now-dot 1.4s ease-in-out infinite;
+.now-flash {
+  box-shadow: 0 0 8px 1px rgb(34 197 94 / 0.9);
+  animation: now-flash 1s ease-in-out infinite;
 }
-@keyframes now-dot {
+@keyframes now-flash {
   50% {
     transform: scale(1.25);
-    opacity: 0.75;
+    opacity: 0.55;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .now-glow,
-  .now-dot,
-  .now-dot-badge {
+  .now-pill-label,
+  .now-flash {
     animation: none;
   }
 }

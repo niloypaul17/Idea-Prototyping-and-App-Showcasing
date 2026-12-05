@@ -64,7 +64,7 @@ Six days. Polish ONE core flow instead of building many half-done features.
 - [x] Games anti-cheat 1, 2, 4, 5 with unit, SQL and e2e tests (6 Dec)
 - [x] Free security scanners (`npm run security`) + `docs/security/REPORT.md` (6 Dec)
 - [x] Security headers + CORS fixes applied and checked live (6 Dec)
-- [ ] ZAP scan on localhost (owner starts the preview: `npm run build; if ($?) { npm run preview }`)
+- [x] ZAP scan on localhost (7 Dec; re-run once after restarting the preview to confirm the header fix)
 - [x] New main logo (B v2) + original AI icon everywhere; floating bars with a shrinking bottom bar; ring back on phone Home; no sidebar repeats on laptop Home (6 Dec)
 
 ## Next: the innovations (Tier 2, in this order)

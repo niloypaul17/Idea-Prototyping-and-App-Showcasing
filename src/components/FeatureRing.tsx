@@ -27,10 +27,11 @@ import { ORBIT_START_SCALE, orbitRadius, orbitSlot } from '../lib/orbit'
 import { FEATURES, type Feature } from './featureCards'
 import './welcome.css'
 
-export type RingLinks = Record<string, { to: string; cta: string }>
+// what a Home card opens: a screen (`to`) or something else, like the Haatmilao AI panel (`onOpen`)
+export type RingLinks = Record<string, { cta: string } & ({ to: string } | { onOpen: () => void })>
 const DEG_PER_PX = 0.22 // how far the ring turns per pixel of swipe
 const IDLE_MS = 1800 // wait this long after a touch before turning on its own again
-const AUTO_DEG_PER_S = 7 // steady self-turn speed: about 6 seconds per card
+const SECONDS_PER_CARD = 6 // steady self-turn speed, the same however many cards there are
 const FOLD_MS = 700 // cards -> icon tiles before the page changes
 const FOLD_SPIN_DEG_PER_S = 110 // extra spin at the end of the fold
 export const ARRIVE_HOLD_MS = 540 // coming back: stay folded while the icons glide in (auth.css 0.52 s)
@@ -74,6 +75,7 @@ export function FeatureRing({
 }) {
   const COUNT = items.length
   const STEP = 360 / COUNT
+  const AUTO_DEG_PER_S = STEP / SECONDS_PER_CARD
   const navigate = useNavigate()
   const stageRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<(HTMLDivElement | null)[]>([])
@@ -145,7 +147,8 @@ export function FeatureRing({
         s.angle -= ((AUTO_DEG_PER_S + FOLD_SPIN_DEG_PER_S * fold) * dt * 16) / 1000
       } else if (unfolding) {
         // the spin winds down as the cards open (none while still gliding in)
-        if (now >= s.unfoldStart) s.angle -= ((AUTO_DEG_PER_S + FOLD_SPIN_DEG_PER_S * fold) * dt * 16) / 1000
+        if (now >= s.unfoldStart)
+          s.angle -= ((AUTO_DEG_PER_S + FOLD_SPIN_DEG_PER_S * fold) * dt * 16) / 1000
       } else if (!s.dragging) {
         if (Math.abs(s.velocity) > 0.03) {
           // momentum after a swipe, slowing down by friction
@@ -217,7 +220,7 @@ export function FeatureRing({
     // page sees them where they belong
     frame(prev)
     return () => cancelAnimationFrame(raf)
-  }, [COUNT, STEP])
+  }, [COUNT, STEP, AUTO_DEG_PER_S])
 
   // Bring card i to the front (shortest way round).
   const goTo = useCallback(
@@ -327,7 +330,11 @@ export function FeatureRing({
               onClick={() => {
                 if (m.current.moved) return
                 if (i !== m.current.active) goTo(i)
-                else if (link) navigate(link.to) // the front card opens its screen
+                else if (link) {
+                  // the front card opens its screen (or the AI panel)
+                  if ('to' in link) navigate(link.to)
+                  else link.onOpen()
+                }
               }}
             >
               {/* ring-face carries the look; it is zoomed down on small screens (welcome.css) */}

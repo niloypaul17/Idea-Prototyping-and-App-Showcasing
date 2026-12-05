@@ -20,10 +20,11 @@ import { NowTiles } from '../components/NowButtons'
 import { GamesEntry } from '../games/GamesEntry'
 import { Card } from '../components/ui'
 import { FeatureRing, type RingLinks } from '../components/FeatureRing'
+import { openAssistant } from '../components/Assistant'
 import { FEATURES, type Feature } from '../components/featureCards'
 import type { Post } from '../types'
 
-// The Home ring: 7 of the welcome page's cards, worded for someone already using the app, each
+// The Home ring: 13 of the welcome page's cards (all but QR handshake and Proof of Help), worded for someone already using the app, each
 // opening its screen (5 are in view at a time, like the welcome page)
 const RING_TEXT: Record<string, Pick<Feature, 'label' | 'title' | 'line'>> = {
   route: {
@@ -61,6 +62,36 @@ const RING_TEXT: Record<string, Pick<Feature, 'label' | 'title' | 'line'>> = {
     title: 'Urgent asks go first',
     line: 'Blood and other urgent requests near you, on the map.',
   },
+  games: {
+    label: 'Daily games',
+    title: "Today's six games",
+    line: 'Play a few minutes, keep your game streak.',
+  },
+  active: {
+    label: 'Active now',
+    title: 'What needs you now',
+    line: 'Your helps, relay legs and tours in one list.',
+  },
+  ai: {
+    label: 'Haatmilao AI',
+    title: 'Ask how anything works',
+    line: 'Tap AI at the top and ask in your own words.',
+  },
+  tours: {
+    label: 'Tours',
+    title: 'Plan a trip with friends',
+    line: 'Set where and when, then share the invite code.',
+  },
+  opportunities: {
+    label: 'Opportunities',
+    title: 'Jobs, internships and rooms',
+    line: 'See what members posted, or post one free.',
+  },
+  streak: {
+    label: 'Helping streak',
+    title: 'Keep your streak going',
+    line: 'Help 3 days in a row, or 5 days a week, for bonus credits.',
+  },
 }
 const RING_ITEMS: Feature[] = Object.keys(RING_TEXT).map((key) => ({
   ...FEATURES.find((f) => f.key === key)!,
@@ -74,6 +105,12 @@ const RING_LINKS: RingLinks = {
   twins: { to: '/route', cta: 'Find Route Twins' },
   credits: { to: '/wallet', cta: 'See my credits' },
   blood: { to: '/nearby', cta: 'Open the map' },
+  games: { to: '/games', cta: 'Play today' },
+  ai: { onOpen: openAssistant, cta: 'Ask Haatmilao AI' },
+  active: { to: '/active', cta: 'Open Active now' },
+  tours: { to: '/tours', cta: 'See my tours' },
+  opportunities: { to: '/opportunities', cta: 'Browse' },
+  streak: { to: '/wallet', cta: 'See my credits' },
 }
 
 // "Good morning" etc. in Dhaka time

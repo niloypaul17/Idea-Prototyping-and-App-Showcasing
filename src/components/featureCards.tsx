@@ -1,11 +1,14 @@
-// The nine cards in the welcome page's feature ring. Each card has a small "scene" that plays its
+// The cards in the welcome page's feature ring (nine first, six newer ones added 7 Dec). Each card has a small "scene" that plays its
 // animation every time the card reaches the front (CSS in welcome.css: `.ring-card[data-active="true"] .fx-*`).
 // When a card is not at the front, every scene simply shows its finished state.
-import type { ReactNode } from 'react'
-import type { LucideIcon } from 'lucide-react'
+import type { ComponentType, ReactNode } from 'react'
 import {
   BadgeCheck,
+  Briefcase,
   Coins,
+  Flame,
+  Gamepad2,
+  Map,
   Droplet,
   Languages,
   Package,
@@ -15,21 +18,29 @@ import {
   UsersRound,
 } from 'lucide-react'
 
+import { ActiveGlyph, AiGlyph } from './NowGlyphs'
 import {
+  ActiveScene,
+  AiScene,
   BloodScene,
   CreditsScene,
+  GamesScene,
+  OpportunitiesScene,
   ProofScene,
   QrScene,
   RelayScene,
   RouteScene,
   SpareScene,
+  StreakScene,
+  ToursScene,
   TwinsScene,
   WriterScene,
 } from './featureScenes'
 
 export type Feature = {
   key: string
-  icon: LucideIcon
+  // a lucide icon or one of our own (Active now, Haatmilao AI)
+  icon: ComponentType<{ size?: number; strokeWidth?: number; className?: string }>
   label: string
   title: string
   line: string
@@ -43,7 +54,7 @@ export const FEATURES: Feature[] = [
     icon: Route,
     label: 'On your way',
     title: 'Help from someone already passing',
-    line: 'Rafi walks past the library on his way to class.',
+    line: 'Niloy walks past the library on the way to class.',
     scene: RouteScene,
   },
   {
@@ -109,5 +120,53 @@ export const FEATURES: Feature[] = [
     title: 'Same route, every day',
     line: 'Meet people who take your bus, with a women-only option.',
     scene: TwinsScene,
+  },
+  {
+    key: 'games',
+    icon: Gamepad2,
+    label: 'Daily games',
+    title: 'Six quick games a day',
+    line: 'Learn the app by playing; scores are checked on the server.',
+    scene: GamesScene,
+  },
+  {
+    key: 'active',
+    icon: ActiveGlyph,
+    label: 'Active now',
+    title: 'Everything going on, in one place',
+    line: 'Helps, relay legs and tours that need you, most urgent first.',
+    scene: ActiveScene,
+  },
+  {
+    key: 'ai',
+    icon: AiGlyph,
+    label: 'Haatmilao AI',
+    title: 'Ask how anything works',
+    line: 'An assistant that knows the app and points you to the next step.',
+    scene: AiScene,
+  },
+  {
+    key: 'tours',
+    icon: Map,
+    label: 'Tours',
+    title: 'Plan a trip with friends',
+    line: 'Where, when and where to meet, shared with an invite code.',
+    scene: ToursScene,
+  },
+  {
+    key: 'opportunities',
+    icon: Briefcase,
+    label: 'Opportunities',
+    title: 'Jobs, internships and rooms',
+    line: 'Posted by members; your CV goes only to the poster.',
+    scene: OpportunitiesScene,
+  },
+  {
+    key: 'streak',
+    icon: Flame,
+    label: 'Helping streak',
+    title: 'Help often, earn a bonus',
+    line: 'Three days in a row or five days a week adds credits.',
+    scene: StreakScene,
   },
 ]

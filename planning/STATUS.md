@@ -67,6 +67,11 @@ delete from public.app_admins where email like '%.admin@haatmilao.test';
 
 ## Built and working
 
+- **7 Dec: cards and Active now.** Feature cards now name Niloy and Arnob; 6 new cards (games, Active now,
+  Haatmilao AI, Tours, Opportunities, helping streak) on the welcome page, the sign-in icon ring and Home.
+  Phone top bar: Active now opens into a pill every 6 s; its dot flashes only for something new.
+  ZAP works now (Java path) and ran on localhost; the preview sends the live headers. 138 unit tests.
+
 - **6 Dec (evening): security fixes live** (`docs/security/REPORT.md` findings 1, 3, 7 fixed and verified):
   security headers + CSP, CORS only for the app (`withCors`, `tests/cors.test.ts`), no CDN worker for photos.
   Ring on Home on every screen size. README is now the project report. AI evaluation re-run: 24/24, median 3.3 s.
@@ -287,7 +292,7 @@ delete from public.app_admins where email like '%.admin@haatmilao.test';
 
 ## Waiting on the user
 
-- [ ] Run ZAP once: in PowerShell `npm run build; if ($?) { npm run preview }`, leave it open, then `npm run security` in a second terminal
+- [ ] Re-run ZAP once more (first run 7 Dec flagged only headers the old preview didn't send): stop the preview (Ctrl+C), start it again with `npm run build; if ($?) { npm run preview }`, then `npm run security` in a second terminal
 
 - [ ] Groq API key → Supabase **Edge Functions → Secrets** as `GROQ_API_KEY` (steps in TOMORROWS_PROMPT.txt)
 - [ ] Supabase **Authentication → URL Configuration**: Site URL `https://haatmilao.vercel.app`; redirect URLs

@@ -64,23 +64,26 @@ export function NowTiles() {
 }
 
 export function NowIcons() {
-  const { count } = useActive()
+  const { count, fresh } = useActive()
+  // Every few seconds the icon opens into a pill that says "Active now", then closes again (owner,
+  // 7 Dec; CSS .now-pill in index.css, still for reduced motion). The count badge or dot on top
+  // flashes only when something is new since you last opened Active now.
   return (
-    <>
-      {/* glows, with a glowing dot on top like a notification, so people notice it (owner, 4 Dec) */}
-      <Link
-        to="/active"
-        aria-label={`Active now: ${count} going on`}
-        className={`now-glow relative flex size-8 items-center justify-center rounded-full ${CHIP.active}`}
-      >
-        <ActiveGlyph size={17} />
-        {count > 0 ? (
-          <Badge count={count} className="now-dot-badge absolute -top-1 -right-1.5" />
-        ) : (
-          <span className="now-dot absolute -top-0.5 -right-0.5" aria-hidden />
-        )}
-      </Link>
-    </>
+    <Link
+      to="/active"
+      aria-label={`Active now: ${count} going on${fresh ? ', something new' : ''}`}
+      className={`now-pill relative flex h-8 items-center rounded-full px-[7.5px] ${CHIP.active}`}
+    >
+      <ActiveGlyph size={17} />
+      <span className="now-pill-label text-[13px] font-semibold" aria-hidden>
+        Active now
+      </span>
+      {count > 0 ? (
+        <Badge count={count} className={`absolute -top-1 -right-1.5 ${fresh ? 'now-flash' : ''}`} />
+      ) : (
+        fresh && <span className="now-dot now-flash absolute -top-0.5 -right-0.5" aria-hidden />
+      )}
+    </Link>
   )
 }
 

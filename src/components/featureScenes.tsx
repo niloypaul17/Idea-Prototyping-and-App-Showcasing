@@ -2,7 +2,8 @@
 // Each scene shows its finished state; the fx-* classes (welcome.css) play the animation
 // only while its card is at the front of the ring.
 import type { CSSProperties } from 'react'
-import { BadgeCheck, Droplet, Package } from 'lucide-react'
+import { BadgeCheck, Briefcase, Droplet, MapPin, Package } from 'lucide-react'
+import { ActiveGlyph, AiGlyph } from './NowGlyphs'
 
 // delay helper: style={d(400)} sets the CSS variable the fx classes read
 const d = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
@@ -48,7 +49,7 @@ export function RouteScene() {
         <circle cx="118" cy="56" r="7" fill="var(--color-accent)" fillOpacity="0.15" />
         <circle cx="118" cy="56" r="3.5" fill="var(--color-accent)" />
       </svg>
-      {/* Rafi walking along the route */}
+      {/* Niloy walking along the route */}
       <span
         className="fx-walk absolute left-0 top-0 size-3 rounded-full border-2 border-surface bg-ink-900 shadow"
         style={{ offsetPath: `path("${route}")` }}
@@ -137,7 +138,7 @@ export function CreditsScene() {
         className="fx-rise mt-2 flex items-center justify-between rounded-xl bg-surface px-3 py-2 text-[12px] shadow-sm"
         style={d(1000)}
       >
-        <span className="text-ink-700">Walked Mitu to Kuratoli</span>
+        <span className="text-ink-700">Walked Arnob to Kuratoli</span>
         <span className="tabular-nums font-medium text-accent-strong">+1</span>
       </p>
     </div>
@@ -149,10 +150,10 @@ export function ProofScene() {
     <div className="w-full flex flex-col justify-center gap-2 px-4" style={{ height: H }}>
       <div className="flex items-center gap-2.5">
         <span className="flex size-9 items-center justify-center rounded-full bg-ink-100 text-[13px] font-medium text-ink-700">
-          NJ
+          NP
         </span>
         <div>
-          <p className="text-[13px] font-medium text-ink-950">Nusrat Jahan</p>
+          <p className="text-[13px] font-medium text-ink-950">Niloy Paul</p>
           <p className="tabular-nums text-[11px] text-ink-500">14 helps · 4.9 rating</p>
         </div>
       </div>
@@ -180,8 +181,8 @@ export function BloodScene() {
         Urgent · O+ · Square Hospital
       </p>
       {[
-        ['Sadia Islam', '1.2 km'],
-        ['Arif Chowdhury', '2.0 km'],
+        ['Niloy Paul', '1.2 km'],
+        ['Arnob Sarker', '2.0 km'],
       ].map(([name, km], i) => (
         <p
           key={name}
@@ -274,13 +275,180 @@ export function TwinsScene() {
         <circle cx="200" cy="66" r="4.5" fill="var(--color-accent)" />
       </svg>
       <span className="absolute left-3 top-1 text-[11px] text-ink-500">You · Bashundhara</span>
-      <span className="absolute bottom-1 left-3 text-[11px] text-ink-500">Arif · Bashundhara</span>
+      <span className="absolute bottom-1 left-3 text-[11px] text-ink-500">Arnob · Bashundhara</span>
       <span
         className="fx-pop absolute right-2 top-[78px] rounded-md bg-surface px-2 py-1 text-[11px] font-medium text-ink-700 shadow-sm"
         style={d(1100)}
       >
         Same bus · 8:10
       </span>
+    </div>
+  )
+}
+
+// --- added 7 Dec: the newer features (games, Active now, Haatmilao AI, Tours, Opportunities, streaks)
+
+export function GamesScene() {
+  const rows: [string, string][] = [
+    ['Safe or Not?', '10/10'],
+    ['How Far?', '8/10'],
+    ['Twin Trails', '9/10'],
+  ]
+  return (
+    <div className="w-full flex flex-col justify-center gap-1.5 px-3" style={{ height: H }}>
+      {rows.map(([name, score], i) => (
+        <p
+          key={name}
+          className="fx-rise flex items-center justify-between rounded-xl bg-surface px-3 py-1.5 text-[12px] shadow-sm"
+          style={d(300 + i * 250)}
+        >
+          <span className="text-ink-900">{name}</span>
+          <span className="tabular-nums text-ink-500">{score}</span>
+        </p>
+      ))}
+      <span
+        className="fx-pop self-end rounded-md bg-accent-tint px-2 py-1 text-[11px] font-medium text-accent-strong"
+        style={d(1300)}
+      >
+        Played today · streak kept
+      </span>
+    </div>
+  )
+}
+
+export function ActiveScene() {
+  const rows: [string, string][] = [
+    ['You are helping Arnob', 'Charger to the library'],
+    ['Relay leg to carry', 'Kuril to Kuratoli'],
+  ]
+  return (
+    <div className="w-full flex flex-col justify-center gap-2 px-3" style={{ height: H }}>
+      <p className="flex items-center gap-1.5 text-[12px] font-medium text-accent-strong">
+        <span className="relative flex size-6 items-center justify-center rounded-full bg-accent-tint">
+          <ActiveGlyph size={14} />
+          <span className="fx-beat absolute -top-0.5 -right-0.5 size-2 rounded-full border border-surface bg-accent" />
+        </span>
+        Active now
+      </p>
+      {rows.map(([what, where], i) => (
+        <p
+          key={what}
+          className="fx-rise rounded-xl bg-surface px-3 py-1.5 text-[12px] leading-4 shadow-sm"
+          style={d(500 + i * 300)}
+        >
+          <span className="block text-ink-900">{what}</span>
+          <span className="block text-[11px] text-ink-500">{where}</span>
+        </p>
+      ))}
+    </div>
+  )
+}
+
+export function AiScene() {
+  return (
+    <div className="w-full flex flex-col justify-center gap-2 px-3" style={{ height: H }}>
+      <p className="fx-type self-end rounded-2xl rounded-br-md bg-ink-900 px-3 py-2 text-[12px] leading-4 text-white">
+        How do I send a book by relay?
+      </p>
+      <p
+        className="fx-rise flex items-start gap-2 self-start rounded-2xl rounded-bl-md bg-surface px-3 py-2 text-[12px] leading-4 text-ink-900 shadow-sm"
+        style={d(1500)}
+      >
+        <AiGlyph size={14} className="mt-0.5 shrink-0 text-accent-strong" />
+        <span>Open Ask, pick Relay, and set where it starts and ends.</span>
+      </p>
+    </div>
+  )
+}
+
+export function ToursScene() {
+  const rows: [string, string][] = [
+    ['Sajek Valley', '12 to 13 Dec'],
+    ['Meet at Kuril bus stop', '6:30 am'],
+  ]
+  return (
+    <div className="w-full flex flex-col justify-center gap-2 px-3" style={{ height: H }}>
+      <p className="flex items-center gap-1.5 px-1 text-[12px] font-medium text-ink-950">
+        <MapPin size={12} strokeWidth={2} className="text-accent" />
+        Sajek weekend
+      </p>
+      {rows.map(([what, when], i) => (
+        <p
+          key={what}
+          className="fx-rise flex items-center justify-between rounded-xl bg-surface px-3 py-1.5 text-[12px] shadow-sm"
+          style={d(300 + i * 250)}
+        >
+          <span className="text-ink-900">{what}</span>
+          <span className="tabular-nums text-ink-500">{when}</span>
+        </p>
+      ))}
+      <div className="fx-pop flex items-center gap-1.5 px-1" style={d(1200)}>
+        {['NP', 'AS'].map((n) => (
+          <span
+            key={n}
+            className="flex size-6 items-center justify-center rounded-full bg-ink-100 text-[10px] font-medium text-ink-700"
+          >
+            {n}
+          </span>
+        ))}
+        <span className="text-[11px] text-ink-500">Niloy and Arnob are going</span>
+      </div>
+    </div>
+  )
+}
+
+export function OpportunitiesScene() {
+  return (
+    <div className="w-full flex flex-col justify-center gap-2 px-3" style={{ height: H }}>
+      <div
+        className="fx-rise flex items-center gap-2.5 rounded-xl bg-surface px-3 py-2 shadow-sm"
+        style={d(200)}
+      >
+        <span className="flex size-8 items-center justify-center rounded-[10px] bg-accent-tint text-accent-strong">
+          <Briefcase size={15} strokeWidth={1.75} />
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-[12px] font-medium text-ink-950">
+            Part-time maths tutor
+          </span>
+          <span className="block text-[11px] text-ink-500">Kuril · posted by a member</span>
+        </span>
+      </div>
+      <span
+        className="fx-pop self-start rounded-md bg-accent-tint px-2 py-1 text-[11px] font-medium text-accent-strong"
+        style={d(1100)}
+      >
+        CV shared only with the poster
+      </span>
+    </div>
+  )
+}
+
+export function StreakScene() {
+  const days = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+  return (
+    <div className="w-full flex flex-col justify-center gap-2.5 px-4" style={{ height: H }}>
+      <p className="text-[12px] text-ink-500">Helped this week</p>
+      <div className="flex gap-1.5">
+        {days.map((day, i) => (
+          <span
+            key={i}
+            className={`flex size-6 items-center justify-center rounded-full text-[10px] font-medium ${
+              i < 5 ? 'fx-pop bg-accent text-white' : 'bg-ink-100 text-ink-500'
+            }`}
+            style={i < 5 ? d(200 + i * 160) : undefined}
+          >
+            {day}
+          </span>
+        ))}
+      </div>
+      <p
+        className="fx-rise flex items-center justify-between rounded-xl bg-surface px-3 py-1.5 text-[12px] shadow-sm"
+        style={d(1200)}
+      >
+        <span className="text-ink-700">5 days this week</span>
+        <span className="tabular-nums font-medium text-accent-strong">+2 bonus</span>
+      </p>
     </div>
   )
 }

@@ -1,15 +1,25 @@
 // "Active now" data, loaded once in the app layout (ActiveProvider in AppShell) and shared, so the
 // top bar badge, the sidebar and Home don't each ask the database. Reloads when you change screen,
 // come back to the tab, or your credits change (a help just moved on). What to show: src/lib/active.ts.
+// `fresh` = something is there you haven't seen on the Active now screen yet (the top bar dot flashes);
+// what you saw is kept on this device only (localStorage), per account.
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useLocation as useRoute } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { useSession } from './useSession'
-import { buildActive, type ActiveItem } from '../lib/active'
+import { buildActive, hasUnseen, markSeen, type ActiveItem } from '../lib/active'
 import { dhakaToday } from '../lib/tours'
 
-type Active = { items: ActiveItem[] | null } // null = still loading
-const ActiveContext = createContext<Active>({ items: null })
+type Active = { items: ActiveItem[] | null; fresh: boolean } // items null = still loading
+const ActiveContext = createContext<Active>({ items: null, fresh: false })
+const seenKey = (me: string) => `haatmilao.activeSeen.${me}`
+function readSeen(me: string | undefined): string[] {
+  try {
+    return me ? (JSON.parse(localStorage.getItem(seenKey(me)) ?? '[]') as string[]) : []
+  } catch {
+    return []
+  }
+}
 
 export function ActiveProvider({ children }: { children: ReactNode }) {
   const { session, profile } = useSession()
@@ -17,6 +27,15 @@ export function ActiveProvider({ children }: { children: ReactNode }) {
   const me = session?.user.id
   const [items, setItems] = useState<ActiveItem[] | null>(null)
   const [focusTick, setFocusTick] = useState(0)
+  const [seen, setSeen] = useState<string[]>(() => readSeen(me))
+
+  // on the Active now screen everything listed counts as seen
+  useEffect(() => {
+    if (!me || !items || pathname !== '/active') return
+    const ids = markSeen(items)
+    localStorage.setItem(seenKey(me), JSON.stringify(ids))
+    setSeen(ids)
+  }, [me, items, pathname])
 
   // coming back to the tab: check again
   useEffect(() => {
@@ -65,11 +84,12 @@ export function ActiveProvider({ children }: { children: ReactNode }) {
     }
   }, [me, pathname, profile?.credits, focusTick])
 
-  return <ActiveContext.Provider value={{ items }}>{children}</ActiveContext.Provider>
+  const fresh = pathname !== '/active' && hasUnseen(items, seen)
+  return <ActiveContext.Provider value={{ items, fresh }}>{children}</ActiveContext.Provider>
 }
 
 /** The "Active now" list (null while loading) and how many things are going on. */
 export function useActive() {
-  const { items } = useContext(ActiveContext)
-  return { items, count: items?.length ?? 0 }
+  const { items, fresh } = useContext(ActiveContext)
+  return { items, fresh, count: items?.length ?? 0 }
 }
