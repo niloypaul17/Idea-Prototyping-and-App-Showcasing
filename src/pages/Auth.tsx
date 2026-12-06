@@ -29,7 +29,7 @@ type Step = 'signin' | 'signup' | 'forgot' | 'code-signup' | 'code-reset'
 
 // Sign in (/login) or sign up (/login?mode=signup).
 // The page: Back, a top button that switches to the other one, the turning ring of feature icons
-// around the logo, then Continue with Google (once Google is switched on in Supabase) and email,
+// around the logo, then Continue with Google (explains itself until Google is on in Supabase) and email,
 // which opens a glass sheet: sign in, create an account, forgot password, and the 6-digit code.
 export default function Auth() {
   const [params, setParams] = useSearchParams()
@@ -93,19 +93,20 @@ export default function Auth() {
       </main>
 
       <div className="auth-actions space-y-2.5">
-        {google && (
-          <button
-            type="button"
-            className="auth-btn auth-google"
-            onClick={async () => {
-              setGoogleError('')
-              const err = await continueWithGoogle(mode)
-              if (err) setGoogleError(err)
-            }}
-          >
-            <GoogleLogo /> {verb} with Google
-          </button>
-        )}
+        {/* always shown; until Google is switched on in Supabase, a tap explains it instead of failing */}
+        <button
+          type="button"
+          className="auth-btn auth-google"
+          onClick={async () => {
+            setGoogleError('')
+            if (!google && !(await providers()).google)
+              return setGoogleError('Google sign-in is being switched on. For now, use email below.')
+            const err = await continueWithGoogle(mode)
+            if (err) setGoogleError(err)
+          }}
+        >
+          <GoogleLogo /> {verb} with Google
+        </button>
         {googleError && <Notice>{googleError}</Notice>}
         <button type="button" className="auth-btn btn-primary" onClick={() => setSheet('open')}>
           <Mail size={19} strokeWidth={1.8} /> {verb} with email
