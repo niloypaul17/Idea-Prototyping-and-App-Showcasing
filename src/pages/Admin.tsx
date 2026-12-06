@@ -1,4 +1,4 @@
-// Admin panel: Haatmilao's main admins (the two team members) see the whole app here.
+// Admin panel: Haatmilao's main admins see the whole app here.
 // Every number and list comes from admin_* functions that check the caller in the database
 // (migration 20261206110000_main_admin.sql). None of them returns an email, a credit balance,
 // a location, a chat or anything else private: people are found by name.
@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { BadgeCheck, ChevronRight, Search, ShieldCheck } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
+import { AdminInbox } from '../components/AdminInbox'
 import { useSession } from '../hooks/useSession'
 import { plural, timeAgo } from '../lib/format'
 import { Avatar, Button, Card, EmptyState, Notice, Spinner, inputClass } from '../components/ui'
@@ -22,8 +23,8 @@ import {
   type AdminReport,
 } from '../components/adminParts'
 
-type Tab = 'overview' | 'people' | 'circles' | 'reports' | 'games'
-const TABS: Tab[] = ['overview', 'people', 'circles', 'reports', 'games']
+type Tab = 'overview' | 'inbox' | 'people' | 'circles' | 'reports' | 'games'
+const TABS: Tab[] = ['overview', 'inbox', 'people', 'circles', 'reports', 'games']
 
 interface Overview {
   people: number
@@ -41,10 +42,13 @@ export default function Admin() {
   const [params, setParams] = useSearchParams()
   const tab = (TABS.includes(params.get('tab') as Tab) ? params.get('tab') : 'overview') as Tab
   const [overview, setOverview] = useState<Overview | null>(null)
+  const [inbox, setInbox] = useState<{ appeals: number; ai_flags: number } | null>(null)
 
   const loadOverview = useCallback(async () => {
     const { data } = await supabase.rpc('admin_overview')
     setOverview(data as Overview | null)
+    const counts = await supabase.rpc('admin_inbox_counts')
+    setInbox(counts.data as { appeals: number; ai_flags: number } | null)
   }, [])
   useEffect(() => {
     if (isAppAdmin) void loadOverview()
@@ -62,6 +66,7 @@ export default function Admin() {
           onChange={(t) => setParams({ tab: t }, { replace: true })}
           tabs={[
             { id: 'overview', label: 'Overview' },
+            { id: 'inbox', label: 'Inbox', count: inbox ? inbox.appeals + inbox.ai_flags : undefined },
             { id: 'people', label: 'People' },
             { id: 'circles', label: 'Circles' },
             { id: 'reports', label: 'Reports', count: overview?.open_reports },
@@ -69,6 +74,7 @@ export default function Admin() {
           ]}
         />
         {tab === 'overview' && <OverviewTab overview={overview} />}
+        {tab === 'inbox' && <AdminInbox />}
         {tab === 'people' && <People />}
         {tab === 'circles' && <Circles onChange={loadOverview} />}
         {tab === 'reports' && <Reports onChange={loadOverview} />}

@@ -3,10 +3,10 @@
 // includes their email, credits, locations, trips, chats, gender, CVs or AI requests.
 // Banning goes through the admin-ban Edge Function (src/lib/adminApi.ts).
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { Link, Navigate, useParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { BadgeCheck, ShieldCheck } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { banUser } from '../lib/adminApi'
+import { accountAction } from '../lib/adminApi'
 import { useSession } from '../hooks/useSession'
 import { timeAgo } from '../lib/format'
 import { kindLabel, reasonLabel, type ReportKind } from '../lib/moderation'
@@ -43,7 +43,8 @@ export default function AdminPerson() {
   const { isAppAdmin, session } = useSession()
   const [page, setPage] = useState<PersonPage | null>(null)
   const [error, setError] = useState('')
-  const [ask, setAsk] = useState<'ban' | 'unban' | null>(null)
+  const [ask, setAsk] = useState<'ban' | 'unban' | 'remove' | null>(null)
+  const navigate = useNavigate()
   const [reason, setReason] = useState('')
 
   const load = useCallback(async () => {
@@ -105,20 +106,28 @@ export default function AdminPerson() {
         {page.ban ? (
           <Card className="space-y-3 p-4">
             <Notice tone="caution">
-              Banned {timeAgo(page.ban.banned_at)}
+              Deactivated {timeAgo(page.ban.banned_at)}
               {page.ban.reason && `: ${page.ban.reason}`}
             </Notice>
             <Button kind="secondary" className="w-full" onClick={() => setAsk('unban')}>
-              Unban
+              Reactivate
+            </Button>
+            <Button kind="danger" className="w-full" onClick={() => setAsk('remove')}>
+              Remove account
             </Button>
           </Card>
         ) : canBan ? (
-          <Button kind="danger" className="w-full" onClick={() => setAsk('ban')}>
-            Ban {p.full_name.split(' ')[0] || 'this person'}
-          </Button>
+          <div className="grid grid-cols-2 gap-2">
+            <Button kind="danger" onClick={() => setAsk('ban')}>
+              Deactivate
+            </Button>
+            <Button kind="danger" onClick={() => setAsk('remove')}>
+              Remove account
+            </Button>
+          </div>
         ) : (
           <p className="px-1 text-sm text-ink-500">
-            {isMe ? 'This is you' : "Main admins can't be banned"}
+            {isMe ? 'This is you' : "Main admins can't be deactivated"}
           </p>
         )}
 
@@ -174,22 +183,36 @@ export default function AdminPerson() {
 
       {ask && (
         <ConfirmSheet
-          title={ask === 'ban' ? `Ban ${p.full_name}?` : `Unban ${p.full_name}?`}
+          title={
+            ask === 'ban' ? `Deactivate ${p.full_name}?` : ask === 'remove' ? `Remove ${p.full_name}?` : `Reactivate ${p.full_name}?`
+          }
           body={
             ask === 'ban'
-              ? 'They are signed out of Haatmilao and can\'t sign in again. Their open requests close and the reports about them are marked handled. You can unban them later.'
-              : 'They can sign in and use Haatmilao again. Their closed requests stay closed.'
+              ? 'They can still sign in, but only see that the account is deactivated, the reason, and a box to write to you. Their open requests close. Their circle and tour roles stay. You can reactivate them later.'
+              : ask === 'remove'
+                ? 'Their account, profile, posts, chats and files are deleted for good. This can\'t be undone.'
+                : 'They can use Haatmilao again. Their closed requests stay closed.'
           }
-          action={ask === 'ban' ? 'Ban' : 'Unban'}
-          danger={ask === 'ban'}
-          ready={ask === 'unban' || reason.trim().length >= 3}
-          run={async () => banUser(p.id, ask === 'ban', reason)}
+          action={ask === 'ban' ? 'Deactivate' : ask === 'remove' ? 'Remove for good' : 'Reactivate'}
+          danger={ask !== 'unban'}
+          ready={ask === 'unban' || (ask === 'remove' ? reason === 'REMOVE' : reason.trim().length >= 3)}
+          run={async () => {
+            const r = await accountAction(p.id, ask === 'ban' ? 'deactivate' : ask === 'remove' ? 'remove' : 'reactivate', ask === 'remove' ? '' : reason)
+            if (!r.error && ask === 'remove') navigate('/admin?tab=people', { replace: true })
+            return r
+          }}
           onClose={(done) => {
             setAsk(null)
             setReason('')
             if (done) void load()
           }}
         >
+          {ask === 'remove' && (
+            <label className="block">
+              <span className="mb-1.5 block text-[13px] font-medium text-ink-700">Type REMOVE to confirm</span>
+              <input value={reason} onChange={(e) => setReason(e.target.value)} autoCapitalize="characters" autoComplete="off" className={inputClass} />
+            </label>
+          )}
           {ask === 'ban' && (
             <label className="block">
               <span className="mb-1.5 block text-[13px] font-medium text-ink-700">

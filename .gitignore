@@ -42,3 +42,7 @@ CLAUDE.md
 ICRPSET_SUBMISSION.txt
 docs/superpowers/
 security-reports/
+
+.vercel
+.env*
+!.env.example

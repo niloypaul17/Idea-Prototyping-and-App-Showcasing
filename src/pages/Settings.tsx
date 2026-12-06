@@ -4,12 +4,21 @@
 // Profile (Me.tsx) shows who you are; this page is where you change it.
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ChevronRight, FileText, Info, Lock, LogOut, ShieldCheck, Users } from 'lucide-react'
+import { ChevronRight, FileText, Info, Lock, LogOut, Mail, ShieldCheck, TriangleAlert, Users } from 'lucide-react'
 import { leaveApp } from '../components/LeaveOverlay'
 import { supabase, errorText } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { Avatar, Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
 import { AppearancePicker } from '../components/AppearancePicker'
+import { PushToggle } from '../components/PushToggle'
+import {
+  ChangeEmail,
+  ChangePassword,
+  EmailUpdates,
+  MyCv,
+  PrivateDetails,
+  ThemeColours,
+} from '../components/AccountSettings'
 
 export default function Settings() {
   const { profile, circles, circle, session, adminCircleIds, isAppAdmin } = useSession()
@@ -24,8 +33,34 @@ export default function Settings() {
           <ProfileForm />
         </Group>
 
-        {/* has its own "Appearance" title */}
-        <AppearancePicker />
+        <Group title="Private details">
+          <PrivateDetails />
+        </Group>
+
+        <Group title="Your CV">
+          <MyCv />
+        </Group>
+
+        <Group title="Look">
+          <div className="space-y-3">
+            <AppearancePicker />
+            <ThemeColours />
+          </div>
+        </Group>
+
+        <Group title="Notifications">
+          <div className="space-y-3">
+            <PushToggle />
+            <EmailUpdates />
+          </div>
+        </Group>
+
+        <Group title="Sign-in">
+          <div className="space-y-2.5">
+            <ChangeEmail />
+            <ChangePassword />
+          </div>
+        </Group>
 
         <Group title="Account">
           <Card className="divide-y divide-ink-900/8">
@@ -40,6 +75,7 @@ export default function Settings() {
             <Row to="/about" icon={Info} label="About and impact" />
             <Row to="/privacy" icon={Lock} label="Privacy policy" />
             <Row to="/terms" icon={FileText} label="Terms and conditions" />
+            <Row to="/contact" icon={Mail} label="Contact us" />
             <button
               onClick={() =>
                 void leaveApp('logout', async () => {
@@ -75,7 +111,16 @@ export default function Settings() {
           <BlockedPeople />
         </Group>
 
-        <DeleteAccount />
+        {/* far from Sign out, behind its own confirm step, so nobody deletes by mistake */}
+        <section className="mt-12 rounded-[18px] border border-urgent/25 p-4">
+          <h2 className="flex items-center gap-2 text-[13px] font-semibold text-urgent">
+            <TriangleAlert size={15} strokeWidth={2} aria-hidden /> Danger zone
+          </h2>
+          <p className="mt-1 text-xs leading-4 text-ink-500">Deleting your account removes everything and can't be undone.</p>
+          <div className="mt-3">
+            <DeleteAccount />
+          </div>
+        </section>
       </div>
     </div>
   )
@@ -276,9 +321,9 @@ function DeleteAccount() {
       // red (owner: "make the delete button a color"), so people can find it
       <button
         onClick={() => setOpen(true)}
-        className="mx-auto flex h-11 items-center justify-center rounded-[10px] bg-urgent-tint px-5 text-[15px] font-medium text-urgent transition-colors hover:bg-urgent hover:text-white"
+        className="text-sm font-medium text-urgent underline decoration-urgent/40 underline-offset-4 hover:decoration-urgent"
       >
-        Delete my account
+        Delete my account...
       </button>
     )
 

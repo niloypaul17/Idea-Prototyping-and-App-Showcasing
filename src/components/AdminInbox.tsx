@@ -1,0 +1,159 @@
+// Admin panel > Inbox: messages from deactivated people (appeals), attempts to misuse Haatmilao AI
+// (flags), and contact-form messages. Every list comes from admin-only database functions.
+import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router'
+import { Bot, Mail, MessageSquareWarning } from 'lucide-react'
+import { supabase } from '../lib/supabase'
+import { timeAgo } from '../lib/format'
+import { accountAction } from '../lib/adminApi'
+import { Button, Card, EmptyState, Spinner } from './ui'
+
+interface Appeal { id: string; user_id: string; full_name: string; message: string; status: string; created_at: string; still_deactivated: boolean }
+interface Flag { id: string; user_id: string | null; full_name: string | null; kind: string; excerpt: string; status: string; created_at: string; flags_this_week: number }
+interface Contact { id: string; name: string; email: string; topic: string; message: string; status: string; created_at: string }
+
+const FLAG_LABEL: Record<string, string> = {
+  prompt_injection: 'Tried to override the AI\'s rules',
+  off_topic: 'Kept asking about other things',
+  abuse: 'Abusive words',
+  flood: 'Too many messages',
+}
+
+export function AdminInbox() {
+  const [appeals, setAppeals] = useState<Appeal[] | null>(null)
+  const [flags, setFlags] = useState<Flag[] | null>(null)
+  const [contact, setContact] = useState<Contact[] | null>(null)
+  const [busy, setBusy] = useState('')
+
+  const load = useCallback(async () => {
+    const [a, f, c] = await Promise.all([
+      supabase.rpc('admin_appeals'),
+      supabase.rpc('admin_ai_flags'),
+      supabase.from('contact_messages').select('id, name, email, topic, message, status, created_at')
+        .order('created_at', { ascending: false }).limit(50),
+    ])
+    setAppeals((a.data as Appeal[]) ?? [])
+    setFlags((f.data as Flag[]) ?? [])
+    setContact((c.data as Contact[]) ?? [])
+  }, [])
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  const act = async (id: string, work: () => Promise<unknown>) => {
+    setBusy(id)
+    await work()
+    setBusy('')
+    void load()
+  }
+
+  if (!appeals || !flags || !contact) return <Spinner />
+
+  return (
+    <div className="space-y-6">
+      <section>
+        <h2 className="mb-2 flex items-center gap-2 px-1 text-[13px] font-medium text-ink-500">
+          <MessageSquareWarning size={15} strokeWidth={1.8} aria-hidden /> Messages from deactivated people
+        </h2>
+        {appeals.length === 0 ? (
+          <EmptyState title="No messages" />
+        ) : (
+          <div className="space-y-2">
+            {appeals.map((a) => (
+              <Card key={a.id} className={`p-4 ${a.status === 'open' ? 'ring-1 ring-accent/40' : ''}`}>
+                <div className="flex items-baseline justify-between gap-2">
+                  <Link to={`/admin/user/${a.user_id}`} className="font-medium text-ink-950 hover:underline">{a.full_name}</Link>
+                  <span className="text-xs text-ink-500">{timeAgo(a.created_at)}</span>
+                </div>
+                <p className="mt-1.5 whitespace-pre-line text-[15px] leading-6 text-ink-900">{a.message}</p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {a.still_deactivated ? (
+                    <Button busy={busy === a.id} onClick={() => act(a.id, async () => {
+                      await accountAction(a.user_id, 'reactivate')
+                      await supabase.rpc('admin_mark_appeal', { p_id: a.id })
+                    })}>Reactivate</Button>
+                  ) : (
+                    <span className="self-center text-sm text-accent-strong">Active again</span>
+                  )}
+                  {a.status === 'open' && (
+                    <Button kind="secondary" disabled={busy === a.id} onClick={() => act(a.id, () => Promise.resolve(supabase.rpc('admin_mark_appeal', { p_id: a.id })))}>
+                      Mark read
+                    </Button>
+                  )}
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <h2 className="mb-2 flex items-center gap-2 px-1 text-[13px] font-medium text-ink-500">
+          <Bot size={15} strokeWidth={1.8} aria-hidden /> Haatmilao AI misuse
+        </h2>
+        {flags.length === 0 ? (
+          <EmptyState title="Nothing flagged" />
+        ) : (
+          <div className="space-y-2">
+            {flags.map((f) => (
+              <Card key={f.id} className={`p-4 ${f.status === 'open' ? 'ring-1 ring-urgent/40' : 'opacity-70'}`}>
+                <div className="flex items-baseline justify-between gap-2">
+                  {f.user_id ? (
+                    <Link to={`/admin/user/${f.user_id}`} className="font-medium text-ink-950 hover:underline">{f.full_name}</Link>
+                  ) : <span className="text-ink-500">Deleted account</span>}
+                  <span className="text-xs text-ink-500">{timeAgo(f.created_at)}</span>
+                </div>
+                <p className="mt-1 text-sm font-medium text-urgent">{FLAG_LABEL[f.kind] ?? f.kind}</p>
+                {f.excerpt && <p className="mt-1 rounded-[10px] bg-ink-100/60 px-3 py-2 font-mono text-[13px] leading-5 text-ink-900">{f.excerpt}</p>}
+                <p className="mt-1 text-xs text-ink-500">{f.flags_this_week} flag{f.flags_this_week === 1 ? '' : 's'} in the last 7 days</p>
+                {f.status === 'open' && (
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <Button kind="secondary" disabled={busy === f.id} onClick={() => act(f.id, () => Promise.resolve(supabase.rpc('admin_handle_ai_flag', { p_id: f.id, p_status: 'dismissed' })))}>
+                      Dismiss
+                    </Button>
+                    {f.user_id && (
+                      <Button kind="danger" busy={busy === f.id} onClick={() => act(f.id, async () => {
+                        await accountAction(f.user_id!, 'deactivate', 'Misused Haatmilao AI')
+                        await supabase.rpc('admin_handle_ai_flag', { p_id: f.id, p_status: 'actioned' })
+                      })}>Deactivate</Button>
+                    )}
+                  </div>
+                )}
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <h2 className="mb-2 flex items-center gap-2 px-1 text-[13px] font-medium text-ink-500">
+          <Mail size={15} strokeWidth={1.8} aria-hidden /> Contact form
+        </h2>
+        {contact.length === 0 ? (
+          <EmptyState title="No messages" />
+        ) : (
+          <div className="space-y-2">
+            {contact.map((c) => (
+              <Card key={c.id} className={`p-4 ${c.status === 'open' ? 'ring-1 ring-accent/40' : 'opacity-70'}`}>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-medium text-ink-950">{c.name}</span>
+                  <span className="text-xs text-ink-500">{timeAgo(c.created_at)}</span>
+                </div>
+                <p className="text-xs text-ink-500">{c.topic} · {c.email}</p>
+                <p className="mt-1.5 whitespace-pre-line text-[15px] leading-6 text-ink-900">{c.message}</p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <a className="btn-glass h-11 rounded-[12px] text-sm" href={`mailto:${c.email}?subject=${encodeURIComponent('Re: your message to Haatmilao')}`}>Reply by email</a>
+                  {c.status === 'open' && (
+                    <Button kind="secondary" disabled={busy === c.id} onClick={() => act(c.id, () => Promise.resolve(supabase.rpc('admin_contact_done', { p_id: c.id })))}>
+                      Done
+                    </Button>
+                  )}
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}

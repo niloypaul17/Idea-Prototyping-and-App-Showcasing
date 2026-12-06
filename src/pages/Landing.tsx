@@ -4,6 +4,7 @@ import { morphTo } from '../lib/morph'
 import { Backdrop } from '../components/Backdrop'
 import { LogoAssemble } from '../components/LogoAssemble'
 import { ARRIVE_HOLD_MS, FeatureRing } from '../components/FeatureRing'
+import { Footer } from '../components/Footer'
 
 // First screen for visitors. Sign in / Sign up sit at the top so they are one tap away.
 // Below: the logo builds itself, the headline, a turning ring of feature cards, and three steps,
@@ -110,7 +111,6 @@ export default function Landing() {
         onLeft={onLeft}
         arriveAngle={back?.angle}
       />
-      {/* in testing: registration is closed (src/lib/testing.ts) */}
     </div>
   )
 }
@@ -186,9 +186,10 @@ function WelcomeBody({
         </div>
 
         {/* phones and tablets: the three steps after the ring */}
-        <div className="leave-fade px-4 pb-10 pt-5 lg:hidden">
+        <div className="leave-fade px-4 pb-6 pt-5 lg:hidden">
           <Steps className="grid" />
         </div>
+        <Footer className="leave-fade px-4 pb-[max(16px,env(safe-area-inset-bottom))]" />
       </div>
     </>
   )
