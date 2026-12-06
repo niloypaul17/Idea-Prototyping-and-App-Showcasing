@@ -114,9 +114,3 @@ export async function continueWithGoogle(intent: 'signin' | 'signup') {
   })
   return error ? authError(error) : ''
 }
-
-/** Was this account made in the last 2 minutes (a first Google sign-in)? */
-export function isBrandNew(session: Session | null): boolean {
-  const created = session?.user?.created_at
-  return Boolean(created) && Date.now() - new Date(created!).getTime() < 2 * 60 * 1000
-}

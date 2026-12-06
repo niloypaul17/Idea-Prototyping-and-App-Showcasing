@@ -17,8 +17,8 @@ export default function Terms() {
       other={{ to: '/privacy', label: 'Privacy policy' }}
     >
       <Part title="Who can use it">
-        <li>You must be 18 or older. We check the date of birth you give when you sign up.</li>
-        <li>Use your real name and your own Bangladeshi mobile number. One account per person.</li>
+        <li>You must be 13 or older. If you are under 18, use Haatmilao with a parent or guardian's permission, and meet people only in public places.</li>
+        <li>Use your real name. When you add a mobile number, it must be your own Bangladeshi number. One account per person.</li>
         <li>Keep your password to yourself. You are responsible for what is done with your account.</li>
       </Part>
 

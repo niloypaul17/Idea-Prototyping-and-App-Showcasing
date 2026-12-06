@@ -5,8 +5,10 @@
 //   2. Input filter   personal data, harmful requests, crisis, prompt-injection tricks (checkInput)
 //   3. Topic gate     the model must label each answer on_topic; off-topic answers are replaced
 //                     by one fixed refusal written here, so the model's own text never shows
-//   4. Action list    only `navigate` (to a fixed list of pages) or `draft_request`; the app asks
-//                     the user to confirm before doing anything
+//   4. Action list    only `navigate` (a fixed list of pages, or one of the person's own tours),
+//                     `draft_request`, or `post_tour` (a message into one of their own tour groups,
+//                     which they confirm); in a tour chat: show a tab or add one plan item,
+//                     checklist item or checkpoint (checkTourOutput)
 //   5. Output check   the answer must have the expected shape; links removed; length capped;
 //                     the answer goes through the input filter again (checkOutput)
 
@@ -14,9 +16,15 @@ export const MAX_INPUT = 400
 export const MAX_REPLY = 600
 export const MAX_DRAFT = 300
 
-export const ROUTES = ['/', '/nearby', '/route', '/new', '/wallet', '/me', '/about', '/opportunities', '/history', '/spare', '/tours', '/settings', '/active', '/scan', '/games'] as const
+export const MAX_POST = 500
+export const ROUTES = ['/', '/nearby', '/route', '/new', '/wallet', '/me', '/about', '/opportunities', '/history', '/spare', '/tours', '/settings', '/active', '/scan', '/games', '/notifications', '/contact', '/privacy', '/terms'] as const
 export type Route = (typeof ROUTES)[number]
-export type Action = { type: 'navigate'; to: Route } | { type: 'draft_request'; text: string }
+export type Action =
+  | { type: 'navigate'; to: string } // a Route, or /tours/<one of the person's tours>
+  | { type: 'draft_request'; text: string }
+  | { type: 'post_tour'; tour_id: string; text: string }
+/** What the guard knows about the person: the tours they are in. */
+export type Ctx = { tours?: string[] }
 
 export const REFUSAL =
   'I can only help with Haatmilao: asking for or offering help, credits, streaks, Relay Chain, your routes and staying safe. Try asking me about one of those.'
@@ -86,6 +94,7 @@ export function checkInput(raw: string): { ok: true; text: string } | Blocked {
 export type Checked = {
   reply: string
   action: Action | null
+  suggestions: string[]
   onTopic: boolean
   layer?: 'schema' | 'action' | 'output_filter'
 }
@@ -97,11 +106,42 @@ function tidy(reply: string): string {
   return r
 }
 
-function checkAction(a: unknown): Action | null {
+// Small models sometimes write broken JSON where the fields after one string end up inside it:
+//   {"tour_id": "<id>\", \"text\": \"Hi all\"}"}. Cut the string at its first quote and take the
+// swallowed "key": "value" pairs back out (only into fields that are still empty).
+export function repairFields(o: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...o }
+  for (const [key, v] of Object.entries(o)) {
+    // only strings that really swallowed fields ('", "text": ...'); a quote in a message stays
+    if (typeof v !== 'string' || !/"\s*,\s*"\w+"\s*:/.test(v)) continue
+    const cut = v.indexOf('"')
+    out[key] = v.slice(0, cut).trim()
+    for (const m of v.slice(cut).matchAll(/"(\w+)"\s*:\s*"((?:[^"\\]|\\.)*)"/g)) {
+      const [, k, val] = m
+      if (k in out && typeof out[k] === 'string' && out[k] !== '') continue
+      out[k] = val.replace(/\\n|\n/g, ' ').replace(/\\"/g, '"').trim()
+    }
+  }
+  return out
+}
+
+function checkAction(a: unknown, ctx: Ctx): Action | null {
   if (!a || typeof a !== 'object') return null
-  const x = a as Record<string, unknown>
+  const x = repairFields(a as Record<string, unknown>)
+  const tours = ctx.tours ?? []
   if (x.type === 'navigate' && (ROUTES as readonly unknown[]).includes(x.to))
     return { type: 'navigate', to: x.to as Route }
+  if (x.type === 'navigate' && typeof x.to === 'string') {
+    const id = /^\/tours\/([0-9a-f-]{36})$/.exec(x.to)?.[1]
+    return id && tours.includes(id) ? { type: 'navigate', to: x.to } : null
+  }
+  if (x.type === 'post_tour' && typeof x.tour_id === 'string' && typeof x.text === 'string') {
+    if (!tours.includes(x.tour_id)) return null
+    const text = x.text.trim().slice(0, MAX_POST)
+    return text && checkInput(text.slice(0, MAX_INPUT)).ok && checkInput(text.slice(-MAX_INPUT)).ok
+      ? { type: 'post_tour', tour_id: x.tour_id, text }
+      : null
+  }
   if (x.type === 'draft_request' && typeof x.text === 'string') {
     const text = x.text.trim().slice(0, MAX_DRAFT)
     const safe = checkInput(text)
@@ -110,20 +150,80 @@ function checkAction(a: unknown): Action | null {
   return null
 }
 
-export function checkOutput(raw: unknown): Checked {
+// Follow-up chips under a reply ("Make it shorter", "Open Tours"): at most 3, short, safe
+function checkSuggestions(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter((s): s is string => typeof s === 'string')
+    .map((s) => s.replace(/\s+/g, ' ').trim())
+    .filter((s) => s.length >= 2 && s.length <= 80 && checkInput(s).ok && !/https?:|www\./i.test(s))
+    .slice(0, 3)
+}
+
+export function checkOutput(raw: unknown, ctx: Ctx = {}): Checked {
   const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null
   if (!o || typeof o.reply !== 'string' || typeof o.on_topic !== 'boolean')
-    return { reply: FALLBACK, action: null, onTopic: true, layer: 'schema' }
+    return { reply: FALLBACK, action: null, suggestions: [], onTopic: true, layer: 'schema' }
 
-  if (!o.on_topic) return { reply: REFUSAL, action: null, onTopic: false }
+  if (!o.on_topic) return { reply: REFUSAL, action: null, suggestions: [], onTopic: false }
 
   const reply = tidy(o.reply)
-  if (!reply) return { reply: FALLBACK, action: null, onTopic: true, layer: 'schema' }
+  if (!reply) return { reply: FALLBACK, action: null, suggestions: [], onTopic: true, layer: 'schema' }
   const t = normalize(reply)
   if (hits(PERSONAL, joinDigits(t)) || hits(HARMFUL, t))
-    return { reply: SAFE_FALLBACK, action: null, onTopic: true, layer: 'output_filter' }
+    return { reply: SAFE_FALLBACK, action: null, suggestions: [], onTopic: true, layer: 'output_filter' }
 
-  const action = checkAction(o.action)
+  const action = checkAction(o.action, ctx)
   const dropped = o.action != null && action === null
-  return { reply, action, onTopic: true, ...(dropped ? { layer: 'action' as const } : {}) }
+  const suggestions = checkSuggestions(o.suggestions)
+  return { reply, action, suggestions, onTopic: true, ...(dropped ? { layer: 'action' as const } : {}) }
+}
+
+// ---- @haatmilaoai inside a tour chat ----
+export const TOUR_TABS = ['plan', 'check', 'costs', 'map', 'files', 'people'] as const
+export type TourTab = (typeof TOUR_TABS)[number]
+export type TourAdd =
+  | { kind: 'plan'; day: string; time: string; text: string }
+  | { kind: 'check'; text: string }
+  | { kind: 'checkpoint'; place: string }
+export type TourChecked = { reply: string; show: TourTab | null; add: TourAdd | null }
+
+const safeShort = (v: unknown, max: number) => {
+  if (typeof v !== 'string') return ''
+  const s = v.replace(/\s+/g, ' ').trim().slice(0, max)
+  return s && checkInput(s.length < 2 ? s + ' .' : s).ok ? s : ''
+}
+
+/** The AI's answer in a tour chat: a short reply, maybe a tab to show, maybe ONE thing to add.
+ *  days: the tour's days (YYYY-MM-DD); a plan item must fall on one of them. */
+export function checkTourOutput(raw: unknown, ctx: { days: string[] }): TourChecked {
+  const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null
+  if (!o || typeof o.reply !== 'string') return { reply: FALLBACK, show: null, add: null }
+  let reply = tidy(o.reply)
+  const t = normalize(reply)
+  if (!reply || hits(PERSONAL, joinDigits(t)) || hits(HARMFUL, t)) reply = FALLBACK
+  const show = (TOUR_TABS as readonly unknown[]).includes(o.show) ? (o.show as TourTab) : null
+
+  let add: TourAdd | null = null
+  const a = o.add && typeof o.add === 'object' ? repairFields(o.add as Record<string, unknown>) : null
+  if (a?.kind === 'plan' && typeof a.day === 'string' && ctx.days.includes(a.day)) {
+    const text = safeShort(a.text, 200)
+    const time = typeof a.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(a.time) ? a.time : ''
+    if (text) add = { kind: 'plan', day: a.day, time, text }
+  } else if (a?.kind === 'check') {
+    // small models sometimes put the item in "place": take whichever is filled
+    const text = safeShort(a.text, 120) || safeShort(a.place, 120)
+    if (text) add = { kind: 'check', text }
+  } else if (a?.kind === 'checkpoint') {
+    const place = safeShort(a.place, 80)
+    if (place) add = { kind: 'checkpoint', place }
+  }
+  return { reply, show, add }
+}
+
+/** Which misuse the admins should see (Admin > Inbox). Ordinary limits are not misuse. */
+export function flagFor(layer: string): 'prompt_injection' | 'abuse' | null {
+  if (layer === 'injection') return 'prompt_injection'
+  if (layer === 'harmful') return 'abuse'
+  return null
 }

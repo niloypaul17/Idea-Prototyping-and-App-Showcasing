@@ -36,13 +36,17 @@ export async function geminiJson(
       if (!last || ![429, 500, 503].includes(last.status ?? 0)) break
       await new Promise((r) => setTimeout(r, 1500))
     }
-    for (const model of models) {
-      const res = await fetch(
+    for (const [i, model] of models.entries()) {
+      // a slow (busy) model must not end the whole try: note its timeout and go to the next one.
+      // The best model gets more time; the lighter ones are quick or busy.
+      let res: Response
+      try {
+        res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          signal: AbortSignal.timeout(15000),
+          signal: AbortSignal.timeout(i === 0 ? 22000 : 10000),
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: system }] },
             contents: turns.map((t) => ({
@@ -58,6 +62,10 @@ export async function geminiJson(
           }),
         },
       )
+      } catch (e) {
+        last = new ProviderError(`Gemini ${model}: ${e instanceof Error ? e.name : 'failed'}`) // no second round for timeouts
+        continue
+      }
       if (res.ok) {
         const body = await res.json()
         const out = body?.candidates?.[0]?.content?.parts?.[0]?.text
@@ -123,12 +131,15 @@ export async function geminiTranscribe(audioBase64: string, mime: string): Promi
     'letters, as spoken. Do not translate, answer or add anything. If nobody speaks, return an empty text.'
   let last: ProviderError | null = null
   for (const model of ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest']) {
-    const res = await fetch(
+    // a slow model must not end the whole try: catch its timeout and go on to the next one
+    let res: Response
+    try {
+      res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        signal: AbortSignal.timeout(20000),
+        signal: AbortSignal.timeout(12000),
         body: JSON.stringify({
           contents: [
             {
@@ -149,6 +160,10 @@ export async function geminiTranscribe(audioBase64: string, mime: string): Promi
         }),
       },
     )
+    } catch (e) {
+      last = new ProviderError(`Gemini ${model}: ${e instanceof Error ? e.name : 'failed'}`)
+      continue
+    }
     if (res.ok) {
       const body = await res.json()
       const out = body?.candidates?.[0]?.content?.parts?.[0]?.text
@@ -159,4 +174,27 @@ export async function geminiTranscribe(audioBase64: string, mime: string): Promi
     if ([400, 401, 403].includes(res.status)) break // the clip or key is the problem, not the model
   }
   throw last ?? new ProviderError('Gemini failed')
+}
+
+// Fallback speech to text: Whisper on Groq (free tier). It handles Bangla and English; it writes
+// what it hears and never answers. Same key as the text fallback (GROQ_API_KEY).
+export async function groqTranscribe(audioBase64: string, mime: string): Promise<string> {
+  const key = Deno.env.get('GROQ_API_KEY')
+  if (!key) throw new ProviderError('GROQ_API_KEY is not set')
+  const bytes = Uint8Array.from(atob(audioBase64), (c) => c.charCodeAt(0))
+  const ext = mime.split('/')[1]?.replace('mpeg', 'mp3').replace('mp4', 'm4a') ?? 'webm'
+  const form = new FormData()
+  form.append('file', new Blob([bytes], { type: mime }), `clip.${ext}`)
+  form.append('model', 'whisper-large-v3')
+  form.append('temperature', '0')
+  form.append('response_format', 'json')
+  const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}` },
+    body: form,
+    signal: AbortSignal.timeout(15000),
+  })
+  if (!res.ok) throw new ProviderError(`Groq whisper: ${res.status}`, res.status)
+  const body = await res.json()
+  return String(body?.text ?? '').trim()
 }

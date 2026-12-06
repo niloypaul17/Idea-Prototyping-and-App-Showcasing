@@ -68,7 +68,9 @@ export function PrivateDetails() {
     city: cities.length ? checkCity(city, cities) : '',
   }
   const changed =
-    birth !== privateProfile?.birth_date || fullPhone(phone) !== privateProfile?.phone || city !== privateProfile?.city
+    birth !== (privateProfile?.birth_date ?? '') ||
+    fullPhone(phone) !== (privateProfile?.phone ?? '') ||
+    city !== (privateProfile?.city ?? '')
   const ready = changed && !errors.birth && !errors.phone && !errors.city
 
   async function save(e: FormEvent) {
@@ -90,9 +92,9 @@ export function PrivateDetails() {
   }
 
   return (
-    <Card className="p-4">
-      <form className="space-y-4" onSubmit={save} noValidate>
-        <p className="text-xs leading-4 text-ink-500">Only you can see these.</p>
+    <Card className="scroll-mt-24 p-4">
+      <form id="private" className="space-y-4" onSubmit={save} noValidate>
+        <p className="text-xs leading-4 text-ink-500">Only you can see these. Your mobile helps the people you meet reach you.</p>
         <FormField label="Date of birth" error={errors.birth} show={Boolean(touched.birth)}>
           {({ id, describedBy, invalid }) => (
             <input id={id} aria-describedby={describedBy} aria-invalid={invalid || undefined} type="date"
@@ -104,7 +106,7 @@ export function PrivateDetails() {
             <PhoneInput id={id} aria-describedby={describedBy} invalid={invalid} digits={phone} onDigits={setPhone} onBlur={() => touch('phone')} />
           )}
         </FormField>
-        <FormField label="City" error={errors.city} show={Boolean(touched.city)}>
+        <FormField label="City (optional)" error={errors.city} show={Boolean(touched.city)}>
           {({ id, describedBy, invalid }) => (
             <CityInput id={id} describedBy={describedBy} invalid={invalid} value={city} onChange={setCity} options={cities} onBlur={() => touch('city')} />
           )}

@@ -1,12 +1,15 @@
 // One tour, for its members. Top: where, when, the meeting point and the invite link; when the tour
-// is over, the "We did it" card (credits). Below, four tabs:
+// is over, the "We did it" card (credits). Below, seven tabs (open one with ?tab=map and so on):
+//   Chat      the group chat, end-to-end encrypted (components/tour/TourChat.tsx)
 //   Plan      day-by-day items with times
 //   Checklist who brings what (tick when done)
 //   Costs     who paid what, split evenly, "who pays whom" (notes only, nobody pays in the app)
-//   People    who is in, who confirmed; leave or delete
+//   Map       destination, checkpoints, check-ins, "where we went" picture (components/tour/TourMap.tsx)
+//   Files     photos, voice notes, tickets and documents from the chat (components/tour/TourFiles.tsx)
+//   People    who is in, roles (admin, moderator), safety codes; remove, leave, cancel or delete
 // The database decides who may see or change what (RLS) and pays the credits (confirm_tour_done).
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import {
   CalendarDays,
   Check,
@@ -16,9 +19,15 @@ import {
   PartyPopper,
   Plus,
   Share2,
+  ShieldCheck,
   Trash2,
   X,
 } from 'lucide-react'
+import { TourChat, useTourLock } from '../components/tour/TourChat'
+import { TourFiles } from '../components/tour/TourFiles'
+import { TourMap } from '../components/tour/TourMap'
+import { safetyCode } from '../lib/e2ee'
+import { TOUR_TABS, type TourTabId } from '../lib/tourChat'
 import { supabase, errorText } from '../lib/supabase'
 import { ReportButton } from '../components/ReportSheet'
 import { useSession } from '../hooks/useSession'
@@ -27,13 +36,17 @@ import { Avatar, Button, Card, EmptyState, Notice, inputClass } from '../compone
 import type { Tour as TourT, TourCost, TourItem, TourMember } from '../types'
 import { TourStatus } from './Tours'
 
-type Tab = 'plan' | 'check' | 'costs' | 'people'
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'plan', label: 'Plan' },
-  { id: 'check', label: 'Checklist' },
-  { id: 'costs', label: 'Costs' },
-  { id: 'people', label: 'People' },
-]
+type Tab = TourTabId
+const LABELS: Record<Tab, string> = {
+  chat: 'Chat',
+  plan: 'Plan',
+  check: 'Checklist',
+  costs: 'Costs',
+  map: 'Map',
+  files: 'Files',
+  people: 'People',
+}
+const TABS = TOUR_TABS.map((id) => ({ id, label: LABELS[id] }))
 
 const taka = (n: number) => `৳${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
 
@@ -46,7 +59,10 @@ export default function Tour() {
   const [members, setMembers] = useState<TourMember[]>([])
   const [items, setItems] = useState<TourItem[]>([])
   const [costs, setCosts] = useState<TourCost[]>([])
-  const [tab, setTab] = useState<Tab>('plan')
+  const [params, setParams] = useSearchParams()
+  const asked = params.get('tab') as Tab | null
+  const tab: Tab = asked && (TOUR_TABS as readonly string[]).includes(asked) ? asked : 'chat'
+  const setTab = (t: Tab) => setParams(t === 'chat' ? {} : { tab: t }, { replace: true })
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
@@ -71,6 +87,9 @@ export default function Tour() {
   useEffect(() => {
     void load()
   }, [load])
+
+  // the chat's keys: opened once, shared with new members' phones while this screen is open
+  const { lock, error: lockError, tick: keysTick } = useTourLock(id, me, members.length)
 
   // first names by id, for "Rafi brings…" and "Mitu paid…"
   const names = useMemo(
@@ -102,6 +121,7 @@ export default function Tour() {
 
   const mine = members.find((m) => m.user_id === me)
   const isOwner = mine?.role === 'owner'
+  const canEdit = isOwner || mine?.role === 'moderator'
 
   return (
     <div className="mx-auto max-w-[760px] px-4 pb-8 pt-4 md:px-6 md:pt-6">
@@ -112,7 +132,7 @@ export default function Tour() {
       <div
         role="tablist"
         aria-label="Tour sections"
-        className="glass mt-4 grid grid-cols-4 gap-1 rounded-2xl p-1"
+        className="glass no-scrollbar mt-4 flex gap-1 overflow-x-auto rounded-2xl p-1"
       >
         {TABS.map((t) => (
           <button
@@ -120,7 +140,7 @@ export default function Tour() {
             role="tab"
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={`h-9 rounded-xl text-[13px] font-medium transition-colors ${
+            className={`h-9 shrink-0 grow rounded-xl px-3 text-[13px] font-medium transition-colors ${
               tab === t.id ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500 hover:text-ink-900'
             }`}
           >
@@ -135,6 +155,20 @@ export default function Tour() {
             <Notice>{error}</Notice>
           </div>
         )}
+        {tab === 'chat' && (
+          <TourChat
+            tour={tour}
+            members={members}
+            me={me}
+            role={mine?.role}
+            lock={lock}
+            lockError={lockError}
+            keysTick={keysTick}
+            onTab={setTab}
+          />
+        )}
+        {tab === 'map' && <TourMap tour={tour} me={me} canEdit={canEdit} names={names} onChanged={load} />}
+        {tab === 'files' && <TourFiles tourId={tour.id} lock={lock} />}
         {tab === 'plan' && <PlanTab tour={tour} items={items} me={me} act={act} />}
         {tab === 'check' && (
           <CheckTab tour={tour} items={items} members={members} names={names} act={act} />
@@ -149,6 +183,7 @@ export default function Tour() {
             names={names}
             me={me}
             isOwner={isOwner}
+            myRole={mine?.role}
             onLeft={() => navigate('/tours', { replace: true })}
             act={act}
           />
@@ -655,12 +690,25 @@ function CostsTab({
   )
 }
 
+// Delete every chat file of a tour from storage (before the chat or the tour itself is deleted).
+async function removeTourFiles(tourId: string) {
+  for (;;) {
+    const { data } = await supabase.storage.from('tour-files').list(tourId, { limit: 100 })
+    if (!data?.length) return
+    const { error } = await supabase.storage.from('tour-files').remove(data.map((f) => `${tourId}/${f.name}`))
+    if (error) return
+  }
+}
+
+const ROLE_LABEL = { owner: 'admin', moderator: 'moderator', member: '' } as const
+
 function PeopleTab({
   tour,
   members,
   names,
   me,
   isOwner,
+  myRole,
   onLeft,
   act,
 }: {
@@ -669,63 +717,158 @@ function PeopleTab({
   names: Record<string, string>
   me: string
   isOwner: boolean
+  myRole: TourMember['role'] | undefined
   onLeft: () => void
   act: Act
 }) {
-  const [sure, setSure] = useState(false)
+  const [sure, setSure] = useState<'' | 'leave' | 'delete' | 'cancel' | 'clear'>('')
+  const [codes, setCodes] = useState<Record<string, string>>({})
 
-  async function leaveOrDelete() {
-    const { error } = isOwner
-      ? await supabase.from('tours').delete().eq('id', tour.id)
-      : await supabase.from('tour_members').delete().eq('tour_id', tour.id).eq('user_id', me)
-    if (!error) onLeft()
-    else await act(async () => ({ error }))
+  // safety codes: the same code on two phones = the chat key went to the right person
+  useEffect(() => {
+    let live = true
+    void supabase
+      .from('device_keys')
+      .select('user_id, public_key, created_at')
+      .in('user_id', members.map((m) => m.user_id))
+      .order('created_at', { ascending: false })
+      .then(async ({ data }) => {
+        const out: Record<string, string> = {}
+        for (const d of data ?? []) if (!out[d.user_id]) out[d.user_id] = await safetyCode(d.public_key)
+        if (live) setCodes(out)
+      })
+    return () => {
+      live = false
+    }
+  }, [members])
+
+  async function confirm() {
+    const what = sure
+    setSure('')
+    if (what === 'leave') {
+      const { error } = await supabase.from('tour_members').delete().eq('tour_id', tour.id).eq('user_id', me)
+      return error ? act(async () => ({ error })) : onLeft()
+    }
+    if (what === 'delete') {
+      await removeTourFiles(tour.id)
+      const { error } = await supabase.from('tours').delete().eq('id', tour.id)
+      return error ? act(async () => ({ error })) : onLeft()
+    }
+    if (what === 'clear') {
+      await removeTourFiles(tour.id)
+      return act(() => supabase.rpc('clear_tour_chat', { p_tour: tour.id }))
+    }
+    if (what === 'cancel') return act(() => supabase.rpc('cancel_tour', { p_tour: tour.id }))
   }
+
+  const ASK = {
+    leave: 'Leave this tour? You can join again with the code. The chat gets a new key, so you will not see new messages.',
+    delete: 'Delete this tour for everyone? The plan, checklist, costs, chat and all its files go too.',
+    cancel: 'Cancel this tour? Everyone is told. The chat and plan stay, read-only.',
+    clear: 'Delete the whole chat for everyone, with every photo, voice note and file?',
+  }
+  const BUTTON = { leave: 'Leave', delete: 'Delete tour', cancel: 'Cancel tour', clear: 'Delete chat' }
 
   return (
     <div className="space-y-4">
       <Card className="divide-y divide-ink-100/80 overflow-hidden">
-        {members.map((m) => (
-          <Row key={m.user_id}>
-            <Avatar name={m.profiles?.full_name ?? names[m.user_id]} size={34} />
-            <span className="min-w-0 flex-1 truncate text-sm text-ink-900">
-              {m.user_id === me ? 'You' : (m.profiles?.full_name ?? 'Someone')}
-              {m.role === 'owner' && <span className="ml-1.5 text-xs text-ink-500">· planner</span>}
-            </span>
-            {m.confirmed_done && (
-              <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-accent-strong">
-                <Check size={13} strokeWidth={2.4} /> Confirmed
+        {members.map((m) => {
+          const canRemove =
+            m.user_id !== me && (isOwner ? m.role !== 'owner' : myRole === 'moderator' && m.role === 'member')
+          return (
+            <div key={m.user_id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3">
+              <Avatar name={m.profiles?.full_name ?? names[m.user_id]} size={34} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm text-ink-900">
+                  {m.user_id === me ? 'You' : (m.profiles?.full_name ?? 'Someone')}
+                  {ROLE_LABEL[m.role] && <span className="ml-1.5 text-xs text-ink-500">· {ROLE_LABEL[m.role]}</span>}
+                </span>
+                {codes[m.user_id] && (
+                  <span className="flex items-center gap-1 text-[11px] text-ink-500 tabular-nums">
+                    <ShieldCheck size={12} strokeWidth={1.9} aria-hidden /> Safety code {codes[m.user_id]}
+                  </span>
+                )}
               </span>
-            )}
-          </Row>
-        ))}
-      </Card>
-
-      {tour.status === 'planning' &&
-        (sure ? (
-          <Card className="p-4">
-            <p className="text-sm text-ink-900">
-              {isOwner
-                ? 'Delete this tour for everyone? The plan, checklist and costs go too.'
-                : 'Leave this tour? You can join again with the code.'}
-            </p>
-            <div className="mt-3 flex gap-2">
-              <Button kind="danger" className="h-10! px-4! text-sm!" onClick={leaveOrDelete}>
-                {isOwner ? 'Delete tour' : 'Leave'}
-              </Button>
-              <Button kind="quiet" className="h-10! px-4! text-sm!" onClick={() => setSure(false)}>
-                Cancel
-              </Button>
+              {m.confirmed_done && (
+                <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-accent-strong">
+                  <Check size={13} strokeWidth={2.4} /> Confirmed
+                </span>
+              )}
+              {(isOwner && m.role !== 'owner') || canRemove ? (
+                <span className="flex w-full justify-end gap-1.5 sm:w-auto">
+                  {isOwner && m.role !== 'owner' && (
+                    <button
+                      type="button"
+                      className="tour-quick"
+                      onClick={() =>
+                        void act(() =>
+                          supabase.rpc('set_tour_role', {
+                            p_tour: tour.id,
+                            p_user: m.user_id,
+                            p_role: m.role === 'moderator' ? 'member' : 'moderator',
+                          }),
+                        )
+                      }
+                    >
+                      {m.role === 'moderator' ? 'Make member' : 'Make moderator'}
+                    </button>
+                  )}
+                  {canRemove && (
+                    <button
+                      type="button"
+                      className="tour-quick hover:text-urgent!"
+                      onClick={() => void act(() => supabase.rpc('remove_tour_member', { p_tour: tour.id, p_user: m.user_id }))}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </span>
+              ) : null}
             </div>
-          </Card>
-        ) : (
-          <button
-            onClick={() => setSure(true)}
-            className="flex items-center gap-2 px-1 text-sm text-ink-500 hover:text-urgent"
-          >
-            <Trash2 size={15} strokeWidth={1.7} /> {isOwner ? 'Delete tour' : 'Leave tour'}
-          </button>
-        ))}
+          )
+        })}
+      </Card>
+      <p className="px-1 text-xs leading-5 text-ink-500">
+        Meeting in person? Compare safety codes. If a friend's code on your phone matches the one on theirs, your chat
+        is locked to the right people.
+      </p>
+
+      {sure ? (
+        <Card className="p-4">
+          <p className="text-sm text-ink-900">{ASK[sure]}</p>
+          <div className="mt-3 flex gap-2">
+            <Button kind="danger" className="h-10! px-4! text-sm!" onClick={() => void confirm()}>
+              {BUTTON[sure]}
+            </Button>
+            <Button kind="quiet" className="h-10! px-4! text-sm!" onClick={() => setSure('')}>
+              Keep it
+            </Button>
+          </div>
+        </Card>
+      ) : (
+        <div className="flex flex-wrap gap-x-5 gap-y-2 px-1">
+          {!isOwner && (
+            <button onClick={() => setSure('leave')} className="flex items-center gap-2 text-sm text-ink-500 hover:text-urgent">
+              <X size={15} strokeWidth={1.7} /> Leave tour
+            </button>
+          )}
+          {isOwner && tour.status === 'planning' && (
+            <button onClick={() => setSure('cancel')} className="flex items-center gap-2 text-sm text-ink-500 hover:text-urgent">
+              <X size={15} strokeWidth={1.7} /> Cancel tour
+            </button>
+          )}
+          {isOwner && (
+            <button onClick={() => setSure('clear')} className="flex items-center gap-2 text-sm text-ink-500 hover:text-urgent">
+              <Trash2 size={15} strokeWidth={1.7} /> Delete chat
+            </button>
+          )}
+          {isOwner && (
+            <button onClick={() => setSure('delete')} className="flex items-center gap-2 text-sm text-ink-500 hover:text-urgent">
+              <Trash2 size={15} strokeWidth={1.7} /> Delete tour
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

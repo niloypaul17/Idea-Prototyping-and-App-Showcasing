@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import { PUBLIC_PROFILE, supabase } from '../lib/supabase'
 import type { Circle, Profile } from '../types'
 import { applyAccent } from '../lib/accent'
+import { TERMS_VERSION } from '../lib/validate'
 
 // Everything the app needs to know about "me": login, profile, circles and the circle in view.
 interface SessionState {
@@ -17,14 +18,15 @@ interface SessionState {
   isAppAdmin: boolean
   adminCircleIds: string[]
   banned: boolean
-  /** my private details (birth date, mobile, city, terms, CV, theme); null = not given yet */
+  /** my private details (birth date, mobile, city, terms, CV, theme). Birth date, mobile and city
+   *  may be empty: Google sign-ins add them later (Home card, Settings > Private details). */
   privateProfile: PrivateProfile | null
 }
 
 export interface PrivateProfile {
-  birth_date: string
-  phone: string
-  city: string
+  birth_date: string | null
+  phone: string | null
+  city: string | null
   terms_version: string
   cv_path: string | null
   theme: string
@@ -84,8 +86,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setProfile(p.data ? { ...p.data, credits: credits.data ?? 0 } : null)
     setCircles(c.data ?? [])
     setAdmin((a.data as AdminStatus | null) ?? NO_ADMIN)
-    setPrivateProfile((pp.data as PrivateProfile | null) ?? null)
-    applyAccent((pp.data as PrivateProfile | null)?.theme)
+    let priv = (pp.data as PrivateProfile | null) ?? null
+    if (!priv && p.data) {
+      // first sign-in (Google, or an older account): the sign-in screen said "By continuing you
+      // agree to the Terms"; record it, and go straight into the app
+      await supabase.rpc('accept_terms', { p_version: TERMS_VERSION })
+      const again = await supabase
+        .from('profile_private')
+        .select('birth_date, phone, city, terms_version, cv_path, theme, email_updates')
+        .eq('user_id', s.user.id)
+        .maybeSingle()
+      priv = (again.data as PrivateProfile | null) ?? null
+    }
+    setPrivateProfile(priv)
+    applyAccent(priv?.theme)
     setLoadedFor(s.user.id)
   }, [])
 

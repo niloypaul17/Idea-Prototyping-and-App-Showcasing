@@ -11,7 +11,7 @@ export default function Privacy() {
       other={{ to: '/terms', label: 'Terms and conditions' }}
     >
       <Part title="What we store">
-        <li>Your account: email, name, date of birth, mobile number, city, the date you accepted these terms, your colour theme, and the profile you fill in (bio, skills, CV).</li>
+        <li>Your account: email, name, date of birth and mobile number (you can add these later if you sign in with Google), city if you give it, the date you accepted these terms, your colour theme, and the profile you fill in (bio, skills, CV).</li>
         <li>What you post and do: requests, chats, tour messages with their photos, voice notes and files, check-ins on a tour map, ratings, trips, game plays, listings with their photos, and applications.</li>
         <li>Location only when you share it: others see an area of about 200 m; the exact spot goes only to the person you are matched with, or to your tour group when you check in.</li>
         <li>What you type or say to Haatmilao AI, to answer you and to keep it safe. Voice clips are turned into text and not kept. Attempts to misuse the AI are flagged for the admins.</li>
@@ -21,7 +21,7 @@ export default function Privacy() {
       <Part title="Who sees what">
         <li>Your date of birth, mobile number, city, credit balance, email, chats, trips, exact location and CV are private to you. Main admins can see your birth date, mobile and city only to deal with a report or a safety problem.</li>
         <li>A CV you send is seen only by you and the person who posted that listing.</li>
-        <li>A tour chat, its files and its map are seen only by the people in that tour.</li>
+        <li>Tour chats are end-to-end encrypted: messages, photos, voice notes and files are locked on your phone before they are sent, and only the phones of people in that tour can open them. We store only the locked copy and cannot read it, and notifications say only that there is a new message. A message you send to @haatmilaoai is the exception: it goes to the AI to be answered, and the AI's answers are not encrypted. A tour's map and plan are seen only by the people in that tour.</li>
         <li>People who report stay anonymous.</li>
       </Part>
 
@@ -42,6 +42,7 @@ export default function Privacy() {
       <Part title="On your device">
         <li>The app saves your sign-in, theme and a few settings in your browser's storage. No advertising cookies.</li>
         <li>The installed app keeps a copy of its own files and map pictures for offline use.</li>
+        <li>Each phone or browser makes its own key for tour chats. The secret half never leaves that device, so on a new phone a tour member shares the chat with it the next time they open the tour.</li>
       </Part>
 
       <Part title="How long and how to delete">
@@ -54,6 +55,11 @@ export default function Privacy() {
         <li>Every table has database rules that let each person read only their own rows; this is checked by automatic tests.</li>
         <li>Passwords are stored only as secure hashes. Secret keys stay on the server, never in the app.</li>
         <li>No system is perfectly secure. If you find a problem, tell us and we will fix it.</li>
+      </Part>
+
+      <Part title="Younger users">
+        <li>Haatmilao is for people 13 or older. If you are under 18, use it with a parent or guardian's permission.</li>
+        <li>If you believe a child under 13 has an account, write to us and we will delete it.</li>
       </Part>
 
       <Part title="Questions">

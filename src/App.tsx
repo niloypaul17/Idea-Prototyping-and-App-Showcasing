@@ -40,7 +40,6 @@ const CircleAdmin = lazy(() => import('./pages/CircleAdmin'))
 const Admin = lazy(() => import('./pages/Admin'))
 const AdminPerson = lazy(() => import('./pages/AdminPerson'))
 const Games = lazy(() => import('./pages/Games'))
-const CompleteProfile = lazy(() => import('./pages/CompleteProfile'))
 const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 const Notifications = lazy(() => import('./pages/Notifications'))
 const Contact = lazy(() => import('./pages/Contact'))
@@ -50,13 +49,11 @@ const GamePlay = lazy(() => import('./pages/GamePlay'))
 function Protected({
   children,
   needCircle = true,
-  needProfile = true,
 }: {
   children: ReactNode
   needCircle?: boolean
-  needProfile?: boolean
 }) {
-  const { loading, session, circles, banned, privateProfile } = useSession()
+  const { loading, session, circles, banned } = useSession()
   const { pathname } = useLocation()
   if (loading) return <Spinner />
   if (!session) {
@@ -64,8 +61,6 @@ function Protected({
     return <Navigate to="/welcome" replace />
   }
   if (banned) return <Suspended /> // a main admin deactivated this account
-  // birth date, mobile and city are asked once (Google sign-ups, older accounts)
-  if (needProfile && !privateProfile) return <Navigate to="/complete-profile" replace />
   if (needCircle && circles.length === 0) return <Navigate to="/join" replace />
   return children
 }
@@ -100,18 +95,12 @@ export default function App() {
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/contact" element={<Contact />} />
-        <Route
-          path="/complete-profile"
-          element={
-            <Protected needCircle={false} needProfile={false}>
-              <CompleteProfile />
-            </Protected>
-          }
-        />
+        {/* older links: details are added in Settings now */}
+        <Route path="/complete-profile" element={<Navigate to="/settings#private" replace />} />
         <Route
           path="/reset-password"
           element={
-            <Protected needCircle={false} needProfile={false}>
+            <Protected needCircle={false}>
               <ResetPassword />
             </Protected>
           }

@@ -23,6 +23,7 @@ import { FeatureRing, type RingLinks } from '../components/FeatureRing'
 import { openAssistant } from '../components/Assistant'
 import { FEATURES, type Feature } from '../components/featureCards'
 import type { Post } from '../types'
+import { FinishDetails } from '../components/FinishDetails'
 
 // The Home ring: 13 of the welcome page's cards (all but QR handshake and Proof of Help), worded for someone already using the app, each
 // opening its screen (5 are in view at a time, like the welcome page)
@@ -180,6 +181,9 @@ export default function Dashboard() {
 
       {/* a notice from Haatmilao's admins and my circle's newest announcement, if any */}
       <Notices />
+
+      {/* mobile (and city) still missing: added later in Settings (owner, 7 Dec) */}
+      <FinishDetails />
 
       {/* Daily games, big and colourful so people open them (owner, 4 Dec) */}
       <GamesEntry />

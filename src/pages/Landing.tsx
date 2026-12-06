@@ -189,7 +189,7 @@ function WelcomeBody({
         <div className="leave-fade px-4 pb-6 pt-5 lg:hidden">
           <Steps className="grid" />
         </div>
-        <Footer className="leave-fade px-4 pb-[max(16px,env(safe-area-inset-bottom))]" />
+        <Footer className={leaving ? 'is-leaving' : ''} />
       </div>
     </>
   )

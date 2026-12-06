@@ -179,15 +179,20 @@ export interface Tour {
   meet_lng: number | null
   meet_at: string | null
   invite_code: string
-  status: 'planning' | 'done'
+  status: 'planning' | 'done' | 'cancelled'
   completed_at: string | null
   created_at: string
+  /** the chosen destination on the map (from bd_places) */
+  dest_lat?: number | null
+  dest_lng?: number | null
+  /** end-to-end encryption: the newest chat key version (0 = none yet) */
+  key_version?: number
 }
 
 export interface TourMember {
   tour_id: string
   user_id: string
-  role: 'owner' | 'member'
+  role: 'owner' | 'moderator' | 'member'
   joined_at: string
   confirmed_done: boolean
   profiles?: { full_name: string } | null

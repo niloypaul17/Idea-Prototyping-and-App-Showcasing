@@ -317,7 +317,7 @@ export function TermsCheck({
           <Check size={13} strokeWidth={3} />
         </span>
         <span className="text-sm leading-5 text-ink-700">
-          I am 18 or older and I accept the{' '}
+          I am 13 or older and I accept the{' '}
           <a href="/terms" target="_blank" rel="noopener" className="font-medium text-accent-strong underline">
             Terms
           </a>{' '}

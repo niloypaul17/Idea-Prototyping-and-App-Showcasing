@@ -42,6 +42,9 @@ export function todayIso(d = new Date()): string {
   return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`
 }
 
+/** Minimum age: 13 (no law asks for 18 for an app like this; Google accounts in Bangladesh need 13). */
+export const MIN_AGE = 13
+
 export function checkBirthDate(v: string, today = todayIso()): string {
   if (!v) return 'Pick your date of birth.'
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return 'Write the date as day, month and year.'
@@ -49,7 +52,7 @@ export function checkBirthDate(v: string, today = todayIso()): string {
   if (Number.isNaN(d.getTime()) || todayIso(d) !== v) return 'This date does not exist. Check the day and month.'
   if (v > today) return 'This date is in the future. Pick the day you were born.'
   if (v < '1900-01-01') return 'This date is too far back. Check the year.'
-  if (ageOn(v, today) < 18) return 'You must be at least 18 years old to use Haatmilao.'
+  if (ageOn(v, today) < MIN_AGE) return `You must be at least ${MIN_AGE} years old to use Haatmilao.`
   return ''
 }
 
@@ -132,8 +135,9 @@ export function checkConfirm(p: string, c: string): string {
   return ''
 }
 
+/** City is optional (owner, 7 Dec); when typed, it must be one from the list. */
 export function checkCity(v: string, cities: string[]): string {
-  if (!v.trim()) return 'Pick your city.'
+  if (!v.trim()) return ''
   if (!cities.includes(v)) return 'Pick your city from the list. Start typing to find it.'
   return ''
 }

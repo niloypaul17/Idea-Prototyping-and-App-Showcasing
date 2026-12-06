@@ -38,7 +38,7 @@ export function LegalPage({ title, intro, other, children }: Props) {
           </Link>
         </p>
       </div>
-      <Footer className="mt-10 px-4" />
+      <Footer />
     </div>
   )
 }

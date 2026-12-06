@@ -1,0 +1,118 @@
+// Files tab: every photo, voice note and file sent in the tour chat, newest first. They are stored
+// locked (end-to-end encrypted) and opened on this phone. Deleting the chat deletes them too.
+import { useEffect, useState } from 'react'
+import { FileText, ImageIcon, Mic, Ticket } from 'lucide-react'
+import { supabase } from '../../lib/supabase'
+import type { TourLock } from '../../lib/e2ee'
+import { timeAgo } from '../../lib/format'
+import { EmptyState } from '../ui'
+import { openChatFile, type TourMessage } from './TourChat'
+
+type Kind = 'all' | 'image' | 'voice' | 'file' | 'ticket'
+
+export function TourFiles({ tourId, lock }: { tourId: string; lock: TourLock | null }) {
+  const [rows, setRows] = useState<TourMessage[] | null>(null)
+  const [names, setNames] = useState<Record<string, string>>({})
+  const [thumbs, setThumbs] = useState<Record<string, string>>({})
+  const [kind, setKind] = useState<Kind>('all')
+  const [msg, setMsg] = useState('')
+
+  useEffect(() => {
+    void supabase
+      .from('tour_messages')
+      .select('id, tour_id, author_id, kind, body, file_path, file_size, mime, tag, created_at')
+      .eq('tour_id', tourId)
+      .not('file_path', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(200)
+      .then(({ data }) => setRows((data ?? []) as TourMessage[]))
+  }, [tourId])
+
+  // names are inside the locked message; photos get a small preview
+  useEffect(() => {
+    if (!lock || !rows) return
+    let live = true
+    void (async () => {
+      for (const m of rows) {
+        const o = await lock.decrypt(m.body)
+        if (!live) return
+        setNames((n) => ({ ...n, [m.id]: o?.n || (m.kind === 'voice' ? 'Voice note' : 'File') }))
+        if (m.kind === 'image') {
+          const url = await openChatFile(lock, m)
+          if (url && live) setThumbs((t) => ({ ...t, [m.id]: url }))
+        }
+      }
+    })()
+    return () => {
+      live = false
+    }
+  }, [lock, rows])
+
+  async function open(m: TourMessage) {
+    if (!lock) return
+    setMsg('')
+    const url = thumbs[m.id] ?? (await openChatFile(lock, m))
+    if (!url) return setMsg('This file could not be opened on this device.')
+    const a = document.createElement('a')
+    a.href = url
+    if (m.kind === 'image') a.target = '_blank'
+    else a.download = names[m.id] ?? 'file'
+    a.rel = 'noopener'
+    a.click()
+  }
+
+  if (rows === null) return <p className="py-6 text-center text-sm text-ink-500">Loading files…</p>
+  const shown = rows.filter((m) => kind === 'all' || (kind === 'ticket' ? m.tag === 'ticket' : m.kind === kind))
+  const FILTERS: { id: Kind; label: string }[] = [
+    { id: 'all', label: 'All' },
+    { id: 'image', label: 'Photos' },
+    { id: 'voice', label: 'Voice' },
+    { id: 'file', label: 'Documents' },
+    { id: 'ticket', label: 'Tickets' },
+  ]
+
+  return (
+    <div className="space-y-3">
+      <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4" role="group" aria-label="Show">
+        {FILTERS.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            aria-pressed={kind === f.id}
+            onClick={() => setKind(f.id)}
+            className={`tour-quick ${kind === f.id ? 'is-on' : ''}`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+      {msg && <p className="text-sm text-urgent">{msg}</p>}
+      {shown.length === 0 ? (
+        <EmptyState title="No files yet">Photos, voice notes, tickets and documents sent in the chat show here.</EmptyState>
+      ) : (
+        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          {shown.map((m) => (
+            <li key={m.id}>
+              <button type="button" className="tour-file-tile" onClick={() => void open(m)} title={names[m.id]}>
+                {thumbs[m.id] ? (
+                  <img src={thumbs[m.id]} alt={names[m.id] ?? 'Photo'} className="size-full object-cover" />
+                ) : (
+                  <span className="grid size-full place-items-center text-ink-500">
+                    {m.kind === 'image' ? <ImageIcon size={22} strokeWidth={1.6} /> : m.kind === 'voice' ? <Mic size={22} strokeWidth={1.6} /> : <FileText size={22} strokeWidth={1.6} />}
+                  </span>
+                )}
+                {m.tag === 'ticket' && (
+                  <span className="tour-file-badge">
+                    <Ticket size={11} strokeWidth={2.2} aria-hidden /> Ticket
+                  </span>
+                )}
+              </button>
+              <p className="mt-1 truncate text-[11px] leading-4 text-ink-700">{names[m.id] ?? '…'}</p>
+              <p className="text-[10px] leading-3 text-ink-500">{timeAgo(m.created_at)}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}

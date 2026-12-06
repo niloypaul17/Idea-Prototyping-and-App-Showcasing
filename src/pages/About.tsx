@@ -173,7 +173,7 @@ export default function About() {
           </Link>
         </p>
       </div>
-      <Footer className="mt-8 px-4" />
+      <Footer />
     </div>
   )
 }

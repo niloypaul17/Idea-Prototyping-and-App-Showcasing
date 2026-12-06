@@ -658,17 +658,52 @@ html[data-theme='dark'][data-accent='rose'] { --color-accent: #ff6b9d; --color-a
 }
 
 /* ---------- Footer and 404 ---------- */
+/* the footer bar (Footer.tsx): pinned to the bottom, clear glass, always in view */
 .site-footer {
-  padding: 20px 4px 4px;
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 30;
+  padding: 8px 12px max(8px, env(safe-area-inset-bottom));
   color: var(--color-ink-500);
+  background: color-mix(in srgb, var(--color-paper) 62%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border-top: 1px solid color-mix(in srgb, var(--color-ink-900) 8%, transparent);
+  transition: opacity 0.3s;
 }
-.site-footer a {
+.site-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 18px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 500;
+}
+.site-footer-row a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
   color: var(--color-ink-700);
   text-decoration: none;
   transition: color 0.2s;
 }
-.site-footer a:hover {
+.site-footer-row a:hover {
   color: var(--color-accent-strong);
+}
+.site-footer-copy {
+  margin-top: 1px;
+  text-align: center;
+  font-size: 11px;
+}
+/* room for the bar at the end of the page */
+.site-footer-space {
+  height: calc(64px + env(safe-area-inset-bottom));
+}
+/* fades with the rest of the welcome page when it turns into sign-in */
+.site-footer.is-leaving {
+  opacity: 0;
+  pointer-events: none;
 }
 .notfound-badge {
   display: grid;
@@ -725,4 +760,304 @@ html[data-theme='dark'][data-accent='rose'] { --color-accent: #ff6b9d; --color-a
   box-shadow:
     0 0 0 3px var(--color-paper),
     0 0 0 5px var(--sw);
+}
+
+/* ---------- tour chat (components/tour) ---------- */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.tour-chat-lock {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--color-accent-tint);
+  color: var(--color-ink-700);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tour-chat-lock svg {
+  flex-shrink: 0;
+  margin-top: 1.5px;
+  color: var(--color-accent-strong);
+}
+.tour-quick {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid var(--color-ink-300);
+  background: var(--color-surface);
+  color: var(--color-ink-700);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.tour-quick:hover,
+.tour-quick.is-on {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+}
+/* one scroll (the page), like a phone chat app; the newest message stops just above the box */
+.tour-chat-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 240px;
+  padding: 4px 0 8px;
+}
+.tour-chat-end {
+  scroll-margin-bottom: calc(190px + env(safe-area-inset-bottom));
+}
+@media (min-width: 48rem) {
+  .tour-chat-end {
+    scroll-margin-bottom: 110px;
+  }
+}
+.tour-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+.tour-row.is-mine {
+  justify-content: flex-end;
+}
+.tour-msg {
+  max-width: min(82%, 520px);
+  padding: 7px 11px 5px;
+  border-radius: 16px 16px 16px 6px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-ink-100);
+  color: var(--color-ink-950);
+  font-size: 14.5px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.tour-msg-mine {
+  border-radius: 16px 16px 6px 16px;
+  border-color: transparent;
+  background: var(--color-accent);
+  color: #fff;
+}
+.tour-msg-ai {
+  align-self: center;
+  max-width: 92%;
+  border-radius: 14px;
+  border-style: dashed;
+  background: var(--color-paper);
+}
+.tour-msg-who {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 1px;
+  color: var(--color-accent-strong);
+  font-size: 12px;
+  font-weight: 600;
+}
+.tour-msg-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.tour-msg-time {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 10.5px;
+  opacity: 0.65;
+}
+.tour-msg-del {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+}
+.tour-msg:hover .tour-msg-del,
+.tour-msg-del:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .tour-msg-del {
+    opacity: 0.8;
+  }
+}
+.tour-mention {
+  font-weight: 600;
+  color: var(--color-accent-strong);
+}
+.tour-msg-mine .tour-mention {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.tour-photo {
+  display: block;
+  width: min(240px, 60vw);
+  max-height: 320px;
+  margin: 2px 0 4px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.tour-photo-wait {
+  height: 160px;
+  background: var(--color-ink-100);
+  animation: tour-pulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes tour-pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+.tour-voice {
+  width: min(240px, 62vw);
+  height: 38px;
+  margin: 2px 0;
+}
+.tour-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(250px, 62vw);
+  padding: 8px 10px;
+  margin: 2px 0 4px;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  font-size: 13.5px;
+}
+/* the message box stays in view: just above the floating bottom bar on phones, at the bottom
+   edge on tablets and computers (the menu is at the side there) */
+.tour-compose {
+  position: sticky;
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  z-index: 6;
+  margin: 0 -16px;
+  padding: 8px 16px;
+  background: linear-gradient(to bottom, transparent, var(--color-paper) 14px);
+}
+@media (min-width: 48rem) {
+  .tour-compose {
+    bottom: 0;
+    margin: 0 -24px;
+    padding: 8px 24px 12px;
+  }
+}
+.tour-mentions {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--color-ink-100);
+  background: var(--color-surface);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.14);
+}
+.tour-mentions button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 42px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  text-align: left;
+  font-size: 14px;
+  color: var(--color-ink-950);
+}
+.tour-mentions button.is-on,
+.tour-mentions button:hover {
+  background: var(--color-accent-tint);
+}
+.tour-mention-ico {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--color-accent-tint);
+  color: var(--color-accent-strong);
+}
+.tour-tool,
+.tour-send {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  color: var(--color-ink-700);
+}
+.tour-tool:disabled,
+.tour-send:disabled {
+  opacity: 0.4;
+}
+.tour-send {
+  background: var(--color-accent);
+  color: #fff;
+}
+.tour-send.is-recording {
+  background: var(--color-urgent);
+  animation: tour-pulse 0.9s ease-in-out infinite alternate;
+}
+.tour-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  max-height: 120px;
+  padding: 10px 14px;
+  border-radius: 21px;
+  border: 1px solid var(--color-ink-300);
+  background: var(--color-surface);
+  color: var(--color-ink-950);
+  font-size: 15px;
+  line-height: 20px;
+  resize: none;
+  field-sizing: content;
+}
+.tour-input:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 0;
+}
+.tour-file-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--color-ink-100);
+  background: var(--color-surface);
+}
+.tour-file-badge {
+  position: absolute;
+  left: 5px;
+  bottom: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 600;
 }

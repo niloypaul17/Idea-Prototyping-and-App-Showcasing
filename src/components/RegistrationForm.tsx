@@ -1,5 +1,5 @@
 // The sign-up form. Email sign-up asks for everything; after Google the name and email come from
-// the Google account, so only birth date, mobile, city and the terms are asked ("Finish your profile").
+// the Google account (details are added later in Settings).
 // The button stays off until every field is valid. Errors show after you leave a field.
 import { useState, type FormEvent } from 'react'
 import { useCities } from '../lib/places'
@@ -14,6 +14,7 @@ import {
   checkPhone,
   fullPhone,
   todayIso,
+  MIN_AGE,
 } from '../lib/validate'
 import { Button, Notice } from './ui'
 import {
@@ -75,12 +76,12 @@ export function RegistrationForm({
     confirm: withEmail ? checkConfirm(password, confirm) : '',
     birth: checkBirthDate(birth),
     phone: checkPhone(phone),
-    city: cities.length ? checkCity(city, cities) : 'Loading the city list...',
+    city: !city.trim() ? '' : cities.length ? checkCity(city, cities) : 'Loading the city list...',
     terms: terms ? '' : 'Tick the box to accept the Terms and the Privacy Policy.',
   }
   const ready = Object.values(errors).every((e) => !e)
   const today = todayIso()
-  const maxBirth = `${Number(today.slice(0, 4)) - 18}${today.slice(4)}`
+  const maxBirth = `${Number(today.slice(0, 4)) - MIN_AGE}${today.slice(4)}`
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -151,7 +152,7 @@ export function RegistrationForm({
         label="Date of birth"
         error={errors.birth}
         show={Boolean(touched.birth)}
-        hint="You must be 18 or older."
+        hint={`You must be ${MIN_AGE} or older.`}
       >
         {({ id, describedBy, invalid }) => (
           <input
@@ -188,7 +189,7 @@ export function RegistrationForm({
         )}
       </FormField>
 
-      <FormField label="City" error={errors.city} show={Boolean(touched.city)}>
+      <FormField label="City (optional)" error={errors.city} show={Boolean(touched.city)}>
         {({ id, describedBy, invalid }) => (
           <CityInput
             id={id}

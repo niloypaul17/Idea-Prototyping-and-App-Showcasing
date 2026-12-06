@@ -1,33 +1,20 @@
 import { supabase } from './supabase'
 
-// What the ai-assistant Edge Function may suggest. The app checks it again and the person must
-// tap to confirm; nothing happens on its own.
+// What the ai-assistant Edge Function may do. The app checks it again here:
+//   navigate      opens a page at once (a fixed list, or one of my tours)
+//   draft_request fills the Ask form (I post it)
+//   post_tour     a message for one of my tour groups (I see it and tap Send)
 export type AssistantAction =
-  | {
-      type: 'navigate'
-      to:
-        | '/'
-        | '/nearby'
-        | '/route'
-        | '/new'
-        | '/wallet'
-        | '/me'
-        | '/about'
-        | '/opportunities'
-        | '/history'
-        | '/spare'
-        | '/tours'
-        | '/settings'
-        | '/active'
-        | '/scan'
-        | '/games'
-    }
+  | { type: 'navigate'; to: string }
   | { type: 'draft_request'; text: string }
+  | { type: 'post_tour'; tour_id: string; text: string }
 
 export type ChatTurn = {
   role: 'user' | 'assistant'
   text: string
   action?: AssistantAction | null
+  suggestions?: string[]
+  posted?: boolean // a post_tour message that was sent
   blocked?: boolean // stopped by a safety layer: not sent back as history
 }
 
@@ -47,8 +34,24 @@ const PAGES: Record<string, string> = {
   '/active': 'Active now',
   '/scan': 'Quick scan',
   '/games': 'Games',
+  '/notifications': 'Notifications',
+  '/contact': 'Contact us',
+  '/privacy': 'Privacy',
+  '/terms': 'Terms',
 }
-export const pageName = (to: string) => PAGES[to] ?? null
+const TOUR_PAGE = /^\/tours\/[0-9a-f-]{36}$/
+export const pageName = (to: string) => PAGES[to] ?? (TOUR_PAGE.test(to) ? 'your tour' : null)
+
+function checked(a: unknown): AssistantAction | null {
+  if (!a || typeof a !== 'object') return null
+  const x = a as Record<string, unknown>
+  if (x.type === 'navigate' && typeof x.to === 'string' && pageName(x.to)) return { type: 'navigate', to: x.to }
+  if (x.type === 'draft_request' && typeof x.text === 'string')
+    return { type: 'draft_request', text: x.text.slice(0, 300) }
+  if (x.type === 'post_tour' && typeof x.tour_id === 'string' && typeof x.text === 'string')
+    return { type: 'post_tour', tour_id: x.tour_id, text: x.text.slice(0, 500) }
+  return null
+}
 
 // Ask the assistant. The Gemini/Groq keys stay on the server.
 export async function askAssistant(text: string, history: ChatTurn[]) {
@@ -71,13 +74,50 @@ export async function askAssistant(text: string, history: ChatTurn[]) {
     }
     throw new Error(message)
   }
-  // second check of the action on this side: unknown pages or types are ignored
-  const a = data.action as AssistantAction | null
-  const action =
-    a?.type === 'navigate' && pageName(a.to)
-      ? a
-      : a?.type === 'draft_request' && typeof a.text === 'string'
-        ? { type: 'draft_request' as const, text: a.text.slice(0, 300) }
-        : null
-  return { reply: String(data.reply ?? ''), action, blocked: Boolean(data.blocked) }
+  const suggestions = Array.isArray(data.suggestions)
+    ? (data.suggestions as unknown[]).filter((s): s is string => typeof s === 'string').slice(0, 3)
+    : []
+  return {
+    reply: String(data.reply ?? ''),
+    action: checked(data.action),
+    suggestions,
+    blocked: Boolean(data.blocked),
+  }
+}
+
+/** Send the message the assistant wrote into my tour group (I tapped Send). Like every chat
+ *  message it is locked on this phone first (end-to-end encrypted, see lib/e2ee.ts). */
+export async function postToTour(tourId: string, text: string) {
+  try {
+    const { data } = await supabase.auth.getUser()
+    if (!data.user) return 'Please sign in again.'
+    const { openTour } = await import('./e2ee')
+    const lock = await openTour(tourId, data.user.id)
+    const { error } = await supabase.rpc('send_tour_message', {
+      p_tour: tourId,
+      p_kind: 'text',
+      p_body: await lock.encrypt({ t: text }),
+    })
+    return error?.message ?? ''
+  } catch (e) {
+    return e instanceof Error ? e.message : 'Could not send. Open the chat and try again.'
+  }
+}
+
+/** Read a reply aloud with the phone's own voice (free, on the device), in Bangla or English. */
+export function speak(text: string) {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false
+  const synth = window.speechSynthesis
+  synth.cancel()
+  const bangla = /[ঀ-৿]/.test(text)
+  const u = new SpeechSynthesisUtterance(text)
+  u.lang = bangla ? 'bn-BD' : 'en-IN'
+  const voices = synth.getVoices()
+  u.voice =
+    voices.find((v) => v.lang.toLowerCase().startsWith(bangla ? 'bn' : 'en-in')) ??
+    voices.find((v) => v.lang.toLowerCase().startsWith(bangla ? 'bn' : 'en')) ??
+    null
+  u.rate = bangla ? 0.95 : 1
+  synth.speak(u)
+  return true
 }

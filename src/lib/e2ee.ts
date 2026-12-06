@@ -1,0 +1,235 @@
+// End-to-end encryption for tour chats, with the browser's own Web Crypto (no library, free).
+// The server stores only locked data (migration 20261212090000_tour_e2ee.sql explains the tables).
+//
+//   device key   ECDH P-256, made once per phone/browser and account. The private half is kept in
+//                this browser's IndexedDB and can't be exported; the public half goes to device_keys.
+//   tour key     AES-GCM 256 per tour and version. Locked ("wrapped") for each member's device with
+//                a key both sides can work out (ECDH) and nobody else can.
+//   message      "e2e1:<version>:<iv>:<locked JSON>"   JSON = { t: text, n?: file name }
+//   file         the file bytes locked with the same tour key: <iv (12 bytes)><locked bytes>
+import { supabase } from './supabase'
+
+const enc = new TextEncoder()
+const dec = new TextDecoder()
+const subtle = () => globalThis.crypto.subtle
+
+export const b64 = (buf: ArrayBuffer | Uint8Array) => {
+  const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf)
+  let s = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(s)
+}
+export const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
+
+// ---------- this device's key pair (IndexedDB) ----------
+type Device = { id: string; keys: CryptoKeyPair; publicKey: string }
+
+function idb<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('hm-e2ee', 1)
+    open.onupgradeneeded = () => open.result.createObjectStore('keys')
+    open.onerror = () => reject(open.error)
+    open.onsuccess = () => {
+      const tx = open.result.transaction('keys', mode)
+      const req = run(tx.objectStore('keys'))
+      req.onsuccess = () => resolve(req.result as T)
+      req.onerror = () => reject(req.error)
+      tx.oncomplete = () => open.result.close()
+    }
+  })
+}
+
+const devices = new Map<string, Promise<Device>>()
+
+/** This device's key for this account: made the first time, then registered (public half only). */
+export function myDevice(userId: string): Promise<Device> {
+  if (!devices.has(userId)) {
+    devices.set(
+      userId,
+      (async () => {
+        let d = await idb<Device | undefined>('readonly', (s) => s.get(`device:${userId}`))
+        if (!d) {
+          const keys = await subtle().generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey'])
+          const publicKey = b64(await subtle().exportKey('raw', keys.publicKey))
+          d = { id: crypto.randomUUID(), keys, publicKey }
+          await idb('readwrite', (s) => s.put(d, `device:${userId}`))
+        }
+        const { error } = await supabase.rpc('register_device_key', { p_id: d.id, p_public_key: d.publicKey })
+        if (error) throw error
+        return d
+      })().catch((e) => {
+        devices.delete(userId)
+        throw e
+      }),
+    )
+  }
+  return devices.get(userId)!
+}
+
+// the key two devices share: my private half + their public half
+async function pairKey(mine: CryptoKeyPair, theirPublic: string) {
+  const pub = await subtle().importKey('raw', unb64(theirPublic), { name: 'ECDH', namedCurve: 'P-256' }, false, [])
+  return subtle().deriveKey({ name: 'ECDH', public: pub }, mine.privateKey, { name: 'AES-GCM', length: 256 }, false, [
+    'wrapKey',
+    'unwrapKey',
+  ])
+}
+
+async function wrapFor(device: Device, theirPublic: string, tourKey: CryptoKey) {
+  const iv = crypto.getRandomValues(new Uint8Array(12))
+  const locked = await subtle().wrapKey('raw', tourKey, await pairKey(device.keys, theirPublic), { name: 'AES-GCM', iv })
+  const out = new Uint8Array(12 + locked.byteLength)
+  out.set(iv)
+  out.set(new Uint8Array(locked), 12)
+  return b64(out)
+}
+
+async function unwrapFrom(device: Device, senderPublic: string, wrapped: string) {
+  const bytes = unb64(wrapped)
+  return subtle().unwrapKey(
+    'raw',
+    bytes.subarray(12),
+    await pairKey(device.keys, senderPublic),
+    { name: 'AES-GCM', iv: bytes.subarray(0, 12) },
+    { name: 'AES-GCM', length: 256 },
+    true, // so this device can lock it for new members too
+    ['encrypt', 'decrypt'],
+  )
+}
+
+/** A short code to compare in person: the same code on both phones = nobody swapped the key. */
+export async function safetyCode(publicKey: string) {
+  const h = new Uint8Array(await subtle().digest('SHA-256', unb64(publicKey)))
+  return Array.from(h.subarray(0, 6), (x) => String(x % 100).padStart(2, '0'))
+    .join('')
+    .replace(/(\d{4})(?=\d)/g, '$1 ')
+}
+
+// ---------- one tour ----------
+export type TourLock = {
+  /** the version new messages use; null while waiting for a member to share the key */
+  version: number | null
+  encrypt: (payload: { t: string; n?: string }) => Promise<string>
+  decrypt: (body: string) => Promise<{ t: string; n?: string } | null>
+  encryptFile: (file: Blob) => Promise<Blob>
+  decryptFile: (data: Blob, body: string) => Promise<Blob | null>
+  /** share keys with members' devices that lack them; make a new key when someone left */
+  sync: () => Promise<void>
+}
+
+export function isLocked(body: string) {
+  return /^e2e1:\d+:/.test(body)
+}
+
+export async function openTour(tourId: string, userId: string): Promise<TourLock> {
+  const device = await myDevice(userId)
+  const keys = new Map<number, CryptoKey>()
+  let current: number | null = null
+
+  async function loadMine() {
+    const { data } = await supabase
+      .from('tour_keys')
+      .select('version, wrapped, wrapped_by')
+      .eq('tour_id', tourId)
+      .eq('device_id', device.id)
+    const rows = (data ?? []).filter((r) => !keys.has(r.version))
+    if (!rows.length) return
+    const senders = [...new Set(rows.map((r) => r.wrapped_by).filter(Boolean))] as string[]
+    const { data: pubs } = await supabase.from('device_keys').select('id, public_key').in('id', senders)
+    const pubOf = new Map((pubs ?? []).map((p) => [p.id as string, p.public_key as string]))
+    for (const r of rows) {
+      const pub = r.wrapped_by ? pubOf.get(r.wrapped_by) : null
+      if (!pub) continue
+      try {
+        keys.set(r.version, await unwrapFrom(device, pub, r.wrapped))
+      } catch {
+        /* locked for an older key of this device: another member will share it again */
+      }
+    }
+  }
+
+  async function shareMissing() {
+    const { data: missing } = await supabase.rpc('tour_key_missing', { p_tour: tourId })
+    const rows: { version: number; device_id: string; wrapped: string }[] = []
+    for (const m of (missing ?? []) as { version: number; device_id: string; public_key: string }[]) {
+      const k = keys.get(m.version)
+      if (k) rows.push({ version: m.version, device_id: m.device_id, wrapped: await wrapFor(device, m.public_key, k) })
+    }
+    if (rows.length) await supabase.rpc('share_tour_key', { p_tour: tourId, p_by: device.id, p_rows: rows })
+  }
+
+  async function sync() {
+    await loadMine()
+    const { data: tour } = await supabase.from('tours').select('key_version, key_rotate').eq('id', tourId).single()
+    if (tour && (tour.key_version === 0 || tour.key_rotate)) {
+      // first chat, or someone left: try to make the next key (only one member wins)
+      const { data: won } = await supabase.rpc('claim_tour_key', { p_tour: tourId, p_device: device.id })
+      if (typeof won === 'number') {
+        const k = await subtle().generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt'])
+        keys.set(won, k)
+        await supabase.rpc('share_tour_key', {
+          p_tour: tourId,
+          p_by: device.id,
+          p_rows: [{ version: won, device_id: device.id, wrapped: await wrapFor(device, device.publicKey, k) }],
+        })
+        tour.key_version = won
+      } else {
+        const again = await supabase.from('tours').select('key_version').eq('id', tourId).single()
+        if (again.data) tour.key_version = again.data.key_version
+        await loadMine()
+      }
+    }
+    current = tour && keys.has(tour.key_version) ? tour.key_version : null
+    await shareMissing()
+  }
+
+  await sync()
+
+  const lock: TourLock = {
+    get version() {
+      return current
+    },
+    sync,
+    async encrypt(payload) {
+      if (current === null) throw new Error('Waiting for a member to share the chat key. Try again in a moment.')
+      const iv = crypto.getRandomValues(new Uint8Array(12))
+      const ct = await subtle().encrypt({ name: 'AES-GCM', iv }, keys.get(current)!, enc.encode(JSON.stringify(payload)))
+      return `e2e1:${current}:${b64(iv)}:${b64(ct)}`
+    },
+    async decrypt(body) {
+      const m = /^e2e1:(\d+):([A-Za-z0-9+/=]+):([A-Za-z0-9+/=]+)$/.exec(body)
+      if (!m) return null
+      let k = keys.get(Number(m[1]))
+      if (!k) {
+        await loadMine()
+        k = keys.get(Number(m[1]))
+      }
+      if (!k) return null
+      try {
+        const pt = await subtle().decrypt({ name: 'AES-GCM', iv: unb64(m[2]) }, k, unb64(m[3]))
+        const o = JSON.parse(dec.decode(pt))
+        return typeof o?.t === 'string' ? { t: o.t, n: typeof o.n === 'string' ? o.n : undefined } : null
+      } catch {
+        return null
+      }
+    },
+    async encryptFile(file) {
+      if (current === null) throw new Error('Waiting for a member to share the chat key. Try again in a moment.')
+      const iv = crypto.getRandomValues(new Uint8Array(12))
+      const ct = await subtle().encrypt({ name: 'AES-GCM', iv }, keys.get(current)!, await file.arrayBuffer())
+      return new Blob([iv, ct], { type: 'application/octet-stream' })
+    },
+    async decryptFile(data, body) {
+      const v = Number(/^e2e1:(\d+):/.exec(body)?.[1])
+      const k = keys.get(v)
+      if (!k) return null
+      try {
+        const bytes = new Uint8Array(await data.arrayBuffer())
+        return new Blob([await subtle().decrypt({ name: 'AES-GCM', iv: bytes.subarray(0, 12) }, k, bytes.subarray(12))])
+      } catch {
+        return null
+      }
+    },
+  }
+  return lock
+}

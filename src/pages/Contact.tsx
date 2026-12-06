@@ -128,7 +128,7 @@ export default function Contact() {
           )}
         </Card>
       </main>
-      <Footer className="mt-6" />
+      <Footer />
     </div>
   )
 }

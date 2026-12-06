@@ -156,7 +156,9 @@ function EmailSheet({
   const pull = useRef({ id: -1, startY: 0, dy: 0 })
 
   // the top Sign in / Sign up button switches the sheet too
-  useEffect(() => setStep(mode), [mode])
+  useEffect(() => {
+    setStep(mode)
+  }, [mode])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()

@@ -500,7 +500,10 @@ function Chat({
       })
   }, [messages, photos])
 
-  useEffect(() => endRef.current?.scrollIntoView({ block: 'nearest' }), [messages.length])
+  // a block body: newer Chrome returns a Promise from scrollIntoView, and an effect must return nothing
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [messages.length])
 
   async function send(e: FormEvent) {
     e.preventDefault()

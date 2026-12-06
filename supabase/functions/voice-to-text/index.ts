@@ -1,9 +1,10 @@
-// Voice typing for Haatmilao AI: a short voice clip in, the words out (Gemini, free tier).
+// Voice typing for Haatmilao AI: a short voice clip in, the words out (Gemini free tier first,
+// Whisper on Groq free tier when Gemini is busy).
 // Works the same on every phone and browser, and understands Bangla, English and Banglish mixed.
 // Safety: signed-in users only; clips up to ~1 MB (about a minute); 30 clips an hour per person;
 // the key stays here (Supabase secret). The audio is not stored; only a hash of the words is logged.
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { geminiTranscribe, sha256, VOICE_MIMES } from '../_shared/llm.ts'
+import { geminiTranscribe, groqTranscribe, sha256, VOICE_MIMES } from '../_shared/llm.ts'
 import { APP_ORIGIN, withCors } from '../_shared/cors.ts'
 
 const HOURLY_LIMIT = 30
@@ -62,29 +63,36 @@ Deno.serve(withCors(async (req) => {
     return json({ error: 'Lots of voice messages this hour. Please type for now.' }, 429)
 
   const started = Date.now()
-  try {
-    const text = (await geminiTranscribe(audio, mime)).slice(0, 400)
-    await supabase.from('ai_requests').insert({
-      user_id: auth.user.id,
-      task: 'voice',
-      input: '(voice clip)',
-      input_hash: await sha256(text),
-      provider: 'gemini',
-      ok: true,
-      latency_ms: Date.now() - started,
-    })
-    return json({ text })
-  } catch (e) {
-    await supabase.from('ai_requests').insert({
-      user_id: auth.user.id,
-      task: 'voice',
-      input: '(voice clip)',
-      input_hash: 'none',
-      provider: 'gemini',
-      ok: false,
-      latency_ms: Date.now() - started,
-      error: String(e).slice(0, 200),
-    })
-    return json({ error: 'Voice typing is busy right now. Please try again or type.' }, 502)
+  const errors: string[] = []
+  for (const [provider, run] of [
+    ['gemini', () => geminiTranscribe(audio, mime)],
+    ['groq', () => groqTranscribe(audio, mime)],
+  ] as const) {
+    try {
+      const text = (await run()).slice(0, 400)
+      await supabase.from('ai_requests').insert({
+        user_id: auth.user.id,
+        task: 'voice',
+        input: '(voice clip)',
+        input_hash: await sha256(text),
+        provider,
+        ok: true,
+        latency_ms: Date.now() - started,
+      })
+      return json({ text })
+    } catch (e) {
+      errors.push(String(e))
+    }
   }
+  await supabase.from('ai_requests').insert({
+    user_id: auth.user.id,
+    task: 'voice',
+    input: '(voice clip)',
+    input_hash: 'none',
+    provider: 'none',
+    ok: false,
+    latency_ms: Date.now() - started,
+    error: errors.join(' | ').slice(0, 200),
+  })
+  return json({ error: 'Voice typing is busy right now. Please try again or type.' }, 502)
 }))

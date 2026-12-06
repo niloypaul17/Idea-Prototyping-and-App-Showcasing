@@ -32,11 +32,12 @@ test('emails', () => {
   assert.match(checkEmail('@gmail.com'), /before the @/)
 })
 
-test('18 or older, counted on the exact day', () => {
-  assert.equal(ageOn('2008-12-08', '2026-12-07'), 17)
-  assert.equal(ageOn('2008-12-07', '2026-12-07'), 18)
-  assert.equal(checkBirthDate('2008-12-07', '2026-12-07'), '')
-  assert.match(checkBirthDate('2008-12-08', '2026-12-07'), /18 years/)
+test('13 or older, counted on the exact day', () => {
+  assert.equal(ageOn('2013-12-08', '2026-12-07'), 12)
+  assert.equal(ageOn('2013-12-07', '2026-12-07'), 13)
+  assert.equal(checkBirthDate('2013-12-07', '2026-12-07'), '')
+  assert.equal(checkBirthDate('2010-05-01', '2026-12-07'), '', '16 is fine')
+  assert.match(checkBirthDate('2013-12-08', '2026-12-07'), /13 years/)
   assert.match(checkBirthDate('2030-01-01', '2026-12-07'), /future/)
   assert.match(checkBirthDate('2001-02-30', '2026-12-07'), /does not exist/)
   assert.match(checkBirthDate('', '2026-12-07'), /Pick/)
@@ -66,6 +67,7 @@ test('passwords: only strong ones pass', () => {
 test('city, code, clean text', () => {
   assert.equal(checkCity('Dhaka', ['Dhaka', 'Sylhet']), '')
   assert.match(checkCity('Dhak', ['Dhaka']), /from the list/)
+  assert.equal(checkCity('', ['Dhaka']), '', 'the city is optional')
   assert.equal(checkCode('123456'), '')
   assert.match(checkCode('12345'), /6 digits/)
   assert.equal(cleanText('  <script>hi\u0007  ', 20), 'scripthi')

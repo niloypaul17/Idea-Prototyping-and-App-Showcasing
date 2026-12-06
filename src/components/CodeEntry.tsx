@@ -29,7 +29,9 @@ export function CodeEntry({
   const [wait, setWait] = useState(60)
   const boxes = useRef<(HTMLInputElement | null)[]>([])
 
-  useEffect(() => boxes.current[0]?.focus(), [])
+  useEffect(() => {
+    boxes.current[0]?.focus()
+  }, [])
   useEffect(() => {
     if (wait <= 0) return
     const t = window.setTimeout(() => setWait((w) => w - 1), 1000)

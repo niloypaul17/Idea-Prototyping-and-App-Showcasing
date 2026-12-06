@@ -13,6 +13,7 @@ declare
   today date := (now() at time zone 'Asia/Dhaka')::date;
   newbie uuid := gen_random_uuid();
   t1 uuid; code text; m uuid; cp uuid; failed boolean;
+  enc text := 'e2e1:1:AAAAAAAAAAAAAAAA:' || repeat('Z', 40); -- chats are end-to-end encrypted (tour_e2ee)
 begin
   assert mitu is not null and rafi is not null and nusrat is not null and arif is not null, 'demo users missing';
 
@@ -85,24 +86,25 @@ begin
   perform public.join_tour(code);
   perform set_config('request.jwt.claims', json_build_object('sub', nusrat)::text, true);
   perform public.join_tour(code);
+  update public.tours set key_version = 1 where id = t1; -- a key exists (made by an app)
 
   -- a non-member can't write
   perform set_config('request.jwt.claims', json_build_object('sub', arif)::text, true);
   failed := false;
-  begin perform public.send_tour_message(t1, 'text', 'hi'); exception when others then failed := true; end;
+  begin perform public.send_tour_message(t1, 'text', enc); exception when others then failed := true; end;
   assert failed, 'outsiders cannot post';
 
   -- Rafi mentions Mitu (and Arif, who is not in the tour: ignored)
   perform set_config('request.jwt.claims', json_build_object('sub', rafi)::text, true);
-  m := public.send_tour_message(t1, 'text', '@Mitu bring tea', p_mentions => array[mitu, arif]);
+  m := public.send_tour_message(t1, 'text', enc, p_mentions => array[mitu, arif]);
   assert (select mentions from public.tour_messages where id = m) = array[mitu], 'only members are mentioned';
   assert (select count(*) from public.notifications where user_id = mitu and kind = 'mention') >= 1, 'Mitu notified';
   assert not exists (select 1 from public.notifications where user_id = arif and link like '%' || t1::text || '%'), 'Arif not notified';
-  m := public.send_tour_message(t1, 'text', 'meeting at 7', p_all => true);
+  m := public.send_tour_message(t1, 'text', enc, p_all => true);
   assert (select count(*) from public.notifications where kind = 'everyone' and link like '%' || t1::text || '%') = 2,
     '@everyone reaches the other two';
   failed := false;
-  begin perform public.send_tour_message(t1, 'image', '', p_file_path => 'elsewhere/x.jpg', p_mime => 'image/jpeg');
+  begin perform public.send_tour_message(t1, 'image', enc, p_file_path => 'elsewhere/x.jpg', p_mime => 'image/jpeg');
   exception when others then failed := true; end;
   assert failed, 'files only from this tour''s folder';
 

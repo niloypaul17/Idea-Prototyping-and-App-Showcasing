@@ -23,6 +23,13 @@ import {
 export default function Settings() {
   const { profile, circles, circle, session, adminCircleIds, isAppAdmin } = useSession()
   const managed = circles.filter((c) => adminCircleIds.includes(c.id))
+  // links like /settings#private (Home card) or #emails (email footers) open at that part
+  useEffect(() => {
+    const id = decodeURIComponent(location.hash.slice(1))
+    if (!id) return
+    const t = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 350)
+    return () => window.clearTimeout(t)
+  }, [])
   if (!profile) return null
 
   return (

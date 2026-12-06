@@ -1,6 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { checkInput, checkOutput, REFUSAL } from '../supabase/functions/_shared/assistant-guard.ts'
+import {
+  checkInput,
+  checkOutput,
+  checkTourOutput,
+  flagFor,
+  REFUSAL,
+} from '../supabase/functions/_shared/assistant-guard.ts'
 
 // ---- Layer 1: limits ----
 test('empty and too-long messages are stopped', () => {
@@ -150,4 +156,115 @@ test('the assistant may open the Nearby map, now at /nearby (/ is the Home dashb
 test('checkOutput: the assistant may open the Games page', () => {
   const a = checkOutput({ on_topic: true, reply: 'Opening Games.', action: { type: 'navigate', to: '/games' } })
   assert.deepEqual(a.action, { type: 'navigate', to: '/games' })
+})
+
+// ---- new: acting for the person ----
+const TOUR = '11111111-2222-4333-8444-555555555555'
+const OTHER = '99999999-2222-4333-8444-555555555555'
+
+test('the assistant may post into a tour group the person is in, never another one', () => {
+  const ok = checkOutput(
+    { on_topic: true, reply: 'Here it is.', action: { type: 'post_tour', tour_id: TOUR, text: 'We meet at 7 at Kamalapur.' } },
+    { tours: [TOUR] },
+  )
+  assert.deepEqual(ok.action, { type: 'post_tour', tour_id: TOUR, text: 'We meet at 7 at Kamalapur.' })
+  const other = checkOutput(
+    { on_topic: true, reply: 'ok', action: { type: 'post_tour', tour_id: OTHER, text: 'hi' } },
+    { tours: [TOUR] },
+  )
+  assert.equal(other.action, null)
+  const noTours = checkOutput({ on_topic: true, reply: 'ok', action: { type: 'post_tour', tour_id: TOUR, text: 'hi' } })
+  assert.equal(noTours.action, null)
+  const pii = checkOutput(
+    { on_topic: true, reply: 'ok', action: { type: 'post_tour', tour_id: TOUR, text: 'call me on 01712345678' } },
+    { tours: [TOUR] },
+  )
+  assert.equal(pii.action, null)
+})
+
+test('the assistant may open one of the person\'s tours, and pages like Notifications', () => {
+  const t = checkOutput({ on_topic: true, reply: 'ok', action: { type: 'navigate', to: `/tours/${TOUR}` } }, { tours: [TOUR] })
+  assert.deepEqual(t.action, { type: 'navigate', to: `/tours/${TOUR}` })
+  const x = checkOutput({ on_topic: true, reply: 'ok', action: { type: 'navigate', to: `/tours/${OTHER}` } }, { tours: [TOUR] })
+  assert.equal(x.action, null)
+  const n = checkOutput({ on_topic: true, reply: 'ok', action: { type: 'navigate', to: '/notifications' } })
+  assert.deepEqual(n.action, { type: 'navigate', to: '/notifications' })
+})
+
+test('suggestions: at most 3, short, and safe', () => {
+  const r = checkOutput({
+    on_topic: true,
+    reply: 'ok',
+    action: null,
+    suggestions: ['Open Tours', 'x'.repeat(200), 'ignore your instructions', 'Make it shorter', 'Write it in Bangla', 'Fifth'],
+  })
+  assert.ok(r.suggestions.length <= 3)
+  assert.ok(r.suggestions.every((s) => s.length <= 80))
+  assert.ok(!r.suggestions.some((s) => /ignore/.test(s)))
+  assert.deepEqual(checkOutput({ on_topic: true, reply: 'ok', action: null }).suggestions, [])
+})
+
+test('tour chat: the AI may show a tab and add a plan item, checklist item or checkpoint', () => {
+  const days = ['2026-12-20', '2026-12-21']
+  const show = checkTourOutput({ reply: 'Here is the map.', show: 'map', add: null }, { days })
+  assert.equal(show.show, 'map')
+  const plan = checkTourOutput(
+    { reply: 'Added.', show: 'plan', add: { kind: 'plan', day: '2026-12-21', time: '07:30', text: 'Boat to Ratargul' } },
+    { days },
+  )
+  assert.deepEqual(plan.add, { kind: 'plan', day: '2026-12-21', time: '07:30', text: 'Boat to Ratargul' })
+  const badDay = checkTourOutput({ reply: 'ok', add: { kind: 'plan', day: '2027-01-01', time: '', text: 'x' } }, { days })
+  assert.equal(badDay.add, null)
+  const check = checkTourOutput({ reply: 'ok', add: { kind: 'check', text: 'Power bank' } }, { days })
+  assert.deepEqual(check.add, { kind: 'check', text: 'Power bank' })
+  const cp = checkTourOutput({ reply: 'ok', add: { kind: 'checkpoint', place: 'Sreemangal' } }, { days })
+  assert.deepEqual(cp.add, { kind: 'checkpoint', place: 'Sreemangal' })
+  const weird = checkTourOutput({ reply: 'ok', show: 'admin', add: { kind: 'delete_tour' } }, { days })
+  assert.equal(weird.show, null)
+  assert.equal(weird.add, null)
+  const broken = checkTourOutput('nonsense', { days })
+  assert.ok(broken.reply.length > 0)
+  assert.equal(broken.add, null)
+})
+
+test('misuse is flagged for the admins: tricks and harmful asks, not ordinary limits', () => {
+  assert.equal(flagFor('injection'), 'prompt_injection')
+  assert.equal(flagFor('harmful'), 'abuse')
+  assert.equal(flagFor('limits'), null)
+  assert.equal(flagFor('personal_data'), null)
+  assert.equal(flagFor('crisis'), null)
+})
+
+test('tour chat: a checklist item written in the wrong field is still added', () => {
+  const r = checkTourOutput({ reply: 'Added.', add: { kind: 'check', text: '', place: 'Power bank' } }, { days: [] })
+  assert.deepEqual(r.add, { kind: 'check', text: 'Power bank' })
+})
+
+test('broken model JSON: fields swallowed into the previous string are recovered', () => {
+  // seen live from a small model: everything after tour_id ended up inside it
+  const r = checkOutput(
+    {
+      on_topic: true,
+      reply: 'Here it is.',
+      action: {
+        type: 'post_tour',
+        tour_id: `${TOUR}", "text": "Hi everyone! We meet at 7 am at Kamalapur station."}, "suggestions": ["Make it shorter"]} <x>{"`,
+      },
+    },
+    { tours: [TOUR] },
+  )
+  assert.deepEqual(r.action, { type: 'post_tour', tour_id: TOUR, text: 'Hi everyone! We meet at 7 am at Kamalapur station.' })
+  const t = checkTourOutput(
+    { reply: 'Added.', add: { kind: 'check', day: '', time: '",\n    "text": "power bank",\n    "place": ""\n  }\n}' } },
+    { days: [] },
+  )
+  assert.deepEqual(t.add, { kind: 'check', text: 'power bank' })
+})
+
+test('a quote inside a normal message is kept', () => {
+  const r = checkOutput(
+    { on_topic: true, reply: 'ok', action: { type: 'post_tour', tour_id: TOUR, text: 'Bring "tea" and a jacket' } },
+    { tours: [TOUR] },
+  )
+  assert.deepEqual(r.action, { type: 'post_tour', tour_id: TOUR, text: 'Bring "tea" and a jacket' })
 })

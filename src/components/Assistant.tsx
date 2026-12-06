@@ -10,13 +10,16 @@
 // All motion is CSS + SVG (assistant.css), no libraries.
 //
 // Answers come from the ai-assistant Edge Function (5 safety layers, see
-// supabase/functions/_shared/assistant-guard.ts). A suggested action is only a button: the
-// person decides. The chat is kept for this browser tab only (sessionStorage).
+// supabase/functions/_shared/assistant-guard.ts). It acts for you: "open games" opens Games at
+// once; a drafted request opens in Ask; a message for your tour group shows with a Send button.
+// Under each answer, up to 3 suggestion chips ("Make it shorter", "Write it in Bangla").
+// The speaker reads an answer aloud with the phone's own voice, in Bangla or English.
+// The chat is kept for this browser tab only (sessionStorage).
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { ArrowRight, ArrowUp, LoaderCircle, Mic, PenLine, Square, X } from 'lucide-react'
+import { ArrowRight, ArrowUp, Check, LoaderCircle, Mic, PenLine, Send, Square, Volume2, X } from 'lucide-react'
 import { AiGlyph } from './NowGlyphs'
-import { askAssistant, pageName, type ChatTurn } from '../lib/assistant'
+import { askAssistant, pageName, postToTour, speak, type ChatTurn } from '../lib/assistant'
 import { canRecord, useVoice } from '../hooks/useVoice'
 import { typedLength } from '../lib/voice'
 import { RINGS, WAVE_MS, ringAt, waveCenter } from '../lib/wave'
@@ -32,8 +35,9 @@ const PANEL_MS = 600
 const SUGGESTIONS = [
   'How do credits work?',
   'Help me ask for something',
+  'Open games',
+  'Message my tour group',
   'What is a Relay Chain?',
-  'How do I keep my streak?',
 ]
 
 // Any button can open Haatmilao AI
@@ -153,13 +157,32 @@ export function Assistant() {
         setTyping(copy.length) // the new reply's place in the list: type it out
         return [
           ...copy,
-          { role: 'assistant', text: res.reply, action: res.action, blocked: res.blocked },
+          {
+            role: 'assistant',
+            text: res.reply,
+            action: res.action,
+            suggestions: res.suggestions,
+            blocked: res.blocked,
+          },
         ]
       })
+      // "open games": go there right away (a moment to read the answer first)
+      const a = res.action
+      if (a?.type === 'navigate') window.setTimeout(() => go(a.to), 1100)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong.')
     }
     setBusy(false)
+  }
+
+  // send the message it wrote into my tour group, then mark it as sent
+  async function postIt(i: number) {
+    const t = turnsRef.current[i]
+    if (t?.action?.type !== 'post_tour') return
+    setError('')
+    const problem = await postToTour(t.action.tour_id, t.action.text)
+    if (problem) return setError(problem)
+    setTurns((all) => all.map((x, j) => (j === i ? { ...x, posted: true } : x)))
   }
 
   function go(to: string, state?: unknown) {
@@ -240,13 +263,26 @@ export function Assistant() {
                     </p>
                   ) : (
                     <div key={i} data-turn className="max-w-[94%]">
-                      <p className="ai-bubble ai-bubble-ai">
-                        {i === typing ? (
-                          <TypedText text={t.text} onDone={() => setTyping(null)} />
-                        ) : (
-                          t.text
+                      <div className="flex items-end gap-1">
+                        <p className="ai-bubble ai-bubble-ai">
+                          {i === typing ? (
+                            <TypedText text={t.text} onDone={() => setTyping(null)} />
+                          ) : (
+                            t.text
+                          )}
+                        </p>
+                        {i !== typing && 'speechSynthesis' in window && (
+                          <button
+                            type="button"
+                            onClick={() => speak(t.text)}
+                            className="ai-speak"
+                            aria-label="Read aloud"
+                            title="Read aloud"
+                          >
+                            <Volume2 size={15} strokeWidth={1.8} />
+                          </button>
                         )}
-                      </p>
+                      </div>
                       {i === typing
                         ? null
                         : t.action?.type === 'navigate' && (
@@ -272,6 +308,38 @@ export function Assistant() {
                             <PenLine size={15} strokeWidth={1.75} />
                             Use this draft
                           </button>
+                        </div>
+                      )}
+                      {i !== typing && t.action?.type === 'post_tour' && (
+                        <div className="ai-bubble ai-bubble-ai mt-1.5">
+                          <p className="text-[11px] font-medium text-ink-500">For your tour group</p>
+                          <p className="mt-0.5 whitespace-pre-line">{t.action.text}</p>
+                          {t.posted ? (
+                            <p className="mt-1.5 flex items-center gap-1 text-[13px] font-medium text-accent-strong">
+                              <Check size={15} strokeWidth={2.2} /> Sent to the group
+                            </p>
+                          ) : (
+                            <div className="mt-1.5 flex flex-wrap gap-1.5">
+                              <button onClick={() => void postIt(i)} className="ai-chip ai-chip-strong">
+                                <Send size={15} strokeWidth={1.75} /> Send to the group
+                              </button>
+                              <button
+                                onClick={() => t.action?.type === 'post_tour' && go(`/tours/${t.action.tour_id}?tab=chat`)}
+                                className="ai-chip"
+                              >
+                                Open the chat
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                      {i === turns.length - 1 && i !== typing && (t.suggestions?.length ?? 0) > 0 && (
+                        <div className="no-scrollbar -mx-1 mt-1.5 flex gap-1.5 overflow-x-auto px-1">
+                          {t.suggestions!.map((s) => (
+                            <button key={s} onClick={() => void send(s)} className="ai-chip shrink-0">
+                              {s}
+                            </button>
+                          ))}
                         </div>
                       )}
                     </div>
