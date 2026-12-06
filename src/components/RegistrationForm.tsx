@@ -1,0 +1,262 @@
+// The sign-up form. Email sign-up asks for everything; after Google the name and email come from
+// the Google account, so only birth date, mobile, city and the terms are asked ("Finish your profile").
+// The button stays off until every field is valid. Errors show after you leave a field.
+import { useState, type FormEvent } from 'react'
+import { useCities } from '../lib/places'
+import {
+  TERMS_VERSION,
+  checkBirthDate,
+  checkCity,
+  checkConfirm,
+  checkEmail,
+  checkName,
+  checkPassword,
+  checkPhone,
+  fullPhone,
+  todayIso,
+} from '../lib/validate'
+import { Button, Notice } from './ui'
+import {
+  CityInput,
+  FormField,
+  PasswordInput,
+  PhoneInput,
+  StrengthMeter,
+  TermsCheck,
+  fieldInput,
+  useTouched,
+} from './form'
+
+export interface RegistrationValues {
+  fullName: string
+  email: string
+  password: string
+  birthDate: string
+  phone: string // +8801XXXXXXXXX
+  city: string
+  termsVersion: string
+}
+
+type Key = 'name' | 'email' | 'password' | 'confirm' | 'birth' | 'phone' | 'city' | 'terms'
+
+export function RegistrationForm({
+  withEmail,
+  initialName = '',
+  lockedEmail,
+  submitLabel,
+  onSubmit,
+}: {
+  /** email sign-up: email + password fields too */
+  withEmail: boolean
+  initialName?: string
+  /** shown read-only (the Google account's email) */
+  lockedEmail?: string
+  submitLabel: string
+  /** returns '' on success, otherwise a message to show */
+  onSubmit: (v: RegistrationValues) => Promise<string>
+}) {
+  const cities = useCities()
+  const [name, setName] = useState(initialName)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [birth, setBirth] = useState('')
+  const [phone, setPhone] = useState('')
+  const [city, setCity] = useState('')
+  const [terms, setTerms] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const { touched, touch } = useTouched<Key>()
+
+  const errors: Record<Key, string> = {
+    name: checkName(name),
+    email: withEmail ? checkEmail(email) : '',
+    password: withEmail ? checkPassword(password) : '',
+    confirm: withEmail ? checkConfirm(password, confirm) : '',
+    birth: checkBirthDate(birth),
+    phone: checkPhone(phone),
+    city: cities.length ? checkCity(city, cities) : 'Loading the city list...',
+    terms: terms ? '' : 'Tick the box to accept the Terms and the Privacy Policy.',
+  }
+  const ready = Object.values(errors).every((e) => !e)
+  const today = todayIso()
+  const maxBirth = `${Number(today.slice(0, 4)) - 18}${today.slice(4)}`
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    if (!ready || busy) return
+    setBusy(true)
+    setError('')
+    const err = await onSubmit({
+      fullName: name.trim().replace(/\s+/g, ' '),
+      email: email.trim().toLowerCase(),
+      password,
+      birthDate: birth,
+      phone: fullPhone(phone),
+      city,
+      termsVersion: TERMS_VERSION,
+    })
+    setBusy(false)
+    if (err) setError(err)
+  }
+
+  return (
+    <form className="space-y-4" onSubmit={submit} noValidate>
+      <FormField label="Full name" error={errors.name} show={Boolean(touched.name)}>
+        {({ id, describedBy, invalid }) => (
+          <input
+            id={id}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            className={fieldInput}
+            autoComplete="name"
+            maxLength={60}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onBlur={() => touch('name')}
+          />
+        )}
+      </FormField>
+
+      {lockedEmail && (
+        <div>
+          <span className="mb-1.5 block text-[13px] font-medium text-ink-700">Email</span>
+          <div className={`${fieldInput} flex items-center text-ink-500`}>{lockedEmail}</div>
+        </div>
+      )}
+
+      {withEmail && (
+        <FormField label="Email" error={errors.email} show={Boolean(touched.email)}>
+          {({ id, describedBy, invalid }) => (
+            <input
+              id={id}
+              aria-describedby={describedBy}
+              aria-invalid={invalid || undefined}
+              className={fieldInput}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={254}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              onBlur={() => touch('email')}
+            />
+          )}
+        </FormField>
+      )}
+
+      <FormField
+        label="Date of birth"
+        error={errors.birth}
+        show={Boolean(touched.birth)}
+        hint="You must be 18 or older."
+      >
+        {({ id, describedBy, invalid }) => (
+          <input
+            id={id}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            className={`${fieldInput} date-input`}
+            type="date"
+            min="1900-01-01"
+            max={maxBirth}
+            autoComplete="bday"
+            value={birth}
+            onChange={(e) => setBirth(e.target.value)}
+            onBlur={() => touch('birth')}
+          />
+        )}
+      </FormField>
+
+      <FormField
+        label="Mobile number"
+        error={errors.phone}
+        show={Boolean(touched.phone)}
+        hint="Bangladeshi mobile: 13 to 19 then 8 digits."
+      >
+        {({ id, describedBy, invalid }) => (
+          <PhoneInput
+            id={id}
+            aria-describedby={describedBy}
+            invalid={invalid}
+            digits={phone}
+            onDigits={setPhone}
+            onBlur={() => touch('phone')}
+          />
+        )}
+      </FormField>
+
+      <FormField label="City" error={errors.city} show={Boolean(touched.city)}>
+        {({ id, describedBy, invalid }) => (
+          <CityInput
+            id={id}
+            describedBy={describedBy}
+            invalid={invalid}
+            value={city}
+            onChange={setCity}
+            options={cities}
+            onBlur={() => touch('city')}
+          />
+        )}
+      </FormField>
+
+      {withEmail && (
+        <>
+          <FormField
+            label="Password"
+            error={errors.password}
+            show={Boolean(touched.password)}
+            hint={<StrengthMeter password={password} />}
+          >
+            {({ id, describedBy, invalid }) => (
+              <PasswordInput
+                id={id}
+                aria-describedby={describedBy}
+                invalid={invalid}
+                autoComplete="new-password"
+                maxLength={72}
+                value={password}
+                onChange={setPassword}
+                onBlur={() => touch('password')}
+              />
+            )}
+          </FormField>
+          <FormField label="Confirm password" error={errors.confirm} show={Boolean(touched.confirm)}>
+            {({ id, describedBy, invalid }) => (
+              <PasswordInput
+                id={id}
+                aria-describedby={describedBy}
+                invalid={invalid}
+                autoComplete="new-password"
+                maxLength={72}
+                value={confirm}
+                onChange={setConfirm}
+                onBlur={() => touch('confirm')}
+              />
+            )}
+          </FormField>
+        </>
+      )}
+
+      <TermsCheck
+        checked={terms}
+        onChange={(v) => {
+          setTerms(v)
+          touch('terms')
+        }}
+        error={errors.terms}
+        show={Boolean(touched.terms)}
+      />
+
+      {error && <Notice>{error}</Notice>}
+      <Button type="submit" className="h-12 w-full rounded-[10px]" busy={busy} disabled={!ready}>
+        {submitLabel}
+      </Button>
+      {!ready && (
+        <p className="text-center text-xs text-ink-500">Fill in every field to continue.</p>
+      )}
+    </form>
+  )
+}

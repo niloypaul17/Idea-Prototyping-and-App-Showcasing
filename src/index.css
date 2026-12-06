@@ -611,3 +611,93 @@ html.theme-fade *::after {
     animation: none;
   }
 }
+
+/* ---------- Colour themes (Settings > Appearance): the accent changes everywhere ----------
+   html[data-accent] is set by src/lib/accent.ts (and by index.html before the first paint). Green is the
+   default. Each theme has a light and a dark set; "strong" stays readable as text on its tint. */
+html[data-accent='blue'] { --color-accent: #1f63c6; --color-accent-strong: #174c9a; --color-accent-tint: #e8f0fb; }
+html[data-accent='red'] { --color-accent: #c0362c; --color-accent-strong: #962a22; --color-accent-tint: #fbeae8; }
+html[data-accent='orange'] { --color-accent: #b85a00; --color-accent-strong: #8f4600; --color-accent-tint: #fdf0e3; }
+html[data-accent='teal'] { --color-accent: #0e7c86; --color-accent-strong: #0a5f67; --color-accent-tint: #e4f4f5; }
+html[data-accent='rose'] { --color-accent: #c22d63; --color-accent-strong: #97224c; --color-accent-tint: #fbe9ef; }
+html[data-theme='dark'][data-accent='blue'] { --color-accent: #4d9bff; --color-accent-strong: #7db6ff; --color-accent-tint: #142a47; }
+html[data-theme='dark'][data-accent='red'] { --color-accent: #ff6b5e; --color-accent-strong: #ff9488; --color-accent-tint: #3d1a17; }
+html[data-theme='dark'][data-accent='orange'] { --color-accent: #ff9a3d; --color-accent-strong: #ffb46e; --color-accent-tint: #3d2611; }
+html[data-theme='dark'][data-accent='teal'] { --color-accent: #2cc4cf; --color-accent-strong: #63d7df; --color-accent-tint: #10363a; }
+html[data-theme='dark'][data-accent='rose'] { --color-accent: #ff6b9d; --color-accent-strong: #ff94b8; --color-accent-tint: #3d1626; }
+
+/* ---------- On/off switch (iOS style) ---------- */
+.switch {
+  position: relative;
+  flex: none;
+  width: 51px;
+  height: 31px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-ink-300) 70%, transparent);
+  transition: background-color 0.25s;
+}
+.switch span {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.switch.is-on {
+  background: var(--color-accent);
+}
+.switch.is-on span {
+  transform: translateX(20px);
+}
+.switch:disabled {
+  opacity: 0.6;
+}
+
+/* ---------- Footer and 404 ---------- */
+.site-footer {
+  padding: 20px 4px 4px;
+  color: var(--color-ink-500);
+}
+.site-footer a {
+  color: var(--color-ink-700);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.site-footer a:hover {
+  color: var(--color-accent-strong);
+}
+.notfound-badge {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 28px;
+  color: var(--color-accent-strong);
+  background: var(--color-accent-tint);
+  animation: notfound-turn 6s ease-in-out infinite;
+}
+@keyframes notfound-turn {
+  50% {
+    transform: rotate(-12deg) translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notfound-badge {
+    animation: none;
+  }
+}
+
+/* native date field: same height as the others on iPhone */
+.date-input {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 48px;
+  line-height: 48px;
+}
+.date-input::-webkit-date-and-time-value {
+  text-align: left;
+}

@@ -16,7 +16,7 @@ alter table public.signup_allowlist enable row level security;
 insert into public.signup_allowlist (email) values
   ('mitu.demo@haatmilao.test'), ('rafi.demo@haatmilao.test'), ('nusrat.demo@haatmilao.test'),
   ('tanvir.demo@haatmilao.test'), ('sadia.demo@haatmilao.test'), ('arif.demo@haatmilao.test'),
-  ('arnob.admin@haatmilao.test'), ('niloy.admin@haatmilao.test')
+  ('admin.one@haatmilao.test'), ('admin.two@haatmilao.test')
 on conflict do nothing;
 
 -- A main admin lets one email register (a test account, or a judge who needs their own account).

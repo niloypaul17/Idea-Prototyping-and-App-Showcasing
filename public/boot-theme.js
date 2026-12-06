@@ -5,6 +5,8 @@
     var pref = localStorage.getItem('hm-theme') || 'system'
     var dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    var accent = localStorage.getItem('hm-accent')
+    if (/^(blue|red|orange|teal|rose)$/.test(accent || '')) document.documentElement.dataset.accent = accent
     if (dark) document.querySelector('meta[name="theme-color"]').content = '#1c1c1e'
   } catch (e) {}
 })()

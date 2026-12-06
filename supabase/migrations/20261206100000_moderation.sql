@@ -18,8 +18,8 @@ alter table public.app_admins enable row level security; -- no policies: nobody 
 
 -- demo accounts for now; the real emails replace them later (planning/STATUS.md)
 insert into public.app_admins (email) values
-  ('arnob.admin@haatmilao.test'),
-  ('niloy.admin@haatmilao.test');
+  ('admin.one@haatmilao.test'),
+  ('admin.two@haatmilao.test');
 
 create function public.is_app_admin()
 returns boolean language sql stable security definer set search_path = '' as $$

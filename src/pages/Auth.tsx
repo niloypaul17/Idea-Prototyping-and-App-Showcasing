@@ -1,28 +1,40 @@
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { ArrowLeft, Mail, X } from 'lucide-react'
-import { supabase, errorText } from '../lib/supabase'
 import { afterLoginPath } from '../lib/afterLogin'
-import { Button, Field, Notice, inputClass } from '../components/ui'
+import {
+  continueWithGoogle,
+  providers,
+  resendSignupCode,
+  sendResetCode,
+  signInWithEmail,
+  signUpWithEmail,
+  verifyEmailCode,
+} from '../lib/auth'
+import { checkEmail } from '../lib/validate'
+import { Button, Notice } from '../components/ui'
 import { Backdrop } from '../components/Backdrop'
 import { morphTo } from '../lib/morph'
 import { IconOrbit } from '../components/IconOrbit'
-import { TESTING } from '../lib/testing'
-import { TestingNotice } from '../components/TestingNotice'
+import { CodeEntry } from '../components/CodeEntry'
+import { RegistrationForm } from '../components/RegistrationForm'
+import { FormField, PasswordInput, fieldInput, useTouched } from '../components/form'
 import '../components/auth.css'
 
+// While a code is being checked, the app must not jump away the moment the session appears:
+// the code card first shows its green tick (App reads this flag on /login).
+export const AUTH_HOLD = 'hm-auth-hold'
+
+type Step = 'signin' | 'signup' | 'forgot' | 'code-signup' | 'code-reset'
+
 // Sign in (/login) or sign up (/login?mode=signup).
-// The page is only: Back, a top button that switches to the other one, the turning ring of feature icons
-// around the logo (IconOrbit; coming from the welcome page the folded feature tiles glide onto it),
-// and three buttons: Apple and Google (shown only for now: the owner will decide later, so they do
-// nothing) and Email, which opens a glass sheet with the form.
-// While TESTING (src/lib/testing.ts) the testing notice pops up; the database refuses new accounts,
-// and a sign-up attempt shows that registration is closed.
+// The page: Back, a top button that switches to the other one, the turning ring of feature icons
+// around the logo, then Continue with Google (once Google is switched on in Supabase) and email,
+// which opens a glass sheet: sign in, create an account, forgot password, and the 6-digit code.
 export default function Auth() {
   const [params, setParams] = useSearchParams()
   const mode: 'signin' | 'signup' = params.get('mode') === 'signup' ? 'signup' : 'signin'
   const { state } = useLocation()
-  // coming from the welcome page with a view transition: the ring glides in from there, at its angle
   const [entry] = useState(() => {
     const st = state as { fromWelcome?: boolean; orbitAngle?: number } | null
     return {
@@ -32,17 +44,22 @@ export default function Auth() {
   })
   const [sheet, setSheet] = useState<'closed' | 'open' | 'closing'>('closed')
   const [leaving, setLeaving] = useState(false)
-  const angle = useRef(0) // the icon ring's angle right now (for the way back)
+  const [google, setGoogle] = useState(false)
+  const [googleError, setGoogleError] = useState('')
+  const angle = useRef(0)
   const navigate = useNavigate()
   const verb = mode === 'signup' ? 'Sign up' : 'Sign in'
+
+  useEffect(() => {
+    void providers().then((p) => setGoogle(p.google))
+  }, [])
 
   const switchMode = () =>
     setParams(mode === 'signup' ? {} : { mode: 'signup' }, { replace: true, state })
 
   return (
-    // auth-enter: the bar and buttons rise in after the ring lands; auth-leave: everything sinks away
     <div
-      className={`relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] ${sheet === 'open' ? 'auth-sheet-up' : ''} ${entry.morphing ? 'auth-enter' : ''} ${leaving ? 'auth-leave' : ''}`}
+      className={`auth-page relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] ${sheet === 'open' ? 'auth-sheet-up' : ''} ${entry.morphing ? 'auth-enter' : ''} ${leaving ? 'auth-leave' : ''}`}
     >
       <Backdrop />
       <header className="flex items-center justify-between">
@@ -51,8 +68,6 @@ export default function Auth() {
           onClick={(e) => {
             e.preventDefault()
             if (leaving) return
-            // the way in, backwards: the bar and buttons sink while the ring settles back to its start
-            // size, then its icons glide onto the welcome page's tiles, which open into cards there
             setLeaving(true)
             window.setTimeout(
               () => morphTo(navigate, '/welcome', { fromAuth: true, orbitAngle: angle.current }),
@@ -64,18 +79,12 @@ export default function Auth() {
         >
           <ArrowLeft size={20} strokeWidth={1.5} />
         </Link>
-        <button
-          type="button"
-          onClick={switchMode}
-          className="btn-glass h-11 rounded-[10px] px-5 text-[15px]"
-        >
-          {/* the other page */}
+        <button type="button" onClick={switchMode} className="btn-glass h-11 rounded-[10px] px-5 text-[15px]">
           <span key={mode} className="rise-in">
             {mode === 'signup' ? 'Sign in' : 'Sign up'}
           </span>
         </button>
       </header>
-      <TestingNotice page="signin" delay={entry.morphing ? 1100 : 500} />
 
       <h1 className="sr-only">{mode === 'signup' ? 'Create your Haatmilao account' : 'Sign in to Haatmilao'}</h1>
 
@@ -84,20 +93,34 @@ export default function Auth() {
       </main>
 
       <div className="auth-actions space-y-2.5">
-        {/* Apple and Google: shown only for now (no action yet) */}
-        <button type="button" className="auth-btn auth-apple">
-          <AppleLogo /> {verb} with Apple
-        </button>
-        <button type="button" className="auth-btn auth-google">
-          <GoogleLogo /> {verb} with Google
-        </button>
-        <button
-          type="button"
-          className="auth-btn btn-primary"
-          onClick={() => setSheet('open')}
-        >
+        {google && (
+          <button
+            type="button"
+            className="auth-btn auth-google"
+            onClick={async () => {
+              setGoogleError('')
+              const err = await continueWithGoogle(mode)
+              if (err) setGoogleError(err)
+            }}
+          >
+            <GoogleLogo /> {verb} with Google
+          </button>
+        )}
+        {googleError && <Notice>{googleError}</Notice>}
+        <button type="button" className="auth-btn btn-primary" onClick={() => setSheet('open')}>
           <Mail size={19} strokeWidth={1.8} /> {verb} with email
         </button>
+        <p className="pt-1 text-center text-xs leading-4 text-ink-500">
+          By continuing you accept the{' '}
+          <Link to="/terms" className="underline">
+            Terms
+          </Link>{' '}
+          and the{' '}
+          <Link to="/privacy" className="underline">
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </div>
 
       {sheet !== 'closed' && (
@@ -115,7 +138,6 @@ export default function Auth() {
   )
 }
 
-// The email form in a glass sheet from the bottom. Close: ✕, Esc, tap outside, or swipe it down.
 function EmailSheet({
   mode,
   closing,
@@ -127,14 +149,14 @@ function EmailSheet({
   onClose: () => void
   onSwitch: () => void
 }) {
-  const [name, setName] = useState('')
+  const [step, setStep] = useState<Step>(mode)
   const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
   const navigate = useNavigate()
   const sheetRef = useRef<HTMLDivElement>(null)
   const pull = useRef({ id: -1, startY: 0, dy: 0 })
+
+  // the top Sign in / Sign up button switches the sheet too
+  useEffect(() => setStep(mode), [mode])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -142,31 +164,12 @@ function EmailSheet({
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    setBusy(true)
-    setError('')
-    const result =
-      mode === 'signup'
-        ? await supabase.auth.signUp({
-            email,
-            password,
-            options: { data: { full_name: name.trim() } },
-          })
-        : await supabase.auth.signInWithPassword({ email, password })
-    setBusy(false)
-    // registration is closed while testing: the database refuses new accounts (registration_guard)
-    if (result.error && mode === 'signup' && TESTING)
-      return setError("Registration is closed while Haatmilao is in testing, so you can't create an account yet.")
-    if (result.error) return setError(errorText(result.error))
-    if (!result.data.session)
-      return setError('Check your email to confirm the account, then sign in.')
+  const goIn = () => {
+    sessionStorage.removeItem(AUTH_HOLD)
     navigate(afterLoginPath(), { replace: true })
   }
 
-  // swipe down on the top bar of the sheet to close it
   function down(e: PointerEvent) {
-    // not from the ✕ button: capturing the pointer here would take its click away
     if ((e.target as Element).closest('button')) return
     pull.current = { id: e.pointerId, startY: e.clientY, dy: 0 }
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -192,17 +195,19 @@ function EmailSheet({
     }
   }
 
+  const titles: Record<Step, [string, string]> = {
+    signin: ['Sign in with email', 'Welcome back to your circles.'],
+    signup: ['Create your account', 'You start with 3 time credits. A university email gets the verified badge.'],
+    forgot: ['Forgot your password?', 'Write your account email. We will send you a 6-digit code.'],
+    'code-signup': ['Confirm your email', ''],
+    'code-reset': ['Reset your password', ''],
+  }
+  const [title, subtitle] = titles[step]
+
   return (
     <div className={closing ? 'auth-closing' : ''}>
       <div className="auth-scrim" onClick={onClose} aria-hidden />
-      <div
-        ref={sheetRef}
-        className="auth-sheet glass-strong"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="auth-sheet-title"
-      >
-        {/* the grab bar + title row: drag it down to close */}
+      <div ref={sheetRef} className="auth-sheet glass-strong" role="dialog" aria-modal="true" aria-labelledby="auth-sheet-title">
         <div
           className="-mx-5 cursor-grab touch-none px-5 pb-1"
           onPointerDown={down}
@@ -212,18 +217,11 @@ function EmailSheet({
         >
           <div className="mx-auto h-1.5 w-10 rounded-full bg-ink-300/60" aria-hidden />
           <div className="mt-3 flex items-start justify-between gap-3">
-            <div>
-              <h2
-                id="auth-sheet-title"
-                className="text-[22px] font-semibold leading-7 tracking-tight text-ink-950"
-              >
-                {mode === 'signup' ? 'Create your account' : 'Sign in with email'}
+            <div className="min-w-0">
+              <h2 id="auth-sheet-title" className="text-[22px] font-semibold leading-7 tracking-tight text-ink-950">
+                {title}
               </h2>
-              <p className="mt-1 text-sm leading-5 text-ink-500">
-                {mode === 'signup'
-                  ? 'You start with 3 time credits. A university email gets the verified badge.'
-                  : 'Welcome back to your circles.'}
-              </p>
+              {subtitle && <p className="mt-1 text-sm leading-5 text-ink-500">{subtitle}</p>}
             </div>
             <button
               type="button"
@@ -236,93 +234,242 @@ function EmailSheet({
           </div>
         </div>
 
-        <form className="mt-4 space-y-4" onSubmit={submit}>
-          {mode === 'signup' && (
-            <Field label="Full name">
-              <input
-                className={inputClass}
-                required
-                maxLength={60}
-                autoComplete="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </Field>
+        <div key={step} className="mt-4 rise-in">
+          {step === 'signin' && (
+            <SignInForm
+              email={email}
+              setEmail={setEmail}
+              onForgot={() => setStep('forgot')}
+              onUnconfirmed={() => setStep('code-signup')}
+              onDone={goIn}
+            />
           )}
-          <Field label="Email">
-            <input
-              className={inputClass}
-              type="email"
-              required
-              autoFocus
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+          {step === 'signup' && (
+            <RegistrationForm
+              withEmail
+              submitLabel="Create account"
+              onSubmit={async (v) => {
+                const r = await signUpWithEmail(v)
+                if (r.error) return r.error
+                setEmail(v.email)
+                if (r.session) goIn()
+                else setStep('code-signup') // confirmations on: the code is in their inbox
+                return ''
+              }}
             />
-          </Field>
-          <Field label="Password" hint={mode === 'signup' ? 'At least 8 characters' : undefined}>
-            <input
-              className={inputClass}
-              type="password"
-              required
-              minLength={mode === 'signup' ? 8 : 1}
-              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+          )}
+          {step === 'forgot' && (
+            <ForgotForm
+              email={email}
+              setEmail={setEmail}
+              onSent={() => setStep('code-reset')}
+              onBack={() => setStep('signin')}
             />
-          </Field>
-          {error && <Notice>{error}</Notice>}
-          <Button type="submit" className="h-12 w-full rounded-[10px]" busy={busy}>
-            {mode === 'signup' ? 'Create account' : 'Sign in'}
-          </Button>
-        </form>
-        <p className="mt-4 text-center text-sm text-ink-500">
-          {mode === 'signup' ? 'Already have an account?' : 'New here?'}{' '}
-          <button
-            type="button"
-            className="font-medium text-accent-strong hover:underline"
-            onClick={() => {
-              setError('')
-              onSwitch()
-            }}
-          >
-            {mode === 'signup' ? 'Sign in' : 'Create an account'}
-          </button>
-        </p>
+          )}
+          {step === 'code-signup' && (
+            <CodeEntry
+              email={email}
+              verify={async (code) => {
+                sessionStorage.setItem(AUTH_HOLD, '1')
+                const err = await verifyEmailCode(email, code, 'signup')
+                if (err) sessionStorage.removeItem(AUTH_HOLD)
+                return err
+              }}
+              resend={() => resendSignupCode(email)}
+              onDone={goIn}
+            />
+          )}
+          {step === 'code-reset' && (
+            <CodeEntry
+              email={email}
+              verify={async (code) => {
+                sessionStorage.setItem(AUTH_HOLD, '1')
+                const err = await verifyEmailCode(email, code, 'recovery')
+                if (err) sessionStorage.removeItem(AUTH_HOLD)
+                return err
+              }}
+              resend={() => sendResetCode(email)}
+              onDone={() => {
+                sessionStorage.removeItem(AUTH_HOLD)
+                navigate('/reset-password', { replace: true })
+              }}
+            />
+          )}
+        </div>
+
+        {(step === 'signin' || step === 'signup') && (
+          <p className="mt-4 text-center text-sm text-ink-500">
+            {step === 'signup' ? 'Already have an account?' : 'New here?'}{' '}
+            <button type="button" className="font-medium text-accent-strong hover:underline" onClick={onSwitch}>
+              {step === 'signup' ? 'Sign in' : 'Create an account'}
+            </button>
+          </p>
+        )}
       </div>
     </div>
   )
 }
 
-// Apple's logo (shown on Apple's own sign-in button style)
-function AppleLogo() {
+function SignInForm({
+  email,
+  setEmail,
+  onForgot,
+  onUnconfirmed,
+  onDone,
+}: {
+  email: string
+  setEmail: (v: string) => void
+  onForgot: () => void
+  onUnconfirmed: () => void
+  onDone: () => void
+}) {
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const { touched, touch, touchAll } = useTouched<'email' | 'password'>()
+  const errors = { email: checkEmail(email), password: password ? '' : 'Write your password.' }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    touchAll(['email', 'password'])
+    if (errors.email || errors.password) return
+    setBusy(true)
+    setError('')
+    const r = await signInWithEmail(email, password)
+    setBusy(false)
+    if (r.unconfirmed) {
+      await resendSignupCode(email)
+      return onUnconfirmed()
+    }
+    if (r.error) return setError(r.error)
+    onDone()
+  }
+
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.82-.81-3-.79-1.54.02-2.97.9-3.76 2.28-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.42-3.66l.05-.03ZM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.61-2.66 1.37-.58.67-1.09 1.75-.96 2.79 1.02.08 2.05-.52 2.68-1.27Z" />
-    </svg>
+    <form className="space-y-4" onSubmit={submit} noValidate>
+      <FormField label="Email" error={errors.email} show={Boolean(touched.email)}>
+        {({ id, describedBy, invalid }) => (
+          <input
+            id={id}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            className={fieldInput}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            autoFocus
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            onBlur={() => touch('email')}
+          />
+        )}
+      </FormField>
+      <FormField label="Password" error={errors.password} show={Boolean(touched.password)}>
+        {({ id, describedBy, invalid }) => (
+          <PasswordInput
+            id={id}
+            aria-describedby={describedBy}
+            invalid={invalid}
+            autoComplete="current-password"
+            maxLength={72}
+            value={password}
+            onChange={setPassword}
+            onBlur={() => touch('password')}
+          />
+        )}
+      </FormField>
+      <div className="-mt-1 flex justify-end">
+        <button type="button" className="text-sm font-medium text-accent-strong hover:underline" onClick={onForgot}>
+          Forgot password?
+        </button>
+      </div>
+      {error && <Notice>{error}</Notice>}
+      <Button type="submit" className="h-12 w-full rounded-[10px]" busy={busy}>
+        Sign in
+      </Button>
+    </form>
+  )
+}
+
+function ForgotForm({
+  email,
+  setEmail,
+  onSent,
+  onBack,
+}: {
+  email: string
+  setEmail: (v: string) => void
+  onSent: () => void
+  onBack: () => void
+}) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const { touched, touch } = useTouched<'email'>()
+  const emailError = checkEmail(email)
+
+  return (
+    <form
+      className="space-y-4"
+      noValidate
+      onSubmit={async (e) => {
+        e.preventDefault()
+        touch('email')
+        if (emailError) return
+        setBusy(true)
+        setError('')
+        const err = await sendResetCode(email)
+        setBusy(false)
+        if (err) return setError(err)
+        onSent()
+      }}
+    >
+      <FormField label="Your account email" error={emailError} show={Boolean(touched.email)}>
+        {({ id, describedBy, invalid }) => (
+          <input
+            id={id}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            className={fieldInput}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            autoFocus
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            onBlur={() => touch('email')}
+          />
+        )}
+      </FormField>
+      {error && <Notice>{error}</Notice>}
+      <Button type="submit" className="h-12 w-full rounded-[10px]" busy={busy} disabled={Boolean(emailError)}>
+        Send the code
+      </Button>
+      <BackLink onClick={onBack}>Back to sign in</BackLink>
+    </form>
+  )
+}
+
+function BackLink({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <div className="flex justify-center">
+      <button type="button" className="text-sm font-medium text-accent-strong hover:underline" onClick={onClick}>
+        {children}
+      </button>
+    </div>
   )
 }
 
 // Google's "G" in its four colours
-function GoogleLogo() {
+export function GoogleLogo() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
-      <path
-        fill="#4285F4"
-        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1Z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.84 14.1A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.1V7.06H2.18A11 11 0 0 0 1 12c0 1.78.43 3.45 1.18 4.94l3.66-2.84Z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38Z"
-      />
+      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1Z" />
+      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z" />
+      <path fill="#FBBC05" d="M5.84 14.1A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.1V7.06H2.18A11 11 0 0 0 1 12c0 1.78.43 3.45 1.18 4.94l3.66-2.84Z" />
+      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38Z" />
     </svg>
   )
 }

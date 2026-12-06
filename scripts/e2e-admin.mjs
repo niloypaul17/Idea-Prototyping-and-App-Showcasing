@@ -22,8 +22,8 @@ async function call(client, body) {
   return { status: res?.status ?? 0, data: text }
 }
 
-const arnob = await demoUser(env, { email: 'arnob.admin@haatmilao.test', name: 'Arnob Sarker Supta' })
-const niloy = await demoUser(env, { email: 'niloy.admin@haatmilao.test', name: 'Niloy Paul' })
+const adminOne = await demoUser(env, { email: 'admin.one@haatmilao.test', name: 'Haatmilao Admin' })
+const adminTwo = await demoUser(env, { email: 'admin.two@haatmilao.test', name: 'Support Admin' })
 const mitu = await demoUser(env, { email: 'mitu.demo@haatmilao.test', name: 'Mitu Rahman' })
 const email = `e2e.ban.${Date.now()}@haatmilao.test`
 const temp = await demoUser(env, { email, name: 'Ban Test' })
@@ -33,26 +33,26 @@ const signIn = async () =>
   (await newClient(env).auth.signInWithPassword({ email, password: env.DEMO_PASSWORD })).error
 
 // 1. ban
-let r = await call(arnob.client, { user_id: temp.id, banned: true, reason: 'e2e test' })
+let r = await call(adminOne.client, { user_id: temp.id, banned: true, reason: 'e2e test' })
 if (r.status !== 200) fail(`ban: ${r.status} ${JSON.stringify(r.data)}`)
 const banned = await signIn()
 if (!banned) fail('a banned account could still sign in')
 log('Banned: sign-in refused', banned.message)
-const status = must(await arnob.client.rpc('admin_user', { p_user: temp.id }), 'admin_user')
+const status = must(await adminOne.client.rpc('admin_user', { p_user: temp.id }), 'admin_user')
 if (status.ban?.reason !== 'e2e test') fail('ban not recorded')
 log('Ban recorded with its reason')
 
 // 2. unban
-r = await call(arnob.client, { user_id: temp.id, banned: false })
+r = await call(adminOne.client, { user_id: temp.id, banned: false })
 if (r.status !== 200) fail(`unban: ${r.status}`)
 if (await signIn()) fail('an unbanned account could not sign in')
 log('Unbanned: sign-in works again')
 
 // 3. refusals
-r = await call(arnob.client, { user_id: niloy.id, banned: true })
+r = await call(adminOne.client, { user_id: adminTwo.id, banned: true })
 if (r.status !== 403) fail(`banning the other main admin gave ${r.status}`)
 log('The other main admin can\'t be banned', r.data.error)
-r = await call(arnob.client, { user_id: arnob.id, banned: true })
+r = await call(adminOne.client, { user_id: adminOne.id, banned: true })
 if (r.status !== 400) fail(`banning yourself gave ${r.status}`)
 log('You can\'t ban yourself', r.data.error)
 r = await call(mitu.client, { user_id: temp.id, banned: true })

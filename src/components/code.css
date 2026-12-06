@@ -1,0 +1,202 @@
+/* The code card: a pearl (iridescent) surface of greens, teals, blues and gold that slowly shifts,
+   with solid, high-contrast tiles on top so the digits stay easy to read. */
+.code-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 22px 16px 18px;
+  background: var(--color-surface);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 12px 32px -16px rgb(15 40 30 / 0.35);
+}
+.code-sheen {
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  background: conic-gradient(
+    from 0deg,
+    #c9f1de,
+    #bfe6f5,
+    #d7f0c3,
+    #f6e7b8,
+    #bdeee6,
+    #c6dcf7,
+    #c9f1de
+  );
+  filter: blur(28px) saturate(1.15);
+  opacity: 0.9;
+  animation: code-spin 14s linear infinite;
+}
+html[data-theme='dark'] .code-sheen {
+  background: conic-gradient(from 0deg, #0f3b2b, #0f3346, #2b3d12, #46380f, #0d3e3a, #14304a, #0f3b2b);
+  opacity: 0.85;
+}
+@keyframes code-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.code-row {
+  position: relative;
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 340px;
+  margin-inline: auto;
+}
+.code-box {
+  width: 100%;
+  aspect-ratio: 0.82;
+  border-radius: 12px;
+  border: 1.5px solid rgb(20 30 25 / 0.14);
+  background: #fff;
+  color: #14201a;
+  text-align: center;
+  font: 700 24px/1 var(--font-mono);
+  caret-color: var(--color-accent);
+  box-shadow: 0 2px 6px -2px rgb(15 40 30 / 0.18);
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s,
+    transform 0.18s var(--ease-out),
+    opacity 0.3s;
+}
+html[data-theme='dark'] .code-box {
+  background: #1d2420;
+  color: #f2f5f3;
+  border-color: rgb(255 255 255 / 0.16);
+}
+.code-box:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 22%, transparent);
+  transform: translateY(-2px);
+}
+/* each digit pops in as it is typed */
+.code-box.is-filled {
+  animation: code-pop 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
+  border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+@keyframes code-pop {
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+/* checking: a soft wave runs across the boxes */
+.code-card.is-checking .code-box {
+  animation: code-wave 0.9s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 80ms);
+}
+@keyframes code-wave {
+  50% {
+    transform: translateY(-4px);
+    border-color: var(--color-accent);
+  }
+}
+
+/* wrong: red and a shake */
+.code-card.is-wrong .code-row {
+  animation: code-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+.code-card.is-wrong .code-box {
+  border-color: var(--color-urgent);
+  color: var(--color-urgent);
+}
+@keyframes code-shake {
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}
+
+/* right: the boxes turn green and fold into the middle, where a tick appears */
+.code-card.is-right .code-box {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+  transform: translateX(calc((2.5 - var(--i)) * 100%)) scale(0.4);
+  opacity: 0;
+  transition:
+    transform 0.42s cubic-bezier(0.6, 0, 0.2, 1) calc(var(--i) * 30ms),
+    opacity 0.3s 0.2s,
+    background-color 0.15s;
+}
+.code-tick {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #fff;
+  transform: scale(0);
+  pointer-events: none;
+  box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--color-accent) 70%, transparent);
+}
+.code-card.is-right .code-tick {
+  animation: code-tick-in 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.35s forwards;
+}
+@keyframes code-tick-in {
+  to {
+    transform: scale(1);
+  }
+}
+
+.code-status {
+  min-height: 20px;
+  margin-top: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-ink-700);
+}
+.code-card.is-wrong .code-status {
+  color: var(--color-urgent);
+}
+.code-card.is-right .code-status {
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+.code-resend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-accent-strong);
+  transition: background-color 0.2s;
+}
+.code-resend:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-accent-tint) 80%, transparent);
+}
+.code-resend:disabled {
+  color: var(--color-ink-500);
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code-sheen,
+  .code-box,
+  .code-row,
+  .code-tick {
+    animation: none !important;
+  }
+  .code-card.is-right .code-tick {
+    transform: scale(1);
+  }
+}

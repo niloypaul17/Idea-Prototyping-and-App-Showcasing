@@ -24,8 +24,8 @@ export function Button({
   return (
     <button
       className={`disabled:opacity-50 ${buttonStyles[kind]} ${className}`}
-      disabled={busy || rest.disabled}
       {...rest}
+      disabled={busy || rest.disabled}
     >
       {busy && <LoaderCircle size={18} strokeWidth={1.5} className="animate-spin" />}
       {children}

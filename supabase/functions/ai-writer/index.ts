@@ -5,7 +5,7 @@
 //   - each user may make 30 AI calls per hour
 //   - the same text is answered from a 7-day cache instead of calling the AI again
 // Every call is logged in public.ai_requests (provider, latency, success), which the
-// evaluation script uses for the ICRPSET metrics.
+// evaluation script uses for the evaluation metrics.
 //
 // The API keys live only in Supabase secrets (GEMINI_API_KEY, GROQ_API_KEY), never in the app.
 

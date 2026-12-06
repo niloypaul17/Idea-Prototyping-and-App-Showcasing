@@ -134,7 +134,7 @@ begin
 
   -- 10. main admins are known by their email
   perform set_config('request.jwt.claims',
-    json_build_object('sub', mitu, 'email', 'arnob.admin@haatmilao.test')::text, true);
+    json_build_object('sub', mitu, 'email', 'admin.one@haatmilao.test')::text, true);
   assert public.is_app_admin(), 'demo main admin';
   perform set_config('request.jwt.claims',
     json_build_object('sub', mitu, 'email', 'mitu.demo@haatmilao.test')::text, true);

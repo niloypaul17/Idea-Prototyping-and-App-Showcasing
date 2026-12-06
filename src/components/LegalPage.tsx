@@ -1,12 +1,12 @@
 // The shared frame for the two public legal pages, /terms and /privacy: back button, title, date, a
 // short intro, the sections, and a link across to the other page. Plain words, no legal claims we
-// can't keep. Not legal advice; a lawyer should check both before Haatmilao ever opens to the public.
+// can't keep.
 import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { Backdrop } from './Backdrop'
-
-export const LEGAL_UPDATED = '6 December 2026'
+import { Footer } from './Footer'
+import { LEGAL_UPDATED, SUPPORT_EMAIL } from '../lib/site'
 
 type Props = { title: string; intro: ReactNode; other: { to: string; label: string }; children: ReactNode }
 
@@ -38,6 +38,7 @@ export function LegalPage({ title, intro, other, children }: Props) {
           </Link>
         </p>
       </div>
+      <Footer className="mt-10 px-4" />
     </div>
   )
 }
@@ -53,13 +54,8 @@ export function Part({ title, children }: { title: string; children: ReactNode }
   )
 }
 
-export const ProjectLink = () => (
-  <a
-    href="https://github.com/niloypaul17/Idea-Prototyping-and-App-Showcasing"
-    className="font-medium text-accent-strong hover:underline"
-    target="_blank"
-    rel="noreferrer"
-  >
-    GitHub
+export const ContactLink = () => (
+  <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-accent-strong hover:underline">
+    {SUPPORT_EMAIL}
   </a>
 )

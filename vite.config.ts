@@ -40,12 +40,15 @@ export default defineConfig({
       manifest: {
         name: 'Haatmilao',
         short_name: 'Haatmilao',
+        id: '/',
+        lang: 'en',
         description:
-          'Peer help from people already on your way. Confirmed with a QR handshake, paid in time credits.',
+          'Neighbours and classmates in Bangladesh help each other on the way: help, group tours, jobs and to-lets.',
+        categories: ['social', 'lifestyle', 'travel'],
         theme_color: '#f7f6f3',
         background_color: '#f7f6f3',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any', // the app works turned sideways too
         start_url: '/',
         icons: [
           { src: '/icons/icon-192-v3.png', sizes: '192x192', type: 'image/png' },
@@ -63,6 +66,8 @@ export default defineConfig({
         // only the Latin font files: Bangla text uses the phone's own font
         globIgnores: ['**/*cyrillic*', '**/*greek*', '**/*vietnamese*'],
         navigateFallback: '/index.html',
+        // push notifications (mentions in tour chats): public/push-sw.js
+        importScripts: ['/push-sw.js'],
         // A new version takes over at once and old cached files are deleted.
         skipWaiting: true,
         clientsClaim: true,

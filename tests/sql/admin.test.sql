@@ -10,7 +10,7 @@ declare
   mitu uuid := (select id from auth.users where email = 'mitu.demo@haatmilao.test');
   rafi uuid := (select id from auth.users where email = 'rafi.demo@haatmilao.test');
   arif uuid := (select id from auth.users where email = 'arif.demo@haatmilao.test');
-  as_admin text := json_build_object('sub', mitu, 'email', 'arnob.admin@haatmilao.test')::text;
+  as_admin text := json_build_object('sub', mitu, 'email', 'admin.one@haatmilao.test')::text;
   as_mitu text := json_build_object('sub', mitu, 'email', 'mitu.demo@haatmilao.test')::text;
   c uuid := (select id from public.circles where code = 'AIUB26');
   busy_circle uuid;

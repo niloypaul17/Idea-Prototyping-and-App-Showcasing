@@ -99,8 +99,8 @@ log('Handshake Beat: a real-time human play is scored', beatPlay.data.result.det
 const member = await sadia.client.rpc('game_watch_list')
 if (member.error || member.data.length !== 0) fail('a member should get an empty watch list')
 log('watch list: empty for a member')
-const arnob = await demoUser(env, { email: 'arnob.admin@haatmilao.test', name: 'Arnob Sarker Supta' })
-const adminList = await arnob.client.rpc('game_watch_list')
+const adminOne = await demoUser(env, { email: 'admin.one@haatmilao.test', name: 'Haatmilao Admin' })
+const adminList = await adminOne.client.rpc('game_watch_list')
 if (adminList.error) fail(`watch list for admin: ${adminList.error.message}`)
 log('watch list: readable by a main admin', `${adminList.data.length} people`)
 

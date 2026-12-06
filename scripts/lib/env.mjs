@@ -44,7 +44,7 @@ export async function demoUser(env, { email, name }) {
 // Registration is closed (migration 20261207090000_registration_closed.sql): new accounts need an
 // invite. The demo emails are already on the list; for a throwaway test account a main admin calls
 // allow_signup(email). On a fresh project without the admin account yet, the list already covers it.
-const INVITER = 'arnob.admin@haatmilao.test'
+const INVITER = 'admin.one@haatmilao.test'
 async function allowSignup(env, email) {
   if (email === INVITER) return
   const admin = newClient(env)

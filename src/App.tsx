@@ -11,6 +11,8 @@ import Landing from './pages/Landing'
 import Auth from './pages/Auth'
 import Home from './pages/Home'
 import Dashboard from './pages/Dashboard'
+import { AUTH_HOLD } from './pages/Auth'
+import NotFound from './pages/NotFound'
 
 // Screens other than the first ones load on demand, so the app opens fast on mobile data.
 const Join = lazy(() => import('./pages/Join'))
@@ -38,18 +40,32 @@ const CircleAdmin = lazy(() => import('./pages/CircleAdmin'))
 const Admin = lazy(() => import('./pages/Admin'))
 const AdminPerson = lazy(() => import('./pages/AdminPerson'))
 const Games = lazy(() => import('./pages/Games'))
+const CompleteProfile = lazy(() => import('./pages/CompleteProfile'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword'))
+const Notifications = lazy(() => import('./pages/Notifications'))
+const Contact = lazy(() => import('./pages/Contact'))
 const GamePlay = lazy(() => import('./pages/GamePlay'))
 
 // Signed-in screens only. Without a session -> welcome page; without a circle -> join one.
-function Protected({ children, needCircle = true }: { children: ReactNode; needCircle?: boolean }) {
-  const { loading, session, circles, banned } = useSession()
+function Protected({
+  children,
+  needCircle = true,
+  needProfile = true,
+}: {
+  children: ReactNode
+  needCircle?: boolean
+  needProfile?: boolean
+}) {
+  const { loading, session, circles, banned, privateProfile } = useSession()
   const { pathname } = useLocation()
   if (loading) return <Spinner />
   if (!session) {
     rememberPath(pathname) // a tour invite link opened while signed out: come back after sign-in
     return <Navigate to="/welcome" replace />
   }
-  if (banned) return <Suspended /> // a main admin suspended this account
+  if (banned) return <Suspended /> // a main admin deactivated this account
+  // birth date, mobile and city are asked once (Google sign-ups, older accounts)
+  if (needProfile && !privateProfile) return <Navigate to="/complete-profile" replace />
   if (needCircle && circles.length === 0) return <Navigate to="/join" replace />
   return children
 }
@@ -76,11 +92,30 @@ export default function App() {
         />
         <Route
           path="/login"
-          element={!loading && session ? <Navigate to="/" replace /> : <Auth />}
+          element={
+            !loading && session && !sessionStorage.getItem(AUTH_HOLD) ? <Navigate to="/" replace /> : <Auth />
+          }
         />
         <Route path="/about" element={<About />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route
+          path="/complete-profile"
+          element={
+            <Protected needCircle={false} needProfile={false}>
+              <CompleteProfile />
+            </Protected>
+          }
+        />
+        <Route
+          path="/reset-password"
+          element={
+            <Protected needCircle={false} needProfile={false}>
+              <ResetPassword />
+            </Protected>
+          }
+        />
         <Route
           path="/join"
           element={
@@ -121,8 +156,9 @@ export default function App() {
           <Route path="admin/user/:id" element={<AdminPerson />} />
           <Route path="games" element={<Games />} />
           <Route path="games/:id" element={<GamePlay />} />
+          <Route path="notifications" element={<Notifications />} />
         </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>
   )

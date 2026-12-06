@@ -38,7 +38,7 @@ const tabs = [
 ]
 
 // Layout for signed-in screens.
-// Phones (under 768px, the competition's 375–414px range): page on top, fixed bottom navigation.
+// Phones (under 768px, 375–414px wide): page on top, fixed bottom navigation.
 // Tablets and laptops (768px and up): a side navigation column and a wider content area.
 // Phones: floating rounded glass bars on top and at the bottom (the bottom one gets smaller while you
 // scroll down); laptops: the glass sidebar. All over a still version of the welcome page's backdrop.

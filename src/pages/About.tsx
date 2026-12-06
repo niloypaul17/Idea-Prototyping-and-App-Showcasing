@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { Card } from '../components/ui'
 import { Backdrop } from '../components/Backdrop'
 import { SdgWheel } from '../components/SdgWheel'
+import { Footer } from '../components/Footer'
 
 interface Impact {
   helps_done: number
@@ -161,8 +162,8 @@ export default function About() {
         </section>
 
         <p className="text-xs leading-5 text-ink-500">
-          Built for JARVIS 5.0 (AIUB Computer Club) and ICRPSET 2026 with free tools only: React,
-          Supabase, Gemini, OpenStreetMap. Map data © OpenStreetMap contributors.{' '}
+          Built in Bangladesh with free, open tools: React, Supabase, Gemini, OpenStreetMap. Map data ©
+          OpenStreetMap contributors.{' '}
           <Link to="/terms" className="font-medium text-accent-strong hover:underline">
             Terms
           </Link>{' '}
@@ -172,6 +173,7 @@ export default function About() {
           </Link>
         </p>
       </div>
+      <Footer className="mt-8 px-4" />
     </div>
   )
 }

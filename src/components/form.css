@@ -1,0 +1,284 @@
+/* Form pieces (form.tsx): error line, eye toggle, strength bar, phone, city list, terms box. */
+
+.form-field.is-invalid input,
+.form-field.is-invalid .phone-wrap {
+  border-color: var(--color-urgent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-urgent) 14%, transparent);
+}
+
+.form-error {
+  margin-top: 6px;
+  display: flex;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-urgent);
+  animation: form-error-in 0.22s var(--ease-out) both;
+}
+@keyframes form-error-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+/* ---------- eye toggle ---------- */
+.eye-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  color: var(--color-ink-500);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.15s var(--ease-out);
+}
+.eye-btn:hover {
+  background: color-mix(in srgb, var(--color-ink-100) 70%, transparent);
+  color: var(--color-ink-900);
+}
+.eye-btn:active {
+  transform: scale(0.9);
+}
+.eye-btn svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.eye-lid {
+  transition: d 0.35s var(--ease-out);
+}
+.eye-pupil {
+  fill: currentColor;
+  stroke: none;
+  transform-origin: 12px 12px;
+  transition:
+    transform 0.35s var(--ease-out),
+    opacity 0.25s;
+}
+.eye-slash {
+  stroke-dasharray: 23;
+  stroke-dashoffset: 23;
+  transition: stroke-dashoffset 0.35s var(--ease-out) 0.05s;
+}
+.eye-btn.is-shown {
+  color: var(--color-accent-strong);
+}
+.eye-btn.is-shown .eye-pupil {
+  transform: scale(0.35);
+  opacity: 0.6;
+}
+.eye-btn.is-shown .eye-slash {
+  stroke-dashoffset: 0;
+}
+/* the pupil looks around once when the password is shown */
+.eye-btn.is-shown .eye-lid {
+  animation: eye-blink 0.4s var(--ease-out);
+}
+@keyframes eye-blink {
+  45% {
+    transform: scaleY(0.15);
+  }
+}
+.eye-lid {
+  transform-origin: 12px 12px;
+}
+
+/* ---------- strength bar ---------- */
+.strength-track {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--color-ink-300) 35%, transparent);
+  overflow: hidden;
+}
+.strength-track span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-origin: left;
+  transition:
+    transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1),
+    background-color 0.3s;
+  background: var(--color-ink-300);
+}
+.strength-track.is-weak span {
+  background: var(--color-urgent);
+}
+.strength-track.is-moderate span {
+  background: #d38b00;
+}
+.strength-track.is-strong span {
+  background: var(--color-accent);
+}
+.strength-label {
+  min-width: 76px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-ink-500);
+}
+.strength-label.is-weak {
+  color: var(--color-urgent);
+}
+.strength-label.is-moderate {
+  color: #a86f00;
+}
+.strength-label.is-strong {
+  color: var(--color-accent-strong);
+}
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-ink-500);
+  transition: color 0.2s;
+}
+.rule-dot {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 99px;
+  border: 1.5px solid var(--color-ink-300);
+  color: transparent;
+  transition:
+    background-color 0.25s,
+    border-color 0.25s,
+    color 0.25s,
+    transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.rule.is-ok {
+  color: var(--color-ink-900);
+}
+.rule.is-ok .rule-dot {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+  transform: scale(1.1);
+}
+
+/* ---------- phone ---------- */
+.phone-wrap {
+  display: flex;
+  align-items: stretch;
+  height: 48px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  overflow: hidden;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.phone-wrap:focus-within {
+  border-color: var(--color-accent);
+}
+.phone-prefix {
+  display: grid;
+  place-items: center;
+  padding: 0 12px;
+  font-weight: 600;
+  color: var(--color-ink-700);
+  background: color-mix(in srgb, var(--color-ink-100) 60%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--color-ink-300) 50%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.phone-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+  background: transparent;
+  color: var(--color-ink-900);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.phone-input:focus {
+  outline: none;
+}
+
+/* ---------- city list ---------- */
+.city-list {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  max-height: 220px;
+  overflow-y: auto;
+  border-radius: 14px;
+  padding: 4px;
+  overscroll-behavior: contain;
+  animation: form-error-in 0.18s var(--ease-out);
+}
+.city-list li {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+  color: var(--color-ink-900);
+}
+.city-list li.is-active,
+.city-list li:hover {
+  background: var(--color-accent-tint);
+  color: var(--color-accent-strong);
+}
+
+/* ---------- terms box ---------- */
+.terms-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.terms-check input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.terms-box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 7px;
+  border: 1.5px solid var(--color-ink-300);
+  background: var(--color-surface);
+  color: transparent;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.terms-check input:checked + .terms-box {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+  transform: scale(1.06);
+}
+.terms-check input:focus-visible + .terms-box {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eye-lid,
+  .eye-pupil,
+  .eye-slash,
+  .strength-track span,
+  .rule-dot,
+  .terms-box {
+    transition: none;
+    animation: none;
+  }
+}

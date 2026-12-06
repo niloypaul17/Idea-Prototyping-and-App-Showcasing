@@ -1,4 +1,3 @@
-import { TestingNotice } from '../components/TestingNotice'
 import { useCallback, useEffect, useLayoutEffect, useState, type MouseEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { morphTo } from '../lib/morph'
@@ -112,7 +111,6 @@ export default function Landing() {
         arriveAngle={back?.angle}
       />
       {/* in testing: registration is closed (src/lib/testing.ts) */}
-      <TestingNotice page="welcome" delay={900} />
     </div>
   )
 }

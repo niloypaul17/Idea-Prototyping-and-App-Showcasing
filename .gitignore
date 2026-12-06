@@ -35,3 +35,10 @@ dist-ssr/
 
 # raw output of npm run security (may hold file paths and redacted findings)
 security-reports/
+
+# Team notes and working files: kept on this PC only (owner, 7 Dec)
+planning/
+CLAUDE.md
+ICRPSET_SUBMISSION.txt
+docs/superpowers/
+security-reports/

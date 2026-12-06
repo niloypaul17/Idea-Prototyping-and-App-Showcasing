@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { Session } from '@supabase/supabase-js'
 import { PUBLIC_PROFILE, supabase } from '../lib/supabase'
 import type { Circle, Profile } from '../types'
+import { applyAccent } from '../lib/accent'
 
 // Everything the app needs to know about "me": login, profile, circles and the circle in view.
 interface SessionState {
@@ -16,6 +17,18 @@ interface SessionState {
   isAppAdmin: boolean
   adminCircleIds: string[]
   banned: boolean
+  /** my private details (birth date, mobile, city, terms, CV, theme); null = not given yet */
+  privateProfile: PrivateProfile | null
+}
+
+export interface PrivateProfile {
+  birth_date: string
+  phone: string
+  city: string
+  terms_version: string
+  cv_path: string | null
+  theme: string
+  email_updates: boolean
 }
 
 interface AdminStatus {
@@ -36,6 +49,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [circles, setCircles] = useState<Circle[]>([])
   const [admin, setAdmin] = useState<AdminStatus>(NO_ADMIN)
+  const [privateProfile, setPrivateProfile] = useState<PrivateProfile | null>(null)
   const [circleId, setCircleIdState] = useState<string | null>(() =>
     localStorage.getItem(CIRCLE_KEY),
   )
@@ -45,10 +59,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setProfile(null)
       setCircles([])
       setAdmin(NO_ADMIN)
+      setPrivateProfile(null)
       setLoadedFor(null)
       return
     }
-    const [p, credits, c, a] = await Promise.all([
+    const [p, credits, c, a, pp] = await Promise.all([
       supabase.from('profiles').select(PUBLIC_PROFILE).eq('id', s.user.id).single(),
       // my balance is private to me: only this function returns it
       supabase.rpc('my_credits'),
@@ -59,10 +74,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         .eq('circle_members.user_id', s.user.id)
         .order('name'),
       supabase.rpc('my_admin_status'),
+      // only I (and main admins) can read this row
+      supabase
+        .from('profile_private')
+        .select('birth_date, phone, city, terms_version, cv_path, theme, email_updates')
+        .eq('user_id', s.user.id)
+        .maybeSingle(),
     ])
     setProfile(p.data ? { ...p.data, credits: credits.data ?? 0 } : null)
     setCircles(c.data ?? [])
     setAdmin((a.data as AdminStatus | null) ?? NO_ADMIN)
+    setPrivateProfile((pp.data as PrivateProfile | null) ?? null)
+    applyAccent((pp.data as PrivateProfile | null)?.theme)
     setLoadedFor(s.user.id)
   }, [])
 
@@ -102,6 +125,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         isAppAdmin: admin.app_admin,
         adminCircleIds: admin.circles,
         banned: admin.banned,
+        privateProfile,
       }}
     >
       {children}

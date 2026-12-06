@@ -149,7 +149,7 @@ create table public.presence (
   updated_at timestamptz not null default now()
 );
 
--- Log of AI calls: used for the per-user rate limit, the cache and the ICRPSET evaluation.
+-- Log of AI calls: used for the per-user rate limit, the cache and the AI evaluation.
 create table public.ai_requests (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,

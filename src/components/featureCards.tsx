@@ -54,7 +54,7 @@ export const FEATURES: Feature[] = [
     icon: Route,
     label: 'On your way',
     title: 'Help from someone already passing',
-    line: 'Niloy walks past the library on the way to class.',
+    line: 'Rafi walks past the library on the way to class.',
     scene: RouteScene,
   },
   {

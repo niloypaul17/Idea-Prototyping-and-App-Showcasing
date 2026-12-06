@@ -49,7 +49,7 @@ export function RouteScene() {
         <circle cx="118" cy="56" r="7" fill="var(--color-accent)" fillOpacity="0.15" />
         <circle cx="118" cy="56" r="3.5" fill="var(--color-accent)" />
       </svg>
-      {/* Niloy walking along the route */}
+      {/* Rafi walking along the route */}
       <span
         className="fx-walk absolute left-0 top-0 size-3 rounded-full border-2 border-surface bg-ink-900 shadow"
         style={{ offsetPath: `path("${route}")` }}
@@ -138,7 +138,7 @@ export function CreditsScene() {
         className="fx-rise mt-2 flex items-center justify-between rounded-xl bg-surface px-3 py-2 text-[12px] shadow-sm"
         style={d(1000)}
       >
-        <span className="text-ink-700">Walked Arnob to Kuratoli</span>
+        <span className="text-ink-700">Walked Tanvir to Kuratoli</span>
         <span className="tabular-nums font-medium text-accent-strong">+1</span>
       </p>
     </div>
@@ -153,7 +153,7 @@ export function ProofScene() {
           NP
         </span>
         <div>
-          <p className="text-[13px] font-medium text-ink-950">Niloy Paul</p>
+          <p className="text-[13px] font-medium text-ink-950">Rafi Hasan</p>
           <p className="tabular-nums text-[11px] text-ink-500">14 helps · 4.9 rating</p>
         </div>
       </div>
@@ -181,8 +181,8 @@ export function BloodScene() {
         Urgent · O+ · Square Hospital
       </p>
       {[
-        ['Niloy Paul', '1.2 km'],
-        ['Arnob Sarker', '2.0 km'],
+        ['Rafi Hasan', '1.2 km'],
+        ['Tanvir Ahmed', '2.0 km'],
       ].map(([name, km], i) => (
         <p
           key={name}
@@ -275,7 +275,7 @@ export function TwinsScene() {
         <circle cx="200" cy="66" r="4.5" fill="var(--color-accent)" />
       </svg>
       <span className="absolute left-3 top-1 text-[11px] text-ink-500">You · Bashundhara</span>
-      <span className="absolute bottom-1 left-3 text-[11px] text-ink-500">Arnob · Bashundhara</span>
+      <span className="absolute bottom-1 left-3 text-[11px] text-ink-500">Tanvir · Bashundhara</span>
       <span
         className="fx-pop absolute right-2 top-[78px] rounded-md bg-surface px-2 py-1 text-[11px] font-medium text-ink-700 shadow-sm"
         style={d(1100)}
@@ -318,7 +318,7 @@ export function GamesScene() {
 
 export function ActiveScene() {
   const rows: [string, string][] = [
-    ['You are helping Arnob', 'Charger to the library'],
+    ['You are helping Tanvir', 'Charger to the library'],
     ['Relay leg to carry', 'Kuril to Kuratoli'],
   ]
   return (
@@ -391,7 +391,7 @@ export function ToursScene() {
             {n}
           </span>
         ))}
-        <span className="text-[11px] text-ink-500">Niloy and Arnob are going</span>
+        <span className="text-[11px] text-ink-500">Rafi and Tanvir are going</span>
       </div>
     </div>
   )

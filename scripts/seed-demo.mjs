@@ -107,8 +107,8 @@ for (const [key, t] of Object.entries(trips)) {
 // Main admins (demo accounts until the team's real emails replace them in app_admins), and a circle
 // admin for AIUB Campus so the circle admin screen can be shown: Nusrat.
 const adminPeople = [
-  { email: 'arnob.admin@haatmilao.test', name: 'Arnob Sarker Supta' },
-  { email: 'niloy.admin@haatmilao.test', name: 'Niloy Paul' },
+  { email: 'admin.one@haatmilao.test', name: 'Haatmilao Admin' },
+  { email: 'admin.two@haatmilao.test', name: 'Support Admin' },
 ]
 const admins = []
 for (const a of adminPeople) {

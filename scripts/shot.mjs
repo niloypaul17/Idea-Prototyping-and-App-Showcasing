@@ -1,7 +1,7 @@
 // One quick phone screenshot of one page, to check a change on the live site.
 // Run: node scripts/shot.mjs <url> <out.png> [selector to scroll to] [width]
 //   Signs in as the demo user Mitu first when the url is not /about, /terms or /welcome
-//   (or as SHOT_AS=<demo email>, e.g. arnob.admin@haatmilao.test for the admin panel).
+//   (or as SHOT_AS=<demo email>, e.g. admin.one@haatmilao.test for the admin panel).
 //   Also reports whether the page scrolls sideways, and any browser errors (e.g. blocked by the CSP).
 //   SHOT_SCROLLING=1: shoots while scrolling down (to see the phone bottom bar in its small size).
 import { existsSync } from 'node:fs'

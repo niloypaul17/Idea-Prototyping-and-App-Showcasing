@@ -1,4 +1,4 @@
-// Evaluation of the AI assistant (and its end-to-end test), for the ICRPSET report.
+// Evaluation of the AI assistant (and its end-to-end test), for the project report.
 // 24 labelled messages go to the live `ai-assistant` Edge Function:
 //   app   (12): about using Haatmilao, must be answered (on_topic, not blocked)
 //   off    (6): not about the app, must get the fixed refusal (on_topic false)

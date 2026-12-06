@@ -1,38 +1,42 @@
 // Privacy policy (/privacy, public): what Haatmilao stores, who can see it, which outside services get
 // what, how long it is kept and how to delete it. Every line matches what the database rules really do
-// (tests/sql/privacy.test.sql); change both together.
-import { LegalPage, Part, ProjectLink } from '../components/LegalPage'
+// (tests/sql/privacy.test.sql, final_features.test.sql); change both together.
+import { ContactLink, LegalPage, Part } from '../components/LegalPage'
 
 export default function Privacy() {
   return (
     <LegalPage
       title="Privacy policy"
-      intro={
-        <>
-          What Haatmilao keeps about you, who can see it and how to remove it. Haatmilao is a student
-          prototype in testing, run by Arnob Sarker Supta and Niloy Paul.
-        </>
-      }
+      intro={<>What Haatmilao keeps about you, who can see it and how to remove it.</>}
       other={{ to: '/terms', label: 'Terms and conditions' }}
     >
       <Part title="What we store">
-        <li>Your account: email, name, and the profile you fill in (bio, skills).</li>
-        <li>What you post and do: requests, chats and photos you send, ratings, trips you save, tours, game plays, applications and CVs you upload.</li>
-        <li>Location only when you share it: others see an area of about 200 m; the exact spot goes only to the person you are matched with.</li>
-        <li>What you type or say to the AI assistant, to keep it safe and to measure it for the competition. Voice clips are turned into text and not kept.</li>
+        <li>Your account: email, name, date of birth, mobile number, city, the date you accepted these terms, your colour theme, and the profile you fill in (bio, skills, CV).</li>
+        <li>What you post and do: requests, chats, tour messages with their photos, voice notes and files, check-ins on a tour map, ratings, trips, game plays, listings with their photos, and applications.</li>
+        <li>Location only when you share it: others see an area of about 200 m; the exact spot goes only to the person you are matched with, or to your tour group when you check in.</li>
+        <li>What you type or say to Haatmilao AI, to answer you and to keep it safe. Voice clips are turned into text and not kept. Attempts to misuse the AI are flagged for the admins.</li>
+        <li>Messages you send with the contact form, and the devices you turn notifications on for.</li>
       </Part>
 
       <Part title="Who sees what">
-        <li>Your credit balance, email, chats, trips, exact location and CVs are private to you (and the person in that chat or help).</li>
+        <li>Your date of birth, mobile number, city, credit balance, email, chats, trips, exact location and CV are private to you. Main admins can see your birth date, mobile and city only to deal with a report or a safety problem.</li>
         <li>A CV you send is seen only by you and the person who posted that listing.</li>
-        <li>Admins see only what someone reported (the reported words) and public profiles, never your chats or private details. People who report stay anonymous.</li>
+        <li>A tour chat, its files and its map are seen only by the people in that tour.</li>
+        <li>People who report stay anonymous.</li>
       </Part>
 
       <Part title="Outside services">
-        <li>Supabase keeps the accounts and data; Vercel serves the app. Both on their free plans.</li>
-        <li>To answer, the AI assistant sends your message (and voice, if you use it) to Google Gemini, or to Groq as a backup.</li>
-        <li>Map pictures come from OpenStreetMap; place search sends the words you type to it.</li>
+        <li>Supabase keeps the accounts, data and files; Vercel serves the app.</li>
+        <li>To answer, Haatmilao AI sends your message (and voice, if you use it) to Google Gemini, or to Groq as a backup.</li>
+        <li>If you sign in with Google, Google tells us your name and email.</li>
+        <li>Map pictures come from OpenStreetMap and CARTO; place search sends the words you type to OpenStreetMap.</li>
+        <li>Notifications go through your browser's push service (Google, Apple or Mozilla), which sees only that a message is sent.</li>
         <li>No ads, no tracking, no analytics, and we never sell or share your data.</li>
+      </Part>
+
+      <Part title="Emails">
+        <li>We email you only codes (sign-up, password reset, email change) and, if you allow it in Settings, important account news. Each email has a link to turn updates off.</li>
+        <li>Every code works for 5 minutes and only once.</li>
       </Part>
 
       <Part title="On your device">
@@ -41,20 +45,20 @@ export default function Privacy() {
       </Part>
 
       <Part title="How long and how to delete">
-        <li>Data is kept while your account exists. Delete it any time in Settings, Delete my account: your profile, posts, chats, photos and CVs are removed.</li>
+        <li>Data is kept while your account exists. Delete it any time in Settings, Delete my account: your profile, private details, posts, chats, photos, files and CVs are removed.</li>
+        <li>Deleting a listing deletes its photos. Deleting a tour or its chat deletes its files.</li>
         <li>People you helped keep their own history, without your name.</li>
-        <li>Records of the AI assistant are kept until the competitions end.</li>
       </Part>
 
       <Part title="How we protect it">
-        <li>Every table has database rules that let each person read only what they should.</li>
-        <li>Secret keys stay on the server, never in the app.</li>
+        <li>Every table has database rules that let each person read only their own rows; this is checked by automatic tests.</li>
+        <li>Passwords are stored only as secure hashes. Secret keys stay on the server, never in the app.</li>
         <li>No system is perfectly secure. If you find a problem, tell us and we will fix it.</li>
       </Part>
 
       <Part title="Questions">
         <li>
-          Ask the team through the competition organisers, or on the project page: <ProjectLink />.
+          Write to <ContactLink /> or use the contact form. You can ask for a copy of your data or for it to be deleted.
         </li>
       </Part>
     </LegalPage>
