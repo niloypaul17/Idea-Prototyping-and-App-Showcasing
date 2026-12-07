@@ -1,4 +1,5 @@
-// Files tab: every photo, voice note and file sent in the tour chat, newest first. They are stored
+// Files tab: every photo, voice note and file sent in the tour chat, newest first. Tap one to see it
+// full screen and download or share it (tickets too; "My tickets" in the + menu opens the Tickets filter). They are stored
 // locked (end-to-end encrypted) and opened on this phone. Deleting the chat deletes them too.
 import { useEffect, useState } from 'react'
 import { FileText, ImageIcon, Mic, Ticket } from 'lucide-react'
@@ -7,14 +8,16 @@ import type { TourLock } from '../../lib/e2ee'
 import { timeAgo } from '../../lib/format'
 import { EmptyState } from '../ui'
 import { openChatFile, type TourMessage } from './TourChat'
+import { FileViewer, type OpenedFile } from './FileViewer'
 
 type Kind = 'all' | 'image' | 'voice' | 'file' | 'ticket'
 
-export function TourFiles({ tourId, lock }: { tourId: string; lock: TourLock | null }) {
+export function TourFiles({ tourId, lock, show }: { tourId: string; lock: TourLock | null; show?: string | null }) {
   const [rows, setRows] = useState<TourMessage[] | null>(null)
   const [names, setNames] = useState<Record<string, string>>({})
   const [thumbs, setThumbs] = useState<Record<string, string>>({})
-  const [kind, setKind] = useState<Kind>('all')
+  const [kind, setKind] = useState<Kind>(show === 'ticket' ? 'ticket' : 'all')
+  const [viewing, setViewing] = useState<OpenedFile | null>(null)
   const [msg, setMsg] = useState('')
 
   useEffect(() => {
@@ -53,12 +56,7 @@ export function TourFiles({ tourId, lock }: { tourId: string; lock: TourLock | n
     setMsg('')
     const url = thumbs[m.id] ?? (await openChatFile(lock, m))
     if (!url) return setMsg('This file could not be opened on this device.')
-    const a = document.createElement('a')
-    a.href = url
-    if (m.kind === 'image') a.target = '_blank'
-    else a.download = names[m.id] ?? 'file'
-    a.rel = 'noopener'
-    a.click()
+    setViewing({ url, name: names[m.id] ?? (m.kind === 'image' ? 'photo.jpg' : 'file'), mime: m.mime ?? 'application/octet-stream', ticket: m.tag === 'ticket' })
   }
 
   if (rows === null) return <p className="py-6 text-center text-sm text-ink-500">Loading files…</p>
@@ -73,6 +71,7 @@ export function TourFiles({ tourId, lock }: { tourId: string; lock: TourLock | n
 
   return (
     <div className="space-y-3">
+      {viewing && <FileViewer file={viewing} onClose={() => setViewing(null)} />}
       <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4" role="group" aria-label="Show">
         {FILTERS.map((f) => (
           <button

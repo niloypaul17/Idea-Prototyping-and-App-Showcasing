@@ -19,7 +19,9 @@ import {
   ChevronRight,
   Copy,
   FolderOpen,
+  ImagePlus,
   Info,
+  LoaderCircle,
   Map as MapIcon,
   MapPin,
   Palette,
@@ -35,6 +37,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react'
+import { clearWallpaper, setWallpaper, useWallpaper } from '../lib/chatWallpaper'
 import { TourChat, useTourLock } from '../components/tour/TourChat'
 import { CallScreen } from '../components/tour/CallScreen'
 import { TourFiles } from '../components/tour/TourFiles'
@@ -174,7 +177,8 @@ export default function Tour() {
   const canEdit = isOwner || mine?.role === 'moderator'
   const canCall = Boolean(lock?.version) && tour.status !== 'cancelled'
 
-  async function tray(a: 'code' | 'share' | 'games') {
+  async function tray(a: 'code' | 'share' | 'games' | 'tickets') {
+    if (a === 'tickets') return setParams({ tab: 'files', show: 'ticket' })
     if (a === 'games') return navigate('/games')
     if (a === 'code') return setCodeOpen(true)
     const note = await shareInvite(tour!)
@@ -273,7 +277,7 @@ export default function Tour() {
             )}
             {panel === 'look' && <LookPanel tour={tour} onSaved={(t) => setTour((x) => (x ? { ...x, ...t } : x))} />}
             {panel === 'map' && <TourMap tour={tour} me={me} canEdit={canEdit} names={names} onChanged={load} />}
-            {panel === 'files' && <TourFiles tourId={tour.id} lock={lock} />}
+            {panel === 'files' && <TourFiles tourId={tour.id} lock={lock} show={params.get('show')} />}
             {panel === 'plan' && <PlanTab tour={tour} items={items} me={me} act={act} />}
             {panel === 'check' && <CheckTab tour={tour} items={items} members={members} names={names} act={act} />}
             {panel === 'costs' && <CostsTab tour={tour} costs={costs} members={members} names={names} me={me} act={act} />}
@@ -429,6 +433,58 @@ function SettingsPanel({
   )
 }
 
+// My own photo behind this chat. Kept only on this phone, so nobody else sees it and nothing is uploaded.
+function WallpaperPicker({ tourId }: { tourId: string }) {
+  const wall = useWallpaper(tourId)
+  const input = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  return (
+    <section>
+      <h3 className="mb-1 text-sm font-semibold text-ink-950">Your photo</h3>
+      <p className="mb-2 text-xs text-ink-500">Put one of your photos behind this chat. Only on this phone; it is not sent to anyone.</p>
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => input.current?.click()}
+          className="chat-bg-preview grid w-20! shrink-0 place-items-center overflow-hidden text-ink-500"
+          style={wall ? { background: `url("${wall}") center / cover` } : undefined}
+          aria-label={wall ? 'Change the chat photo' : 'Choose a chat photo'}
+        >
+          {!wall && (busy ? <LoaderCircle size={18} className="animate-spin" /> : <ImagePlus size={20} strokeWidth={1.6} />)}
+        </button>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <button type="button" className="font-medium text-accent-strong" disabled={busy} onClick={() => input.current?.click()}>
+            {wall ? 'Change photo' : 'Choose a photo'}
+          </button>
+          {wall && (
+            <button type="button" className="text-ink-500 hover:text-urgent" onClick={() => clearWallpaper(tourId)}>
+              Remove
+            </button>
+          )}
+        </div>
+      </div>
+      {error && <p className="mt-1 text-xs text-urgent">{error}</p>}
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0]
+          e.target.value = ''
+          if (!f) return
+          setBusy(true)
+          setError('')
+          setWallpaper(tourId, f)
+            .catch((err: Error) => setError(err.message))
+            .finally(() => setBusy(false))
+        }}
+      />
+    </section>
+  )
+}
+
 // The chat's background and one-tap emoji, shared by everyone in the tour.
 function LookPanel({ tour, onSaved }: { tour: TourT; onSaved: (t: Partial<TourT>) => void }) {
   const [error, setError] = useState('')
@@ -465,6 +521,7 @@ function LookPanel({ tour, onSaved }: { tour: TourT; onSaved: (t: Partial<TourT>
           })}
         </div>
       </section>
+      <WallpaperPicker tourId={tour.id} />
       <section>
         <h3 className="mb-2 text-sm font-semibold text-ink-950">One-tap emoji</h3>
         <p className="mb-2 text-xs text-ink-500">The button next to the message box sends it with one tap.</p>

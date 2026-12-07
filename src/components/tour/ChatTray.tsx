@@ -11,6 +11,7 @@ import {
   Pin,
   Share2,
   Ticket,
+  TicketPlus,
   Users,
   Wallet,
 } from 'lucide-react'
@@ -27,6 +28,7 @@ export type TrayAction =
   | 'pinned'
   | 'people'
   | 'ticket'
+  | 'tickets'
   | 'document'
 
 const TILES: { id: TrayAction; label: string; icon: typeof MapIcon }[] = [
@@ -40,7 +42,8 @@ const TILES: { id: TrayAction; label: string; icon: typeof MapIcon }[] = [
   { id: 'files', label: 'Files', icon: FolderOpen },
   { id: 'pinned', label: 'Pinned', icon: Pin },
   { id: 'people', label: 'People', icon: Users },
-  { id: 'ticket', label: 'Send a ticket', icon: Ticket },
+  { id: 'tickets', label: 'My tickets', icon: Ticket },
+  { id: 'ticket', label: 'Send a ticket', icon: TicketPlus },
   { id: 'document', label: 'Send a file', icon: FileText },
 ]
 

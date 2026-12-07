@@ -185,6 +185,37 @@ try {
   const head = Buffer.from(await blob.arrayBuffer()).subarray(0, 8)
   ok(!head.equals(png.subarray(0, 8)) && files[0].file_path.endsWith('.bin'), 'the stored photo is locked bytes, not a PNG')
 
+  // a ticket: Mitu sends a PDF marked as a ticket; Rafi opens it full screen and downloads it
+  await pm.getByRole('button', { name: /^More/ }).click()
+  const [chooser] = await Promise.all([pm.waitForEvent('filechooser'), pm.getByRole('menuitem', { name: 'Send a ticket' }).click()])
+  await chooser.setFiles({ name: 'bus-ticket.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 test ticket %%EOF') })
+  await pr.locator('.chat-bubble', { hasText: 'bus-ticket.pdf' }).locator('.chat-tag').waitFor({ timeout: 60000 })
+  ok(true, 'the ticket arrives marked "Ticket"')
+  await pr.locator('.chat-file', { hasText: 'bus-ticket.pdf' }).click()
+  await pr.getByRole('dialog', { name: 'Ticket' }).waitFor({ timeout: 20000 })
+  await pr.screenshot({ path: `${shots}/tour-chat-ticket.png` })
+  const [dl] = await Promise.all([pr.waitForEvent('download'), pr.getByRole('button', { name: 'Download' }).click()])
+  ok(dl.suggestedFilename() === 'bus-ticket.pdf', 'Rafi sees the ticket full screen and downloads it (bus-ticket.pdf)')
+  await pr.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+  await pr.getByRole('button', { name: /^More/ }).click()
+  await pr.getByRole('menuitem', { name: 'My tickets' }).click()
+  await pr.getByRole('button', { name: 'Tickets', pressed: true }).waitFor({ timeout: 20000 })
+  await pr.locator('.tour-file-tile', { hasText: 'Ticket' }).first().click()
+  await pr.getByRole('dialog', { name: 'Ticket' }).waitFor({ timeout: 20000 })
+  ok(true, '"My tickets" lists the tickets; one tap opens it again')
+  await pr.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+
+  // a photo behind the chat, only on Mitu's phone
+  await pm.goto(`${base}/tours/${tourId}?tab=look`)
+  const [pick] = await Promise.all([pm.waitForEvent('filechooser'), pm.getByRole('button', { name: 'Choose a photo' }).click()])
+  await pick.setFiles({ name: 'wall.png', mimeType: 'image/png', buffer: png })
+  await pm.getByRole('button', { name: 'Change photo' }).waitFor({ timeout: 20000 })
+  await pm.goto(`${base}/tours/${tourId}`)
+  await pm.waitForFunction(() => { const t = document.querySelector('.chat-thread'); return !!t && getComputedStyle(t).backgroundImage.includes('data:image/jpeg') }, null, { timeout: 20000 })
+  await pm.screenshot({ path: `${shots}/tour-chat-wallpaper.png` })
+  const rafiBg = await pr.evaluate(() => getComputedStyle(document.querySelector('.chat-thread')).backgroundImage)
+  ok(!rafiBg.includes('data:image'), "Mitu's own chat photo shows only on her phone, not on Rafi's")
+
   // Rafi leaves: Mitu's phone makes key version 2, which Rafi's device never receives
   await rafi.from('tour_members').delete().eq('tour_id', tourId).eq('user_id', rafiId)
   await pm.reload()
@@ -194,6 +225,11 @@ try {
   await pm.getByText('after Rafi left').waitFor({ timeout: 15000 })
   const { data: last } = await mitu.from('tour_messages').select('body').eq('tour_id', tourId)
     .order('created_at', { ascending: false }).limit(1)
+  if (!last[0].body.startsWith('e2e1:2:')) {
+    const { data: recent } = await mitu.from('tour_messages').select('kind, body, created_at').eq('tour_id', tourId).order('created_at', { ascending: false }).limit(4)
+    const { data: t } = await mitu.from('tours').select('key_version, key_rotate').eq('id', tourId).single()
+    console.log('  debug', JSON.stringify(t), recent.map((r) => `${r.kind}:${r.body.slice(0, 9)}`).join(' | '))
+  }
   ok(last[0].body.startsWith('e2e1:2:'), 'a new key (version 2) is used after someone left')
   const { data: rafiKeys } = await rafi.from('tour_keys').select('version').eq('tour_id', tourId)
   ok(!rafiKeys.some((k) => k.version === 2), 'Rafi\'s device has no copy of the new key')

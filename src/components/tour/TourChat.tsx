@@ -9,6 +9,8 @@
 //   @name mentions a member, @everyone tells all, @haatmilaoai asks Haatmilao AI (that one message is
 //   sent to the AI; its answers are marked "not encrypted"). Mentions send a notification without text.
 // Live through Supabase Realtime.
+import { FileViewer, type OpenedFile } from './FileViewer'
+import { useWallpaper } from '../../lib/chatWallpaper'
 import {
   useCallback,
   useEffect,
@@ -171,7 +173,7 @@ export function TourChat({
   pinnedOpen: boolean
   onOpen: (t: TourTabId | 'pinned' | null) => void
   /** tray tiles that are not about sending: invite code, share, games */
-  onTray: (a: 'code' | 'share' | 'games') => void
+  onTray: (a: 'code' | 'share' | 'games' | 'tickets') => void
   onCall: (kind: CallKind) => void
   /** the header's call buttons start a call through this (the locked call message goes first) */
   callRef: { current: ((kind: CallKind) => void) | null }
@@ -188,6 +190,7 @@ export function TourChat({
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [ticket, setTicket] = useState(false)
+  const [viewing, setViewing] = useState<OpenedFile | null>(null)
   const [panel, setPanel] = useState<'' | 'tray' | 'emoji'>('')
   const [replyTo, setReplyTo] = useState<TourMessage | null>(null)
   const [menuFor, setMenuFor] = useState<string | null>(null)
@@ -205,6 +208,13 @@ export function TourChat({
   const cancelled = tour.status === 'cancelled'
   const canSend = Boolean(lock?.version) && !cancelled
   const bg = CHAT_BACKGROUNDS.find((b) => b.id === tour.chat_bg) ?? CHAT_BACKGROUNDS[0]
+  // my own photo background (this phone only) wins over the shared theme; a soft shade keeps text readable
+  const wall = useWallpaper(tour.id)
+  const threadBg = wall
+    ? `linear-gradient(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.3)), url("${wall}") center / cover no-repeat`
+    : bg.css === 'transparent'
+      ? undefined
+      : bg.css
   const quickEmoji = tour.chat_emoji || '👍'
 
   const people = useMemo(
@@ -615,16 +625,12 @@ export function TourChat({
     const url = await openChatFile(lock, m)
     setBusy('')
     if (!url) return setError('This file could not be opened on this device.')
-    const a = document.createElement('a')
-    a.href = url
-    a.download = opened[m.id]?.n ?? 'file'
-    a.click()
-    window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    setViewing({ url, name: opened[m.id]?.n ?? 'file', mime: m.mime ?? 'application/octet-stream', ticket: m.tag === 'ticket' })
   }
 
   function tray(a: TrayAction) {
     setPanel('')
-    if (a === 'code' || a === 'share' || a === 'games') return onTray(a)
+    if (a === 'code' || a === 'share' || a === 'games' || a === 'tickets') return onTray(a)
     if (a === 'pinned') return onOpen('pinned')
     if (a === 'ticket') {
       setTicket(true)
@@ -648,6 +654,7 @@ export function TourChat({
 
   return (
     <div className="chat-body">
+      {viewing && <FileViewer file={viewing} onClose={() => setViewing(null)} />}
       {latestPin && (
         <button type="button" className="chat-pinbar" onClick={() => onOpen('pinned')}>
           <Pin size={15} strokeWidth={2} aria-hidden className="shrink-0 text-accent-strong" />
@@ -663,8 +670,8 @@ export function TourChat({
       <div
         ref={scroller}
         onScroll={onScroll}
-        className={`chat-thread ${bg.dark ? 'is-dark-bg' : ''}`}
-        style={{ background: bg.css === 'transparent' ? undefined : bg.css }}
+        className={`chat-thread ${bg.dark || wall ? 'is-dark-bg' : ''}`}
+        style={{ background: threadBg }}
         aria-live="polite"
       >
         <div className="chat-thread-inner">
@@ -769,7 +776,7 @@ export function TourChat({
                             className="chat-photo"
                             loading="lazy"
                             onLoad={() => stick.current && toEnd()}
-                            onClick={() => window.open(media[m.id]!, '_blank', 'noopener')}
+                            onClick={() => setViewing({ url: media[m.id]!, name: o?.n ?? 'photo.jpg', mime: m.mime ?? 'image/jpeg', ticket: m.tag === 'ticket' })}
                           />
                         ) : (
                           <span className="chat-photo chat-photo-wait" aria-label="Opening photo" />
