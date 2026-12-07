@@ -1,9 +1,10 @@
 // Live check of Tours: node scripts/e2e-tours.mjs <base> <out dir>
-// Mitu plans a tour, adds a plan item, a checklist item and a cost, screenshots each tab at
-// 390 and 1440 px, opens the invite link as Rafi (preview only, no join), then deletes the tour.
+// Mitu plans a tour (destination from the Bangladesh list), then in the chat's panels adds a plan item,
+// a checklist item and a cost, screenshots them at 390 and 1440 px, opens the invite link as Rafi
+// (preview only, no join), then deletes the tour from People.
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright-core'
-import { loadEnv } from './lib/env.mjs'
+import { loadEnv, demoUser } from './lib/env.mjs'
 
 const env = loadEnv()
 const [base = 'https://haatmilao.vercel.app', out = 'shots-tours'] = process.argv.slice(2)
@@ -26,13 +27,12 @@ try {
   await signIn(page, 'mitu')
   await page.waitForTimeout(1200)
   await page.screenshot({ path: `${out}/home-390.png`, fullPage: true })
-  await page.locator('.dash-quick a[href="/tours"]').click()
-  await page.waitForURL(`${base}/tours`)
+  await page.goto(`${base}/tours`)
   await page.waitForTimeout(800)
   await page.screenshot({ path: `${out}/list-390.png` })
   await page.click('text=Plan a tour')
   await page.fill('input[placeholder="Sajek weekend"]', 'E2E test tour')
-  await page.fill('input[placeholder="Sajek Valley"]', 'Sajek Valley')
+  await page.getByRole('combobox', { name: 'Pick a place' }).selectOption({ index: 1 })
   const dates = page.locator('input[type=date]')
   await dates.nth(0).fill(tomorrow)
   await dates.nth(1).fill(tomorrow)
@@ -40,38 +40,41 @@ try {
   await page.click('button:has-text("Create tour")')
   await page.waitForURL(/\/tours\/[0-9a-f-]{36}$/)
   tourUrl = page.url()
+  const panel = page.locator('.chat-panel')
 
-  await page.fill('input[placeholder="Bus leaves from Kalabagan"]', 'Bus leaves from Kalabagan')
-  await page.fill('input[aria-label=Time]', '07:30')
-  await page.click('button:has-text("Add")')
-  await page.waitForSelector('text=07:30')
+  await page.goto(`${tourUrl}?tab=plan`)
+  await panel.locator('input[placeholder="Bus leaves from Kalabagan"]').fill('Bus leaves from Kalabagan')
+  await panel.locator('input[aria-label=Time]').fill('07:30')
+  await panel.locator('button:has-text("Add")').click()
+  await panel.locator('text=07:30').first().waitFor()
   await page.screenshot({ path: `${out}/plan-390.png`, fullPage: true })
+  console.log('✔ plan item added')
 
-  await page.click('role=tab[name=Checklist]')
-  await page.fill('input[placeholder="Power bank"]', 'Power bank')
-  await page.click('button:has-text("Add")')
-  await page.waitForSelector('role=checkbox[name="Power bank"]')
-  await page.click('role=checkbox[name="Power bank"]')
+  await page.goto(`${tourUrl}?tab=check`)
+  await panel.locator('input[placeholder="Power bank"]').fill('Power bank')
+  await panel.locator('button:has-text("Add")').click()
+  await panel.locator('role=checkbox[name="Power bank"]').click()
   await page.waitForTimeout(800)
   await page.screenshot({ path: `${out}/check-390.png`, fullPage: true })
+  console.log('✔ checklist item added and ticked')
 
-  await page.click('role=tab[name=Costs]')
-  await page.fill('input[placeholder="Bus tickets"]', 'Bus tickets')
-  await page.fill('input[aria-label="Amount in taka"]', '1200')
-  await page.click('button:has-text("Add")')
-  await page.waitForSelector('text=Who paid what')
+  await page.goto(`${tourUrl}?tab=costs`)
+  await panel.locator('input[placeholder="Bus tickets"]').fill('Bus tickets')
+  await panel.locator('input[aria-label="Amount in taka"]').fill('1200')
+  await panel.locator('button:has-text("Add")').click()
+  await panel.locator('text=Who paid what').waitFor()
   await page.screenshot({ path: `${out}/costs-390.png`, fullPage: true })
+  console.log('✔ cost added, split shown')
 
-  await page.click('role=tab[name=People]')
-  await page.waitForTimeout(500)
-  await page.screenshot({ path: `${out}/people-390.png`, fullPage: true })
-  const code = (await page.locator('.font-mono.tracking-\\[0\\.2em\\]').first().textContent()).trim()
+  const { client: mitu } = await demoUser(env, { email: 'mitu.demo@haatmilao.test', name: 'Mitu Rahman' })
+  const { data: t } = await mitu.from('tours').select('invite_code').eq('id', tourUrl.split('/').pop()).single()
+  const code = t.invite_code
   console.log(`✔ tour made, code ${code}`)
 
   // wide screen, same tour
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.click('role=tab[name=Plan]')
-  await page.waitForTimeout(600)
+  await page.goto(`${tourUrl}?tab=plan`)
+  await page.waitForTimeout(1200)
   await page.screenshot({ path: `${out}/plan-1440.png` })
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
   console.log(`✔ 1440 px, horizontal scroll: ${overflow}`)
@@ -93,10 +96,9 @@ try {
   // clean up: Mitu deletes the test tour
   if (tourUrl) {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto(tourUrl)
-    await page.click('role=tab[name=People]')
-    await page.click('button:has-text("Delete tour")')
-    await page.click('button:has-text("Delete tour")')
+    await page.goto(`${tourUrl}?tab=people`)
+    await page.locator('.chat-panel button:has-text("Delete tour")').click()
+    await page.locator('.chat-panel button:has-text("Delete tour")').click()
     await page.waitForURL(`${base}/tours`)
     console.log('✔ test tour deleted')
   }
