@@ -9,6 +9,9 @@ paid in **time credits, never money**.
 **Live app:** https://haatmilao.vercel.app (installable on Android and iPhone; registration is closed during testing,
 judges get demo accounts)
 
+**Demo video (1 min 41 s):** [media/Haatmilao-demo.mp4](media/Haatmilao-demo.mp4): the real app on a 390 px phone
+screen, every feature, with original background music made in code. Recorded by `scripts/demo-video.mjs`.
+
 Built for **JARVIS 5.0** (AIUB Computer Club, Track 3: Peer Skill-Swap & Micro-Help Hub) and **ICRPSET 2026**
 Project Showcasing (IEEE RU Student Branch). **100% free stack:** free tiers only, no credit card anywhere.
 
