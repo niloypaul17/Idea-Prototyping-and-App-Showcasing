@@ -140,7 +140,3 @@ they are Supabase Edge Function secrets only.
 - Team, rules, accounts and every decision: [planning/PROJECT_DETAILS.md](planning/PROJECT_DETAILS.md)
 - Logo and brand files: [brand/README.md](brand/README.md)
 - Open-source parts and their licences: the in-app Terms page (`/terms`)
-
-## Team
-
-Niloy Paul (23-51773-2) · Arnob Sarker Supta (23-52080-2, ICRPSET)
