@@ -28,6 +28,7 @@ import { checkInToday } from '../lib/games'
 import { useCompactOnScroll } from '../hooks/useCompactOnScroll'
 import { useViewportHeight } from '../hooks/useViewportHeight'
 import { initials } from '../lib/format'
+import { avatarUrl } from '../lib/avatars'
 
 // Phone tabs. `fill`: the icon fills in when its tab is selected (outline otherwise), like Instagram;
 // icons made of open lines (Route) get a bolder stroke instead.
@@ -99,11 +100,13 @@ function TopBar() {
 }
 
 // Phones: a floating rounded glass bar at the bottom. Icon + short label; the selected tab turns green
-// and its icon fills in; Profile shows your initials; Ask is the dark square. While you scroll down it
+// and its icon fills in; Profile shows your photo (or initials); Ask is the dark square. While you scroll down it
 // shrinks (narrower, shorter, no labels) and it grows back when you scroll up or stop.
 function BottomNav() {
   const compact = useCompactOnScroll()
-  const name = useSession().profile?.full_name ?? ''
+  const me = useSession().profile
+  const name = me?.full_name ?? ''
+  const photo = avatarUrl(me?.avatar)
   return (
     <nav
       className={`app-bottom-nav ai-bounce-me fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-[1000] mx-auto w-[calc(100%-24px)] transition-[max-width] duration-300 ease-out motion-reduce:transition-none md:hidden ${
@@ -134,6 +137,12 @@ function BottomNav() {
                     <span className="btn-primary h-8 w-11 rounded-[10px] p-0">
                       <Icon size={18} strokeWidth={2} />
                     </span>
+                  ) : profile && photo ? (
+                    <img
+                      src={photo}
+                      alt=""
+                      className={`size-6 rounded-full object-cover ${isActive ? 'ring-2 ring-accent' : ''}`}
+                    />
                   ) : profile ? (
                     <span
                       className={`flex size-6 items-center justify-center rounded-full text-[10px] font-semibold ${

@@ -69,7 +69,7 @@ export default function Me() {
       <div className="rise-in space-y-4 px-4 pb-8">
         <Card className="p-4">
           <div className="flex items-center gap-3">
-            <Avatar name={profile.full_name} size={52} />
+            <Avatar name={profile.full_name} photo={profile.avatar} size={52} />
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-1 text-[17px] font-semibold text-ink-950">
                 <span className="truncate">{profile.full_name}</span>

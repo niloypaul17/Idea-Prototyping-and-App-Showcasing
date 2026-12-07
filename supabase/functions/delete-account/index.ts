@@ -63,6 +63,10 @@ Deno.serve(withCors(async (req) => {
     const cvs = (apps ?? []).map((a) => a.cv_path as string)
     if (cvs.length) await admin.storage.from('cvs').remove(cvs)
 
+    // the profile photo
+    const { data: photos } = await admin.storage.from('avatars').list(me)
+    if (photos?.length) await admin.storage.from('avatars').remove(photos.map((f) => `${me}/${f.name}`))
+
     const { data: posts } = await admin.from('posts').select('id').eq('author_id', me)
     for (const p of posts ?? []) {
       const { data: files } = await admin.storage.from('chat-photos').list(p.id)

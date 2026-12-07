@@ -1,4 +1,5 @@
 // Small building blocks shared by every screen, so spacing, radius and colour stay consistent.
+import { avatarUrl } from '../lib/avatars'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { LoaderCircle, TriangleAlert } from 'lucide-react'
 import { initials } from '../lib/format'
@@ -77,7 +78,21 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
   )
 }
 
-export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
+/** A round profile photo, or the initials when there is none. `photo` is a path in the avatars bucket. */
+export function Avatar({ name, size = 40, photo }: { name: string; size?: number; photo?: string | null }) {
+  const src = avatarUrl(photo)
+  if (src)
+    return (
+      <img
+        src={src}
+        alt=""
+        width={size}
+        height={size}
+        loading="lazy"
+        className="shrink-0 rounded-full bg-ink-100 object-cover"
+        style={{ width: size, height: size }}
+      />
+    )
   return (
     <span
       className="inline-flex shrink-0 items-center justify-center rounded-full bg-ink-100 font-medium text-ink-700"

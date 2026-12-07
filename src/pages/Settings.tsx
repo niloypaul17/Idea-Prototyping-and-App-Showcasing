@@ -2,13 +2,14 @@
 //   your information (name, skills, about) · appearance (light / dark / system) · circles ·
 //   about and impact · blocked people · sign out · delete account.
 // Profile (Me.tsx) shows who you are; this page is where you change it.
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ChevronRight, FileText, Info, Lock, LogOut, Mail, ShieldCheck, TriangleAlert, Users } from 'lucide-react'
+import { Camera, ChevronRight, LoaderCircle, FileText, Info, Lock, LogOut, Mail, ShieldCheck, TriangleAlert, Users } from 'lucide-react'
 import { leaveApp } from '../components/LeaveOverlay'
 import { supabase, errorText } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { Avatar, Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
+import { removeAvatar, setAvatar } from '../lib/avatars'
 import { AppearancePicker } from '../components/AppearancePicker'
 import { PushToggle } from '../components/PushToggle'
 import { PermissionsSettings } from '../components/PermissionsSheet'
@@ -217,6 +218,76 @@ function BlockedPeople() {
   )
 }
 
+// Profile photo: tap to pick one (cut to a square and made small on the phone), or remove it.
+function PhotoPicker() {
+  const { profile, refresh } = useSession()
+  const input = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  if (!profile) return null
+
+  async function run(job: () => Promise<unknown>) {
+    setBusy(true)
+    setError('')
+    try {
+      await job()
+      await refresh()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : errorText(e as { message: string }))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        type="button"
+        className="relative rounded-full"
+        aria-label={profile.avatar ? 'Change profile photo' : 'Add a profile photo'}
+        onClick={() => input.current?.click()}
+        disabled={busy}
+      >
+        <Avatar name={profile.full_name} photo={profile.avatar} size={64} />
+        <span className="absolute -right-0.5 -bottom-0.5 grid size-6 place-items-center rounded-full bg-accent text-white ring-2 ring-white">
+          {busy ? <LoaderCircle size={13} className="animate-spin" /> : <Camera size={13} strokeWidth={2} />}
+        </span>
+      </button>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium text-ink-950">Profile photo</p>
+        <p className="text-xs leading-4 text-ink-500">Shown next to your name. Made small before upload.</p>
+        <div className="mt-1 flex gap-3 text-sm">
+          <button type="button" className="font-medium text-accent-strong" disabled={busy} onClick={() => input.current?.click()}>
+            {profile.avatar ? 'Change' : 'Add photo'}
+          </button>
+          {profile.avatar && (
+            <button
+              type="button"
+              className="text-ink-500 hover:text-urgent"
+              disabled={busy}
+              onClick={() => void run(() => removeAvatar(profile.id, profile.avatar))}
+            >
+              Remove
+            </button>
+          )}
+        </div>
+        {error && <p className="mt-1 text-xs text-urgent">{error}</p>}
+      </div>
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0]
+          e.target.value = ''
+          if (f) void run(() => setAvatar(profile.id, profile.avatar, f))
+        }}
+      />
+    </div>
+  )
+}
+
 // Name, skills and about, always open for editing; Save is on only when something changed.
 function ProfileForm() {
   const { profile, refresh } = useSession()
@@ -264,6 +335,7 @@ function ProfileForm() {
 
   return (
     <Card className="space-y-3 p-4">
+      <PhotoPicker />
       <Field label="Name">
         <input
           className={inputClass}

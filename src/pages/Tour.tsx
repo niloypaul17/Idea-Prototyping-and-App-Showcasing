@@ -102,7 +102,7 @@ export default function Tour() {
   const load = useCallback(async () => {
     const [t, m, i, c] = await Promise.all([
       supabase.from('tours').select('*').eq('id', id).maybeSingle(),
-      supabase.from('tour_members').select('*, profiles(full_name)').eq('tour_id', id).order('joined_at'),
+      supabase.from('tour_members').select('*, profiles(full_name, avatar)').eq('tour_id', id).order('joined_at'),
       supabase.from('tour_items').select('*').eq('tour_id', id).order('created_at'),
       supabase.from('tour_costs').select('*').eq('tour_id', id).order('created_at'),
     ])
@@ -976,7 +976,7 @@ function PeopleTab({
             m.user_id !== me && (isOwner ? m.role !== 'owner' : myRole === 'moderator' && m.role === 'member')
           return (
             <div key={m.user_id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3">
-              <Avatar name={m.profiles?.full_name ?? names[m.user_id]} size={34} />
+              <Avatar name={m.profiles?.full_name ?? names[m.user_id]} photo={m.profiles?.avatar} size={34} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm text-ink-900">
                   {m.user_id === me ? 'You' : (m.profiles?.full_name ?? 'Someone')}

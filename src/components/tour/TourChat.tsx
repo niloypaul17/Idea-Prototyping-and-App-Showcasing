@@ -208,7 +208,7 @@ export function TourChat({
   const quickEmoji = tour.chat_emoji || '👍'
 
   const people = useMemo(
-    () => members.map((m) => ({ id: m.user_id, name: m.profiles?.full_name ?? 'Member' })),
+    () => members.map((m) => ({ id: m.user_id, name: m.profiles?.full_name ?? 'Member', photo: m.profiles?.avatar ?? null })),
     [members],
   )
   const handles = useMemo(() => handlesFor(people), [people])
@@ -739,7 +739,7 @@ export function TourChat({
               <div key={m.id} id={`m-${m.id}`}>
                 {sep}
                 <div className={`chat-row ${mine ? 'is-mine' : ''} ${lastOf ? 'is-last' : ''}`}>
-                  {!mine && (lastOf ? <Avatar name={nameOf(m.author_id)} size={28} /> : <span className="w-7 shrink-0" />)}
+                  {!mine && (lastOf ? <Avatar name={nameOf(m.author_id)} photo={people.find((p) => p.id === m.author_id)?.photo} size={28} /> : <span className="w-7 shrink-0" />)}
                   <div className="chat-col">
                     {!mine && firstOf && <p className="chat-who">{nameOf(m.author_id).split(' ')[0]}</p>}
                     {o?.r && (
@@ -1033,7 +1033,7 @@ export function TourChat({
               {pins.map((p) => (
                 <li key={p.id}>
                   <button type="button" className="chat-pin-item" onClick={() => void jumpTo(p.id)}>
-                    <Avatar name={nameOf(p.author_id)} size={30} />
+                    <Avatar name={nameOf(p.author_id)} photo={people.find((x) => x.id === p.author_id)?.photo} size={30} />
                     <span className="min-w-0 flex-1 text-left">
                       <span className="block text-xs font-medium text-ink-950">{nameOf(p.author_id)}</span>
                       <span className="block truncate text-sm text-ink-700">{preview(p)}</span>

@@ -26,7 +26,7 @@ export const supabase = createClient(
 // private (database column permissions), so never select '*' from profiles; my own balance comes
 // from rpc('my_credits').
 export const PUBLIC_PROFILE =
-  'id, full_name, bio, skills, verified, helps_given, rating_sum, rating_count, created_at'
+  'id, full_name, bio, skills, verified, helps_given, rating_sum, rating_count, created_at, avatar'
 
 // Supabase errors carry a readable message (our SQL functions raise friendly ones).
 export function errorText(error: unknown): string {

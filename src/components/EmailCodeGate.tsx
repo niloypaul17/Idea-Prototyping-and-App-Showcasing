@@ -4,7 +4,7 @@
 // the database marks the email as checked only for a session that really came from that code
 // (confirm_email_by_code checks how the session signed in).
 import { useEffect, useRef, useState } from 'react'
-import { LogOut } from 'lucide-react'
+import { LogOut, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { confirmEmailCode, sendEmailCode } from '../lib/auth'
 import { useSession } from '../hooks/useSession'
@@ -31,10 +31,26 @@ export function EmailCodeGate() {
     void sendEmailCode(email).then(setError)
   }, [email])
 
+  // cancel = sign out and go back to the welcome page (the app stays locked until the email is confirmed)
+  const cancel = () =>
+    void leaveApp('logout', async () => {
+      sessionStorage.removeItem(SENT_KEY)
+      await supabase.auth.signOut()
+    })
+
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center px-4 py-10">
       <Backdrop live={false} />
-      <Card className="rise-in p-6">
+      <Card className="rise-in relative p-6">
+        <button
+          type="button"
+          onClick={cancel}
+          aria-label="Cancel and sign out"
+          title="Cancel and sign out"
+          className="absolute top-3 right-3 grid size-9 place-items-center rounded-full text-ink-500 transition-colors hover:bg-ink-900/6 hover:text-ink-950"
+        >
+          <X size={20} strokeWidth={1.8} />
+        </button>
         <div className="flex justify-center">
           <LogoAssemble size={56} bare />
         </div>
@@ -66,11 +82,7 @@ export function EmailCodeGate() {
         <Button
           kind="secondary"
           className="mt-4 w-full"
-          onClick={() =>
-            void leaveApp('logout', async () => {
-              await supabase.auth.signOut()
-            })
-          }
+          onClick={cancel}
         >
           <LogOut size={17} strokeWidth={1.75} /> Use another account
         </Button>

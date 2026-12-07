@@ -27,6 +27,8 @@ export interface Profile {
   rating_sum: number
   rating_count: number
   created_at: string
+  /** profile photo path in the avatars bucket, or null for initials */
+  avatar?: string | null
 }
 
 // What anyone signed in may read about another person (the credit balance is private)
@@ -198,7 +200,7 @@ export interface TourMember {
   role: 'owner' | 'moderator' | 'member'
   joined_at: string
   confirmed_done: boolean
-  profiles?: { full_name: string } | null
+  profiles?: { full_name: string; avatar?: string | null } | null
 }
 
 export interface TourItem {
