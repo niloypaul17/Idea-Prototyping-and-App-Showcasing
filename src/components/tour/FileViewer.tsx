@@ -9,18 +9,30 @@ export interface OpenedFile {
   name: string
   mime: string
   ticket: boolean
+  /** made just for this viewer: free its memory when the viewer closes (chat photos are reused, so not those) */
+  fresh?: boolean
 }
 
-export function FileViewer({ file, onClose }: { file: OpenedFile; onClose: () => void }) {
+export function FileViewer({ file, onClose: closeViewer }: { file: OpenedFile; onClose: () => void }) {
   const [note, setNote] = useState('')
   const isImage = file.mime.startsWith('image/')
   const isPdf = file.mime === 'application/pdf'
 
+  // closing frees the file's memory when it was opened just for this viewer
+  function onClose() {
+    if (file.fresh) URL.revokeObjectURL(file.url)
+    closeViewer()
+  }
+
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (file.fresh) URL.revokeObjectURL(file.url)
+      closeViewer()
+    }
     window.addEventListener('keydown', esc)
     return () => window.removeEventListener('keydown', esc)
-  }, [onClose])
+  }, [file, closeViewer])
 
   function download() {
     const a = document.createElement('a')

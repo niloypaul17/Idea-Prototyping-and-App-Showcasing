@@ -22,6 +22,7 @@ type Signal =
   | { type: 'offer' | 'answer'; from: string; user: string; to: string; sdp: string }
   | { type: 'ice'; from: string; user: string; to: string; cand: RTCIceCandidateInit }
   | { type: 'bye'; from: string; user: string }
+  | { type: 'full'; from: string; user: string; to: string }
 
 export type CallPeer = {
   session: string
@@ -47,6 +48,10 @@ export class TourCall {
   readonly session = crypto.randomUUID() // this phone in this call
   local: MediaStream | null = null
   peers = new Map<string, CallPeer>()
+  /** true once we are listening on the call's channel (so silence really means nobody is there) */
+  subscribed = false
+  /** true when the people in the call said it is full (6 people) */
+  full = false
   micOn = true
   camOn: boolean
   facing: 'user' | 'environment' = 'user'
@@ -94,7 +99,9 @@ export class TourCall {
     this.channel
       .on('broadcast', { event: 'sig' }, ({ payload }) => void this.receive(payload?.c))
       .subscribe((status) => {
-        if (status === 'SUBSCRIBED') void this.send({ type: 'hello', from: this.session, user: this.me })
+        if (status !== 'SUBSCRIBED') return
+        this.subscribed = true
+        void this.send({ type: 'hello', from: this.session, user: this.me })
       })
     this.onChange()
     return ''
@@ -170,8 +177,15 @@ export class TourCall {
     if (!sig?.from || sig.from === this.session) return
     if ('to' in sig && sig.to !== this.session) return
 
-    if (sig.type === 'hello') {
-      if (this.pcs.size >= MAX_IN_CALL - 1) return
+    if (sig.type === 'full') {
+      this.full = true // the call is alive, just full: we must not end it
+      this.onChange()
+    } else if (sig.type === 'hello') {
+      if (this.pcs.size >= MAX_IN_CALL - 1) {
+        // tell the newcomer it is full, so they don't think the call is over
+        await this.send({ type: 'full', from: this.session, user: this.me, to: sig.from })
+        return
+      }
       const pc = this.connect(sig.from, sig.user)
       await pc.setLocalDescription(await pc.createOffer())
       await this.send({ type: 'offer', from: this.session, user: this.me, to: sig.from, sdp: pc.localDescription!.sdp })

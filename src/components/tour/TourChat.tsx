@@ -641,7 +641,7 @@ export function TourChat({
     const url = await openChatFile(lock, m)
     setBusy('')
     if (!url) return setError('This file could not be opened on this device.')
-    setViewing({ url, name: opened[m.id]?.n ?? 'file', mime: m.mime ?? 'application/octet-stream', ticket: m.tag === 'ticket' })
+    setViewing({ url, name: opened[m.id]?.n ?? 'file', mime: m.mime ?? 'application/octet-stream', ticket: m.tag === 'ticket', fresh: true })
   }
 
   function tray(a: TrayAction) {

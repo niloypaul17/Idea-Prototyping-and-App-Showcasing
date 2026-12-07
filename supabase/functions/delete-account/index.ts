@@ -63,6 +63,16 @@ Deno.serve(withCors(async (req) => {
     const cvs = (apps ?? []).map((a) => a.cv_path as string)
     if (cvs.length) await admin.storage.from('cvs').remove(cvs)
 
+    // the profile CV, and every file in the folders of my own ads (photos of a room to let,
+    // CVs sent to my ads even when their application row is gone)
+    await admin.storage.from('cvs').remove([`profile/${me}.pdf`])
+    for (const id of listingIds) {
+      for (const bucket of ['listing-photos', 'cvs']) {
+        const { data: files } = await admin.storage.from(bucket).list(id, { limit: 1000 })
+        if (files?.length) await admin.storage.from(bucket).remove(files.map((f) => `${id}/${f.name}`))
+      }
+    }
+
     // the profile photo
     const { data: photos } = await admin.storage.from('avatars').list(me)
     if (photos?.length) await admin.storage.from('avatars').remove(photos.map((f) => `${me}/${f.name}`))

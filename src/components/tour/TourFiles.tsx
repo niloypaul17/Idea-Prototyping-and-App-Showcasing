@@ -54,9 +54,10 @@ export function TourFiles({ tourId, lock, show }: { tourId: string; lock: TourLo
   async function open(m: TourMessage) {
     if (!lock) return
     setMsg('')
-    const url = thumbs[m.id] ?? (await openChatFile(lock, m))
+    const reused = thumbs[m.id]
+    const url = reused ?? (await openChatFile(lock, m))
     if (!url) return setMsg('This file could not be opened on this device.')
-    setViewing({ url, name: names[m.id] ?? (m.kind === 'image' ? 'photo.jpg' : 'file'), mime: m.mime ?? 'application/octet-stream', ticket: m.tag === 'ticket' })
+    setViewing({ url, name: names[m.id] ?? (m.kind === 'image' ? 'photo.jpg' : 'file'), mime: m.mime ?? 'application/octet-stream', ticket: m.tag === 'ticket', fresh: !reused })
   }
 
   if (rows === null) return <p className="py-6 text-center text-sm text-ink-500">Loading files…</p>

@@ -60,13 +60,18 @@ export function CallScreen({
   const hadPeers = useRef(false) // someone was in the call with me at some point
   const done = useRef(false)
 
-  // leave; if nobody else is in the call, end it for everyone (known = we know how long it lasted)
-  async function finish(note?: string, known = true) {
+  // Leave. End the call for everyone only when we are sure nobody else is in it:
+  // we were connected and the others left, or we started it and nobody came, or we joined,
+  // listened for 12 s (`checked`) and heard nobody. Never after an error (mic blocked), never
+  // when the call said it is full, never when we only listened for a moment.
+  // `known` = we know how long the call lasted.
+  async function finish(note?: string, known = true, checked = false) {
     if (done.current || !c) return
     done.current = true
+    const sure = c.subscribed && !c.full && !error && (hadPeers.current || !joining || checked)
     const alone = c.peers.size === 0
     c.leave()
-    if (alone) await supabase.rpc('end_tour_call', { p_tour: tourId, p_known: known })
+    if (alone && sure) await supabase.rpc('end_tour_call', { p_tour: tourId, p_known: known })
     onEnd(note)
   }
 
@@ -101,17 +106,18 @@ export function CallScreen({
   // Joined an empty call (its last phone switched off, so it never ended): after 12 s.
   const empty = Boolean(c) && peers.length === 0
   useEffect(() => {
-    if (!empty) return
+    if (!empty || error) return // with an error the screen stays until the person closes it
+    if (c?.full) return void finish('This call is full (6 people at most).')
     const [wait, note, known] = hadPeers.current
       ? [4000, 'Everyone left, so the call ended.', true]
       : joining
-        ? [12_000, 'This call has already ended.', false]
+        ? [12_000, 'That call had already ended. Tap call to start a new one.', false]
         : [60_000, 'Nobody joined, so the call ended.', true]
-    const t = window.setTimeout(() => void finish(note, known), wait)
+    const t = window.setTimeout(() => void finish(note, known, true), wait)
     return () => window.clearTimeout(t)
     // only when the call becomes empty or someone arrives; not on the clock's redraw every second
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [empty, joining])
+  }, [empty, joining, error, c?.full])
 
   const secs = Math.floor((now - started) / 1000)
   const hasCam = Boolean(c?.local?.getVideoTracks().length)

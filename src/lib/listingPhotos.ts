@@ -16,17 +16,22 @@ export async function addPhotos(l: Listing, files: File[]): Promise<string[]> {
   const free = [...Array(MAX_PHOTOS).keys()].filter((i) => !used.has(i))
   const take = files.filter((f) => f.type.startsWith('image/')).slice(0, photoSlots(have.length, files.length))
   const added: string[] = []
-  for (const [n, file] of take.entries()) {
-    const small = await imageCompression(file, {
-      maxSizeMB: 0.4,
-      maxWidthOrHeight: 1600,
-      fileType: 'image/jpeg',
-      useWebWorker: false,
-    })
-    const path = photoPath(l.id, free[n], crypto.randomUUID())
-    const up = await supabase.storage.from(BUCKET).upload(path, small, { contentType: 'image/jpeg' })
-    if (up.error) throw up.error
-    added.push(path)
+  try {
+    for (const [n, file] of take.entries()) {
+      const small = await imageCompression(file, {
+        maxSizeMB: 0.4,
+        maxWidthOrHeight: 1600,
+        fileType: 'image/jpeg',
+        useWebWorker: false,
+      })
+      const path = photoPath(l.id, free[n], crypto.randomUUID())
+      const up = await supabase.storage.from(BUCKET).upload(path, small, { contentType: 'image/jpeg' })
+      if (up.error) throw up.error
+      added.push(path)
+    }
+  } catch (e) {
+    if (added.length) await supabase.storage.from(BUCKET).remove(added) // one failed: remove the ones already sent
+    throw e
   }
   const photos = [...have, ...added]
   const { error } = await supabase.from('listings').update({ photos }).eq('id', l.id)
@@ -46,10 +51,18 @@ export async function removePhoto(l: Listing, path: string): Promise<string[]> {
 }
 
 // the photos and the applicants' CVs of an ad, removed from storage
+// (throws if storage refuses, so the ad is not deleted while files it owns are left behind)
 async function clearFiles(l: Listing) {
-  if (l.photos?.length) await supabase.storage.from(BUCKET).remove(l.photos)
-  const { data } = await supabase.storage.from('cvs').list(l.id)
-  if (data?.length) await supabase.storage.from('cvs').remove(data.map((f) => `${l.id}/${f.name}`))
+  if (l.photos?.length) {
+    const { error } = await supabase.storage.from(BUCKET).remove(l.photos)
+    if (error) throw error
+  }
+  const { data, error } = await supabase.storage.from('cvs').list(l.id, { limit: 1000 })
+  if (error) throw error
+  if (data?.length) {
+    const { error: removeError } = await supabase.storage.from('cvs').remove(data.map((f) => `${l.id}/${f.name}`))
+    if (removeError) throw removeError
+  }
 }
 
 /** Done (rented, filled): hide the ad and delete its photos and CVs; the applications stay as history. */
