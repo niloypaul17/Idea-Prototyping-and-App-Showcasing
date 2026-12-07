@@ -92,7 +92,10 @@ export function CallScreen({
   })
 
   const peers = c ? [...c.peers.values()] : []
-  if (peers.length) hadPeers.current = true
+  // remember that someone was here (runs before the effect below, which reads it)
+  useEffect(() => {
+    if (peers.length) hadPeers.current = true
+  })
 
   // nobody here: end the call. Everyone else left: after 4 s. Started and nobody came: after 60 s.
   // Joined an empty call (its last phone switched off, so it never ended): after 12 s.

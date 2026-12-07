@@ -272,7 +272,8 @@ export function MyCv() {
       setBusy(false)
       return setError(errorText(error))
     }
-    await supabase.rpc('set_profile_cv', { p_has: true })
+    const { error: saveError } = await supabase.rpc('set_profile_cv', { p_has: true })
+    if (saveError) setError(errorText(saveError))
     await refresh()
     setBusy(false)
   }
@@ -284,8 +285,14 @@ export function MyCv() {
 
   async function remove() {
     setBusy(true)
-    await supabase.storage.from('cvs').remove([path])
-    await supabase.rpc('set_profile_cv', { p_has: false })
+    setError('')
+    const { error } = await supabase.storage.from('cvs').remove([path])
+    if (error) {
+      setBusy(false)
+      return setError(errorText(error))
+    }
+    const { error: saveError } = await supabase.rpc('set_profile_cv', { p_has: false })
+    if (saveError) setError(errorText(saveError))
     await refresh()
     setBusy(false)
   }
@@ -340,7 +347,8 @@ export function EmailUpdates() {
         className={`switch ${on ? 'is-on' : ''}`}
         onClick={async () => {
           setOn(!on)
-          await supabase.rpc('set_email_updates', { p_on: !on })
+          const { error } = await supabase.rpc('set_email_updates', { p_on: !on })
+          if (error) setOn(on) // not saved: flip the switch back
           void refresh()
         }}
       >

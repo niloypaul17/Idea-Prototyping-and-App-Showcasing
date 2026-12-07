@@ -39,7 +39,8 @@ function useCountUp(value: number) {
 
 function Km({ value, className = '' }: { value: number; className?: string }) {
   const n = useCountUp(value)
-  return <span className={`font-mono tabular-nums ${className}`}>{n.toFixed(1)}</span>
+  // the main font with even-width digits (the mono font left a wide gap around the decimal point)
+  return <span className={`tabular-nums ${className}`}>{n.toFixed(1)}</span>
 }
 
 type Row = Pick<Trip, 'id' | 'mode' | 'leaves_at' | 'from_label' | 'to_label' | 'from_lat' | 'from_lng' | 'to_lat' | 'to_lng'>
@@ -96,7 +97,7 @@ export function WayStats() {
                 <>
                   {' · '}
                   <Leaf size={12} strokeWidth={2} className="inline align-[-1px] text-accent-strong" aria-hidden /> about{' '}
-                  <span className="font-mono tabular-nums">{s.co2SavedKg}</span> kg CO2 saved next to going by car
+                  <span className="tabular-nums">{s.co2SavedKg}</span> kg CO2 saved next to going by car
                 </>
               )}
             </p>

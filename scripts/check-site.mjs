@@ -3,7 +3,7 @@
 //   2. every in-app link on the public pages and the main signed-in pages opens a real page
 //      (not "This page took another road"), and outside links answer
 //   3. no sideways scroll at 375, 414, 768, 1024 and 1440 px, and after turning the phone (844x390)
-// Run: node scripts/check-site.mjs [base url | dist]
+// Run: node scripts/check-site.mjs [base url | dist]   (BROWSER=edge to use Microsoft Edge)
 import { existsSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { loadEnv } from './lib/env.mjs'
@@ -13,7 +13,9 @@ const fromDist = process.argv[2] === 'dist'
 const base = fromDist ? DIST_BASE : (process.argv[2] ?? 'https://haatmilao.vercel.app')
 const env = loadEnv()
 const problems = []
+// BROWSER=edge runs the same checks in Microsoft Edge
 const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe']
+if (process.env.BROWSER === 'edge') chrome.reverse()
 const browser = await chromium.launch({ executablePath: chrome.find((p) => existsSync(p)) ?? chrome[0] })
 
 try {

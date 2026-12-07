@@ -255,7 +255,7 @@ function PhotoPicker() {
       </button>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-ink-950">Profile photo</p>
-        <p className="text-xs leading-4 text-ink-500">Shown next to your name. Made small before upload.</p>
+        <p className="text-xs leading-4 text-ink-500">Shown next to your name. Resized on your phone before it is uploaded.</p>
         <div className="mt-1 flex gap-3 text-sm">
           <button type="button" className="font-medium text-accent-strong" disabled={busy} onClick={() => input.current?.click()}>
             {profile.avatar ? 'Change' : 'Add photo'}
