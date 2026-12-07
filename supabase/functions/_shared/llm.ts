@@ -85,7 +85,8 @@ export async function groqJson(
 ): Promise<{ data: unknown; model: string }> {
   const key = Deno.env.get('GROQ_API_KEY')
   if (!key) throw new ProviderError('GROQ_API_KEY is not set')
-  const model = Deno.env.get('GROQ_MODEL') ?? 'llama-3.3-70b-versatile'
+  // Groq shut llama-3.3-70b-versatile down for free accounts on 16 Aug 2026; gpt-oss-120b is its replacement
+  const model = Deno.env.get('GROQ_MODEL') ?? 'openai/gpt-oss-120b'
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
@@ -93,7 +94,9 @@ export async function groqJson(
     body: JSON.stringify({
       model,
       temperature: 0.3,
-      max_tokens: 600,
+      // it thinks before answering; low keeps it fast, and the limit leaves room for the thinking
+      reasoning_effort: 'low',
+      max_tokens: 1500,
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: system },

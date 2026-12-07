@@ -223,7 +223,8 @@ async function askGemini(text: string): Promise<{ card: Card; model: string }> {
 async function askGroq(text: string): Promise<{ card: Card; model: string }> {
   const key = Deno.env.get('GROQ_API_KEY')
   if (!key) throw new ProviderError('GROQ_API_KEY is not set')
-  const model = Deno.env.get('GROQ_MODEL') ?? 'llama-3.3-70b-versatile'
+  // Groq shut llama-3.3-70b-versatile down for free accounts on 16 Aug 2026; gpt-oss-120b is its replacement
+  const model = Deno.env.get('GROQ_MODEL') ?? 'openai/gpt-oss-120b'
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
@@ -231,6 +232,7 @@ async function askGroq(text: string): Promise<{ card: Card; model: string }> {
     body: JSON.stringify({
       model,
       temperature: 0.2,
+      reasoning_effort: 'low', // a thinking model; low keeps it fast
       response_format: { type: 'json_object' },
       messages: [
         {
