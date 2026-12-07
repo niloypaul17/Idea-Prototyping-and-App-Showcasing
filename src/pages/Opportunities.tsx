@@ -13,6 +13,7 @@ import {
   Pin,
 } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
+import { photoUrl } from '../lib/listingPhotos'
 import {
   FIELDS,
   FOR_WHOM,
@@ -254,9 +255,19 @@ function ListingRow({ l }: { l: Listing }) {
       to={`/opportunities/${l.id}`}
       className="glass-lite flex gap-3 rounded-2xl p-4 transition-colors hover:bg-surface"
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-accent-tint text-accent-strong">
-        <Icon size={18} strokeWidth={1.5} />
-      </span>
+      {l.photos?.length ? (
+        // a room with photos shows the first one
+        <img
+          src={photoUrl(l.photos[0])}
+          alt=""
+          loading="lazy"
+          className="size-16 shrink-0 rounded-[12px] bg-ink-100 object-cover"
+        />
+      ) : (
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-accent-tint text-accent-strong">
+          <Icon size={18} strokeWidth={1.5} />
+        </span>
+      )}
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2 text-xs text-ink-500">
           <span className="truncate">{l.org}</span>

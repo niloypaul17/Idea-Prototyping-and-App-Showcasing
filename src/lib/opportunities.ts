@@ -26,6 +26,8 @@ export type Listing = {
   poster_id: string | null
   active: boolean
   created_at: string
+  /** to-let only: paths in the public "listing-photos" bucket */
+  photos?: string[]
 }
 
 export type Application = {
@@ -73,6 +75,22 @@ export const STATUS_LABEL: Record<Application['status'], string> = {
 }
 
 export const MAX_CV_BYTES = 2 * 1024 * 1024 // matches the bucket limit
+
+// ---------- to-let photos (public bucket "listing-photos", rules in 20261211091000_cv_and_photos.sql) ----------
+export const MAX_PHOTOS = 6
+
+/** Where photo number `index` (0-5) of an ad is stored: <ad id>/<index>-<6-12 letters or digits>.jpg,
+ *  the only shape the database accepts. */
+export function photoPath(listingId: string, index: number, random: string) {
+  if (!Number.isInteger(index) || index < 0 || index >= MAX_PHOTOS) throw new Error('An ad has at most 6 photos')
+  const tail = (random.toLowerCase().replace(/[^a-z0-9]/g, '') + 'x0x0x0').slice(0, 12)
+  return `${listingId}/${index}-${tail}.jpg`
+}
+
+/** How many more photos fit: the ad has `have`, the person picked `picked`. */
+export function photoSlots(have: number, picked: number) {
+  return Math.max(0, Math.min(picked, MAX_PHOTOS - have))
+}
 
 export type Filters = {
   kind: ListingKind

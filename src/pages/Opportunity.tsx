@@ -4,9 +4,13 @@
 //    and Shortlist / Not this time.
 // CVs live in the private "cvs" bucket at <listing id>/<applicant id>.pdf; only the applicant and
 // the poster can open them. Demo listings never take a CV: no real organisation would receive it.
+// Applying for a job is one tap with the CV saved in Settings (it is copied to this ad's folder).
+// To-let ads show their photos; the poster adds or removes them, marks the ad done or deletes it
+// (photos and CVs are then deleted from storage: src/lib/listingPhotos.ts).
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
-import { ArrowLeft, CalendarClock, FileText, MapPin, Upload } from 'lucide-react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { ArrowLeft, CalendarClock, Check, FileText, ImagePlus, MapPin, Trash2, Upload, X } from 'lucide-react'
+import { addPhotos, closeListing, deleteListing, photoUrl, removePhoto } from '../lib/listingPhotos'
 import { supabase, errorText } from '../lib/supabase'
 import { ReportButton } from '../components/ReportSheet'
 import { useSession } from '../hooks/useSession'
@@ -15,6 +19,7 @@ import {
   FIELDS,
   FOR_WHOM,
   MAX_CV_BYTES,
+  MAX_PHOTOS,
   STATUS_LABEL,
   WORK_MODES,
   priceLine,
@@ -43,7 +48,8 @@ export default function Opportunity() {
   const [l, setL] = useState<Listing | null | undefined>(undefined)
   const [mine, setMine] = useState<Application | null>(null)
   const [applicants, setApplicants] = useState<Applicant[]>([])
-  const [error, setError] = useState('')
+  const photoError = (useLocation().state as { photoError?: string } | null)?.photoError ?? ''
+  const [error, setError] = useState(photoError ? `The ad is posted, but a photo did not upload: ${photoError}` : '')
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('listings').select('*').eq('id', id).maybeSingle()
@@ -142,6 +148,7 @@ export default function Opportunity() {
             ))}
           </div>
         )}
+        {l.kind === 'to_let' && (l.photos?.length ?? 0) > 0 && <Gallery photos={l.photos ?? []} />}
         {l.details && (
           <p className="mt-4 text-[15px] leading-6 whitespace-pre-line text-ink-900">{l.details}</p>
         )}
@@ -184,6 +191,8 @@ function ApplyForm({
   onDone: () => void
 }) {
   const needsCv = l.kind !== 'to_let' && !l.is_demo
+  const profileCv = useSession().privateProfile?.cv_path ?? null
+  const [useProfileCv, setUseProfileCv] = useState(Boolean(profileCv))
   const [note, setNote] = useState('')
   const [cv, setCv] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
@@ -199,12 +208,19 @@ function ApplyForm({
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (needsCv && !cv) return setError('Please attach your CV as a PDF.')
+    const oneTap = needsCv && useProfileCv && Boolean(profileCv)
+    if (needsCv && !oneTap && !cv) return setError('Please attach your CV as a PDF.')
     setBusy(true)
     setError('')
     try {
       let path: string | null = null
-      if (needsCv && cv) {
+      if (oneTap && profileCv) {
+        // one tap: a copy of the CV saved in Settings goes to this ad's folder
+        path = `${l.id}/${me}.pdf`
+        await supabase.storage.from('cvs').remove([path]) // clear a half-finished earlier try
+        const cp = await supabase.storage.from('cvs').copy(profileCv, path)
+        if (cp.error) throw cp.error
+      } else if (needsCv && cv) {
         path = `${l.id}/${me}.pdf`
         await supabase.storage.from('cvs').remove([path]) // clear a half-finished earlier try
         const up = await supabase.storage
@@ -249,7 +265,24 @@ function ApplyForm({
             className={`${inputClass} h-auto! py-2.5`}
           />
         </Field>
-        {needsCv && (
+        {needsCv && profileCv && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={useProfileCv}
+            onClick={() => setUseProfileCv((v) => !v)}
+            className={`hairline flex w-full items-center gap-3 rounded-[12px] px-4 py-3.5 text-left ${useProfileCv ? 'bg-accent-tint' : 'bg-surface/60'}`}
+          >
+            <span className={`grid size-6 shrink-0 place-items-center rounded-full ${useProfileCv ? 'bg-accent text-white' : 'hairline text-transparent'}`}>
+              <Check size={14} strokeWidth={2.5} />
+            </span>
+            <span className="min-w-0 flex-1 text-sm">
+              <span className="block font-medium text-ink-900">Send the CV from my profile</span>
+              <span className="block text-xs text-ink-500">The one saved in Settings. Only the person who posted this can open it</span>
+            </span>
+          </button>
+        )}
+        {needsCv && !(profileCv && useProfileCv) && (
           <label className="hairline flex cursor-pointer items-center gap-3 rounded-[12px] border-dashed bg-surface/60 px-4 py-3.5 hover:bg-surface">
             {cv ? (
               <FileText size={20} strokeWidth={1.5} className="text-accent-strong" />
@@ -274,8 +307,13 @@ function ApplyForm({
         )}
         {error && <Notice>{error}</Notice>}
         <Button type="submit" busy={busy} className="w-full">
-          {l.kind === 'to_let' ? 'Send message' : 'Send application'}
+          {l.kind === 'to_let' ? 'Send message' : profileCv && useProfileCv ? 'Apply with my CV' : 'Send application'}
         </Button>
+        {needsCv && !profileCv && (
+          <p className="text-center text-xs text-ink-500">
+            Save your CV in <Link to="/settings" className="text-accent-strong underline">Settings</Link> to apply with one tap next time.
+          </p>
+        )}
       </form>
     </Card>
   )
@@ -353,15 +391,29 @@ function PosterPanel({
     reload()
   }
 
-  async function close() {
-    if (!window.confirm('Close this listing? People will no longer see it.')) return
-    const { error } = await supabase.from('listings').update({ active: false }).eq('id', listing.id)
-    if (error) return setError(errorText(error))
-    navigate('/opportunities')
+  const [busy, setBusy] = useState<'' | 'done' | 'delete'>('')
+  const room = listing.kind === 'to_let'
+
+  async function finish(how: 'done' | 'delete') {
+    const ask =
+      how === 'done'
+        ? `Mark this ${room ? 'room as rented' : 'ad as filled'}? People will no longer see it, and its photos and CVs are deleted.`
+        : 'Delete this ad for good? Its photos, CVs and applications are deleted too.'
+    if (!window.confirm(ask)) return
+    setBusy(how)
+    setError('')
+    try {
+      await (how === 'done' ? closeListing(listing) : deleteListing(listing))
+      navigate('/opportunities')
+    } catch (err) {
+      setError(errorText(err))
+      setBusy('')
+    }
   }
 
   return (
     <section>
+      {room && listing.active && <PhotoManager listing={listing} reload={reload} />}
       <h2 className="mb-2 px-1 text-[15px] font-semibold text-ink-950">
         Applicants <span className="font-normal text-ink-500">· {applicants.length}</span>
       </h2>
@@ -416,9 +468,102 @@ function PosterPanel({
           ))}
         </div>
       )}
-      <Button kind="danger" onClick={close} className="mt-4 w-full">
-        Close this listing
-      </Button>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        {listing.active && (
+          <Button kind="secondary" busy={busy === 'done'} disabled={busy !== ''} onClick={() => void finish('done')}>
+            <Check size={16} strokeWidth={2} /> {room ? 'Mark as rented' : 'Mark as filled'}
+          </Button>
+        )}
+        <Button kind="danger" busy={busy === 'delete'} disabled={busy !== ''} onClick={() => void finish('delete')}>
+          <Trash2 size={16} strokeWidth={1.8} /> Delete ad
+        </Button>
+      </div>
     </section>
+  )
+}
+
+// To-let photos: swipe through them; tap one to see it full size
+function Gallery({ photos }: { photos: string[] }) {
+  return (
+    <div className="-mx-5 mt-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
+      {photos.map((p, i) => (
+        <a
+          key={p}
+          href={photoUrl(p)}
+          target="_blank"
+          rel="noopener"
+          className="aspect-[4/3] w-[78%] shrink-0 snap-center overflow-hidden rounded-[14px] bg-ink-100 sm:w-[46%]"
+        >
+          <img src={photoUrl(p)} alt={`Room photo ${i + 1}`} loading="lazy" className="size-full object-cover" />
+        </a>
+      ))}
+    </div>
+  )
+}
+
+// The poster adds or removes room photos (up to 6)
+function PhotoManager({ listing, reload }: { listing: Listing; reload: () => void }) {
+  const photos = listing.photos ?? []
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function run(fn: () => Promise<unknown>) {
+    setBusy(true)
+    setError('')
+    try {
+      await fn()
+    } catch (err) {
+      setError(errorText(err))
+    }
+    setBusy(false)
+    reload()
+  }
+
+  return (
+    <Card className="mb-4 p-4">
+      <p className="text-[15px] font-semibold text-ink-950">
+        Photos <span className="font-normal text-ink-500">· {photos.length} of {MAX_PHOTOS}</span>
+      </p>
+      <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
+        {photos.map((p, i) => (
+          <div key={p} className="relative aspect-square overflow-hidden rounded-[12px] bg-ink-100">
+            <img src={photoUrl(p)} alt={`Room photo ${i + 1}`} className="size-full object-cover" />
+            <button
+              type="button"
+              aria-label={`Delete photo ${i + 1}`}
+              disabled={busy}
+              onClick={() => void run(() => removePhoto(listing, p))}
+              className="absolute top-1 right-1 grid size-7 place-items-center rounded-full bg-ink-950/60 text-white"
+            >
+              <X size={15} strokeWidth={2} />
+            </button>
+          </div>
+        ))}
+        {photos.length < MAX_PHOTOS && (
+          <label className={`hairline grid aspect-square place-items-center rounded-[12px] border-dashed bg-surface/60 text-ink-500 ${busy ? 'opacity-60' : 'cursor-pointer hover:bg-surface'}`}>
+            <span className="grid justify-items-center gap-1 text-xs">
+              <ImagePlus size={20} strokeWidth={1.6} /> {busy ? 'Adding…' : 'Add'}
+            </span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              disabled={busy}
+              className="sr-only"
+              onChange={(e) => {
+                const files = [...(e.target.files ?? [])]
+                e.target.value = ''
+                if (files.length) void run(() => addPhotos(listing, files))
+              }}
+            />
+          </label>
+        )}
+      </div>
+      {error && (
+        <div className="mt-2">
+          <Notice>{error}</Notice>
+        </div>
+      )}
+    </Card>
   )
 }

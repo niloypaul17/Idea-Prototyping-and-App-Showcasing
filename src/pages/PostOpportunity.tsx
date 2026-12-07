@@ -1,14 +1,18 @@
 // Post a job, internship or room to let. Free. The database rules make sure members can only post
-// real listings under their own name (never "Demo" or "Featured").
-import { useState, type FormEvent } from 'react'
+// real listings under their own name (never "Demo" or "Featured"). Rooms can have up to 6 photos.
+import { useEffect, useState, type FormEvent } from 'react'
+import { ImagePlus, X } from 'lucide-react'
+import { addPhotos } from '../lib/listingPhotos'
 import { useNavigate } from 'react-router'
 import { supabase, errorText } from '../lib/supabase'
 import {
   FIELDS,
   FOR_WHOM,
   KINDS,
+  MAX_PHOTOS,
   WORK_MODES,
   type Field as FieldId,
+  type Listing,
   type ForWhom,
   type ListingKind,
   type WorkMode,
@@ -31,7 +35,16 @@ export default function PostOpportunity() {
   const [applyBy, setApplyBy] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [photos, setPhotos] = useState<File[]>([])
+  const [previews, setPreviews] = useState<string[]>([])
   const room = kind === 'to_let'
+
+  // small previews of the chosen photos (freed when the list changes)
+  useEffect(() => {
+    const urls = photos.map((f) => URL.createObjectURL(f))
+    setPreviews(urls)
+    return () => urls.forEach((u) => URL.revokeObjectURL(u))
+  }, [photos])
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -59,9 +72,21 @@ export default function PostOpportunity() {
       })
       .select('id')
       .single()
+    if (error) {
+      setBusy(false)
+      return setError(errorText(error))
+    }
+    let photoError = ''
+    if (room && photos.length) {
+      try {
+        await addPhotos({ id: data.id, photos: [] } as unknown as Listing, photos)
+      } catch (err) {
+        photoError = errorText(err)
+      }
+    }
     setBusy(false)
-    if (error) return setError(errorText(error))
-    navigate(`/opportunities/${data.id}`, { replace: true })
+    // if a photo failed, the ad is still posted; the owner can add photos on the ad's page
+    navigate(`/opportunities/${data.id}`, { replace: true, state: photoError ? { photoError } : undefined })
   }
 
   return (
@@ -193,6 +218,50 @@ export default function PostOpportunity() {
                 </Field>
               </div>
             </>
+          )}
+
+          {room && (
+            <div>
+              <p className="mb-1.5 text-sm font-medium text-ink-900">
+                Photos <span className="font-normal text-ink-500">· up to {MAX_PHOTOS}</span>
+              </p>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                {previews.map((src, i) => (
+                  <div key={src} className="relative aspect-square overflow-hidden rounded-[12px] bg-ink-100">
+                    <img src={src} alt={`Room photo ${i + 1}`} className="size-full object-cover" />
+                    <button
+                      type="button"
+                      aria-label={`Remove photo ${i + 1}`}
+                      onClick={() => setPhotos((list) => list.filter((_, j) => j !== i))}
+                      className="absolute top-1 right-1 grid size-7 place-items-center rounded-full bg-ink-950/60 text-white"
+                    >
+                      <X size={15} strokeWidth={2} />
+                    </button>
+                  </div>
+                ))}
+                {photos.length < MAX_PHOTOS && (
+                  <label className="hairline grid aspect-square cursor-pointer place-items-center rounded-[12px] border-dashed bg-surface/60 text-ink-500 hover:bg-surface">
+                    <span className="grid justify-items-center gap-1 text-xs">
+                      <ImagePlus size={20} strokeWidth={1.6} /> Add
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      multiple
+                      className="sr-only"
+                      onChange={(e) => {
+                        const picked = [...(e.target.files ?? [])].filter((f) => f.type.startsWith('image/'))
+                        setPhotos((list) => [...list, ...picked].slice(0, MAX_PHOTOS))
+                        e.target.value = ''
+                      }}
+                    />
+                  </label>
+                )}
+              </div>
+              <p className="mt-1.5 text-xs text-ink-500">
+                Photos are made smaller before upload and are deleted when the ad is closed or deleted.
+              </p>
+            </div>
           )}
 
           <Field label="Details" hint="What the work or room is like, and who it suits.">
