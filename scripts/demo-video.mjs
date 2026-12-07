@@ -335,13 +335,9 @@ const mitu = await demoUser(env, { email: 'mitu.demo@haatmilao.test', name: 'Mit
   }
 }
 
-// Is the AI helper answering right now? (Gemini can be overloaded for a while.) If not, that part is left
-// out of the video rather than showing a "busy" note; record again later to include it.
-const aiUp = await mitu.client.functions
-  .invoke('ai-assistant', { body: { text: 'Ami ki taka diye help kinte pari?', history: [] } })
-  .then(({ data, error }) => !error && typeof data?.reply === 'string')
-  .catch(() => false)
-console.log(aiUp ? 'AI helper is answering' : 'AI helper is busy now: that part is skipped')
+// The AI helper part is always tried; if the AI does not answer (busy, or the 20-questions-an-hour limit
+// for this account), that part is cut out of the video instead of showing a note. Record again to include it.
+const aiUp = true
 
 // The server functions (AI writer and others) answer only the real app's address. The local build runs at
 // https://app.local, so when recording it, its function calls are passed on as if from the real address.
