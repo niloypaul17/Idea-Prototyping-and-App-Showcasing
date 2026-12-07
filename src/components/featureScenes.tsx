@@ -347,7 +347,7 @@ export function ActiveScene() {
 export function AiScene() {
   return (
     <div className="w-full flex flex-col justify-center gap-2 px-3" style={{ height: H }}>
-      <p className="fx-type self-end rounded-2xl rounded-br-md bg-ink-900 px-3 py-2 text-[12px] leading-4 text-white">
+      <p className="fx-type self-end rounded-2xl rounded-br-md bg-ink-950 px-3 py-2 text-[12px] leading-4 text-paper">
         How do I send a book by relay?
       </p>
       <p

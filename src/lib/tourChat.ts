@@ -98,3 +98,42 @@ export function readAiMessage(body: string): { text: string; show: TourTabId | n
   const tab = (TOUR_TABS as readonly string[]).includes(m[1]) ? (m[1] as TourTabId) : null
   return { text: body.slice(0, m.index).trim(), show: tab }
 }
+
+// ---------- Messenger-style chat ----------
+
+/** A message shortened to one line for a reply quote or the pinned bar. */
+export function quoteOf(text: string, max = 90): string {
+  const one = text.replace(/\s+/g, ' ').trim()
+  return one.length > max ? `${one.slice(0, max - 1)}…` : one
+}
+
+/** Chat backgrounds anyone in the tour can choose (ids match the database check). `css` is the
+ *  background of the message area; `dark` means bubbles from others need a darker look. */
+export const CHAT_BACKGROUNDS = [
+  { id: 'plain', label: 'Plain', css: 'transparent', dark: false },
+  { id: 'mint', label: 'Mint', css: 'linear-gradient(160deg, #e3f4ec 0%, #f3faf6 55%, #d6efe3 100%)', dark: false },
+  { id: 'dusk', label: 'Dusk', css: 'linear-gradient(170deg, #fde6d4 0%, #f7d2c4 45%, #e9c6d6 100%)', dark: false },
+  { id: 'sand', label: 'Sand', css: 'linear-gradient(165deg, #f6eedc 0%, #efe2c6 100%)', dark: false },
+  { id: 'sky', label: 'Sky', css: 'linear-gradient(170deg, #dcecfb 0%, #eef6fd 50%, #d3e6f7 100%)', dark: false },
+  { id: 'rose', label: 'Rose', css: 'linear-gradient(170deg, #fbe3e6 0%, #f8eef0 55%, #f3d5da 100%)', dark: false },
+  { id: 'night', label: 'Night', css: 'linear-gradient(170deg, #10261d 0%, #16302a 50%, #0c1d26 100%)', dark: true },
+  {
+    id: 'dots',
+    label: 'Dots',
+    css: 'radial-gradient(circle at 1px 1px, rgb(0 0 0 / 0.09) 1px, transparent 0) 0 0 / 18px 18px',
+    dark: false,
+  },
+] as const
+export type ChatBackground = (typeof CHAT_BACKGROUNDS)[number]['id']
+
+type Bubble = { author_id: string | null; created_at: string }
+const GAP = 5 * 60_000
+const together = (a: Bubble | undefined, b: Bubble | undefined) =>
+  Boolean(a && b && a.author_id === b.author_id && Math.abs(Date.parse(b.created_at) - Date.parse(a.created_at)) < GAP)
+
+/** Where a bubble sits in a run of messages by the same person (rounded corners like Messenger). */
+export function bubbleGroup(prev: Bubble | undefined, cur: Bubble, next: Bubble | undefined) {
+  const up = together(prev, cur)
+  const down = together(cur, next)
+  return up && down ? 'middle' : up ? 'last' : down ? 'first' : 'single'
+}

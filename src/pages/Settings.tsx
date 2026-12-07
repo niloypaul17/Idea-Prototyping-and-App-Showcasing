@@ -11,6 +11,7 @@ import { useSession } from '../hooks/useSession'
 import { Avatar, Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
 import { AppearancePicker } from '../components/AppearancePicker'
 import { PushToggle } from '../components/PushToggle'
+import { PermissionsSettings } from '../components/PermissionsSheet'
 import {
   ChangeEmail,
   ChangePassword,
@@ -33,9 +34,10 @@ export default function Settings() {
   if (!profile) return null
 
   return (
-    <div className="page md:pt-4">
+    <div className="page-wide md:pt-4">
       <PageHeader title="Settings" />
-      <div className="rise-in space-y-6 px-4 pb-8">
+      {/* two columns of groups on laptops */}
+      <div className="rise-in px-4 pb-8 md:px-6 lg:columns-2 lg:gap-6">
         <Group title="Your information">
           <ProfileForm />
         </Group>
@@ -60,6 +62,10 @@ export default function Settings() {
             <PushToggle />
             <EmailUpdates />
           </div>
+        </Group>
+
+        <Group title="Permissions">
+          <PermissionsSettings />
         </Group>
 
         <Group title="Sign-in">
@@ -136,7 +142,7 @@ export default function Settings() {
 // A titled group, like the sections of macOS System Settings
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section>
+    <section className="mb-6 break-inside-avoid">
       <h2 className="mb-2 px-1 text-[13px] font-medium text-ink-500">{title}</h2>
       {children}
     </section>

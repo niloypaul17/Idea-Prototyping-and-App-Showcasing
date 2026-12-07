@@ -96,7 +96,7 @@ export default function Spare() {
   )
 
   return (
-    <div className="mx-auto max-w-[760px] pb-8">
+    <div className="page-wide pb-8">
       <PageHeader title="Spare minutes" subtitle="Turn waiting time into help nearby" />
 
       <div className="px-4 md:px-6">

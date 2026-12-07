@@ -57,7 +57,7 @@ export default function Admin() {
   if (!isAppAdmin) return <Navigate to="/" replace />
 
   return (
-    <div className="page pb-8 md:pt-4">
+    <div className="page-wide pb-8 md:pt-4">
       <AdminHeader title="Admin panel" subtitle="All of Haatmilao, without anyone's private details" back="/" />
       <div className="rise-in space-y-4 px-4">
         <Tabs

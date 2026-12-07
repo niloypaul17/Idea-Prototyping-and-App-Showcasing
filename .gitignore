@@ -46,3 +46,6 @@ security-reports/
 .vercel
 .env*
 !.env.example
+
+# TypeScript build cache
+*.tsbuildinfo

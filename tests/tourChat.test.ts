@@ -76,3 +76,33 @@ test('readAiMessage takes out the [[show:tab]] button', () => {
   assert.deepEqual(readAiMessage('No button'), { text: 'No button', show: null })
   assert.deepEqual(readAiMessage('Bad [[show:admin]]'), { text: 'Bad', show: null })
 })
+
+// ---------- Messenger-style chat (7 Dec) ----------
+import { CHAT_BACKGROUNDS, bubbleGroup, quoteOf } from '../src/lib/tourChat.ts'
+
+test('quoteOf: one line, trimmed, cut with an ellipsis', () => {
+  assert.equal(quoteOf('  hello\n there  '), 'hello there')
+  assert.equal(quoteOf('a'.repeat(100), 10), 'aaaaaaaaa…')
+  assert.equal(quoteOf(''), '')
+})
+
+test('backgrounds: same ids as the database allows', () => {
+  assert.deepEqual(
+    CHAT_BACKGROUNDS.map((b) => b.id),
+    ['plain', 'mint', 'dusk', 'sand', 'sky', 'rose', 'night', 'dots'],
+  )
+})
+
+test('bubbleGroup: same author within 5 minutes sticks together', () => {
+  const at = (min: number) => new Date(Date.UTC(2026, 11, 7, 10, min)).toISOString()
+  const a1 = { author_id: 'a', created_at: at(0) }
+  const a2 = { author_id: 'a', created_at: at(2) }
+  const a3 = { author_id: 'a', created_at: at(3) }
+  const b1 = { author_id: 'b', created_at: at(4) }
+  const a4 = { author_id: 'a', created_at: at(30) }
+  assert.equal(bubbleGroup(undefined, a1, a2), 'first')
+  assert.equal(bubbleGroup(a1, a2, a3), 'middle')
+  assert.equal(bubbleGroup(a2, a3, b1), 'last')
+  assert.equal(bubbleGroup(a3, b1, undefined), 'single')
+  assert.equal(bubbleGroup(a3, a4, undefined), 'single') // 27 minutes later: a new group
+})

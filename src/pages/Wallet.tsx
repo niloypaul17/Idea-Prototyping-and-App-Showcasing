@@ -35,7 +35,7 @@ export default function Wallet() {
   const held = (rows ?? []).filter((r) => r.kind === 'hold').length
 
   return (
-    <div className="page md:pt-4">
+    <div className="page-wide md:pt-4">
       <PageHeader title="Credits" subtitle="1 credit = 15 minutes of help. Never money." />
       <div className="rise-in space-y-4 px-4 pb-8">
         <Card className="p-5">

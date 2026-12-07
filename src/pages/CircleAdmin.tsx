@@ -56,7 +56,7 @@ export default function CircleAdmin() {
   if (!allowed) return <Navigate to="/" replace />
 
   return (
-    <div className="page pb-8 md:pt-4">
+    <div className="page-wide pb-8 md:pt-4">
       <AdminHeader
         title={name ? `Manage ${name}` : 'Manage circle'}
         subtitle="You keep this circle safe and useful"

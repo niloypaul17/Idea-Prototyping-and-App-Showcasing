@@ -1,0 +1,80 @@
+// The "+" tray above the message box, like Messenger's "more" button: it slides up and its tiles
+// appear one after another. Each tile opens a part of the tour or attaches something.
+import {
+  CalendarDays,
+  CheckSquare,
+  FileText,
+  FolderOpen,
+  Gamepad2,
+  KeyRound,
+  Map as MapIcon,
+  Pin,
+  Share2,
+  Ticket,
+  Users,
+  Wallet,
+} from 'lucide-react'
+
+export type TrayAction =
+  | 'code'
+  | 'share'
+  | 'plan'
+  | 'check'
+  | 'costs'
+  | 'map'
+  | 'games'
+  | 'files'
+  | 'pinned'
+  | 'people'
+  | 'ticket'
+  | 'document'
+
+const TILES: { id: TrayAction; label: string; icon: typeof MapIcon }[] = [
+  { id: 'code', label: 'Invite code', icon: KeyRound },
+  { id: 'share', label: 'Share link', icon: Share2 },
+  { id: 'costs', label: 'Costs', icon: Wallet },
+  { id: 'map', label: 'Map', icon: MapIcon },
+  { id: 'plan', label: 'Plan', icon: CalendarDays },
+  { id: 'check', label: 'Checklist', icon: CheckSquare },
+  { id: 'games', label: 'Mini games', icon: Gamepad2 },
+  { id: 'files', label: 'Files', icon: FolderOpen },
+  { id: 'pinned', label: 'Pinned', icon: Pin },
+  { id: 'people', label: 'People', icon: Users },
+  { id: 'ticket', label: 'Send a ticket', icon: Ticket },
+  { id: 'document', label: 'Send a file', icon: FileText },
+]
+
+export function ChatTray({
+  onPick,
+  pinnedCount,
+  canSend,
+}: {
+  onPick: (a: TrayAction) => void
+  pinnedCount: number
+  canSend: boolean
+}) {
+  return (
+    <div className="chat-tray" role="menu" aria-label="More">
+      {TILES.map(({ id, label, icon: Icon }, i) => {
+        const needsKey = id === 'ticket' || id === 'document'
+        return (
+          <button
+            key={id}
+            type="button"
+            role="menuitem"
+            className="chat-tray-tile"
+            style={{ animationDelay: `${i * 22}ms` }}
+            disabled={needsKey && !canSend}
+            onClick={() => onPick(id)}
+          >
+            <span className="chat-tray-icon">
+              <Icon size={21} strokeWidth={1.8} aria-hidden />
+              {id === 'pinned' && pinnedCount > 0 && <span className="chat-tray-count">{pinnedCount}</span>}
+            </span>
+            <span className="chat-tray-label">{label}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}

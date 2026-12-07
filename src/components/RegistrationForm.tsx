@@ -77,7 +77,7 @@ export function RegistrationForm({
     birth: checkBirthDate(birth),
     phone: checkPhone(phone),
     city: !city.trim() ? '' : cities.length ? checkCity(city, cities) : 'Loading the city list...',
-    terms: terms ? '' : 'Tick the box to accept the Terms and the Privacy Policy.',
+    terms: terms ? '' : 'Tick the box to accept the Terms and Conditions and the Privacy Policy.',
   }
   const ready = Object.values(errors).every((e) => !e)
   const today = todayIso()

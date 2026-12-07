@@ -187,6 +187,7 @@ export function CityInput({
   id,
   describedBy,
   onBlur,
+  placeholder = 'Start typing, like Dhaka',
 }: {
   value: string
   onChange: (v: string) => void
@@ -195,6 +196,7 @@ export function CityInput({
   id: string
   describedBy?: string
   onBlur?: () => void
+  placeholder?: string
 }) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -225,7 +227,7 @@ export function CityInput({
         aria-describedby={describedBy}
         aria-invalid={invalid || undefined}
         autoComplete="off"
-        placeholder="Start typing, like Dhaka"
+        placeholder={placeholder}
         className={fieldInput}
         value={value}
         onFocus={() => setOpen(true)}
@@ -319,7 +321,7 @@ export function TermsCheck({
         <span className="text-sm leading-5 text-ink-700">
           I am 13 or older and I accept the{' '}
           <a href="/terms" target="_blank" rel="noopener" className="font-medium text-accent-strong underline">
-            Terms
+            Terms and Conditions
           </a>{' '}
           and the{' '}
           <a href="/privacy" target="_blank" rel="noopener" className="font-medium text-accent-strong underline">

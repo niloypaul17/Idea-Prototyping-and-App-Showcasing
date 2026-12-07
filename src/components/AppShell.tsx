@@ -17,6 +17,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { LogoAssemble } from './LogoAssemble'
+import { PermissionsSheet } from './PermissionsSheet'
 import { StreakChip } from './StreakCard'
 import { Backdrop } from './Backdrop'
 import { AiLauncher, Assistant } from './Assistant'
@@ -25,6 +26,7 @@ import { ActiveProvider } from '../hooks/useActive'
 import { useSession } from '../hooks/useSession'
 import { checkInToday } from '../lib/games'
 import { useCompactOnScroll } from '../hooks/useCompactOnScroll'
+import { useViewportHeight } from '../hooks/useViewportHeight'
 import { initials } from '../lib/format'
 
 // Phone tabs. `fill`: the icon fills in when its tab is selected (outline otherwise), like Instagram;
@@ -45,6 +47,10 @@ const tabs = [
 export function AppShell() {
   // +2 game points for the first visit of the day (asked once a day per browser, see src/lib/games.ts)
   const me = useSession().session?.user.id
+  // keyboard-aware screen height for every page (see the hook)
+  useViewportHeight()
+  // an open tour chat fills the phone screen like Messenger: no top or bottom bar
+  const inChat = /^\/tours\/[0-9a-f-]{36}$/.test(useLocation().pathname)
   useEffect(() => {
     if (!me) return
     void checkInToday(me)
@@ -59,12 +65,18 @@ export function AppShell() {
       <div className="relative min-h-dvh md:flex">
         <Backdrop live={false} />
         <SideNav />
-        <TopBar />
-        <main className="ai-bounce-me mx-auto w-full max-w-[480px] pb-[calc(92px+env(safe-area-inset-bottom))] md:mx-0 md:max-w-none md:flex-1 md:pb-0">
+        {!inChat && <TopBar />}
+        <main
+          className={`ai-bounce-me mx-auto w-full md:mx-0 md:max-w-none md:flex-1 md:pb-0 ${
+            inChat ? '' : 'max-w-[480px] pb-[calc(92px+env(safe-area-inset-bottom))] sm:max-w-[640px]'
+          }`}
+        >
           <Outlet />
         </main>
-        <BottomNav />
+        {!inChat && <BottomNav />}
         <Assistant />
+        {/* once after sign-in: notifications, location, microphone, camera */}
+        <PermissionsSheet />
       </div>
     </ActiveProvider>
   )
@@ -94,7 +106,7 @@ function BottomNav() {
   const name = useSession().profile?.full_name ?? ''
   return (
     <nav
-      className={`ai-bounce-me fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-[1000] mx-auto w-[calc(100%-24px)] transition-[max-width] duration-300 ease-out motion-reduce:transition-none md:hidden ${
+      className={`app-bottom-nav ai-bounce-me fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-[1000] mx-auto w-[calc(100%-24px)] transition-[max-width] duration-300 ease-out motion-reduce:transition-none md:hidden ${
         compact ? 'max-w-[300px]' : 'max-w-[456px]'
       }`}
       aria-label="Main"

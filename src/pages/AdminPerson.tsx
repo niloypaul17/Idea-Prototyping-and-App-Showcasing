@@ -57,7 +57,7 @@ export default function AdminPerson() {
   }, [isAppAdmin, load])
 
   if (!isAppAdmin) return <Navigate to="/" replace />
-  if (error) return <div className="page p-4"><Notice>{error}</Notice></div>
+  if (error) return <div className="page-wide p-4"><Notice>{error}</Notice></div>
   if (!page) return <Spinner />
 
   const p = page.profile

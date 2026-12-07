@@ -114,7 +114,7 @@ export default function Auth() {
         <p className="pt-1 text-center text-xs leading-4 text-ink-500">
           By continuing you accept the{' '}
           <Link to="/terms" className="underline">
-            Terms
+            Terms and Conditions
           </Link>{' '}
           and the{' '}
           <Link to="/privacy" className="underline">

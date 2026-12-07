@@ -1,16 +1,18 @@
-// Plan a new tour: name, where, dates, and (optional) where and when everyone meets.
+// Plan a new tour: name, where (from the places list or a spot on the map), dates, and (optional)
+// where and when everyone meets.
 // The database makes me the owner and gives the tour an invite code (create_tour).
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { supabase, errorText } from '../lib/supabase'
 import { dhakaToday } from '../lib/tours'
 import { PlaceSearch, type Place } from '../components/PlaceSearch'
+import { DestinationPicker, type Destination } from '../components/tour/DestinationPicker'
 import { Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
 
 export default function TourNew() {
   const today = dhakaToday()
   const [title, setTitle] = useState('')
-  const [destination, setDestination] = useState('')
+  const [destination, setDestination] = useState<Destination | null>(null)
   const [start, setStart] = useState('')
   const [end, setEnd] = useState('')
   const [meet, setMeet] = useState<Place | null>(null)
@@ -22,7 +24,7 @@ export default function TourNew() {
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (title.trim().length < 3) return setError('Give the tour a name, like “Sajek weekend”.')
-    if (destination.trim().length < 2) return setError('Where are you going?')
+    if (!destination) return setError('Where are you going? Pick a place or a spot on the map.')
     if (!start) return setError('Pick the first day.')
     const last = end || start
     if (last < start) return setError('The last day can’t be before the first day.')
@@ -30,7 +32,7 @@ export default function TourNew() {
     setError('')
     const { data, error } = await supabase.rpc('create_tour', {
       p_title: title.trim(),
-      p_destination: destination.trim(),
+      p_destination: destination.name,
       p_start: start,
       p_end: last,
       p_meet_label: meet?.label ?? null,
@@ -38,8 +40,18 @@ export default function TourNew() {
       p_meet_lng: meet?.point.lng ?? null,
       p_meet_at: meetAt ? new Date(meetAt).toISOString() : null,
     })
+    if (error) {
+      setBusy(false)
+      return setError(errorText(error))
+    }
+    // the spot on the tour map
+    await supabase.rpc('set_tour_destination', {
+      p_tour: data,
+      p_name: destination.name,
+      p_lat: destination.lat,
+      p_lng: destination.lng,
+    })
     setBusy(false)
-    if (error) return setError(errorText(error))
     navigate(`/tours/${data}`, { replace: true })
   }
 
@@ -57,16 +69,15 @@ export default function TourNew() {
               className={inputClass}
             />
           </Field>
-          <Field label="Where to">
-            <input
-              value={destination}
-              onChange={(e) => setDestination(e.target.value)}
-              maxLength={80}
-              placeholder="Sajek Valley"
-              className={inputClass}
-            />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
+          {/* not a <label>: a tap on the map must not open the list */}
+          <div role="group" aria-labelledby="where-to">
+            <span id="where-to" className="mb-1.5 block text-[13px] font-medium text-ink-700">
+              Where to
+            </span>
+            <DestinationPicker value={destination} onChange={setDestination} />
+          </div>
+          {/* stacked on phones: two date boxes side by side don't fit at 375 px */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="First day">
               <input
                 type="date"

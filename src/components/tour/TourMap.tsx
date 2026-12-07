@@ -1,4 +1,4 @@
-// Map tab: the destination (picked from the Bangladesh places list), the route's checkpoints in
+// Map tab: the destination (from the Bangladesh places list or a spot on the map), the route's checkpoints in
 // order, and "We're here" check-ins. "Share where we went" draws a picture of the route on this
 // phone (no map service needed) and shares it, or saves it.
 // The admin and moderators choose the destination and checkpoints; everyone can check in.
@@ -11,33 +11,63 @@ import { usePlaces, type BdPlace } from '../../lib/places'
 import { datesLabel } from '../../lib/tours'
 import { Button, Card, Notice, inputClass } from '../ui'
 import type { Tour } from '../../types'
+import { DestinationPicker } from './DestinationPicker'
 
 type Checkpoint = { id: string; name: string; lat: number; lng: number; position: number }
 type Checkin = { id: string; user_id: string; checkpoint_id: string | null; lat: number; lng: number; created_at: string }
 
 const BANGLADESH: [number, number] = [23.7, 90.35]
 
-const dot = (bg: string, size = 18) =>
+// Free OpenStreetMap tiles (no key). index.css (.tour-map) softens their colours for a calmer look;
+// dark mode tints them too.
+const TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+const CREDIT = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+
+// A numbered stop on the route: green once someone checked in there
+const stopPin = (n: number, reached: boolean) =>
   L.divIcon({
     className: '',
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-    html: `<span style="display:block;width:${size}px;height:${size}px;border-radius:999px;background:${bg};border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"></span>`,
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+    html: `<span class="map-stop${reached ? ' is-reached' : ''}">${n}</span>`,
   })
+
+// The destination: a pin with a flag, its point at the exact spot
+const destPin = L.divIcon({
+  className: '',
+  iconSize: [34, 42],
+  iconAnchor: [17, 40],
+  html: '<span class="map-dest"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.3 2A6 6 0 0 0 20 3v11a6 6 0 0 1-4.7 1.9C13 16 11 14 8 14a6 6 0 0 0-4 1.5"/></svg></span>',
+})
+
+// Straight-line distance in km between two points (haversine), for the route card
+function km(a: [number, number], b: [number, number]) {
+  const r = (d: number) => (d * Math.PI) / 180
+  const h =
+    Math.sin(r(b[0] - a[0]) / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(r(b[1] - a[1]) / 2) ** 2
+  return 6371 * 2 * Math.asin(Math.sqrt(h))
+}
 
 function FitTo({ points }: { points: [number, number][] }) {
   const map = useMap()
   const key = points.map((p) => p.join(',')).join(';')
   useEffect(() => {
-    if (points.length === 1) map.setView(points[0], 11)
-    else if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [36, 36], maxZoom: 12 })
-    const t = window.setTimeout(() => map.invalidateSize(), 200)
+    const fit = () => {
+      if (points.length === 1) map.setView(points[0], 11)
+      else if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [40, 40], maxZoom: 12 })
+    }
+    fit()
+    // the panel may still be opening: measure the map again, then fit once more
+    const t = window.setTimeout(() => {
+      map.invalidateSize()
+      fit()
+    }, 350)
     return () => window.clearTimeout(t)
   }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
   return null
 }
 
-function PlaceSelect({
+export function PlaceSelect({
   places,
   value,
   onPick,
@@ -146,32 +176,34 @@ export function TourMap({
 
   const dest: [number, number] | null =
     tour.dest_lat != null && tour.dest_lng != null ? [tour.dest_lat, tour.dest_lng] : null
-  const route = points.map((p) => [p.lat, p.lng] as [number, number])
-  const all = [...(dest ? [dest] : []), ...route, ...checkins.slice(0, 20).map((c) => [c.lat, c.lng] as [number, number])]
+  const stops = points.map((p) => [p.lat, p.lng] as [number, number])
+  // the line runs through the stops in order and ends at the destination
+  const route = dest ? [...stops, dest] : stops
+  const length = route.slice(1).reduce((sum, pt, i) => sum + km(route[i], pt), 0)
+  const all = [...route, ...checkins.slice(0, 20).map((c) => [c.lat, c.lng] as [number, number])]
   const reached = new Set(checkins.map((c) => c.checkpoint_id).filter(Boolean))
 
   return (
     <div className="space-y-3">
       <Card className="overflow-hidden p-0">
-        <MapContainer center={dest ?? BANGLADESH} zoom={dest ? 10 : 6} className="h-[300px] w-full md:h-[380px]" zoomControl={false}>
-          <TileLayer
-            url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-            subdomains="abcd"
-            maxZoom={18}
-          />
+        <MapContainer center={dest ?? BANGLADESH} zoom={dest ? 10 : 6} className="tour-map h-[300px] w-full md:h-[420px]" zoomControl={false}>
+          <TileLayer url={TILES} attribution={CREDIT} maxZoom={19} />
           <FitTo points={all.length ? all : [BANGLADESH]} />
+          {route.length > 1 && (
+            <>
+              {/* a soft white band under the dashes, so the trail reads on any map colour */}
+              <Polyline positions={route} pathOptions={{ color: '#ffffff', weight: 7, opacity: 0.85 }} />
+              <Polyline positions={route} pathOptions={{ color: '#0f7a4d', weight: 3, dashArray: '2 8', lineCap: 'round' }} />
+            </>
+          )}
           {dest && (
-            <Marker position={dest} icon={dot('#0f7a4d', 22)}>
-              <Tooltip direction="top" offset={[0, -10]}>{tour.destination}</Tooltip>
+            <Marker position={dest} icon={destPin}>
+              <Tooltip direction="top" offset={[0, -38]}>{tour.destination}</Tooltip>
             </Marker>
           )}
-          {route.length > 1 && <Polyline positions={route} pathOptions={{ color: '#0f7a4d', weight: 3, dashArray: '6 6' }} />}
           {points.map((p, i) => (
-            <Marker key={p.id} position={[p.lat, p.lng]} icon={dot(reached.has(p.id) ? '#0f7a4d' : '#262521', 16)}>
-              <Tooltip direction="top" offset={[0, -8]}>
-                {i + 1}. {p.name}
-              </Tooltip>
+            <Marker key={p.id} position={[p.lat, p.lng]} icon={stopPin(i + 1, reached.has(p.id))}>
+              <Tooltip direction="top" offset={[0, -14]}>{p.name}</Tooltip>
             </Marker>
           ))}
           {checkins.slice(0, 20).map((c) => (
@@ -180,6 +212,20 @@ export function TourMap({
             </CircleMarker>
           ))}
         </MapContainer>
+        {/* the trip at a glance, under the map */}
+        <div className="flex items-center gap-3 border-t border-ink-900/8 px-4 py-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent/12 text-accent-strong">
+            <Flag size={17} strokeWidth={1.9} aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-semibold text-ink-950">{tour.destination || 'No destination yet'}</p>
+            <p className="truncate text-xs text-ink-500">
+              {datesLabel(tour)}
+              {points.length > 0 && ` · ${points.length} ${points.length === 1 ? 'stop' : 'stops'}`}
+              {length >= 1 && ` · about ${Math.round(length)} km`}
+            </p>
+          </div>
+        </div>
       </Card>
 
       {error && <Notice>{error}</Notice>}
@@ -200,12 +246,15 @@ export function TourMap({
             <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-ink-950">
               <Flag size={15} strokeWidth={1.9} aria-hidden /> Destination
             </p>
-            <PlaceSelect
-              places={places}
-              value={places.some((p) => p.name === tour.destination) ? tour.destination : ''}
-              label={tour.destination ? `Now: ${tour.destination}. Change…` : 'Pick the destination'}
-              onPick={(p) =>
-                void run(() => supabase.rpc('set_tour_destination', { p_tour: tour.id, p_name: p.name, p_lat: p.lat, p_lng: p.lng })).then(onChanged)
+            <DestinationPicker
+              value={
+                tour.dest_lat != null && tour.dest_lng != null
+                  ? { name: tour.destination, lat: tour.dest_lat, lng: tour.dest_lng }
+                  : null
+              }
+              confirmLabel="Use this place"
+              onChange={(d) =>
+                void run(() => supabase.rpc('set_tour_destination', { p_tour: tour.id, p_name: d.name, p_lat: d.lat, p_lng: d.lng })).then(onChanged)
               }
             />
           </div>

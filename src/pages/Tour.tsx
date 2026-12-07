@@ -1,33 +1,49 @@
-// One tour, for its members. Top: where, when, the meeting point and the invite link; when the tour
-// is over, the "We did it" card (credits). Below, seven tabs (open one with ?tab=map and so on):
-//   Chat      the group chat, end-to-end encrypted (components/tour/TourChat.tsx)
-//   Plan      day-by-day items with times
-//   Checklist who brings what (tick when done)
-//   Costs     who paid what, split evenly, "who pays whom" (notes only, nobody pays in the app)
-//   Map       destination, checkpoints, check-ins, "where we went" picture (components/tour/TourMap.tsx)
-//   Files     photos, voice notes, tickets and documents from the chat (components/tour/TourFiles.tsx)
-//   People    who is in, roles (admin, moderator), safety codes; remove, leave, cancel or delete
+// One tour, for its members, laid out like Messenger: the group chat fills the screen (the app's own
+// bars hide on phones). Top: back, the tour (tap it for chat settings), voice call, video call.
+// Everything else opens from the "+" tray or chat settings, in a panel over the chat (docked on the
+// right on wide screens). Open a panel from a link with ?tab=map and so on:
+//   settings  the tour, invite code, every section, chat theme and one-tap emoji
+//   plan      day-by-day items with times          check   who brings what
+//   costs     who paid what, "who pays whom"        map     destination, checkpoints, check-ins
+//   files     photos, voice notes, tickets, files   people  roles, safety codes, leave, cancel, delete
+//   pinned    pinned messages                       look    chat background and one-tap emoji
+// The chat is end-to-end encrypted (components/tour/TourChat.tsx), so are calls (lib/call.ts).
 // The database decides who may see or change what (RLS) and pays the credits (confirm_tour_done).
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import {
+  ArrowLeft,
   CalendarDays,
   Check,
-  Clock,
+  CheckSquare,
+  ChevronRight,
   Copy,
+  FolderOpen,
+  Info,
+  Map as MapIcon,
   MapPin,
+  Palette,
   PartyPopper,
+  Phone,
+  Pin,
   Plus,
   Share2,
   ShieldCheck,
   Trash2,
+  Users,
+  Video,
+  Wallet,
   X,
 } from 'lucide-react'
 import { TourChat, useTourLock } from '../components/tour/TourChat'
+import { CallScreen } from '../components/tour/CallScreen'
 import { TourFiles } from '../components/tour/TourFiles'
 import { TourMap } from '../components/tour/TourMap'
+import { QUICK_EMOJI } from '../components/tour/EmojiPicker'
+import { Sheet } from '../components/Sheet'
 import { safetyCode } from '../lib/e2ee'
-import { TOUR_TABS, type TourTabId } from '../lib/tourChat'
+import type { CallKind } from '../lib/call'
+import { CHAT_BACKGROUNDS, TOUR_TABS, type TourTabId } from '../lib/tourChat'
 import { supabase, errorText } from '../lib/supabase'
 import { ReportButton } from '../components/ReportSheet'
 import { useSession } from '../hooks/useSession'
@@ -36,19 +52,33 @@ import { Avatar, Button, Card, EmptyState, Notice, inputClass } from '../compone
 import type { Tour as TourT, TourCost, TourItem, TourMember } from '../types'
 import { TourStatus } from './Tours'
 
-type Tab = TourTabId
-const LABELS: Record<Tab, string> = {
-  chat: 'Chat',
+type Panel = TourTabId | 'pinned' | 'settings' | 'look'
+const PANELS: readonly string[] = [...TOUR_TABS, 'pinned', 'settings', 'look']
+const TITLES: Record<Exclude<Panel, 'chat' | 'pinned'>, string> = {
+  settings: 'Chat settings',
   plan: 'Plan',
   check: 'Checklist',
   costs: 'Costs',
   map: 'Map',
   files: 'Files',
   people: 'People',
+  look: 'Theme and emoji',
 }
-const TABS = TOUR_TABS.map((id) => ({ id, label: LABELS[id] }))
 
 const taka = (n: number) => `৳${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+
+/** Share the invite link (the phone's share sheet), or copy it on a computer. Returns a short note. */
+async function shareInvite(tour: TourT): Promise<string> {
+  const link = inviteLink(window.location.origin, tour.invite_code)
+  if (typeof navigator.share === 'function') {
+    await navigator
+      .share({ title: tour.title, text: `Join my tour “${tour.title}” on Haatmilao (code ${tour.invite_code}): ${link}`, url: link })
+      .catch(() => {})
+    return ''
+  }
+  await navigator.clipboard.writeText(link).catch(() => {})
+  return 'Invite link copied'
+}
 
 export default function Tour() {
   const { id = '' } = useParams()
@@ -60,19 +90,19 @@ export default function Tour() {
   const [items, setItems] = useState<TourItem[]>([])
   const [costs, setCosts] = useState<TourCost[]>([])
   const [params, setParams] = useSearchParams()
-  const asked = params.get('tab') as Tab | null
-  const tab: Tab = asked && (TOUR_TABS as readonly string[]).includes(asked) ? asked : 'chat'
-  const setTab = (t: Tab) => setParams(t === 'chat' ? {} : { tab: t }, { replace: true })
+  const asked = params.get('tab')
+  const panel: Panel = asked && PANELS.includes(asked) ? (asked as Panel) : 'chat'
+  const open = (p: Panel | null) => setParams(!p || p === 'chat' ? {} : { tab: p }, { replace: panel !== 'chat' })
   const [error, setError] = useState('')
+  const [toast, setToast] = useState('')
+  const [codeOpen, setCodeOpen] = useState(false)
+  const [call, setCall] = useState<CallKind | null>(null)
+  const callRef = useRef<((k: CallKind) => void) | null>(null)
 
   const load = useCallback(async () => {
     const [t, m, i, c] = await Promise.all([
       supabase.from('tours').select('*').eq('id', id).maybeSingle(),
-      supabase
-        .from('tour_members')
-        .select('*, profiles(full_name)')
-        .eq('tour_id', id)
-        .order('joined_at'),
+      supabase.from('tour_members').select('*, profiles(full_name)').eq('tour_id', id).order('joined_at'),
       supabase.from('tour_items').select('*').eq('tour_id', id).order('created_at'),
       supabase.from('tour_costs').select('*').eq('tour_id', id).order('created_at'),
     ])
@@ -86,7 +116,23 @@ export default function Tour() {
 
   useEffect(() => {
     void load()
-  }, [load])
+    // the chat's theme or emoji changed on someone's phone
+    const ch = supabase
+      .channel(`tour-row:${id}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'tours', filter: `id=eq.${id}` }, (p) =>
+        setTour((t) => (t ? { ...t, ...(p.new as Partial<TourT>) } : t)),
+      )
+      .subscribe()
+    return () => {
+      void supabase.removeChannel(ch)
+    }
+  }, [id, load])
+
+  useEffect(() => {
+    if (!toast) return
+    const t = window.setTimeout(() => setToast(''), 2200)
+    return () => window.clearTimeout(t)
+  }, [toast])
 
   // the chat's keys: opened once, shared with new members' phones while this screen is open
   const { lock, error: lockError, tick: keysTick } = useTourLock(id, me, members.length)
@@ -95,12 +141,13 @@ export default function Tour() {
   const names = useMemo(
     () =>
       Object.fromEntries(
-        members.map((m) => [
-          m.user_id,
-          m.user_id === me ? 'You' : (m.profiles?.full_name?.split(' ')[0] ?? 'Someone'),
-        ]),
+        members.map((m) => [m.user_id, m.user_id === me ? 'You' : (m.profiles?.full_name?.split(' ')[0] ?? 'Someone')]),
       ),
     [members, me],
+  )
+  const fullNames = useMemo(
+    () => Object.fromEntries(members.map((m) => [m.user_id, m.profiles?.full_name ?? 'Member'])),
+    [members],
   )
 
   // run a change, then reload; show the database's message if it refuses
@@ -111,181 +158,333 @@ export default function Tour() {
     await load()
   }
 
-  if (tour === undefined) return <div className="h-40" />
+  if (tour === undefined) return <div className="chat-screen" />
   if (tour === null)
     return (
       <div className="mx-auto max-w-[620px] p-4">
         <EmptyState title="Tour not found">You may have left it, or it was deleted.</EmptyState>
+        <Button kind="quiet" className="mt-4" onClick={() => navigate('/tours')}>
+          Back to tours
+        </Button>
       </div>
     )
 
   const mine = members.find((m) => m.user_id === me)
   const isOwner = mine?.role === 'owner'
   const canEdit = isOwner || mine?.role === 'moderator'
+  const canCall = Boolean(lock?.version) && tour.status !== 'cancelled'
+
+  async function tray(a: 'code' | 'share' | 'games') {
+    if (a === 'games') return navigate('/games')
+    if (a === 'code') return setCodeOpen(true)
+    const note = await shareInvite(tour!)
+    if (note) setToast(note)
+  }
 
   return (
-    <div className="mx-auto max-w-[760px] px-4 pb-8 pt-4 md:px-6 md:pt-6">
-      <Header tour={tour} members={members.length} />
-      <Finish tour={tour} members={members} me={me} onDone={load} />
-
-      {/* tabs */}
-      <div
-        role="tablist"
-        aria-label="Tour sections"
-        className="glass no-scrollbar mt-4 flex gap-1 overflow-x-auto rounded-2xl p-1"
-      >
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            role="tab"
-            aria-selected={tab === t.id}
-            onClick={() => setTab(t.id)}
-            className={`h-9 shrink-0 grow rounded-xl px-3 text-[13px] font-medium transition-colors ${
-              tab === t.id ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500 hover:text-ink-900'
-            }`}
-          >
-            {t.label}
+    <div className="chat-screen">
+      <div className="chat-main">
+        <header className="chat-head">
+          <button type="button" className="chat-head-btn" aria-label="Back to tours" onClick={() => navigate('/tours')}>
+            <ArrowLeft size={22} strokeWidth={2} />
           </button>
-        ))}
+          <button type="button" className="chat-head-title" onClick={() => open('settings')} aria-label="Chat settings">
+            <span className="chat-badge" aria-hidden>
+              {tour.title.trim().charAt(0).toUpperCase()}
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-[15px] font-semibold leading-5 text-ink-950">{tour.title}</span>
+              <span className="block truncate text-xs leading-4 text-ink-500">
+                {members.length === 1 ? '1 person' : `${members.length} people`} · {tour.destination}
+              </span>
+            </span>
+          </button>
+          <button type="button" className="chat-head-btn" aria-label="Voice call" disabled={!canCall || Boolean(call)} onClick={() => callRef.current?.('audio')}>
+            <Phone size={21} strokeWidth={1.9} />
+          </button>
+          <button type="button" className="chat-head-btn" aria-label="Video call" disabled={!canCall || Boolean(call)} onClick={() => callRef.current?.('video')}>
+            <Video size={23} strokeWidth={1.9} />
+          </button>
+          <button
+            type="button"
+            className={`chat-head-btn ${panel === 'settings' ? 'is-on' : ''}`}
+            aria-label="Chat settings"
+            onClick={() => open(panel === 'settings' ? null : 'settings')}
+          >
+            <Info size={21} strokeWidth={1.9} />
+          </button>
+        </header>
+
+        <TourChat
+          tour={tour}
+          members={members}
+          me={me}
+          role={mine?.role}
+          lock={lock}
+          lockError={lockError}
+          keysTick={keysTick}
+          pinnedOpen={panel === 'pinned'}
+          onOpen={(p) => open(p)}
+          onTray={(a) => void tray(a)}
+          onCall={(k) => setCall(k)}
+          callRef={callRef}
+        />
+        {toast && (
+          <p className="chat-toast" role="status">
+            <Check size={15} aria-hidden /> {toast}
+          </p>
+        )}
       </div>
 
-      <div className="mt-4">
-        {error && (
-          <div className="mb-3">
-            <Notice>{error}</Notice>
+      {panel !== 'chat' && panel !== 'pinned' && (
+        <aside className="chat-panel" aria-label={TITLES[panel]}>
+          <header className="chat-panel-head">
+            <button
+              type="button"
+              className="chat-head-btn"
+              aria-label={panel === 'settings' ? 'Back to the chat' : 'Back to chat settings'}
+              onClick={() => (panel === 'settings' ? open(null) : open('settings'))}
+            >
+              <ArrowLeft size={22} strokeWidth={2} />
+            </button>
+            <h2 className="min-w-0 flex-1 truncate text-[17px] font-semibold text-ink-950">{TITLES[panel]}</h2>
+            <button type="button" className="chat-head-btn hidden lg:flex" aria-label="Close" onClick={() => open(null)}>
+              <X size={20} />
+            </button>
+          </header>
+          <div className="chat-panel-body">
+            {error && (
+              <div className="mb-3">
+                <Notice>{error}</Notice>
+              </div>
+            )}
+            {panel === 'settings' && (
+              <SettingsPanel
+                tour={tour}
+                members={members.length}
+                open={open}
+                finish={<Finish tour={tour} members={members} me={me} onDone={load} />}
+                onShare={async () => {
+                  const note = await shareInvite(tour)
+                  if (note) setToast(note)
+                }}
+                onCode={() => setCodeOpen(true)}
+              />
+            )}
+            {panel === 'look' && <LookPanel tour={tour} onSaved={(t) => setTour((x) => (x ? { ...x, ...t } : x))} />}
+            {panel === 'map' && <TourMap tour={tour} me={me} canEdit={canEdit} names={names} onChanged={load} />}
+            {panel === 'files' && <TourFiles tourId={tour.id} lock={lock} />}
+            {panel === 'plan' && <PlanTab tour={tour} items={items} me={me} act={act} />}
+            {panel === 'check' && <CheckTab tour={tour} items={items} members={members} names={names} act={act} />}
+            {panel === 'costs' && <CostsTab tour={tour} costs={costs} members={members} names={names} me={me} act={act} />}
+            {panel === 'people' && (
+              <PeopleTab
+                tour={tour}
+                members={members}
+                names={names}
+                me={me}
+                isOwner={isOwner}
+                myRole={mine?.role}
+                onLeft={() => navigate('/tours', { replace: true })}
+                act={act}
+              />
+            )}
           </div>
-        )}
-        {tab === 'chat' && (
-          <TourChat
-            tour={tour}
-            members={members}
-            me={me}
-            role={mine?.role}
-            lock={lock}
-            lockError={lockError}
-            keysTick={keysTick}
-            onTab={setTab}
-          />
-        )}
-        {tab === 'map' && <TourMap tour={tour} me={me} canEdit={canEdit} names={names} onChanged={load} />}
-        {tab === 'files' && <TourFiles tourId={tour.id} lock={lock} />}
-        {tab === 'plan' && <PlanTab tour={tour} items={items} me={me} act={act} />}
-        {tab === 'check' && (
-          <CheckTab tour={tour} items={items} members={members} names={names} act={act} />
-        )}
-        {tab === 'costs' && (
-          <CostsTab tour={tour} costs={costs} members={members} names={names} me={me} act={act} />
-        )}
-        {tab === 'people' && (
-          <PeopleTab
-            tour={tour}
-            members={members}
-            names={names}
-            me={me}
-            isOwner={isOwner}
-            myRole={mine?.role}
-            onLeft={() => navigate('/tours', { replace: true })}
-            act={act}
-          />
-        )}
-      </div>
+        </aside>
+      )}
+
+      {codeOpen && (
+        <Sheet title="Invite code" subtitle="Friends type this code in Tours > Join, or open the link." onClose={() => setCodeOpen(false)}>
+          <p className="chat-code">{tour.invite_code}</p>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <Button
+              kind="quiet"
+              className="h-11! text-sm!"
+              onClick={async () => {
+                await navigator.clipboard.writeText(tour.invite_code).catch(() => {})
+                setToast('Code copied')
+                setCodeOpen(false)
+              }}
+            >
+              <Copy size={16} /> Copy code
+            </Button>
+            <Button
+              className="h-11! text-sm!"
+              onClick={async () => {
+                const note = await shareInvite(tour)
+                if (note) setToast(note)
+                setCodeOpen(false)
+              }}
+            >
+              <Share2 size={16} /> Share link
+            </Button>
+          </div>
+        </Sheet>
+      )}
+
+      {call && lock && (
+        <CallScreen tourId={tour.id} title={tour.title} me={me} lock={lock} kind={call} names={fullNames} onEnd={() => setCall(null)} />
+      )}
     </div>
   )
 }
 
 type Act = (run: () => PromiseLike<{ error: unknown }>) => Promise<void>
 
-function Header({ tour, members }: { tour: TourT; members: number }) {
-  const [copied, setCopied] = useState(false)
-  const link = inviteLink(window.location.origin, tour.invite_code)
-  const canShare = typeof navigator.share === 'function' // phones: the share sheet; else copy
-
-  async function share() {
-    const text = `Join my tour “${tour.title}” on Haatmilao: ${link}`
-    if (canShare) {
-      await navigator.share({ title: tour.title, text, url: link }).catch(() => {})
-    } else {
-      await navigator.clipboard.writeText(link)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1600)
-    }
-  }
-
+// Chat settings, like Messenger's: the tour at the top, the invite, then every section.
+function SettingsPanel({
+  tour,
+  members,
+  open,
+  finish,
+  onShare,
+  onCode,
+}: {
+  tour: TourT
+  members: number
+  open: (p: Panel) => void
+  finish: ReactNode
+  onShare: () => void
+  onCode: () => void
+}) {
   const osm =
     tour.meet_lat != null && tour.meet_lng != null
       ? `https://www.openstreetmap.org/?mlat=${tour.meet_lat}&mlon=${tour.meet_lng}#map=17/${tour.meet_lat}/${tour.meet_lng}`
       : null
-
+  const rows: { id: Panel; label: string; icon: typeof MapIcon }[] = [
+    { id: 'plan', label: 'Plan', icon: CalendarDays },
+    { id: 'check', label: 'Checklist', icon: CheckSquare },
+    { id: 'costs', label: 'Costs', icon: Wallet },
+    { id: 'map', label: 'Map', icon: MapIcon },
+    { id: 'files', label: 'Files, photos and voice notes', icon: FolderOpen },
+    { id: 'pinned', label: 'Pinned messages', icon: Pin },
+    { id: 'people', label: `People (${members})`, icon: Users },
+    { id: 'look', label: 'Theme and one-tap emoji', icon: Palette },
+  ]
   return (
-    <Card className="p-5">
-      <div className="flex items-start justify-between gap-3">
-        <h1 className="text-[24px] font-semibold leading-8 tracking-tight text-ink-950">
-          {tour.title}
-        </h1>
-        <div className="flex shrink-0 items-center gap-1">
-          <TourStatus tour={tour} />
-          <ReportButton kind="tour" target={tour.id} targetUser={tour.created_by} look="icon" />
-        </div>
-      </div>
-      <div className="mt-2 space-y-1.5 text-sm text-ink-700">
-        <p className="flex items-center gap-2">
-          <MapPin size={16} strokeWidth={1.7} className="shrink-0 text-accent-strong" />
-          {tour.destination} · {members === 1 ? '1 person' : `${members} people`}
+    <div className="space-y-4">
+      <div className="flex flex-col items-center text-center">
+        <span className="chat-badge is-big" aria-hidden>
+          {tour.title.trim().charAt(0).toUpperCase()}
+        </span>
+        <h3 className="mt-3 text-[20px] font-semibold leading-7 text-ink-950">{tour.title}</h3>
+        <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-700">
+          <MapPin size={15} className="text-accent-strong" aria-hidden /> {tour.destination}
         </p>
-        <p className="flex items-center gap-2">
-          <CalendarDays size={16} strokeWidth={1.7} className="shrink-0 text-accent-strong" />
-          {datesLabel(tour)}
-        </p>
+        <p className="mt-0.5 text-sm text-ink-500">{datesLabel(tour)}</p>
         {(tour.meet_label || tour.meet_at) && (
-          <p className="flex items-center gap-2">
-            <Clock size={16} strokeWidth={1.7} className="shrink-0 text-accent-strong" />
-            <span className="min-w-0">
-              Meet
-              {tour.meet_label && (
-                <>
-                  {' at '}
-                  {osm ? (
-                    <a
-                      href={osm}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-medium text-accent-strong"
-                    >
-                      {tour.meet_label}
-                    </a>
-                  ) : (
-                    tour.meet_label
-                  )}
-                </>
-              )}
-              {tour.meet_at &&
-                ` · ${new Intl.DateTimeFormat('en-GB', {
-                  weekday: 'short',
-                  day: 'numeric',
-                  month: 'short',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  timeZone: 'Asia/Dhaka',
-                }).format(new Date(tour.meet_at))}`}
-            </span>
+          <p className="mt-0.5 text-sm text-ink-500">
+            Meet
+            {tour.meet_label && (
+              <>
+                {' at '}
+                {osm ? (
+                  <a href={osm} target="_blank" rel="noreferrer" className="font-medium text-accent-strong">
+                    {tour.meet_label}
+                  </a>
+                ) : (
+                  tour.meet_label
+                )}
+              </>
+            )}
+            {tour.meet_at &&
+              ` · ${new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Dhaka' }).format(new Date(tour.meet_at))}`}
           </p>
         )}
+        <div className="mt-2 flex items-center gap-1">
+          <TourStatus tour={tour} />
+          <ReportButton kind="tour" target={tour.id} targetUser={tour.created_by} look="text" />
+        </div>
       </div>
+
+      {finish}
+
       {tour.status === 'planning' && (
-        <div className="mt-4 flex items-center gap-2 rounded-[14px] bg-ink-100/60 p-2 pl-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] text-ink-500">Invite code</p>
-            <p className="font-mono text-[15px] font-semibold tracking-[0.2em] text-ink-950">
-              {tour.invite_code}
-            </p>
-          </div>
-          <button onClick={() => void share()} className="btn-glass h-10 shrink-0 px-3 text-sm">
-            {copied ? <Check size={16} /> : canShare ? <Share2 size={16} /> : <Copy size={16} />}
-            {copied ? 'Link copied' : 'Invite'}
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" className="chat-setting-tile" onClick={onCode}>
+            <span className="font-mono text-[15px] font-semibold tracking-[0.18em] text-ink-950">{tour.invite_code}</span>
+            <span className="text-xs text-ink-500">Invite code</span>
+          </button>
+          <button type="button" className="chat-setting-tile" onClick={onShare}>
+            <Share2 size={20} className="text-accent-strong" aria-hidden />
+            <span className="text-xs text-ink-500">Share the link</span>
           </button>
         </div>
       )}
-    </Card>
+
+      <ul className="chat-setting-list">
+        {rows.map(({ id, label, icon: Icon }) => (
+          <li key={id}>
+            <button type="button" onClick={() => open(id)}>
+              <span className="chat-setting-ico">
+                <Icon size={18} strokeWidth={1.9} aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1 text-left">{label}</span>
+              <ChevronRight size={17} className="text-ink-500" aria-hidden />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+// The chat's background and one-tap emoji, shared by everyone in the tour.
+function LookPanel({ tour, onSaved }: { tour: TourT; onSaved: (t: Partial<TourT>) => void }) {
+  const [error, setError] = useState('')
+  async function save(bg: string | null, emoji: string | null) {
+    setError('')
+    const { error } = await supabase.rpc('set_tour_chat_look', { p_tour: tour.id, p_bg: bg, p_emoji: emoji })
+    if (error) return setError(errorText(error))
+    onSaved({ ...(bg ? { chat_bg: bg } : {}), ...(emoji ? { chat_emoji: emoji } : {}) })
+  }
+  return (
+    <div className="space-y-5">
+      <p className="text-sm text-ink-500">Everyone in the tour sees the same theme and emoji. Anyone can change them.</p>
+      <section>
+        <h3 className="mb-2 text-sm font-semibold text-ink-950">Background</h3>
+        <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Chat background">
+          {CHAT_BACKGROUNDS.map((b) => {
+            const on = (tour.chat_bg ?? 'plain') === b.id
+            return (
+              <button
+                key={b.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                className={`chat-bg-swatch ${on ? 'is-on' : ''}`}
+                onClick={() => void save(b.id, null)}
+              >
+                <span className="chat-bg-preview" style={{ background: b.css === 'transparent' ? 'var(--color-paper)' : b.css }}>
+                  <span className={`chat-bg-dot ${b.dark ? 'is-dark' : ''}`} />
+                  <span className="chat-bg-dot is-mine" />
+                </span>
+                <span className="text-xs text-ink-700">{b.label}</span>
+              </button>
+            )
+          })}
+        </div>
+      </section>
+      <section>
+        <h3 className="mb-2 text-sm font-semibold text-ink-950">One-tap emoji</h3>
+        <p className="mb-2 text-xs text-ink-500">The button next to the message box sends it with one tap.</p>
+        <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label="One-tap emoji">
+          {QUICK_EMOJI.map((e) => (
+            <button
+              key={e}
+              type="button"
+              role="radio"
+              aria-checked={(tour.chat_emoji ?? '👍') === e}
+              className={`chat-emoji-choice ${(tour.chat_emoji ?? '👍') === e ? 'is-on' : ''}`}
+              onClick={() => void save(null, e)}
+            >
+              {e}
+            </button>
+          ))}
+        </div>
+      </section>
+      {error && <Notice>{error}</Notice>}
+    </div>
   )
 }
 

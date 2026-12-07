@@ -83,7 +83,7 @@ export default function MyWay() {
   if (loading) return <Spinner />
 
   return (
-    <div className="page md:pt-4">
+    <div className="page-wide md:pt-4">
       <PageHeader
         title="My way"
         subtitle={

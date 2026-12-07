@@ -58,7 +58,7 @@ export default function Scan() {
   }, [posts, position, radius])
 
   return (
-    <div className="page md:pt-4">
+    <div className="page-wide md:pt-4">
       <PageHeader title="Quick scan" subtitle="Help or get help right where you are" />
       <div className="rise-in space-y-4 px-4 pb-8">
         {/* how far to look */}

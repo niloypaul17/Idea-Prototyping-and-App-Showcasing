@@ -187,6 +187,9 @@ export interface Tour {
   dest_lng?: number | null
   /** end-to-end encryption: the newest chat key version (0 = none yet) */
   key_version?: number
+  /** the chat's background and one-tap emoji, shared by everyone in the tour */
+  chat_bg?: string
+  chat_emoji?: string
 }
 
 export interface TourMember {

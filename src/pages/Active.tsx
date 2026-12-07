@@ -17,7 +17,7 @@ export default function Active() {
   const { items, count } = useActive()
 
   return (
-    <div className="page md:pt-4">
+    <div className="page-wide md:pt-4">
       <PageHeader
         title="Active now"
         subtitle={

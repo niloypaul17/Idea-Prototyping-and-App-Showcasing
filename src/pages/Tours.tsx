@@ -66,7 +66,7 @@ export default function Tours() {
   }
 
   return (
-    <div className="mx-auto max-w-[760px] pb-8">
+    <div className="page-wide pb-8">
       <PageHeader
         title="Tours"
         subtitle="Plan a trip with friends"
@@ -118,7 +118,7 @@ function TourList({ title, tours }: { title: string; tours: Row[] }) {
   return (
     <section>
       <h2 className="mb-2 px-1 text-[15px] font-semibold text-ink-950">{title}</h2>
-      <div className="space-y-2.5">
+      <div className="grid gap-2.5 lg:grid-cols-2 2xl:grid-cols-3">
         {tours.map((t) => (
           <Link key={t.id} to={`/tours/${t.id}`} className="block">
             <Card className="flex items-center gap-3 p-4 transition-transform active:scale-[0.99]">

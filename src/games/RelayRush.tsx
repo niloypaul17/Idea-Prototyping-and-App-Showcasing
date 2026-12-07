@@ -61,7 +61,7 @@ export default function RelayRush({ puzzle, onDone, busy }: ScreenProps<RushPuzz
             >
               <span
                 className={`flex items-center justify-center rounded-full border-2 border-white shadow ${
-                  end ? 'size-7 bg-ink-950 text-white' : 'size-3 bg-ink-700'
+                  end ? 'size-7 bg-ink-950 text-paper' : 'size-3 bg-ink-700'
                 }`}
               >
                 {p.id === puzzle.from && <Package size={14} strokeWidth={2} />}

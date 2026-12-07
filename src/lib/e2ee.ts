@@ -106,11 +106,16 @@ export async function safetyCode(publicKey: string) {
 }
 
 // ---------- one tour ----------
+/** What a locked chat message holds. Everything here is encrypted, so the server never sees a reply's
+ *  quote or who it answers. t: text, n: file name, r/rq/rw: the message replied to (id, short quote,
+ *  author), call: this message starts a call. */
+export type ChatPayload = { t: string; n?: string; r?: string; rq?: string; rw?: string; call?: 'audio' | 'video' }
+
 export type TourLock = {
   /** the version new messages use; null while waiting for a member to share the key */
   version: number | null
-  encrypt: (payload: { t: string; n?: string }) => Promise<string>
-  decrypt: (body: string) => Promise<{ t: string; n?: string } | null>
+  encrypt: (payload: ChatPayload) => Promise<string>
+  decrypt: (body: string) => Promise<ChatPayload | null>
   encryptFile: (file: Blob) => Promise<Blob>
   decryptFile: (data: Blob, body: string) => Promise<Blob | null>
   /** share keys with members' devices that lack them; make a new key when someone left */
@@ -208,7 +213,16 @@ export async function openTour(tourId: string, userId: string): Promise<TourLock
       try {
         const pt = await subtle().decrypt({ name: 'AES-GCM', iv: unb64(m[2]) }, k, unb64(m[3]))
         const o = JSON.parse(dec.decode(pt))
-        return typeof o?.t === 'string' ? { t: o.t, n: typeof o.n === 'string' ? o.n : undefined } : null
+        if (typeof o?.t !== 'string') return null
+        const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : undefined)
+        return {
+          t: o.t,
+          n: str(o.n, 120),
+          r: str(o.r, 40),
+          rq: str(o.rq, 120),
+          rw: str(o.rw, 60),
+          call: o.call === 'audio' || o.call === 'video' ? o.call : undefined,
+        }
       } catch {
         return null
       }

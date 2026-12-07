@@ -2,14 +2,21 @@
 //   Mitu and Rafi each open the tour chat in their own browser (each makes its own device key).
 //   Mitu writes; Rafi's browser shows the words. The database holds only "e2e1:..." locked text.
 //   Mitu sends a photo; the stored file is locked bytes (not a PNG), Rafi's browser shows it.
+//   Messenger layout: reply and pin from the hold menu, the "+" tray, the one-tap emoji, the theme,
+//   and a video call between the two browsers (fake cameras) that connects phone to phone.
 //   Rafi leaves; Mitu's phone makes a new key (version 2) that Rafi's device never gets.
 // A temporary tour is made and deleted at the end (with its files).
-// Run: node scripts/e2e-tour-chat.mjs [base url, default https://haatmilao.vercel.app]
+// Run: node scripts/e2e-tour-chat.mjs [base url, default https://haatmilao.vercel.app | dist]
+//   "dist" checks the build in dist/ before it is deployed (no server needed, scripts/lib/dist.mjs).
+// Screenshots go to $TEMP/tour-chat-*.png
 import { existsSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { loadEnv, demoUser } from './lib/env.mjs'
+import { DIST_BASE, serveDist } from './lib/dist.mjs'
 
-const base = process.argv[2] ?? 'https://haatmilao.vercel.app'
+const fromDist = process.argv[2] === 'dist'
+const base = fromDist ? DIST_BASE : (process.argv[2] ?? 'https://haatmilao.vercel.app')
+const shots = process.env.TEMP ?? '.'
 const env = loadEnv()
 const { client: mitu, id: mituId } = await demoUser(env, { email: 'mitu.demo@haatmilao.test', name: 'Mitu Rahman' })
 const { client: rafi, id: rafiId } = await demoUser(env, { email: 'rafi.demo@haatmilao.test', name: 'Rafi' })
@@ -30,10 +37,18 @@ const { error: jErr } = await rafi.rpc('join_tour', { p_code: t.invite_code })
 if (jErr) throw jErr
 
 const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe']
-const browser = await chromium.launch({ executablePath: chrome.find((p) => existsSync(p)) ?? chrome[0] })
+// fake camera and microphone for the call check
+const browser = await chromium.launch({
+  executablePath: chrome.find((p) => existsSync(p)) ?? chrome[0],
+  args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+})
 
 async function openAs(who) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block',
+    permissions: ['camera', 'microphone'],
+  })
+  if (fromDist) await serveDist(context)
   const page = await context.newPage()
   page.on('pageerror', (e) => console.log(`  [${who} page error] ${e.stack?.split('\n').slice(0, 4).join(' | ')}`))
   await page.goto(`${base}/login`)
@@ -43,25 +58,37 @@ async function openAs(who) {
   await page.fill('input[type=password]', env.DEMO_PASSWORD)
   await page.click('button[type=submit]')
   await page.waitForURL(`${base}/`)
+  // skip the one-time permissions sheet
+  await page.evaluate((id) => localStorage.setItem(`hm-permissions-asked:${id}`, '1'), who === 'mitu' ? mituId : rafiId)
   await page.goto(`${base}/tours/${tourId}`)
   return page
 }
 
+const send = async (p, words) => {
+  await p.getByRole('textbox', { name: 'Message' }).fill(words)
+  await p.getByRole('button', { name: 'Send', exact: true }).click()
+}
+let pages = []
 const secret = `meet at the tea stall ${Math.random().toString(36).slice(2, 8)}`
 try {
   const pm = await openAs('mitu')
   const pr = await openAs('rafi')
+  pages = [pm, pr]
   const box = (p) => p.getByRole('textbox', { name: 'Message' })
   await box(pm).waitFor()
   await pm.waitForFunction(() => !document.querySelector('textarea[aria-label="Message"]')?.disabled, null, { timeout: 30000 })
   ok(true, 'Mitu\'s chat unlocked (device key made, chat key version 1)')
 
-  await box(pm).fill(`@rafi ${secret}`)
-  await box(pm).press('Enter')
+  ok(await pm.locator('.app-bottom-nav').count() === 0, 'the app bar is hidden while the chat is open')
+  await send(pm, `@rafi ${secret}`)
   await pm.getByText(secret).waitFor({ timeout: 15000 })
   ok(true, 'Mitu sees her own message')
 
-  const { data: rows } = await rafi.from('tour_messages').select('body, kind').eq('tour_id', tourId)
+  let rows = []
+  for (let i = 0; i < 10 && !rows.length; i++) {
+    ;({ data: rows } = await rafi.from('tour_messages').select('body, kind').eq('tour_id', tourId))
+    if (!rows?.length) await new Promise((r) => setTimeout(r, 500))
+  }
   ok(rows.length === 1 && /^e2e1:[0-9]+:/.test(rows[0].body) && !rows[0].body.includes('tea stall'),
     `the database holds only locked text, not the words (found: ${JSON.stringify(rows).slice(0, 160)})`)
   const { data: note } = await rafi.from('notifications').select('body').eq('user_id', rafiId)
@@ -72,16 +99,86 @@ try {
   await pr.getByText(secret).waitFor({ timeout: 60000 })
   ok(true, 'Rafi\'s browser opened the message (key shared device to device)')
 
-  await box(pr).fill('On my way')
-  await box(pr).press('Enter')
+  await send(pr, 'On my way')
   await pm.getByText('On my way').waitFor({ timeout: 20000 })
   ok(true, 'Mitu sees Rafi\'s reply live')
+
+  // hold menu (right-click works the same as holding): reply, then pin
+  await pm.getByText('On my way').click({ button: 'right' })
+  await pm.getByRole('button', { name: 'Reply' }).click()
+  await send(pm, 'Great, see you')
+  await pr.locator('.chat-quote', { hasText: 'On my way' }).waitFor({ timeout: 20000 })
+  ok(true, 'a reply shows the quoted message on Rafi\'s phone (quote travels encrypted)')
+  await pr.getByText('Great, see you').click({ button: 'right' })
+  await pr.getByRole('button', { name: 'Pin for everyone' }).click()
+  await pm.locator('.chat-pinbar', { hasText: 'Great, see you' }).waitFor({ timeout: 20000 })
+  ok(true, 'Rafi pinned a message; Mitu sees it in the pinned bar')
+
+  // the "+" tray, the one-tap emoji, the theme
+  await pm.getByRole('button', { name: /^More/ }).click()
+  await pm.getByRole('menuitem', { name: 'Costs' }).waitFor()
+  await pm.waitForTimeout(700) // the tiles pop in one after another
+  await pm.screenshot({ path: `${shots}/tour-chat-tray.png` })
+  ok(true, 'the + tray opens with its tiles')
+  await pm.getByRole('button', { name: /^Close more/ }).click()
+  await pm.getByRole('button', { name: 'Send 👍' }).click()
+  await pr.locator('.chat-bubble.is-emoji').waitFor({ timeout: 20000 })
+  ok(true, 'the one-tap emoji arrives big, without a bubble')
+  await pm.goto(`${base}/tours/${tourId}?tab=look`)
+  await pm.getByRole('radio', { name: 'Dusk' }).click()
+  await pm.getByRole('button', { name: 'Back to chat settings' }).click()
+  await pm.screenshot({ path: `${shots}/tour-chat-settings.png` })
+  await pm.getByRole('button', { name: 'Back to the chat' }).click()
+  await pr.waitForFunction(() => getComputedStyle(document.querySelector('.chat-thread')).backgroundImage.includes('gradient'), null, { timeout: 20000 })
+  ok(true, 'Mitu changed the theme; Rafi\'s chat changed live')
+  await pm.screenshot({ path: `${shots}/tour-chat-thread.png` })
+
+  // the map: destination, two numbered stops and the route card
+  for (const [fn, args] of [
+    ['set_tour_destination', { p_name: 'Ratargul Swamp Forest', p_lat: 25.0007, p_lng: 91.9667 }],
+    ['add_tour_checkpoint', { p_name: 'Sylhet Rail Station', p_lat: 24.8866, p_lng: 91.8687 }],
+    ['add_tour_checkpoint', { p_name: 'Gowainghat', p_lat: 25.1043, p_lng: 91.9983 }],
+  ]) {
+    const { error } = await mitu.rpc(fn, { p_tour: tourId, ...args })
+    if (error) throw error
+  }
+  await pm.goto(`${base}/tours/${tourId}?tab=map`)
+  await pm.locator('.map-stop').nth(1).waitFor({ timeout: 20000 })
+  ok((await pm.locator('.map-stop').count()) === 2 && (await pm.locator('.map-dest').count()) === 1, 'the map shows the destination and the numbered stops')
+  await pm.waitForTimeout(1500) // tiles
+  await pm.screenshot({ path: `${shots}/tour-chat-map.png` })
+  await pm.goto(`${base}/tours/${tourId}`)
+
+  // tablet and laptop: the chat fills the screen, settings dock on the right (wide screens)
+  for (const [w, h] of [[820, 1180], [1440, 900]]) {
+    await pm.setViewportSize({ width: w, height: h })
+    await pm.goto(`${base}/tours/${tourId}?tab=settings`)
+    await pm.getByRole('button', { name: 'Back to the chat' }).waitFor()
+    await pm.waitForTimeout(2500)
+    await pm.screenshot({ path: `${shots}/tour-chat-${w}.png` })
+  }
+  await pm.setViewportSize({ width: 390, height: 844 })
+  await pm.goto(`${base}/tours/${tourId}`)
+
+  // a video call, phone to phone
+  await box(pm).waitFor()
+  await pm.waitForFunction(() => !document.querySelector('textarea[aria-label="Message"]')?.disabled, null, { timeout: 30000 })
+  await pm.getByRole('button', { name: 'Video call' }).click()
+  await pm.locator('.call-screen').waitFor()
+  await pr.getByRole('button', { name: 'Join' }).last().click({ timeout: 30000 })
+  await pm.locator('.call-tile video:not(.sr-only)').waitFor({ timeout: 45000 })
+  await pr.locator('.call-tile video:not(.sr-only)').waitFor({ timeout: 45000 })
+  await pm.waitForFunction(() => !document.querySelector('.call-name')?.textContent?.includes('connecting'), null, { timeout: 45000 })
+  await pm.screenshot({ path: `${shots}/tour-chat-call.png` })
+  ok(true, 'video call connected both ways (encrypted setup over the tour key)')
+  await pm.getByRole('button', { name: 'Leave the call' }).click()
+  await pr.getByRole('button', { name: 'Leave the call' }).click()
 
   // a photo: a tiny PNG made in the page
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
   await pm.locator('input[type=file][accept="image/jpeg,image/png,image/webp,image/gif"]').setInputFiles({ name: 'ticket.png', mimeType: 'image/png', buffer: png })
-  await pr.locator('img.tour-photo').waitFor({ timeout: 60000 })
-  const src = await pr.locator('img.tour-photo').getAttribute('src')
+  await pr.locator('img.chat-photo').waitFor({ timeout: 60000 })
+  const src = await pr.locator('img.chat-photo').getAttribute('src')
   ok(src?.startsWith('blob:'), 'Rafi\'s browser shows the photo (opened on the device)')
   const { data: files } = await rafi.from('tour_messages').select('file_path, mime').eq('tour_id', tourId).eq('kind', 'image')
   const { data: blob } = await rafi.storage.from('tour-files').download(files[0].file_path)
@@ -93,8 +190,7 @@ try {
   await pm.reload()
   await box(pm).waitFor()
   await pm.waitForFunction(() => !document.querySelector('textarea[aria-label="Message"]')?.disabled, null, { timeout: 30000 })
-  await box(pm).fill('after Rafi left')
-  await box(pm).press('Enter')
+  await send(pm, 'after Rafi left')
   await pm.getByText('after Rafi left').waitFor({ timeout: 15000 })
   const { data: last } = await mitu.from('tour_messages').select('body').eq('tour_id', tourId)
     .order('created_at', { ascending: false }).limit(1)
@@ -102,8 +198,13 @@ try {
   const { data: rafiKeys } = await rafi.from('tour_keys').select('version').eq('tour_id', tourId)
   ok(!rafiKeys.some((k) => k.version === 2), 'Rafi\'s device has no copy of the new key')
 
-  await pm.screenshot({ path: `${process.env.TEMP ?? '.'}/tour-chat-mitu.png` })
+  await pm.screenshot({ path: `${shots}/tour-chat-mitu.png` })
   console.log('\nAll end-to-end encryption checks passed.')
+} catch (e) {
+  // what the screens showed when it failed
+  await pages[0]?.screenshot({ path: `${shots}/tour-chat-fail-mitu.png` }).catch(() => {})
+  await pages[1]?.screenshot({ path: `${shots}/tour-chat-fail-rafi.png` }).catch(() => {})
+  throw e
 } finally {
   const { data: list } = await mitu.storage.from('tour-files').list(tourId)
   if (list?.length) await mitu.storage.from('tour-files').remove(list.map((f) => `${tourId}/${f.name}`))

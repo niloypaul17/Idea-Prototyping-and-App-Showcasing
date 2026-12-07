@@ -22,7 +22,7 @@ import '../games/games.css'
 export default function Games() {
   const { summary, error } = useGames()
   return (
-    <div className="mx-auto w-full max-w-[720px] pb-8">
+    <div className="page-wide pb-8">
       <PageHeader
         title="Games"
         subtitle="A new puzzle every day. One streak for games and helping."
@@ -114,7 +114,7 @@ function GameGrid({ s }: { s: GameSummary }) {
   return (
     <section aria-label="Today's games">
       <h2 className="mb-2 text-[15px] font-semibold text-ink-950">Today's games</h2>
-      <ul className="grid grid-cols-2 gap-2.5">
+      <ul className="grid grid-cols-2 gap-2.5 xl:grid-cols-3">
         {GAME_LIST.map((g) => {
           const play = s.plays_today.find((p) => p.game === g.id)
           const Icon = g.icon

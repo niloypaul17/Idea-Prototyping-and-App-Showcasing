@@ -92,7 +92,7 @@ export default function History() {
   const count = (k: HistoryKind) => (items ?? []).filter((i) => i.kind === k).length
 
   return (
-    <div className="mx-auto max-w-[760px] pb-6">
+    <div className="mx-auto max-w-[760px] pb-6 lg:max-w-[1000px]">
       <PageHeader title="History" subtitle="Everything you asked, gave and applied for" />
 
       {items && items.length > 0 && (
