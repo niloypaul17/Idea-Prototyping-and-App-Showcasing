@@ -46,6 +46,12 @@ scan; urgent requests (such as blood) first on the map; Tours with friends; Oppo
 private CV sharing); six daily minigames about the app's ideas; Haatmilao AI, an assistant that knows the app;
 report, block and circle moderation; an admin panel; light and dark mode; Privacy policy and Terms pages.
 
+**Tours** have an end-to-end encrypted group chat (messages, photos, files and tickets are locked on the phone),
+voice and video calls phone to phone (a call ends by itself when nobody is left and shows how long it lasted), a
+shared map, plan, checklist and costs, and "My tickets" to open or download a ticket full screen. **Profile photos**,
+a chat background photo that stays on your own phone, and **Your week** on My way (km walked, by rickshaw or cycle,
+bus and car, and the CO2 saved next to going by car).
+
 ## AI, and how we measured it
 
 | Part | What it does | Safety |
@@ -91,9 +97,11 @@ flowchart LR
 
 | Check | How to run | Result (6 Dec 2026) |
 | --- | --- | --- |
-| Unit tests (matching, relay planner, credits rules, games, AI guards, CORS) | `npm test` | 136 pass |
+| Unit tests (matching, relay planner, credits rules, trip stats, games, AI guards, CORS) | `npm test` | 173 pass (7 Dec) |
 | Database tests (privacy, moderation, admin, games, anti-cheat, tours, streak bonus) | `npx supabase db query --remote --yes -f tests/sql/<file>` | all pass |
 | End to end on the live back end | `node scripts/e2e-flow.mjs` (and `e2e-relay`, `e2e-games`, `e2e-admin`, ...) | pass |
+| Tour chat with two people at once (encryption, reply, pin, files, tickets, calls, new key after someone leaves) | `node scripts/e2e-tour-chat.mjs` | 26 checks pass (7 Dec) |
+| Whole site: every link, sizes 375 to 1440 px, turned phone, load on slow 4G; also in Edge | `node scripts/check-site.mjs` (`BROWSER=edge`) | 55 pages, no broken links, no sideways scroll (7 Dec) |
 | Security scanners (npm audit, Gitleaks, Semgrep CE, Trivy, OWASP ZAP on localhost) | `npm run security` | no findings in the app; 4 moderate advisories in build-only tools |
 
 Security headers (Content-Security-Policy and others), server functions that answer only the app's own address, and
@@ -125,6 +133,14 @@ npm run lint
 
 On Windows PowerShell 5.1, chain commands with `;` instead of `&&`. Gemini and Groq keys are never in `.env.local`;
 they are Supabase Edge Function secrets only.
+
+## Android APK (free, optional)
+
+Haatmilao is an installable PWA: on Android open the live app in Chrome and tap **Install app**; on iPhone use
+Safari, **Share**, **Add to Home Screen**. For an APK file, the free route is
+[PWABuilder](https://www.pwabuilder.com): enter `https://haatmilao.vercel.app`, choose **Android**, and download the
+package (a Trusted Web Activity that opens the live app). No paid account is needed to build or side-load it; the
+Google Play store itself charges a one-time fee, so we don't publish there.
 
 ## Free-tier limits to remember
 
