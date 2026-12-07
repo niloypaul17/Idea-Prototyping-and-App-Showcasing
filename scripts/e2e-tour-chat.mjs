@@ -230,12 +230,13 @@ try {
   await pm.waitForFunction(() => !document.querySelector('textarea[aria-label="Message"]')?.disabled, null, { timeout: 30000 })
   await send(pm, 'after Rafi left')
   await pm.getByText('after Rafi left').waitFor({ timeout: 15000 })
-  const { data: last } = await mitu.from('tour_messages').select('body').eq('tour_id', tourId)
-    .order('created_at', { ascending: false }).limit(1)
-  if (!last[0].body.startsWith('e2e1:2:')) {
-    const { data: recent } = await mitu.from('tour_messages').select('kind, body, created_at').eq('tour_id', tourId).order('created_at', { ascending: false }).limit(4)
-    const { data: t } = await mitu.from('tours').select('key_version, key_rotate').eq('id', tourId).single()
-    console.log('  debug', JSON.stringify(t), recent.map((r) => `${r.kind}:${r.body.slice(0, 9)}`).join(' | '))
+  // the bubble shows while the message is still being saved, so read until the save has landed
+  let last = []
+  for (let i = 0; i < 20; i++) {
+    ;({ data: last } = await mitu.from('tour_messages').select('body').eq('tour_id', tourId).eq('kind', 'text')
+      .order('created_at', { ascending: false }).limit(1))
+    if (last[0]?.body.startsWith('e2e1:2:')) break
+    await new Promise((r) => setTimeout(r, 500))
   }
   ok(last[0].body.startsWith('e2e1:2:'), 'a new key (version 2) is used after someone left')
   const { data: rafiKeys } = await rafi.from('tour_keys').select('version').eq('tour_id', tourId)

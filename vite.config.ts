@@ -1,6 +1,6 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { readFileSync } from 'node:fs'
 
@@ -20,10 +20,27 @@ const vercelHeaders = (JSON.parse(readFileSync('vercel.json', 'utf8')).headers a
       ] as const,
   )
 
+// Faster first paint: ask for the main font (Inter Tight, Latin) together with the app's code instead
+// of after it. Without this the phone only finds the font once the JavaScript has run (about 0.5 s
+// later on a slow 4G connection), and the welcome text waits for it.
+const preloadFont: Plugin = {
+  name: 'preload-main-font',
+  transformIndexHtml: {
+    order: 'post',
+    handler(_html, ctx) {
+      const font = Object.keys(ctx.bundle ?? {}).find((f) => /inter-tight-latin-wght-normal-.*\.woff2$/.test(f))
+      return font
+        ? [{ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${font}`, crossorigin: '' }, injectTo: 'head' }]
+        : []
+    },
+  },
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   preview: { headers: Object.fromEntries(vercelHeaders) },
   plugins: [
+    preloadFont,
     react(),
     tailwindcss(),
     // Installable app (Add to Home screen) with an offline-ready app shell.
