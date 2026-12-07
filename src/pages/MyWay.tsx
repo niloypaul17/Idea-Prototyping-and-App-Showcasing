@@ -18,6 +18,7 @@ import {
 } from '../components/ui'
 import { MyRelays } from '../components/MyRelays'
 import { RouteTwins } from '../components/RouteTwins'
+import { WayStats } from '../components/WayStats'
 import type { LatLng, Post, Trip } from '../types'
 
 const MODES = [
@@ -30,7 +31,8 @@ const MODES = [
 const LEAVES = [0, 15, 30, 60]
 
 // "My way": tell the app where you are going, and it lists open requests along that route,
-// so you can help without a detour. The trip itself stays private.
+// so you can help without a detour. The trip itself stays private. "Your week" at the bottom shows
+// how far you went by each way of travelling (WayStats).
 export default function MyWay() {
   const { session } = useSession()
   const [trip, setTrip] = useState<Trip | null>(null)
@@ -146,6 +148,7 @@ export default function MyWay() {
       ) : (
         <NewTrip userId={session?.user.id} onSaved={load} />
       )}
+      <WayStats key={trip?.id ?? 'none'} />
     </div>
   )
 }
