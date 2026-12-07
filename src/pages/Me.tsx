@@ -127,7 +127,7 @@ export default function Me() {
                 onClick={() =>
                   navigator.share?.({
                     title: `${profile.full_name} on Haatmilao`,
-                    text: `${profile.helps_given} helps given, ${minutes} minutes, each confirmed face to face with a QR handshake.`,
+                    text: `${profile.helps_given} ${profile.helps_given === 1 ? 'help' : 'helps'} given, ${minutes} minutes, each confirmed face to face with a QR handshake.`,
                   })
                 }
               >

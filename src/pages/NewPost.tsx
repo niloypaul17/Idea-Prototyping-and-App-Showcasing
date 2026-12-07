@@ -170,7 +170,7 @@ export default function NewPost() {
     <div className="page md:pt-4">
       <PageHeader
         title="Ask for help"
-        subtitle={`In ${circle?.name ?? 'your circle'} · you have ${profile?.credits ?? 0} credits`}
+        subtitle={`In ${circle?.name ?? 'your circle'} · you have ${profile?.credits ?? 0} ${(profile?.credits ?? 0) === 1 ? 'credit' : 'credits'}`}
       />
 
       <div className="rise-in space-y-4 px-4 pb-8">
