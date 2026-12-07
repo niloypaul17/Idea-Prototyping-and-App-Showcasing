@@ -19,7 +19,7 @@ export const GAME_LIST: GameMeta[] = [
     title: GAME_TITLES['twin-trails'],
     rule: 'Flip cards and find the Route Twins',
     icon: Users,
-    color: '#6d4bd8',
+    color: '#0f766e',
   },
   {
     id: 'spare-dash',

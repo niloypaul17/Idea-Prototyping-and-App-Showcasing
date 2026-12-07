@@ -128,6 +128,7 @@ export default function HandshakeBeat({ puzzle, onDone, color, busy, onStart }: 
         }}
         disabled={phase !== 'playing'}
         aria-label="Tap when the hands meet"
+        data-scope="light" // a light stage in both modes, so its hint text keeps its contrast
         className="relative mt-3 flex h-[44dvh] min-h-64 w-full touch-manipulation select-none items-center justify-center overflow-hidden rounded-[24px] disabled:cursor-default"
         style={{ background: `radial-gradient(circle at 50% 50%, ${color}22, transparent 65%), #f7f1f4` }}
       >
@@ -140,7 +141,7 @@ export default function HandshakeBeat({ puzzle, onDone, color, busy, onStart }: 
           <Hand size={72} strokeWidth={1.5} style={{ color }} className="rotate-90" />
         </span>
         <span ref={right} className="absolute will-change-transform" style={{ transform: 'translateX(130px) scaleX(-1)' }}>
-          <Hand size={72} strokeWidth={1.5} style={{ color: '#6d4bd8' }} className="rotate-90" />
+          <Hand size={72} strokeWidth={1.5} style={{ color: '#0f766e' }} className="rotate-90" />
         </span>
         {mark && (
           <span key={mark.n} className={`game-result-pop absolute top-6 text-[22px] font-semibold ${toneClass[mark.tone]}`} role="status">

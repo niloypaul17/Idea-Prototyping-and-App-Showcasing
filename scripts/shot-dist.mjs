@@ -3,6 +3,7 @@
 // Run: npm run build, then
 //   node scripts/shot-dist.mjs <path, e.g. /tours/ID?tab=settings> <out.png> [width] [height]
 //   SHOT_AS=<demo email> signs in as someone else (default Mitu). SHOT_CLICK=<css> clicks it first.
+//   SHOT_THEME=dark (or light) picks the colour mode.
 import { existsSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { loadEnv } from './lib/env.mjs'
@@ -46,6 +47,7 @@ await page.evaluate(() => {
     if (id) localStorage.setItem(`hm-permissions-asked:${id}`, '1')
   }
 })
+if (process.env.SHOT_THEME) await page.evaluate((t) => localStorage.setItem('hm-theme', t), process.env.SHOT_THEME)
 await page.goto(base + path)
 await page.waitForTimeout(3500)
 if (process.env.SHOT_CLICK) {

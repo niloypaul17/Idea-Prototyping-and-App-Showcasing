@@ -48,6 +48,7 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
 
       {/* the board: plain divs on a square, with an SVG line for the route */}
       <div
+        data-scope="light"
         className="relative mt-3 aspect-square w-full overflow-hidden rounded-2xl border border-ink-900/10"
         style={{
           backgroundColor: '#f6f4ee',
