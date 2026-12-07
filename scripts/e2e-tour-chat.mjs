@@ -172,7 +172,14 @@ try {
   await pm.screenshot({ path: `${shots}/tour-chat-call.png` })
   ok(true, 'video call connected both ways (encrypted setup over the tour key)')
   await pm.getByRole('button', { name: 'Leave the call' }).click()
-  await pr.getByRole('button', { name: 'Leave the call' }).click()
+  // Rafi is now alone: his call ends by itself after a few seconds, and the call is closed for everyone
+  await pr.getByText('Everyone left, so the call ended.').waitFor({ timeout: 20000 })
+  ok(true, 'the call ended by itself when nobody else was left in it')
+  const { data: calls } = await mitu.from('tour_messages').select('call_ended_at, call_seconds').eq('tour_id', tourId).eq('tag', 'call')
+  ok(calls.length === 1 && calls[0].call_ended_at && calls[0].call_seconds > 0, `the call message records its length (${calls[0]?.call_seconds} s)`)
+  await pm.locator('.chat-call-note', { hasText: /Video call · \d/ }).waitFor({ timeout: 20000 })
+  ok((await pm.locator('.chat-call-note button', { hasText: 'Join' }).count()) === 0 &&
+     (await pr.locator('.chat-call-note button', { hasText: 'Join' }).count()) === 0, 'both chats show "Video call · length" and no Join button')
 
   // a photo: a tiny PNG made in the page
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')

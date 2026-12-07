@@ -99,7 +99,7 @@ export default function Tour() {
   const [error, setError] = useState('')
   const [toast, setToast] = useState('')
   const [codeOpen, setCodeOpen] = useState(false)
-  const [call, setCall] = useState<CallKind | null>(null)
+  const [call, setCall] = useState<{ kind: CallKind; joining: boolean } | null>(null)
   const callRef = useRef<((k: CallKind) => void) | null>(null)
 
   const load = useCallback(async () => {
@@ -230,7 +230,7 @@ export default function Tour() {
           pinnedOpen={panel === 'pinned'}
           onOpen={(p) => open(p)}
           onTray={(a) => void tray(a)}
-          onCall={(k) => setCall(k)}
+          onCall={(kind, joining) => setCall({ kind, joining })}
           callRef={callRef}
         />
         {toast && (
@@ -327,7 +327,19 @@ export default function Tour() {
       )}
 
       {call && lock && (
-        <CallScreen tourId={tour.id} title={tour.title} me={me} lock={lock} kind={call} names={fullNames} onEnd={() => setCall(null)} />
+        <CallScreen
+          tourId={tour.id}
+          title={tour.title}
+          me={me}
+          lock={lock}
+          kind={call.kind}
+          joining={call.joining}
+          names={fullNames}
+          onEnd={(note) => {
+            setCall(null)
+            if (note) setToast(note)
+          }}
+        />
       )}
     </div>
   )

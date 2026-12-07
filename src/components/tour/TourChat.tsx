@@ -77,14 +77,17 @@ export interface TourMessage {
   file_path: string | null
   file_size: number | null
   mime: string | null
-  tag: 'ticket' | null
+  tag: 'ticket' | 'call' | null
   created_at: string
   pinned_at?: string | null
+  /** a call message: when the call ended (nobody left in it) and how long it was */
+  call_ended_at?: string | null
+  call_seconds?: number | null
 }
 
 type Opened = ChatPayload | null | undefined // undefined = not opened yet, null = can't
 
-const COLS = 'id, tour_id, author_id, kind, body, file_path, file_size, mime, tag, created_at, pinned_at'
+const COLS = 'id, tour_id, author_id, kind, body, file_path, file_size, mime, tag, created_at, pinned_at, call_ended_at, call_seconds'
 const PAGE = 60
 const MAX_FILE = 9.5 * 1024 * 1024
 const FILE_TYPES =
@@ -99,6 +102,13 @@ export async function openChatFile(lock: TourLock, m: TourMessage): Promise<stri
   const plain = await lock.decryptFile(data, m.body)
   if (!plain) return null
   return URL.createObjectURL(new Blob([plain], { type: m.mime ?? 'application/octet-stream' }))
+}
+
+// how long a call was: "45 s", "2 min 14 s", "1 h 5 min"
+export function callLength(s: number) {
+  if (s < 60) return `${s} s`
+  if (s < 3600) return `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`
+  return `${Math.floor(s / 3600)} h${Math.floor((s % 3600) / 60) ? ` ${Math.floor((s % 3600) / 60)} min` : ''}`
 }
 
 // "Today 3:42 PM", "Yesterday 9:10 AM", "Sat 5 Dec, 8:00 PM" (Dhaka time)
@@ -174,7 +184,8 @@ export function TourChat({
   onOpen: (t: TourTabId | 'pinned' | null) => void
   /** tray tiles that are not about sending: invite code, share, games */
   onTray: (a: 'code' | 'share' | 'games' | 'tickets') => void
-  onCall: (kind: CallKind) => void
+  /** open the call screen; `joining` = joining a call that someone else started */
+  onCall: (kind: CallKind, joining: boolean) => void
   /** the header's call buttons start a call through this (the locked call message goes first) */
   callRef: { current: ((kind: CallKind) => void) | null }
 }) {
@@ -265,7 +276,9 @@ export function TourChat({
         { event: 'UPDATE', schema: 'public', table: 'tour_messages', filter: `tour_id=eq.${tour.id}` },
         (p) => {
           const row = p.new as TourMessage
-          setMessages((m) => m.map((x) => (x.id === row.id ? { ...x, pinned_at: row.pinned_at } : x)))
+          setMessages((m) =>
+            m.map((x) => (x.id === row.id ? { ...x, pinned_at: row.pinned_at, call_ended_at: row.call_ended_at, call_seconds: row.call_seconds } : x)),
+          )
           void loadPins()
         },
       )
@@ -448,7 +461,7 @@ export function TourChat({
     kind: TourMessage['kind'],
     payload: ChatPayload,
     words: string,
-    opts: { file?: { path: string; size: number; mime: string }; all?: boolean } = {},
+    opts: { file?: { path: string; size: number; mime: string }; all?: boolean; tag?: 'call' } = {},
   ) {
     if (!lock) throw new Error('The chat is still locked on this device.')
     const found = findMentions(words, handles)
@@ -459,7 +472,7 @@ export function TourChat({
       p_file_path: opts.file?.path ?? null,
       p_file_size: opts.file?.size ?? null,
       p_mime: opts.file?.mime ?? null,
-      p_tag: ticket && kind !== 'text' ? 'ticket' : null,
+      p_tag: opts.tag ?? (ticket && kind !== 'text' ? 'ticket' : null),
       p_mentions: found.ids,
       p_all: found.all || Boolean(opts.all),
     })
@@ -570,12 +583,15 @@ export function TourChat({
   /** Start a call: a locked message tells everyone (with a notification) and offers Join. */
   async function startCall(kind: CallKind) {
     if (!canSend) return
+    // a call is already going on in this tour: join it instead of starting a second one
+    const open = [...messages].reverse().find((m) => callOpen(m))
+    if (open) return onCall(kind, true)
     try {
-      await post('text', { t: kind === 'video' ? 'Started a video call' : 'Started a voice call', call: kind }, '', { all: true })
+      await post('text', { t: kind === 'video' ? 'Started a video call' : 'Started a voice call', call: kind }, '', { all: true, tag: 'call' })
     } catch (e) {
       setError(errorText(e))
     }
-    onCall(kind)
+    onCall(kind, false)
   }
 
   useEffect(() => {
@@ -651,6 +667,8 @@ export function TourChat({
   const typing = text.trim().length > 0
   const latestPin = pins[0]
   const freshCall = (m: TourMessage) => Date.now() - Date.parse(m.created_at) < CALL_FRESH_MS
+  // a call can be joined while it has not ended (calls from before 14 Dec have no end, so the 2-hour rule)
+  const callOpen = (m: TourMessage) => m.tag === 'call' && !m.call_ended_at && freshCall(m)
 
   return (
     <div className="chat-body">
@@ -729,11 +747,18 @@ export function TourChat({
                   {sep}
                   <div className="chat-call-note">
                     {o.call === 'video' ? <Video size={16} aria-hidden /> : <Phone size={16} aria-hidden />}
-                    <span>
-                      {mine ? 'You' : nameOf(m.author_id).split(' ')[0]} started a {o.call === 'video' ? 'video' : 'voice'} call
-                    </span>
-                    {freshCall(m) && !cancelled && (
-                      <button type="button" className="chat-chip" onClick={() => onCall(o.call!)}>
+                    {m.call_ended_at ? (
+                      <span>
+                        {o.call === 'video' ? 'Video call' : 'Voice call'}
+                        {m.call_seconds != null ? ` · ${callLength(m.call_seconds)}` : ' ended'}
+                      </span>
+                    ) : (
+                      <span>
+                        {mine ? 'You' : nameOf(m.author_id).split(' ')[0]} started a {o.call === 'video' ? 'video' : 'voice'} call
+                      </span>
+                    )}
+                    {(m.tag === 'call' ? callOpen(m) : freshCall(m)) && !cancelled && (
+                      <button type="button" className="chat-chip" onClick={() => onCall(o.call!, true)}>
                         Join
                       </button>
                     )}

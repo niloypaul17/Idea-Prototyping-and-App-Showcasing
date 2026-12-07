@@ -1,9 +1,13 @@
 // A tour call, full screen: everyone's video (or their initials for a voice call), your own picture in
 // the corner, and the buttons at the bottom: mute, camera on/off, flip camera, hang up.
 // The call itself is src/lib/call.ts (end-to-end encrypted, phone to phone).
+// A call ends when nobody is left in it: the last person who hangs up ends it, it ends by itself when
+// nobody joins within a minute or when everyone else has left, and someone who taps Join on a call
+// that is already empty ends it too. Ended calls show their length in the chat and can't be joined.
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { Lock, Mic, MicOff, PhoneOff, SwitchCamera, Video, VideoOff } from 'lucide-react'
 import { TourCall, type CallKind, type CallPeer } from '../../lib/call'
+import { supabase } from '../../lib/supabase'
 import type { TourLock } from '../../lib/e2ee'
 import { Avatar } from '../ui'
 
@@ -33,6 +37,7 @@ export function CallScreen({
   lock,
   kind,
   names,
+  joining,
   onEnd,
 }: {
   tourId: string
@@ -41,7 +46,10 @@ export function CallScreen({
   lock: TourLock
   kind: CallKind
   names: Record<string, string>
-  onEnd: () => void
+  /** true when joining a call someone else started */
+  joining: boolean
+  /** closes the screen; `note` says how the call ended, for a short message */
+  onEnd: (note?: string) => void
 }) {
   const [, redraw] = useReducer((x: number) => x + 1, 0)
   const [error, setError] = useState('')
@@ -49,6 +57,18 @@ export function CallScreen({
   const [now, setNow] = useState(() => Date.now())
   const [c, setC] = useState<TourCall | null>(null)
   const mine = useRef<HTMLVideoElement>(null)
+  const hadPeers = useRef(false) // someone was in the call with me at some point
+  const done = useRef(false)
+
+  // leave; if nobody else is in the call, end it for everyone (known = we know how long it lasted)
+  async function finish(note?: string, known = true) {
+    if (done.current || !c) return
+    done.current = true
+    const alone = c.peers.size === 0
+    c.leave()
+    if (alone) await supabase.rpc('end_tour_call', { p_tour: tourId, p_known: known })
+    onEnd(note)
+  }
 
   useEffect(() => {
     const c = new TourCall({ tourId, me, lock, kind, onChange: redraw })
@@ -72,6 +92,24 @@ export function CallScreen({
   })
 
   const peers = c ? [...c.peers.values()] : []
+  if (peers.length) hadPeers.current = true
+
+  // nobody here: end the call. Everyone else left: after 4 s. Started and nobody came: after 60 s.
+  // Joined an empty call (its last phone switched off, so it never ended): after 12 s.
+  const empty = Boolean(c) && peers.length === 0
+  useEffect(() => {
+    if (!empty) return
+    const [wait, note, known] = hadPeers.current
+      ? [4000, 'Everyone left, so the call ended.', true]
+      : joining
+        ? [12_000, 'This call has already ended.', false]
+        : [60_000, 'Nobody joined, so the call ended.', true]
+    const t = window.setTimeout(() => void finish(note, known), wait)
+    return () => window.clearTimeout(t)
+    // only when the call becomes empty or someone arrives; not on the clock's redraw every second
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [empty, joining])
+
   const secs = Math.floor((now - started) / 1000)
   const hasCam = Boolean(c?.local?.getVideoTracks().length)
 
@@ -114,7 +152,7 @@ export function CallScreen({
             </button>
           </>
         )}
-        <button type="button" className="call-btn is-end" aria-label="Leave the call" onClick={onEnd}>
+        <button type="button" className="call-btn is-end" aria-label="Leave the call" onClick={() => void finish()}>
           <PhoneOff size={26} />
         </button>
       </div>
