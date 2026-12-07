@@ -11,12 +11,24 @@ const TYPES = {
   '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.txt': 'text/plain',
 }
 
+// the same security headers the live site sends (vercel.json), so a check here meets the real CSP
+const LIVE_HEADERS = Object.fromEntries(
+  (JSON.parse(readFileSync(join(process.cwd(), 'vercel.json'), 'utf8')).headers ?? [])
+    .filter((h) => h.source === '/(.*)')
+    .flatMap((h) => h.headers.map((x) => [x.key, x.value])),
+)
+
 export async function serveDist(context) {
   const dist = join(process.cwd(), 'dist')
   await context.route(`${DIST_BASE}/**`, (route) => {
     const p = normalize(decodeURIComponent(new URL(route.request().url()).pathname)).replace(/^[\/]+/, '')
     let file = join(dist, p)
     if (!file.startsWith(dist) || !existsSync(file) || !extname(file)) file = join(dist, 'index.html')
-    route.fulfill({ status: 200, body: readFileSync(file), contentType: TYPES[extname(file)] ?? 'application/octet-stream' })
+    route.fulfill({
+      status: 200,
+      body: readFileSync(file),
+      contentType: TYPES[extname(file)] ?? 'application/octet-stream',
+      headers: LIVE_HEADERS,
+    })
   })
 }
