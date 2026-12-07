@@ -99,6 +99,24 @@ export async function setNewPassword(password: string) {
   return error ? authError(error) : ''
 }
 
+// ---------- the code for new Google accounts (components/EmailCodeGate.tsx) ----------
+/** Email a 6-digit sign-in code to an account that already exists (never makes a new one). */
+export async function sendEmailCode(email: string) {
+  const { error } = await supabase.auth.signInWithOtp({
+    email: email.trim().toLowerCase(),
+    options: { shouldCreateUser: false },
+  })
+  return error ? authError(error) : ''
+}
+
+/** Check the code (this signs in again by email), then let the database mark the email as checked. */
+export async function confirmEmailCode(email: string, code: string) {
+  const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code, type: 'email' })
+  if (error) return authError(error)
+  const { error: dbError } = await supabase.rpc('confirm_email_by_code')
+  return dbError ? authError(dbError) : ''
+}
+
 // ---------- Google ----------
 export const OAUTH_INTENT = 'hm-oauth-intent'
 

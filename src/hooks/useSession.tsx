@@ -21,6 +21,8 @@ interface SessionState {
   /** my private details (birth date, mobile, city, terms, CV, theme). Birth date, mobile and city
    *  may be empty: Google sign-ins add them later (Home card, Settings > Private details). */
   privateProfile: PrivateProfile | null
+  /** a Google account that has not confirmed its email with a code yet: the app shows EmailCodeGate */
+  needsEmailCode: boolean
 }
 
 export interface PrivateProfile {
@@ -31,6 +33,8 @@ export interface PrivateProfile {
   cv_path: string | null
   theme: string
   email_updates: boolean
+  /** when the email was confirmed with a 6-digit code (email sign-up, or the code after Google) */
+  email_code_at: string | null
 }
 
 interface AdminStatus {
@@ -79,7 +83,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       // only I (and main admins) can read this row
       supabase
         .from('profile_private')
-        .select('birth_date, phone, city, terms_version, cv_path, theme, email_updates')
+        .select('birth_date, phone, city, terms_version, cv_path, theme, email_updates, email_code_at')
         .eq('user_id', s.user.id)
         .maybeSingle(),
     ])
@@ -93,7 +97,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       await supabase.rpc('accept_terms', { p_version: TERMS_VERSION })
       const again = await supabase
         .from('profile_private')
-        .select('birth_date, phone, city, terms_version, cv_path, theme, email_updates')
+        .select('birth_date, phone, city, terms_version, cv_path, theme, email_updates, email_code_at')
         .eq('user_id', s.user.id)
         .maybeSingle()
       priv = (again.data as PrivateProfile | null) ?? null
@@ -124,6 +128,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }
 
   const loading = !ready || (session !== null && loadedFor !== session.user.id)
+  // Google-only accounts confirm their email with a code once (email sign-ups did it when they signed up)
+  const providers = (session?.user.app_metadata?.providers as string[] | undefined) ?? []
+  const needsEmailCode = Boolean(session && privateProfile && !privateProfile.email_code_at && !providers.includes('email'))
   const circle = circles.find((c) => c.id === circleId) ?? circles[0] ?? null
 
   return (
@@ -140,6 +147,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         adminCircleIds: admin.circles,
         banned: admin.banned,
         privateProfile,
+        needsEmailCode,
       }}
     >
       {children}

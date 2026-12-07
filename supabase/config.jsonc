@@ -258,7 +258,7 @@
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
@@ -270,27 +270,27 @@
       "otp_length": 6,
       // Haatmilao: every emailed code (sign-up, password reset, email change) expires in 5 minutes.
       "otp_expiry": 300,
-      // Turn on after the free Gmail SMTP below is set (Supabase refuses templates on the default mailer):
-      // // Haatmilao emails: a 6-digit code, no links (supabase/templates/*.html).
-      // "template": {
-      // "confirmation": { "subject": "Your Haatmilao code: {{ .Token }}", "content_path": "./supabase/templates/confirmation.html" },
-      // "recovery": { "subject": "Reset your Haatmilao password: {{ .Token }}", "content_path": "./supabase/templates/recovery.html" },
-      // "email_change": { "subject": "Confirm your new email: {{ .Token }}", "content_path": "./supabase/templates/email_change.html" },
-      // "magic_link": { "subject": "Your Haatmilao code: {{ .Token }}", "content_path": "./supabase/templates/magic_link.html" },
-      // "reauthentication": { "subject": "Your Haatmilao code: {{ .Token }}", "content_path": "./supabase/templates/reauthentication.html" }
-      // },
+      // Haatmilao emails: a 6-digit code, no links (supabase/templates/*.html).
+      "template": {
+        "confirmation": { "subject": "Your Haatmilao code: {{ .Token }}", "content_path": "./supabase/templates/confirmation.html" },
+        "recovery": { "subject": "Reset your Haatmilao password: {{ .Token }}", "content_path": "./supabase/templates/recovery.html" },
+        "email_change": { "subject": "Confirm your new email: {{ .Token }}", "content_path": "./supabase/templates/email_change.html" },
+        "magic_link": { "subject": "Your Haatmilao code: {{ .Token }}", "content_path": "./supabase/templates/magic_link.html" },
+        "reauthentication": { "subject": "Your Haatmilao code: {{ .Token }}", "content_path": "./supabase/templates/reauthentication.html" }
+      },
 
-      // Free sender (Gmail, 500 emails a day): set SMTP_PASS to a Gmail app password in the shell, then
-      // uncomment this and the template block above, set enable_confirmations to true and run config push.
-      // "smtp": {
-      //   "enabled": true,
-      //   "host": "smtp.gmail.com",
-      //   "port": 587,
-      //   "user": "niloypauledu@gmail.com",
-      //   "pass": "env(SMTP_PASS)",
-      //   "admin_email": "niloypauledu@gmail.com",
-      //   "sender_name": "Haatmilao"
-      // },
+      // Free sender: Gmail (about 500 emails a day). The address and its app password are read from the
+      // shell when pushing, never written here:
+      //   $env:SMTP_USER="you@gmail.com"; $env:SMTP_PASS="app password"; npx supabase config push --yes
+      "smtp": {
+        "enabled": true,
+        "host": "smtp.gmail.com",
+        "port": 587,
+        "user": "env(SMTP_USER)",
+        "pass": "env(SMTP_PASS)",
+        "admin_email": "env(SMTP_USER)",
+        "sender_name": "Haatmilao"
+      },
 
       // Uncomment to customize email template
       // "template": {

@@ -1,0 +1,80 @@
+// Shown instead of the app to a new Google account until its email is confirmed with a 6-digit code
+// (every new account gets a code, the same as email sign-ups). We email the code once when this
+// opens; "Send again" unlocks after 60 seconds. The code signs this person in again by email, and
+// the database marks the email as checked only for a session that really came from that code
+// (confirm_email_by_code checks how the session signed in).
+import { useEffect, useRef, useState } from 'react'
+import { LogOut } from 'lucide-react'
+import { supabase } from '../lib/supabase'
+import { confirmEmailCode, sendEmailCode } from '../lib/auth'
+import { useSession } from '../hooks/useSession'
+import { leaveApp } from './LeaveOverlay'
+import { LogoAssemble } from './LogoAssemble'
+import { Backdrop } from './Backdrop'
+import { CodeEntry } from './CodeEntry'
+import { Button, Card, Notice } from './ui'
+
+const SENT_KEY = 'hm-email-code-sent'
+
+export function EmailCodeGate() {
+  const { session, refresh } = useSession()
+  const email = session?.user.email ?? ''
+  const [error, setError] = useState('')
+  const asked = useRef(false)
+
+  useEffect(() => {
+    // one email per visit: a reload within a minute does not send another
+    const last = Number(sessionStorage.getItem(SENT_KEY) ?? 0)
+    if (asked.current || !email || Date.now() - last < 60_000) return
+    asked.current = true
+    sessionStorage.setItem(SENT_KEY, String(Date.now()))
+    void sendEmailCode(email).then(setError)
+  }, [email])
+
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center px-4 py-10">
+      <Backdrop live={false} />
+      <Card className="rise-in p-6">
+        <div className="flex justify-center">
+          <LogoAssemble size={56} bare />
+        </div>
+        <h1 className="mt-4 text-center text-[22px] font-semibold leading-7 tracking-tight text-ink-950">
+          Confirm your email
+        </h1>
+        <p className="mt-2 text-center text-[15px] leading-6 text-ink-700">
+          We sent a 6-digit code to <span className="font-medium text-ink-950">{email}</span>. It works for 5 minutes.
+        </p>
+        {error && <Notice>{error}</Notice>}
+        <div className="mt-4">
+          <CodeEntry
+            email={email}
+            title="Enter the code"
+            verify={(code) => confirmEmailCode(email, code)}
+            resend={() => {
+              sessionStorage.setItem(SENT_KEY, String(Date.now()))
+              return sendEmailCode(email)
+            }}
+            onDone={() => {
+              sessionStorage.removeItem(SENT_KEY)
+              void refresh()
+            }}
+          />
+        </div>
+        <p className="mt-4 text-center text-xs leading-4 text-ink-500">
+          No email? Look in Spam or Promotions, or send it again after a minute.
+        </p>
+        <Button
+          kind="secondary"
+          className="mt-4 w-full"
+          onClick={() =>
+            void leaveApp('logout', async () => {
+              await supabase.auth.signOut()
+            })
+          }
+        >
+          <LogOut size={17} strokeWidth={1.75} /> Use another account
+        </Button>
+      </Card>
+    </div>
+  )
+}

@@ -6,6 +6,7 @@ import { rememberPath } from './lib/afterLogin'
 import { AppShell } from './components/AppShell'
 import { LeaveOverlay } from './components/LeaveOverlay'
 import { Suspended } from './components/Suspended'
+import { EmailCodeGate } from './components/EmailCodeGate'
 import { Notice, Spinner } from './components/ui'
 import Landing from './pages/Landing'
 import Auth from './pages/Auth'
@@ -53,7 +54,7 @@ function Protected({
   children: ReactNode
   needCircle?: boolean
 }) {
-  const { loading, session, circles, banned } = useSession()
+  const { loading, session, circles, banned, needsEmailCode } = useSession()
   const { pathname } = useLocation()
   if (loading) return <Spinner />
   if (!session) {
@@ -61,6 +62,7 @@ function Protected({
     return <Navigate to="/welcome" replace />
   }
   if (banned) return <Suspended /> // a main admin deactivated this account
+  if (needsEmailCode) return <EmailCodeGate /> // a new Google account: the 6-digit code from the email first
   if (needCircle && circles.length === 0) return <Navigate to="/join" replace />
   return children
 }
