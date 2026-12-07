@@ -28,6 +28,11 @@ export async function demoUser(env, { email, name }) {
   const client = newClient(env)
   let { data, error } = await client.auth.signInWithPassword({ email, password: env.DEMO_PASSWORD })
   if (error) {
+    // Email codes are on and go through the owner's Gmail: a new account sends a real email (and
+    // emails to test addresses bounce, which can get the Gmail blocked). So tests never make new
+    // accounts unless someone sets ALLOW_TEST_SIGNUP=1 on purpose.
+    if (process.env.ALLOW_TEST_SIGNUP !== '1')
+      throw new Error(`${email}: could not sign in (${error.message}). Not creating it: that would send an email.`)
     await allowSignup(env, email) // registration is closed while testing: a main admin lets this email in
     ;({ data, error } = await client.auth.signUp({
       email,
