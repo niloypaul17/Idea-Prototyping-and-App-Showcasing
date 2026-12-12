@@ -587,10 +587,10 @@ function Finish({
     const r = data as { status: string; paid_me: number }
     setMsg(
       r.paid_me
-        ? 'Well done! You earned 2 credits.'
+        ? 'Well done! You earned 2 Kudos.'
         : r.status === 'done'
           ? 'Thanks for confirming.'
-          : 'Thanks! Credits come when most of the group confirms.',
+          : 'Thanks! Kudos come when most of the group confirms.',
     )
     onDone()
   }
@@ -607,8 +607,8 @@ function Finish({
         <p className="mt-0.5 text-xs leading-5 text-ink-500">
           {confirmed} of {members.length} confirmed.{' '}
           {members.length < 3
-            ? 'Credits need 3 or more people on the tour.'
-            : 'When more than half confirm, everyone who confirmed earns 2 credits.'}
+            ? 'Kudos need 3 or more people on the tour.'
+            : 'When more than half confirm, everyone who confirmed earns 2 Kudos.'}
         </p>
         {msg && <p className="mt-1.5 text-sm font-medium text-accent-strong">{msg}</p>}
         {!iConfirmed && (

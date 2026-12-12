@@ -168,8 +168,8 @@ function WelcomeBody({
               Help from people already on your way
             </h1>
             <p className="leave-fade rise-in mx-auto mt-2 max-w-[340px] text-[15px] leading-[22px] text-ink-700 [animation-delay:380ms] lg:mx-0 lg:mt-4 lg:max-w-[480px] lg:text-[18px] lg:leading-7">
-              Ask, and someone heading that way picks it up. You meet, scan, and pay in time
-              credits, never money.
+              Ask, and someone heading that way picks it up. You meet, scan, and say thanks
+              with Kudos, never money.
             </p>
             {/* laptop: the three steps under the headline */}
             <Steps className="leave-fade hidden lg:mt-10 lg:grid lg:max-w-[520px]" />
@@ -200,7 +200,7 @@ function Steps({ className }: { className: string }) {
   const steps = [
     ['Ask', 'In Bangla, English or Banglish'],
     ['Meet', 'Someone on the way scans your QR'],
-    ['Pay in time', 'Credits move, never money'],
+    ['Say thanks', 'Kudos, never money'],
   ]
   return (
     <ol className={`glass grid-cols-3 rounded-2xl text-left ${className}`}>

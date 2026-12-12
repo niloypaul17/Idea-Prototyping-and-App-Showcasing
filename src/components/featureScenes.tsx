@@ -71,7 +71,7 @@ export function WriterScene() {
         amar recursion e help lagbe, library te 15 min
       </p>
       <div className="flex flex-wrap gap-1.5">
-        {['Study help', '15 min', '1 credit', 'AIUB library'].map((t, i) => (
+        {['Study help', '15 min', '1 Kudos', 'AIUB library'].map((t, i) => (
           <span
             key={t}
             className="fx-pop rounded-md bg-accent-tint px-2 py-1 text-[11px] font-medium text-accent-strong"
@@ -115,7 +115,7 @@ export function QrScene() {
           <BadgeCheck size={18} strokeWidth={1.75} />
         </span>
         <span className="text-[12px] font-medium text-ink-900">Handshake done</span>
-        <span className="tabular-nums text-[11px] text-ink-500">1 credit moved</span>
+        <span className="tabular-nums text-[11px] text-ink-500">1 Kudos earned</span>
       </div>
     </div>
   )
@@ -132,7 +132,7 @@ export function CreditsScene() {
             <span className="block">4</span>
           </span>
         </span>
-        <span className="text-[13px] text-ink-500">credits</span>
+        <span className="text-[13px] text-ink-500">Kudos</span>
       </div>
       <p
         className="fx-rise mt-2 flex items-center justify-between rounded-xl bg-surface px-3 py-2 text-[12px] shadow-sm"

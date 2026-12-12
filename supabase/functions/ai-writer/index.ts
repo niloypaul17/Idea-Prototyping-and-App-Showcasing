@@ -51,7 +51,7 @@ Rules:
 - tags: 1 to 5 lowercase skill or topic words, for example ["recursion", "data structures"].
 - urgency: "high" for blood, medical, safety or "in 30 minutes"; "low" if there is no time pressure; otherwise "normal".
 - minutes: realistic minutes of help needed (5 to 240).
-- credits: 1 credit per 15 minutes of help, rounded up, between 1 and 8.
+- credits: the Kudos the helper earns: 1 per 15 minutes of help, rounded up, between 1 and 8.
 - place: the place mentioned (for example "AIUB library", "Kuril bus stop"), or "" if none.
 - relay_from / relay_to: for relay requests, where the item is and where it must go; otherwise "".
 - safety: "ok"; "caution" if it involves meeting a stranger at night, money or personal documents; "block" for anything illegal,

@@ -54,9 +54,9 @@ const RING_TEXT: Record<string, Pick<Feature, 'label' | 'title' | 'line'>> = {
     line: 'Go together with people on your trip; women-only option.',
   },
   credits: {
-    label: 'Credits',
-    title: 'Pay with time, never money',
-    line: 'Help someone today, get help back tomorrow.',
+    label: 'Kudos',
+    title: 'Thanks that counts',
+    line: 'Help someone, get a thank-you card, and earn the trust to do more.',
   },
   blood: {
     label: 'Urgent nearby',
@@ -91,7 +91,7 @@ const RING_TEXT: Record<string, Pick<Feature, 'label' | 'title' | 'line'>> = {
   streak: {
     label: 'Streak',
     title: 'One streak for helping and games',
-    line: 'Help or win a game every day; helping days earn bonus credits.',
+    line: 'Help or win a game every day; helping days earn bonus Kudos.',
   },
 }
 const RING_ITEMS: Feature[] = Object.keys(RING_TEXT).map((key) => ({
@@ -104,14 +104,14 @@ const RING_LINKS: RingLinks = {
   relay: { to: '/new', cta: 'Send something' },
   spare: { to: '/spare', cta: 'Find quick asks' },
   twins: { to: '/route', cta: 'Find Route Twins' },
-  credits: { to: '/wallet', cta: 'See my credits' },
+  credits: { to: '/wallet', cta: 'See my Kudos' },
   blood: { to: '/nearby', cta: 'Open the map' },
   games: { to: '/games', cta: 'Play today' },
   ai: { onOpen: openAssistant, cta: 'Ask Haatmilao AI' },
   active: { to: '/active', cta: 'Open Active now' },
   tours: { to: '/tours', cta: 'See my tours' },
   opportunities: { to: '/opportunities', cta: 'Browse' },
-  streak: { to: '/wallet', cta: 'See my credits' },
+  streak: { to: '/wallet', cta: 'See my Kudos' },
 }
 
 // "Good morning" etc. in Dhaka time
@@ -201,7 +201,7 @@ export default function Dashboard() {
         {/* beside the streak on laptops: the two numbers */}
         <div className="min-w-0 dash-stats">
           <div className="grid h-full grid-cols-2 gap-2.5">
-            <Stat to="/wallet" icon={Wallet} value={profile?.credits ?? 0} label="Credits" />
+            <Stat to="/wallet" icon={Wallet} value={profile?.credits ?? 0} label="Kudos" />
             <Stat to="/history" icon={HandHeart} value={profile?.helps_given ?? 0} label="Helped" />
           </div>
         </div>
@@ -363,7 +363,7 @@ function PostRow({ post, distance }: { post: Post; distance?: number }) {
         </span>
       </span>
       <span className="shrink-0 rounded-md bg-accent-tint px-2 py-1 text-[11px] font-semibold tabular-nums text-accent-strong">
-        {post.credits} {post.credits === 1 ? 'credit' : 'credits'}
+        +{post.credits} Kudos
       </span>
     </Link>
   )

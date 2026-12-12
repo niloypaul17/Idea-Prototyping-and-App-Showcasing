@@ -13,6 +13,7 @@ import { QrScan, QrShow, handshakePayload } from '../components/Qr'
 import { Avatar, Button, Card, Notice, Spinner } from '../components/ui'
 import { RelayPanel } from '../components/RelayPanel'
 import { SpotShare } from '../components/SpotShare'
+import { GiveKudos } from '../components/KudosParts'
 import type { LatLng, Message, Post, PublicProfile, Suggestion } from '../types'
 
 // One request from start to finish: open -> matched (chat + QR handshake) -> done (rating).
@@ -160,7 +161,7 @@ export default function PostDetail() {
           {post.body && <p className="mt-3 text-[15px] leading-6 text-ink-700">{post.body}</p>}
           <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
             {[
-              ['Credits', post.credits],
+              ['Kudos', `+${post.credits}`],
               ['Minutes', post.minutes],
               ['Status', statusLabel(post.status)],
             ].map(([k, v]) => (
@@ -244,8 +245,8 @@ export default function PostDetail() {
           <Card className="p-4">
             <p className="text-sm leading-5 text-ink-700">
               {post.type === 'ask'
-                ? `You earn ${post.credits} ${post.credits === 1 ? 'credit' : 'credits'} after the QR handshake. ${author?.full_name ?? 'They'}'s credits are held until then.`
-                : `${post.credits} ${post.credits === 1 ? 'credit' : 'credits'} from you are held until the QR handshake.`}
+                ? `You earn +${post.credits} Kudos after the QR handshake.`
+                : `${author?.full_name ?? 'They'} earns +${post.credits} Kudos after the QR handshake.`}
             </p>
             <Button
               className="mt-3 w-full"
@@ -296,7 +297,7 @@ export default function PostDetail() {
               busy={busy}
               onClick={() => call('cancel_post', { p_post: post.id })}
             >
-              {isAuthor ? 'Cancel this help' : 'Step back (credits return)'}
+              {isAuthor ? 'Cancel this help' : 'Step back'}
             </Button>
           </>
         )}
@@ -309,10 +310,13 @@ export default function PostDetail() {
               <div className="text-sm leading-5 text-ink-700">
                 <p className="text-[15px] font-medium text-ink-950">Done with a QR handshake</p>
                 {post.done_at && `Confirmed at ${clock(post.done_at)}. `}
-                {post.credits} {post.credits === 1 ? 'credit' : 'credits'} moved to{' '}
+                +{post.credits} Kudos for{' '}
                 {people[post.helper_id ?? '']?.full_name ?? 'the helper'}.
               </div>
             </Card>
+            {isRequester && partner && (
+              <GiveKudos postId={post.id} helperName={partner.full_name.split(' ')[0]} />
+            )}
             {isParticipant && partner && (
               <Rating postId={post.id} partnerName={partner.full_name} />
             )}
@@ -390,7 +394,7 @@ function Suggestions({ postId }: { postId: string }) {
   )
 }
 
-// The helper shows a QR; the requester scans it. Only then do the credits move.
+// The helper shows a QR; the requester scans it. Only then does the help count.
 function Handshake({
   post,
   isHelper,
@@ -417,8 +421,8 @@ function Handshake({
       <p className="text-[15px] font-medium text-ink-950">QR handshake</p>
       <p className="mt-0.5 text-sm leading-5 text-ink-500">
         {isHelper
-          ? 'When you meet, show this code. Their scan confirms the help and sends you the credits.'
-          : 'When you meet, scan your helper’s code. That confirms the help and releases the credits.'}
+          ? 'When you meet, show this code. Their scan confirms the help and earns you Kudos.'
+          : 'When you meet, scan your helper’s code. That confirms the help and earns them Kudos.'}
       </p>
       <div className="mt-4">
         {isHelper ? (

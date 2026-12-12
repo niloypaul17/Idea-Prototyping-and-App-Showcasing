@@ -1,6 +1,6 @@
 // Relay Chain panel on a relay request's page.
 //   open   -> the requester plans a chain (relay-plan Edge Function), sees who carries which part,
-//             and asks them; credits are held.
+//             and asks them.
 //   matched-> carriers say yes or no; then each hand-over is a QR handshake: whoever holds the item
 //             shows a code, whoever receives it scans. Each carrier is paid at their hand-over.
 //   done   -> delivered, with the chain kept as a record.
@@ -10,6 +10,7 @@ import { supabase, errorText } from '../lib/supabase'
 import { clock, plural } from '../lib/format'
 import { Button, Card, Notice } from './ui'
 import { QrShow, handshakePayload } from './Qr'
+import { GiveKudos } from './KudosParts'
 import { ItemForm, ItemSummary, ReceiveWithProof, ReportTheft } from './RelayProof'
 import type { Post, RelayHop } from '../types'
 
@@ -188,8 +189,7 @@ export function RelayPanel({
               <p className="text-sm text-ink-700">
                 Arrives around{' '}
                 <b className="font-medium text-ink-950">{clock(preview.arrive_at)}</b> with{' '}
-                {plural(preview.hops.length, 'carrier')}. {post.credits}{' '}
-                {post.credits === 1 ? 'credit is' : 'credits are'} held and split between them.
+                {plural(preview.hops.length, 'carrier')}. Each carrier earns Kudos at their hand-over.
               </p>
               <Button
                 className="mt-3 w-full"
@@ -230,7 +230,7 @@ export function RelayPanel({
           <p className="text-sm text-ink-700">
             Carry it from <b className="font-medium text-ink-950">{myHop.pickup_label}</b> to{' '}
             <b className="font-medium text-ink-950">{myHop.drop_label}</b> around{' '}
-            {clock(myHop.pickup_at)}. You earn {plural(myHop.credits, 'credit')} at the hand-over.
+            {clock(myHop.pickup_at)}. You earn {myHop.credits} Kudos at the hand-over.
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Button
@@ -315,10 +315,20 @@ export function RelayPanel({
 
       {post.status === 'done' && (
         <Notice tone="info">
-          Delivered with {plural(hops.length + 1, 'QR hand-over')}. Each carrier was paid when they
+          Delivered with {plural(hops.length + 1, 'QR hand-over')}. Each carrier earned Kudos when they
           handed it on.
         </Notice>
       )}
+      {post.status === 'done' &&
+        isRequester &&
+        hops.map((h) => (
+          <GiveKudos
+            key={h.id}
+            postId={post.id}
+            to={h.carrier_id}
+            helperName={(names[h.carrier_id] ?? 'your carrier').split(' ')[0]}
+          />
+        ))}
     </div>
   )
 }

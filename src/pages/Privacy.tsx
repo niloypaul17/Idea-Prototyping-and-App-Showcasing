@@ -19,7 +19,7 @@ export default function Privacy() {
       </Part>
 
       <Part title="Who sees what">
-        <li>Your date of birth, mobile number, city, credit balance, email, chats, trips, exact location and CV are private to you. Main admins can see your birth date, mobile and city only to deal with a report or a safety problem.</li>
+        <li>Your date of birth, mobile number, city, Kudos total, email, chats, trips, exact location and CV are private to you. Main admins can see your birth date, mobile and city only to deal with a report or a safety problem.</li>
         <li>A CV you send is seen only by you and the person who posted that listing.</li>
         <li>Tour chats are end-to-end encrypted: messages, photos, voice notes and files are locked on your phone before they are sent, and only the phones of people in that tour can open them. We store only the locked copy and cannot read it, and notifications say only that there is a new message. A message you send to @haatmilaoai is the exception: it goes to the AI to be answered, and the AI's answers are not encrypted. A tour's map and plan are seen only by the people in that tour.</li>
         <li>People who report stay anonymous.</li>

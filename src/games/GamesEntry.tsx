@@ -26,7 +26,7 @@ export function GamesEntry() {
           ? `Win one or help today to keep your ${streak}-day streak`
           : streak > 0
             ? `Streak kept today. ${left} ${left === 1 ? 'game' : 'games'} left to play`
-            : 'Win one to start your streak. 7 days = +1 credit'
+            : 'Win one to start your streak. 7 days = +1 Kudos'
 
   return (
     <Link

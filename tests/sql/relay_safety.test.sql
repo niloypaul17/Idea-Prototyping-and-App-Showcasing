@@ -103,8 +103,8 @@ begin
   perform set_config('request.jwt.claims', as_admin, true);
   perform public.admin_resolve_dispute(d, 'confirm');
   assert (select status from public.posts where id = p) = 'cancelled', 'confirmed: relay cancelled';
-  assert exists (select 1 from public.credit_ledger where post_id = p and user_id = arif and kind = 'refund'),
-    'the held credits go back';
+  assert not exists (select 1 from public.credit_ledger where post_id = p and user_id = arif and kind = 'refund'),
+    'nothing was held, so nothing is refunded';
   assert public.trust_level(mitu) = 0, 'a confirmed dispute keeps the strike';
 
   -- 8. The admins' list shows it

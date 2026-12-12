@@ -70,15 +70,15 @@ export const FEATURES: Feature[] = [
     icon: QrCode,
     label: 'QR handshake',
     title: 'Meet, scan, done',
-    line: 'Credits move only after both of you scan.',
+    line: 'A help counts only after both of you scan.',
     scene: QrScene,
   },
   {
     key: 'credits',
     icon: Coins,
-    label: 'Time credits',
-    title: 'Pay with time, never money',
-    line: 'Help someone today, get help back tomorrow.',
+    label: 'Kudos',
+    title: 'Thanks that counts',
+    line: 'Help someone, get a thank-you card, and earn the trust to do more.',
     scene: CreditsScene,
   },
   {
@@ -166,7 +166,7 @@ export const FEATURES: Feature[] = [
     icon: Flame,
     label: 'Streak',
     title: 'One streak for helping and games',
-    line: 'Help or win a daily game each day; helping days earn bonus credits.',
+    line: 'Help or win a daily game each day; helping days earn bonus Kudos.',
     scene: StreakScene,
   },
 ]

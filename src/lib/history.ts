@@ -86,7 +86,7 @@ export function buildHistory(
       key: `hop-${h.id}`,
       kind: 'carried',
       title: `Relay leg ${h.hop_no} to ${h.drop_label}`,
-      status: `${HOP_STATUS[h.status]} · ${h.credits} credit${h.credits === 1 ? '' : 's'}`,
+      status: `${HOP_STATUS[h.status]} · ${h.credits} Kudos`,
       at: h.delivered_at ?? h.pickup_at,
       to: `/post/${h.post_id}`,
     })

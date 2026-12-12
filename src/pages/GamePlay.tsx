@@ -218,7 +218,7 @@ function ResultSheet({ outcome, onPractice }: { outcome: Outcome; onPractice: ()
             )}
             {server.credit > 0 && (
               <li className="flex items-center gap-2 font-semibold text-accent-strong">
-                <Wallet size={18} strokeWidth={1.5} /> +1 credit for your 7-day streak
+                <Wallet size={18} strokeWidth={1.5} /> +1 Kudos for your 7-day streak
               </li>
             )}
             {server.new_badges.map((b) => (

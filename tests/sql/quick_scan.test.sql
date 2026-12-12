@@ -61,8 +61,8 @@ begin
   -- 3. She helps with the shared one: she is the helper, sees it and its exact spot
   perform public.accept_post(shared_post, 'nearby');
   assert (select helper_id from public.posts where id = shared_post) = mitu, 'Mitu is the helper';
-  assert exists (select 1 from public.post_locations where post_id = shared_post),
-    'the matched helper gets the exact spot';
+  assert not exists (select 1 from public.post_locations where post_id = shared_post),
+    'the matched helper does NOT get the exact spot until the author shares it (address vault)';
 
   -- 4. Once matched it is not open any more: Rafi (also outside) can't see it now
   perform set_config('request.jwt.claims', json_build_object('sub', rafi)::text, true);

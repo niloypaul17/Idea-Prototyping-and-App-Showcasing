@@ -113,7 +113,7 @@ export default function TourNew() {
             Create tour
           </Button>
           <p className="text-center text-xs leading-5 text-ink-500">
-            After the tour, if most of you confirm it (3+ people), everyone who joined in time earns 2 credits.
+            After the tour, if most of you confirm it (3+ people), everyone who joined in time earns 2 Kudos.
           </p>
         </Card>
       </form>

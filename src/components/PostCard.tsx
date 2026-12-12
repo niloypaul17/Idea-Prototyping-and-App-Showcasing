@@ -57,10 +57,10 @@ export function PostCard({
       </span>
       <span className="shrink-0 text-right">
         <span className="block text-[15px] font-medium tabular-nums text-ink-950">
-          {post.credits}
+          +{post.credits}
         </span>
         <span className="block text-[11px] text-ink-500">
-          {post.credits === 1 ? 'credit' : 'credits'}
+          Kudos
         </span>
       </span>
     </Link>

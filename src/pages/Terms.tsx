@@ -1,4 +1,4 @@
-// Terms and conditions (/terms, public): what using Haatmilao means, credits are not money, safety,
+// Terms and conditions (/terms, public): what using Haatmilao means, Kudos are not money, safety,
 // what is not allowed, accounts, tours and listings, and the open-source parts it uses. What we
 // store and who sees it is on the privacy page (/privacy, Privacy.tsx).
 import { ContactLink, LegalPage, Part } from '../components/LegalPage'
@@ -28,8 +28,8 @@ export default function Terms() {
         <li>We may change or stop features. Important changes to these terms are shown in the app before they apply.</li>
       </Part>
 
-      <Part title="Time credits are not money">
-        <li>Credits only count minutes of help between members. They have no money value and can't be bought, sold, exchanged or cashed out.</li>
+      <Part title="Kudos are not money">
+        <li>Kudos are thanks and points for helping. They have no money value and can't be bought, sold, exchanged or cashed out.</li>
         <li>Nothing in Haatmilao is a payment service. Never pay anyone because of something you saw here.</li>
         <li>Game points, streaks and badges are for fun. Plays made by scripts or bots don't count and can lead to deactivation.</li>
       </Part>

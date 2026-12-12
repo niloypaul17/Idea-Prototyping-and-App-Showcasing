@@ -2,61 +2,80 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
+import { useStreak } from '../hooks/useStreak'
 import { timeAgo } from '../lib/format'
 import { Card, EmptyState, PageHeader, Spinner } from '../components/ui'
 import { StreakHistoryCard } from '../components/StreakCard'
+import { BadgeRow, KudosBoard, KudosCards, TrustCard, useKudos, useTrust } from '../components/KudosParts'
 import type { LedgerRow } from '../types'
 
 const KIND_LABEL: Record<LedgerRow['kind'], string> = {
   welcome: 'Welcome',
-  hold: 'Spent on a request',
-  refund: 'Returned',
-  earn: 'Earned',
+  hold: 'Earlier',
+  refund: 'Earlier',
+  earn: 'Helped',
   bonus_day: 'Streak bonus',
   bonus_week: 'Weekly bonus',
   tour: 'Completed tour',
 }
 
-// Time-credit wallet: the balance, the helping streak with its 12-week history, and every movement
-// straight from the ledger table.
+// Kudos and trust (the page behind /wallet): your Kudos points, your trust level, thank-you cards you
+// received, this week's board, the helping streak, and everything you earned.
 export default function Wallet() {
-  const { profile } = useSession()
+  const { profile, circle, session } = useSession()
   const [rows, setRows] = useState<LedgerRow[] | null>(null)
+  const trust = useTrust()
+  const kudos = useKudos(session?.user.id)
+  const streak = useStreak()
 
   useEffect(() => {
     supabase
       .from('credit_ledger')
       .select('*')
+      .gt('amount', 0)
       .order('created_at', { ascending: false })
       .limit(50)
       .then(({ data }) => setRows(data ?? []))
   }, [profile?.credits])
 
-  const held = (rows ?? []).filter((r) => r.kind === 'hold').length
-
   return (
     <div className="page-wide md:pt-4">
-      <PageHeader title="Credits" subtitle="1 credit = 15 minutes of help. Never money." />
+      <PageHeader title="Kudos" subtitle="Thanks, trust and streaks. Never money." />
       <div className="rise-in space-y-4 px-4 pb-8">
         <Card className="p-5">
-          <p className="text-sm text-ink-500">Balance</p>
-          <p className="mt-1 text-[44px] font-medium leading-none tabular-nums text-ink-950">
-            {profile?.credits ?? 0}
-          </p>
+          <p className="text-sm text-ink-500">Your Kudos points</p>
+          <p className="mt-1 text-[44px] font-medium leading-none tabular-nums text-ink-950">{profile?.credits ?? 0}</p>
           <p className="mt-3 text-sm leading-5 text-ink-500">
-            Earn by helping, spend when you ask. Credits move only after the QR handshake.
+            You earn them by helping, and nothing is ever spent. Asking is always free.
           </p>
         </Card>
 
-        {/* the streak and its history (the streak chip and Home's streak card open this page) */}
+        <TrustCard progress={trust} />
+
+        <Card className="space-y-3 p-4">
+          <p className="text-[15px] font-medium text-ink-950">Thank-you cards</p>
+          <KudosCards data={kudos} />
+          <BadgeRow
+            helps={profile?.helps_given ?? 0}
+            kudos={kudos?.total ?? 0}
+            level={trust?.level ?? 0}
+            bestStreak={streak?.streak ?? 0}
+          />
+        </Card>
+
+        <Card className="space-y-2 p-4">
+          <p className="text-[15px] font-medium text-ink-950">Most thanked this week{circle ? ` in ${circle.name}` : ''}</p>
+          <KudosBoard circleId={circle?.id} />
+        </Card>
+
         <StreakHistoryCard />
 
         <section>
-          <p className="mb-2 text-[13px] font-medium text-ink-700">History</p>
+          <p className="mb-2 text-[13px] font-medium text-ink-700">What you earned</p>
           {rows === null ? (
             <Spinner />
           ) : rows.length === 0 ? (
-            <EmptyState title="No movements yet" />
+            <EmptyState title="Nothing yet" />
           ) : (
             <Card className="divide-y divide-ink-900/8">
               {rows.map((r) => (
@@ -74,20 +93,10 @@ export default function Wallet() {
                       · {timeAgo(r.created_at)}
                     </p>
                   </div>
-                  <span
-                    className={`text-[15px] font-medium tabular-nums ${r.amount > 0 ? 'text-accent-strong' : 'text-ink-700'}`}
-                  >
-                    {r.amount > 0 ? '+' : '−'}
-                    {Math.abs(r.amount)}
-                  </span>
+                  <span className="text-[15px] font-medium tabular-nums text-accent-strong">+{r.amount}</span>
                 </div>
               ))}
             </Card>
-          )}
-          {held > 0 && (
-            <p className="mt-2 text-xs text-ink-500">
-              If a help is cancelled, the spent credits come back to you.
-            </p>
           )}
         </section>
       </div>

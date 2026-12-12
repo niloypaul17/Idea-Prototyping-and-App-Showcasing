@@ -208,7 +208,7 @@ export function StreakHistoryCard() {
 
       <p className="mt-3 text-xs leading-5 text-ink-500">
         One streak for helping and games: help someone or win a daily game each day. From day{' '}
-        {DAILY_FROM}, every day you help earns +1 credit. {WEEKLY_DAYS} helping days in a week = +2.
+        {DAILY_FROM}, every day you help earns +1 Kudos. {WEEKLY_DAYS} helping days in a week = +2.
       </p>
     </section>
   )

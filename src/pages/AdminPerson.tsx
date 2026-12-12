@@ -12,6 +12,7 @@ import { timeAgo } from '../lib/format'
 import { kindLabel, reasonLabel, type ReportKind } from '../lib/moderation'
 import { Avatar, Button, Card, Notice, Spinner, inputClass } from '../components/ui'
 import { AdminHeader, ConfirmSheet } from '../components/adminParts'
+import { TRUST_NAMES } from '../lib/kudos'
 
 interface PersonPage {
   profile: {
@@ -68,6 +69,7 @@ export default function AdminPerson() {
     <div className="page pb-8 md:pt-4">
       <AdminHeader title={p.full_name || 'No name'} subtitle={`Joined ${timeAgo(p.joined_at)}`} back="/admin?tab=people" />
       <div className="rise-in space-y-4 px-4">
+        <TrustAdmin userId={p.id} />
         <Card className="p-4">
           <div className="flex items-center gap-3">
             <Avatar name={p.full_name} size={48} />
@@ -239,5 +241,65 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       <h2 className="mb-2 px-1 text-[13px] font-medium text-ink-500">{title}</h2>
       <Card className="divide-y divide-ink-900/8">{children}</Card>
     </section>
+  )
+}
+
+// Trust level, and the admin's vouch: how a small circle gets its first Trusted people
+// (Trusted people can carry items in Relay Chain). Strikes come only from the admins.
+function TrustAdmin({ userId }: { userId: string }) {
+  const [info, setInfo] = useState<{ level: number; vouched: number | null; strikes: number } | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const load = useCallback(async () => {
+    const { data } = await supabase.rpc('admin_trust_info', { p_user: userId })
+    setInfo(data as typeof info)
+  }, [userId])
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  async function vouch(level: number) {
+    setBusy(true)
+    setError('')
+    const { error: e } = await supabase.rpc('vouch_user', { p_user: userId, p_level: level })
+    if (e) setError(e.message)
+    setBusy(false)
+    await load()
+  }
+  async function clear() {
+    setBusy(true)
+    await supabase.rpc('clear_strikes', { p_user: userId })
+    setBusy(false)
+    await load()
+  }
+
+  if (!info) return null
+  return (
+    <Card className="space-y-3 p-4">
+      <p className="text-[15px] font-medium text-ink-950">
+        Trust level: {TRUST_NAMES[info.level]}
+        {info.vouched ? ` (vouched: ${TRUST_NAMES[info.vouched]})` : ''}
+      </p>
+      <div className="grid grid-cols-3 gap-2">
+        <Button kind="secondary" busy={busy} onClick={() => void vouch(2)}>
+          Vouch Trusted
+        </Button>
+        <Button kind="secondary" busy={busy} onClick={() => void vouch(3)}>
+          Vouch Guardian
+        </Button>
+        <Button kind="quiet" busy={busy} disabled={!info.vouched} onClick={() => void vouch(0)}>
+          Remove vouch
+        </Button>
+      </div>
+      {info.strikes > 0 && (
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm text-ink-700">{info.strikes} open strike(s): held at New.</p>
+          <Button kind="secondary" busy={busy} onClick={() => void clear()}>
+            Clear strikes
+          </Button>
+        </div>
+      )}
+      {error && <Notice tone="caution">{error}</Notice>}
+    </Card>
   )
 }

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { ChevronRight, Package } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { clock, plural } from '../lib/format'
+import { clock } from '../lib/format'
 
 type MyHop = {
   hop_id: string
@@ -57,7 +57,7 @@ export function MyRelays() {
                   {clock(h.pickup_at)}
                 </span>
                 <span className="mt-0.5 block text-xs font-medium text-accent-strong">
-                  {STATUS[h.status]} · {plural(h.credits, 'credit')}
+                  {STATUS[h.status]} · {h.credits} Kudos
                 </span>
               </span>
               <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />

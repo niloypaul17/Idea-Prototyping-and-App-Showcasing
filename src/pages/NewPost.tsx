@@ -43,7 +43,7 @@ type Recognition = {
 
 // "Ask": write or speak a messy request, let the AI turn it into a card, check it, place it, post it.
 export default function NewPost() {
-  const { circle, profile, refresh } = useSession()
+  const { circle, refresh } = useSession()
   const navigate = useNavigate()
   // the AI assistant can open this page with a drafted request (after the user confirms it)
   const location = useLocation()
@@ -176,7 +176,7 @@ export default function NewPost() {
     <div className="page md:pt-4">
       <PageHeader
         title="Ask for help"
-        subtitle={`In ${circle?.name ?? 'your circle'} · you have ${profile?.credits ?? 0} ${(profile?.credits ?? 0) === 1 ? 'credit' : 'credits'}`}
+        subtitle={`In ${circle?.name ?? 'your circle'} · asking is always free`}
       />
 
       <div className="rise-in space-y-4 px-4 pb-8">
@@ -359,7 +359,7 @@ export default function NewPost() {
                   }}
                 />
               </Field>
-              <Field label="Credits" hint="1 credit = 15 min">
+              <Field label="Kudos for the helper" hint="About 1 per 15 min">
                 <input
                   className={`${inputClass} tabular-nums`}
                   type="number"

@@ -67,7 +67,7 @@ export default function CircleAdmin() {
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               <NumberTile value={stats.members} label="Members" />
               <NumberTile value={stats.helps_week} label="Helps this week" />
-              <NumberTile value={stats.credits_week} label="Credits this week" />
+              <NumberTile value={stats.credits_week} label="Kudos this week" />
               <NumberTile value={stats.open_asks} label="Open asks" />
             </div>
             {stats.top_categories.length > 0 && (
