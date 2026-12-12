@@ -40,6 +40,12 @@ export default function Terms() {
         <li>We can't give lost or stolen things back or pay for them. Send only what you can afford to lose. For a crime, tell the police; we help with what we hold about an account when the law asks.</li>
       </Part>
 
+      <Part title="Games made by members">
+        <li>Only upload games you made or have the right to share. No viruses, hacking tools, cheats for other apps, stolen work, adult or hateful content.</li>
+        <li>An admin checks every game and every change before it goes live. Browser games run in a sandbox; downloads may be scanned, but no scan is perfect, so only run files from people you trust.</li>
+        <li>Breaking these rules means the game is removed and the account can be banned. Report any game that looks wrong.</li>
+      </Part>
+
       <Part title="Be safe">
         <li>Help happens between people, not by us. You decide whom you meet; meet in public places.</li>
         <li>In an emergency call 999. For blood requests, confirm with the hospital before going.</li>
