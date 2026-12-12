@@ -203,7 +203,7 @@ const SIDE_GROUPS: { title?: string; rows: { to: string; label: string; icon: ty
     {
       title: 'You',
       rows: [
-        { to: '/wallet', label: 'Kudos', icon: Wallet },
+        { to: '/wallet', label: 'Points', icon: Wallet },
         { to: '/history', label: 'History', icon: History },
         { to: '/me', label: 'Profile', icon: User },
       ],

@@ -51,7 +51,7 @@ Rules:
 - tags: 1 to 5 lowercase skill or topic words, for example ["recursion", "data structures"].
 - urgency: "high" for blood, medical, safety or "in 30 minutes"; "low" if there is no time pressure; otherwise "normal".
 - minutes: realistic minutes of help needed (5 to 240).
-- credits: the Kudos the helper earns: 1 per 15 minutes of help, rounded up, between 1 and 8.
+- credits: the Shabash points the helper earns: 1 per 15 minutes of help, rounded up, between 1 and 8.
 - place: the place mentioned (for example "AIUB library", "Kuril bus stop"), or "" if none.
 - relay_from / relay_to: for relay requests, where the item is and where it must go; otherwise "".
 - safety: "ok"; "caution" if it involves meeting a stranger at night, money or personal documents; "block" for anything illegal,
@@ -292,8 +292,10 @@ Deno.serve(withCors(async (req) => {
   const started = Date.now()
   // PROMPT_VERSION is part of the key, so changing the prompt does not serve old cached answers
   const hash = await sha256(`${PROMPT_VERSION}:${text.toLowerCase().replace(/\s+/g, ' ')}`)
+  // logged with the server key: the point rules trust only server-written rows (migration ai_points)
+  const server = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   const log = (row: Record<string, unknown>) =>
-    supabase.from('ai_requests').insert({
+    server.from('ai_requests').insert({
       user_id: auth.user.id,
       task: 'writer',
       input: text,

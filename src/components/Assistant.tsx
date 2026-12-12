@@ -33,7 +33,7 @@ const BURST_MS = WAVE_MS // the rings (src/lib/wave.ts)
 // .ai-dock) and the text box takes focus once it is up
 const PANEL_MS = 600
 const SUGGESTIONS = [
-  'How do Kudos work?',
+  'How do Shabash points work?',
   'Help me ask for something',
   'Open games',
   'Message my tour group',
@@ -239,7 +239,7 @@ export function Assistant() {
             {turns.length === 0 ? (
               <div className="space-y-2">
                 <p className="ai-hello">
-                  <span className="ai-name">Haatmilao AI</span> Ask about help, Kudos, your streak
+                  <span className="ai-name">Haatmilao AI</span> Ask about help, Shabash points, your streak
                   or Relay Chain.
                   <span className="hidden sm:inline">
                     {' '}

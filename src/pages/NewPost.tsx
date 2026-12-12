@@ -359,17 +359,8 @@ export default function NewPost() {
                   }}
                 />
               </Field>
-              <Field label="Kudos for the helper" hint="About 1 per 15 min">
-                <input
-                  className={`${inputClass} tabular-nums`}
-                  type="number"
-                  min={1}
-                  max={8}
-                  value={card.credits}
-                  onChange={(e) =>
-                    set('credits', Math.max(1, Math.min(8, Number(e.target.value) || 1)))
-                  }
-                />
+              <Field label="Shabash points for the helper" hint="Set by Haatmilao AI from the minutes">
+                <p className="flex h-11 items-center tabular-nums text-[15px] text-ink-950">+{card.credits}</p>
               </Field>
             </div>
 

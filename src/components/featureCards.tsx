@@ -76,7 +76,7 @@ export const FEATURES: Feature[] = [
   {
     key: 'credits',
     icon: Coins,
-    label: 'Kudos',
+    label: 'Points',
     title: 'Thanks that counts',
     line: 'Help someone, get a thank-you card, and earn the trust to do more.',
     scene: CreditsScene,
@@ -166,7 +166,7 @@ export const FEATURES: Feature[] = [
     icon: Flame,
     label: 'Streak',
     title: 'One streak for helping and games',
-    line: 'Help or win a daily game each day; helping days earn bonus Kudos.',
+    line: 'Help or win a daily game each day; helping days earn bonus Shabash points.',
     scene: StreakScene,
   },
 ]

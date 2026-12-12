@@ -1,4 +1,4 @@
-// Kudos and trust levels: the names, the sticker list and the plain-words "what next".
+// Shabash points and trust levels: the names, the sticker list and the plain-words "what next".
 // The rules themselves live in the database (trust_level, give_kudos); this only explains them.
 import { Handshake, Heart, HandHeart, Lightbulb, LifeBuoy, Zap, type LucideIcon } from 'lucide-react'
 
@@ -51,7 +51,7 @@ export function nextStep(p: TrustProgress): string {
 
 export type BadgeInput = { helps: number; kudos: number; level: number; bestStreak: number }
 
-/** Badges shown on the Kudos page, earned from numbers we already have. */
+/** Badges shown on the Shabash points page, earned from numbers we already have. */
 export function badgesFor(b: BadgeInput): { key: string; label: string; got: boolean }[] {
   return [
     { key: 'first', label: 'First help', got: b.helps >= 1 },

@@ -211,6 +211,8 @@ export function TourChat({
   const [now, setNow] = useState(Date.now())
   const box = useRef<HTMLTextAreaElement>(null)
   const photoRef = useRef<HTMLInputElement>(null)
+  // HD: send photos at full size (default). Off = smaller photos to save mobile data. Kept on this phone.
+  const [hd, setHd] = useState(() => localStorage.getItem('tourPhotoHd') !== '0')
   const cameraRef = useRef<HTMLInputElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
@@ -517,8 +519,14 @@ export function TourChat({
       let blob: Blob = file
       let mime = file.type || 'application/octet-stream'
       if (kind === 'image' && mime !== 'image/gif') {
-        // smaller photos: less mobile data, and our free storage lasts longer
-        blob = await imageCompression(file, { maxSizeMB: 0.6, maxWidthOrHeight: 1600, useWebWorker: false })
+        // HD: full resolution, high quality, up to the 9.5 MB limit. Standard: smaller, less data, less storage.
+        // Either way the photo is re-saved, which removes hidden data such as the GPS place it was taken at.
+        blob = await imageCompression(
+          file,
+          hd
+            ? { maxSizeMB: 9, maxWidthOrHeight: 8000, initialQuality: 0.95, useWebWorker: false }
+            : { maxSizeMB: 0.6, maxWidthOrHeight: 1600, useWebWorker: false },
+        )
         mime = 'image/jpeg'
       }
       if (blob.size > MAX_FILE) throw new Error('Files can be up to 9.5 MB.')
@@ -964,6 +972,18 @@ export function TourChat({
                     </button>
                     <button type="button" className="chat-tool" aria-label="Send a photo" disabled={!canSend || Boolean(busy)} onClick={() => photoRef.current?.click()}>
                       <ImagePlus size={21} strokeWidth={1.8} />
+                    </button>
+                    <button
+                      type="button"
+                      className="chat-tool text-[11px] font-semibold"
+                      aria-label={hd ? 'Photos are sent in full quality. Tap to send smaller photos' : 'Photos are sent smaller. Tap to send full quality'}
+                      aria-pressed={hd}
+                      onClick={() => {
+                        localStorage.setItem('tourPhotoHd', hd ? '0' : '1')
+                        setHd(!hd)
+                      }}
+                    >
+                      {hd ? 'HD' : 'SD'}
                     </button>
                     <button type="button" className="chat-tool" aria-label="Record a voice note" disabled={!canSend || Boolean(busy)} onClick={() => void record()}>
                       <Mic size={21} strokeWidth={1.8} />

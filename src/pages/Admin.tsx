@@ -93,7 +93,7 @@ function OverviewTab({ overview }: { overview: Overview | null }) {
         <NumberTile value={overview.circles} label="Circles" />
         <NumberTile value={overview.open_posts} label="Open requests" />
         <NumberTile value={overview.helps_done} label="Helps done" />
-        <NumberTile value={overview.credits_moved} label="Kudos earned" />
+        <NumberTile value={overview.credits_moved} label="Shabash points earned" />
         <NumberTile value={overview.open_reports} label="Open reports" />
         <NumberTile value={overview.ai_today} label="AI calls today" />
         <NumberTile value={overview.banned} label="Banned" />

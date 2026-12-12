@@ -60,7 +60,7 @@ export function PostCard({
           +{post.credits}
         </span>
         <span className="block text-[11px] text-ink-500">
-          Kudos
+          Shabash points
         </span>
       </span>
     </Link>

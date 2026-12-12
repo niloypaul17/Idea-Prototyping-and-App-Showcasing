@@ -162,7 +162,7 @@ export default function PostDetail() {
           {post.body && <p className="mt-3 text-[15px] leading-6 text-ink-700">{post.body}</p>}
           <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
             {[
-              ['Kudos', `+${post.credits}`],
+              ['Shabash points', `+${post.credits}`],
               ['Minutes', post.minutes],
               ['Status', statusLabel(post.status)],
             ].map(([k, v]) => (
@@ -246,8 +246,8 @@ export default function PostDetail() {
           <Card className="p-4">
             <p className="text-sm leading-5 text-ink-700">
               {post.type === 'ask'
-                ? `You earn +${post.credits} Kudos after the QR handshake.`
-                : `${author?.full_name ?? 'They'} earns +${post.credits} Kudos after the QR handshake.`}
+                ? `You earn +${post.credits} Shabash points after the QR handshake.`
+                : `${author?.full_name ?? 'They'} earns +${post.credits} Shabash points after the QR handshake.`}
             </p>
             <Button
               className="mt-3 w-full"
@@ -311,7 +311,7 @@ export default function PostDetail() {
               <div className="text-sm leading-5 text-ink-700">
                 <p className="text-[15px] font-medium text-ink-950">Done with a QR handshake</p>
                 {post.done_at && `Confirmed at ${clock(post.done_at)}. `}
-                +{post.credits} Kudos for{' '}
+                +{post.credits} Shabash points for{' '}
                 {people[post.helper_id ?? '']?.full_name ?? 'the helper'}.
               </div>
             </Card>
@@ -422,8 +422,8 @@ function Handshake({
       <p className="text-[15px] font-medium text-ink-950">QR handshake</p>
       <p className="mt-0.5 text-sm leading-5 text-ink-500">
         {isHelper
-          ? 'When you meet, show this code. Their scan confirms the help and earns you Kudos.'
-          : 'When you meet, scan your helper’s code. That confirms the help and earns them Kudos.'}
+          ? 'When you meet, show this code. Their scan confirms the help and earns you Shabash points.'
+          : 'When you meet, scan your helper’s code. That confirms the help and earns them Shabash points.'}
       </p>
       <div className="mt-4">
         {isHelper ? (

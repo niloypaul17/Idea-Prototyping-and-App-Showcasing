@@ -3,16 +3,16 @@ export const KB_CHUNKS = [
   {
     "id": "faq-kudos",
     "source": "faq.md",
-    "title": "Kudos kivabe pabo? / How do I get Kudos",
-    "body": "Kudos hocche helper ke dhonnobad. Kauke help korle Kudos point paben, ar je help pelo se thank-you card pathate pare. Kono taka ba credit kharoch hoy na. কাউকে সাহায্য করলে কুডোস পয়েন্ট পাবেন, আর যে সাহায্য পেয়েছে সে ধন্যবাদ কার্ড পাঠাতে পারে।",
-    "hash": "bc48841e06307648"
+    "title": "Shabash points kivabe pabo? / How do I get Shabash points",
+    "body": "Shabash points hocche helper ke dhonnobad. Kauke help korle Shabash points point paben, ar je help pelo se thank-you card pathate pare. Kono taka ba credit kharoch hoy na. কাউকে সাহায্য করলে কুডোস পয়েন্ট পাবেন, আর যে সাহায্য পেয়েছে সে ধন্যবাদ কার্ড পাঠাতে পারে।",
+    "hash": "da2519ae31bab9fd"
   },
   {
     "id": "faq-credits-gone",
     "source": "faq.md",
     "title": "Credit kothay gelo? / What happened to credits",
-    "body": "Haatmilao ar credit kharoch kore na. Ager credit ekhon Kudos point, ar help chaite kono balance lage na. Credits were replaced by Kudos: nothing is spent or held and you can always ask for help.",
-    "hash": "e474a7337e007e58"
+    "body": "Haatmilao ar credit kharoch kore na. Ager credit ekhon Shabash points point, ar help chaite kono balance lage na. Credits were replaced by Shabash points: nothing is spent or held and you can always ask for help.",
+    "hash": "779d200e2f31d8ae"
   },
   {
     "id": "faq-address",
@@ -39,15 +39,15 @@ export const KB_CHUNKS = [
     "id": "faq-trusted",
     "source": "faq.md",
     "title": "Trusted kivabe hobo? / How do I become Trusted",
-    "body": "At least 5 jon help, kompokkhe 3 jon alada manusher help, 3 jon alada manusher rating 4 er upor, ar 14 din. Othoba admin vouch korle. Kudos page e apnar porer dhap lekha thake.",
-    "hash": "8d6a70c7fc2fc85f"
+    "body": "At least 5 jon help, kompokkhe 3 jon alada manusher help, 3 jon alada manusher rating 4 er upor, ar 14 din. Othoba admin vouch korle. Shabash points page e apnar porer dhap lekha thake.",
+    "hash": "16cb731e26d7ac19"
   },
   {
     "id": "faq-free",
     "source": "faq.md",
     "title": "Haatmilao ki free? / Is it free",
-    "body": "Haa, Haatmilao puro free. Kono taka lage na, kono card lage na. Kudos taka noy; taka dilen na keu.",
-    "hash": "64ff64fcaf70c720"
+    "body": "Haa, Haatmilao puro free. Kono taka lage na, kono card lage na. Shabash points taka noy; taka dilen na keu.",
+    "hash": "1e11532899bf1401"
   },
   {
     "id": "circles",
@@ -60,8 +60,8 @@ export const KB_CHUNKS = [
     "id": "ask",
     "source": "features.md",
     "title": "Ask",
-    "body": "Ask (the + button): write what you need in any language; the AI writer turns it into a request card (category, time, Kudos). You can also post an offer (\"I can help\").",
-    "hash": "efb60ecfe7ffe78b"
+    "body": "Ask (the + button): write what you need in any language; the AI writer turns it into a request card (category, time, Shabash points). You can also post an offer (\"I can help\").",
+    "hash": "b2e1519205e17529"
   },
   {
     "id": "categories",
@@ -73,23 +73,23 @@ export const KB_CHUNKS = [
   {
     "id": "kudos-never-money",
     "source": "features.md",
-    "title": "Kudos, never money",
-    "body": "Kudos, never money: helping earns Kudos points (about 1 per 15 minutes), and the person you helped can send you a thank-you card (Thank you, Lifesaver, Speedy, So kind, Big brain, Teamwork). Nothing is spent or held, so anyone can ask at any time. Trust levels (New, Known, Trusted, Guardian) unlock sensitive things: sharing your exact spot with someone needs them to be Known, and carrying items in Relay Chain needs Trusted, which comes from helping several different people with good ratings, or from an admin's vouch.",
-    "hash": "588c4292cc5d9aca"
+    "title": "Shabash points, never money",
+    "body": "Shabash points, never money: helping earns Shabash points (about 1 per 15 minutes), and the person you helped can send you a thank-you card (Thank you, Lifesaver, Speedy, So kind, Big brain, Teamwork). Nothing is spent or held, so anyone can ask at any time. Trust levels (New, Known, Trusted, Guardian) unlock sensitive things: sharing your exact spot with someone needs them to be Known, and carrying items in Relay Chain needs Trusted, which comes from helping several different people with good ratings, or from an admin's vouch.",
+    "hash": "282b484261246e3c"
   },
   {
     "id": "home",
     "source": "features.md",
     "title": "Home",
-    "body": "Home (the first screen, /): a colourful \"Daily games\" card, two big buttons \"Active now\" and \"Quick scan\", then the streak, Kudos and helps, the \"Explore Haatmilao\" feature ring, My way with Route Twins, what is in progress and the nearest open asks (with how many are open). Bottom tabs on phones: Home, Nearby, Ask, My way, Profile. The laptop sidebar, in order: Ask for help; Home, Nearby, My way; Explore: Games, Tours, Spare minutes, Opportunities; You: Credits, History, Profile; then Settings and About, and Haatmilao AI at the bottom.",
-    "hash": "b2128b48c7bc2376"
+    "body": "Home (the first screen, /): a colourful \"Daily games\" card, two big buttons \"Active now\" and \"Quick scan\", then the streak, Shabash points and helps, the \"Explore Haatmilao\" feature ring, My way with Route Twins, what is in progress and the nearest open asks (with how many are open). Bottom tabs on phones: Home, Nearby, Ask, My way, Profile. The laptop sidebar, in order: Ask for help; Home, Nearby, My way; Explore: Games, Tours, Spare minutes, Opportunities; You: Credits, History, Profile; then Settings and About, and Haatmilao AI at the bottom.",
+    "hash": "a07bb1e253412907"
   },
   {
     "id": "streak",
     "source": "features.md",
     "title": "Streak",
-    "body": "Streak (top of Home; the full 12-week history and best run are on the Kudos page; the same number on the Games page): there is ONE streak for helping and games. A day counts if you helped someone or won at least one daily game. From the 3rd day in a row, every day you help gives +1 Kudos (games alone never give this one); helping on 5 days in a week (Monday to Sunday) gives +2. Paid automatically.",
-    "hash": "8e983d876dbd0ecc"
+    "body": "Streak (top of Home; the full 12-week history and best run are on the Shabash points page; the same number on the Games page): there is ONE streak for helping and games. A day counts if you helped someone or won at least one daily game. From the 3rd day in a row, every day you help gives +1 Shabash points (games alone never give this one); helping on 5 days in a week (Monday to Sunday) gives +2. Paid automatically.",
+    "hash": "1d981a0553ff564a"
   },
   {
     "id": "nearby",
@@ -115,9 +115,9 @@ export const KB_CHUNKS = [
   {
     "id": "kudos-page",
     "source": "features.md",
-    "title": "Kudos page",
-    "body": "Kudos page (/wallet): your Kudos points, trust level, thank-you cards, the weekly board, the streak with its 12-week history, and what you earned. Profile (/me): who you are, helps, minutes, rating, Proof of Help, and a \"More\" list (Games, Kudos and streak, Tours, Spare minutes, Opportunities, History, Settings). Settings (/settings): your information (name, skills, about), private details (date of birth, mobile, city; only you see them), your CV (one PDF for one-tap job applications), Look (Light, Dark or System, and six colours: green, blue, red, orange, teal, rose), Notifications (on this device, and email updates), Sign-in (change email with a code, change password), Circles, Privacy, Terms, Contact us, Sign out, and far below in a separate \"Danger zone\": Delete my account. Notifications (/notifications): mentions and tour news. Contact us (/contact): a form that reaches the Haatmilao team.",
-    "hash": "c0dd03c0add87937"
+    "title": "Shabash points page",
+    "body": "Shabash points page (/wallet): your Shabash points, trust level, thank-you cards, the weekly board, the streak with its 12-week history, and what you earned. Profile (/me): who you are, helps, minutes, rating, Proof of Help, and a \"More\" list (Games, Shabash points and streak, Tours, Spare minutes, Opportunities, History, Settings). Settings (/settings): your information (name, skills, about), private details (date of birth, mobile, city; only you see them), your CV (one PDF for one-tap job applications), Look (Light, Dark or System, and six colours: green, blue, red, orange, teal, rose), Notifications (on this device, and email updates), Sign-in (change email with a code, change password), Circles, Privacy, Terms, Contact us, Sign out, and far below in a separate \"Danger zone\": Delete my account. Notifications (/notifications): mentions and tour news. Contact us (/contact): a form that reaches the Haatmilao team.",
+    "hash": "79759eb7d7cac51c"
   },
   {
     "id": "active-now",
@@ -158,8 +158,8 @@ export const KB_CHUNKS = [
     "id": "games",
     "source": "features.md",
     "title": "Games",
-    "body": "Games (/games; the \"Daily games\" card on Home, Explore in the sidebar, or Profile -> More): six short daily puzzles about Haatmilao's ideas: Relay Rush (pass a parcel rider to rider), Twin Trails (find matching trips), Spare Minutes Dash (fit the most help into 15 minutes), Safe or Not? (meet-up safety), How Far? (guess distances between Dhaka places) and Handshake Beat (tap when the hands meet). A new puzzle each day; the first play counts, later plays are practice. Wins and scores give points (+2 just for opening the app each day); winning at least one game a day keeps the one streak going (helping someone does too), with bonus points at 3, 7, 14 and 30 days and +1 Kudos for every 7 days in a row, paid when you win a game (at most one a week). Badges and a weekly leaderboard per circle. Scores are checked on the server.",
-    "hash": "ca6b8d209e88fde2"
+    "body": "Games (/games; the \"Daily games\" card on Home, Explore in the sidebar, or Profile -> More): six short daily puzzles about Haatmilao's ideas: Relay Rush (pass a parcel rider to rider), Twin Trails (find matching trips), Spare Minutes Dash (fit the most help into 15 minutes), Safe or Not? (meet-up safety), How Far? (guess distances between Dhaka places) and Handshake Beat (tap when the hands meet). A new puzzle each day; the first play counts, later plays are practice. Wins and scores give points (+2 just for opening the app each day); winning at least one game a day keeps the one streak going (helping someone does too), with bonus points at 3, 7, 14 and 30 days and +1 Shabash points for every 7 days in a row, paid when you win a game (at most one a week). Badges and a weekly leaderboard per circle. Scores are checked on the server.",
+    "hash": "ba2dff941220d524"
   },
   {
     "id": "spare-minutes",
@@ -186,8 +186,8 @@ export const KB_CHUNKS = [
     "id": "tours-part2",
     "source": "features.md",
     "title": "Tours (continued)",
-    "body": "After the last day, members tap \"We did it\": with 3 or more people and more than half confirming (within 14 days), everyone who confirmed and joined before the start earns 2 Kudos, at most one tour reward every 30 days.",
-    "hash": "18b5edeb5abebdb2"
+    "body": "After the last day, members tap \"We did it\": with 3 or more people and more than half confirming (within 14 days), everyone who confirmed and joined before the start earns 2 Shabash points, at most one tour reward every 30 days.",
+    "hash": "0b4e639df8640ef5"
   },
   {
     "id": "address-vault",
@@ -214,8 +214,8 @@ export const KB_CHUNKS = [
     "id": "trust-levels",
     "source": "safety.md",
     "title": "Trust levels",
-    "body": "There are four levels: New, Known, Trusted and Guardian. Known: you helped once, have a university email, or have been here a week. Trusted: at least 5 helps for at least 3 different people, ratings from at least 3 different people averaging 4 or more, and 14 days on Haatmilao, or an admin vouched for you. Guardian: vouched by the admins. Levels are worked out by the server and cannot be bought or edited. Your Kudos page shows your level and the next step.",
-    "hash": "51dba7e98d9c23ba"
+    "body": "There are four levels: New, Known, Trusted and Guardian. Known: you helped once, have a university email, or have been here a week. Trusted: at least 5 helps for at least 3 different people, ratings from at least 3 different people averaging 4 or more, and 14 days on Haatmilao, or an admin vouched for you. Guardian: vouched by the admins. Levels are worked out by the server and cannot be bought or edited. Your Shabash points page shows your level and the next step.",
+    "hash": "bbdd80574114cc32"
   },
   {
     "id": "trust-unlocks",
@@ -248,9 +248,9 @@ export const KB_CHUNKS = [
   {
     "id": "kudos-cards",
     "source": "safety.md",
-    "title": "Kudos and thank-you cards",
-    "body": "Kudos points are earned by helping, and nothing is ever spent or held, so asking for help is always free. After a help is done, the person who got it can send a thank-you card with a sticker (Thank you, Lifesaver, Speedy, So kind, Big brain, Teamwork) and a short note, once per help. Cards show on the helper's Kudos page and count on the weekly board of the circle.",
-    "hash": "e9553d426a02b3a1"
+    "title": "Shabash points and thank-you cards",
+    "body": "Shabash points are earned by helping, and nothing is ever spent or held, so asking for help is always free. After a help is done, the person who got it can send a thank-you card with a sticker (Thank you, Lifesaver, Speedy, So kind, Big brain, Teamwork) and a short note, once per help. Cards show on the helper's Shabash points page and count on the weekly board of the circle.",
+    "hash": "8b0c74adc8d4ae63"
   },
   {
     "id": "report-block",
@@ -265,5 +265,12 @@ export const KB_CHUNKS = [
     "title": "Emergencies",
     "body": "In an emergency call 999 first. Haatmilao is not an emergency service. For blood requests confirm with the hospital before going.",
     "hash": "dbdf395e33bc76d8"
+  },
+  {
+    "id": "points-by-ai",
+    "source": "safety.md",
+    "title": "Who decides the Shabash points",
+    "body": "You never type the points. Haatmilao AI estimates the minutes from what you write, and the server turns minutes into points: about 1 per 15 minutes, between 1 and 8. The points cannot be edited later. To stop unfair trading, the same two people can earn at most 8 points a week from each other, and one helper at most 16 a day. The help still counts for trust and thank-you cards.",
+    "hash": "57089157685f4c92"
   }
 ] as const

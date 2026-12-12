@@ -31,7 +31,7 @@ const SDGS = [
   ],
   ['5', 'Gender equality', 'Women-only rides and Route Twins, Safe Walk, arrival check-in'],
   ['8', 'Decent work', 'Micro-tasks, relay delivery for small sellers, Proof of Help for CVs'],
-  ['10', 'Reduced inequalities', 'Kudos instead of money, so anyone can get help'],
+  ['10', 'Reduced inequalities', 'Shabash points instead of money, so anyone can get help'],
   ['11', 'Sustainable communities', 'Local help, live city pulse, disaster relief mode'],
   ['12', 'Responsible consumption', 'Share and borrow instead of buying'],
   ['13', 'Climate action', 'Help on trips people already make: fewer extra rides'],
@@ -117,7 +117,7 @@ export default function About() {
             <li>
               <span className="font-medium text-ink-950">AI request writer.</span> Type or speak in
               Bangla, English or Banglish. Gemini (with Groq as a fallback) returns the category,
-              skills, urgency, a Kudos estimate and a safety check.
+              skills, urgency, a Shabash points estimate and a safety check.
             </li>
             <li>
               <span className="font-medium text-ink-950">On-the-way matching.</span> The database
@@ -135,7 +135,7 @@ export default function About() {
               faked.
             </li>
             <li>
-              <span className="font-medium text-ink-950">Kudos.</span> Helping earns Kudos points, and
+              <span className="font-medium text-ink-950">Shabash points.</span> Helping earns Shabash points, and
               the person you helped can send you a thank-you card. Nothing is spent, so you can ask
               any time. Trust levels unlock the sensitive things, like carrying items.
             </li>

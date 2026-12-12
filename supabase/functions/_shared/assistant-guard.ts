@@ -27,7 +27,7 @@ export type Action =
 export type Ctx = { tours?: string[] }
 
 export const REFUSAL =
-  'I can only help with Haatmilao: asking for or offering help, Kudos, streaks, Relay Chain, your routes and staying safe. Try asking me about one of those.'
+  'I can only help with Haatmilao: asking for or offering help, Shabash points, streaks, Relay Chain, your routes and staying safe. Try asking me about one of those.'
 const FALLBACK = 'Sorry, I could not answer that properly. Please ask again in a different way.'
 const SAFE_FALLBACK =
   'I can’t share that. For your safety, keep phone numbers and other personal details inside the app’s private chat with your matched partner.'

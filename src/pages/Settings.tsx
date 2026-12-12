@@ -416,7 +416,7 @@ function DeleteAccount() {
     <Card className="space-y-3 p-4">
       <p className="text-[15px] font-semibold text-urgent">Delete my account</p>
       <p className="text-sm leading-5 text-ink-700">
-        This deletes your profile, Kudos, requests, chats, trips, listings, applications and CVs
+        This deletes your profile, Shabash points, requests, chats, trips, listings, applications and CVs
         for good. It can’t be undone. Requests you helped with stay in the other person’s history
         without your name.
       </p>

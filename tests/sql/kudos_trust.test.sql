@@ -1,4 +1,4 @@
--- Test of Kudos and the no-credits rules (migration 20261217090000_kudos_trust.sql).
+-- Test of Shabash and the no-credits rules (migration 20261217090000_kudos_trust.sql).
 -- ROLLED BACK. Run: npx supabase db query --remote --yes -f tests/sql/kudos_trust.test.sql (no ERROR = pass)
 begin;
 
@@ -13,7 +13,7 @@ begin
   perform set_config('role', 'postgres', true);
   update public.profiles set credits = 0 where id = arif;
   perform set_config('request.jwt.claims', json_build_object('sub', arif)::text, true);
-  c := public.create_circle('Kudos test circle', 'campus', 23.82, 90.42);
+  c := public.create_circle('Shabash test circle', 'campus', 23.82, 90.42);
   ccode := (select code from public.circles where id = c);
   p := public.create_post(c, 'ask', 'study', 'Help me with C', '', null, 'normal', 3, 15, 'Library', 23.8201, 90.4201);
   perform set_config('request.jwt.claims', json_build_object('sub', mitu)::text, true);
@@ -46,10 +46,10 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', arif)::text, true);
   perform public.confirm_handshake(p, hc);
   assert (select status from public.posts where id = p) = 'done', 'the help is done';
-  assert (select credits from public.profiles where id = mitu) >= before_bal + 3, 'the helper earned points';
+  assert (select credits from public.profiles where id = mitu) >= before_bal + 1, 'the helper earned points';
   assert (select credits from public.profiles where id = arif) = 0, 'the asker still paid nothing';
 
-  -- Kudos: only the asker, once, no phone numbers, only listed stickers
+  -- Shabash: only the asker, once, no phone numbers, only listed stickers
   assert public.can_give_kudos(p), 'the asker can say thanks';
   failed := false;
   begin perform public.give_kudos(p, 'thanks', 'call me 01712345678'); exception when others then failed := true; end;

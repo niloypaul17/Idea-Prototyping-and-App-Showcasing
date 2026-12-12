@@ -89,7 +89,7 @@ function StreakHero({ s }: { s: GameSummary }) {
       <div className="mt-4 grid grid-cols-3 gap-2 text-center">
         <Stat label="Points today" value={s.points_today} />
         <Stat label="This week" value={s.points_week} />
-        <Stat label="To +1 Kudos" value={`${toCredit} ${toCredit === 1 ? 'day' : 'days'}`} />
+        <Stat label="To +1 Shabash point" value={`${toCredit} ${toCredit === 1 ? 'day' : 'days'}`} />
       </div>
       {next && (
         <p className="mt-3 text-[13px] leading-5 text-white/85">

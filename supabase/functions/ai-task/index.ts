@@ -1,7 +1,7 @@
 // ai-task: small, allow-listed Haatmilao AI helpers. Every call starts from a tap in the app (never on
 // page load), uses a tiny prompt and a small output limit, and the AI only drafts: the person reads
 // it and decides. Tasks:
-//   thanks    -> a short thank-you note for a Kudos card (reads the post title only if you are in it)
+//   thanks    -> a short thank-you note for a thank-you card (reads the post title only if you are in it)
 //   job_tip   -> a fit tip and a first line for an application (public ad + your own skills)
 //   translate -> English <-> Bangla for one chat line you can already see
 // Same layers as ai-assistant: sign-in, hourly budget, input filter (no phone numbers, tricks or harm),

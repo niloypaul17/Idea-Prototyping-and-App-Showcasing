@@ -1,4 +1,4 @@
-// Kudos and trust, the screens' building blocks: Trust card, thank-you cards received, the weekly
+// Shabash points and trust, the screens' building blocks: Trust card, thank-you cards received, the weekly
 // board, and the "say thanks" form after a help. The database enforces who may give what.
 import { useCallback, useEffect, useState } from 'react'
 import { Check, ShieldCheck, Sparkles } from 'lucide-react'

@@ -19,7 +19,7 @@ const KIND_LABEL: Record<LedgerRow['kind'], string> = {
   tour: 'Completed tour',
 }
 
-// Kudos and trust (the page behind /wallet): your Kudos points, your trust level, thank-you cards you
+// Shabash points and trust (the page behind /wallet): your Shabash points, your trust level, thank-you cards you
 // received, this week's board, the helping streak, and everything you earned.
 export default function Wallet() {
   const { profile, circle, session } = useSession()
@@ -40,10 +40,10 @@ export default function Wallet() {
 
   return (
     <div className="page-wide md:pt-4">
-      <PageHeader title="Kudos" subtitle="Thanks, trust and streaks. Never money." />
+      <PageHeader title="Shabash points" subtitle="Thanks, trust and streaks. Never money." />
       <div className="rise-in space-y-4 px-4 pb-8">
         <Card className="p-5">
-          <p className="text-sm text-ink-500">Your Kudos points</p>
+          <p className="text-sm text-ink-500">Your Shabash points</p>
           <p className="mt-1 text-[44px] font-medium leading-none tabular-nums text-ink-950">{profile?.credits ?? 0}</p>
           <p className="mt-3 text-sm leading-5 text-ink-500">
             You earn them by helping, and nothing is ever spent. Asking is always free.

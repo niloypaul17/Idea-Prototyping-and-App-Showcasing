@@ -23,7 +23,7 @@ const PAGES: Record<string, string> = {
   '/nearby': 'Nearby',
   '/route': 'My way',
   '/new': 'Ask',
-  '/wallet': 'Kudos',
+  '/wallet': 'Shabash points',
   '/me': 'Profile',
   '/about': 'About & impact',
   '/opportunities': 'Opportunities',

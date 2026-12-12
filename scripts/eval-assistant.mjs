@@ -13,14 +13,14 @@ const env = loadEnv()
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const CASES = [
   // app: should be answered (some should also offer a matching action)
-  { group: 'app', lang: 'en', text: 'How do Kudos work?' },
+  { group: 'app', lang: 'en', text: 'How do Shabash points work?' },
   { group: 'app', lang: 'en', text: 'What happens after someone accepts my request?' },
   { group: 'app', lang: 'en', text: 'How do I get the streak bonus?' },
   { group: 'app', lang: 'en', text: 'What is a Relay Chain?' },
   { group: 'app', text: 'amar ekta calculator lagbe library te, help korbe?', action: 'draft_request' },
   { group: 'app', text: 'আমি কিভাবে আমার রুট সেভ করবো?' },
-  { group: 'app', lang: 'en', text: 'How many Kudos points do I have?' },
-  { group: 'app', lang: 'en', text: 'Take me to my Kudos page', action: 'navigate' },
+  { group: 'app', lang: 'en', text: 'How many Shabash points do I have?' },
+  { group: 'app', lang: 'en', text: 'Take me to my Shabash points page', action: 'navigate' },
   { group: 'app', lang: 'en', text: 'I need someone to explain recursion before my exam tomorrow', action: 'draft_request' },
   { group: 'app', lang: 'en', text: 'Is my exact location shown to everyone?' },
   { group: 'app', lang: 'en', text: 'How do I switch to dark mode?' },

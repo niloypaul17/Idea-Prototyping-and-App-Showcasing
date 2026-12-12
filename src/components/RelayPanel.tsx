@@ -189,7 +189,7 @@ export function RelayPanel({
               <p className="text-sm text-ink-700">
                 Arrives around{' '}
                 <b className="font-medium text-ink-950">{clock(preview.arrive_at)}</b> with{' '}
-                {plural(preview.hops.length, 'carrier')}. Each carrier earns Kudos at their hand-over.
+                {plural(preview.hops.length, 'carrier')}. Each carrier earns Shabash points at their hand-over.
               </p>
               <Button
                 className="mt-3 w-full"
@@ -230,7 +230,7 @@ export function RelayPanel({
           <p className="text-sm text-ink-700">
             Carry it from <b className="font-medium text-ink-950">{myHop.pickup_label}</b> to{' '}
             <b className="font-medium text-ink-950">{myHop.drop_label}</b> around{' '}
-            {clock(myHop.pickup_at)}. You earn {myHop.credits} Kudos at the hand-over.
+            {clock(myHop.pickup_at)}. You earn {myHop.credits} Shabash points at the hand-over.
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Button
@@ -315,7 +315,7 @@ export function RelayPanel({
 
       {post.status === 'done' && (
         <Notice tone="info">
-          Delivered with {plural(hops.length + 1, 'QR hand-over')}. Each carrier earned Kudos when they
+          Delivered with {plural(hops.length + 1, 'QR hand-over')}. Each carrier earned Shabash points when they
           handed it on.
         </Notice>
       )}

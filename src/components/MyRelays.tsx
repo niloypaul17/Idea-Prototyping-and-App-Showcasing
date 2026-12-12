@@ -57,7 +57,7 @@ export function MyRelays() {
                   {clock(h.pickup_at)}
                 </span>
                 <span className="mt-0.5 block text-xs font-medium text-accent-strong">
-                  {STATUS[h.status]} · {h.credits} Kudos
+                  {STATUS[h.status]} · {h.credits} Shabash points
                 </span>
               </span>
               <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
