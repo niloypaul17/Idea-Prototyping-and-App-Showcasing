@@ -1,3 +1,6 @@
+// OUT OF DATE (12 Dec 2026): written for the credit era. Relay now needs a declared item with a photo,
+// Trusted carriers (vouches) and a photo at every hand-over, and nothing is held or paid. The same flow is
+// tested in tests/sql/relay_safety.test.sql and tests/sql/kudos_trust.test.sql. Rewrite before using.
 // End-to-end test of the Relay Chain against the real Supabase project:
 // relay post with a drop-off -> planner (relay-plan Edge Function) finds a 2-hop chain
 // -> carriers say yes (credits held) -> 3 QR hand-overs -> each carrier paid -> done.

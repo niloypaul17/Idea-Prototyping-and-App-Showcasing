@@ -49,3 +49,6 @@ security-reports/
 
 # TypeScript build cache
 *.tsbuildinfo
+
+shots-v2/
+shots-tours/
