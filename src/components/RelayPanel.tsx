@@ -9,7 +9,8 @@ import { Check, Package, Route as RouteIcon, X } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { clock, plural } from '../lib/format'
 import { Button, Card, Notice } from './ui'
-import { QrScan, QrShow, handshakePayload } from './Qr'
+import { QrShow, handshakePayload } from './Qr'
+import { ItemForm, ItemSummary, ReceiveWithProof, ReportTheft } from './RelayProof'
 import type { Post, RelayHop } from '../types'
 
 type PlannedHop = {
@@ -132,6 +133,8 @@ export function RelayPanel({
           by people already going part of the way. Every hand-over is a QR handshake.
         </p>
 
+        <ItemSummary post={post} />
+
         {/* the chain: planned (preview) or stored */}
         {(hops.length > 0 || preview) && (
           <ChainView
@@ -162,8 +165,19 @@ export function RelayPanel({
 
       {error && <Notice>{error}</Notice>}
 
+      {post.relay_frozen && post.status === 'matched' && (
+        <Notice tone="caution">
+          This relay is frozen. The admins are looking at it, and nobody is paid until they decide.
+        </Notice>
+      )}
+
+      {/* requester: describe the item first (what, worth, photo) */}
+      {post.status === 'open' && isRequester && post.has_dest && !post.item_photo && (
+        <ItemForm post={post} onDone={onChanged} />
+      )}
+
       {/* requester: plan and ask */}
-      {post.status === 'open' && isRequester && (
+      {post.status === 'open' && isRequester && post.item_photo && (
         <Card className="p-4">
           {!post.has_dest ? (
             <Notice tone="caution">
@@ -243,7 +257,7 @@ export function RelayPanel({
         )}
 
       {/* hand-over: holder shows a code, receiver scans */}
-      {post.status === 'matched' && turn.giver === me && (
+      {post.status === 'matched' && !post.relay_frozen && turn.giver === me && (
         <Card className="p-4">
           <p className="text-[15px] font-medium text-ink-950">Hand it over</p>
           <p className="mt-1 text-sm text-ink-700">
@@ -276,20 +290,27 @@ export function RelayPanel({
           )}
         </Card>
       )}
-      {post.status === 'matched' && turn.receiver === me && (
+      {post.status === 'matched' && !post.relay_frozen && turn.receiver === me && (
         <Card className="p-4">
           <p className="flex items-center gap-2 text-[15px] font-medium text-ink-950">
             <Package size={18} strokeWidth={1.75} className="text-accent" />
             Receive it
           </p>
           <p className="mt-1 mb-3 text-sm text-ink-700">
-            Scan the code on their phone when you have the item.
+            Scan the code on their phone when you have the item, then photograph it.
           </p>
-          <QrScan
-            busy={busy}
-            onCode={(c) => rpc('relay_handover_confirm', { p_post: post.id, p_code: c })}
+          <ReceiveWithProof
+            post={post}
+            onDone={() => {
+              void load()
+              onChanged()
+            }}
           />
         </Card>
+      )}
+
+      {post.status === 'matched' && !post.relay_frozen && (isRequester || myHop) && (
+        <ReportTheft post={post} onDone={onChanged} />
       )}
 
       {post.status === 'done' && (

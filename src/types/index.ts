@@ -73,6 +73,11 @@ export interface Post {
   // relay posts only: where the item must go
   dest_label: string
   has_dest: boolean // the exact drop-off is in the vault, not on the post
+  // relay safety: what is carried, and whether the relay is frozen by a dispute
+  item_note: string
+  item_value: number | null
+  item_photo: string | null
+  relay_frozen: boolean
   // safety: who may accept, and the public place to meet
   women_only: boolean
   meet_label: string

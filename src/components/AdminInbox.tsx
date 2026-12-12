@@ -2,7 +2,8 @@
 // (flags), and contact-form messages. Every list comes from admin-only database functions.
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { Bot, Mail, MessageSquareWarning } from 'lucide-react'
+import { Bot, Mail, MessageSquareWarning, PackageX } from 'lucide-react'
+import { relayPhotoUrl } from '../lib/relayPhoto'
 import { supabase } from '../lib/supabase'
 import { timeAgo } from '../lib/format'
 import { accountAction } from '../lib/adminApi'
@@ -10,6 +11,7 @@ import { Button, Card, EmptyState, Spinner } from './ui'
 
 interface Appeal { id: string; user_id: string; full_name: string; message: string; status: string; created_at: string; still_deactivated: boolean }
 interface Flag { id: string; user_id: string | null; full_name: string | null; kind: string; excerpt: string; status: string; created_at: string; flags_this_week: number }
+interface Dispute { id: string; post_id: string; title: string; item_note: string; item_photo: string | null; reporter_name: string | null; suspect_id: string | null; suspect_name: string | null; note: string; status: string; created_at: string }
 interface Contact { id: string; name: string; email: string; topic: string; message: string; status: string; created_at: string }
 
 const FLAG_LABEL: Record<string, string> = {
@@ -23,15 +25,18 @@ export function AdminInbox() {
   const [appeals, setAppeals] = useState<Appeal[] | null>(null)
   const [flags, setFlags] = useState<Flag[] | null>(null)
   const [contact, setContact] = useState<Contact[] | null>(null)
+  const [disputes, setDisputes] = useState<Dispute[] | null>(null)
   const [busy, setBusy] = useState('')
 
   const load = useCallback(async () => {
-    const [a, f, c] = await Promise.all([
+    const [a, f, c, d] = await Promise.all([
       supabase.rpc('admin_appeals'),
       supabase.rpc('admin_ai_flags'),
       supabase.from('contact_messages').select('id, name, email, topic, message, status, created_at')
         .order('created_at', { ascending: false }).limit(50),
+      supabase.rpc('admin_relay_disputes'),
     ])
+    setDisputes((d.data as Dispute[]) ?? [])
     setAppeals((a.data as Appeal[]) ?? [])
     setFlags((f.data as Flag[]) ?? [])
     setContact((c.data as Contact[]) ?? [])
@@ -47,10 +52,41 @@ export function AdminInbox() {
     void load()
   }
 
-  if (!appeals || !flags || !contact) return <Spinner />
+  if (!appeals || !flags || !contact || !disputes) return <Spinner />
 
   return (
     <div className="space-y-6">
+      <section>
+        <h2 className="mb-2 flex items-center gap-2 px-1 text-[13px] font-medium text-ink-500">
+          <PackageX size={15} strokeWidth={1.8} aria-hidden /> Relay disputes
+        </h2>
+        {disputes.length === 0 ? (
+          <EmptyState title="No disputes" />
+        ) : (
+          <div className="space-y-2">
+            {disputes.map((d) => (
+              <Card key={d.id} className={`p-4 ${d.status === 'open' ? 'ring-1 ring-urgent/40' : 'opacity-70'}`}>
+                <div className="flex items-baseline justify-between gap-2">
+                  <Link to={`/post/${d.post_id}`} className="font-medium text-ink-950 hover:underline">{d.title}</Link>
+                  <span className="text-xs text-ink-500">{timeAgo(d.created_at)}</span>
+                </div>
+                <p className="text-xs text-ink-500">Item: {d.item_note} · reported by {d.reporter_name ?? 'someone'}{d.suspect_name ? ` · holder: ${d.suspect_name}` : ''}</p>
+                {d.note && <p className="mt-1.5 whitespace-pre-line text-[15px] leading-6 text-ink-900">{d.note}</p>}
+                {d.item_photo && <DisputePhoto path={d.item_photo} />}
+                {d.status === 'open' ? (
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <Button kind="secondary" busy={busy === d.id} onClick={() => act(d.id, () => Promise.resolve(supabase.rpc('admin_resolve_dispute', { p_id: d.id, p_action: 'dismiss' })))}>Dismiss</Button>
+                    <Button kind="danger" busy={busy === d.id} onClick={() => act(d.id, () => Promise.resolve(supabase.rpc('admin_resolve_dispute', { p_id: d.id, p_action: 'confirm' })))}>Confirm and cancel</Button>
+                  </div>
+                ) : (
+                  <p className="mt-2 text-sm text-ink-500">{d.status === 'confirmed' ? 'Confirmed' : 'Dismissed'}</p>
+                )}
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
+
       <section>
         <h2 className="mb-2 flex items-center gap-2 px-1 text-[13px] font-medium text-ink-500">
           <MessageSquareWarning size={15} strokeWidth={1.8} aria-hidden /> Messages from deactivated people
@@ -156,4 +192,17 @@ export function AdminInbox() {
       </section>
     </div>
   )
+}
+
+// The item photo of a disputed relay (admins can open it; the bucket is private)
+function DisputePhoto({ path }: { path: string }) {
+  const [url, setUrl] = useState<string | null>(null)
+  useEffect(() => {
+    let live = true
+    void relayPhotoUrl(path).then((u) => live && setUrl(u))
+    return () => {
+      live = false
+    }
+  }, [path])
+  return url ? <img src={url} alt="The item" className="mt-2 h-28 rounded-[10px] object-cover" /> : null
 }

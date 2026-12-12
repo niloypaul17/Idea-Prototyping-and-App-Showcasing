@@ -72,8 +72,17 @@ Deno.serve(withCors(async (req) => {
     admin.from('relay_declines').select('user_id').eq('post_id', post.id),
   ])
   const skip = new Set([post.author_id, ...(declines ?? []).map((d) => d.user_id)])
-  const ids = (members ?? []).map((m) => m.user_id).filter((id) => !skip.has(id))
-  if (ids.length === 0) return json({ plan: null, reason: 'Nobody else in this circle has a saved route yet.' })
+  const candidates = (members ?? []).map((m) => m.user_id).filter((id) => !skip.has(id))
+  // only Trusted members may carry an item (the database also refuses anyone else)
+  const { data: trusted } = candidates.length
+    ? await admin.rpc('trusted_among', { p_ids: candidates, p_min: 2 })
+    : { data: [] as string[] }
+  const ids = (trusted ?? []) as string[]
+  if (ids.length === 0)
+    return json({
+      plan: null,
+      reason: 'Nobody Trusted has a saved route in this circle yet. Trusted members have helped several times with good ratings, or an admin vouched for them.',
+    })
 
   const now = new Date()
   const soon = new Date(now.getTime() + 12 * 3600_000).toISOString()

@@ -34,6 +34,12 @@ export default function Terms() {
         <li>Game points, streaks and badges are for fun. Plays made by scripts or bots don't count and can lead to deactivation.</li>
       </Part>
 
+      <Part title="Sending things (Relay Chain)">
+        <li>Relay Chain is for small things worth up to 1,500 taka. It never carries cash, phones, documents, medicine, jewellery, weapons or alcohol.</li>
+        <li>Only Trusted members carry, and every hand-over is checked with a photo. If something goes wrong, anyone in the relay can freeze it and the admins review it.</li>
+        <li>We can't give lost or stolen things back or pay for them. Send only what you can afford to lose. For a crime, tell the police; we help with what we hold about an account when the law asks.</li>
+      </Part>
+
       <Part title="Be safe">
         <li>Help happens between people, not by us. You decide whom you meet; meet in public places.</li>
         <li>In an emergency call 999. For blood requests, confirm with the hospital before going.</li>
