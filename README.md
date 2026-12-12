@@ -7,13 +7,12 @@ already spend waiting, into help for others nearby. Every help is confirmed face
 paid in **time credits, never money**.
 
 **Live app:** https://haatmilao.vercel.app (installable on Android and iPhone; registration is closed during testing,
-judges get demo accounts)
+demo accounts on request)
 
 **Demo video (1 min 41 s):** [media/Haatmilao-demo.mp4](media/Haatmilao-demo.mp4): the real app on a 390 px phone
 screen, every feature, with original background music made in code. Recorded by `scripts/demo-video.mjs`.
 
-Built for **JARVIS 5.0** (AIUB Computer Club, Track 3: Peer Skill-Swap & Micro-Help Hub) and **ICRPSET 2026**
-Project Showcasing (IEEE RU Student Branch). **100% free stack:** free tiers only, no credit card anywhere.
+A peer skill-swap and micro-help app. **100% free stack:** free tiers only, no credit card anywhere.
 
 | Welcome | Home | Nearby | Ask | My way | Daily games |
 | --- | --- | --- | --- | --- | --- |
@@ -148,10 +147,10 @@ Google Play store itself charges a one-time fee, so we don't publish there.
 ## Free-tier limits to remember
 
 - **Supabase Free pauses a project after 7 days with no activity.** Open the app every few days, and check it's awake
-  the morning of the demo.
+  before any demo or user test.
 - Gemini's free tier has per-minute and per-day limits (running many AI tests in a row can hit them for a minute),
   and Google may use free-tier prompts to improve its products. Don't send private data.
-- Vercel Hobby is free for personal, non-commercial projects. A competition prototype fits.
+- Vercel Hobby is free for personal, non-commercial projects. Keep it non-commercial (or move to a paid plan if it ever earns money).
 
 ## More
 

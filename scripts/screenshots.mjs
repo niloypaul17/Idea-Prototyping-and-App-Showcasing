@@ -3,7 +3,7 @@
 //
 // Run: node scripts/screenshots.mjs [baseUrl] [widths]
 //   baseUrl  default http://localhost:5173 (npm run dev)
-//   widths   default 375,414 (the competition range), e.g. 320,360,375,390,414,768,1024,1440
+//   widths   default 375,414 (the main phone range), e.g. 320,360,375,390,414,768,1024,1440
 //            Under 768 the page is emulated as a phone (touch, mobile browser); 768 and up as tablet/laptop.
 // Output: $SHOTS_DIR (default docs/screenshots) /<width>/<screen>.png
 // Theme: THEME=dark or THEME=light (default: the browser's own setting).

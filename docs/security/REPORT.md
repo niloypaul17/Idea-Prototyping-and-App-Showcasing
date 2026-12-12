@@ -149,8 +149,7 @@ Owner to-do: Supabase dashboard → Authentication → Rate Limits, confirm the 
 ZAP rates `style-src 'unsafe-inline'` Medium. Scripts stay strict (`script-src 'self'`), so injected code can't
 run; the risk left is CSS injection, which would need an HTML injection bug first (React escapes text and the
 app has no `dangerouslySetInnerHTML`). Removing it means checking that no library adds `<style>` tags or
-`style="..."` markup on any screen (map, charts, QR, toasts) and re-testing every screen; not done before the
-deadline without the owner's OK.
+`style="..."` markup on any screen (map, charts, QR, toasts) and re-testing every screen; not done without the owner's OK.
 
 ## Checked and found fine
 
