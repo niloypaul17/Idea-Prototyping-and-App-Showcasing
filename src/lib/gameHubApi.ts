@@ -6,7 +6,7 @@ export const mediaUrl = (path: string | null) =>
   path ? supabase.storage.from('game-media').getPublicUrl(path).data.publicUrl : ''
 
 export async function uploadTo(bucket: 'game-media' | 'game-files', path: string, file: Blob, contentType: string) {
-  const { error } = await supabase.storage.from(bucket).upload(path, file, { contentType, upsert: true })
+  const { error } = await supabase.storage.from(bucket).upload(path, file, { contentType })
   if (error) throw error
 }
 
