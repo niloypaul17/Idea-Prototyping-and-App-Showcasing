@@ -35,7 +35,7 @@ const tidy = (v: unknown, max: number) =>
 async function run(system: string, user: string, schema: Record<string, unknown>, maxTokens: number) {
   const turns = [{ role: 'user' as const, text: user }]
   try {
-    const r = await geminiJson(system, turns, schema, maxTokens)
+    const r = await geminiJson(system, turns, schema, maxTokens, 'fast')
     return { data: r.data as Record<string, unknown>, provider: 'gemini', model: r.model }
   } catch {
     try {

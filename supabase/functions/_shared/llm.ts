@@ -17,6 +17,7 @@ export async function geminiJson(
   turns: Turn[],
   schema: Record<string, unknown>,
   maxTokens = 600, // small tasks ask for less (150-300), which also saves free-tier tokens
+  prefer: 'best' | 'fast' = 'best', // fast: the light model first (answers in ~3 s); best: the strongest first
 ): Promise<{ data: unknown; model: string }> {
   const key = Deno.env.get('GEMINI_API_KEY')
   if (!key) throw new ProviderError('GEMINI_API_KEY is not set')
@@ -24,9 +25,9 @@ export async function geminiJson(
     ...new Set(
       [
         Deno.env.get('GEMINI_MODEL'),
-        'gemini-flash-latest',
-        'gemini-2.5-flash',
-        'gemini-flash-lite-latest',
+        ...(prefer === 'fast'
+          ? ['gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash']
+          : ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest']),
       ].filter(Boolean),
     ),
   ] as string[]
@@ -47,7 +48,7 @@ export async function geminiJson(
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          signal: AbortSignal.timeout(i === 0 ? 22000 : 10000),
+          signal: AbortSignal.timeout(i === 0 ? (prefer === 'fast' ? 9000 : 14000) : 10000), // a slow model must not hold the answer for long
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: system }] },
             contents: turns.map((t) => ({

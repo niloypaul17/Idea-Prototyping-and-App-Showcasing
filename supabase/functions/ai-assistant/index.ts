@@ -185,7 +185,7 @@ function tourDays(start: string, end: string): string[] {
 async function ask(system: string, turns: Turn[], schema: Record<string, unknown>) {
   const errors: string[] = []
   for (const [provider, call] of [
-    ['gemini', () => geminiJson(system, turns, schema)],
+    ['gemini', () => geminiJson(system, turns, schema, 600, 'fast')],
     ['groq', () => groqJson(system, turns)],
   ] as const) {
     try {
