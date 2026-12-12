@@ -18,6 +18,7 @@ import {
   type HubGame,
   type PlatformId,
 } from '../lib/gameHub'
+import { FileDrop } from '../components/FileDrop'
 import { Button, Card, Field, Notice, PageHeader, Spinner, inputClass } from '../components/ui'
 
 const ctype = (f: File, fallback: string) => f.type || fallback
@@ -160,15 +161,27 @@ export default function ArcadeUpload() {
             ))}
           </div>
           {wantsWeb && (
-            <Field label={old?.web_file ? 'Browser game (.html), leave empty to keep' : 'Browser game (one .html file)'}>
-              <input type="file" accept=".html,.htm,text/html" onChange={(e) => setHtml(e.target.files?.[0] ?? null)} />
-            </Field>
+            <FileDrop
+              kind="html"
+              label="Your browser game"
+              hint="One .html file, up to 6 MB (put pictures and sounds inside it)"
+              accept=".html,.htm,text/html"
+              files={html ? [html] : []}
+              onChange={(f) => setHtml(f[0] ?? null)}
+              existing={old?.web_file ? 'game file' : undefined}
+            />
           )}
           {wantsDownload && (
             <>
-              <Field label={old?.dl_file ? 'Download (.zip or .apk), leave empty to keep' : 'Download (.zip or .apk, up to 45 MB)'}>
-                <input type="file" accept=".zip,.apk" onChange={(e) => setDl(e.target.files?.[0] ?? null)} />
-              </Field>
+              <FileDrop
+                kind="archive"
+                label="Your download"
+                hint=".zip or .apk, up to 45 MB"
+                accept=".zip,.apk"
+                files={dl ? [dl] : []}
+                onChange={(f) => setDl(f[0] ?? null)}
+                existing={old?.dl_name ?? (old?.dl_file ? 'download' : undefined)}
+              />
               <Field label="Or a download link" hint="itch.io, GitHub, Google Drive, an app store, Dropbox, MediaFire or Game Jolt">
                 <input className={inputClass} type="url" placeholder="https://" value={external} onChange={(e) => setExternal(e.target.value)} />
               </Field>
@@ -178,8 +191,26 @@ export default function ArcadeUpload() {
 
         <Card className="space-y-3 p-4">
           <p className="text-[15px] font-medium text-ink-950">Your game page</p>
-          <Field label="Cover picture (wide, JPG/PNG/WebP, 2 MB)"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setCover(e.target.files?.[0] ?? null)} /></Field>
-          <Field label="Screenshots (up to 6)"><input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => setShots(Array.from(e.target.files ?? []).slice(0, 6))} /></Field>
+          <FileDrop
+            kind="image"
+            label="Cover picture"
+            hint="A wide JPG, PNG or WebP, up to 2 MB. It's the banner on your page."
+            accept="image/jpeg,image/png,image/webp"
+            files={cover ? [cover] : []}
+            onChange={(f) => setCover(f[0] ?? null)}
+            existing={old?.cover_path ? 'cover' : undefined}
+          />
+          <FileDrop
+            kind="image"
+            label="Screenshots"
+            hint="Up to 6 pictures, 2 MB each"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            max={6}
+            files={shots}
+            onChange={setShots}
+            existing={old?.shots.length ? `${old.shots.length} screenshots` : undefined}
+          />
           <div className="grid grid-cols-2 gap-3">
             <Field label="Page colour"><input type="color" className="h-11 w-full" value={bg} onChange={(e) => setBg(e.target.value)} /></Field>
             <Field label="Button colour"><input type="color" className="h-11 w-full" value={accent} onChange={(e) => setAccent(e.target.value)} /></Field>
