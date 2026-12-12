@@ -1,6 +1,7 @@
 // The "+" tray above the message box, like Messenger's "more" button: it slides up and its tiles
 // appear one after another. Each tile opens a part of the tour or attaches something.
 import {
+  BarChart3,
   CalendarDays,
   CheckSquare,
   FileText,
@@ -30,6 +31,7 @@ export type TrayAction =
   | 'ticket'
   | 'tickets'
   | 'document'
+  | 'poll'
 
 const TILES: { id: TrayAction; label: string; icon: typeof MapIcon }[] = [
   { id: 'code', label: 'Invite code', icon: KeyRound },
@@ -45,6 +47,7 @@ const TILES: { id: TrayAction; label: string; icon: typeof MapIcon }[] = [
   { id: 'tickets', label: 'My tickets', icon: Ticket },
   { id: 'ticket', label: 'Send a ticket', icon: TicketPlus },
   { id: 'document', label: 'Send a file', icon: FileText },
+  { id: 'poll', label: 'Poll', icon: BarChart3 },
 ]
 
 export function ChatTray({
@@ -59,7 +62,7 @@ export function ChatTray({
   return (
     <div className="chat-tray" role="menu" aria-label="More">
       {TILES.map(({ id, label, icon: Icon }, i) => {
-        const needsKey = id === 'ticket' || id === 'document'
+        const needsKey = id === 'ticket' || id === 'document' || id === 'poll'
         return (
           <button
             key={id}

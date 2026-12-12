@@ -10,6 +10,7 @@
 //   sent to the AI; its answers are marked "not encrypted"). Mentions send a notification without text.
 // Live through Supabase Realtime.
 import { FileViewer, type OpenedFile } from './FileViewer'
+import { PollCard, PollMaker, type Tally } from './Poll'
 import { useWallpaper } from '../../lib/chatWallpaper'
 import {
   useCallback,
@@ -211,6 +212,7 @@ export function TourChat({
   const [now, setNow] = useState(Date.now())
   const box = useRef<HTMLTextAreaElement>(null)
   const photoRef = useRef<HTMLInputElement>(null)
+  const [makingPoll, setMakingPoll] = useState(false)
   // HD: send photos at full size (default). Off = smaller photos to save mobile data. Kept on this phone.
   const [hd, setHd] = useState(() => localStorage.getItem('tourPhotoHd') !== '0')
   const cameraRef = useRef<HTMLInputElement>(null)
@@ -652,8 +654,37 @@ export function TourChat({
     setViewing({ url, name: opened[m.id]?.n ?? 'file', mime: m.mime ?? 'application/octet-stream', ticket: m.tag === 'ticket', fresh: true })
   }
 
+  // ---------- polls: votes are hidden messages; each phone counts the latest vote of each person ----------
+  const tally = useMemo<Tally>(() => {
+    const t: Tally = {}
+    for (const m of messages) {
+      const v = opened[m.id]?.vote
+      if (v && m.author_id) (t[v.p] ??= {})[m.author_id] = v.i
+    }
+    return t
+  }, [messages, opened])
+  const shown = useMemo(() => messages.filter((m) => !opened[m.id]?.vote), [messages, opened])
+
+  async function sendPoll(q: string, options: string[]) {
+    try {
+      await post('text', { t: q, poll: { o: options } }, '')
+      setMakingPoll(false)
+      stick.current = true
+    } catch (e) {
+      setError(errorText(e))
+    }
+  }
+  async function vote(pollId: string, i: number) {
+    try {
+      await post('text', { t: '', vote: { p: pollId, i } }, '')
+    } catch (e) {
+      setError(errorText(e))
+    }
+  }
+
   function tray(a: TrayAction) {
     setPanel('')
+    if (a === 'poll') return setMakingPoll(true)
     if (a === 'code' || a === 'share' || a === 'games' || a === 'tickets') return onTray(a)
     if (a === 'pinned') return onOpen('pinned')
     if (a === 'ticket') {
@@ -712,9 +743,9 @@ export function TourChat({
           {messages.length === 0 && (
             <p className="py-6 text-center text-sm opacity-70">No messages yet. Say hello, or ask @haatmilaoai.</p>
           )}
-          {messages.map((m, i) => {
-            const prev = messages[i - 1]
-            const next = messages[i + 1]
+          {shown.map((m, i) => {
+            const prev = shown[i - 1]
+            const next = shown[i + 1]
             const gap = !prev || Date.parse(m.created_at) - Date.parse(prev.created_at) > 60 * 60_000
             const sep = gap && <p className="chat-time-sep">{stamp(m.created_at)}</p>
             const pinned = Boolean(m.pinned_at)
@@ -829,6 +860,8 @@ export function TourChat({
                       )}
                       {o === null ? (
                         <p className="text-sm italic opacity-70">Can't open this message on this device yet.</p>
+                      ) : o?.poll ? (
+                        <PollCard id={m.id} question={o.t} options={o.poll.o} tally={tally} me={me} canVote={canSend} onVote={(p, i) => void vote(p, i)} />
                       ) : o?.t ? (
                         <p className={`whitespace-pre-line break-words ${isMedia ? 'px-3 pb-2 pt-1.5' : ''}`}>
                           {splitMentions(o.t, handles).map((p, j) =>
@@ -938,6 +971,7 @@ export function TourChat({
             {busy && busy !== 'text' && <p className="chat-note">Locking and sending…</p>}
 
             {panel === 'tray' && <ChatTray onPick={tray} pinnedCount={pins.length} canSend={canSend} />}
+            {makingPoll && <PollMaker onCreate={sendPoll} onClose={() => setMakingPoll(false)} />}
             {panel === 'emoji' && <EmojiPicker onPick={typeIn} />}
 
             {recording ? (

@@ -109,7 +109,7 @@ export async function safetyCode(publicKey: string) {
 /** What a locked chat message holds. Everything here is encrypted, so the server never sees a reply's
  *  quote or who it answers. t: text, n: file name, r/rq/rw: the message replied to (id, short quote,
  *  author), call: this message starts a call. */
-export type ChatPayload = { t: string; n?: string; r?: string; rq?: string; rw?: string; call?: 'audio' | 'video' }
+export type ChatPayload = { t: string; poll?: { o: string[] }; vote?: { p: string; i: number }; n?: string; r?: string; rq?: string; rw?: string; call?: 'audio' | 'video' }
 
 export type TourLock = {
   /** the version new messages use; null while waiting for a member to share the key */
