@@ -200,8 +200,8 @@ export const KB_CHUNKS = [
     "id": "games-upload",
     "source": "games-hub.md",
     "title": "Upload your own game",
-    "body": "Tap \"Upload your game\" on the Games page. You need to be at least Known (help someone once or verify your email). Add a title, description, platforms, cover and screenshots, and your game: one .html file for the browser, a .zip or .apk up to 45 MB, or a link to itch.io, GitHub, Google Drive, an app store, Dropbox, MediaFire or Game Jolt. You can upload 3 games a day and keep 5 games. Every game and every edit is checked by a main admin before anyone else sees it.",
-    "hash": "45bff46e0d18aebd"
+    "body": "Tap \"Upload your game\" on the Games page. Anyone signed in can upload. Add a title, description, platforms, cover and screenshots, and your game: one .html file for the browser, a .zip or .apk up to 45 MB, or a link to itch.io, GitHub, Google Drive, an app store, Dropbox, MediaFire or Game Jolt. You can upload 3 games a day and keep 5 games. Every game and every edit is checked by a main admin before anyone else sees it.",
+    "hash": "d9ccbe651bb883a7"
   },
   {
     "id": "games-safety",
