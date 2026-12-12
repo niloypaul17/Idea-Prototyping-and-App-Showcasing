@@ -10,6 +10,7 @@ declare
   rafi uuid := (select id from auth.users where email = 'rafi.demo@haatmilao.test');
   arif uuid := (select id from auth.users where email = 'arif.demo@haatmilao.test');
   c uuid;
+  ccode text;
   p uuid;
   w uuid;
   failed boolean;
@@ -19,11 +20,12 @@ begin
   -- Arif asks in a circle only Arif, Mitu and Rafi join
   perform set_config('request.jwt.claims', json_build_object('sub', arif)::text, true);
   c := public.create_circle('Vault test circle', 'campus', 23.82, 90.42);
+  ccode := (select code from public.circles where id = c); -- read now: later the rules hide it
   p := public.create_post(c, 'ask', 'study', 'Vault ask', '', null, 'normal', 1, 15,
     'Near the gate', 23.8201, 90.4201, false, null, false, 'AIUB main gate', 23.8205, 90.4205);
   assert (select meet_label from public.posts where id = p) = 'AIUB main gate', 'meet point saved';
   perform set_config('request.jwt.claims', json_build_object('sub', mitu)::text, true);
-  perform public.join_circle((select code from public.circles where id = c));
+  perform public.join_circle(ccode);
 
   -- Mitu accepts. She is matched, but must NOT see the exact spot
   perform public.accept_post(p, 'browse');
@@ -81,7 +83,7 @@ begin
     'Library', 23.8202, 90.4202, false, null, true, '', null, null);
   perform set_config('role', 'authenticated', true);
   perform set_config('request.jwt.claims', json_build_object('sub', rafi)::text, true);
-  perform public.join_circle((select code from public.circles where id = c));
+  perform public.join_circle(ccode);
   failed := false;
   begin perform public.accept_post(w, 'browse'); exception when others then failed := true; end;
   assert failed, 'a man can''t accept a women-only request';
