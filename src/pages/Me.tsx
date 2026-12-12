@@ -21,7 +21,7 @@ import type { Post } from '../types'
 
 // The rest of the app, for phones (the laptop sidebar lists these too)
 const MORE = [
-  { to: '/games', label: 'Games, points and badges', icon: Gamepad2 },
+  { to: '/games/daily', label: 'Daily games, points and badges', icon: Gamepad2 },
   { to: '/wallet', label: 'Shabash points and streak', icon: Wallet },
   { to: '/tours', label: 'Tours', icon: Mountain },
   { to: '/spare', label: 'Spare minutes', icon: Timer },

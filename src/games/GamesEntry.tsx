@@ -30,7 +30,7 @@ export function GamesEntry() {
 
   return (
     <Link
-      to="/games"
+      to="/games/daily"
       className="games-entry mb-4 flex items-center gap-3 rounded-[24px] p-4 transition-transform active:scale-[0.99]"
       aria-label={`Games. ${line}`}
     >

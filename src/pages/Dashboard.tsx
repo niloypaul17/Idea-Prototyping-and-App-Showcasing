@@ -106,7 +106,7 @@ const RING_LINKS: RingLinks = {
   twins: { to: '/route', cta: 'Find Route Twins' },
   credits: { to: '/wallet', cta: 'See my Shabash points' },
   blood: { to: '/nearby', cta: 'Open the map' },
-  games: { to: '/games', cta: 'Play today' },
+  games: { to: '/games/daily', cta: 'Play today' },
   ai: { onOpen: openAssistant, cta: 'Ask Haatmilao AI' },
   active: { to: '/active', cta: 'Open Active now' },
   tours: { to: '/tours', cta: 'See my tours' },

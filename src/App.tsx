@@ -16,6 +16,9 @@ import { AUTH_HOLD } from './pages/Auth'
 import NotFound from './pages/NotFound'
 
 // Screens other than the first ones load on demand, so the app opens fast on mobile data.
+const Arcade = lazy(() => import('./pages/Arcade'))
+const ArcadeGame = lazy(() => import('./pages/ArcadeGame'))
+const ArcadeUpload = lazy(() => import('./pages/ArcadeUpload'))
 const Join = lazy(() => import('./pages/Join'))
 const NewPost = lazy(() => import('./pages/NewPost'))
 const PostDetail = lazy(() => import('./pages/PostDetail'))
@@ -145,7 +148,11 @@ export default function App() {
           <Route path="circle-admin/:id" element={<CircleAdmin />} />
           <Route path="admin" element={<Admin />} />
           <Route path="admin/user/:id" element={<AdminPerson />} />
-          <Route path="games" element={<Games />} />
+          <Route path="games" element={<Arcade />} />
+          <Route path="games/new" element={<ArcadeUpload />} />
+          <Route path="games/g/:id" element={<ArcadeGame />} />
+          <Route path="games/g/:id/edit" element={<ArcadeUpload />} />
+          <Route path="games/daily" element={<Games />} />
           <Route path="games/:id" element={<GamePlay />} />
           <Route path="notifications" element={<Notifications />} />
         </Route>

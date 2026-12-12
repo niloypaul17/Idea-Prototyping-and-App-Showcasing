@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Game</title>
+<style>html,body{margin:0;height:100%;background:#000;color:#fff;font:14px system-ui}body{display:flex;align-items:center;justify-content:center}</style>
+</head>
+<body>
+<p id="w">Loading the game…</p>
+<script>
+// The sandboxed player for community browser games. This page is shown inside an <iframe sandbox="allow-scripts ...">
+// (no allow-same-origin), so the game runs with an empty origin: it can't read Haatmilao's login, storage or cookies.
+// Its own header (vercel.json) lets inline scripts run but blocks ALL network access (connect-src 'none'),
+// so a game can't send anything anywhere. The parent page sends the game's single html file as text.
+addEventListener('message', function (e) {
+  if (e.source !== parent || typeof e.data !== 'object' || typeof e.data.html !== 'string') return
+  document.open(); document.write(e.data.html); document.close()
+})
+parent.postMessage({ ready: true }, '*')
+</script>
+</body>
+</html>

@@ -179,7 +179,7 @@ export default function Tour() {
 
   async function tray(a: 'code' | 'share' | 'games' | 'tickets') {
     if (a === 'tickets') return setParams({ tab: 'files', show: 'ticket' })
-    if (a === 'games') return navigate('/games')
+    if (a === 'games') return navigate('/games/daily')
     if (a === 'code') return setCodeOpen(true)
     const note = await shareInvite(tour!)
     if (note) setToast(note)

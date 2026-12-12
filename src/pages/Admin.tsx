@@ -6,6 +6,7 @@
 //   People: search by name, open a person (ban / unban there).
 //   Circles: every circle; manage it, or delete an empty or finished one.
 //   Reports: every open report in the app.
+import { GameReview } from '../components/GameReview'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { BadgeCheck, ChevronRight, Search, ShieldCheck } from 'lucide-react'
@@ -23,8 +24,8 @@ import {
   type AdminReport,
 } from '../components/adminParts'
 
-type Tab = 'overview' | 'inbox' | 'people' | 'circles' | 'reports' | 'games'
-const TABS: Tab[] = ['overview', 'inbox', 'people', 'circles', 'reports', 'games']
+type Tab = 'overview' | 'inbox' | 'people' | 'circles' | 'reports' | 'games' | 'uploads'
+const TABS: Tab[] = ['overview', 'inbox', 'people', 'circles', 'reports', 'games', 'uploads']
 
 interface Overview {
   people: number
@@ -71,6 +72,7 @@ export default function Admin() {
             { id: 'circles', label: 'Circles' },
             { id: 'reports', label: 'Reports', count: overview?.open_reports },
             { id: 'games', label: 'Games' },
+            { id: 'uploads', label: 'Game uploads' },
           ]}
         />
         {tab === 'overview' && <OverviewTab overview={overview} />}
@@ -79,6 +81,7 @@ export default function Admin() {
         {tab === 'circles' && <Circles onChange={loadOverview} />}
         {tab === 'reports' && <Reports onChange={loadOverview} />}
         {tab === 'games' && <GamesWatch />}
+        {tab === 'uploads' && <GameReview />}
       </div>
     </div>
   )

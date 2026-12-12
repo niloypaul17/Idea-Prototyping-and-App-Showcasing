@@ -1,0 +1,129 @@
+// Community games (/games): games people made, to play in the browser or download. Inspired by itch.io's
+// browse page: a grid of cover cards, filtered by platform. The daily Haatmilao games are a small tab.
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router'
+import { Gamepad2, Plus, Star } from 'lucide-react'
+import { supabase } from '../lib/supabase'
+import { mediaUrl } from '../lib/gameHubApi'
+import { PLATFORMS, platformLabel, rating, type HubGame } from '../lib/gameHub'
+import { EmptyState, PageHeader, Spinner } from '../components/ui'
+
+export function GameCard({ g }: { g: HubGame }) {
+  const r = rating(g)
+  return (
+    <Link to={`/games/g/${g.id}`} className="block overflow-hidden rounded-[14px] border border-ink-900/10 bg-white/70 transition hover:-translate-y-0.5">
+      <div className="aspect-[16/10] bg-ink-100">
+        {g.cover_path ? (
+          <img src={mediaUrl(g.cover_path)} alt="" loading="lazy" className="h-full w-full object-cover" />
+        ) : (
+          <div className="flex h-full items-center justify-center text-ink-500">
+            <Gamepad2 size={32} strokeWidth={1.4} aria-hidden />
+          </div>
+        )}
+      </div>
+      <div className="space-y-1 p-3">
+        <p className="truncate text-[15px] font-semibold text-ink-950">{g.title}</p>
+        {g.tagline && <p className="line-clamp-2 text-[13px] leading-5 text-ink-700">{g.tagline}</p>}
+        <p className="flex items-center gap-2 pt-1 text-xs text-ink-500">
+          <span className="truncate">{g.platforms.map(platformLabel).join(' · ')}</span>
+          {r && (
+            <span className="ml-auto flex shrink-0 items-center gap-0.5">
+              <Star size={12} strokeWidth={1.8} aria-hidden /> {r}
+            </span>
+          )}
+        </p>
+      </div>
+    </Link>
+  )
+}
+
+export default function Arcade() {
+  const [games, setGames] = useState<HubGame[] | null>(null)
+  const [mine, setMine] = useState<HubGame[]>([])
+  const [platform, setPlatform] = useState('all')
+  const [q, setQ] = useState('')
+
+  useEffect(() => {
+    void supabase.from('hub_games').select('*').eq('status', 'approved').order('approved_at', { ascending: false }).limit(60)
+      .then(({ data }) => setGames((data ?? []) as HubGame[]))
+    void supabase.auth.getUser().then(({ data }) => {
+      if (data.user)
+        void supabase.from('hub_games').select('*').eq('owner_id', data.user.id).order('updated_at', { ascending: false })
+          .then(({ data: m }) => setMine((m ?? []) as HubGame[]))
+    })
+  }, [])
+
+  const list = useMemo(
+    () =>
+      (games ?? []).filter(
+        (g) =>
+          (platform === 'all' || g.platforms.includes(platform as never)) &&
+          (!q.trim() || `${g.title} ${g.tagline} ${g.tags.join(' ')}`.toLowerCase().includes(q.trim().toLowerCase())),
+      ),
+    [games, platform, q],
+  )
+
+  return (
+    <div className="page-wide pb-8">
+      <PageHeader title="Games" subtitle="Made by people in Haatmilao. Play in your browser or download." />
+      <div className="space-y-4 px-4">
+        <div className="flex items-center gap-2">
+          <Link to="/games/new" className="btn-primary flex h-10 items-center gap-1.5 px-4 text-sm">
+            <Plus size={16} aria-hidden /> Upload your game
+          </Link>
+          <Link to="/games/daily" className="ml-auto text-xs text-ink-500 underline">
+            Haatmilao daily games
+          </Link>
+        </div>
+
+        {mine.length > 0 && (
+          <section className="space-y-2">
+            <p className="text-[13px] font-medium text-ink-700">Your games</p>
+            {mine.map((g) => (
+              <Link key={g.id} to={`/games/g/${g.id}`} className="flex items-center justify-between rounded-[12px] bg-ink-100/60 px-3 py-2 text-sm">
+                <span className="truncate">{g.title}</span>
+                <span className="shrink-0 text-xs text-ink-500">
+                  {{ pending: 'Waiting for review', approved: 'Live', rejected: 'Not accepted', removed: 'Removed' }[g.status]}
+                </span>
+              </Link>
+            ))}
+          </section>
+        )}
+
+        <input
+          className="w-full rounded-[12px] border border-ink-900/15 bg-white/70 px-3 py-2.5 text-[15px]"
+          placeholder="Search games"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {[{ id: 'all', label: 'All' }, ...PLATFORMS].map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={platform === p.id}
+              onClick={() => setPlatform(p.id)}
+              className={`shrink-0 rounded-[10px] px-3 py-1.5 text-[13px] ${platform === p.id ? 'bg-ink-950 text-white' : 'bg-ink-100/70 text-ink-700'}`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+
+        {games === null ? (
+          <Spinner />
+        ) : list.length === 0 ? (
+          <EmptyState title={games.length ? 'No games match' : 'No games yet'}>
+            {games.length ? 'Try another platform or search.' : 'Be the first: upload a game you made.'}
+          </EmptyState>
+        ) : (
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+            {list.map((g) => (
+              <GameCard key={g.id} g={g} />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

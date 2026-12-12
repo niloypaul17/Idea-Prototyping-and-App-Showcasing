@@ -74,7 +74,7 @@ export default function GamePlay() {
       : undefined
   const onStart = meta?.id === 'handshake-beat' && !practice && today ? () => startPlay(meta.id, today) : undefined
 
-  if (!meta || !def) return <Navigate to="/games" replace />
+  if (!meta || !def) return <Navigate to="/games/daily" replace />
   const Screen = SCREENS[meta.id]
 
   async function done(answer: unknown) {
@@ -124,7 +124,7 @@ export default function GamePlay() {
     <div className="mx-auto w-full max-w-[720px] pb-8">
       <header className="flex items-center gap-2 px-2 pt-3">
         <Link
-          to="/games"
+          to="/games/daily"
           className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
           aria-label="Back to games"
         >
@@ -233,7 +233,7 @@ function ResultSheet({ outcome, onPractice }: { outcome: Outcome; onPractice: ()
           <Button kind="secondary" onClick={onPractice}>
             <RotateCcw size={16} strokeWidth={1.75} /> Practice
           </Button>
-          <Link to="/games" className="btn-primary">
+          <Link to="/games/daily" className="btn-primary">
             All games
           </Link>
         </div>
