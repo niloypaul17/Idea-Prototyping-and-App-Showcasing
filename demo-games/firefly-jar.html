@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Firefly Jar</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b1026;font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#eaf2ff;touch-action:none;user-select:none;-webkit-user-select:none}
+  canvas{display:block;width:100%;height:100%}
+  .ui{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:12px 16px;font-weight:700;letter-spacing:.02em;pointer-events:none;text-shadow:0 1px 6px #000a}
+  .card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 30%,#1b2a5acc,#070b1ae6)}
+  .card.hide{display:none}
+  h1{margin:0;font-size:clamp(34px,8vw,60px);letter-spacing:.01em;background:linear-gradient(90deg,#ffe27a,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}
+  p{margin:0;max-width:30ch;line-height:1.5;color:#b9c8ee}
+  button{font:inherit;font-weight:800;font-size:18px;color:#1a1200;background:linear-gradient(180deg,#ffe27a,#ffb347);border:0;border-radius:14px;padding:14px 34px;cursor:pointer;box-shadow:0 6px 24px #ffb34755}
+  button:active{transform:translateY(1px)}
+  .small{font-size:13px;opacity:.8}
+  #pause{pointer-events:auto;background:none;box-shadow:none;color:#eaf2ff;font-size:20px;padding:0 4px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="ui"><span>Score <span id="score">0</span></span><span id="lives"></span><span><span class="small">Best </span><span id="best">0</span> <button id="pause" aria-label="Pause">II</button></span></div>
+<div class="card" id="start">
+  <h1>Firefly Jar</h1>
+  <p>Catch the glowing fireflies in your jar. Dodge the dark moths. Three misses and the night is over.</p>
+  <button id="play">Play</button>
+  <p class="small">Drag or use ← → keys. Space to pause.</p>
+</div>
+<div class="card hide" id="over">
+  <h1 id="otitle">Night is over</h1>
+  <p id="omsg"></p>
+  <button id="again">Play again</button>
+</div>
+<script>
+(function(){
+  var cv=document.getElementById('c'),ctx=cv.getContext('2d');
+  var W,H,dpr,jar,items,stars,parts,score,lives,best=0,state='menu',spawnT,speed,keys={},tick=0,shake=0;
+  try{best=+localStorage.getItem('ffjar')||0}catch(e){}
+  function $(id){return document.getElementById(id)}
+  function resize(){dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    if(jar){jar.y=H-Math.max(60,H*.12);jar.w=Math.max(64,Math.min(96,W*.18));jar.x=Math.min(Math.max(jar.x,jar.w/2),W-jar.w/2)}
+    if(!stars||stars.length===0){stars=[];for(var i=0;i<70;i++)stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,t:Math.random()*6})}}
+  addEventListener('resize',resize);
+  var ac=null;function beep(f,d,v,type){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.value=v||.05;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+  function reset(){jar={x:W/2,y:H-Math.max(60,H*.12),w:Math.max(64,Math.min(96,W*.18)),tx:W/2};items=[];parts=[];score=0;lives=3;spawnT=0;speed=1;hud()}
+  function hud(){$('score').textContent=score;$('best').textContent=best;var s='';for(var i=0;i<3;i++)s+=i<lives?'\u2665 ':'\u2661 ';$('lives').textContent=s}
+  function spawn(){var moth=Math.random()<Math.min(.14+score*.004,.38);items.push({x:20+Math.random()*(W-40),y:-20,vy:(70+Math.random()*50)*speed,moth:moth,ph:Math.random()*6,r:moth?13:9})}
+  function burst(x,y,col,n){for(var i=0;i<n;i++){var a=Math.random()*6.28,s=40+Math.random()*120;parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.6,c:col})}}
+  function start(){reset();state='play';$('start').classList.add('hide');$('over').classList.add('hide');last=performance.now()}
+  function end(){state='over';var nb=score>best;if(nb){best=score;try{localStorage.setItem('ffjar',best)}catch(e){}}hud();
+    $('otitle').textContent=nb&&score>0?'New best!':'Night is over';$('omsg').textContent='You caught '+score+' firefl'+(score===1?'y':'ies')+'. Best: '+best+'.';$('over').classList.remove('hide')}
+  function update(dt){
+    if(keys.ArrowLeft||keys.a)jar.tx-=520*dt;if(keys.ArrowRight||keys.d)jar.tx+=520*dt;
+    jar.tx=Math.min(Math.max(jar.tx,jar.w/2),W-jar.w/2);jar.x+=(jar.tx-jar.x)*Math.min(1,dt*16);
+    speed=1+Math.min(score/60,1.2);spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.35,1-score*.012)}
+    for(var i=items.length-1;i>=0;i--){var it=items[i];it.y+=it.vy*dt;it.x+=Math.sin(tick*2+it.ph)*18*dt;
+      var hit=it.y>jar.y-18&&it.y<jar.y+26&&Math.abs(it.x-jar.x)<jar.w/2;
+      if(hit){items.splice(i,1);if(it.moth){lives--;shake=.25;burst(it.x,it.y,'#9b7bff',14);beep(120,.25,.08,'sawtooth')}else{score++;burst(it.x,it.y,'#ffe27a',10);beep(520+Math.min(score,30)*12,.12)}hud();if(lives<=0)end()}
+      else if(it.y>H+30){items.splice(i,1);if(!it.moth){lives--;shake=.15;beep(160,.2,.05);hud();if(lives<=0)end()}}}
+    for(var j=parts.length-1;j>=0;j--){var p=parts[j];p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt;if(p.l<=0)parts.splice(j,1)}
+    shake=Math.max(0,shake-dt)}
+  function glow(x,y,r,col){var g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill()}
+  function draw(){
+    var bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0b1026');bg.addColorStop(.6,'#15224d');bg.addColorStop(1,'#1d3a5c');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    for(var i=0;i<stars.length;i++){var s=stars[i];ctx.globalAlpha=.4+.6*Math.abs(Math.sin(tick+s.t));ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x*W,s.y*H*.8,s.r,0,6.283);ctx.fill()}ctx.globalAlpha=1;
+    ctx.fillStyle='#0a1a2a';ctx.beginPath();ctx.moveTo(0,H);for(var x=0;x<=W;x+=20)ctx.lineTo(x,H-26-Math.sin(x*.02)*10-Math.sin(x*.05)*5);ctx.lineTo(W,H);ctx.fill();
+    ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*8,(Math.random()-.5)*8);
+    if(!jar){ctx.restore();return}
+    for(var k=0;k<items.length;k++){var it=items[k];
+      if(it.moth){ctx.fillStyle='#2b1f4d';ctx.strokeStyle='#9b7bff';ctx.lineWidth=2;var f=Math.sin(tick*14+it.ph)*6;ctx.beginPath();ctx.ellipse(it.x-9,it.y,10,6+f*.4,-.5,0,6.283);ctx.ellipse(it.x+9,it.y,10,6+f*.4,.5,0,6.283);ctx.fill();ctx.stroke();ctx.fillStyle='#9b7bff';ctx.fillRect(it.x-2,it.y-6,4,12)}
+      else{glow(it.x,it.y,34,'rgba(255,226,122,.55)');ctx.fillStyle='#fff6c2';ctx.beginPath();ctx.arc(it.x,it.y,4.5,0,6.283);ctx.fill()}}
+    var jw=jar.w,jx=jar.x,jy=jar.y;glow(jx,jy,jw*.9,'rgba(255,226,122,.18)');
+    ctx.fillStyle='rgba(190,225,255,.16)';ctx.strokeStyle='rgba(215,240,255,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(jx-jw/2,jy-20);ctx.lineTo(jx-jw/2+4,jy+30);ctx.quadraticCurveTo(jx,jy+40,jx+jw/2-4,jy+30);ctx.lineTo(jx+jw/2,jy-20);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#caa46a';ctx.fillRect(jx-jw/2-3,jy-30,jw+6,10);
+    for(var q=0;q<Math.min(score,7);q++){glow(jx-jw*.3+((q*37)%60)/60*jw*.6,jy+8+Math.sin(tick*3+q)*5,10,'rgba(255,226,122,.8)')}
+    for(var m=0;m<parts.length;m++){var p=parts[m];ctx.globalAlpha=Math.max(0,p.l/.6);ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1;ctx.restore()}
+  var last=performance.now();
+  function loop(now){var dt=Math.min(.05,(now-last)/1000);last=now;tick+=dt;if(state==='play')update(dt);draw();requestAnimationFrame(loop)}
+  function toggle(){if(state==='play'){state='pause';$('pause').textContent='\u25B6'}else if(state==='pause'){state='play';last=performance.now();$('pause').textContent='II'}}
+  function pointer(e){if(jar&&state==='play'){var t=e.touches?e.touches[0]:e;jar.tx=t.clientX}}
+  addEventListener('pointermove',pointer);addEventListener('pointerdown',pointer);addEventListener('touchmove',pointer,{passive:true});
+  addEventListener('keydown',function(e){keys[e.key]=true;if(e.key===' '){e.preventDefault();toggle()}if(e.key==='Enter'&&state!=='play'&&state!=='pause')start()});
+  addEventListener('keyup',function(e){keys[e.key]=false});
+  $('play').onclick=start;$('again').onclick=start;$('pause').onclick=function(e){e.stopPropagation();toggle()};
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&state==='play')toggle()});
+  resize();reset();hud();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
