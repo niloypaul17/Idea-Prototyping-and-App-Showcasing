@@ -1,7 +1,8 @@
 // Kudos and trust, the screens' building blocks: Trust card, thank-you cards received, the weekly
 // board, and the "say thanks" form after a help. The database enforces who may give what.
 import { useCallback, useEffect, useState } from 'react'
-import { Check, ShieldCheck } from 'lucide-react'
+import { Check, ShieldCheck, Sparkles } from 'lucide-react'
+import { aiTask } from '../lib/aiTask'
 import { supabase, errorText } from '../lib/supabase'
 import { timeAgo } from '../lib/format'
 import {
@@ -140,6 +141,7 @@ export function GiveKudos({ postId, to, helperName, onDone }: { postId: string; 
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)
+  const [drafting, setDrafting] = useState(false)
 
   const check = useCallback(async () => {
     if (to) return setCan(true) // relay carriers: the database checks
@@ -149,6 +151,16 @@ export function GiveKudos({ postId, to, helperName, onDone }: { postId: string; 
   useEffect(() => {
     void check()
   }, [check])
+
+  // Optional: Haatmilao AI drafts a short note; you can edit it before sending
+  async function draft() {
+    setDrafting(true)
+    setError('')
+    const r = await aiTask<{ note: string }>('thanks', { post_id: postId, sticker })
+    setDrafting(false)
+    if (r.ok) setNote(r.data.note)
+    else setError(r.message)
+  }
 
   async function send() {
     setBusy(true)
@@ -185,6 +197,11 @@ export function GiveKudos({ postId, to, helperName, onDone }: { postId: string; 
       <Field label="A few words (optional)">
         <input className={inputClass} maxLength={120} value={note} onChange={(e) => setNote(e.target.value)} />
       </Field>
+      {!to && (
+        <Button kind="quiet" busy={drafting} onClick={() => void draft()}>
+          <Sparkles size={16} strokeWidth={1.75} aria-hidden /> Write it for me
+        </Button>
+      )}
       {error && <Notice tone="caution">{error}</Notice>}
       <Button className="w-full" busy={busy} onClick={() => void send()}>
         Send thank-you

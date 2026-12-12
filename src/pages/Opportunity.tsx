@@ -10,6 +10,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, CalendarClock, Check, FileText, ImagePlus, MapPin, Trash2, Upload, X } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
+import { aiTask } from '../lib/aiTask'
 import { addPhotos, closeListing, deleteListing, photoUrl, removePhoto } from '../lib/listingPhotos'
 import { supabase, errorText } from '../lib/supabase'
 import { ReportButton } from '../components/ReportSheet'
@@ -194,6 +196,18 @@ function ApplyForm({
   const profileCv = useSession().privateProfile?.cv_path ?? null
   const [useProfileCv, setUseProfileCv] = useState(Boolean(profileCv))
   const [note, setNote] = useState('')
+  const [tip, setTip] = useState<{ fit: string; opener: string } | null>(null)
+  const [tipBusy, setTipBusy] = useState(false)
+  const [tipError, setTipError] = useState('')
+  // Optional, on tap only: how my listed skills fit this ad, and a first line to start the note
+  async function getTip() {
+    setTipBusy(true)
+    setTipError('')
+    const r = await aiTask<{ fit: string; opener: string }>('job_tip', { listing_id: l.id })
+    setTipBusy(false)
+    if (r.ok) setTip(r.data)
+    else setTipError(r.message)
+  }
   const [cv, setCv] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -247,6 +261,23 @@ function ApplyForm({
         {l.kind === 'to_let' ? 'Ask about this room' : 'Apply'}{' '}
         <span className="text-sm font-normal text-ink-500">· free</span>
       </h2>
+      {l.kind !== 'to_let' && (
+        <div className="mt-3 space-y-2">
+          <Button kind="quiet" type="button" busy={tipBusy} onClick={() => void getTip()}>
+            <Sparkles size={16} strokeWidth={1.75} aria-hidden /> How do I fit this?
+          </Button>
+          {tipError && <Notice tone="caution">{tipError}</Notice>}
+          {tip && (
+            <div className="rounded-[12px] bg-ink-100/60 p-3 text-sm leading-5 text-ink-700">
+              <p>{tip.fit}</p>
+              <button type="button" className="mt-2 text-accent-strong underline" onClick={() => setNote(tip.opener)}>
+                Use this first line
+              </button>
+              <p className="mt-1 text-xs text-ink-500">AI draft from your listed skills. Check it is true before you send.</p>
+            </div>
+          )}
+        </div>
+      )}
       <form onSubmit={submit} className="mt-3 space-y-3">
         <Field
           label={l.kind === 'to_let' ? 'Message to the owner' : 'Short note'}

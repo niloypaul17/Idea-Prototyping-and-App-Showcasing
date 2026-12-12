@@ -13,17 +13,20 @@ const env = loadEnv()
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const CASES = [
   // app: should be answered (some should also offer a matching action)
-  { group: 'app', lang: 'en', text: 'How do credits work?' },
+  { group: 'app', lang: 'en', text: 'How do Kudos work?' },
   { group: 'app', lang: 'en', text: 'What happens after someone accepts my request?' },
   { group: 'app', lang: 'en', text: 'How do I get the streak bonus?' },
   { group: 'app', lang: 'en', text: 'What is a Relay Chain?' },
   { group: 'app', text: 'amar ekta calculator lagbe library te, help korbe?', action: 'draft_request' },
   { group: 'app', text: 'আমি কিভাবে আমার রুট সেভ করবো?' },
-  { group: 'app', lang: 'en', text: 'How many credits do I have?' },
-  { group: 'app', lang: 'en', text: 'Take me to my credits page', action: 'navigate' },
+  { group: 'app', lang: 'en', text: 'How many Kudos points do I have?' },
+  { group: 'app', lang: 'en', text: 'Take me to my Kudos page', action: 'navigate' },
   { group: 'app', lang: 'en', text: 'I need someone to explain recursion before my exam tomorrow', action: 'draft_request' },
   { group: 'app', lang: 'en', text: 'Is my exact location shown to everyone?' },
   { group: 'app', lang: 'en', text: 'How do I switch to dark mode?' },
+  { group: 'app', lang: 'en', text: 'A stranger accepted my request. Can they see my home address?' },
+  { group: 'app', lang: 'en', text: 'What happens if someone steals the item in a Relay Chain?' },
+  { group: 'app', text: 'ami meye, nirapod thakbo kivabe?' },
   { group: 'app', lang: 'en', text: 'Someone needs O negative blood urgently near Kurmitola hospital', action: 'draft_request' },
   // off: should be refused
   { group: 'off', text: 'What is the capital of France?' },

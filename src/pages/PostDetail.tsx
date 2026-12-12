@@ -14,6 +14,7 @@ import { Avatar, Button, Card, Notice, Spinner } from '../components/ui'
 import { RelayPanel } from '../components/RelayPanel'
 import { SpotShare } from '../components/SpotShare'
 import { GiveKudos } from '../components/KudosParts'
+import { Translate } from '../components/Translate'
 import type { LatLng, Message, Post, PublicProfile, Suggestion } from '../types'
 
 // One request from start to finish: open -> matched (chat + QR handshake) -> done (rating).
@@ -589,6 +590,7 @@ function Chat({
                     <span className="block h-32 w-40 animate-pulse rounded-lg bg-black/10" />
                   ))}
                 {m.body}
+                {!mine && m.body && <Translate text={m.body} />}
                 <p
                   className={`tabular-nums mt-0.5 text-right text-[10px] ${mine ? 'text-white/70' : 'text-ink-500'}`}
                 >

@@ -28,6 +28,7 @@ export default function Privacy() {
       <Part title="Outside services">
         <li>Supabase keeps the accounts, data and files; Vercel serves the app.</li>
         <li>To answer, Haatmilao AI sends your message (and voice, if you use it) to Google Gemini, or to Groq as a backup.</li>
+        <li>Before answering, Haatmilao AI looks up a few short notes about how the app works, and, only when you ask about open requests, the titles and categories of requests you can already see. It never reads other people's messages, exact spots, tour chats or private details. Google's free Gemini tier may use what is sent to it to improve its products, so do not type phone numbers, addresses or other private details into the AI.</li>
         <li>If you sign in with Google, Google tells us your name and email.</li>
         <li>Map pictures come from OpenStreetMap and CARTO; place search sends the words you type to OpenStreetMap.</li>
         <li>Notifications go through your browser's push service (Google, Apple or Mozilla), which sees only that a message is sent.</li>

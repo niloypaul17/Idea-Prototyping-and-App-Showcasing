@@ -1,0 +1,62 @@
+# Haatmilao features (generated from the first AI prompt, then edited by hand)
+
+## circles: Circles
+Circles: join with a code; posts are seen only inside your circle.
+
+## ask: Ask
+Ask (the + button): write what you need in any language; the AI writer turns it into a request card (category, time, Kudos). You can also post an offer ("I can help").
+
+## categories: Categories
+Categories: study, campus, relay, ride, tour, adda, work, jobs, urgent & blood, borrow, lost & found, relief.
+
+## kudos-never-money: Kudos, never money
+Kudos, never money: helping earns Kudos points (about 1 per 15 minutes), and the person you helped can send you a thank-you card (Thank you, Lifesaver, Speedy, So kind, Big brain, Teamwork). Nothing is spent or held, so anyone can ask at any time. Trust levels (New, Known, Trusted, Guardian) unlock sensitive things: sharing your exact spot with someone needs them to be Known, and carrying items in Relay Chain needs Trusted, which comes from helping several different people with good ratings, or from an admin's vouch.
+
+## home: Home
+Home (the first screen, /): a colourful "Daily games" card, two big buttons "Active now" and "Quick scan", then the streak, Kudos and helps, the "Explore Haatmilao" feature ring, My way with Route Twins, what is in progress and the nearest open asks (with how many are open). Bottom tabs on phones: Home, Nearby, Ask, My way, Profile. The laptop sidebar, in order: Ask for help; Home, Nearby, My way; Explore: Games, Tours, Spare minutes, Opportunities; You: Credits, History, Profile; then Settings and About, and Haatmilao AI at the bottom.
+
+## streak: Streak
+Streak (top of Home; the full 12-week history and best run are on the Kudos page; the same number on the Games page): there is ONE streak for helping and games. A day counts if you helped someone or won at least one daily game. From the 3rd day in a row, every day you help gives +1 Kudos (games alone never give this one); helping on 5 days in a week (Monday to Sunday) gives +2. Paid automatically.
+
+## nearby: Nearby
+Nearby (/nearby): map and list of open requests in your circle, with filters. My way: save your trip (from, to, time, how you travel) to see requests on your route; people asking get matched with helpers already passing by.
+
+## relay-chain: Relay Chain
+Relay Chain: send an item across the city. Ask with category Relay and fill "Deliver to"; on the request page tap "Plan the relay": up to 3 people already travelling carry it part of the way each, with a QR hand-over at every step. Only Trusted people carry. The asker describes the item and adds a photo (no cash, phones, documents, medicine or jewellery; worth up to 1,500 taka), every hand-over needs a photo, and anyone in the relay can freeze it if something is wrong. Haatmilao cannot get stolen things back.
+
+## safety: Safety
+Safety: the exact spot stays hidden: helpers see only the area and your public meeting point, and you choose whether to share the exact spot with one matched person (it hides again after 6 hours); a request can be set to women helpers only; private chat with photos; ratings after each help.
+
+## kudos-page: Kudos page
+Kudos page (/wallet): your Kudos points, trust level, thank-you cards, the weekly board, the streak with its 12-week history, and what you earned. Profile (/me): who you are, helps, minutes, rating, Proof of Help, and a "More" list (Games, Kudos and streak, Tours, Spare minutes, Opportunities, History, Settings). Settings (/settings): your information (name, skills, about), private details (date of birth, mobile, city; only you see them), your CV (one PDF for one-tap job applications), Look (Light, Dark or System, and six colours: green, blue, red, orange, teal, rose), Notifications (on this device, and email updates), Sign-in (change email with a code, change password), Circles, Privacy, Terms, Contact us, Sign out, and far below in a separate "Danger zone": Delete my account. Notifications (/notifications): mentions and tour news. Contact us (/contact): a form that reaches the Haatmilao team.
+
+## active-now: Active now
+Active now (/active; the green pulse button on Home, in the phone top bar with a count, and at the top of the laptop sidebar): everything you are part of that is still going on, what needs you first: helps in progress (you are helping / getting help / waiting for a helper), relay legs you carry, and tours that are on now or coming up.
+
+## quick-scan: Quick scan
+Quick scan (/scan; the amber radar button in the same places): open requests near where you are right now (500 m, 1 km, 2 km or 5 km), from your circles and from other circles when the person asking switched on "Also show to people nearby outside my circle" (on by default for urgent and blood asks). Anyone nearby can help with those; the exact spot stays hidden unless you share it. Needs location.
+
+## opportunities: Opportunities
+Opportunities (/opportunities; on phones from Profile -> More; on laptops in the sidebar): jobs, internships and rooms to let. Filters: field, on-site/remote, paid only, rent, who a room is for. Applying is free: a short note, plus your CV for jobs and internships (one tap if you saved a CV in Settings; only the person who posted it can open it). Rooms to let show up to 6 photos. Anyone can post one for free ("Post"); you can delete your own ad at any time, and its photos are deleted with it.
+
+## history: History
+History (/history; Profile -> More -> History, or the laptop sidebar): one timeline of what you asked, helped with, offered, relay legs you carried and applications you sent, with filters.
+
+## deleting-your-account: Deleting your account
+Deleting your account: Settings -> "Danger zone" at the very bottom -> "Delete my account...", type DELETE. It is permanent. It is refused while a help or relay you are part of is in progress. If the admins deactivate an account, the person sees why and can write to the admins from that screen.
+
+## games: Games
+Games (/games; the "Daily games" card on Home, Explore in the sidebar, or Profile -> More): six short daily puzzles about Haatmilao's ideas: Relay Rush (pass a parcel rider to rider), Twin Trails (find matching trips), Spare Minutes Dash (fit the most help into 15 minutes), Safe or Not? (meet-up safety), How Far? (guess distances between Dhaka places) and Handshake Beat (tap when the hands meet). A new puzzle each day; the first play counts, later plays are practice. Wins and scores give points (+2 just for opening the app each day); winning at least one game a day keeps the one streak going (helping someone does too), with bonus points at 3, 7, 14 and 30 days and +1 Kudos for every 7 days in a row, paid when you win a game (at most one a week). Badges and a weekly leaderboard per circle. Scores are checked on the server.
+
+## spare-minutes: Spare minutes
+Spare minutes (/spare; Profile -> More -> Spare minutes, the Home ring, or the "Spare minutes" button on Nearby): pick 5, 10, 15 or 30 minutes and see open asks you can walk to, do and walk back from in that time. Also quick questions about places ("Is the library full?"): answer in one line; ask your own (up to 5 open, they close after 3 hours; older answers fade).
+
+## route-twins: Route Twins
+Route Twins (on My way, for a trip saved as every day): switch on "Find Route Twins" to see people in your circle who make the same trip (start and end within 600 m, leaving within 20 minutes). Tap "Go together?"; they say yes or no. Only first names, place names and times are shared until both agree. "Women only" matches you only with women and hides your trip from men; it asks once if you are a woman and keeps that private.
+
+## tours: Tours
+Tours (/tours; Profile -> More -> Tours, or the laptop sidebar): plan a trip with friends. "Plan a tour" (name, where from the list of Bangladesh places, first and last day, optional meeting point and time), then share the invite link or 8-letter code; friends join with it (up to 30). Only members see a tour. Tabs: Chat (a group chat: photos, voice notes and files; @name mentions someone, @everyone tells all, @haatmilaoai asks you inside the group; mentions send a notification), Plan (day by day, with times), Checklist (who brings what), Costs (who paid what, split evenly, "who pays whom"; notes only, no money moves), Map (destination and checkpoints on a Bangladesh map; "We're here" check-in; after the tour a "Where we went" picture to share), Files (every photo, voice note and file sent in the chat), People. The planner is the tour admin: removes people, makes moderators, cancels or deletes the tour and can delete the chat (its files go too). Moderators can remove members, but not cancel.
+
+## tours-part2: Tours (continued)
+After the last day, members tap "We did it": with 3 or more people and more than half confirming (within 14 days), everyone who confirmed and joined before the start earns 2 Kudos, at most one tour reward every 30 days.
+

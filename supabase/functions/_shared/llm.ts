@@ -16,6 +16,7 @@ export async function geminiJson(
   system: string,
   turns: Turn[],
   schema: Record<string, unknown>,
+  maxTokens = 600, // small tasks ask for less (150-300), which also saves free-tier tokens
 ): Promise<{ data: unknown; model: string }> {
   const key = Deno.env.get('GEMINI_API_KEY')
   if (!key) throw new ProviderError('GEMINI_API_KEY is not set')
@@ -55,7 +56,7 @@ export async function geminiJson(
             })),
             generationConfig: {
               temperature: 0.3,
-              maxOutputTokens: 600,
+              maxOutputTokens: maxTokens,
               responseMimeType: 'application/json',
               responseSchema: schema,
             },
