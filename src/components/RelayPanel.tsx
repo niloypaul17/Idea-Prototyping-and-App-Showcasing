@@ -165,7 +165,7 @@ export function RelayPanel({
       {/* requester: plan and ask */}
       {post.status === 'open' && isRequester && (
         <Card className="p-4">
-          {!post.dest_lat ? (
+          {!post.has_dest ? (
             <Notice tone="caution">
               This relay has no drop-off. Post it again with “Deliver to”.
             </Notice>

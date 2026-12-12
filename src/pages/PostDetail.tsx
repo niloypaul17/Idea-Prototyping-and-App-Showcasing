@@ -12,6 +12,7 @@ import { RouteLine } from '../components/RouteLine'
 import { QrScan, QrShow, handshakePayload } from '../components/Qr'
 import { Avatar, Button, Card, Notice, Spinner } from '../components/ui'
 import { RelayPanel } from '../components/RelayPanel'
+import { SpotShare } from '../components/SpotShare'
 import type { LatLng, Message, Post, PublicProfile, Suggestion } from '../types'
 
 // One request from start to finish: open -> matched (chat + QR handshake) -> done (rating).
@@ -39,7 +40,7 @@ export default function PostDetail() {
     const ids = [data.author_id, data.requester_id, data.helper_id].filter(Boolean) as string[]
     const [{ data: profiles }, { data: loc }] = await Promise.all([
       supabase.from('profiles').select(PUBLIC_PROFILE).in('id', ids),
-      // RLS returns the exact spot only to the author and the matched partner
+      // RLS returns the exact spot only to the author and to people the author shared it with
       supabase.from('post_locations').select('lat, lng').eq('post_id', id).maybeSingle(),
     ])
     setPeople(Object.fromEntries((profiles ?? []).map((p) => [p.id, p])))
@@ -98,7 +99,7 @@ export default function PostDetail() {
   const partnerId = isRequester ? post.helper_id : post.requester_id
   const partner = partnerId ? people[partnerId] : undefined
   // a relay "ask" is carried by a chain of people, so it gets its own panel
-  const isRelay = post.category === 'relay' && post.type === 'ask' && post.dest_lat != null
+  const isRelay = post.category === 'relay' && post.type === 'ask' && post.has_dest
 
   return (
     <div className="page pb-8 md:pt-4">
@@ -203,9 +204,13 @@ export default function PostDetail() {
         </div>
         {!exact && (
           <p className="-mt-2 text-xs text-ink-500">
-            Exact spot is shared only with the matched partner.
+            {post.meet_label ? `Meeting point: ${post.meet_label}. ` : ''}
+            {isAuthor
+              ? 'Your exact spot is hidden from everyone.'
+              : 'The exact spot stays private until the person who posted shares it with you.'}
           </p>
         )}
+        {isAuthor && me && <SpotShare post={post} me={me} onChanged={load} />}
 
         {error && <Notice>{error}</Notice>}
 

@@ -72,8 +72,12 @@ export interface Post {
   hidden_at?: string | null // set when an admin hid it after a report
   // relay posts only: where the item must go
   dest_label: string
-  dest_lat: number | null
-  dest_lng: number | null
+  has_dest: boolean // the exact drop-off is in the vault, not on the post
+  // safety: who may accept, and the public place to meet
+  women_only: boolean
+  meet_label: string
+  meet_lat: number | null
+  meet_lng: number | null
 }
 
 // One hop of a Relay Chain (table relay_hops)

@@ -56,10 +56,15 @@ Deno.serve(withCors(async (req) => {
   if (!post || post.author_id !== auth.user.id) return json({ error: 'Relay not found' }, 404)
   if (post.category !== 'relay' || post.status !== 'open')
     return json({ error: 'Only an open relay can be planned' }, 400)
-  if (post.dest_lat == null || post.dest_lng == null)
-    return json({ error: 'Choose the drop-off first' }, 400)
-  const { data: loc } = await admin.from('post_locations').select('lat, lng').eq('post_id', post.id).single()
+  // the exact pickup and drop-off live in the vault (post_locations), never on the post itself
+  const { data: loc } = await admin
+    .from('post_locations')
+    .select('lat, lng, dest_lat, dest_lng')
+    .eq('post_id', post.id)
+    .single()
   if (!loc) return json({ error: 'Pickup spot missing' }, 400)
+  if (loc.dest_lat == null || loc.dest_lng == null)
+    return json({ error: 'Choose the drop-off first' }, 400)
 
   // circle members' trips today (daily routes, or one-off trips in the next 12 hours)
   const [{ data: members }, { data: declines }] = await Promise.all([
@@ -96,7 +101,7 @@ Deno.serve(withCors(async (req) => {
   }))
 
   const nowMin = minutesInDhaka(now)
-  const plan = planRelay({ lat: loc.lat, lng: loc.lng }, { lat: post.dest_lat, lng: post.dest_lng }, input, {
+  const plan = planRelay({ lat: loc.lat, lng: loc.lng }, { lat: loc.dest_lat, lng: loc.dest_lng }, input, {
     nowMin,
     startLabel: post.place_label || 'Pickup',
     endLabel: post.dest_label || 'Drop-off',
@@ -109,18 +114,17 @@ Deno.serve(withCors(async (req) => {
 
   // minutes after midnight (Dhaka) -> a real time today
   const at = (m: number) => new Date(now.getTime() + (m - nowMin) * 60_000).toISOString()
-  const last = plan.hops.length - 1
   const hops = plan.hops.map((h, i) => ({
     carrier_id: h.userId,
     name: h.name,
     pickup_label: h.pickupLabel,
-    // the item's own pickup and drop-off stay exact (the requester chose them); hand-over points
-    // between carriers come from private trips, so they are blurred
-    pickup_lat: i === 0 ? h.pickup.lat : blur(h.pickup.lat),
-    pickup_lng: i === 0 ? h.pickup.lng : blur(h.pickup.lng),
+    // every point stored on a hop is blurred to ~200 m: a carrier never learns an exact address
+    // (the exact pickup and drop-off stay in the vault until the requester shares them)
+    pickup_lat: blur(h.pickup.lat),
+    pickup_lng: blur(h.pickup.lng),
     drop_label: h.dropLabel,
-    drop_lat: i === last ? h.drop.lat : blur(h.drop.lat),
-    drop_lng: i === last ? h.drop.lng : blur(h.drop.lng),
+    drop_lat: blur(h.drop.lat),
+    drop_lng: blur(h.drop.lng),
     pickup_at: at(h.pickupMin),
     drop_at: at(h.dropMin),
   }))

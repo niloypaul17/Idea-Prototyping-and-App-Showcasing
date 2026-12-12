@@ -55,6 +55,8 @@ export default function NewPost() {
   const [error, setError] = useState('')
   const [listening, setListening] = useState(false)
   const [dest, setDest] = useState<Place | null>(null) // relay drop-off
+  const [meet, setMeet] = useState<Place | null>(null) // public place to meet (safer than a home address)
+  const [womenOnly, setWomenOnly] = useState(false) // only women helpers may accept
   // Quick scan sharing: null = follow the default (on for urgent / blood) until the person flips it
   const [shareNearby, setShareNearby] = useState<boolean | null>(null)
   const [lang, setLang] = useState<'bn-BD' | 'en-US'>('bn-BD')
@@ -137,6 +139,10 @@ export default function NewPost() {
       p_lng: spot.lng,
       p_ai_drafted: Boolean(aiNote),
       p_study_hint: card.study_hint || null,
+      p_women_only: womenOnly,
+      p_meet_label: meet?.label ?? '',
+      p_meet_lat: meet?.point.lat ?? null,
+      p_meet_lng: meet?.point.lng ?? null,
     })
     if (!error && card.category === 'relay' && dest) {
       // a relay also needs its drop-off; the chain is planned on the request page
@@ -395,8 +401,8 @@ export default function NewPost() {
                   Also show to people nearby outside my circle
                 </span>
                 <span className="block text-xs leading-4 text-ink-500">
-                  They find it with Quick scan. Your exact spot is still shared only with the person
-                  who helps.
+                  They find it with Quick scan. Your exact spot stays hidden; you choose if and when
+                  to share it.
                 </span>
               </span>
               <span
@@ -417,7 +423,7 @@ export default function NewPost() {
 
             <Field
               label="Where"
-              hint="Tap to move the pin. Others see a ~200 m area until someone accepts."
+              hint="Tap to move the pin. Others only ever see a ~200 m area, never your exact spot unless you share it."
             >
               <input
                 className={inputClass}
@@ -427,11 +433,31 @@ export default function NewPost() {
                 placeholder="AIUB library, 2nd floor"
               />
             </Field>
+            {looksLikeAddress(card.place) && (
+              <Notice tone="caution">
+                That looks like a full address. Everyone in the circle can read this line. Use a
+                landmark instead (for example “near the AIUB gate”).
+              </Notice>
+            )}
             {spot && (
               <div className="overflow-hidden rounded-2xl">
                 <MapView center={spot} zoom={17} pin={spot} onPick={setSpot} className="h-52" />
               </div>
             )}
+            {card.category !== 'relay' && (
+              <Field
+                label="Public meeting point (safer)"
+                hint="A gate, library or shop. Your helper can meet you there without ever seeing your home."
+              >
+                <PlaceSearch value={meet} onChange={setMeet} />
+              </Field>
+            )}
+            <SwitchRow
+              on={womenOnly}
+              onClick={() => setWomenOnly(!womenOnly)}
+              title="Women helpers only"
+              hint="Only women can accept this request. It is a filter, so still meet in a public place."
+            />
 
             <Button
               className="w-full"
@@ -450,5 +476,44 @@ export default function NewPost() {
         )}
       </div>
     </div>
+  )
+}
+
+// A request line that reads like a street address (house, flat, road numbers) is easy to misuse.
+const looksLikeAddress = (t: string) =>
+  /\b(?:house|flat|apt|apartment|room|road|rd|lane|block|holding)\b[^\n]{0,12}\d/i.test(t) ||
+  /\d+\s*(?:\/|,)?\s*[a-z]?\s*(?:road|rd|lane|street)\b/i.test(t)
+
+function SwitchRow({
+  on,
+  onClick,
+  title,
+  hint,
+}: {
+  on: boolean
+  onClick: () => void
+  title: string
+  hint: string
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={onClick}
+      className="flex w-full items-center gap-3 rounded-[12px] bg-ink-100/60 p-3 text-left"
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium text-ink-950">{title}</span>
+        <span className="block text-xs leading-4 text-ink-500">{hint}</span>
+      </span>
+      <span
+        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-accent' : 'bg-ink-300/60'}`}
+      >
+        <span
+          className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : ''}`}
+        />
+      </span>
+    </button>
   )
 }
