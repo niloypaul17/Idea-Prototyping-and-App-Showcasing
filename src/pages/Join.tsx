@@ -52,14 +52,14 @@ export default function Join() {
     <div className="mx-auto min-h-dvh w-full max-w-[480px] pb-10 md:pt-12">
       <Backdrop live={false} />
       <PageHeader
-        title={circles.length ? 'Circles' : 'Join a circle'}
-        subtitle="Help happens inside a circle: your campus, office, area or trip group"
+        title={circles.length ? 'Communities' : 'Join a community'}
+        subtitle="Help happens inside a community: your campus, office, area or trip group"
       />
       <div className="rise-in space-y-4 px-4">
         {error && <Notice>{error}</Notice>}
         <Card className="p-4">
           <form onSubmit={join} className="space-y-3">
-            <Field label="Circle code" hint="AIUB students: use AIUB26">
+            <Field label="Community code" hint="AIUB students: use AIUB26">
               <input
                 className={`${inputClass} font-mono uppercase tracking-widest`}
                 required
@@ -70,14 +70,14 @@ export default function Join() {
               />
             </Field>
             <Button type="submit" className="w-full" busy={busy === 'join'}>
-              Join circle
+              Join community
             </Button>
           </form>
         </Card>
 
         <Card className="p-4">
           <form onSubmit={create} className="space-y-3">
-            <p className="text-[15px] font-medium text-ink-950">Start a new circle</p>
+            <p className="text-[15px] font-medium text-ink-950">Start a new community</p>
             <Field label="Name">
               <input
                 className={inputClass}

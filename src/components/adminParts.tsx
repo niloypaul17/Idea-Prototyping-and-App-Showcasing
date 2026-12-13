@@ -207,7 +207,7 @@ export function ReportCard({
           title={confirm === 'hide' ? `Hide this ${what}?` : 'Dismiss the report?'}
           body={
             confirm === 'hide'
-              ? `Nobody else in the circle will see it. ${r.kind === 'post' ? 'An open request is closed too. ' : ''}Its author still sees it, marked as hidden.`
+              ? `Nobody else in the community will see it. ${r.kind === 'post' ? 'An open request is closed too. ' : ''}Its author still sees it, marked as hidden.`
               : 'It stays as it is, and the report is closed.'
           }
           action={confirm === 'hide' ? 'Hide' : 'Dismiss'}

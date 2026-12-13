@@ -176,7 +176,7 @@ export default function NewPost() {
     <div className="page md:pt-4">
       <PageHeader
         title="Ask for help"
-        subtitle={`In ${circle?.name ?? 'your circle'} · asking is always free`}
+        subtitle={`In ${circle?.name ?? 'your community'} · asking is always free`}
       />
 
       <div className="rise-in space-y-4 px-4 pb-8">
@@ -389,7 +389,7 @@ export default function NewPost() {
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-ink-950">
-                  Also show to people nearby outside my circle
+                  Also show to people nearby outside my community
                 </span>
                 <span className="block text-xs leading-4 text-ink-500">
                   They find it with Quick scan. Your exact spot stays hidden; you choose if and when
@@ -426,7 +426,7 @@ export default function NewPost() {
             </Field>
             {looksLikeAddress(card.place) && (
               <Notice tone="caution">
-                That looks like a full address. Everyone in the circle can read this line. Use a
+                That looks like a full address. Everyone in the community can read this line. Use a
                 landmark instead (for example “near the AIUB gate”).
               </Notice>
             )}
@@ -461,7 +461,7 @@ export default function NewPost() {
                 (card.category === 'relay' && !dest)
               }
             >
-              Post to {circle?.name ?? 'circle'}
+              Post to {circle?.name ?? 'community'}
             </Button>
           </Card>
         )}

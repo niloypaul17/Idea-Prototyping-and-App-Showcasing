@@ -199,7 +199,7 @@ function EmailSheet({
   }
 
   const titles: Record<Step, [string, string]> = {
-    signin: ['Sign in with email', 'Welcome back to your circles.'],
+    signin: ['Sign in with email', 'Welcome back to your communities.'],
     signup: ['Create your account', 'Helping earns Shabash points and trust. A university email gets the verified badge.'],
     forgot: ['Forgot your password?', 'Write your account email. We will send you a 6-digit code.'],
     'code-signup': ['Confirm your email', ''],

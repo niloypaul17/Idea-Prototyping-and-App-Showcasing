@@ -56,7 +56,7 @@ export function NowTiles() {
         </span>
         <span className="min-w-0">
           <span className="block text-[15px] font-semibold text-ink-950">Quick scan</span>
-          <span className="block truncate text-xs text-ink-500">Help nearby, any circle</span>
+          <span className="block truncate text-xs text-ink-500">Help nearby, any community</span>
         </span>
       </Link>
     </div>

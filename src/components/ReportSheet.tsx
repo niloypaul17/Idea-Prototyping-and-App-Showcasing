@@ -132,7 +132,7 @@ function ReportSheet({
           <p className="text-[15px] leading-6 text-ink-700">
             {kind === 'user' || kind === 'tour' || kind === 'listing'
               ? "Haatmilao's admins will look at it."
-              : "The circle's admins will look at it."}{' '}
+              : "The community's admins will look at it."}{' '}
             They see only what you reported, never your chats.
             {block && ` You won't see ${first}'s posts any more.`}
           </p>

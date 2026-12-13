@@ -82,7 +82,7 @@ export default function Settings() {
               <p className="text-sm text-ink-900">Email</p>
               <p className="truncate text-xs text-ink-500">{session?.user.email}</p>
             </div>
-            <Row to="/join" icon={Users} label="Circles">
+            <Row to="/join" icon={Users} label="Communities">
               {circles.length} joined{circle && ' · invite code '}
               {circle && <span className="font-mono">{circle.code}</span>}
             </Row>

@@ -149,9 +149,9 @@ export default function AdminPerson() {
           )}
         </Section>
 
-        <Section title="Circles">
+        <Section title="Communities">
           {page.circles.length === 0 ? (
-            <p className="px-4 py-3.5 text-sm text-ink-500">Not in any circle</p>
+            <p className="px-4 py-3.5 text-sm text-ink-500">Not in any community</p>
           ) : (
             page.circles.map((c) => (
               <Link
@@ -190,7 +190,7 @@ export default function AdminPerson() {
           }
           body={
             ask === 'ban'
-              ? 'They can still sign in, but only see that the account is deactivated, the reason, and a box to write to you. Their open requests close. Their circle and tour roles stay. You can reactivate them later.'
+              ? 'They can still sign in, but only see that the account is deactivated, the reason, and a box to write to you. Their open requests close. Their community and tour roles stay. You can reactivate them later.'
               : ask === 'remove'
                 ? 'Their account, profile, posts, chats and files are deleted for good. This can\'t be undone.'
                 : 'They can use Haatmilao again. Their closed requests stay closed.'

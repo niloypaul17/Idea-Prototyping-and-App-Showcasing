@@ -24,8 +24,8 @@ import {
   type AdminReport,
 } from '../components/adminParts'
 
-type Tab = 'overview' | 'inbox' | 'people' | 'circles' | 'reports' | 'games' | 'uploads'
-const TABS: Tab[] = ['overview', 'inbox', 'people', 'circles', 'reports', 'games', 'uploads']
+type Tab = 'overview' | 'inbox' | 'people' | 'communities' | 'reports' | 'games' | 'uploads'
+const TABS: Tab[] = ['overview', 'inbox', 'people', 'communities', 'reports', 'games', 'uploads']
 
 interface Overview {
   people: number
@@ -69,7 +69,7 @@ export default function Admin() {
             { id: 'overview', label: 'Overview' },
             { id: 'inbox', label: 'Inbox', count: inbox ? inbox.appeals + inbox.ai_flags : undefined },
             { id: 'people', label: 'People' },
-            { id: 'circles', label: 'Circles' },
+            { id: 'communities', label: 'Communities' },
             { id: 'reports', label: 'Reports', count: overview?.open_reports },
             { id: 'games', label: 'Games' },
             { id: 'uploads', label: 'Game uploads' },
@@ -78,7 +78,7 @@ export default function Admin() {
         {tab === 'overview' && <OverviewTab overview={overview} />}
         {tab === 'inbox' && <AdminInbox />}
         {tab === 'people' && <People />}
-        {tab === 'circles' && <Circles onChange={loadOverview} />}
+        {tab === 'communities' && <Circles onChange={loadOverview} />}
         {tab === 'reports' && <Reports onChange={loadOverview} />}
         {tab === 'games' && <GamesWatch />}
         {tab === 'uploads' && <GameReview />}
@@ -93,7 +93,7 @@ function OverviewTab({ overview }: { overview: Overview | null }) {
     <>
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <NumberTile value={overview.people} label="People" />
-        <NumberTile value={overview.circles} label="Circles" />
+        <NumberTile value={overview.circles} label="Communities" />
         <NumberTile value={overview.open_posts} label="Open requests" />
         <NumberTile value={overview.helps_done} label="Helps done" />
         <NumberTile value={overview.credits_moved} label="Shabash points earned" />
@@ -245,7 +245,7 @@ function People() {
                   )}
                 </p>
                 <p className="truncate text-xs text-ink-500">
-                  {plural(p.circles, 'circle')} · {plural(p.posts, 'post')} · helped {p.helps_given}
+                  {plural(p.circles, 'community')} · {plural(p.posts, 'post')} · helped {p.helps_given}
                   {p.rating != null && ` · rated ${p.rating}`}
                 </p>
               </div>
@@ -335,8 +335,8 @@ function Circles({ onChange }: { onChange: () => void }) {
       {remove && (
         <ConfirmSheet
           title={`Delete ${remove.name}?`}
-          body="The circle, its members list, requests and reports are deleted for good. Refused while someone is in the middle of a help there."
-          action="Delete circle"
+          body="The community, its members list, requests and reports are deleted for good. Refused while someone is in the middle of a help there."
+          action="Delete community"
           danger
           ready={typed.trim() === remove.name}
           run={async () => supabase.rpc('admin_delete_circle', { p_circle: remove.id })}
@@ -374,7 +374,7 @@ function Reports({ onChange }: { onChange: () => void }) {
   if (rows.length === 0)
     return (
       <Card>
-        <EmptyState title="No open reports">Reports from every circle show up here.</EmptyState>
+        <EmptyState title="No open reports">Reports from every community show up here.</EmptyState>
       </Card>
     )
   return (

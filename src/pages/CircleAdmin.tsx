@@ -58,8 +58,8 @@ export default function CircleAdmin() {
   return (
     <div className="page-wide pb-8 md:pt-4">
       <AdminHeader
-        title={name ? `Manage ${name}` : 'Manage circle'}
-        subtitle="You keep this circle safe and useful"
+        title={name ? `Manage ${name}` : 'Manage community'}
+        subtitle="You keep this community safe and useful"
       />
       <div className="rise-in space-y-4 px-4">
         {stats ? (
@@ -82,7 +82,7 @@ export default function CircleAdmin() {
         )}
 
         <Tabs
-          label="Circle admin sections"
+          label="Community admin sections"
           value={tab}
           onChange={setTab}
           tabs={[
@@ -118,7 +118,7 @@ function Reports({ circleId, onChange }: { circleId: string; onChange: () => voi
     return (
       <Card>
         <EmptyState title="No reports">
-          When someone in this circle reports a request, message or question, it shows up here.
+          When someone in this community reports a request, message or question, it shows up here.
         </EmptyState>
       </Card>
     )
@@ -267,8 +267,8 @@ function MemberSheet({
           {toAdmin
             ? 'An admin handles reports, manages members and posts announcements.'
             : self
-              ? 'Stepping down keeps you in the circle as a member.'
-              : 'They stay in the circle but can no longer manage it.'}
+              ? 'Stepping down keeps you in the community as a member.'
+              : 'They stay in the community but can no longer manage it.'}
         </div>
         {error && <Notice>{error}</Notice>}
         <Button className="w-full" kind="secondary" busy={busy === 'role'} onClick={() => run('role')}>
@@ -277,7 +277,7 @@ function MemberSheet({
         {!self && (
           <>
             <Button className="w-full" kind="danger" busy={busy === 'remove'} onClick={() => run('remove')}>
-              Remove from the circle
+              Remove from the community
             </Button>
             <p className="text-xs leading-5 text-ink-500">
               Removed people can join again with the code. For something serious, report the person so

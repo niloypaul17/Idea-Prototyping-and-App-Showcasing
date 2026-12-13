@@ -20,7 +20,7 @@ export const TRUST_UNLOCKS = [
   'Ask for help and help others.',
   'Share your exact spot with a helper.',
   'Carry items in Relay Chain.',
-  'Vouched by the admins; helps keep the circle safe.',
+  'Vouched by the admins; helps keep the community safe.',
 ]
 
 export type TrustProgress = {
@@ -37,7 +37,7 @@ export type TrustProgress = {
 /** One plain sentence about the next step. */
 export function nextStep(p: TrustProgress): string {
   if (p.struck) return 'Your trust is paused while the admins look at a report. Write to us from Contact if you need help.'
-  if (p.level >= 3) return 'You are a Guardian. Thank you for keeping this circle safe.'
+  if (p.level >= 3) return 'You are a Guardian. Thank you for keeping this community safe.'
   if (p.level >= 2) return 'You can carry items in Relay Chain. Keep helping and being kind.'
   if (p.level < 1) return 'Help someone once, or sign up with a university email, to become Known.'
   const todo: string[] = []

@@ -64,7 +64,7 @@ export function Suspended() {
           Your account is deactivated
         </h1>
         <p className="mt-2 text-center text-[15px] leading-6 text-ink-700">
-          Haatmilao's admins paused it to keep the people in your circles safe.
+          Haatmilao's admins paused it to keep the people in your communities safe.
         </p>
         {reason && (
           <p className="mt-3 rounded-[12px] bg-ink-100/60 px-3 py-2.5 text-sm leading-5 text-ink-900">Reason: {reason}</p>

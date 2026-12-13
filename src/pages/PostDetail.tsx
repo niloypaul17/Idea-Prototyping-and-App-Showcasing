@@ -34,7 +34,7 @@ export default function PostDetail() {
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('posts').select('*').eq('id', id).single()
     if (error || !data) {
-      setError('This request is not available. It may be in a circle you have not joined.')
+      setError('This request is not available. It may be in a community you have not joined.')
       setLoading(false)
       return
     }
@@ -352,7 +352,7 @@ function Suggestions({ postId }: { postId: string }) {
         <Spinner label="Matching" />
       ) : rows.length === 0 ? (
         <p className="mt-3 text-sm leading-5 text-ink-500">
-          No one on the way yet. Your request is live for your circle and for people passing by.
+          No one on the way yet. Your request is live for your community and for people passing by.
         </p>
       ) : (
         <ul className="mt-3 space-y-3">

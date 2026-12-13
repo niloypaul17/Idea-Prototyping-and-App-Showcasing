@@ -74,7 +74,7 @@ export default function Terms() {
         <li>React, React Router, Supabase JS (MIT), Leaflet (BSD), React Leaflet (Hippocratic License 2.1), lucide icons (ISC), jsQR (Apache 2.0), qrcode, web-push and browser-image-compression (MIT).</li>
         <li>Fonts: Inter Tight and JetBrains Mono (SIL Open Font License).</li>
         <li>Map data © OpenStreetMap contributors (ODbL), map style © CARTO. Sustainable Development Goal colours and numbers belong to the United Nations and are shown for information only.</li>
-        <li>The Haatmilao name, logo and icons are our own. "AIUB Campus" is a sample circle; Haatmilao is not run by or for any university.</li>
+        <li>The Haatmilao name, logo and icons are our own. "AIUB Campus" is a sample community; Haatmilao is not run by or for any university.</li>
       </Part>
 
       <Part title="Questions">

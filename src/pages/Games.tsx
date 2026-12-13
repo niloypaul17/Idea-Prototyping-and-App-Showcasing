@@ -187,7 +187,7 @@ function Leaderboard() {
             value={circleId}
             onChange={(e) => setCircleId(e.target.value)}
             className="ml-auto h-8 max-w-[160px] rounded-[8px] bg-surface/70 px-2 text-[13px] text-ink-700"
-            aria-label="Circle"
+            aria-label="Community"
           >
             {circles.map((c) => (
               <option key={c.id} value={c.id}>

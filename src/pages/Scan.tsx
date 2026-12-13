@@ -110,7 +110,7 @@ export default function Scan() {
                   key={post.id}
                   post={post}
                   distance={distance}
-                  tag={mine.has(post.circle_id) ? undefined : 'Outside your circles'}
+                  tag={mine.has(post.circle_id) ? undefined : 'Outside your communities'}
                 />
               ))}
             </div>

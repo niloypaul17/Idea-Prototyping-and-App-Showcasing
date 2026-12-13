@@ -179,7 +179,7 @@ export default function Dashboard() {
         </h1>
       </header>
 
-      {/* a notice from Haatmilao's admins and my circle's newest announcement, if any */}
+      {/* a notice from Haatmilao's admins and my community's newest announcement, if any */}
       <Notices />
 
       {/* mobile (and city) still missing: added later in Settings (owner, 7 Dec) */}

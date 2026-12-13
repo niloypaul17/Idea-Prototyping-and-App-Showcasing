@@ -1,7 +1,7 @@
 # Haatmilao features (generated from the first AI prompt, then edited by hand)
 
 ## circles: Circles
-Circles: join with a code; posts are seen only inside your circle.
+Communities: join with a code; posts are seen only inside your community.
 
 ## ask: Ask
 Ask (the + button): write what you need in any language; the AI writer turns it into a request card (category, time, Shabash points). You can also post an offer ("I can help").
@@ -19,7 +19,7 @@ Home (the first screen, /): a colourful "Daily games" card, two big buttons "Act
 Streak (top of Home; the full 12-week history and best run are on the Shabash points page; the same number on the Games page): there is ONE streak for helping and games. A day counts if you helped someone or won at least one daily game. From the 3rd day in a row, every day you help gives +1 Shabash points (games alone never give this one); helping on 5 days in a week (Monday to Sunday) gives +2. Paid automatically.
 
 ## nearby: Nearby
-Nearby (/nearby): map and list of open requests in your circle, with filters. My way: save your trip (from, to, time, how you travel) to see requests on your route; people asking get matched with helpers already passing by.
+Nearby (/nearby): map and list of open requests in your community, with filters. My way: save your trip (from, to, time, how you travel) to see requests on your route; people asking get matched with helpers already passing by.
 
 ## relay-chain: Relay Chain
 Relay Chain: send an item across the city. Ask with category Relay and fill "Deliver to"; on the request page tap "Plan the relay": up to 3 people already travelling carry it part of the way each, with a QR hand-over at every step. Only Trusted people carry. The asker describes the item and adds a photo (no cash, phones, documents, medicine or jewellery; worth up to 1,500 taka), every hand-over needs a photo, and anyone in the relay can freeze it if something is wrong. Haatmilao cannot get stolen things back.

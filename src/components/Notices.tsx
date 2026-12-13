@@ -20,7 +20,7 @@ interface Item {
   id: string
   body: string
   created_at: string
-  from: 'app' | 'circle'
+  from: 'app' | 'community'
 }
 
 export function Notices() {
@@ -47,7 +47,7 @@ export function Notices() {
       setItems(
         [
           ...(app.data ?? []).map((x) => ({ ...x, from: 'app' as const })),
-          ...(ann.data ?? []).map((x) => ({ ...x, from: 'circle' as const })),
+          ...(ann.data ?? []).map((x) => ({ ...x, from: 'community' as const })),
         ].filter((x) => !closed.includes(x.id)),
       )
     })
@@ -73,7 +73,7 @@ export function Notices() {
             </span>
             <div className="min-w-0 flex-1 py-0.5">
               <p className="text-xs text-ink-500">
-                {n.from === 'app' ? 'From Haatmilao' : `${circle?.name ?? 'Your circle'} admins`} ·{' '}
+                {n.from === 'app' ? 'From Haatmilao' : `${circle?.name ?? 'Your community'} admins`} ·{' '}
                 {timeAgo(n.created_at)}
               </p>
               <p className="text-[15px] leading-6 text-ink-950">{n.body}</p>

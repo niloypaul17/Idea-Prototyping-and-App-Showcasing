@@ -16,7 +16,7 @@ export function PostCard({
   post: Post
   distance?: number
   onTheWay?: { eta: number }
-  tag?: string // a small note in the top line, e.g. "Outside your circles" (Quick scan)
+  tag?: string // a small note in the top line, e.g. "Outside your communities" (Quick scan)
 }) {
   const cat = CATEGORIES[post.category]
   const Icon = cat.icon

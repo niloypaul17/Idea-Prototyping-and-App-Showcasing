@@ -158,7 +158,7 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
           <div className="mt-3 space-y-2.5">
             {twins === null ? null : twins.length === 0 ? (
               <p className="text-sm leading-5 text-ink-500">
-                No twins yet. When someone in your circle makes the same trip within 20 minutes of
+                No twins yet. When someone in your community makes the same trip within 20 minutes of
                 you, they show up here.
               </p>
             ) : (
