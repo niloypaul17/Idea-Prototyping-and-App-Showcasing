@@ -189,7 +189,7 @@ function MorePop({ onClose }: { onClose: () => void }) {
     <>
       <div
         role="menu"
-        className="more-pop absolute bottom-[calc(100%+12px)] right-0 z-[1002] w-48 rounded-[16px] border border-ink-900/10 bg-surface p-1.5 shadow-[0_14px_36px_-10px_rgb(0_0_0/0.4)]"
+        className="more-pop absolute bottom-[calc(100%+12px)] right-0 z-[1002] w-48 rounded-[16px] p-1.5"
       >
         {MORE_QUICK.map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to} role="menuitem" className={row}>
