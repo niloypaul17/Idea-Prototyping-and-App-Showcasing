@@ -3,7 +3,7 @@
 // icon to open it; drag sideways to spin the ring (a drag never counts as a tap).
 import { useEffect, useRef, type PointerEvent } from 'react'
 import { Link } from 'react-router'
-import { BriefcaseBusiness, Dices, Gamepad2, HeartHandshake, History, Mountain, Route, ScanLine, Settings, Timer, User, Users, Wallet } from 'lucide-react'
+import { BriefcaseBusiness, Dices, Gamepad2, HeartHandshake, History, Mountain, ScanLine, User, Wallet } from 'lucide-react'
 import { AiGlyph } from './NowGlyphs'
 import { LogoAssemble } from './LogoAssemble'
 import { openAssistant } from './Assistant'
@@ -21,11 +21,7 @@ const PARTS: Part[] = [
   { label: 'Points', icon: Wallet, to: '/wallet' },
   { label: 'History', icon: History, to: '/history' },
   { label: 'Scan', icon: ScanLine, to: '/scan' },
-  { label: 'My way', icon: Route, to: '/route' },
-  { label: 'Spare', icon: Timer, to: '/spare' },
-  { label: 'Active', icon: Users, to: '/active' },
   { label: 'Profile', icon: User, to: '/me' },
-  { label: 'Settings', icon: Settings, to: '/settings' },
 ]
 const DEG_PER_S = 10 // steady turn
 
@@ -54,7 +50,7 @@ export function HomeRing() {
         s.angle -= s.speed * dt
         s.speed += (DEG_PER_S - s.speed) * (1 - Math.pow(0.15, dt)) // coasts back to the steady turn
       }
-      const r = orbitRadius(window.innerWidth) * 0.86
+      const r = orbitRadius(window.innerWidth) * 0.95
       stage.current?.style.setProperty('--orbit-r', `${r}px`)
       icons.current.forEach((el, i) => {
         if (!el) return
@@ -95,12 +91,12 @@ export function HomeRing() {
     st.current.moved = false
   }
 
-  const r0 = orbitRadius(typeof window === 'undefined' ? 390 : window.innerWidth) * 0.86
+  const r0 = orbitRadius(typeof window === 'undefined' ? 390 : window.innerWidth) * 0.95
   return (
     <div
       ref={stage}
       className="orbit-stage orbit-live"
-      style={{ height: 'clamp(168px, 42vw, 210px)', ['--orbit-r' as string]: `${r0}px` }}
+      style={{ height: 'clamp(176px, 46vw, 220px)', ['--orbit-r' as string]: `${r0}px` }}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
