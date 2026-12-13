@@ -14,7 +14,8 @@ import {
   Dices,
   MapPinned,
   Mountain,
-  Route,
+  BriefcaseBusiness,
+  Gamepad2,
   Plus,
   ScanLine,
   Users,
@@ -32,15 +33,16 @@ import { Card } from '../components/ui'
 import type { Post } from '../types'
 import { FinishDetails } from '../components/FinishDetails'
 
+// quick buttons cover the whole community: make something in each part, or look around
 const QUICK = [
   { to: '/new', label: 'Ask', icon: Plus },
+  { to: '/games/new', label: 'Add game', icon: Gamepad2 },
+  { to: '/tours/new', label: 'Plan tour', icon: Mountain },
+  { to: '/opportunities/new', label: 'Post job', icon: BriefcaseBusiness },
+  { to: '/games/daily', label: 'Daily games', icon: Dices },
   { to: '/scan', label: 'Scan', icon: ScanLine },
   { to: '/active', label: 'Active', icon: Users },
-  { to: '/spare', label: 'Spare', icon: Clock3 },
-  { to: '/games/daily', label: 'Daily games', icon: Dices },
-  { to: '/tours', label: 'Tours', icon: Mountain },
   { to: TO_LET, label: 'To-let', icon: Building2 },
-  { to: '/route', label: 'My way', icon: Route },
 ]
 
 // "Good morning" etc. in Dhaka time

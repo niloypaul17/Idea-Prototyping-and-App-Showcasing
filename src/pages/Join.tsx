@@ -53,7 +53,7 @@ export default function Join() {
       <Backdrop live={false} />
       <PageHeader
         title={circles.length ? 'Communities' : 'Join a community'}
-        subtitle="Help happens inside a community: your campus, office, area or trip group"
+        subtitle="Help, games, tours and jobs all happen inside a community: your campus, office, area or trip group"
       />
       <div className="rise-in space-y-4 px-4">
         {error && <Notice>{error}</Notice>}

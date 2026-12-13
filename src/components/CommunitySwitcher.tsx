@@ -63,7 +63,7 @@ export function CommunitySwitcher({ className = '' }: { className?: string }) {
               top: (at?.bottom ?? 60) + 4,
               left: Math.max(8, Math.min(at?.left ?? 8, window.innerWidth - 264)),
             }}
-            className="glass-strong fixed z-[1100] w-64 max-w-[80vw] rounded-[14px] p-1.5"
+            className="glass-strong fixed z-[1400] w-64 max-w-[80vw] rounded-[14px] p-1.5"
           >
             {circles.map((c) => (
               <li key={c.id}>

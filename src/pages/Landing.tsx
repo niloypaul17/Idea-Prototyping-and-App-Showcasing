@@ -164,13 +164,24 @@ function WelcomeBody({
             <div data-hero-logo="">
               <LogoAssemble key={logoRun} size={56} className="lg:items-start" />
             </div>
-            <h1 className="leave-fade rise-in mt-4 text-[28px] font-semibold leading-[34px] tracking-tight text-ink-950 [animation-delay:300ms] lg:mt-6 lg:text-[50px] lg:leading-[54px]">
+            <p className="leave-fade rise-in mt-4 text-[13px] font-medium text-accent-strong [animation-delay:260ms] lg:mt-6">
+              হাত মেলাও · a community app
+            </p>
+            <h1 className="leave-fade rise-in mt-1 text-[28px] font-semibold leading-[34px] tracking-tight text-ink-950 [animation-delay:300ms] lg:mt-6 lg:text-[50px] lg:leading-[54px]">
               Your community, in one app
             </h1>
             <p className="leave-fade rise-in mx-auto mt-2 max-w-[340px] text-[15px] leading-[22px] text-ink-700 [animation-delay:380ms] lg:mx-0 lg:mt-4 lg:max-w-[480px] lg:text-[18px] lg:leading-7">
               Help each other, play and share games, plan tours, find jobs and rooms. Say thanks
               with Shabash points, never money.
             </p>
+            {/* the kinds of community, so it is clear who the app is for */}
+            <ul className="leave-fade rise-in mt-4 flex flex-wrap justify-center gap-1.5 [animation-delay:440ms] lg:justify-start" aria-label="Kinds of community">
+              {['Campus', 'Office', 'Neighbourhood', 'Tour group', 'Club'].map((c) => (
+                <li key={c} className="glass rounded-md px-2.5 py-1 text-[12px] font-medium text-ink-700">
+                  {c}
+                </li>
+              ))}
+            </ul>
             {/* laptop: the three steps under the headline */}
             <Steps className="leave-fade hidden lg:mt-10 lg:grid lg:max-w-[520px]" />
           </section>

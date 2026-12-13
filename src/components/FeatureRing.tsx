@@ -340,10 +340,17 @@ export function FeatureRing({
               {/* ring-face carries the look; it is zoomed down on small screens (welcome.css) */}
               <div className="ring-face">
                 <div className="flex items-center gap-2">
-                  <span className="flex size-7 items-center justify-center rounded-lg bg-accent-tint text-accent-strong">
-                    <Icon size={16} strokeWidth={1.75} />
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-tint text-[13px] font-semibold text-accent-strong">
+                    {f.by[0][0]}
                   </span>
-                  <span className="text-[12px] font-medium text-ink-700">{f.label}</span>
+                  <span className="min-w-0 leading-4">
+                    <span className="block truncate text-[12px] font-semibold text-ink-950">{f.by[0]}</span>
+                    <span className="block truncate text-[11px] text-ink-500">in {f.by[1]}</span>
+                  </span>
+                  <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-md bg-ink-100 px-1.5 py-1 text-[11px] font-medium text-ink-700">
+                    <Icon size={12} strokeWidth={1.75} />
+                    {f.label}
+                  </span>
                   {f.soon && (
                     <span className="ml-auto rounded-md bg-ink-100 px-2 py-0.5 text-[11px] text-ink-500">
                       Coming soon
