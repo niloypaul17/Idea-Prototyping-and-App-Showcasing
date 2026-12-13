@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { LocateFixed, Plus, Timer } from 'lucide-react'
+import { LocateFixed, Plus } from 'lucide-react'
 import { useSession } from '../hooks/useSession'
 import { useOpenPosts } from '../hooks/usePosts'
 import { useLocation } from '../hooks/useLocation'
@@ -67,13 +67,6 @@ export default function Home() {
         </div>
         <div className="flex shrink-0 items-center gap-2.5">
           <span className="hidden text-xs tabular-nums text-ink-500 sm:inline">{posts.length} open</span>
-          {/* Spare Minutes: "I have 15 minutes here" -> asks that fit, quick place questions */}
-          <Link
-            to="/spare"
-            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-accent-tint px-3 text-[13px] font-medium text-accent-strong"
-          >
-            <Timer size={15} strokeWidth={1.9} /> Spare minutes
-          </Link>
           {/* asking and helping live together on this screen */}
           <Link to="/new" className="btn-primary h-9 rounded-[10px] px-3 text-[13px]">
             <Plus size={15} strokeWidth={1.9} /> Ask
