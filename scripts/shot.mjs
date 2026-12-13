@@ -65,6 +65,11 @@ if (/\/(login|welcome)/.test(url))
 await page.waitForTimeout(2500)
 if (selector) await page.locator(selector).first().scrollIntoViewIfNeeded()
 await page.waitForTimeout(800)
+if (process.env.SHOT_CLICK) {
+  // SHOT_CLICK="Open menu": click the button with that label first (e.g. to shoot the side bar)
+  await page.getByRole('button', { name: process.env.SHOT_CLICK }).first().click()
+  await page.waitForTimeout(900)
+}
 if (process.env.SHOT_SCROLLING) {
   // keep scrolling down in small steps and shoot before the bar's "stopped scrolling" timer runs out
   for (let i = 0; i < 12; i++) {

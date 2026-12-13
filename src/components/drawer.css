@@ -4,7 +4,7 @@
   position: fixed;
   inset: 0;
   z-index: 1250;
-  background: rgb(0 0 0 / 0.25);
+  background: rgb(0 0 0 / 0.16);
   animation: drawer-fade 0.28s ease both;
 }
 .drawer {
@@ -48,4 +48,8 @@
   .drawer {
     animation-duration: 0.12s;
   }
+}
+/* light theme: brighter, clearer glass so the panel never looks grey or misty */
+html:not([data-theme='dark']) .drawer {
+  background: rgb(255 255 255 / 0.8);
 }
