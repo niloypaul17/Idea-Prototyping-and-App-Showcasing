@@ -130,6 +130,7 @@ export async function openTour(tourId: string, userId: string): Promise<TourLock
   const device = await myDevice(userId)
   const keys = new Map<number, CryptoKey>()
   let current: number | null = null
+  let stuckSince = 0 // when this phone first found it had no key for the current version
 
   async function loadMine() {
     const { data } = await supabase
@@ -185,6 +186,30 @@ export async function openTour(tourId: string, userId: string): Promise<TourLock
       }
     }
     current = tour && keys.has(tour.key_version) ? tour.key_version : null
+    if (current === null && tour && tour.key_version > 0) {
+      // No key for this phone and nobody has shared one yet. Give a member 3 s to share, then make a
+      // fresh key ourselves (shared with every member's device below), so nobody waits for someone else.
+      stuckSince ||= Date.now()
+      if (Date.now() - stuckSince > 3000) {
+        await supabase.rpc('request_tour_key_rotation', { p_tour: tourId })
+        const { data: won } = await supabase.rpc('claim_tour_key', { p_tour: tourId, p_device: device.id })
+        if (typeof won === 'number') {
+          const k = await subtle().generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt'])
+          keys.set(won, k)
+          await supabase.rpc('share_tour_key', {
+            p_tour: tourId,
+            p_by: device.id,
+            p_rows: [{ version: won, device_id: device.id, wrapped: await wrapFor(device, device.publicKey, k) }],
+          })
+          current = won
+          stuckSince = 0
+        } else {
+          await loadMine() // someone else won: their key is on its way to us
+          const again = await supabase.from('tours').select('key_version').eq('id', tourId).single()
+          current = again.data && keys.has(again.data.key_version) ? again.data.key_version : null
+        }
+      }
+    } else stuckSince = 0
     await shareMissing()
   }
 

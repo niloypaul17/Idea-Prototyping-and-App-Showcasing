@@ -29,7 +29,6 @@ import {
   Camera,
   ChevronRight,
   FileText,
-  ImagePlus,
   Mic,
   Phone,
   Pin,
@@ -685,6 +684,11 @@ export function TourChat({
   function tray(a: TrayAction) {
     setPanel('')
     if (a === 'poll') return setMakingPoll(true)
+    if (a === 'photo') return photoRef.current?.click()
+    if (a === 'hd') {
+      localStorage.setItem('tourPhotoHd', hd ? '0' : '1')
+      return setHd(!hd)
+    }
     if (a === 'code' || a === 'share' || a === 'games' || a === 'tickets') return onTray(a)
     if (a === 'pinned') return onOpen('pinned')
     if (a === 'ticket') {
@@ -904,7 +908,7 @@ export function TourChat({
           <p className={`chat-note ${error || lockError ? 'is-error' : ''}`} role={error || lockError ? 'alert' : undefined}>
             {lockError ||
               error ||
-              (!lock ? 'Unlocking the chat…' : "Waiting for the chat key. Another member's phone shares it the next time they open this tour.")}
+              (!lock ? 'Unlocking the chat…' : 'Setting up your private key. This takes a few seconds.')}
             {error && (
               <button type="button" aria-label="Close" onClick={() => setError('')}>
                 <X size={14} />
@@ -970,7 +974,7 @@ export function TourChat({
             )}
             {busy && busy !== 'text' && <p className="chat-note">Locking and sending…</p>}
 
-            {panel === 'tray' && <ChatTray onPick={tray} pinnedCount={pins.length} canSend={canSend} />}
+            {panel === 'tray' && <ChatTray onPick={tray} pinnedCount={pins.length} canSend={canSend} hd={hd} />}
             {makingPoll && <PollMaker onCreate={sendPoll} onClose={() => setMakingPoll(false)} />}
             {panel === 'emoji' && <EmojiPicker onPick={typeIn} />}
 
@@ -1004,21 +1008,6 @@ export function TourChat({
                     <button type="button" className="chat-tool" aria-label="Take a photo" disabled={!canSend || Boolean(busy)} onClick={() => cameraRef.current?.click()}>
                       <Camera size={21} strokeWidth={1.8} />
                     </button>
-                    <button type="button" className="chat-tool" aria-label="Send a photo" disabled={!canSend || Boolean(busy)} onClick={() => photoRef.current?.click()}>
-                      <ImagePlus size={21} strokeWidth={1.8} />
-                    </button>
-                    <button
-                      type="button"
-                      className="chat-tool text-[11px] font-semibold"
-                      aria-label={hd ? 'Photos are sent in full quality. Tap to send smaller photos' : 'Photos are sent smaller. Tap to send full quality'}
-                      aria-pressed={hd}
-                      onClick={() => {
-                        localStorage.setItem('tourPhotoHd', hd ? '0' : '1')
-                        setHd(!hd)
-                      }}
-                    >
-                      {hd ? 'HD' : 'SD'}
-                    </button>
                     <button type="button" className="chat-tool" aria-label="Record a voice note" disabled={!canSend || Boolean(busy)} onClick={() => void record()}>
                       <Mic size={21} strokeWidth={1.8} />
                     </button>
@@ -1037,7 +1026,7 @@ export function TourChat({
                     onFocus={() => setPanel((p) => (p === 'emoji' ? p : ''))}
                     onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
                     onKeyDown={onKey}
-                    placeholder={canSend ? 'Message' : 'Waiting for the chat key…'}
+                    placeholder={canSend ? 'Message' : 'Setting up the chat…'}
                     aria-label="Message"
                     enterKeyHint="send"
                     className="chat-input"
@@ -1161,7 +1150,7 @@ export function useTourLock(tourId: string, me: string, memberCount: number) {
   useEffect(() => {
     if (!lock) return
     void lock.sync().then(() => setTick((t) => t + 1))
-    const t = window.setInterval(() => void lock.sync().then(() => setTick((x) => x + 1)), lock.version ? 10_000 : 5_000)
+    const t = window.setInterval(() => void lock.sync().then(() => setTick((x) => x + 1)), lock.version ? 10_000 : 3_000)
     return () => window.clearInterval(t)
   }, [lock, memberCount, lock?.version])
   return { lock, error, tick }

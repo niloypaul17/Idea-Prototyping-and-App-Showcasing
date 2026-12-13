@@ -6,6 +6,8 @@ import {
   CheckSquare,
   FileText,
   FolderOpen,
+  ImagePlus,
+  ImageUpscale,
   Gamepad2,
   KeyRound,
   Map as MapIcon,
@@ -32,6 +34,8 @@ export type TrayAction =
   | 'tickets'
   | 'document'
   | 'poll'
+  | 'photo'
+  | 'hd'
 
 const TILES: { id: TrayAction; label: string; icon: typeof MapIcon }[] = [
   { id: 'code', label: 'Invite code', icon: KeyRound },
@@ -47,6 +51,8 @@ const TILES: { id: TrayAction; label: string; icon: typeof MapIcon }[] = [
   { id: 'tickets', label: 'My tickets', icon: Ticket },
   { id: 'ticket', label: 'Send a ticket', icon: TicketPlus },
   { id: 'document', label: 'Send a file', icon: FileText },
+  { id: 'photo', label: 'Photo', icon: ImagePlus },
+  { id: 'hd', label: 'Photo quality', icon: ImageUpscale },
   { id: 'poll', label: 'Poll', icon: BarChart3 },
 ]
 
@@ -54,15 +60,17 @@ export function ChatTray({
   onPick,
   pinnedCount,
   canSend,
+  hd = false,
 }: {
   onPick: (a: TrayAction) => void
   pinnedCount: number
   canSend: boolean
+  hd?: boolean
 }) {
   return (
     <div className="chat-tray" role="menu" aria-label="More">
       {TILES.map(({ id, label, icon: Icon }, i) => {
-        const needsKey = id === 'ticket' || id === 'document' || id === 'poll'
+        const needsKey = id === 'ticket' || id === 'document' || id === 'poll' || id === 'photo'
         return (
           <button
             key={id}
@@ -77,7 +85,7 @@ export function ChatTray({
               <Icon size={21} strokeWidth={1.8} aria-hidden />
               {id === 'pinned' && pinnedCount > 0 && <span className="chat-tray-count">{pinnedCount}</span>}
             </span>
-            <span className="chat-tray-label">{label}</span>
+            <span className="chat-tray-label">{id === 'hd' ? (hd ? 'Full quality' : 'Smaller photos') : label}</span>
           </button>
         )
       })}
