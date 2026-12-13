@@ -22,7 +22,7 @@ export function StreakCard() {
         ? 'Streak kept today. Help someone to earn +1.'
         : `Streak kept today. ${toBonus} more ${toBonus === 1 ? 'day' : 'days'}, then each day you help earns +1.`
       : s.streak > 0
-        ? `Help someone or win a game today to keep your ${s.streak > 0 ? `${s.streak}-day streak` : "No streak yet"}.`
+        ? `Help someone or win a game today to keep your ${s.streak}-day streak.`
         : 'Help someone or win a daily game to start your streak.'
   const weekly =
     s.daysToWeekly === 0
