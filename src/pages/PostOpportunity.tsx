@@ -1,5 +1,7 @@
 // Post a job, internship or room to let. Free. The database rules make sure members can only post
 // real listings under their own name (never "Demo" or "Featured"). Rooms can have up to 6 photos.
+import { useSession } from '../hooks/useSession'
+import { PostTo } from '../components/CommunityPick'
 import { useEffect, useState, type FormEvent } from 'react'
 import { ImagePlus, X } from 'lucide-react'
 import { addPhotos } from '../lib/listingPhotos'
@@ -33,6 +35,8 @@ export default function PostOpportunity() {
   const [forWhom, setForWhom] = useState<ForWhom>('anyone')
   const [details, setDetails] = useState('')
   const [applyBy, setApplyBy] = useState('')
+  const { circle } = useSession()
+  const [communityId, setCommunityId] = useState(circle?.id ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [photos, setPhotos] = useState<File[]>([])
@@ -55,6 +59,7 @@ export default function PostOpportunity() {
     const { data, error } = await supabase
       .from('listings')
       .insert({
+        circle_id: communityId || null,
         kind,
         title: title.trim(),
         org: org.trim() || (room ? 'House owner' : ''),
@@ -111,6 +116,7 @@ export default function PostOpportunity() {
         </div>
 
         <Card className="space-y-4 p-4">
+          <PostTo value={communityId} onChange={setCommunityId} />
           <Field label="Title">
             <input
               value={title}

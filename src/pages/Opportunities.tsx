@@ -2,6 +2,7 @@
 // Tabs pick the kind; filters narrow the list (filterListings in src/lib/opportunities.ts).
 // Featured listings sit in a swipeable cover-flow row at the top.
 // Demo listings use made-up organisations and carry a "Demo" badge.
+import { CommunityChips } from '../components/CommunityPick'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import {
@@ -48,6 +49,7 @@ export default function Opportunities() {
   const [paidOnly, setPaidOnly] = useState(false)
   const [maxRent, setMaxRent] = useState<number | ''>('')
   const [forWhom, setForWhom] = useState<ForWhom | ''>('')
+  const [communityId, setCommunityId] = useState('') // '' = all
 
   useEffect(() => {
     supabase
@@ -64,7 +66,7 @@ export default function Opportunities() {
 
   const list = useMemo(
     () =>
-      filterListings(all ?? [], {
+      filterListings((all ?? []).filter((l) => !communityId || l.circle_id === communityId), {
         kind,
         query,
         field: field || undefined,
@@ -73,7 +75,7 @@ export default function Opportunities() {
         maxRent: maxRent === '' ? undefined : maxRent,
         forWhom: forWhom || undefined,
       }),
-    [all, kind, query, field, workMode, paidOnly, maxRent, forWhom],
+    [all, kind, query, field, workMode, paidOnly, maxRent, forWhom, communityId],
   )
   const featured = (all ?? []).filter((l) => l.kind === kind && l.featured)
   const hasDemo = list.some((l) => l.is_demo)
@@ -81,14 +83,18 @@ export default function Opportunities() {
   return (
     <div className="pb-6">
       <PageHeader
-        title="Opportunities"
-        subtitle="Jobs, internships, rooms · free"
+        title="Jobs"
+        subtitle="Jobs, internships and to-let · free"
         action={
           <Link to="/opportunities/new" className="btn-glass h-10! px-3! text-sm!">
             <Plus size={16} strokeWidth={1.75} /> Post
           </Link>
         }
       />
+
+      <div className="px-4 pb-2 md:px-6">
+        <CommunityChips value={communityId} onChange={setCommunityId} />
+      </div>
 
       <div className="grid grid-cols-3 gap-1 px-4 md:px-6" role="tablist" aria-label="Kind">
         {KINDS.map((k) => {

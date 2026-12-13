@@ -15,6 +15,7 @@ export const GENRES = ['action', 'puzzle', 'adventure', 'platformer', 'racing', 
 
 export type HubGame = {
   id: string
+  circle_id: string | null // the community it is posted under (null = everyone)
   owner_id: string
   title: string
   tagline: string

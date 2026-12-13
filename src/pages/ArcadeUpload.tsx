@@ -1,6 +1,7 @@
 // Upload (or edit) a community game: details, platforms, your page colours, pictures, and the game itself.
 // Files go to storage first (in my own folder), then submit_game checks everything on the server and sends the
 // game to the admins for review. Nothing is public before that.
+import { PostTo } from '../components/CommunityPick'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { supabase, errorText } from '../lib/supabase'
@@ -34,6 +35,8 @@ export default function ArcadeUpload() {
   const [tagline, setTagline] = useState('')
   const [description, setDescription] = useState('')
   const [genre, setGenre] = useState('other')
+  const { circle } = useSession()
+  const [communityId, setCommunityId] = useState(circle?.id ?? '')
   const [platforms, setPlatforms] = useState<PlatformId[]>(['web'])
   const [tags, setTags] = useState('')
   const [version, setVersion] = useState('1.0')
@@ -53,7 +56,7 @@ export default function ArcadeUpload() {
       const g = data as HubGame | null
       if (g) {
         setOld(g)
-        setTitle(g.title); setTagline(g.tagline); setDescription(g.description); setGenre(g.genre)
+        setTitle(g.title); setTagline(g.tagline); setDescription(g.description); setGenre(g.genre); setCommunityId(g.circle_id ?? '')
         setPlatforms(g.platforms); setTags(g.tags.join(', ')); setVersion(g.version)
         setBg(g.theme.bg ?? '#fafaf7'); setAccent(g.theme.accent ?? '#0f6b4f'); setExternal(g.external_url ?? '')
       }
@@ -117,6 +120,9 @@ export default function ArcadeUpload() {
       })
       if (e) throw e
       const gameId = data as string
+      // which community it goes under (null = everyone)
+      const tag = await supabase.rpc('set_game_community', { p_game: gameId, p_circle: communityId || null })
+      if (tag.error) throw tag.error
       // scan the download in the background (VirusTotal, when the owner has added its free key)
       if (dlFile && dl) void supabase.functions.invoke('game-scan', { body: { game_id: gameId } })
       navigate(`/games/g/${gameId}`)
@@ -140,6 +146,7 @@ export default function ArcadeUpload() {
           <Field label="Title"><input className={inputClass} required minLength={3} maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
           <Field label="One line about it"><input className={inputClass} maxLength={120} value={tagline} onChange={(e) => setTagline(e.target.value)} /></Field>
           <Field label="Description" hint="Plain text. Links only to well-known sites."><textarea className={inputClass} rows={6} maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
+          <PostTo value={communityId} onChange={setCommunityId} />
           <div className="grid grid-cols-2 gap-3">
             <Field label="Type">
               <select className={inputClass} value={genre} onChange={(e) => setGenre(e.target.value)}>

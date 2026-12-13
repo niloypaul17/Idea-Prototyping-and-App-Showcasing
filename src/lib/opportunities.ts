@@ -9,6 +9,7 @@ export type ForWhom = 'anyone' | 'female' | 'male' | 'family' | 'students'
 
 export type Listing = {
   id: string
+  circle_id: string | null // the community it is posted under (null = everyone)
   kind: ListingKind
   title: string
   org: string

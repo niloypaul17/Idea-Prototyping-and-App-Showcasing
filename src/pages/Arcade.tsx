@@ -1,5 +1,6 @@
 // Community games (/games): games people made, to play in the browser or download. Inspired by itch.io's
 // browse page: a grid of cover cards, filtered by platform. The daily Haatmilao games are a small tab.
+import { CommunityChips } from '../components/CommunityPick'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Gamepad2, Plus, Star } from 'lucide-react'
@@ -42,6 +43,7 @@ export default function Arcade() {
   const [mine, setMine] = useState<HubGame[]>([])
   const [platform, setPlatform] = useState('all')
   const [q, setQ] = useState('')
+  const [communityId, setCommunityId] = useState('') // '' = all games
 
   useEffect(() => {
     void supabase.from('hub_games').select('*').eq('status', 'approved').order('approved_at', { ascending: false }).limit(60)
@@ -57,10 +59,11 @@ export default function Arcade() {
     () =>
       (games ?? []).filter(
         (g) =>
+          (!communityId || g.circle_id === communityId) &&
           (platform === 'all' || g.platforms.includes(platform as never)) &&
           (!q.trim() || `${g.title} ${g.tagline} ${g.tags.join(' ')}`.toLowerCase().includes(q.trim().toLowerCase())),
       ),
-    [games, platform, q],
+    [games, platform, q, communityId],
   )
 
   return (
@@ -75,6 +78,8 @@ export default function Arcade() {
             Haatmilao daily games
           </Link>
         </div>
+
+        <CommunityChips value={communityId} onChange={setCommunityId} />
 
         {mine.length > 0 && (
           <section className="space-y-2">
