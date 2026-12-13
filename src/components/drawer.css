@@ -63,7 +63,7 @@
 }
 /* light theme: brighter, clearer glass so the panel never looks grey or misty */
 html:not([data-theme='dark']) .drawer {
-  background: rgb(255 255 255 / 0.88);
+  background: rgb(255 255 255 / 0.7);
 }
 
 /* the phone's "More" pop-up grows out of its button, with a small overshoot */

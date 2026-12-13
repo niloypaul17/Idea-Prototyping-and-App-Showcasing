@@ -62,8 +62,8 @@ export default defineConfig({
         description:
           'Neighbours and classmates in Bangladesh help each other on the way: help, group tours, jobs and to-lets.',
         categories: ['social', 'lifestyle', 'travel'],
-        theme_color: '#dcd9cf',
-        background_color: '#dcd9cf',
+        theme_color: '#cbc8bd',
+        background_color: '#cbc8bd',
         display: 'standalone',
         orientation: 'any', // the app works turned sideways too
         start_url: '/',

@@ -339,7 +339,7 @@
     radial-gradient(60% 45% at 12% 6%, rgb(15 122 77 / 0.22), transparent 70%),
     radial-gradient(55% 40% at 96% 28%, rgb(214 160 60 / 0.2), transparent 70%),
     radial-gradient(70% 50% at 40% 100%, rgb(15 122 77 / 0.18), transparent 70%),
-    linear-gradient(180deg, #e4e1d8 0%, #d6d3c8 100%);
+    linear-gradient(180deg, #d2cfc4 0%, #bcb9ac 100%);
 }
 /* the shadow (and the far layer's blur) sit on each object's drawing, not on the moving parts: the
    browser draws them once, then only moves the result (measured: much smoother on phones) */
