@@ -6,10 +6,8 @@ import {
   House,
   Info,
   Mountain,
-  Route,
   Settings as SettingsIcon,
   ShieldCheck,
-  Timer,
   User,
   Wallet,
 } from 'lucide-react'
@@ -34,8 +32,6 @@ export const MORE_GROUPS: NavGroup[] = [
       { to: '/me', label: 'Profile', icon: User },
       { to: '/wallet', label: 'Points', icon: Wallet },
       { to: '/history', label: 'History', icon: History },
-      { to: '/route', label: 'My way', icon: Route },
-      { to: '/spare', label: 'Spare minutes', icon: Timer },
     ],
   },
   {
@@ -56,9 +52,25 @@ export const ADMIN_GROUP: NavGroup = {
 // Which tab a path belongs to, so "Help" stays lit on Ask, a request page, Quick scan and so on.
 export function tabFor(path: string): string | null {
   if (path === '/') return '/'
-  if (/^\/(nearby|new|post|scan|spare)(\/|$)/.test(path)) return '/nearby'
+  if (/^\/(nearby|new|post|scan|spare|route|active)(\/|$)/.test(path)) return '/nearby'
   if (/^\/games(\/|$)/.test(path)) return '/games'
   if (/^\/tours(\/|$)/.test(path)) return '/tours'
   if (/^\/opportunities(\/|$)/.test(path)) return '/opportunities'
   return null
+}
+
+// Sub-tabs inside a bottom-bar section, so one tab holds everything of its kind (see SectionTabs.tsx).
+export const SECTION_TABS: Record<string, { to: string; label: string }[]> = {
+  '/nearby': [
+    { to: '/nearby', label: 'Nearby' },
+    { to: '/new', label: 'Ask' },
+    { to: '/route', label: 'My way' },
+    { to: '/spare', label: 'Spare minutes' },
+    { to: '/scan', label: 'Quick scan' },
+    { to: '/active', label: 'Active now' },
+  ],
+  '/games': [
+    { to: '/games', label: 'Games' },
+    { to: '/games/daily', label: 'Daily games' },
+  ],
 }

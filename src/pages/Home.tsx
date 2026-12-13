@@ -57,7 +57,7 @@ export default function Home() {
 
   return (
     // Laptop (lg): fills the window; list on the left, map on the right. Phone: map on top, list below.
-    <div className="lg:flex lg:h-dvh lg:flex-col">
+    <div className="lg:flex lg:h-[calc(100dvh-52px)] lg:flex-col">
       <header className="flex items-center justify-between gap-3 px-4 pb-3 pt-5 md:px-6 md:pt-7">
         <div className="min-w-0">
           <h1 className="text-[22px] font-semibold leading-7 tracking-tight text-ink-950">

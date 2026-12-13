@@ -9,6 +9,7 @@ import { AiLauncher, Assistant } from './Assistant'
 import { NowIcons, NowRows } from './NowButtons'
 import { CommunitySwitcher } from './CommunitySwitcher'
 import { SideDrawer } from './SideDrawer'
+import { SectionTabs } from './SectionTabs'
 import { ADMIN_GROUP, MAIN_ROWS, MORE_GROUPS, tabFor } from './navItems'
 import { ActiveProvider } from '../hooks/useActive'
 import { useSession } from '../hooks/useSession'
@@ -52,6 +53,7 @@ export function AppShell() {
             inChat ? '' : 'max-w-[480px] pb-[calc(92px+env(safe-area-inset-bottom))] sm:max-w-[640px]'
           }`}
         >
+          <SectionTabs />
           <Outlet />
         </main>
         {!inChat && <BottomNav onMore={() => setMenu(true)} />}
