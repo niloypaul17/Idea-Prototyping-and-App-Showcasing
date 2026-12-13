@@ -176,7 +176,7 @@ function WelcomeBody({
             </p>
             {/* the kinds of community, so it is clear who the app is for */}
             <ul className="leave-fade rise-in mt-4 flex flex-wrap justify-center gap-1.5 [animation-delay:440ms] lg:justify-start" aria-label="Kinds of community">
-              {['Campus', 'Office', 'Neighbourhood', 'Tour group', 'Club'].map((c) => (
+              {['Campus', 'Office', 'Neighbourhood', 'Tour group'].map((c) => (
                 <li key={c} className="glass rounded-md px-2.5 py-1 text-[12px] font-medium text-ink-700">
                   {c}
                 </li>
