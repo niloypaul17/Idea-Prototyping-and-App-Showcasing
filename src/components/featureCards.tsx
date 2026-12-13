@@ -16,6 +16,7 @@ import {
   QrScene,
   RouteScene,
   StreakScene,
+  ToLetScene,
   ToursScene,
   WriterScene,
 } from './featureScenes'
@@ -86,7 +87,7 @@ export const FEATURES: Feature[] = [
     label: 'To-let',
     title: 'Rooms and flats',
     line: 'Members post a room or flat with photos. Never pay a fee just to see one.',
-    scene: OpportunitiesScene,
+    scene: ToLetScene,
   },
   {
     key: 'points',

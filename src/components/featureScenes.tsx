@@ -2,8 +2,8 @@
 // Each scene shows its finished state; the fx-* classes (welcome.css) play the animation
 // only while its card is at the front of the ring.
 import type { CSSProperties } from 'react'
-import { BadgeCheck, Briefcase, Droplet, MapPin, Package } from 'lucide-react'
-import { ActiveGlyph, AiGlyph } from './NowGlyphs'
+import { BadgeCheck, Briefcase, Building2, MapPin } from 'lucide-react'
+import { AiGlyph } from './NowGlyphs'
 
 // delay helper: style={d(400)} sets the CSS variable the fx classes read
 const d = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
@@ -173,121 +173,6 @@ export function ProofScene() {
   )
 }
 
-export function BloodScene() {
-  return (
-    <div className="w-full flex flex-col justify-center gap-2 px-3" style={{ height: H }}>
-      <p className="inline-flex items-center gap-1.5 self-start rounded-md bg-urgent-tint px-2.5 py-1 text-[12px] font-medium text-urgent">
-        <Droplet size={13} strokeWidth={2} className="fx-beat" />
-        Urgent · O+ · Square Hospital
-      </p>
-      {[
-        ['Rafi Hasan', '1.2 km'],
-        ['Tanvir Ahmed', '2.0 km'],
-      ].map(([name, km], i) => (
-        <p
-          key={name}
-          className="fx-rise flex items-center justify-between rounded-xl bg-surface px-3 py-2 text-[12px] shadow-sm"
-          style={d(700 + i * 300)}
-        >
-          <span className="text-ink-900">{name}</span>
-          <span className="tabular-nums text-ink-500">{km}</span>
-        </p>
-      ))}
-    </div>
-  )
-}
-
-export function RelayScene() {
-  const stops = ['Kuril', 'Kuratoli', 'AIUB']
-  return (
-    <div className="w-full relative px-5" style={{ height: H }}>
-      <div className="absolute inset-x-8 top-[58px] border-t-2 border-dashed border-accent/50" />
-      <div className="relative flex h-full items-center justify-between">
-        {stops.map((s) => (
-          <div key={s} className="flex flex-col items-center gap-2 pt-6">
-            <span className="size-3 rounded-full border-2 border-surface bg-accent shadow" />
-            <span className="text-[11px] text-ink-700">{s}</span>
-          </div>
-        ))}
-      </div>
-      <span className="fx-hop absolute left-[22px] top-[34px] flex size-7 items-center justify-center rounded-lg bg-surface text-ink-900 shadow">
-        <Package size={15} strokeWidth={1.75} />
-      </span>
-    </div>
-  )
-}
-
-export function SpareScene() {
-  return (
-    <div className="w-full flex items-center gap-4 px-4" style={{ height: H }}>
-      <svg width="76" height="76" viewBox="0 0 76 76" aria-hidden className="-rotate-90">
-        <circle cx="38" cy="38" r="32" fill="none" stroke="var(--color-ink-100)" strokeWidth="6" />
-        <circle
-          cx="38"
-          cy="38"
-          r="32"
-          fill="none"
-          stroke="var(--color-accent)"
-          strokeWidth="6"
-          strokeLinecap="round"
-          pathLength={1}
-          strokeDasharray="1"
-          className="fx-fill"
-        />
-      </svg>
-      <div className="min-w-0">
-        <p className="tabular-nums text-[22px] font-medium leading-7 text-ink-950">10 min</p>
-        <p className="text-[12px] text-ink-500">free at AIUB library</p>
-        <p
-          className="fx-pop mt-1.5 inline-block rounded-md bg-accent-tint px-2 py-1 text-[11px] font-medium text-accent-strong"
-          style={d(1100)}
-        >
-          3 quick asks fit
-        </p>
-      </div>
-    </div>
-  )
-}
-
-export function TwinsScene() {
-  return (
-    <div className="w-full relative" style={{ width: W, height: H }}>
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden className="absolute inset-0">
-        <path
-          d="M14 24 C 60 24, 80 66, 120 66 L 200 66"
-          pathLength={1}
-          className="fx-draw"
-          stroke="var(--color-accent)"
-          strokeWidth="3"
-          fill="none"
-          strokeLinecap="round"
-        />
-        <path
-          d="M14 108 C 60 108, 80 66, 120 66"
-          pathLength={1}
-          className="fx-draw"
-          style={d(250)}
-          stroke="var(--color-ink-700)"
-          strokeWidth="3"
-          fill="none"
-          strokeLinecap="round"
-        />
-        <circle cx="200" cy="66" r="4.5" fill="var(--color-accent)" />
-      </svg>
-      <span className="absolute left-3 top-1 text-[11px] text-ink-500">You · Bashundhara</span>
-      <span className="absolute bottom-1 left-3 text-[11px] text-ink-500">Tanvir · Bashundhara</span>
-      <span
-        className="fx-pop absolute right-2 top-[78px] rounded-md bg-surface px-2 py-1 text-[11px] font-medium text-ink-700 shadow-sm"
-        style={d(1100)}
-      >
-        Same bus · 8:10
-      </span>
-    </div>
-  )
-}
-
-// --- added 7 Dec: the newer features (games, Active now, Haatmilao AI, Tours, Opportunities, streaks)
-
 export function GamesScene() {
   const rows: [string, string][] = [
     ['Safe or Not?', '10/10'],
@@ -312,34 +197,6 @@ export function GamesScene() {
       >
         Played today · streak kept
       </span>
-    </div>
-  )
-}
-
-export function ActiveScene() {
-  const rows: [string, string][] = [
-    ['You are helping Tanvir', 'Charger to the library'],
-    ['Relay leg to carry', 'Kuril to Kuratoli'],
-  ]
-  return (
-    <div className="w-full flex flex-col justify-center gap-2 px-3" style={{ height: H }}>
-      <p className="flex items-center gap-1.5 text-[12px] font-medium text-accent-strong">
-        <span className="relative flex size-6 items-center justify-center rounded-full bg-accent-tint">
-          <ActiveGlyph size={14} />
-          <span className="fx-beat absolute -top-0.5 -right-0.5 size-2 rounded-full border border-surface bg-accent" />
-        </span>
-        Active now
-      </p>
-      {rows.map(([what, where], i) => (
-        <p
-          key={what}
-          className="fx-rise rounded-xl bg-surface px-3 py-1.5 text-[12px] leading-4 shadow-sm"
-          style={d(500 + i * 300)}
-        >
-          <span className="block text-ink-900">{what}</span>
-          <span className="block text-[11px] text-ink-500">{where}</span>
-        </p>
-      ))}
     </div>
   )
 }
@@ -449,6 +306,31 @@ export function StreakScene() {
         <span className="text-ink-700">Helped on 5 days</span>
         <span className="tabular-nums font-medium text-accent-strong">+2 bonus</span>
       </p>
+    </div>
+  )
+}
+
+export function ToLetScene() {
+  return (
+    <div className="w-full flex flex-col justify-center gap-2 px-3" style={{ height: H }}>
+      <div
+        className="fx-rise flex items-center gap-2.5 rounded-xl bg-surface px-3 py-2 shadow-sm"
+        style={d(200)}
+      >
+        <span className="flex size-8 items-center justify-center rounded-[10px] bg-accent-tint text-accent-strong">
+          <Building2 size={15} strokeWidth={1.75} />
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-[12px] font-medium text-ink-950">Room for a student</span>
+          <span className="block text-[11px] text-ink-500">Kuratoli · 3 photos</span>
+        </span>
+      </div>
+      <span
+        className="fx-pop self-start rounded-md bg-accent-tint px-2 py-1 text-[11px] font-medium text-accent-strong"
+        style={d(1100)}
+      >
+        Never pay just to see it
+      </span>
     </div>
   )
 }

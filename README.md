@@ -29,9 +29,9 @@ minutes a day waiting at bus stops and between classes, often on the very route 
 ## What Haatmilao does
 
 **Ask in your own words.** Type or speak in Bangla, English or Banglish ("amar charger ta Kuril e, library te lagbe").
-The AI writer turns it into a clear request with a category, a time and fair credits; you check it before posting.
+The AI writer turns it into a clear request with a category, a time and Shabash points; you check it before posting.
 
-**Help reaches the right people.** Requests show on a map of your circle (campus or area), and go first to people who
+**Help reaches the right people.** Requests show on a map of your community (campus or area), and go first to people who
 are nearby or whose saved daily trip passes that way (on-the-way matching).
 
 **Five ideas we did not find in any existing app** (search on 3 Dec 2026, see [planning/IDEA.md](planning/IDEA.md)):
@@ -41,13 +41,13 @@ are nearby or whose saved daily trip passes that way (on-the-way matching).
 2. **Spare Minutes:** "I have 15 minutes here" shows only asks you can finish in that time, near you.
 3. **Route Twins:** people with the same daily trip can go together, with a women-only option.
 4. **On-the-way matching:** help comes from people already going that way, not from someone making a special trip.
-5. **QR handshake:** the helper scans the asker's code in person, which proves the help happened and releases the
-   credits held for it.
+5. **QR handshake:** the helper scans the asker's code in person, which proves the help happened and earns Shabash
+   points.
 
-**Also in the app:** time credits with escrow and a ledger; helping streaks and weekly bonuses; Active now and Quick
+**Also in the app:** Shabash points and trust levels; one streak for helping and games; a community games hub; Active now and Quick
 scan; urgent requests (such as blood) first on the map; Tours with friends; Opportunities (jobs, rooms, referrals,
 private CV sharing); six daily minigames about the app's ideas; Haatmilao AI, an assistant that knows the app;
-report, block and circle moderation; an admin panel; light and dark mode; Privacy policy and Terms pages.
+report, block and community moderation; an admin panel; light and dark mode; Privacy policy and Terms pages.
 
 **Tours** have an end-to-end encrypted group chat (messages, photos, files and tickets are locked on the phone),
 voice and video calls phone to phone (a call ends by itself when nobody is left and shows how long it lasted), a
@@ -91,10 +91,10 @@ flowchart LR
 ```
 
 - **Front end:** React 19, Vite, TypeScript, Tailwind CSS v4, Leaflet with OpenStreetMap, installable PWA.
-- **Back end:** Supabase Postgres with row level security on every table; the money-like logic (credits, escrow,
+- **Back end:** Supabase Postgres with row level security on every table; the point logic (Shabash points,
   streaks, the QR handshake, game scoring) runs in the database or in Edge Functions, never only in the browser.
 - **Privacy:** others see an approximate place, never your exact location; admins never see emails, chats, locations,
-  CVs or credits. Details: the in-app Privacy policy (`/privacy`).
+  CVs or points. Details: the in-app Privacy policy (`/privacy`).
 
 ## Testing and security
 
@@ -116,11 +116,11 @@ an app is secure; the report lists what is still open.
 | SDG | In the app today |
 | --- | --- |
 | 3 Good Health | Urgent requests such as blood shown first, to people nearby |
-| 4 Quality Education | Peer study help, Spare Minutes questions and lessons |
+| 4 Quality Education | Peer study help, Spare Minutes questions, games that teach |
 | 5 Gender Equality | Women-only Route Twins |
-| 8 Decent Work | Opportunities: jobs, referrals and CV sharing; relays for small home businesses |
-| 10 Reduced Inequalities | Time credits instead of money, so anyone can get help |
-| 11 Sustainable Communities | Circles for campuses and areas, local help on the map |
+| 8 Decent Work | Jobs and internships posted by members, private CV sharing |
+| 10 Reduced Inequalities | Shabash points instead of money, so anyone can get help |
+| 11 Sustainable Communities | Communities for campuses, offices and areas; local help, tours and to-lets |
 | 13 Climate Action | Relays and on-the-way help use trips people already make |
 
 ## Run it locally
