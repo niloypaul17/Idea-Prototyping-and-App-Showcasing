@@ -66,7 +66,7 @@ export function PollMaker({ onCreate, onClose }: { onCreate: (q: string, options
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-3 sm:items-center" role="dialog" aria-modal="true" aria-label="New poll">
-      <div className="w-full max-w-sm space-y-3 rounded-[18px] bg-white p-4 text-ink-950 shadow-xl">
+      <div className="w-full max-w-sm space-y-3 rounded-[18px] bg-surface p-4 text-ink-950 shadow-xl">
         <div className="flex items-center justify-between">
           <p className="text-[17px] font-semibold">New poll</p>
           <button type="button" onClick={onClose} aria-label="Close" className="p-1">
@@ -98,7 +98,7 @@ export function PollMaker({ onCreate, onClose }: { onCreate: (q: string, options
         <button
           type="button"
           disabled={!ok || busy}
-          className="h-11 w-full rounded-[12px] bg-ink-950 text-[15px] font-medium text-white disabled:opacity-40"
+          className="h-11 w-full rounded-[12px] bg-ink-950 text-[15px] font-medium text-paper disabled:opacity-40"
           onClick={async () => {
             setBusy(true)
             await onCreate(q.trim(), clean)

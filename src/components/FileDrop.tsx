@@ -61,7 +61,7 @@ export function FileDrop({
           over ? 'border-accent bg-accent-tint' : 'border-ink-900/20 bg-ink-100/40 hover:bg-ink-100/70'
         }`}
       >
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-accent-strong shadow-sm">
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-accent-strong shadow-sm">
           {files.length ? <UploadCloud size={22} strokeWidth={1.7} aria-hidden /> : <Icon size={22} strokeWidth={1.7} aria-hidden />}
         </span>
         <span className="text-[15px] font-medium text-ink-950">{files.length && !multiple ? 'Choose a different file' : multiple && files.length ? 'Add more' : 'Tap to choose, or drop here'}</span>

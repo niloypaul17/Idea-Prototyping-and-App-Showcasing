@@ -12,7 +12,7 @@ import { EmptyState, PageHeader, Spinner } from '../components/ui'
 export function GameCard({ g }: { g: HubGame }) {
   const r = rating(g)
   return (
-    <Link to={`/games/g/${g.id}`} className="block overflow-hidden rounded-[14px] border border-ink-900/10 bg-white/70 transition hover:-translate-y-0.5">
+    <Link to={`/games/g/${g.id}`} className="block overflow-hidden rounded-[14px] border border-ink-900/10 bg-surface/70 transition hover:-translate-y-0.5">
       <div className="aspect-[16/10] bg-ink-100">
         {g.cover_path ? (
           <img src={mediaUrl(g.cover_path)} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -96,7 +96,7 @@ export default function Arcade() {
         )}
 
         <input
-          className="w-full rounded-[12px] border border-ink-900/15 bg-white/70 px-3 py-2.5 text-[15px]"
+          className="w-full rounded-[12px] border border-ink-900/15 bg-surface/70 px-3 py-2.5 text-[15px] text-ink-950 placeholder:text-ink-500"
           placeholder="Search games"
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -108,7 +108,7 @@ export default function Arcade() {
               type="button"
               aria-pressed={platform === p.id}
               onClick={() => setPlatform(p.id)}
-              className={`shrink-0 rounded-[10px] px-3 py-1.5 text-[13px] ${platform === p.id ? 'bg-ink-950 text-white' : 'bg-ink-100/70 text-ink-700'}`}
+              className={`shrink-0 rounded-[10px] px-3 py-1.5 text-[13px] ${platform === p.id ? 'bg-ink-950 text-paper' : 'bg-ink-100/70 text-ink-700'}`}
             >
               {p.label}
             </button>

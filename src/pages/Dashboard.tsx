@@ -128,7 +128,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <Panel
           icon={MapPinned}
           title="Needs help near you"
@@ -217,7 +217,7 @@ function Panel({
   children: ReactNode
 }) {
   return (
-    <section className="glass-strong flex h-full flex-col rounded-2xl p-2">
+    <section className="glass-strong flex h-full min-w-0 flex-col rounded-2xl p-2">
       <header className="flex items-center gap-2.5 px-2 pt-1.5 pb-2.5">
         <span className="flex size-8 items-center justify-center rounded-[8px] bg-accent-tint text-accent-strong">
           <Icon size={16} strokeWidth={1.8} />

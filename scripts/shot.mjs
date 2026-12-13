@@ -3,6 +3,7 @@
 //   Signs in as the demo user Mitu first when the url is not /about, /terms or /welcome
 //   (or as SHOT_AS=<demo email>, e.g. admin.one@haatmilao.test for the admin panel).
 //   Also reports whether the page scrolls sideways, and any browser errors (e.g. blocked by the CSP).
+//   SHOT_THEME=dark|light: shoot in that theme.
 //   SHOT_SCROLLING=1: shoots while scrolling down (to see the phone bottom bar in its small size).
 import { existsSync } from 'node:fs'
 import { chromium } from 'playwright-core'
@@ -46,6 +47,14 @@ if (!/\/(about|terms|welcome)/.test(url)) {
   await page.click('button[type=submit]')
   await page.waitForURL(`${base}/`)
 }
+if (process.env.SHOT_THEME) // SHOT_THEME=dark|light
+  await page.evaluate((t) => localStorage.setItem('hm-theme', t), process.env.SHOT_THEME)
+// mark the first-run "Allow access" sheet as seen so it never hides the screen
+await page.evaluate(() => {
+  const k = Object.keys(localStorage).find((x) => /^sb-.*-auth-token$/.test(x))
+  const id = k && JSON.parse(localStorage.getItem(k) ?? '{}')?.user?.id
+  if (id) localStorage.setItem(`hm-permissions-asked:${id}`, '1')
+})
 await page.goto(url)
 // close the "in testing" notice if it shows (sign-in page)
 if (/\/(login|welcome)/.test(url))
