@@ -1,18 +1,15 @@
-// Home: a clean feed. Notices, four big shortcuts (Ask, Nearby, Games, Jobs), your streak and points,
+// Home: a clean feed. Notices, a ring of every part of the community (Help, Games, Tours, Jobs, AI, Points), your streak and points,
 // what needs help near you and what is in progress. Everything else is one tap away in the bottom bar's
 // sections (Help, Games, Tours, Jobs) or the side bar. Each thing appears once.
 import { Notices } from '../components/Notices'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { HomeRing } from '../components/HomeRing'
 import {
-  BriefcaseBusiness,
   ChevronRight,
   Clock3,
-  Gamepad2,
   HandHeart,
-  HeartHandshake,
   MapPinned,
-  Plus,
   Wallet,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -26,13 +23,6 @@ import { StreakCard } from '../components/StreakCard'
 import { Card } from '../components/ui'
 import type { Post } from '../types'
 import { FinishDetails } from '../components/FinishDetails'
-
-const SHORTCUTS = [
-  { to: '/new', label: 'Ask for help', icon: Plus, primary: true },
-  { to: '/nearby', label: 'Help nearby', icon: HeartHandshake },
-  { to: '/games', label: 'Games', icon: Gamepad2 },
-  { to: '/opportunities', label: 'Jobs', icon: BriefcaseBusiness },
-]
 
 // "Good morning" etc. in Dhaka time
 function greeting() {
@@ -109,7 +99,7 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto max-w-[720px] px-4 pt-3 pb-8 md:px-6 md:pt-6 min-[1100px]:max-w-[1000px]">
-      <header className="mb-4">
+      <header className="mb-1">
         <p className="text-[13px] text-ink-500">
           {greeting()}
           {circle ? ` · ${circle.name}` : ''}
@@ -125,20 +115,8 @@ export default function Dashboard() {
       {/* mobile (and city) still missing: added later in Settings (owner, 7 Dec) */}
       <FinishDetails />
 
-      <div className="mb-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-        {SHORTCUTS.map(({ to, label, icon: Icon, primary }) => (
-          <Link
-            key={to}
-            to={to}
-            className={`flex h-[72px] items-center gap-3 rounded-2xl px-4 text-[15px] font-semibold transition-transform active:scale-[0.98] ${
-              primary ? 'btn-primary h-[72px] justify-start rounded-2xl text-[15px]' : 'glass text-ink-950'
-            }`}
-          >
-            <Icon size={22} strokeWidth={1.7} className={primary ? '' : 'text-accent-strong'} />
-            {label}
-          </Link>
-        ))}
-      </div>
+      {/* every part of the community, equal, on one turning ring (same ring as the sign-in page) */}
+      <HomeRing />
 
       <div className="mb-4 grid gap-2.5 lg:grid-cols-[1fr_1fr]">
         <StreakCard />

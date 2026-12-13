@@ -39,7 +39,7 @@ export function CommunitySwitcher({ className = '' }: { className?: string }) {
         <ul
           role="listbox"
           aria-label="Your communities"
-          className="glass-strong absolute left-0 top-full z-[1100] mt-1 w-64 max-w-[80vw] rounded-[14px] p-1.5"
+          className="absolute left-0 top-full z-[1100] mt-1 w-64 max-w-[80vw] rounded-[14px] border border-ink-900/10 bg-surface p-1.5 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.35)]"
         >
           {circles.map((c) => (
             <li key={c.id}>
@@ -51,7 +51,7 @@ export function CommunitySwitcher({ className = '' }: { className?: string }) {
                   setCircleId(c.id)
                   setOpen(false)
                 }}
-                className="flex h-10 w-full items-center gap-2 rounded-[10px] px-2.5 text-left text-[14px] text-ink-900 hover:bg-surface/60"
+                className="flex h-10 w-full items-center gap-2 rounded-[10px] px-2.5 text-left text-[14px] text-ink-900 hover:bg-ink-100/70"
               >
                 <span className="min-w-0 flex-1 truncate">{c.name}</span>
                 {c.id === circle?.id && <Check size={16} className="shrink-0 text-accent-strong" />}
@@ -62,7 +62,7 @@ export function CommunitySwitcher({ className = '' }: { className?: string }) {
             <Link
               to="/join"
               onClick={() => setOpen(false)}
-              className="flex h-10 items-center gap-2 rounded-[10px] px-2.5 text-[14px] font-medium text-accent-strong hover:bg-surface/60"
+              className="flex h-10 items-center gap-2 rounded-[10px] px-2.5 text-[14px] font-medium text-accent-strong hover:bg-ink-100/70"
             >
               <Plus size={16} /> Join or start a community
             </Link>

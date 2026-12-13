@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { NavLink, useLocation } from 'react-router'
-import { Monitor, Moon, Sun, X } from 'lucide-react'
+import { Monitor, Moon, Sparkles, Sun, X } from 'lucide-react'
+import { openAssistant } from './Assistant'
 import { LogoAssemble } from './LogoAssemble'
 import { CommunitySwitcher } from './CommunitySwitcher'
 import { StreakChip } from './StreakCard'
@@ -105,7 +106,20 @@ export function SideDrawer({ onClose }: { onClose: () => void }) {
           <CommunitySwitcher />
         </div>
 
-        <nav className="mt-2 flex-1" aria-label="More">
+        {/* the AI panel sits under the side bar, so close the bar first, then open it */}
+        <button
+          type="button"
+          onClick={() => {
+            close()
+            window.setTimeout(openAssistant, CLOSE_MS)
+          }}
+          className="mt-2 flex h-11 w-full items-center gap-3 rounded-[12px] px-2.5 text-[15px] font-medium text-ink-700 hover:bg-surface/50"
+        >
+          <Sparkles size={19} strokeWidth={1.6} className="shrink-0 text-accent-strong" />
+          Haatmilao AI
+        </button>
+
+        <nav className="mt-1 flex-1" aria-label="More">
           {groups.map((g) => (
             <div key={g.title} className="mt-3">
               <p className="mb-1 px-2.5 text-[11px] font-semibold text-ink-500">{g.title}</p>

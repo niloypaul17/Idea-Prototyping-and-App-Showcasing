@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
-import { Menu, Plus } from 'lucide-react'
+import { History, Menu, Plus, Route, Settings as SettingsIcon, Sparkles, Wallet } from 'lucide-react'
 import { LogoAssemble } from './LogoAssemble'
 import { PermissionsSheet } from './PermissionsSheet'
 import { StreakChip } from './StreakCard'
 import { Backdrop } from './Backdrop'
-import { AiLauncher, Assistant } from './Assistant'
-import { NowIcons, NowRows } from './NowButtons'
+import { AiLauncher, Assistant, openAssistant } from './Assistant'
+import { NowIcons } from './NowButtons'
 import { CommunitySwitcher } from './CommunitySwitcher'
 import { SideDrawer } from './SideDrawer'
 import { SectionTabs } from './SectionTabs'
@@ -56,7 +56,7 @@ export function AppShell() {
           <SectionTabs />
           <Outlet />
         </main>
-        {!inChat && <BottomNav onMore={() => setMenu(true)} />}
+        {!inChat && <BottomNav />}
         {menu && <SideDrawer onClose={() => setMenu(false)} />}
         <Assistant />
         {/* once after sign-in: notifications, location, microphone, camera */}
@@ -99,10 +99,13 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
 }
 
 // Phones: a floating rounded glass bar at the bottom with six buttons: Home, Help (asking and helping),
-// Games, Tours, Jobs and More (opens the side bar). The selected tab turns green and its icon fills in.
+// Games, Tours, Jobs and More (a small pop-up). The selected tab turns green and its icon fills in.
 // While you scroll down it shrinks (narrower, shorter, no labels) and grows back when you scroll up or stop.
-function BottomNav({ onMore }: { onMore: () => void }) {
+function BottomNav() {
   const compact = useCompactOnScroll()
+  const [more, setMore] = useState(false)
+  const where = useLocation().pathname
+  useEffect(() => setMore(false), [where])
   const current = tabFor(useLocation().pathname)
   const item = 'flex h-full w-full flex-col items-center justify-center text-[11px] transition-colors'
   const label = (text: string) => (
@@ -143,21 +146,73 @@ function BottomNav({ onMore }: { onMore: () => void }) {
             </li>
           )
         })}
-        <li>
-          <button type="button" onClick={onMore} aria-label="More" className={`${item} font-medium text-ink-500 hover:text-ink-900`}>
-            <Menu size={24} strokeWidth={1.5} />
+        <li className="relative">
+          <button
+            type="button"
+            onClick={() => setMore((o) => !o)}
+            aria-label="More"
+            aria-expanded={more}
+            className={`${item} font-medium text-ink-500 hover:text-ink-900`}
+          >
+            <Plus size={24} strokeWidth={1.5} className={`transition-transform duration-200 ${more ? 'rotate-45' : ''}`} />
             {label('More')}
           </button>
+          {more && <MorePop onClose={() => setMore(false)} />}
         </li>
       </ul>
     </nav>
   )
 }
 
+// "More" on the phone: a small pop-up above the button (like the + in Messenger) with a few extras.
+// The full list lives in the side bar (profile photo, top left).
+const MORE_QUICK = [
+  { to: '/route', label: 'My way', icon: Route },
+  { to: '/wallet', label: 'Points', icon: Wallet },
+  { to: '/history', label: 'History', icon: History },
+  { to: '/settings', label: 'Settings', icon: SettingsIcon },
+]
+function MorePop({ onClose }: { onClose: () => void }) {
+  // tap anywhere else closes it (no full-screen overlay: the glass bar would trap it)
+  useEffect(() => {
+    const away = (e: PointerEvent) =>
+      !(e.target as Element).closest('.more-pop, [aria-label="More"]') && onClose()
+    document.addEventListener('pointerdown', away)
+    return () => document.removeEventListener('pointerdown', away)
+  }, [onClose])
+  const row = 'flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-[14px] font-medium text-ink-900 hover:bg-ink-100/70'
+  return (
+    <>
+      <div
+        role="menu"
+        className="more-pop absolute bottom-[calc(100%+12px)] right-0 z-[1002] w-48 rounded-[16px] border border-ink-900/10 bg-surface p-1.5 shadow-[0_14px_36px_-10px_rgb(0_0_0/0.4)]"
+      >
+        <button
+          type="button"
+          role="menuitem"
+          className={row}
+          onClick={() => {
+            onClose()
+            openAssistant()
+          }}
+        >
+          <Sparkles size={18} strokeWidth={1.6} className="text-accent-strong" />
+          Haatmilao AI
+        </button>
+        {MORE_QUICK.map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} role="menuitem" className={row}>
+            <Icon size={18} strokeWidth={1.6} className="text-ink-500" />
+            {label}
+          </NavLink>
+        ))}
+      </div>
+    </>
+  )
+}
+
 // Tablet/laptop navigation, slim and grouped like the macOS Finder sidebar (same rows as the phone's
 // bottom bar and side bar, see navItems.ts), with Haatmilao AI at the bottom.
 function SideNav() {
-  const onHome = useLocation().pathname === '/'
   const { isAppAdmin } = useSession()
   const groups = [
     { rows: MAIN_ROWS },
@@ -171,19 +226,6 @@ function SideNav() {
         <StreakChip className="ml-auto" />
       </div>
       <CommunitySwitcher className="mt-3" />
-      <NavLink to="/new" className="btn-primary mt-3 h-9 rounded-[10px] text-[13px]">
-        <Plus size={16} strokeWidth={1.75} />
-        Ask for help
-      </NavLink>
-      {/* Active now + Quick scan, right under Ask. Hidden on Home (Home has them as big buttons);
-          on every other screen they slide open (.now-reveal in index.css) */}
-      <div className="now-reveal" data-open={!onHome} inert={onHome}>
-        <div className="min-h-0 overflow-hidden">
-          <div className="pt-3">
-            <NowRows />
-          </div>
-        </div>
-      </div>
       <nav className="no-scrollbar mt-1 min-h-0 flex-1 overflow-y-auto" aria-label="Main">
         {groups.map((group, i) => (
           <div key={i} className="mt-3">

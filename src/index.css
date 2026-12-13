@@ -16,7 +16,7 @@
   --color-ink-500: #75726a;
   --color-ink-300: #b9b5ab;
   --color-ink-100: #ecebe6;
-  --color-paper: #eceae4;
+  --color-paper: #dcd9cf;
   /* card / field / pill surface: white in light mode, warm graphite in dark mode */
   --color-surface: #ffffff;
 
@@ -36,7 +36,7 @@
 /* backdrop object fill (light mode; dark value in the dark-theme block at the end) */
 :root {
   --bd-fill: rgb(255 255 255 / 0.75);
-  --bd-dim: 0.55; /* in-app backdrop strength (owner, 6 Dec: calmer shapes inside the app) */
+  --bd-dim: 0.3; /* in-app backdrop strength (owner, 6 Dec: calmer shapes inside the app) */
   --hand-dark: #2a2925; /* the graphite hand in the logo animation (light in dark mode) */
 }
 
@@ -110,9 +110,9 @@
 @utility glass {
   background: linear-gradient(
     135deg,
-    rgb(255 255 255 / 0.5) 0%,
-    rgb(255 255 255 / 0.2) 45%,
-    rgb(255 255 255 / 0.3) 100%
+    rgb(255 255 255 / 0.78) 0%,
+    rgb(255 255 255 / 0.56) 45%,
+    rgb(255 255 255 / 0.66) 100%
   );
   -webkit-backdrop-filter: blur(6px) saturate(180%);
   backdrop-filter: blur(6px) saturate(180%);
@@ -127,9 +127,9 @@
 @utility glass-strong {
   background: linear-gradient(
     135deg,
-    rgb(255 255 255 / 0.66) 0%,
-    rgb(255 255 255 / 0.42) 50%,
-    rgb(255 255 255 / 0.5) 100%
+    rgb(255 255 255 / 0.86) 0%,
+    rgb(255 255 255 / 0.7) 50%,
+    rgb(255 255 255 / 0.78) 100%
   );
   -webkit-backdrop-filter: blur(10px) saturate(180%);
   backdrop-filter: blur(10px) saturate(180%);
@@ -144,9 +144,9 @@
 @utility glass-lite {
   background: linear-gradient(
     135deg,
-    rgb(255 255 255 / 0.62) 0%,
-    rgb(255 255 255 / 0.4) 50%,
-    rgb(255 255 255 / 0.48) 100%
+    rgb(255 255 255 / 0.8) 0%,
+    rgb(255 255 255 / 0.62) 50%,
+    rgb(255 255 255 / 0.7) 100%
   );
   border: 1px solid rgb(255 255 255 / 0.7);
   box-shadow:
@@ -341,7 +341,7 @@ html[data-theme='dark'],
   --color-ink-500: #75726a;
   --color-ink-300: #b9b5ab;
   --color-ink-100: #ecebe6;
-  --color-paper: #eceae4;
+  --color-paper: #dcd9cf;
   --color-surface: #ffffff;
   --color-accent: #0f7a4d;
   --color-accent-strong: #0b5f3c;
@@ -351,7 +351,7 @@ html[data-theme='dark'],
   --color-caution: #8a5a00;
   --color-caution-tint: #fbf3e2;
   --bd-fill: rgb(255 255 255 / 0.75);
-  --bd-dim: 0.55;
+  --bd-dim: 0.3;
   --hand-dark: #2a2925;
   color-scheme: light;
 }
