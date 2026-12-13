@@ -24,11 +24,12 @@ const PARTS: Part[] = [
   { label: 'Profile', icon: User, to: '/me' },
 ]
 const DEG_PER_S = 10 // steady turn
+const TALL = 1.8 // the ring is stretched taller than the sign-in one, so icons stay apart
 
 function place(i: number, angle: number, r: number) {
   const s = orbitSlot(i, PARTS.length, angle, r)
   return {
-    transform: `translate(-50%, -50%) translate3d(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px, 0) scale(${s.scale.toFixed(3)})`,
+    transform: `translate(-50%, -50%) translate3d(${s.x.toFixed(1)}px, ${(s.y * TALL).toFixed(1)}px, 0) scale(${s.scale.toFixed(3)})`,
     zIndex: s.z,
     opacity: s.opacity,
   }
@@ -50,7 +51,7 @@ export function HomeRing() {
         s.angle -= s.speed * dt
         s.speed += (DEG_PER_S - s.speed) * (1 - Math.pow(0.15, dt)) // coasts back to the steady turn
       }
-      const r = orbitRadius(window.innerWidth) * 0.95
+      const r = orbitRadius(window.innerWidth) * 1
       stage.current?.style.setProperty('--orbit-r', `${r}px`)
       icons.current.forEach((el, i) => {
         if (!el) return
@@ -91,12 +92,12 @@ export function HomeRing() {
     st.current.moved = false
   }
 
-  const r0 = orbitRadius(typeof window === 'undefined' ? 390 : window.innerWidth) * 0.95
+  const r0 = orbitRadius(typeof window === 'undefined' ? 390 : window.innerWidth) * 1
   return (
     <div
       ref={stage}
       className="orbit-stage orbit-live"
-      style={{ height: 'clamp(176px, 46vw, 220px)', ['--orbit-r' as string]: `${r0}px` }}
+      style={{ height: 'clamp(250px, 66vw, 300px)', ['--orbit-r' as string]: `${r0}px` }}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
@@ -105,7 +106,7 @@ export function HomeRing() {
       aria-label="Parts of Haatmilao"
     >
       <div className="orbit-ring">
-        <div className="orbit-track" />
+        <div className="orbit-track" style={{ height: `calc(var(--orbit-r) * ${0.72 * TALL})` }} />
         <div className="orbit-logo glass" style={{ width: 62, height: 62, borderRadius: 20 }}>
           <LogoAssemble size={32} bare fromRest />
         </div>
