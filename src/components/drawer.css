@@ -1,0 +1,51 @@
+/* Phone side bar (SideDrawer.tsx): frosted glass that slides in from the left. Above the bottom bar (1000)
+   and Haatmilao AI (1200), under sheets (1300). Clear glass, never misty. */
+.drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  background: rgb(0 0 0 / 0.25);
+  animation: drawer-fade 0.28s ease both;
+}
+.drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1260;
+  width: min(86vw, 320px);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 0 24px 24px 0;
+  padding: calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+  animation: drawer-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+.drawer-closing .drawer {
+  animation: drawer-out 0.26s ease both;
+}
+.drawer-closing .drawer-scrim {
+  animation: drawer-fade 0.26s ease reverse both;
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes drawer-out {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes drawer-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* the slide is the point of this panel, so it still plays with "reduce motion", just shorter */
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    animation-duration: 0.12s;
+  }
+}

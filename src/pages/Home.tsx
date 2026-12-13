@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { LocateFixed, Timer } from 'lucide-react'
+import { LocateFixed, Plus, Timer } from 'lucide-react'
 import { useSession } from '../hooks/useSession'
 import { useOpenPosts } from '../hooks/usePosts'
 import { useLocation } from '../hooks/useLocation'
@@ -17,10 +17,10 @@ const FILTERS = [
   { key: 'urgent', label: 'Urgent' },
 ] as const
 
-// "Nearby" (/nearby): the live map of open requests in my circle, nearest first.
+// "Help" (/nearby): ask for help, and the live map of open requests in my circle, nearest first.
 // The streak and the other parts of the app are on the Home dashboard (Dashboard.tsx).
 export default function Home() {
-  const { circle, circles, setCircleId, session } = useSession()
+  const { circle, session } = useSession()
   const { posts, loading, error } = useOpenPosts(circle?.id)
   const { position } = useLocation(true)
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['key']>('all')
@@ -61,33 +61,22 @@ export default function Home() {
       <header className="flex items-center justify-between gap-3 px-4 pb-3 pt-5 md:px-6 md:pt-7">
         <div className="min-w-0">
           <h1 className="text-[22px] font-semibold leading-7 tracking-tight text-ink-950">
-            Nearby
+            Help
           </h1>
-          {circles.length > 1 ? (
-            <select
-              className="-ml-1 mt-0.5 max-w-full truncate rounded-md bg-transparent px-1 text-base text-ink-500 md:text-sm"
-              value={circle?.id}
-              onChange={(e) => setCircleId(e.target.value)}
-              aria-label="Circle"
-            >
-              {circles.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <p className="mt-0.5 truncate text-sm text-ink-500">{circle?.name}</p>
-          )}
+          <p className="mt-0.5 truncate text-sm text-ink-500">{circle?.name}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2.5">
-          <span className="text-xs tabular-nums text-ink-500">{posts.length} open</span>
+          <span className="hidden text-xs tabular-nums text-ink-500 sm:inline">{posts.length} open</span>
           {/* Spare Minutes: "I have 15 minutes here" -> asks that fit, quick place questions */}
           <Link
             to="/spare"
             className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-accent-tint px-3 text-[13px] font-medium text-accent-strong"
           >
             <Timer size={15} strokeWidth={1.9} /> Spare minutes
+          </Link>
+          {/* asking and helping live together on this screen */}
+          <Link to="/new" className="btn-primary h-9 rounded-[10px] px-3 text-[13px]">
+            <Plus size={15} strokeWidth={1.9} /> Ask
           </Link>
         </div>
       </header>

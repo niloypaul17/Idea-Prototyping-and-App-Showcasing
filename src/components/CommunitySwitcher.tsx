@@ -1,0 +1,74 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
+import { Check, ChevronDown, Plus } from 'lucide-react'
+import { useSession } from '../hooks/useSession'
+
+// Small chip showing the community in view. Tap it to switch to another community you belong to,
+// or to join / start one. (A "community" is a circle in the database; only the word changed.)
+export function CommunitySwitcher({ className = '' }: { className?: string }) {
+  const { circle, circles, setCircleId } = useSession()
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+
+  // close on outside tap or Escape
+  useEffect(() => {
+    if (!open) return
+    const away = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false)
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('pointerdown', away)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('pointerdown', away)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [open])
+
+  return (
+    <div ref={box} className={`relative min-w-0 ${className}`}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className="flex h-9 max-w-full items-center gap-1 rounded-[10px] px-2.5 text-[14px] font-semibold text-ink-950 hover:bg-surface/60"
+      >
+        <span className="truncate">{circle?.name ?? 'Community'}</span>
+        <ChevronDown size={15} strokeWidth={2} className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <ul
+          role="listbox"
+          aria-label="Your communities"
+          className="glass-strong absolute left-0 top-full z-[1100] mt-1 w-64 max-w-[80vw] rounded-[14px] p-1.5"
+        >
+          {circles.map((c) => (
+            <li key={c.id}>
+              <button
+                type="button"
+                role="option"
+                aria-selected={c.id === circle?.id}
+                onClick={() => {
+                  setCircleId(c.id)
+                  setOpen(false)
+                }}
+                className="flex h-10 w-full items-center gap-2 rounded-[10px] px-2.5 text-left text-[14px] text-ink-900 hover:bg-surface/60"
+              >
+                <span className="min-w-0 flex-1 truncate">{c.name}</span>
+                {c.id === circle?.id && <Check size={16} className="shrink-0 text-accent-strong" />}
+              </button>
+            </li>
+          ))}
+          <li>
+            <Link
+              to="/join"
+              onClick={() => setOpen(false)}
+              className="flex h-10 items-center gap-2 rounded-[10px] px-2.5 text-[14px] font-medium text-accent-strong hover:bg-surface/60"
+            >
+              <Plus size={16} /> Join or start a community
+            </Link>
+          </li>
+        </ul>
+      )}
+    </div>
+  )
+}

@@ -1,27 +1,15 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
-import {
-  BriefcaseBusiness,
-  Gamepad2,
-  History,
-  Info,
-  Timer,
-  House,
-  Map,
-  Mountain,
-  Plus,
-  Route,
-  Settings as SettingsIcon,
-  ShieldCheck,
-  User,
-  Wallet,
-} from 'lucide-react'
+import { Menu, Plus } from 'lucide-react'
 import { LogoAssemble } from './LogoAssemble'
 import { PermissionsSheet } from './PermissionsSheet'
 import { StreakChip } from './StreakCard'
 import { Backdrop } from './Backdrop'
 import { AiLauncher, Assistant } from './Assistant'
 import { NowIcons, NowRows } from './NowButtons'
+import { CommunitySwitcher } from './CommunitySwitcher'
+import { SideDrawer } from './SideDrawer'
+import { ADMIN_GROUP, MAIN_ROWS, MORE_GROUPS, tabFor } from './navItems'
 import { ActiveProvider } from '../hooks/useActive'
 import { useSession } from '../hooks/useSession'
 import { checkInToday } from '../lib/games'
@@ -29,16 +17,6 @@ import { useCompactOnScroll } from '../hooks/useCompactOnScroll'
 import { useViewportHeight } from '../hooks/useViewportHeight'
 import { initials } from '../lib/format'
 import { avatarUrl } from '../lib/avatars'
-
-// Phone tabs. `fill`: the icon fills in when its tab is selected (outline otherwise), like Instagram;
-// icons made of open lines (Route) get a bolder stroke instead.
-const tabs = [
-  { to: '/', label: 'Home', icon: House, fill: true },
-  { to: '/nearby', label: 'Nearby', icon: Map, fill: true },
-  { to: '/new', label: 'Ask', icon: Plus, primary: true },
-  { to: '/route', label: 'My way', icon: Route, fill: false },
-  { to: '/me', label: 'Profile', icon: User, profile: true },
-]
 
 // Layout for signed-in screens.
 // Phones (under 768px, 375–414px wide): page on top, fixed bottom navigation.
@@ -52,6 +30,8 @@ export function AppShell() {
   useViewportHeight()
   // an open tour chat fills the phone screen like Messenger: no top or bottom bar
   const inChat = /^\/tours\/[0-9a-f-]{36}$/.test(useLocation().pathname)
+  // the phone's slide-in side bar (opened by the profile photo up top or "More" at the bottom)
+  const [menu, setMenu] = useState(false)
   useEffect(() => {
     if (!me) return
     void checkInToday(me)
@@ -66,7 +46,7 @@ export function AppShell() {
       <div className="relative min-h-dvh md:flex">
         <Backdrop live={false} />
         <SideNav />
-        {!inChat && <TopBar />}
+        {!inChat && <TopBar onMenu={() => setMenu(true)} />}
         <main
           className={`ai-bounce-me mx-auto w-full md:mx-0 md:max-w-none md:flex-1 md:pb-0 ${
             inChat ? '' : 'max-w-[480px] pb-[calc(92px+env(safe-area-inset-bottom))] sm:max-w-[640px]'
@@ -74,7 +54,8 @@ export function AppShell() {
         >
           <Outlet />
         </main>
-        {!inChat && <BottomNav />}
+        {!inChat && <BottomNav onMore={() => setMenu(true)} />}
+        {menu && <SideDrawer onClose={() => setMenu(false)} />}
         <Assistant />
         {/* once after sign-in: notifications, location, microphone, camera */}
         <PermissionsSheet />
@@ -83,14 +64,30 @@ export function AppShell() {
   )
 }
 
-// Phones: a slim floating glass bar on top with three things: the animated logo, Active now and
-// Haatmilao AI. (Quick scan lives in Ask; the streak is on Home.)
-function TopBar() {
+// Phones: a slim floating glass bar on top: your photo (opens the side bar), the community switcher,
+// Active now and Haatmilao AI. (Quick scan lives in Help; the streak is on Home and in the side bar.)
+function TopBar({ onMenu }: { onMenu: () => void }) {
+  const profile = useSession().profile
+  const photo = avatarUrl(profile?.avatar)
   return (
     <header className="ai-bounce-me sticky top-0 z-[900] px-3 pt-[calc(8px+env(safe-area-inset-top))] md:hidden">
-      <div className="glass mx-auto flex h-12 max-w-[456px] items-center rounded-[18px] px-3">
-        <LogoAssemble size={26} inline />
-        <div className="ml-auto flex items-center gap-1.5">
+      <div className="glass mx-auto flex h-12 max-w-[456px] items-center gap-1 rounded-[18px] pl-1.5 pr-3">
+        <button
+          type="button"
+          onClick={onMenu}
+          aria-label="Open menu"
+          className="relative flex size-10 shrink-0 items-center justify-center rounded-full"
+        >
+          {photo ? (
+            <img src={photo} alt="" className="size-8 rounded-full object-cover" />
+          ) : (
+            <span className="flex size-8 items-center justify-center rounded-full bg-accent-tint text-[12px] font-semibold text-accent-strong">
+              {initials(profile?.full_name ?? '') || <Menu size={16} />}
+            </span>
+          )}
+        </button>
+        <CommunitySwitcher className="flex-1" />
+        <div className="flex shrink-0 items-center gap-1.5">
           <NowIcons />
           <AiLauncher compact />
         </div>
@@ -99,138 +96,80 @@ function TopBar() {
   )
 }
 
-// Phones: a floating rounded glass bar at the bottom. Icon + short label; the selected tab turns green
-// and its icon fills in; Profile shows your photo (or initials); Ask is the dark square. While you scroll down it
-// shrinks (narrower, shorter, no labels) and it grows back when you scroll up or stop.
-function BottomNav() {
+// Phones: a floating rounded glass bar at the bottom with six buttons: Home, Help (asking and helping),
+// Games, Tours, Jobs and More (opens the side bar). The selected tab turns green and its icon fills in.
+// While you scroll down it shrinks (narrower, shorter, no labels) and grows back when you scroll up or stop.
+function BottomNav({ onMore }: { onMore: () => void }) {
   const compact = useCompactOnScroll()
-  const me = useSession().profile
-  const name = me?.full_name ?? ''
-  const photo = avatarUrl(me?.avatar)
+  const current = tabFor(useLocation().pathname)
+  const item = 'flex h-full w-full flex-col items-center justify-center text-[11px] transition-colors'
+  const label = (text: string) => (
+    <span
+      aria-hidden
+      className={`overflow-hidden leading-4 transition-[opacity,max-height,margin] duration-200 motion-reduce:transition-none ${
+        compact ? 'max-h-0 opacity-0' : 'mt-0.5 max-h-4 opacity-100'
+      }`}
+    >
+      {text}
+    </span>
+  )
   return (
     <nav
       className={`app-bottom-nav ai-bounce-me fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-[1000] mx-auto w-[calc(100%-24px)] transition-[max-width] duration-300 ease-out motion-reduce:transition-none md:hidden ${
-        compact ? 'max-w-[300px]' : 'max-w-[456px]'
+        compact ? 'max-w-[330px]' : 'max-w-[456px]'
       }`}
       aria-label="Main"
     >
       <ul
-        className={`glass grid grid-cols-5 rounded-[22px] transition-[height] duration-300 ease-out motion-reduce:transition-none ${
+        className={`glass grid grid-cols-6 rounded-[22px] transition-[height] duration-300 ease-out motion-reduce:transition-none ${
           compact ? 'h-12' : 'h-16'
         }`}
       >
-        {tabs.map(({ to, label, icon: Icon, primary, fill, profile }) => (
-          <li key={to}>
-            <NavLink
-              to={to}
-              end={to === '/'}
-              aria-label={label}
-              className={({ isActive }) =>
-                `flex h-full flex-col items-center justify-center text-[11px] transition-colors ${
-                  isActive ? 'font-semibold text-accent-strong' : 'font-medium text-ink-500 hover:text-ink-900'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {primary ? (
-                    <span className="btn-primary h-8 w-11 rounded-[10px] p-0">
-                      <Icon size={18} strokeWidth={2} />
-                    </span>
-                  ) : profile && photo ? (
-                    <img
-                      src={photo}
-                      alt=""
-                      className={`size-6 rounded-full object-cover ${isActive ? 'ring-2 ring-accent' : ''}`}
-                    />
-                  ) : profile ? (
-                    <span
-                      className={`flex size-6 items-center justify-center rounded-full text-[10px] font-semibold ${
-                        isActive ? 'bg-accent text-white' : 'bg-ink-100 text-ink-700'
-                      }`}
-                      aria-hidden
-                    >
-                      {initials(name) || <Icon size={14} strokeWidth={1.75} />}
-                    </span>
-                  ) : (
-                    <Icon
-                      size={24}
-                      strokeWidth={isActive && !fill ? 2.25 : 1.5}
-                      fill={isActive && fill ? 'currentColor' : 'none'}
-                      fillOpacity={0.18}
-                    />
-                  )}
-                  {/* the label folds away while the bar is small */}
-                  <span
-                    aria-hidden
-                    className={`overflow-hidden leading-4 transition-[opacity,max-height,margin] duration-200 motion-reduce:transition-none ${
-                      compact ? 'max-h-0 opacity-0' : 'mt-0.5 max-h-4 opacity-100'
-                    }`}
-                  >
-                    {label}
-                  </span>
-                </>
-              )}
-            </NavLink>
-          </li>
-        ))}
+        {MAIN_ROWS.map(({ to, label: text, icon: Icon }) => {
+          const on = current === to
+          return (
+            <li key={to}>
+              <NavLink
+                to={to}
+                end={to === '/'}
+                aria-label={text}
+                className={`${item} ${on ? 'font-semibold text-accent-strong' : 'font-medium text-ink-500 hover:text-ink-900'}`}
+              >
+                <Icon size={24} strokeWidth={on ? 2 : 1.5} fill={on ? 'currentColor' : 'none'} fillOpacity={0.18} />
+                {label(text)}
+              </NavLink>
+            </li>
+          )
+        })}
+        <li>
+          <button type="button" onClick={onMore} aria-label="More" className={`${item} font-medium text-ink-500 hover:text-ink-900`}>
+            <Menu size={24} strokeWidth={1.5} />
+            {label('More')}
+          </button>
+        </li>
       </ul>
     </nav>
   )
 }
 
-// Tablet/laptop navigation, slim and grouped like the macOS Finder sidebar:
-//   Ask for help · Home, Nearby, My way (every day) · Explore · You · then Settings and About,
-//   with Haatmilao AI at the bottom. Ordered from what people use most to what they open least.
-const SIDE_GROUPS: { title?: string; rows: { to: string; label: string; icon: typeof House }[] }[] =
-  [
-    {
-      rows: [
-        { to: '/', label: 'Home', icon: House },
-        { to: '/nearby', label: 'Nearby', icon: Map },
-        { to: '/route', label: 'My way', icon: Route },
-      ],
-    },
-    {
-      title: 'Explore',
-      rows: [
-        { to: '/games', label: 'Games', icon: Gamepad2 },
-        { to: '/tours', label: 'Tours', icon: Mountain },
-        { to: '/spare', label: 'Spare minutes', icon: Timer },
-        { to: '/opportunities', label: 'Opportunities', icon: BriefcaseBusiness },
-      ],
-    },
-    {
-      title: 'You',
-      rows: [
-        { to: '/wallet', label: 'Points', icon: Wallet },
-        { to: '/history', label: 'History', icon: History },
-        { to: '/me', label: 'Profile', icon: User },
-      ],
-    },
-    {
-      title: 'App',
-      rows: [
-        { to: '/settings', label: 'Settings', icon: SettingsIcon },
-        { to: '/about', label: 'About & impact', icon: Info },
-      ],
-    },
-  ]
-
-// only for Haatmilao's main admins (the database decides who they are)
-const ADMIN_GROUP = { title: 'Admin', rows: [{ to: '/admin', label: 'Admin panel', icon: ShieldCheck }] }
-
+// Tablet/laptop navigation, slim and grouped like the macOS Finder sidebar (same rows as the phone's
+// bottom bar and side bar, see navItems.ts), with Haatmilao AI at the bottom.
 function SideNav() {
   const onHome = useLocation().pathname === '/'
   const { isAppAdmin } = useSession()
-  const groups = isAppAdmin ? [...SIDE_GROUPS, ADMIN_GROUP] : SIDE_GROUPS
+  const groups = [
+    { rows: MAIN_ROWS },
+    ...MORE_GROUPS,
+    ...(isAppAdmin ? [ADMIN_GROUP] : []),
+  ]
   return (
     <aside className="ai-bounce-me glass sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-24px)] w-[208px] shrink-0 flex-col rounded-[20px] px-2.5 py-4 md:flex lg:w-[220px]">
       <div className="flex items-center px-2">
         <LogoAssemble size={26} inline />
         <StreakChip className="ml-auto" />
       </div>
-      <NavLink to="/new" className="btn-primary mt-5 h-9 rounded-[10px] text-[13px]">
+      <CommunitySwitcher className="mt-3" />
+      <NavLink to="/new" className="btn-primary mt-3 h-9 rounded-[10px] text-[13px]">
         <Plus size={16} strokeWidth={1.75} />
         Ask for help
       </NavLink>
@@ -246,7 +185,7 @@ function SideNav() {
       <nav className="no-scrollbar mt-1 min-h-0 flex-1 overflow-y-auto" aria-label="Main">
         {groups.map((group, i) => (
           <div key={i} className="mt-3">
-            {group.title && (
+            {'title' in group && group.title && (
               <p className="mb-1 px-2.5 text-[11px] font-semibold text-ink-500">{group.title}</p>
             )}
             <ul className="space-y-0.5">
