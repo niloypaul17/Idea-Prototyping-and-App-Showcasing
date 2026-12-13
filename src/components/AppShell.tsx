@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
+import { createPortal } from 'react-dom'
 import { Building2, Clock3, Dices, Menu, Plus, Route, ScanLine, Users } from 'lucide-react'
 import { LogoAssemble } from './LogoAssemble'
 import { PermissionsSheet } from './PermissionsSheet'
@@ -176,6 +177,8 @@ const MORE_QUICK = [
   { to: TO_LET, label: 'To-let', icon: Building2 },
 ]
 function MorePop({ onClose }: { onClose: () => void }) {
+  // drawn on the page itself (portal) so it can blur what is behind it; sits above the More button
+  const btn = document.querySelector('[aria-label="More"]')?.getBoundingClientRect()
   // tap anywhere else closes it (no full-screen overlay: the glass bar would trap it)
   useEffect(() => {
     const away = (e: PointerEvent) =>
@@ -184,12 +187,12 @@ function MorePop({ onClose }: { onClose: () => void }) {
     return () => document.removeEventListener('pointerdown', away)
   }, [onClose])
   const row = 'flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-[14px] font-medium text-ink-900 hover:bg-ink-100/70'
-  return (
+  return createPortal(
     <>
       <div
         role="menu"
-        style={POP_BLUR}
-        className="more-pop glass-strong absolute bottom-[calc(100%+12px)] right-0 z-[1002] w-48 rounded-[16px] p-1.5"
+        style={{ ...POP_BLUR, bottom: window.innerHeight - (btn?.top ?? 80) + 12, right: Math.max(8, window.innerWidth - (btn?.right ?? window.innerWidth - 8)) }}
+        className="more-pop glass-strong fixed z-[1002] w-48 rounded-[16px] p-1.5"
       >
         {MORE_QUICK.map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to} role="menuitem" className={row}>
@@ -198,7 +201,8 @@ function MorePop({ onClose }: { onClose: () => void }) {
           </NavLink>
         ))}
       </div>
-    </>
+    </>,
+    document.body,
   )
 }
 
