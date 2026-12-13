@@ -50,6 +50,8 @@ export default function Dashboard() {
   const { posts } = useOpenPosts(circle?.id)
   const { position } = useLocation(false)
   const [mine, setMine] = useState<Post[] | null>(null)
+  // newest games and jobs posted under this community
+  const [fresh, setFresh] = useState<{ to: string; title: string; note: string }[]>([])
 
   // what is in progress for me: my open asks/offers and the helps I'm part of
   useEffect(() => {
@@ -63,6 +65,24 @@ export default function Dashboard() {
       .limit(3)
       .then(({ data }) => setMine((data as Post[]) ?? []))
   }, [me])
+
+  useEffect(() => {
+    if (!circle?.id) return
+    let live = true
+    Promise.all([
+      supabase.from('hub_games').select('id, title').eq('circle_id', circle.id).eq('status', 'approved').order('approved_at', { ascending: false }).limit(2),
+      supabase.from('listings').select('id, title, kind').eq('circle_id', circle.id).eq('active', true).order('created_at', { ascending: false }).limit(2),
+    ]).then(([g, l]) => {
+      if (!live) return
+      setFresh([
+        ...(g.data ?? []).map((x) => ({ to: `/games/g/${x.id}`, title: x.title, note: 'Game' })),
+        ...(l.data ?? []).map((x) => ({ to: `/opportunities/${x.id}`, title: x.title, note: x.kind === 'to_let' ? 'To-let' : x.kind === 'internship' ? 'Internship' : 'Job' })),
+      ])
+    })
+    return () => {
+      live = false
+    }
+  }, [circle?.id])
 
   const here =
     position ??
@@ -127,6 +147,21 @@ export default function Dashboard() {
           <Stat to="/history" icon={HandHeart} value={profile?.helps_given ?? 0} label="Helped" />
         </div>
       </div>
+
+      {fresh.length > 0 && (
+        <section className="glass-strong mb-3 rounded-2xl p-2">
+          <h2 className="px-2 pt-1.5 pb-2 text-[15px] font-semibold text-ink-950">New in {circle?.name}</h2>
+          <div className="divide-y divide-ink-900/8 overflow-hidden rounded-[8px] bg-surface/60">
+            {fresh.map((f) => (
+              <Link key={f.to} to={f.to} className="flex items-center gap-3 px-3 py-3 hover:bg-ink-100/40">
+                <span className="rounded-md bg-accent-tint px-2 py-0.5 text-[11px] font-semibold text-accent-strong">{f.note}</span>
+                <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink-950">{f.title}</span>
+                <ChevronRight size={15} className="shrink-0 text-ink-500" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <Panel

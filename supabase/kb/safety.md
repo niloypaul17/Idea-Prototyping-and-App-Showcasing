@@ -25,10 +25,10 @@ At each Relay hand-over the person giving shows a QR code, the person receiving 
 Anyone in a relay can tap "Something is wrong with this relay" to freeze it. The admins look at the photos and decide: dismiss it (the relay continues) or confirm it (the relay is cancelled and the holder stays under a strike). Haatmilao cannot give stolen things back or pay for them, so send only what you can afford to lose. For a crime, tell the police.
 
 ## kudos-cards: Shabash points and thank-you cards
-Shabash points are earned by helping, and nothing is ever spent or held, so asking for help is always free. After a help is done, the person who got it can send a thank-you card with a sticker (Thank you, Lifesaver, Speedy, So kind, Big brain, Teamwork) and a short note, once per help. Cards show on the helper's Shabash points page and count on the weekly board of the circle.
+Shabash points are earned by helping, and nothing is ever spent or held, so asking for help is always free. After a help is done, the person who got it can send a thank-you card with a sticker (Thank you, Lifesaver, Speedy, So kind, Big brain, Teamwork) and a short note, once per help. Cards show on the helper's Shabash points page and count on the weekly board of the community.
 
 ## report-block: Report or block someone
-Open the three-dot menu or the Report button on a post, chat or person to send a report to the circle admins and the main admins. Blocking someone hides you from each other. Admins can hide content and deactivate accounts; people can write to the admins from the deactivated screen.
+Open the three-dot menu or the Report button on a post, chat or person to send a report to the community admins and the main admins. Blocking someone hides you from each other. Admins can hide content and deactivate accounts; people can write to the admins from the deactivated screen.
 
 ## emergency: Emergencies
 In an emergency call 999 first. Haatmilao is not an emergency service. For blood requests confirm with the hospital before going.

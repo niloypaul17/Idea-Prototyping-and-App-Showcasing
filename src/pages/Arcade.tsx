@@ -1,6 +1,7 @@
 // Community games (/games): games people made, to play in the browser or download. Inspired by itch.io's
 // browse page: a grid of cover cards, filtered by platform. The daily Haatmilao games are a small tab.
 import { CommunityChips } from '../components/CommunityPick'
+import { CommunityTag } from '../components/CommunityTag'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Gamepad2, Plus, Star } from 'lucide-react'
@@ -23,6 +24,7 @@ export function GameCard({ g }: { g: HubGame }) {
         )}
       </div>
       <div className="space-y-1 p-3">
+        <CommunityTag id={g.circle_id} />
         <p className="truncate text-[15px] font-semibold text-ink-950">{g.title}</p>
         {g.tagline && <p className="line-clamp-2 text-[13px] leading-5 text-ink-700">{g.tagline}</p>}
         <p className="flex items-center gap-2 pt-1 text-xs text-ink-500">

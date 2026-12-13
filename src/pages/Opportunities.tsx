@@ -3,6 +3,7 @@
 // Featured listings sit in a swipeable cover-flow row at the top.
 // Demo listings use made-up organisations and carry a "Demo" badge.
 import { CommunityChips } from '../components/CommunityPick'
+import { CommunityTag } from '../components/CommunityTag'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import {
@@ -278,6 +279,7 @@ function ListingRow({ l }: { l: Listing }) {
         <span className="flex items-center gap-2 text-xs text-ink-500">
           <span className="truncate">{l.org}</span>
           {l.is_demo && <span className="opp-demo">Demo</span>}
+          <CommunityTag id={l.circle_id} />
         </span>
         <span className="mt-0.5 block text-[15px] leading-5 font-medium text-ink-950">
           {l.title}

@@ -52,9 +52,9 @@ export const KB_CHUNKS = [
   {
     "id": "circles",
     "source": "features.md",
-    "title": "Circles",
-    "body": "Circles: join with a code; posts are seen only inside your circle.",
-    "hash": "11a360a9a126b8c7"
+    "title": "Communities",
+    "body": "Communities: join with a code; posts are seen only inside your community.",
+    "hash": "e6b23d03e2f9f625"
   },
   {
     "id": "ask",
@@ -95,8 +95,8 @@ export const KB_CHUNKS = [
     "id": "nearby",
     "source": "features.md",
     "title": "Nearby",
-    "body": "Nearby (/nearby): map and list of open requests in your circle, with filters. My way: save your trip (from, to, time, how you travel) to see requests on your route; people asking get matched with helpers already passing by.",
-    "hash": "2e59544981359b70"
+    "body": "Nearby (/nearby): map and list of open requests in your community, with filters. My way: save your trip (from, to, time, how you travel) to see requests on your route; people asking get matched with helpers already passing by.",
+    "hash": "6a1e98cae986358e"
   },
   {
     "id": "relay-chain",
@@ -116,8 +116,8 @@ export const KB_CHUNKS = [
     "id": "kudos-page",
     "source": "features.md",
     "title": "Shabash points page",
-    "body": "Shabash points page (/wallet): your Shabash points, trust level, thank-you cards, the weekly board, the streak with its 12-week history, and what you earned. Profile (/me): who you are, helps, minutes, rating, Proof of Help, and a \"More\" list (Games, Shabash points and streak, Tours, Spare minutes, Opportunities, History, Settings). Settings (/settings): your information (name, skills, about), private details (date of birth, mobile, city; only you see them), your CV (one PDF for one-tap job applications), Look (Light, Dark or System, and six colours: green, blue, red, orange, teal, rose), Notifications (on this device, and email updates), Sign-in (change email with a code, change password), Circles, Privacy, Terms, Contact us, Sign out, and far below in a separate \"Danger zone\": Delete my account. Notifications (/notifications): mentions and tour news. Contact us (/contact): a form that reaches the Haatmilao team.",
-    "hash": "79759eb7d7cac51c"
+    "body": "Shabash points page (/wallet): your Shabash points, trust level, thank-you cards, the weekly board, the streak with its 12-week history, and what you earned. Profile (/me): who you are, helps, minutes, rating, Proof of Help, and a \"More\" list (Games, Shabash points and streak, Tours, Spare minutes, Opportunities, History, Settings). Settings (/settings): your information (name, skills, about), private details (date of birth, mobile, city; only you see them), your CV (one PDF for one-tap job applications), Look (Light, Dark or System, and six colours: green, blue, red, orange, teal, rose), Notifications (on this device, and email updates), Sign-in (change email with a code, change password), Communities, Privacy, Terms, Contact us, Sign out, and far below in a separate \"Danger zone\": Delete my account. Notifications (/notifications): mentions and tour news. Contact us (/contact): a form that reaches the Haatmilao team.",
+    "hash": "117eae8d9edc7e75"
   },
   {
     "id": "active-now",
@@ -130,8 +130,8 @@ export const KB_CHUNKS = [
     "id": "quick-scan",
     "source": "features.md",
     "title": "Quick scan",
-    "body": "Quick scan (/scan; the amber radar button in the same places): open requests near where you are right now (500 m, 1 km, 2 km or 5 km), from your circles and from other circles when the person asking switched on \"Also show to people nearby outside my circle\" (on by default for urgent and blood asks). Anyone nearby can help with those; the exact spot stays hidden unless you share it. Needs location.",
-    "hash": "8da8e0f6dbd62ba5"
+    "body": "Quick scan (/scan; the amber radar button in the same places): open requests near where you are right now (500 m, 1 km, 2 km or 5 km), from your communities and from other communities when the person asking switched on \"Also show to people nearby outside my community\" (on by default for urgent and blood asks). Anyone nearby can help with those; the exact spot stays hidden unless you share it. Needs location.",
+    "hash": "52b6f05aac5b1018"
   },
   {
     "id": "opportunities",
@@ -158,8 +158,8 @@ export const KB_CHUNKS = [
     "id": "games",
     "source": "features.md",
     "title": "Games",
-    "body": "Games (/games; the \"Daily games\" card on Home, Explore in the sidebar, or Profile -> More): six short daily puzzles about Haatmilao's ideas: Relay Rush (pass a parcel rider to rider), Twin Trails (find matching trips), Spare Minutes Dash (fit the most help into 15 minutes), Safe or Not? (meet-up safety), How Far? (guess distances between Dhaka places) and Handshake Beat (tap when the hands meet). A new puzzle each day; the first play counts, later plays are practice. Wins and scores give points (+2 just for opening the app each day); winning at least one game a day keeps the one streak going (helping someone does too), with bonus points at 3, 7, 14 and 30 days and +1 Shabash points for every 7 days in a row, paid when you win a game (at most one a week). Badges and a weekly leaderboard per circle. Scores are checked on the server.",
-    "hash": "ba2dff941220d524"
+    "body": "Games (/games; the \"Daily games\" card on Home, Explore in the sidebar, or Profile -> More): six short daily puzzles about Haatmilao's ideas: Relay Rush (pass a parcel rider to rider), Twin Trails (find matching trips), Spare Minutes Dash (fit the most help into 15 minutes), Safe or Not? (meet-up safety), How Far? (guess distances between Dhaka places) and Handshake Beat (tap when the hands meet). A new puzzle each day; the first play counts, later plays are practice. Wins and scores give points (+2 just for opening the app each day); winning at least one game a day keeps the one streak going (helping someone does too), with bonus points at 3, 7, 14 and 30 days and +1 Shabash points for every 7 days in a row, paid when you win a game (at most one a week). Badges and a weekly leaderboard per community. Scores are checked on the server.",
+    "hash": "6c0d6086f40483f5"
   },
   {
     "id": "spare-minutes",
@@ -172,8 +172,8 @@ export const KB_CHUNKS = [
     "id": "route-twins",
     "source": "features.md",
     "title": "Route Twins",
-    "body": "Route Twins (on My way, for a trip saved as every day): switch on \"Find Route Twins\" to see people in your circle who make the same trip (start and end within 600 m, leaving within 20 minutes). Tap \"Go together?\"; they say yes or no. Only first names, place names and times are shared until both agree. \"Women only\" matches you only with women and hides your trip from men; it asks once if you are a woman and keeps that private.",
-    "hash": "6f6a1bf5ee940ebf"
+    "body": "Route Twins (on My way, for a trip saved as every day): switch on \"Find Route Twins\" to see people in your community who make the same trip (start and end within 600 m, leaving within 20 minutes). Tap \"Go together?\"; they say yes or no. Only first names, place names and times are shared until both agree. \"Women only\" matches you only with women and hides your trip from men; it asks once if you are a woman and keeps that private.",
+    "hash": "105afc880c8c1d28"
   },
   {
     "id": "tours",
@@ -284,15 +284,15 @@ export const KB_CHUNKS = [
     "id": "kudos-cards",
     "source": "safety.md",
     "title": "Shabash points and thank-you cards",
-    "body": "Shabash points are earned by helping, and nothing is ever spent or held, so asking for help is always free. After a help is done, the person who got it can send a thank-you card with a sticker (Thank you, Lifesaver, Speedy, So kind, Big brain, Teamwork) and a short note, once per help. Cards show on the helper's Shabash points page and count on the weekly board of the circle.",
-    "hash": "8b0c74adc8d4ae63"
+    "body": "Shabash points are earned by helping, and nothing is ever spent or held, so asking for help is always free. After a help is done, the person who got it can send a thank-you card with a sticker (Thank you, Lifesaver, Speedy, So kind, Big brain, Teamwork) and a short note, once per help. Cards show on the helper's Shabash points page and count on the weekly board of the community.",
+    "hash": "ae012362843d27d9"
   },
   {
     "id": "report-block",
     "source": "safety.md",
     "title": "Report or block someone",
-    "body": "Open the three-dot menu or the Report button on a post, chat or person to send a report to the circle admins and the main admins. Blocking someone hides you from each other. Admins can hide content and deactivate accounts; people can write to the admins from the deactivated screen.",
-    "hash": "a63d911c2c15601a"
+    "body": "Open the three-dot menu or the Report button on a post, chat or person to send a report to the community admins and the main admins. Blocking someone hides you from each other. Admins can hide content and deactivate accounts; people can write to the admins from the deactivated screen.",
+    "hash": "ac14d258aa9f08ed"
   },
   {
     "id": "emergency",
