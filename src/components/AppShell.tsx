@@ -7,7 +7,7 @@ import { StreakChip } from './StreakCard'
 import { Backdrop } from './Backdrop'
 import { AiLauncher, Assistant } from './Assistant'
 import { NowIcons } from './NowButtons'
-import { CommunitySwitcher } from './CommunitySwitcher'
+import { CommunitySwitcher, POP_BLUR } from './CommunitySwitcher'
 import { SideDrawer } from './SideDrawer'
 import { SectionTabs } from './SectionTabs'
 import { ADMIN_GROUP, MAIN_ROWS, MORE_GROUPS, TO_LET, TO_LET_ROW, tabFor } from './navItems'
@@ -188,6 +188,7 @@ function MorePop({ onClose }: { onClose: () => void }) {
     <>
       <div
         role="menu"
+        style={POP_BLUR}
         className="more-pop glass-strong absolute bottom-[calc(100%+12px)] right-0 z-[1002] w-48 rounded-[16px] p-1.5"
       >
         {MORE_QUICK.map(({ to, label, icon: Icon }) => (

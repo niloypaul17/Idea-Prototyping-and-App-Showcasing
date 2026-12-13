@@ -5,6 +5,9 @@ import { useSession } from '../hooks/useSession'
 
 // Small chip showing the community in view. Tap it to switch to another community you belong to,
 // or to join / start one. (A "community" is a circle in the database; only the word changed.)
+// stronger blur than a bar, so the page text behind the list never shows through it
+export const POP_BLUR = { backdropFilter: 'blur(22px) saturate(170%)', WebkitBackdropFilter: 'blur(22px) saturate(170%)' }
+
 export function CommunitySwitcher({ className = '' }: { className?: string }) {
   const { circle, circles, setCircleId } = useSession()
   const [open, setOpen] = useState(false)
@@ -39,6 +42,7 @@ export function CommunitySwitcher({ className = '' }: { className?: string }) {
         <ul
           role="listbox"
           aria-label="Your communities"
+          style={POP_BLUR}
           className="glass-strong absolute left-0 top-full z-[1100] mt-1 w-64 max-w-[80vw] rounded-[14px] p-1.5"
         >
           {circles.map((c) => (
