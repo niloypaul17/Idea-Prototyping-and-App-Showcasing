@@ -1,13 +1,20 @@
-// Home: the dashboard people see first. Everything at a glance, each part a door to its screen:
-//   Active now + Quick scan (two big buttons) · streak · credits and helps ·
-//   Explore: the turning feature ring (every screen size, owner 6 Dec) · what is in progress · nearest
-// open asks. Each thing once (owner, 3 Dec: "less crowded"); no plain door cards that only repeat a
-// sidebar row (owner, 6 Dec: the laptop My way card is gone).
-// Under 1100 px: one centred column. From 1100 px: see .dash-grid in index.css.
+// Home: a clean feed. Notices, four big shortcuts (Ask, Nearby, Games, Jobs), your streak and points,
+// what needs help near you and what is in progress. Everything else is one tap away in the bottom bar's
+// sections (Help, Games, Tours, Jobs) or the side bar. Each thing appears once.
 import { Notices } from '../components/Notices'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ChevronRight, Clock3, HandHeart, MapPinned, Wallet } from 'lucide-react'
+import {
+  BriefcaseBusiness,
+  ChevronRight,
+  Clock3,
+  Gamepad2,
+  HandHeart,
+  HeartHandshake,
+  MapPinned,
+  Plus,
+  Wallet,
+} from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { useOpenPosts } from '../hooks/usePosts'
@@ -16,103 +23,16 @@ import { DEFAULT_CENTER, distanceM, formatDistance } from '../lib/geo'
 import { timeAgo } from '../lib/format'
 import { CATEGORIES } from '../lib/categories'
 import { StreakCard } from '../components/StreakCard'
-import { NowTiles } from '../components/NowButtons'
-import { GamesEntry } from '../games/GamesEntry'
 import { Card } from '../components/ui'
-import { FeatureRing, type RingLinks } from '../components/FeatureRing'
-import { openAssistant } from '../components/Assistant'
-import { FEATURES, type Feature } from '../components/featureCards'
 import type { Post } from '../types'
 import { FinishDetails } from '../components/FinishDetails'
 
-// The Home ring: 13 of the welcome page's cards (all but QR handshake and Proof of Help), worded for someone already using the app, each
-// opening its screen (5 are in view at a time, like the welcome page)
-const RING_TEXT: Record<string, Pick<Feature, 'label' | 'title' | 'line'>> = {
-  route: {
-    label: 'My way',
-    title: 'Help on a trip you already make',
-    line: 'Save your daily trip and see asks along it.',
-  },
-  writer: {
-    label: 'Ask for help',
-    title: 'Ask in Bangla, English or Banglish',
-    line: 'Type it the way you talk; the app fills in the rest.',
-  },
-  relay: {
-    label: 'Relay Chain',
-    title: 'Send something hand to hand',
-    line: 'People already travelling carry it, one leg each.',
-  },
-  spare: {
-    label: 'Spare minutes',
-    title: 'Got ten free minutes?',
-    line: 'See quick asks you can finish in the time you have.',
-  },
-  twins: {
-    label: 'Route Twins',
-    title: 'Same route, every day',
-    line: 'Go together with people on your trip; women-only option.',
-  },
-  credits: {
-    label: 'Points',
-    title: 'Thanks that counts',
-    line: 'Help someone, get a thank-you card, and earn the trust to do more.',
-  },
-  blood: {
-    label: 'Urgent nearby',
-    title: 'Urgent asks go first',
-    line: 'Blood and other urgent requests near you, on the map.',
-  },
-  games: {
-    label: 'Daily games',
-    title: "Today's six games",
-    line: 'Play a few minutes; a win keeps your streak.',
-  },
-  active: {
-    label: 'Active now',
-    title: 'What needs you now',
-    line: 'Your helps, relay legs and tours in one list.',
-  },
-  ai: {
-    label: 'Haatmilao AI',
-    title: 'Ask how anything works',
-    line: 'Tap AI at the top and ask in your own words.',
-  },
-  tours: {
-    label: 'Tours',
-    title: 'Plan a trip with friends',
-    line: 'Set where and when, then share the invite code.',
-  },
-  opportunities: {
-    label: 'Opportunities',
-    title: 'Jobs, internships and rooms',
-    line: 'See what members posted, or post one free.',
-  },
-  streak: {
-    label: 'Streak',
-    title: 'One streak for helping and games',
-    line: 'Help or win a game every day; helping days earn bonus Shabash points.',
-  },
-}
-const RING_ITEMS: Feature[] = Object.keys(RING_TEXT).map((key) => ({
-  ...FEATURES.find((f) => f.key === key)!,
-  ...RING_TEXT[key],
-}))
-const RING_LINKS: RingLinks = {
-  route: { to: '/route', cta: 'Open My way' },
-  writer: { to: '/new', cta: 'Ask now' },
-  relay: { to: '/new', cta: 'Send something' },
-  spare: { to: '/spare', cta: 'Find quick asks' },
-  twins: { to: '/route', cta: 'Find Route Twins' },
-  credits: { to: '/wallet', cta: 'See my Shabash points' },
-  blood: { to: '/nearby', cta: 'Open the map' },
-  games: { to: '/games/daily', cta: 'Play today' },
-  ai: { onOpen: openAssistant, cta: 'Ask Haatmilao AI' },
-  active: { to: '/active', cta: 'Open Active now' },
-  tours: { to: '/tours', cta: 'See my tours' },
-  opportunities: { to: '/opportunities', cta: 'Browse' },
-  streak: { to: '/wallet', cta: 'See my Shabash points' },
-}
+const SHORTCUTS = [
+  { to: '/new', label: 'Ask for help', icon: Plus, primary: true },
+  { to: '/nearby', label: 'Help nearby', icon: HeartHandshake },
+  { to: '/games', label: 'Games', icon: Gamepad2 },
+  { to: '/opportunities', label: 'Jobs', icon: BriefcaseBusiness },
+]
 
 // "Good morning" etc. in Dhaka time
 function greeting() {
@@ -168,7 +88,7 @@ export default function Dashboard() {
   const firstName = profile?.full_name?.split(' ')[0] ?? ''
 
   return (
-    <div className="mx-auto max-w-[720px] px-4 pt-3 pb-8 md:px-6 md:pt-6 min-[1100px]:max-w-[1120px]">
+    <div className="mx-auto max-w-[720px] px-4 pt-3 pb-8 md:px-6 md:pt-6 min-[1100px]:max-w-[1000px]">
       <header className="mb-4">
         <p className="text-[13px] text-ink-500">
           {greeting()}
@@ -185,69 +105,64 @@ export default function Dashboard() {
       {/* mobile (and city) still missing: added later in Settings (owner, 7 Dec) */}
       <FinishDetails />
 
-      {/* Daily games, big and colourful so people open them (owner, 4 Dec) */}
-      <GamesEntry />
-
-      {/* Active now + Quick scan first, big and easy to spot (owner, 3 Dec) */}
-      <div className="mb-4 hidden md:block">
-        <NowTiles />
+      <div className="mb-4 grid grid-cols-2 gap-2.5 md:grid-cols-4">
+        {SHORTCUTS.map(({ to, label, icon: Icon, primary }) => (
+          <Link
+            key={to}
+            to={to}
+            className={`flex h-[72px] items-center gap-3 rounded-2xl px-4 text-[15px] font-semibold transition-transform active:scale-[0.98] ${
+              primary ? 'btn-primary h-[72px] justify-start rounded-2xl text-[15px]' : 'glass text-ink-950'
+            }`}
+          >
+            <Icon size={22} strokeWidth={1.7} className={primary ? '' : 'text-accent-strong'} />
+            {label}
+          </Link>
+        ))}
       </div>
 
-      {/* one column in this order; from 1100 px two columns by area (see .dash-grid in index.css) */}
-      <div className="dash-grid">
-        <div className="min-w-0 dash-streak">
-          <StreakCard />
+      <div className="mb-4 grid gap-2.5 md:grid-cols-[1fr_1fr]">
+        <StreakCard />
+        <div className="grid grid-cols-2 gap-2.5">
+          <Stat to="/wallet" icon={Wallet} value={profile?.credits ?? 0} label="Shabash points" />
+          <Stat to="/history" icon={HandHeart} value={profile?.helps_given ?? 0} label="Helped" />
         </div>
-        {/* beside the streak on laptops: the two numbers */}
-        <div className="min-w-0 dash-stats">
-          <div className="grid h-full grid-cols-2 gap-2.5">
-            <Stat to="/wallet" icon={Wallet} value={profile?.credits ?? 0} label="Shabash points" />
-            <Stat to="/history" icon={HandHeart} value={profile?.helps_given ?? 0} label="Helped" />
-          </div>
-        </div>
-        <div className="min-w-0 dash-ring">
-          <h2 className="mb-2 px-1 text-[15px] font-semibold text-ink-950">Explore</h2>
-          <FeatureRing items={RING_ITEMS} links={RING_LINKS} label="Haatmilao features" compact />
-        </div>
-        {/* the two lists, as matching frosted panels side by side on laptops (same height) */}
-        <div className="min-w-0 dash-mine">
-          <Panel
-            icon={Clock3}
-            title="In progress"
-            count={mine?.length ? `${mine.length}` : undefined}
-            to="/history"
-            more="History"
-          >
-            {mine === null ? (
-              <div className="h-16" />
-            ) : mine.length === 0 ? (
-              <p className="px-4 py-5 text-sm leading-5 text-ink-500">
-                Nothing in progress. Ask for something you need, or help someone nearby.
-              </p>
-            ) : (
-              mine.map((p) => <PostRow key={p.id} post={p} />)
-            )}
-          </Panel>
-        </div>
-        <div className="min-w-0 dash-nearby">
-          <Panel
-            icon={MapPinned}
-            title="Nearby now"
-            count={posts.length > 0 ? `${posts.length} open` : undefined}
-            to="/nearby"
-            more="Map"
-          >
-            {nearest.length === 0 ? (
-              <p className="px-4 py-5 text-sm leading-5 text-ink-500">
-                No open requests near you right now.
-              </p>
-            ) : (
-              nearest.map(({ post, distance }) => (
-                <PostRow key={post.id} post={post} distance={distance} />
-              ))
-            )}
-          </Panel>
-        </div>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-2">
+        <Panel
+          icon={MapPinned}
+          title="Needs help near you"
+          count={posts.length > 0 ? `${posts.length} open` : undefined}
+          to="/nearby"
+          more="Map"
+        >
+          {nearest.length === 0 ? (
+            <p className="px-4 py-5 text-sm leading-5 text-ink-500">
+              No open requests near you right now.
+            </p>
+          ) : (
+            nearest.map(({ post, distance }) => (
+              <PostRow key={post.id} post={post} distance={distance} />
+            ))
+          )}
+        </Panel>
+        <Panel
+          icon={Clock3}
+          title="In progress"
+          count={mine?.length ? `${mine.length}` : undefined}
+          to="/history"
+          more="History"
+        >
+          {mine === null ? (
+            <div className="h-16" />
+          ) : mine.length === 0 ? (
+            <p className="px-4 py-5 text-sm leading-5 text-ink-500">
+              Nothing in progress. Ask for something you need, or help someone nearby.
+            </p>
+          ) : (
+            mine.map((p) => <PostRow key={p.id} post={p} />)
+          )}
+        </Panel>
       </div>
     </div>
   )
