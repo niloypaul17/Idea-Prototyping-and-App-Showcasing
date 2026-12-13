@@ -44,7 +44,7 @@ import { TourFiles } from '../components/tour/TourFiles'
 import { TourMap } from '../components/tour/TourMap'
 import { QUICK_EMOJI } from '../components/tour/EmojiPicker'
 import { Sheet } from '../components/Sheet'
-import { safetyCode } from '../lib/e2ee'
+import { safetyCode, type TourLock } from '../lib/e2ee'
 import type { CallKind } from '../lib/call'
 import { CHAT_BACKGROUNDS, TOUR_TABS, type TourTabId } from '../lib/tourChat'
 import { supabase, errorText } from '../lib/supabase'
@@ -275,7 +275,7 @@ export default function Tour() {
                 onCode={() => setCodeOpen(true)}
               />
             )}
-            {panel === 'look' && <LookPanel tour={tour} onSaved={(t) => setTour((x) => (x ? { ...x, ...t } : x))} />}
+            {panel === 'look' && <LookPanel tour={tour} lock={lock} onSaved={(t) => setTour((x) => (x ? { ...x, ...t } : x))} />}
             {panel === 'map' && <TourMap tour={tour} me={me} canEdit={canEdit} names={names} onChanged={load} />}
             {panel === 'files' && <TourFiles tourId={tour.id} lock={lock} show={params.get('show')} />}
             {panel === 'plan' && <PlanTab tour={tour} items={items} me={me} act={act} />}
@@ -446,15 +446,15 @@ function SettingsPanel({
 }
 
 // My own photo behind this chat. Kept only on this phone, so nobody else sees it and nothing is uploaded.
-function WallpaperPicker({ tourId }: { tourId: string }) {
-  const wall = useWallpaper(tourId)
+function WallpaperPicker({ tourId, lock }: { tourId: string; lock: TourLock | null }) {
+  const wall = useWallpaper(tourId, lock)
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   return (
     <section>
-      <h3 className="mb-1 text-sm font-semibold text-ink-950">Your photo</h3>
-      <p className="mb-2 text-xs text-ink-500">Put one of your photos behind this chat. Only on this phone; it is not sent to anyone.</p>
+      <h3 className="mb-1 text-sm font-semibold text-ink-950">Chat photo</h3>
+      <p className="mb-2 text-xs text-ink-500">Put a photo behind this chat. Everyone in the tour sees the same one, on every device. It is locked like the messages.</p>
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -470,7 +470,7 @@ function WallpaperPicker({ tourId }: { tourId: string }) {
             {wall ? 'Change photo' : 'Choose a photo'}
           </button>
           {wall && (
-            <button type="button" className="text-ink-500 hover:text-urgent" onClick={() => clearWallpaper(tourId)}>
+            <button type="button" className="text-ink-500 hover:text-urgent" onClick={() => void clearWallpaper(tourId)}>
               Remove
             </button>
           )}
@@ -488,7 +488,8 @@ function WallpaperPicker({ tourId }: { tourId: string }) {
           if (!f) return
           setBusy(true)
           setError('')
-          setWallpaper(tourId, f)
+          const job = lock ? setWallpaper(tourId, lock, f) : Promise.reject(new Error('The chat is still setting up. Try again in a moment.'))
+          job
             .catch((err: Error) => setError(err.message))
             .finally(() => setBusy(false))
         }}
@@ -498,7 +499,7 @@ function WallpaperPicker({ tourId }: { tourId: string }) {
 }
 
 // The chat's background and one-tap emoji, shared by everyone in the tour.
-function LookPanel({ tour, onSaved }: { tour: TourT; onSaved: (t: Partial<TourT>) => void }) {
+function LookPanel({ tour, lock, onSaved }: { tour: TourT; lock: TourLock | null; onSaved: (t: Partial<TourT>) => void }) {
   const [error, setError] = useState('')
   async function save(bg: string | null, emoji: string | null) {
     setError('')
@@ -533,7 +534,7 @@ function LookPanel({ tour, onSaved }: { tour: TourT; onSaved: (t: Partial<TourT>
           })}
         </div>
       </section>
-      <WallpaperPicker tourId={tour.id} />
+      <WallpaperPicker tourId={tour.id} lock={lock} />
       <section>
         <h3 className="mb-2 text-sm font-semibold text-ink-950">One-tap emoji</h3>
         <p className="mb-2 text-xs text-ink-500">The button next to the message box sends it with one tap.</p>

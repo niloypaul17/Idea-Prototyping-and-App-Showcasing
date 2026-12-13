@@ -9,7 +9,11 @@ import {
   ChevronRight,
   Clock3,
   HandHeart,
+  BriefcaseBusiness,
+  Gamepad2,
   MapPinned,
+  Mountain,
+  Route,
   Plus,
   ScanLine,
   Users,
@@ -28,10 +32,14 @@ import type { Post } from '../types'
 import { FinishDetails } from '../components/FinishDetails'
 
 const QUICK = [
-  { to: '/new', label: 'Ask for help', icon: Plus },
-  { to: '/scan', label: 'Quick scan', icon: ScanLine },
-  { to: '/active', label: 'Active now', icon: Users },
-  { to: '/spare', label: 'Spare minutes', icon: Clock3 },
+  { to: '/new', label: 'Ask', icon: Plus },
+  { to: '/scan', label: 'Scan', icon: ScanLine },
+  { to: '/active', label: 'Active', icon: Users },
+  { to: '/spare', label: 'Spare', icon: Clock3 },
+  { to: '/games', label: 'Games', icon: Gamepad2 },
+  { to: '/tours', label: 'Tours', icon: Mountain },
+  { to: '/opportunities', label: 'Jobs', icon: BriefcaseBusiness },
+  { to: '/route', label: 'My way', icon: Route },
 ]
 
 // "Good morning" etc. in Dhaka time
@@ -128,11 +136,11 @@ export default function Dashboard() {
       {/* every part of the community, equal, on one turning ring (same ring as the sign-in page) */}
       <HomeRing />
 
-      {/* quick things to do, all equal */}
-      <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {/* one small tile for every part, all the same size */}
+      <div className="mb-4 grid grid-cols-4 gap-2">
         {QUICK.map(({ to, label, icon: Icon }) => (
-          <Link key={to} to={to} className="glass-lite flex h-11 items-center justify-center gap-2 rounded-[14px] text-[14px] font-medium text-ink-950 transition-transform active:scale-[0.98]">
-            <Icon size={17} strokeWidth={1.7} className="text-accent-strong" />
+          <Link key={to} to={to} className="glass-lite flex h-[60px] flex-col items-center justify-center gap-1 rounded-[14px] text-[12px] font-medium text-ink-950 transition-transform active:scale-[0.97]">
+            <Icon size={19} strokeWidth={1.7} className="text-accent-strong" />
             {label}
           </Link>
         ))}

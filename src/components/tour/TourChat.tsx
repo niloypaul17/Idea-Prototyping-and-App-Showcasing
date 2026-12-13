@@ -222,8 +222,8 @@ export function TourChat({
   const cancelled = tour.status === 'cancelled'
   const canSend = Boolean(lock?.version) && !cancelled
   const bg = CHAT_BACKGROUNDS.find((b) => b.id === tour.chat_bg) ?? CHAT_BACKGROUNDS[0]
-  // my own photo background (this phone only) wins over the shared theme; a soft shade keeps text readable
-  const wall = useWallpaper(tour.id)
+  // the tour's shared photo background (same on every device) wins over the shared theme; a soft shade keeps text readable
+  const wall = useWallpaper(tour.id, lock, keysTick)
   const threadBg = wall
     ? `linear-gradient(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.3)), url("${wall}") center / cover no-repeat`
     : bg.css === 'transparent'
@@ -863,7 +863,7 @@ export function TourChat({
                         </button>
                       )}
                       {o === null ? (
-                        <p className="text-sm italic opacity-70">Can't open this message on this device yet.</p>
+                        <p className="text-sm italic opacity-70">Waiting for a member's phone to unlock this older message. It opens by itself.</p>
                       ) : o?.poll ? (
                         <PollCard id={m.id} question={o.t} options={o.poll.o} tally={tally} me={me} canVote={canSend} onVote={(p, i) => void vote(p, i)} />
                       ) : o?.t ? (

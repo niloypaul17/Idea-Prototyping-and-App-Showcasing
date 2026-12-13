@@ -1,45 +1,65 @@
-// A photo as the tour chat's background, kept ONLY on this phone (like a WhatsApp wallpaper).
-// It never leaves the device, so the end-to-end encrypted chat stays private and it costs no storage.
-// The photo is made small first (1280 px JPEG, at most about 250 KB) and saved in localStorage.
-import { useEffect, useState } from 'react'
+// A photo as the tour chat's background, shared with everyone in the tour and kept the same on every
+// device. It is locked with the tour key (end-to-end, like every chat file) and saved in the private
+// tour-files bucket as <tour id>/<uuid>.w<key version>. The newest such file is the background; each
+// phone downloads it, opens it with its tour key and shows it. The server never sees the photo.
+import { useCallback, useEffect, useState } from 'react'
 import imageCompression from 'browser-image-compression'
+import { supabase } from './supabase'
+import type { TourLock } from './e2ee'
 
-const key = (tourId: string) => `hm-chat-photo:${tourId}`
 const EVENT = 'hm-chat-photo'
+const EXT = /\.w(\d{1,3})$/
 
-export function getWallpaper(tourId: string): string | null {
-  try {
-    return localStorage.getItem(key(tourId))
-  } catch {
-    return null
-  }
+/** Find the newest background file of this tour and open it. Returns a link for CSS, or null. */
+export async function loadWallpaper(tourId: string, lock: TourLock): Promise<string | null> {
+  const { data } = await supabase.storage
+    .from('tour-files')
+    .list(tourId, { limit: 20, search: '.w', sortBy: { column: 'created_at', order: 'desc' } })
+  const file = (data ?? []).find((f) => EXT.test(f.name))
+  if (!file) return null
+  const version = Number(EXT.exec(file.name)![1])
+  const { data: blob } = await supabase.storage.from('tour-files').download(`${tourId}/${file.name}`)
+  if (!blob) return null
+  const plain = await lock.decryptFile(blob, `e2e1:${version}:`)
+  return plain ? URL.createObjectURL(new Blob([plain], { type: 'image/jpeg' })) : null
 }
 
-export async function setWallpaper(tourId: string, file: File) {
+export async function setWallpaper(tourId: string, lock: TourLock, file: File) {
   if (!file.type.startsWith('image/')) throw new Error('Pick a photo (JPG, PNG or WebP).')
-  const small = await imageCompression(file, { maxSizeMB: 0.25, maxWidthOrHeight: 1280, fileType: 'image/jpeg', useWebWorker: false })
-  const url = await imageCompression.getDataUrlFromFile(small)
-  try {
-    localStorage.setItem(key(tourId), url)
-  } catch {
-    throw new Error('This phone has no room left for the photo. Remove another chat photo first.')
-  }
+  if (!lock.version) throw new Error('The chat is still setting up. Try again in a moment.')
+  const small = await imageCompression(file, { maxSizeMB: 0.35, maxWidthOrHeight: 1280, fileType: 'image/jpeg', useWebWorker: false })
+  const locked = await lock.encryptFile(small)
+  const path = `${tourId}/${crypto.randomUUID()}.w${lock.version}`
+  const { error } = await supabase.storage.from('tour-files').upload(path, locked, { contentType: 'application/octet-stream' })
+  if (error) throw error
   window.dispatchEvent(new Event(EVENT))
 }
 
-export function clearWallpaper(tourId: string) {
-  localStorage.removeItem(key(tourId))
+/** Remove the background (the files you or an admin may delete). */
+export async function clearWallpaper(tourId: string) {
+  const { data } = await supabase.storage.from('tour-files').list(tourId, { limit: 50, search: '.w' })
+  const names = (data ?? []).filter((f) => EXT.test(f.name)).map((f) => `${tourId}/${f.name}`)
+  if (names.length) await supabase.storage.from('tour-files').remove(names)
   window.dispatchEvent(new Event(EVENT))
 }
 
-/** The chat photo of this tour on this phone, updated when it changes. */
-export function useWallpaper(tourId: string) {
-  const [url, setUrl] = useState(() => getWallpaper(tourId))
+/** The shared chat photo of this tour, refreshed when it changes or a key arrives. */
+export function useWallpaper(tourId: string, lock: TourLock | null, tick = 0) {
+  const [url, setUrl] = useState<string | null>(null)
+  const refresh = useCallback(() => {
+    if (!lock) return
+    void loadWallpaper(tourId, lock)
+      .then((u) => setUrl(u))
+      .catch(() => {})
+  }, [tourId, lock])
   useEffect(() => {
-    const update = () => setUrl(getWallpaper(tourId))
-    update()
-    window.addEventListener(EVENT, update)
-    return () => window.removeEventListener(EVENT, update)
-  }, [tourId])
+    refresh()
+    window.addEventListener(EVENT, refresh)
+    const t = window.setInterval(refresh, 60_000) // pick up a photo someone else just chose
+    return () => {
+      window.removeEventListener(EVENT, refresh)
+      window.clearInterval(t)
+    }
+  }, [refresh, tick])
   return url
 }
