@@ -125,7 +125,7 @@ export default function Dashboard() {
       {/* mobile (and city) still missing: added later in Settings (owner, 7 Dec) */}
       <FinishDetails />
 
-      <div className="mb-4 grid grid-cols-2 gap-2.5 md:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {SHORTCUTS.map(({ to, label, icon: Icon, primary }) => (
           <Link
             key={to}
@@ -140,7 +140,7 @@ export default function Dashboard() {
         ))}
       </div>
 
-      <div className="mb-4 grid gap-2.5 md:grid-cols-[1fr_1fr]">
+      <div className="mb-4 grid gap-2.5 lg:grid-cols-[1fr_1fr]">
         <StreakCard />
         <div className="grid grid-cols-2 gap-2.5">
           <Stat to="/wallet" icon={Wallet} value={profile?.credits ?? 0} label="Shabash points" />
@@ -163,7 +163,7 @@ export default function Dashboard() {
         </section>
       )}
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <Panel
           icon={MapPinned}
           title="Needs help near you"
