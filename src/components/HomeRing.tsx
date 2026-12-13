@@ -97,7 +97,7 @@ export function HomeRing() {
     <div
       ref={stage}
       className="orbit-stage orbit-live"
-      style={{ height: 'clamp(250px, 66vw, 300px)', ['--orbit-r' as string]: `${r0}px` }}
+      style={{ height: 'clamp(266px, 70vw, 316px)', ['--orbit-r' as string]: `${r0}px` }}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
