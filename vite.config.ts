@@ -60,7 +60,7 @@ export default defineConfig({
         id: '/',
         lang: 'en',
         description:
-          'Neighbours and classmates in Bangladesh help each other on the way: help, group tours, jobs and to-lets.',
+          'A community app for neighbours and classmates in Bangladesh: help, games, group tours, jobs and to-lets.',
         categories: ['social', 'lifestyle', 'travel'],
         theme_color: '#cbc8bd',
         background_color: '#cbc8bd',

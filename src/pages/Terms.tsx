@@ -9,9 +9,9 @@ export default function Terms() {
       title="Terms and conditions"
       intro={
         <>
-          Haatmilao helps people in the same campus, office or neighbourhood in Bangladesh help each other: small
-          favours, rides on the same route, group tours, jobs and to-lets. By creating an account or using the app you
-          agree to these terms.
+          Haatmilao is a community app for people in the same campus, office or neighbourhood in Bangladesh: help each
+          other with small favours, play and share games, plan group tours, and find jobs, internships and to-lets. By
+          creating an account or using the app you agree to these terms.
         </>
       }
       other={{ to: '/privacy', label: 'Privacy policy' }}
@@ -32,6 +32,11 @@ export default function Terms() {
         <li>Shabash points are thanks and points for helping. They have no money value and can't be bought, sold, exchanged or cashed out.</li>
         <li>Nothing in Haatmilao is a payment service. Never pay anyone because of something you saw here.</li>
         <li>Game points, streaks and badges are for fun. Plays made by scripts or bots don't count and can lead to deactivation.</li>
+      </Part>
+
+      <Part title="Communities">
+        <li>A community is a group such as a campus, office or area. Its admin can post notices, hide posts that break these terms and remove members.</li>
+        <li>What you post in a community is seen by its members. Keep it kind and true.</li>
       </Part>
 
       <Part title="Sending things (Relay Chain)">

@@ -1,45 +1,28 @@
-// The cards in the welcome page's feature ring (nine first, six newer ones added 7 Dec). Each card has a small "scene" that plays its
+// The cards in the welcome page's feature ring, and the icons of the sign-in ring. They show the parts of the
+// community app (updated 13 Dec 2026): Help (with Ask, Spare minutes, relays and Route Twins inside it), Games,
+// Tours, Jobs, To-let, Points, the streak and Haatmilao AI. Each card has a small "scene" that plays its
 // animation every time the card reaches the front (CSS in welcome.css: `.ring-card[data-active="true"] .fx-*`).
 // When a card is not at the front, every scene simply shows its finished state.
 import type { ComponentType, ReactNode } from 'react'
-import {
-  BadgeCheck,
-  Briefcase,
-  Coins,
-  Flame,
-  Gamepad2,
-  Map,
-  Droplet,
-  Languages,
-  Package,
-  QrCode,
-  Route,
-  Timer,
-  UsersRound,
-} from 'lucide-react'
+import { BadgeCheck, Briefcase, Building2, Coins, Flame, Gamepad2, HeartHandshake, Languages, Map, QrCode } from 'lucide-react'
 
-import { ActiveGlyph, AiGlyph } from './NowGlyphs'
+import { AiGlyph } from './NowGlyphs'
 import {
-  ActiveScene,
   AiScene,
-  BloodScene,
   CreditsScene,
   GamesScene,
   OpportunitiesScene,
   ProofScene,
   QrScene,
-  RelayScene,
   RouteScene,
-  SpareScene,
   StreakScene,
   ToursScene,
-  TwinsScene,
   WriterScene,
 } from './featureScenes'
 
 export type Feature = {
   key: string
-  // a lucide icon or one of our own (Active now, Haatmilao AI)
+  // a lucide icon or one of our own (Haatmilao AI)
   icon: ComponentType<{ size?: number; strokeWidth?: number; className?: string }>
   label: string
   title: string
@@ -50,11 +33,11 @@ export type Feature = {
 
 export const FEATURES: Feature[] = [
   {
-    key: 'route',
-    icon: Route,
-    label: 'On your way',
-    title: 'Help from someone already passing',
-    line: 'Rafi walks past the library on the way to class.',
+    key: 'help',
+    icon: HeartHandshake,
+    label: 'Help',
+    title: 'Help from people close by',
+    line: 'Ask in your community; someone passing by picks it up. Also quick scan, spare minutes and relays.',
     scene: RouteScene,
   },
   {
@@ -74,12 +57,52 @@ export const FEATURES: Feature[] = [
     scene: QrScene,
   },
   {
-    key: 'credits',
+    key: 'games',
+    icon: Gamepad2,
+    label: 'Games',
+    title: 'Play and share games',
+    line: 'Play games made by members, upload your own, and win the daily games.',
+    scene: GamesScene,
+  },
+  {
+    key: 'tours',
+    icon: Map,
+    label: 'Tours',
+    title: 'Plan a trip with friends',
+    line: 'Where, when and where to meet, with a private chat, shared with an invite code.',
+    scene: ToursScene,
+  },
+  {
+    key: 'jobs',
+    icon: Briefcase,
+    label: 'Jobs',
+    title: 'Jobs and internships',
+    line: 'Posted by members; your CV goes only to the poster.',
+    scene: OpportunitiesScene,
+  },
+  {
+    key: 'tolet',
+    icon: Building2,
+    label: 'To-let',
+    title: 'Rooms and flats',
+    line: 'Members post a room or flat with photos. Never pay a fee just to see one.',
+    scene: OpportunitiesScene,
+  },
+  {
+    key: 'points',
     icon: Coins,
-    label: 'Points',
+    label: 'Shabash points',
     title: 'Thanks that counts',
-    line: 'Help someone, get a thank-you card, and earn the trust to do more.',
+    line: 'Help someone, get a thank-you card, and earn the trust to do more. Never money.',
     scene: CreditsScene,
+  },
+  {
+    key: 'streak',
+    icon: Flame,
+    label: 'Streak',
+    title: 'One streak for helping and games',
+    line: 'Help or win a daily game each day to keep it going.',
+    scene: StreakScene,
   },
   {
     key: 'proof',
@@ -90,83 +113,11 @@ export const FEATURES: Feature[] = [
     scene: ProofScene,
   },
   {
-    key: 'blood',
-    icon: Droplet,
-    label: 'Urgent',
-    title: 'Blood requests go first',
-    line: 'Marked urgent and shown to people nearby.',
-    scene: BloodScene,
-  },
-  {
-    key: 'relay',
-    icon: Package,
-    label: 'Relay Chain',
-    title: 'Hand it along the way',
-    line: 'A delivery passed between people already travelling.',
-    scene: RelayScene,
-  },
-  {
-    key: 'spare',
-    icon: Timer,
-    label: 'Spare Minutes',
-    title: 'Use ten free minutes',
-    line: 'Quick asks that fit the time you have where you are.',
-    scene: SpareScene,
-  },
-  {
-    key: 'twins',
-    icon: UsersRound,
-    label: 'Route Twins',
-    title: 'Same route, every day',
-    line: 'Meet people who take your bus, with a women-only option.',
-    scene: TwinsScene,
-  },
-  {
-    key: 'games',
-    icon: Gamepad2,
-    label: 'Daily games',
-    title: 'Six quick games a day',
-    line: 'Learn the app by playing; scores are checked on the server.',
-    scene: GamesScene,
-  },
-  {
-    key: 'active',
-    icon: ActiveGlyph,
-    label: 'Active now',
-    title: 'Everything going on, in one place',
-    line: 'Helps, relay legs and tours that need you, most urgent first.',
-    scene: ActiveScene,
-  },
-  {
     key: 'ai',
     icon: AiGlyph,
     label: 'Haatmilao AI',
     title: 'Ask how anything works',
     line: 'An assistant that knows the app and points you to the next step.',
     scene: AiScene,
-  },
-  {
-    key: 'tours',
-    icon: Map,
-    label: 'Tours',
-    title: 'Plan a trip with friends',
-    line: 'Where, when and where to meet, shared with an invite code.',
-    scene: ToursScene,
-  },
-  {
-    key: 'opportunities',
-    icon: Briefcase,
-    label: 'Opportunities',
-    title: 'Jobs, internships and rooms',
-    line: 'Posted by members; your CV goes only to the poster.',
-    scene: OpportunitiesScene,
-  },
-  {
-    key: 'streak',
-    icon: Flame,
-    label: 'Streak',
-    title: 'One streak for helping and games',
-    line: 'Help or win a daily game each day; helping days earn bonus Shabash points.',
-    scene: StreakScene,
   },
 ]

@@ -23,16 +23,16 @@ const TRIP_KM_AVOIDED = 3 // a separate CNG trip someone did not have to make
 const CO2_KG_PER_KM = 0.12 // CNG auto-rickshaw, per km
 
 const SDGS = [
-  ['3', 'Good health', 'Blood donor matching, medicine relays, SOS'],
+  ['3', 'Good health', 'Urgent blood requests shown first to people nearby'],
   [
     '4',
     'Quality education',
     'Peer study help, skill swaps, AI hints that teach instead of answering',
   ],
   ['5', 'Gender equality', 'Women-only rides and Route Twins, Safe Walk, arrival check-in'],
-  ['8', 'Decent work', 'Micro-tasks, relay delivery for small sellers, Proof of Help for CVs'],
+  ['8', 'Decent work', 'Jobs and internships posted by members, small tasks, Proof of Help for CVs'],
   ['10', 'Reduced inequalities', 'Shabash points instead of money, so anyone can get help'],
-  ['11', 'Sustainable communities', 'Local help, live city pulse, disaster relief mode'],
+  ['11', 'Sustainable communities', 'Communities for campuses, offices and areas, local help, tours and rooms to let'],
   ['12', 'Responsible consumption', 'Share and borrow instead of buying'],
   ['13', 'Climate action', 'Help on trips people already make: fewer extra rides'],
 ]
@@ -63,17 +63,17 @@ export default function About() {
       <div className="rise-in space-y-8 px-4">
         <section>
           <h1 className="text-[26px] font-semibold leading-8 tracking-tight text-ink-950">
-            Every help starts with a Haatmilao
+            A community app, built on handshakes
           </h1>
           <p className="mt-2 text-[15px] leading-6 text-ink-700">
-            Haatmilao (হাত মেলাও, “shake hands”) is peer help that rides along your day. It turns
-            the trips people already make and the minutes they already spend waiting into help for
-            someone nearby.
+            Haatmilao (হাত মেলাও, “shake hands”) brings the people of a campus, office or area
+            together in one place: help each other, play and share games, plan tours, and find jobs,
+            internships and rooms. Help is one part, and every help starts with a handshake.
           </p>
         </section>
 
         <section aria-label="Live impact">
-          <p className="mb-2 text-[13px] font-medium text-ink-700">Impact so far, live</p>
+          <p className="mb-2 text-[13px] font-medium text-ink-700">Help so far, live</p>
           <div className="grid grid-cols-2 gap-2">
             {[
               ['Helps confirmed by QR', impact?.helps_done],
@@ -101,18 +101,27 @@ export default function About() {
           <h2 className="text-[17px] font-semibold text-ink-950">The problem</h2>
           <ul className="mt-2 space-y-2 text-[15px] leading-6 text-ink-700">
             <li>
-              Help is close but invisible: someone who could help is walking past the same building.
+              People who live, study or work near each other still use scattered Facebook groups and
+              chats for help, games, trips, jobs and rooms.
             </li>
-            <li>
-              It is scattered across Facebook groups and chats, with no matching by place, time or
-              trust.
-            </li>
+            <li>There is no matching by place or trust, and good posts get lost in the noise.</li>
             <li>Paid help shuts out students who can't pay, and meeting strangers feels unsafe.</li>
           </ul>
         </section>
 
         <section>
-          <h2 className="text-[17px] font-semibold text-ink-950">How it works</h2>
+          <h2 className="text-[17px] font-semibold text-ink-950">What is inside</h2>
+          <ul className="mt-2 space-y-2 text-[15px] leading-6 text-ink-700">
+            <li><span className="font-medium text-ink-950">Communities.</span> Join your campus, office or area with a code. Posts are seen inside it.</li>
+            <li><span className="font-medium text-ink-950">Help.</span> Ask, find requests on your way, spend spare minutes, send small things by relay.</li>
+            <li><span className="font-medium text-ink-950">Games.</span> Play games made by members, upload your own after an admin checks it, and win the daily games.</li>
+            <li><span className="font-medium text-ink-950">Tours.</span> Plan a trip with an end-to-end encrypted chat, plan, costs and map.</li>
+            <li><span className="font-medium text-ink-950">Jobs and To-let.</span> Jobs, internships, rooms and flats posted by members.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 className="text-[17px] font-semibold text-ink-950">How help works</h2>
           <ol className="mt-2 space-y-3 text-[15px] leading-6 text-ink-700">
             <li>
               <span className="font-medium text-ink-950">AI request writer.</span> Type or speak in

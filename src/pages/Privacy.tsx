@@ -16,6 +16,8 @@ export default function Privacy() {
         <li>Location only when you share it: others see an area of about 200 m; the exact spot goes only to the person you are matched with, or to your tour group when you check in.</li>
         <li>What you type or say to Haatmilao AI, to answer you and to keep it safe. Voice clips are turned into text and not kept. Attempts to misuse the AI are flagged for the admins.</li>
         <li>Messages you send with the contact form, and the devices you turn notifications on for.</li>
+        <li>Which communities you joined. What you post in a community is seen by its members; your profile photo and first name are shown next to it.</li>
+        <li>Games you upload (the game, its pictures and any download file), and your votes, reports and plays.</li>
       </Part>
 
       <Part title="Who sees what">
@@ -30,6 +32,7 @@ export default function Privacy() {
         <li>To answer, Haatmilao AI sends your message (and voice, if you use it) to Google Gemini, or to Groq as a backup.</li>
         <li>Before answering, Haatmilao AI looks up a few short notes about how the app works, and, only when you ask about open requests, the titles and categories of requests you can already see. It never reads other people's messages, exact spots, tour chats or private details. Google's free Gemini tier may use what is sent to it to improve its products, so do not type phone numbers, addresses or other private details into the AI.</li>
         <li>If you sign in with Google, Google tells us your name and email.</li>
+        <li>A download file of a game you upload (zip or apk) may be sent to VirusTotal to be scanned for viruses. Browser games are never sent; they run in a sandbox with no network.</li>
         <li>Map pictures come from OpenStreetMap and CARTO; place search sends the words you type to OpenStreetMap.</li>
         <li>Notifications go through your browser's push service (Google, Apple or Mozilla), which sees only that a message is sent.</li>
         <li>No ads, no tracking, no analytics, and we never sell or share your data.</li>
@@ -41,6 +44,7 @@ export default function Privacy() {
       </Part>
 
       <Part title="On your device">
+        <li>Profile photos are kept in a public folder: anyone who has the link to a photo can open it.</li>
         <li>The app saves your sign-in, theme and a few settings in your browser's storage. No advertising cookies.</li>
         <li>The installed app keeps a copy of its own files and map pictures for offline use.</li>
         <li>Each phone or browser makes its own key for tour chats. The secret half never leaves that device, so on a new phone a tour member shares the chat with it the next time they open the tour.</li>

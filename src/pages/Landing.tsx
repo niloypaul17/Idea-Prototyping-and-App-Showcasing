@@ -7,7 +7,7 @@ import { ARRIVE_HOLD_MS, FeatureRing } from '../components/FeatureRing'
 import { Footer } from '../components/Footer'
 
 // First screen for visitors. Sign in / Sign up sit at the top so they are one tap away.
-// Below: the logo builds itself, the headline, a turning ring of feature cards, and three steps,
+// Below: the logo builds itself, the headline, a turning ring of cards (one per part of the community), and three steps,
 // over a moving background that reacts to tilt. Laptop: text on the left, the ring on the right.
 // Sign in / Sign up: the text fades and lifts away, the logo flies from the top into the
 // middle of the ring, and the ring spins up while its cards fold into icon tiles (FeatureRing `leaving`);
@@ -165,10 +165,10 @@ function WelcomeBody({
               <LogoAssemble key={logoRun} size={56} className="lg:items-start" />
             </div>
             <h1 className="leave-fade rise-in mt-4 text-[28px] font-semibold leading-[34px] tracking-tight text-ink-950 [animation-delay:300ms] lg:mt-6 lg:text-[50px] lg:leading-[54px]">
-              Help from people already on your way
+              Your community, in one app
             </h1>
             <p className="leave-fade rise-in mx-auto mt-2 max-w-[340px] text-[15px] leading-[22px] text-ink-700 [animation-delay:380ms] lg:mx-0 lg:mt-4 lg:max-w-[480px] lg:text-[18px] lg:leading-7">
-              Ask, and someone heading that way picks it up. You meet, scan, and say thanks
+              Help each other, play and share games, plan tours, find jobs and rooms. Say thanks
               with Shabash points, never money.
             </p>
             {/* laptop: the three steps under the headline */}
@@ -198,8 +198,8 @@ function WelcomeBody({
 // How it works in three short steps (replaces the live numbers, which stay on the About page).
 function Steps({ className }: { className: string }) {
   const steps = [
-    ['Ask', 'In Bangla, English or Banglish'],
-    ['Meet', 'Someone on the way scans your QR'],
+    ['Join', 'Your campus, office or area'],
+    ['Take part', 'Help, play, plan, post'],
     ['Say thanks', 'Shabash points, never money'],
   ]
   return (

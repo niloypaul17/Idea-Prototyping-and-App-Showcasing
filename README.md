@@ -2,9 +2,10 @@
 
 **Every help starts with a Haatmilao** (Bangla হাত মেলাও, "shake hands").
 
-Haatmilao is a peer help network that rides along your day. It turns trips people already make, and minutes they
-already spend waiting, into help for others nearby. Every help is confirmed face to face with a **QR handshake** and
-paid in **time credits, never money**.
+Haatmilao is a community app for the people of a campus, office or area in Bangladesh: help each other, play and share
+games, plan tours, and find jobs, internships and rooms. Help is one part of it, and every help is confirmed face to
+face with a **QR handshake** and thanked with **Shabash points, never money**. (Updated 13 Dec 2026; the sections below
+still describe the first, help-only version in detail.)
 
 **Live app:** https://haatmilao.vercel.app (installable on Android and iPhone; registration is closed during testing,
 demo accounts on request)
@@ -12,7 +13,7 @@ demo accounts on request)
 **Demo video (1 min 41 s):** [media/Haatmilao-demo.mp4](media/Haatmilao-demo.mp4): the real app on a 390 px phone
 screen, every feature, with original background music made in code. Recorded by `scripts/demo-video.mjs`.
 
-A peer skill-swap and micro-help app. **100% free stack:** free tiers only, no credit card anywhere.
+**100% free stack:** free tiers only, no credit card anywhere.
 
 | Welcome | Home | Nearby | Ask | My way | Daily games |
 | --- | --- | --- | --- | --- | --- |
