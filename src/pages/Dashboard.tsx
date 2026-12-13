@@ -10,6 +10,9 @@ import {
   Clock3,
   HandHeart,
   MapPinned,
+  Plus,
+  ScanLine,
+  Users,
   Wallet,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -23,6 +26,13 @@ import { StreakCard } from '../components/StreakCard'
 import { Card } from '../components/ui'
 import type { Post } from '../types'
 import { FinishDetails } from '../components/FinishDetails'
+
+const QUICK = [
+  { to: '/new', label: 'Ask for help', icon: Plus },
+  { to: '/scan', label: 'Quick scan', icon: ScanLine },
+  { to: '/active', label: 'Active now', icon: Users },
+  { to: '/spare', label: 'Spare minutes', icon: Clock3 },
+]
 
 // "Good morning" etc. in Dhaka time
 function greeting() {
@@ -117,6 +127,16 @@ export default function Dashboard() {
 
       {/* every part of the community, equal, on one turning ring (same ring as the sign-in page) */}
       <HomeRing />
+
+      {/* quick things to do, all equal */}
+      <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {QUICK.map(({ to, label, icon: Icon }) => (
+          <Link key={to} to={to} className="glass-lite flex h-11 items-center justify-center gap-2 rounded-[14px] text-[14px] font-medium text-ink-950 transition-transform active:scale-[0.98]">
+            <Icon size={17} strokeWidth={1.7} className="text-accent-strong" />
+            {label}
+          </Link>
+        ))}
+      </div>
 
       <div className="mb-4 grid gap-2.5 lg:grid-cols-[1fr_1fr]">
         <StreakCard />

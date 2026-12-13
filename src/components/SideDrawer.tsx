@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { NavLink, useLocation } from 'react-router'
-import { Monitor, Moon, Sparkles, Sun, X } from 'lucide-react'
+import { Monitor, Moon, Sun, X } from 'lucide-react'
+import { AiGlyph } from './NowGlyphs'
 import { openAssistant } from './Assistant'
 import { LogoAssemble } from './LogoAssemble'
 import { CommunitySwitcher } from './CommunitySwitcher'
@@ -115,7 +116,7 @@ export function SideDrawer({ onClose }: { onClose: () => void }) {
           }}
           className="mt-2 flex h-11 w-full items-center gap-3 rounded-[12px] px-2.5 text-[15px] font-medium text-ink-700 hover:bg-surface/50"
         >
-          <Sparkles size={19} strokeWidth={1.6} className="shrink-0 text-accent-strong" />
+          <span className="flex w-[19px] shrink-0 justify-center text-accent-strong"><AiGlyph size={19} /></span>
           Haatmilao AI
         </button>
 

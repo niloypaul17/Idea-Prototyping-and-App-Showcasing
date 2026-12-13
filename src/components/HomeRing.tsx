@@ -3,20 +3,29 @@
 // icon to open it; drag sideways to spin the ring (a drag never counts as a tap).
 import { useEffect, useRef, type PointerEvent } from 'react'
 import { Link } from 'react-router'
-import { BriefcaseBusiness, Gamepad2, HeartHandshake, Mountain, Sparkles, Wallet } from 'lucide-react'
+import { BriefcaseBusiness, Dices, Gamepad2, HeartHandshake, History, Mountain, Route, ScanLine, Settings, Timer, User, Users, Wallet } from 'lucide-react'
+import { AiGlyph } from './NowGlyphs'
 import { LogoAssemble } from './LogoAssemble'
 import { openAssistant } from './Assistant'
 import { orbitRadius, orbitSlot } from '../lib/orbit'
 import './auth.css'
 
-type Part = { label: string; icon: typeof Wallet } & ({ to: string } | { onOpen: () => void })
+type Part = { label: string; icon: typeof Wallet; glyph?: boolean } & ({ to: string } | { onOpen: () => void })
 const PARTS: Part[] = [
   { label: 'Help', icon: HeartHandshake, to: '/nearby' },
   { label: 'Games', icon: Gamepad2, to: '/games' },
+  { label: 'Daily', icon: Dices, to: '/games/daily' },
   { label: 'Tours', icon: Mountain, to: '/tours' },
   { label: 'Jobs', icon: BriefcaseBusiness, to: '/opportunities' },
-  { label: 'Haatmilao AI', icon: Sparkles, onOpen: openAssistant },
+  { label: 'AI', icon: Wallet, glyph: true, onOpen: openAssistant },
   { label: 'Points', icon: Wallet, to: '/wallet' },
+  { label: 'History', icon: History, to: '/history' },
+  { label: 'Scan', icon: ScanLine, to: '/scan' },
+  { label: 'My way', icon: Route, to: '/route' },
+  { label: 'Spare', icon: Timer, to: '/spare' },
+  { label: 'Active', icon: Users, to: '/active' },
+  { label: 'Profile', icon: User, to: '/me' },
+  { label: 'Settings', icon: Settings, to: '/settings' },
 ]
 const DEG_PER_S = 10 // steady turn
 
@@ -45,7 +54,7 @@ export function HomeRing() {
         s.angle -= s.speed * dt
         s.speed += (DEG_PER_S - s.speed) * (1 - Math.pow(0.15, dt)) // coasts back to the steady turn
       }
-      const r = orbitRadius(window.innerWidth) * 0.9
+      const r = orbitRadius(window.innerWidth) * 0.86
       stage.current?.style.setProperty('--orbit-r', `${r}px`)
       icons.current.forEach((el, i) => {
         if (!el) return
@@ -86,12 +95,12 @@ export function HomeRing() {
     st.current.moved = false
   }
 
-  const r0 = orbitRadius(typeof window === 'undefined' ? 390 : window.innerWidth) * 0.9
+  const r0 = orbitRadius(typeof window === 'undefined' ? 390 : window.innerWidth) * 0.86
   return (
     <div
       ref={stage}
       className="orbit-stage orbit-live"
-      style={{ height: 'clamp(210px, 52vw, 270px)', ['--orbit-r' as string]: `${r0}px` }}
+      style={{ height: 'clamp(168px, 42vw, 210px)', ['--orbit-r' as string]: `${r0}px` }}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
@@ -101,15 +110,15 @@ export function HomeRing() {
     >
       <div className="orbit-ring">
         <div className="orbit-track" />
-        <div className="orbit-logo glass">
-          <LogoAssemble size={44} bare fromRest />
+        <div className="orbit-logo glass" style={{ width: 62, height: 62, borderRadius: 20 }}>
+          <LogoAssemble size={32} bare fromRest />
         </div>
         {PARTS.map((p, i) => {
           const Icon = p.icon
           const inner = (
             <>
-              <Icon size={22} strokeWidth={1.7} />
-              <span className="absolute top-full mt-1 whitespace-nowrap text-[11px] font-medium text-ink-900">{p.label}</span>
+              {p.glyph ? <AiGlyph size={20} /> : <Icon size={18} strokeWidth={1.7} />}
+              <span className="absolute top-full mt-0.5 whitespace-nowrap text-[10px] font-medium text-ink-900">{p.label}</span>
             </>
           )
           const props = {
@@ -117,7 +126,7 @@ export function HomeRing() {
               icons.current[i] = el
             },
             className: 'orbit-icon glass',
-            style: { ...place(i, 0, r0), ['--i' as string]: i },
+            style: { ...place(i, 0, r0), width: 40, height: 40, borderRadius: 14, ['--i' as string]: i },
           }
           return 'to' in p ? (
             <Link key={p.label} to={p.to} onClick={tap} aria-label={p.label} {...props}>

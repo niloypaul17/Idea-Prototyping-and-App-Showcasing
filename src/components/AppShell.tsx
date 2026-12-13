@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
-import { History, Menu, Plus, Route, Settings as SettingsIcon, Sparkles, Wallet } from 'lucide-react'
+import { Clock3, Menu, Plus, Route, ScanLine, Users } from 'lucide-react'
 import { LogoAssemble } from './LogoAssemble'
 import { PermissionsSheet } from './PermissionsSheet'
 import { StreakChip } from './StreakCard'
 import { Backdrop } from './Backdrop'
-import { AiLauncher, Assistant, openAssistant } from './Assistant'
+import { AiLauncher, Assistant } from './Assistant'
 import { NowIcons } from './NowButtons'
 import { CommunitySwitcher } from './CommunitySwitcher'
 import { SideDrawer } from './SideDrawer'
@@ -154,7 +154,7 @@ function BottomNav() {
             aria-expanded={more}
             className={`${item} font-medium text-ink-500 hover:text-ink-900`}
           >
-            <Plus size={24} strokeWidth={1.5} className={`transition-transform duration-200 ${more ? 'rotate-45' : ''}`} />
+            <Menu size={24} strokeWidth={more ? 2 : 1.5} />
             {label('More')}
           </button>
           {more && <MorePop onClose={() => setMore(false)} />}
@@ -164,13 +164,14 @@ function BottomNav() {
   )
 }
 
-// "More" on the phone: a small pop-up above the button (like the + in Messenger) with a few extras.
-// The full list lives in the side bar (profile photo, top left).
+// "More" on the phone: a small pop-up above the button with quick things to DO. The side bar (profile
+// photo, top left) holds who you are and the app: profile, points, history, settings, AI. No overlap.
 const MORE_QUICK = [
+  { to: '/new', label: 'Ask for help', icon: Plus },
+  { to: '/scan', label: 'Quick scan', icon: ScanLine },
+  { to: '/active', label: 'Active now', icon: Users },
+  { to: '/spare', label: 'Spare minutes', icon: Clock3 },
   { to: '/route', label: 'My way', icon: Route },
-  { to: '/wallet', label: 'Points', icon: Wallet },
-  { to: '/history', label: 'History', icon: History },
-  { to: '/settings', label: 'Settings', icon: SettingsIcon },
 ]
 function MorePop({ onClose }: { onClose: () => void }) {
   // tap anywhere else closes it (no full-screen overlay: the glass bar would trap it)
@@ -187,18 +188,6 @@ function MorePop({ onClose }: { onClose: () => void }) {
         role="menu"
         className="more-pop absolute bottom-[calc(100%+12px)] right-0 z-[1002] w-48 rounded-[16px] border border-ink-900/10 bg-surface p-1.5 shadow-[0_14px_36px_-10px_rgb(0_0_0/0.4)]"
       >
-        <button
-          type="button"
-          role="menuitem"
-          className={row}
-          onClick={() => {
-            onClose()
-            openAssistant()
-          }}
-        >
-          <Sparkles size={18} strokeWidth={1.6} className="text-accent-strong" />
-          Haatmilao AI
-        </button>
         {MORE_QUICK.map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to} role="menuitem" className={row}>
             <Icon size={18} strokeWidth={1.6} className="text-ink-500" />
