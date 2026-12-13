@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
-import { Clock3, Menu, Plus, Route, ScanLine, Users } from 'lucide-react'
+import { Building2, Clock3, Dices, Menu, Plus, Route, ScanLine, Users } from 'lucide-react'
 import { LogoAssemble } from './LogoAssemble'
 import { PermissionsSheet } from './PermissionsSheet'
 import { StreakChip } from './StreakCard'
@@ -10,7 +10,7 @@ import { NowIcons } from './NowButtons'
 import { CommunitySwitcher } from './CommunitySwitcher'
 import { SideDrawer } from './SideDrawer'
 import { SectionTabs } from './SectionTabs'
-import { ADMIN_GROUP, MAIN_ROWS, MORE_GROUPS, tabFor } from './navItems'
+import { ADMIN_GROUP, MAIN_ROWS, MORE_GROUPS, TO_LET, tabFor } from './navItems'
 import { ActiveProvider } from '../hooks/useActive'
 import { useSession } from '../hooks/useSession'
 import { checkInToday } from '../lib/games'
@@ -98,15 +98,16 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
   )
 }
 
-// Phones: a floating rounded glass bar at the bottom with six buttons: Home, Help (asking and helping),
-// Games, Tours, Jobs and More (a small pop-up). The selected tab turns green and its icon fills in.
+// Phones: a floating rounded glass bar at the bottom with seven buttons: Home, Help (asking and helping),
+// Games, Tours, Jobs, To-let and More (a small pop-up). The selected tab turns green and its icon fills in.
 // While you scroll down it shrinks (narrower, shorter, no labels) and grows back when you scroll up or stop.
 function BottomNav() {
   const compact = useCompactOnScroll()
   const [more, setMore] = useState(false)
   const where = useLocation().pathname
   useEffect(() => setMore(false), [where])
-  const current = tabFor(useLocation().pathname)
+  const loc = useLocation()
+  const current = tabFor(loc.pathname, loc.search)
   const item = 'flex h-full w-full flex-col items-center justify-center text-[11px] transition-colors'
   const label = (text: string) => (
     <span
@@ -126,7 +127,7 @@ function BottomNav() {
       aria-label="Main"
     >
       <ul
-        className={`glass grid grid-cols-6 rounded-[22px] transition-[height] duration-300 ease-out motion-reduce:transition-none ${
+        className={`glass grid grid-cols-7 rounded-[22px] transition-[height] duration-300 ease-out motion-reduce:transition-none ${
           compact ? 'h-12' : 'h-16'
         }`}
       >
@@ -172,6 +173,8 @@ const MORE_QUICK = [
   { to: '/active', label: 'Active now', icon: Users },
   { to: '/spare', label: 'Spare minutes', icon: Clock3 },
   { to: '/route', label: 'My way', icon: Route },
+  { to: '/games/daily', label: 'Daily games', icon: Dices },
+  { to: TO_LET, label: 'To-let', icon: Building2 },
 ]
 function MorePop({ onClose }: { onClose: () => void }) {
   // tap anywhere else closes it (no full-screen overlay: the glass bar would trap it)
@@ -202,6 +205,8 @@ function MorePop({ onClose }: { onClose: () => void }) {
 // Tablet/laptop navigation, slim and grouped like the macOS Finder sidebar (same rows as the phone's
 // bottom bar and side bar, see navItems.ts), with Haatmilao AI at the bottom.
 function SideNav() {
+  const loc = useLocation()
+  const here = tabFor(loc.pathname, loc.search)
   const { isAppAdmin } = useSession()
   const groups = [
     { rows: MAIN_ROWS },
@@ -229,7 +234,7 @@ function SideNav() {
                     end={to === '/'}
                     className={({ isActive }) =>
                       `flex h-8 items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] font-medium transition-colors ${
-                        isActive
+                        (to.startsWith('/opportunities') ? here === to : isActive)
                           ? 'bg-surface/80 text-ink-950 shadow-[inset_0_1px_0_white,0_1px_3px_rgb(27_26_23/0.1)]'
                           : 'text-ink-700 hover:bg-surface/50 hover:text-ink-950'
                       }`

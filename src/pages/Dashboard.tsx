@@ -4,13 +4,14 @@
 import { Notices } from '../components/Notices'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { TO_LET } from '../components/navItems'
 import { HomeRing } from '../components/HomeRing'
 import {
   ChevronRight,
   Clock3,
   HandHeart,
-  BriefcaseBusiness,
-  Gamepad2,
+  Building2,
+  Dices,
   MapPinned,
   Mountain,
   Route,
@@ -36,9 +37,9 @@ const QUICK = [
   { to: '/scan', label: 'Scan', icon: ScanLine },
   { to: '/active', label: 'Active', icon: Users },
   { to: '/spare', label: 'Spare', icon: Clock3 },
-  { to: '/games', label: 'Games', icon: Gamepad2 },
+  { to: '/games/daily', label: 'Daily games', icon: Dices },
   { to: '/tours', label: 'Tours', icon: Mountain },
-  { to: '/opportunities', label: 'Jobs', icon: BriefcaseBusiness },
+  { to: TO_LET, label: 'To-let', icon: Building2 },
   { to: '/route', label: 'My way', icon: Route },
 ]
 

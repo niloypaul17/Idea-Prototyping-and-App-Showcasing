@@ -3,10 +3,11 @@
 // icon to open it; drag sideways to spin the ring (a drag never counts as a tap).
 import { useEffect, useRef, type PointerEvent } from 'react'
 import { Link } from 'react-router'
-import { BriefcaseBusiness, Dices, Gamepad2, HeartHandshake, History, Mountain, ScanLine, User, Wallet } from 'lucide-react'
+import { Building2, BriefcaseBusiness, Dices, Gamepad2, HeartHandshake, History, Mountain, User, Wallet } from 'lucide-react'
 import { AiGlyph } from './NowGlyphs'
 import { LogoAssemble } from './LogoAssemble'
 import { openAssistant } from './Assistant'
+import { TO_LET } from './navItems'
 import { orbitRadius, orbitSlot } from '../lib/orbit'
 import './auth.css'
 
@@ -20,11 +21,11 @@ const PARTS: Part[] = [
   { label: 'AI', icon: Wallet, glyph: true, onOpen: openAssistant },
   { label: 'Points', icon: Wallet, to: '/wallet' },
   { label: 'History', icon: History, to: '/history' },
-  { label: 'Scan', icon: ScanLine, to: '/scan' },
+  { label: 'To-let', icon: Building2, to: TO_LET },
   { label: 'Profile', icon: User, to: '/me' },
 ]
 const DEG_PER_S = 10 // steady turn
-const TALL = 1.8 // the ring is stretched taller than the sign-in one, so icons stay apart
+const TALL = 1.4 // the ring is stretched taller than the sign-in one, so icons stay apart
 
 function place(i: number, angle: number, r: number) {
   const s = orbitSlot(i, PARTS.length, angle, r)
@@ -51,7 +52,7 @@ export function HomeRing() {
         s.angle -= s.speed * dt
         s.speed += (DEG_PER_S - s.speed) * (1 - Math.pow(0.15, dt)) // coasts back to the steady turn
       }
-      const r = orbitRadius(window.innerWidth) * 1
+      const r = orbitRadius(window.innerWidth) * 1.08
       stage.current?.style.setProperty('--orbit-r', `${r}px`)
       icons.current.forEach((el, i) => {
         if (!el) return
@@ -92,12 +93,12 @@ export function HomeRing() {
     st.current.moved = false
   }
 
-  const r0 = orbitRadius(typeof window === 'undefined' ? 390 : window.innerWidth) * 1
+  const r0 = orbitRadius(typeof window === 'undefined' ? 390 : window.innerWidth) * 1.08
   return (
     <div
       ref={stage}
       className="orbit-stage orbit-live"
-      style={{ height: 'clamp(266px, 70vw, 316px)', ['--orbit-r' as string]: `${r0}px` }}
+      style={{ height: 'clamp(224px, 60vw, 268px)', ['--orbit-r' as string]: `${r0}px` }}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}

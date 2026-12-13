@@ -1,4 +1,5 @@
 import {
+  Building2,
   BriefcaseBusiness,
   Gamepad2,
   HeartHandshake,
@@ -17,12 +18,16 @@ export type NavGroup = { title?: string; rows: NavRow[] }
 
 // One list for the laptop sidebar and the phone's slide-in side bar, so they never drift apart.
 // The phone bottom bar shows the first five rows plus "More" (see AppShell.tsx).
+// to-let is a kind of listing on the Jobs screen; it has its own button everywhere
+export const TO_LET = '/opportunities?kind=to_let'
+
 export const MAIN_ROWS: NavRow[] = [
   { to: '/', label: 'Home', icon: House },
   { to: '/nearby', label: 'Help', icon: HeartHandshake },
   { to: '/games', label: 'Games', icon: Gamepad2 },
   { to: '/tours', label: 'Tours', icon: Mountain },
   { to: '/opportunities', label: 'Jobs', icon: BriefcaseBusiness },
+  { to: TO_LET, label: 'To-let', icon: Building2 },
 ]
 
 export const MORE_GROUPS: NavGroup[] = [
@@ -50,12 +55,12 @@ export const ADMIN_GROUP: NavGroup = {
 }
 
 // Which tab a path belongs to, so "Help" stays lit on Ask, a request page, Quick scan and so on.
-export function tabFor(path: string): string | null {
+export function tabFor(path: string, search = ''): string | null {
   if (path === '/') return '/'
   if (/^\/(nearby|new|post|scan|spare|route|active)(\/|$)/.test(path)) return '/nearby'
   if (/^\/games(\/|$)/.test(path)) return '/games'
   if (/^\/tours(\/|$)/.test(path)) return '/tours'
-  if (/^\/opportunities(\/|$)/.test(path)) return '/opportunities'
+  if (/^\/opportunities(\/|$)/.test(path)) return new URLSearchParams(search).get('kind') === 'to_let' ? TO_LET : '/opportunities'
   return null
 }
 
