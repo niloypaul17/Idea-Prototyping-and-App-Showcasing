@@ -5,7 +5,7 @@
 import { CommunityChips } from '../components/CommunityPick'
 import { CommunityTag } from '../components/CommunityTag'
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, Navigate, useSearchParams } from 'react-router'
 import {
   BriefcaseBusiness,
   GraduationCap,
@@ -22,6 +22,7 @@ import {
   KINDS,
   WORK_MODES,
   filterListings,
+  listingPath,
   priceLine,
   type Field,
   type ForWhom,
@@ -37,11 +38,14 @@ const RENTS = [5000, 8000, 10000, 15000, 25000]
 const selectClass =
   'hairline h-9 shrink-0 rounded-[10px] bg-surface/80 px-3 text-[13px] text-ink-900 focus:border-accent focus:outline-none'
 
-export default function Opportunities() {
+// fixedKind="to_let" = the To-let page: only rooms, no kind tabs. Without it: Jobs and internships.
+export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }) {
   const [params, setParams] = useSearchParams()
+  const tabs = KINDS.filter((k) => k.id !== 'to_let')
   const kind = (
-    KINDS.some((k) => k.id === params.get('kind')) ? params.get('kind') : 'job'
+    fixedKind ?? (tabs.some((k) => k.id === params.get('kind')) ? params.get('kind') : 'job')
   ) as ListingKind
+  const toLet = fixedKind === 'to_let'
   const [all, setAll] = useState<Listing[] | null>(null)
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
@@ -81,13 +85,16 @@ export default function Opportunities() {
   const featured = (all ?? []).filter((l) => l.kind === kind && l.featured)
   const hasDemo = list.some((l) => l.is_demo)
 
+  // old links to /opportunities?kind=to_let go to the To-let page
+  if (!fixedKind && params.get('kind') === 'to_let') return <Navigate to="/to-let" replace />
+
   return (
     <div className="pb-6">
       <PageHeader
-        title="Jobs"
-        subtitle="Jobs, internships and to-let · free"
+        title={toLet ? 'To-let' : 'Jobs'}
+        subtitle={toLet ? 'Rooms and flats to let · free' : 'Jobs and internships · free'}
         action={
-          <Link to="/opportunities/new" className="btn-glass h-10! px-3! text-sm!">
+          <Link to={toLet ? '/opportunities/new?kind=to_let' : '/opportunities/new'} className="btn-glass h-10! px-3! text-sm!">
             <Plus size={16} strokeWidth={1.75} /> Post
           </Link>
         }
@@ -97,8 +104,9 @@ export default function Opportunities() {
         <CommunityChips value={communityId} onChange={setCommunityId} />
       </div>
 
-      <div className="grid grid-cols-3 gap-1 px-4 md:px-6" role="tablist" aria-label="Kind">
-        {KINDS.map((k) => {
+      {!toLet && (
+      <div className="grid grid-cols-2 gap-1 px-4 md:px-6" role="tablist" aria-label="Kind">
+        {tabs.map((k) => {
           const Icon = KIND_ICON[k.id]
           return (
             <button
@@ -116,12 +124,13 @@ export default function Opportunities() {
           )
         })}
       </div>
+      )}
 
       {featured.length > 0 && (
         <section aria-label="Featured" className="mt-4">
           <div className="opp-flow px-4 md:px-6">
             {featured.map((l) => (
-              <Link key={l.id} to={`/opportunities/${l.id}`} className="opp-feature">
+              <Link key={l.id} to={listingPath(l)} className="opp-feature">
                 <span className="flex items-center gap-1.5 text-xs font-medium text-white/85">
                   <Pin size={13} strokeWidth={2} aria-hidden /> Featured
                   {l.is_demo && <span className="opp-demo-dark">Demo</span>}
@@ -259,7 +268,7 @@ function ListingRow({ l }: { l: Listing }) {
       : [l.work_mode && WORK_MODES[l.work_mode], l.field && FIELDS[l.field]]
   return (
     <Link
-      to={`/opportunities/${l.id}`}
+      to={listingPath(l)}
       className="glass-lite flex gap-3 rounded-2xl p-4 transition-colors hover:bg-surface"
     >
       {l.photos?.length ? (

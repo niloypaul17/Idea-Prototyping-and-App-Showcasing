@@ -81,8 +81,8 @@ export const KB_CHUNKS = [
     "id": "home",
     "source": "features.md",
     "title": "Home",
-    "body": "Home (the first screen, /): a colourful \"Daily games\" card, two big buttons \"Active now\" and \"Quick scan\", then the streak, Shabash points and helps, the \"Explore Haatmilao\" feature ring, My way with Route Twins, what is in progress and the nearest open asks (with how many are open). Bottom tabs on phones: Home, Nearby, Ask, My way, Profile. The laptop sidebar, in order: Ask for help; Home, Nearby, My way; Explore: Games, Tours, Spare minutes, Opportunities; You: Credits, History, Profile; then Settings and About, and Haatmilao AI at the bottom.",
-    "hash": "a07bb1e253412907"
+    "body": "Home (the first screen, /): a greeting, a turning ring of parts of the community (Help, Games, Daily games, Tours, Jobs, To-let, AI, Points), small equal buttons (Ask, Scan, Active, Spare, Daily games, Tours, To-let, My way), then the streak, Shabash points and helps, what is new in your community, what needs help near you and what is in progress. Phone bottom bar: Home, Help, Games, Tours, Jobs, More. \"More\" (the 3-bar button) opens a small pop-up with quick actions: Ask for help, Quick scan, Active now, Spare minutes, My way, Daily games, To-let. Your profile photo (top left) opens the side bar: profile, community switcher, Haatmilao AI, points, history, settings, About, light/dark. The laptop sidebar lists Home, Help, Games, Tours, Jobs, To-let, then You and App.",
+    "hash": "5d342d45fb51f8c4"
   },
   {
     "id": "streak",
@@ -137,8 +137,8 @@ export const KB_CHUNKS = [
     "id": "opportunities",
     "source": "features.md",
     "title": "Opportunities",
-    "body": "Opportunities (/opportunities; on phones from Profile -> More; on laptops in the sidebar): jobs, internships and rooms to let. Filters: field, on-site/remote, paid only, rent, who a room is for. Applying is free: a short note, plus your CV for jobs and internships (one tap if you saved a CV in Settings; only the person who posted it can open it). Rooms to let show up to 6 photos. Anyone can post one for free (\"Post\"); you can delete your own ad at any time, and its photos are deleted with it.",
-    "hash": "99c8301728757fa1"
+    "body": "Jobs (/opportunities; the Jobs button in the bottom bar and sidebar): jobs and internships. To-let (/to-let; its own page, in More on phones and in the laptop sidebar): rooms and flats to let. Filters: field, on-site/remote, paid only, rent, who a room is for. Applying is free: a short note, plus your CV for jobs and internships (one tap if you saved a CV in Settings; only the person who posted it can open it). Rooms to let show up to 6 photos. Anyone can post one for free (\"Post\"); you can delete your own ad at any time, and its photos are deleted with it.",
+    "hash": "dd4a1770f0cf5234"
   },
   {
     "id": "history",

@@ -139,6 +139,8 @@ export default function App() {
           <Route path="opportunities" element={<Opportunities />} />
           <Route path="opportunities/new" element={<PostOpportunity />} />
           <Route path="opportunities/:id" element={<Opportunity />} />
+          <Route path="to-let" element={<Opportunities fixedKind="to_let" />} />
+          <Route path="to-let/:id" element={<Opportunity />} />
           <Route path="history" element={<History />} />
           <Route path="spare" element={<Spare />} />
           <Route path="tours" element={<Tours />} />

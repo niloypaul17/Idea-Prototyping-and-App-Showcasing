@@ -39,7 +39,7 @@ export function CommunitySwitcher({ className = '' }: { className?: string }) {
         <ul
           role="listbox"
           aria-label="Your communities"
-          className="absolute left-0 top-full z-[1100] mt-1 w-64 max-w-[80vw] rounded-[14px] border border-ink-900/10 bg-surface p-1.5 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.35)]"
+          className="glass-strong absolute left-0 top-full z-[1100] mt-1 w-64 max-w-[80vw] rounded-[14px] p-1.5"
         >
           {circles.map((c) => (
             <li key={c.id}>

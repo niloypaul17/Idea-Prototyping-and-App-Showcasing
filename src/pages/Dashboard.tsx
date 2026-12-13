@@ -85,7 +85,7 @@ export default function Dashboard() {
       if (!live) return
       setFresh([
         ...(g.data ?? []).map((x) => ({ to: `/games/g/${x.id}`, title: x.title, note: 'Game' })),
-        ...(l.data ?? []).map((x) => ({ to: `/opportunities/${x.id}`, title: x.title, note: x.kind === 'to_let' ? 'To-let' : x.kind === 'internship' ? 'Internship' : 'Job' })),
+        ...(l.data ?? []).map((x) => ({ to: `${x.kind === 'to_let' ? '/to-let' : '/opportunities'}/${x.id}`, title: x.title, note: x.kind === 'to_let' ? 'To-let' : x.kind === 'internship' ? 'Internship' : 'Job' })),
       ])
     })
     return () => {

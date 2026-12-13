@@ -23,7 +23,10 @@ import { Button, Card, Field, Notice, PageHeader, inputClass } from '../componen
 
 export default function PostOpportunity() {
   const navigate = useNavigate()
-  const [kind, setKind] = useState<ListingKind>('job')
+  // /opportunities/new?kind=to_let (the To-let page's Post button) starts on a room
+  const [kind, setKind] = useState<ListingKind>(() =>
+    new URLSearchParams(window.location.search).get('kind') === 'to_let' ? 'to_let' : 'job',
+  )
   const [title, setTitle] = useState('')
   const [org, setOrg] = useState('')
   const [area, setArea] = useState('')
@@ -91,7 +94,7 @@ export default function PostOpportunity() {
     }
     setBusy(false)
     // if a photo failed, the ad is still posted; the owner can add photos on the ad's page
-    navigate(`/opportunities/${data.id}`, { replace: true, state: photoError ? { photoError } : undefined })
+    navigate(`${room ? '/to-let' : '/opportunities'}/${data.id}`, { replace: true, state: photoError ? { photoError } : undefined })
   }
 
   return (

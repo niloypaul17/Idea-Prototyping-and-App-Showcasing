@@ -270,3 +270,8 @@
   transform: scale(0.84);
   transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
+/* Home ring: the back half of the ring shows icons only */
+.orbit-icon[data-back='1'] > span {
+  opacity: 0;
+}

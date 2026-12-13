@@ -123,3 +123,7 @@ export function priceLine(l: Listing) {
   if (l.kind === 'to_let') return l.rent != null ? `৳${l.rent.toLocaleString('en-IN')} / month` : ''
   return l.pay_label || (l.paid ? 'Paid' : 'Unpaid')
 }
+
+/** Where a listing's page lives: rooms are under To-let, jobs and internships under Jobs. */
+export const listingPath = (l: { id: string; kind: ListingKind }) =>
+  `${l.kind === 'to_let' ? '/to-let' : '/opportunities'}/${l.id}`

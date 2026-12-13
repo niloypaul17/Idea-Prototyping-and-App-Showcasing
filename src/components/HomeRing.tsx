@@ -3,7 +3,7 @@
 // icon to open it; drag sideways to spin the ring (a drag never counts as a tap).
 import { useEffect, useRef, type PointerEvent } from 'react'
 import { Link } from 'react-router'
-import { Building2, BriefcaseBusiness, Dices, Gamepad2, HeartHandshake, History, Mountain, User, Wallet } from 'lucide-react'
+import { Building2, BriefcaseBusiness, Dices, Gamepad2, HeartHandshake, Mountain, Wallet } from 'lucide-react'
 import { AiGlyph } from './NowGlyphs'
 import { LogoAssemble } from './LogoAssemble'
 import { openAssistant } from './Assistant'
@@ -20,12 +20,10 @@ const PARTS: Part[] = [
   { label: 'Jobs', icon: BriefcaseBusiness, to: '/opportunities' },
   { label: 'AI', icon: Wallet, glyph: true, onOpen: openAssistant },
   { label: 'Points', icon: Wallet, to: '/wallet' },
-  { label: 'History', icon: History, to: '/history' },
   { label: 'To-let', icon: Building2, to: TO_LET },
-  { label: 'Profile', icon: User, to: '/me' },
 ]
 const DEG_PER_S = 10 // steady turn
-const TALL = 1.4 // the ring is stretched taller than the sign-in one, so icons stay apart
+const TALL = 1.1 // a little taller than the sign-in ring. Sizes chosen with scripts/ring-check.mjs (8 icons: no overlap)
 
 function place(i: number, angle: number, r: number) {
   const s = orbitSlot(i, PARTS.length, angle, r)
@@ -33,6 +31,7 @@ function place(i: number, angle: number, r: number) {
     transform: `translate(-50%, -50%) translate3d(${s.x.toFixed(1)}px, ${(s.y * TALL).toFixed(1)}px, 0) scale(${s.scale.toFixed(3)})`,
     zIndex: s.z,
     opacity: s.opacity,
+    back: s.depth <= 0.1, // back half: no label, so nothing sits on top of the icon below
   }
 }
 
@@ -52,7 +51,7 @@ export function HomeRing() {
         s.angle -= s.speed * dt
         s.speed += (DEG_PER_S - s.speed) * (1 - Math.pow(0.15, dt)) // coasts back to the steady turn
       }
-      const r = orbitRadius(window.innerWidth) * 1.08
+      const r = orbitRadius(window.innerWidth) * 1.1
       stage.current?.style.setProperty('--orbit-r', `${r}px`)
       icons.current.forEach((el, i) => {
         if (!el) return
@@ -60,6 +59,7 @@ export function HomeRing() {
         el.style.transform = p.transform
         el.style.zIndex = String(p.zIndex)
         el.style.opacity = String(p.opacity)
+        el.dataset.back = p.back ? '1' : '0'
       })
       raf = requestAnimationFrame(frame)
     }
@@ -93,12 +93,12 @@ export function HomeRing() {
     st.current.moved = false
   }
 
-  const r0 = orbitRadius(typeof window === 'undefined' ? 390 : window.innerWidth) * 1.08
+  const r0 = orbitRadius(typeof window === 'undefined' ? 390 : window.innerWidth) * 1.1
   return (
     <div
       ref={stage}
       className="orbit-stage orbit-live"
-      style={{ height: 'clamp(224px, 60vw, 268px)', ['--orbit-r' as string]: `${r0}px` }}
+      style={{ height: Math.round(2 * r0 * 0.36 * TALL + 84), ['--orbit-r' as string]: `${r0}px` }}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
