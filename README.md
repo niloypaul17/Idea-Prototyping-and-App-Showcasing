@@ -21,12 +21,15 @@ screen, every feature, with original background music made in code. Recorded by 
 
 ## The problem
 
-Students and city commuters in Dhaka need small help all the time: a forgotten charger, notes from the library, a
-fair CNG fare, someone to walk home with late. Paid couriers cost money and take hours, Facebook groups have no trust
-and no matching by place or time, and paid help shuts out students who can't pay. Meanwhile, people waste 10 to 30
-minutes a day waiting at bus stops and between classes, often on the very route where someone needs help.
+People who live, study or work near each other still use scattered Facebook groups and chats for help, games, trips,
+jobs and rooms. There is no matching by place or trust, good posts get lost, and paid help shuts out students who
+can't pay. Small help matters most: a forgotten charger, a fair CNG fare, someone to walk home with late.
 
 ## What Haatmilao does
+
+A community app with five parts: **Help** (ask, find requests on your way, spare minutes, relays), **Games** (play and
+upload community games, plus six daily games), **Tours** (group trips with an encrypted chat and map), **Jobs** and
+**To-let** (listings posted by members). Help is detailed below, from the first version.
 
 **Ask in your own words.** Type or speak in Bangla, English or Banglish ("amar charger ta Kuril e, library te lagbe").
 The AI writer turns it into a clear request with a category, a time and Shabash points; you check it before posting.
