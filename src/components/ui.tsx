@@ -142,7 +142,7 @@ export function PageHeader({
   action?: ReactNode
 }) {
   return (
-    <header className="flex items-start justify-between gap-3 px-4 pb-3 pt-5">
+    <header className="flex items-start justify-between gap-3 px-4 pb-3 pt-5 md:px-6">
       <div className="min-w-0">
         <h1 className="text-[22px] font-semibold leading-7 tracking-tight text-ink-950">{title}</h1>
         {subtitle && <p className="mt-0.5 truncate text-sm text-ink-500">{subtitle}</p>}

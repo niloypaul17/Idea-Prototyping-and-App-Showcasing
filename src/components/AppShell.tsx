@@ -50,8 +50,8 @@ export function AppShell() {
         <SideNav />
         {!inChat && <TopBar onMenu={() => setMenu(true)} />}
         <main
-          className={`ai-bounce-me mx-auto w-full md:mx-0 md:max-w-none md:flex-1 md:pb-0 ${
-            inChat ? '' : 'max-w-[480px] pb-[calc(92px+env(safe-area-inset-bottom))] sm:max-w-[640px]'
+          className={`ai-bounce-me mx-auto w-full md:flex-1 md:pb-0 ${
+            inChat ? 'md:mx-0 md:max-w-none' : 'max-w-[480px] pb-[calc(92px+env(safe-area-inset-bottom))] sm:max-w-[640px] md:max-w-[1180px]' // on a big screen the content stops growing and sits in the middle
           }`}
         >
           <SectionTabs />
