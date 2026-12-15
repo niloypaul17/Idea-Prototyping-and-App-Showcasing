@@ -11,6 +11,7 @@ const env = loadEnv()
 const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe']
 const browser = await chromium.launch({ executablePath: chrome.find((p) => existsSync(p)) ?? chrome[0] })
 const ctx = await browser.newContext({ viewport: { width, height: 800 }, deviceScaleFactor: 1, geolocation: { latitude: 23.8219, longitude: 90.4262 }, permissions: ['geolocation'] })
+if (process.env.THEME) await ctx.addInitScript((t) => localStorage.setItem('hm-theme', t), process.env.THEME) // THEME=dark|light
 const page = await ctx.newPage()
 const bad = []
 page.on('pageerror', (e) => bad.push(e.message))
