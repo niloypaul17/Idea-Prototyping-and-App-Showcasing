@@ -54,9 +54,12 @@ export function Sheet({
   function move(e: PointerEvent) {
     const p = pull.current
     if (e.pointerId !== p.id || !sheetRef.current) return
-    p.dy = Math.max(0, e.clientY - p.startY)
+    const raw = e.clientY - p.startY
+    // rubber band: pulling up past the top stretches a little, harder and harder, then springs back on release
+    p.dy = Math.max(0, raw)
+    const shown = raw >= 0 ? raw : -Math.min(28, Math.sqrt(-raw) * 3.2)
     sheetRef.current.style.transition = 'none'
-    sheetRef.current.style.transform = `translateY(${p.dy}px)`
+    sheetRef.current.style.transform = `translateY(${shown}px)`
   }
   function up(e: PointerEvent) {
     const p = pull.current

@@ -49,7 +49,7 @@ export function StayMap(p: StayMapProps) {
       zoom: 13.6,
       pitch: 0,
       maxPitch: 75,
-      attributionControl: { compact: true },
+      attributionControl: false, // the credit is printed in the panels at the bottom (see Stay.tsx), where it is not hidden by them
     })
     map.current = m
     m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')

@@ -1186,8 +1186,16 @@ q {
   animation: mask-reveal 0.5s var(--ease-out) both;
 }
 /* stage the focus: while a sheet is open, the page behind it steps back */
-body:has([role='dialog']) #root > :not([role='dialog']) {
-  transition: opacity 0.25s, filter 0.25s;
+#root {
+  transition: opacity 0.25s;
+}
+body:has(.app-sheet) #root {
+  opacity: 0.78; /* opacity, not a filter or transform: those would break position:fixed bars inside */
+}
+/* the tapped card grows into the sheet (view transition, see Stay.tsx expandTo) */
+::view-transition-group(stay-card) {
+  animation-duration: 0.4s;
+  animation-timing-function: var(--ease-out);
 }
 /* tinted shadows: shadows take the hue of the thing they sit under, never pure black */
 .shadow-tint {

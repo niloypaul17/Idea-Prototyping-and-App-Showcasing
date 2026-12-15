@@ -2,6 +2,7 @@
 // tour's place and dates) or on its own. Steps: ask where -> a loading screen while hotels are found ->
 // the map (flat, 3D when you zoom in) with pins and a list of picks -> tap a pin for details and booking links.
 // Real hotels come from OpenStreetMap; prices and deals live on the booking sites, so we only link to them.
+import { flushSync } from 'react-dom'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { ArrowLeft, Check, ExternalLink, LocateFixed, MapPin, Phone, Search, Share2, Sparkles, Star, X } from 'lucide-react'
@@ -272,6 +273,15 @@ function Loading({ name }: { name: string }) {
   )
 }
 
+// The tapped card grows into the details sheet (one element changing size, not a new one popping up).
+// Uses the browser's view transition where it exists; elsewhere the sheet just opens.
+function expandTo(card: HTMLElement, change: () => void) {
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown }
+  if (!doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return change()
+  card.style.viewTransitionName = 'stay-card'
+  doc.startViewTransition(() => flushSync(change))
+}
+
 // ---------- the picks ----------
 function Picks({ list, budget, setBudget, onPick }: { list: Hotel[]; budget: 'saver' | 'comfort'; setBudget: (b: 'saver' | 'comfort') => void; onPick: (id: string) => void }) {
   // the question typed into Haatmilao AI: the top places (names only, from OpenStreetMap) and what matters; under the 400 character limit
@@ -283,11 +293,11 @@ function Picks({ list, budget, setBudget, onPick }: { list: Hotel[]; budget: 'sa
         <p className="text-sm font-semibold text-ink-950">Haatmilao picks</p>
         <div role="group" aria-label="What matters" className="flex gap-1 text-xs">
           {(['saver', 'comfort'] as const).map((b) => (
-            <button key={b} type="button" aria-pressed={budget === b} onClick={() => setBudget(b)} className={`h-9 rounded-[10px] px-3 font-medium ${budget === b ? 'bg-accent text-on-accent' : 'text-ink-700'}`}>
+            <button key={b} type="button" aria-pressed={budget === b} onClick={() => setBudget(b)} className={`h-11 rounded-[10px] px-3 font-medium ${budget === b ? 'bg-accent text-on-accent' : 'text-ink-700'}`}>
               {b === 'saver' ? 'Save money' : 'More comfort'}
             </button>
           ))}
-          <button type="button" aria-label="Ask Haatmilao AI for help choosing" onClick={() => openAssistant(askAbout)} className="grid h-9 w-9 place-items-center rounded-[10px] text-accent-strong">
+          <button type="button" aria-label="Ask Haatmilao AI for help choosing" onClick={() => openAssistant(askAbout)} className="grid h-11 w-11 place-items-center rounded-[10px] text-accent-strong">
             <Sparkles size={16} />
           </button>
         </div>
@@ -298,7 +308,7 @@ function Picks({ list, budget, setBudget, onPick }: { list: Hotel[]; budget: 'sa
         <ul className="mt-2 flex snap-x gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
           {list.slice(0, 12).map((h) => (
             <li key={h.id} className="w-[220px] shrink-0 snap-start">
-              <button type="button" onClick={() => onPick(h.id)} className="hairline h-full w-full rounded-[14px] bg-surface p-3 text-left">
+              <button type="button" onClick={(e) => expandTo(e.currentTarget, () => onPick(h.id))} className="hairline h-full w-full rounded-[14px] bg-surface p-3 text-left">
                 <span className="block truncate text-[15px] font-semibold text-ink-950">{h.name}</span>
                 <span className="mt-0.5 flex items-center gap-1 text-xs text-ink-700">
                   {h.kind}
@@ -309,6 +319,7 @@ function Picks({ list, budget, setBudget, onPick }: { list: Hotel[]; budget: 'sa
           ))}
         </ul>
       )}
+      <p className="mt-2 px-1 text-xs text-ink-700">Map © <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · <a className="underline" href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · OpenMapTiles</p>
     </section>
   )
 }
@@ -319,7 +330,7 @@ function Details({ h, place, dates, setDates, onClose }: { h: Hotel; place: stri
   const links = bookingLinks(h, place === 'Near you' || place === 'your pin' ? '' : place.split(',')[0], dates)
   const field = 'h-11 w-full rounded-[10px] border border-ink-300 bg-surface px-2 text-[15px] text-ink-950'
   return (
-    <section role="dialog" aria-label={h.name} className="glass-strong shadow-tint reveal-mask absolute inset-x-0 bottom-0 max-h-[62svh] overflow-y-auto rounded-t-[20px] p-4" style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
+    <section role="dialog" aria-label={h.name} className="glass-strong shadow-tint absolute inset-x-0 bottom-0 max-h-[62svh] overflow-y-auto rounded-t-[20px] p-4" style={{ viewTransitionName: 'stay-card', paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[20px] font-semibold leading-6 text-ink-950">{h.name}</h2>
@@ -376,6 +387,7 @@ function Details({ h, place, dates, setDates, onClose }: { h: Hotel; place: stri
         </button>
         {h.phone && <a href={`tel:${h.phone.replace(/[^+\d]/g, '')}`} className="btn-glass h-11 px-4 text-sm"><Phone size={14} aria-hidden /> {h.phone}</a>}
       </div>
+      <p className="mt-2 px-1 text-xs text-ink-700">Map © <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · <a className="underline" href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · OpenMapTiles</p>
     </section>
   )
 }
