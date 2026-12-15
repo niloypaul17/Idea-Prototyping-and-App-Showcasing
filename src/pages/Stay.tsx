@@ -83,7 +83,7 @@ export default function Stay() {
   }, [])
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-paper" style={{ height: '100svh' }}>
+    <div className="fixed inset-0 z-[1100] flex flex-col bg-paper" style={{ height: '100svh' }}>
       {step === 'ask' && <Ask fromTour={fromTour} onGo={search} onPin={() => { setPlace({ name: 'your pin', lat: 23.8103, lng: 90.4125 }); setHotels([]); setDropping(true); setStep('map') }} onBack={() => navigate(-1)} />}
       {step === 'loading' && <Loading name={place?.name ?? ''} />}
       {step === 'map' && place && (

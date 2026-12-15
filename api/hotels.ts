@@ -1,0 +1,73 @@
+// Hotel search for the Stay map (/stay): asks the free OpenStreetMap Overpass service for lodging places in a
+// box and returns a small clean list. It runs here, not in the browser, so the browser never talks to Overpass
+// itself (Overpass blocks browsers), we can name the app politely as Overpass asks, and answers are cached for a
+// day. Only a map box comes in, and no account or personal data is sent anywhere.
+import { overpassQuery, parseHotels, parseNominatim, type Bounds } from '../src/lib/hotels.js'
+
+const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : NaN)
+
+export default async function handler(
+  req: { method?: string; body?: unknown },
+  res: { status: (n: number) => { json: (b: unknown) => void }; setHeader: (k: string, v: string) => void },
+) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
+  const b = (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body ?? {})) as Record<string, unknown>
+  const box: Bounds = { south: num(b.south), west: num(b.west), north: num(b.north), east: num(b.east) }
+  const ok =
+    Object.values(box).every(Number.isFinite) &&
+    box.south < box.north && box.west < box.east &&
+    box.north - box.south <= 0.25 && box.east - box.west <= 0.25 && // a town and its surroundings, not a country
+    box.south >= 20 && box.north <= 27 && box.west >= 88 && box.east <= 93.5 // Bangladesh and its edges
+  if (!ok) return res.status(400).json({ error: 'Pick an area inside Bangladesh and zoom in a little.' })
+  const why: string[] = []
+  for (const url of SERVERS) {
+    try {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'Haatmilao/1.0 (hotel map; https://haatmilao.vercel.app)' },
+        body: new URLSearchParams({ data: overpassQuery(box) }),
+        signal: AbortSignal.timeout(22_000),
+      })
+      if (!r.ok) {
+        why.push(`${new URL(url).host} ${r.status}`)
+        continue
+      }
+      const text = await r.text()
+      let json: unknown
+      try {
+        json = JSON.parse(text)
+      } catch {
+        why.push(`${new URL(url).host} not JSON: ${text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 220)}`)
+        continue
+      }
+      res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800')
+      return res.status(200).json({ hotels: parseHotels(json) })
+    } catch (e) {
+      why.push(`${new URL(url).host} ${(e as Error).name}`) // shown to the person only as a hint, no private data
+    }
+  }
+  // Overpass is down or refusing us: ask Nominatim (also OpenStreetMap, fewer details) for the same box
+  try {
+    const found = new Map<string, ReturnType<typeof parseNominatim>[number]>()
+    for (const q of ['hotel', 'guest house', 'resort']) {
+      const r = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&extratags=1&limit=40&bounded=1&viewbox=${box.west},${box.north},${box.east},${box.south}&q=${encodeURIComponent(q)}`,
+        { headers: { Accept: 'application/json', 'User-Agent': 'Haatmilao/1.0 (hotel map; https://haatmilao.vercel.app)' }, signal: AbortSignal.timeout(10_000) },
+      )
+      if (!r.ok) {
+        why.push(`nominatim ${r.status}`)
+        break
+      }
+      for (const h of parseNominatim(await r.json())) found.set(h.id, h)
+      await new Promise((ok) => setTimeout(ok, 1100)) // Nominatim allows one question a second
+    }
+    if (found.size) {
+      res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800')
+      return res.status(200).json({ hotels: [...found.values()] })
+    }
+  } catch (e) {
+    why.push(`nominatim ${(e as Error).name}`)
+  }
+  return res.status(502).json({ error: 'The hotel list is busy right now. Try again in a minute.', why })
+}

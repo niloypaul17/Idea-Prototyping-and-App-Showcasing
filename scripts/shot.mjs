@@ -68,7 +68,7 @@ await page.waitForTimeout(800)
 if (process.env.SHOT_CLICK) {
   // SHOT_CLICK="Open menu": click the button with that label first (e.g. to shoot the side bar)
   await page.getByRole('button', { name: process.env.SHOT_CLICK }).first().click()
-  await page.waitForTimeout(900)
+  await page.waitForTimeout(Number(process.env.SHOT_WAIT ?? 900)) // SHOT_WAIT=<ms> to wait longer (e.g. a map loading)
 }
 if (process.env.SHOT_SCROLLING) {
   // keep scrolling down in small steps and shoot before the bar's "stopped scrolling" timer runs out

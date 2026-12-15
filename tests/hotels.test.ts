@@ -43,3 +43,14 @@ test('picks: comfort ranks stars, saver ranks simple places', () => {
   assert.equal(rankHotels(h, centre, 'comfort')[0].name, 'Lake View')
   assert.equal(rankHotels(h, centre, 'saver')[0].name, 'Backpack Nest')
 })
+
+test('backup: Nominatim results become hotels, other place types are skipped', async () => {
+  const { parseNominatim } = await import('../src/lib/hotels.ts')
+  const h = parseNominatim([
+    { osm_type: 'node', osm_id: 7, lat: '21.43', lon: '91.98', name: 'Sea Pearl', type: 'hotel', extratags: { stars: '3', website: 'seapearl.example.com' } },
+    { osm_type: 'node', osm_id: 8, lat: '21.43', lon: '91.98', name: 'Hotel Road', type: 'road' },
+  ])
+  assert.equal(h.length, 1)
+  assert.equal(h[0].name, 'Sea Pearl')
+  assert.equal(h[0].stars, 3)
+})

@@ -4,9 +4,12 @@
 // camera down to a tilted view of that hotel. Reduced-motion users get the same changes without the flights.
 import { useEffect, useRef } from 'react'
 import * as maplibregl from 'maplibre-gl'
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url' // our own copy of the map worker (served from this site, so the content rules allow it)
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './stay.css'
 import type { Bounds, Hotel } from '../../lib/hotels'
+
+maplibregl.setWorkerUrl(workerUrl)
 
 const STYLE = 'https://tiles.openfreemap.org/styles/liberty'
 const ZOOM_3D = 15.4
@@ -49,7 +52,7 @@ export function StayMap(p: StayMapProps) {
       attributionControl: { compact: true },
     })
     map.current = m
-    m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right')
+    m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')
     const me = document.createElement('div')
     me.className = 'stay-me'
     me.setAttribute('role', 'img')

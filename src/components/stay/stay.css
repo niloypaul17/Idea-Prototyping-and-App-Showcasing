@@ -95,3 +95,7 @@
     animation: none;
   }
 }
+/* zoom buttons sit under the header, clear of the list at the bottom */
+.stay-map .maplibregl-ctrl-top-right {
+  top: 132px;
+}

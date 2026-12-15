@@ -1,0 +1,44 @@
+// Live check of the Stay map: opens it for Cox's Bazar, zooms in with the mouse wheel (the camera should tilt into
+// 3D and the notice should show), then taps a pin (flies to the hotel, details sheet with booking links).
+// Run: SHOT_THEME=light node scripts/stay-check.mjs [baseUrl]   (signs in as the demo user like scripts/shot.mjs)
+import { existsSync } from 'node:fs'
+import { chromium } from 'playwright-core'
+import { loadEnv } from './lib/env.mjs'
+const base = process.argv[2] ?? 'https://haatmilao.vercel.app'
+const env = loadEnv()
+const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe']
+const browser = await chromium.launch({ executablePath: chrome.find((p) => existsSync(p)) ?? chrome[0] })
+const context = await browser.newContext({ viewport: { width: 414, height: 800 }, deviceScaleFactor: 1 })
+const page = await context.newPage()
+const problems = []
+page.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
+await page.goto(`${base}/login`)
+await page.getByRole('button', { name: 'I understand' }).click({ timeout: 4000 }).catch(() => {})
+await page.getByRole('button', { name: /with email/ }).click()
+await page.fill('input[type=email]', 'mitu.demo@haatmilao.test')
+await page.fill('input[type=password]', env.DEMO_PASSWORD)
+await page.click('button[type=submit]')
+await page.waitForURL(`${base}/`)
+await page.evaluate((t) => {
+  localStorage.setItem('hm-theme', t)
+  const k = Object.keys(localStorage).find((x) => /^sb-.*-auth-token$/.test(x))
+  const id = k && JSON.parse(localStorage.getItem(k) ?? '{}')?.user?.id
+  if (id) localStorage.setItem(`hm-permissions-asked:${id}`, '1')
+}, process.env.SHOT_THEME ?? 'light')
+await page.goto(`${base}/stay?lat=21.4272&lng=91.9758&name=Cox%27s%20Bazar&from=2026-12-20&to=2026-12-23&n=3`)
+await page.getByRole('button', { name: /Near the tour/ }).click()
+await page.getByText(/places ·/).waitFor({ timeout: 30000 })
+await page.waitForTimeout(3000)
+const out = process.env.OUT_DIR ?? '.'
+const c = await page.locator('.stay-map').boundingBox()
+await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2)
+for (let i = 0; i < 9; i++) { await page.mouse.wheel(0, -240); await page.waitForTimeout(150) }
+await page.waitForTimeout(3500)
+console.log('3D notice:', await page.locator('[role=status]').first().innerText().catch(() => '(none)'))
+await page.screenshot({ path: `${out}/stay-3d.png` })
+await page.locator('.stay-pin').first().dispatchEvent('click')
+await page.waitForTimeout(4500)
+await page.screenshot({ path: `${out}/stay-hotel.png` })
+console.log('details sheet:', await page.getByRole('dialog').first().innerText().then((t) => t.slice(0, 120).replace(/\n/g, ' | ')).catch(() => '(none)'))
+console.log(problems.length ? ['browser errors:', ...problems].join('\n  ') : 'no browser errors')
+await browser.close()

@@ -29,7 +29,7 @@ const KINDS: Record<string, string> = {
 /** The Overpass question: every lodging place with a name inside the box (capped, so the answer stays small). */
 export function overpassQuery(b: Bounds, limit = 80) {
   const box = `${b.south.toFixed(4)},${b.west.toFixed(4)},${b.north.toFixed(4)},${b.east.toFixed(4)}`
-  return `[out:json][timeout:20];nwr["tourism"~"^(${Object.keys(KINDS).join('|')})$"]["name"](${box});out center tags ${limit};`
+  return `[out:json][timeout:20];nwr["tourism"~"^(${Object.keys(KINDS).join('|')})$"]["name"](${box});out tags center ${limit};`
 }
 
 type OsmEl = { type: string; id: number; lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string> }
@@ -84,6 +84,35 @@ export function parseHotels(json: unknown): Hotel[] {
   return out
 }
 
+/** Nominatim search results ("hotel" / "guest house" inside a box) as hotels: the backup when Overpass is down. */
+export function parseNominatim(rows: unknown): Hotel[] {
+  const out: Hotel[] = []
+  const seen = new Set<string>()
+  for (const r of (Array.isArray(rows) ? rows : []) as { osm_type?: string; osm_id?: number; lat?: string; lon?: string; name?: string; type?: string; extratags?: Record<string, string> }[]) {
+    const lat = Number(r.lat)
+    const lng = Number(r.lon)
+    const name = clean(r.name, 80)
+    if (!name || !Number.isFinite(lat) || !Number.isFinite(lng) || !(r.type && r.type in KINDS)) continue
+    const key = `${name.toLowerCase()}|${lat.toFixed(3)}|${lng.toFixed(3)}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    const t = r.extratags ?? {}
+    const stars = Number.parseInt(t.stars ?? '', 10)
+    out.push({
+      id: `${r.osm_type ?? 'n'}${r.osm_id ?? out.length}`,
+      name,
+      lat,
+      lng,
+      kind: KINDS[r.type],
+      stars: stars >= 1 && stars <= 5 ? stars : undefined,
+      phone: clean(t.phone ?? t['contact:phone'], 30),
+      website: safeUrl(t.website ?? t['contact:website']),
+      amenities: [],
+    })
+  }
+  return out
+}
+
 // ---------- booking links ----------
 export type Stay = { checkin: string; checkout: string; guests: number }
 const nights = (s: Stay) => Math.max(1, Math.round((Date.parse(s.checkout) - Date.parse(s.checkin)) / 86_400_000))
@@ -121,9 +150,7 @@ export function rankHotels(list: Hotel[], centre: { lat: number; lng: number }, 
 // ---------- cache (24 h) so the free service is asked once per area ----------
 export const cacheKey = (b: Bounds) => `hm-hotels:${[b.south, b.west, b.north, b.east].map((n) => n.toFixed(2)).join(',')}`
 
-const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
-
-/** Ask Overpass (second server if the first is busy). Throws a readable error. */
+/** Ask our own /api/hotels (it asks Overpass for us). Throws a readable error. */
 export async function fetchHotels(b: Bounds, signal?: AbortSignal): Promise<Hotel[]> {
   const key = cacheKey(b)
   try {
@@ -132,22 +159,13 @@ export async function fetchHotels(b: Bounds, signal?: AbortSignal): Promise<Hote
   } catch {
     /* no cache */
   }
-  let last: unknown
-  for (const url of SERVERS) {
-    try {
-      const res = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: overpassQuery(b) }), signal })
-      if (!res.ok) throw new Error(`status ${res.status}`)
-      const hotels = parseHotels(await res.json())
-      try {
-        localStorage.setItem(key, JSON.stringify({ at: Date.now(), hotels }))
-      } catch {
-        /* storage full */
-      }
-      return hotels
-    } catch (e) {
-      if ((e as Error).name === 'AbortError') throw e
-      last = e
-    }
+  const res = await fetch('/api/hotels', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b), signal })
+  const body = (await res.json().catch(() => ({}))) as { hotels?: Hotel[]; error?: string }
+  if (!res.ok || !body.hotels) throw new Error(body.error ?? 'The hotel list is busy right now. Try again in a minute.')
+  try {
+    localStorage.setItem(key, JSON.stringify({ at: Date.now(), hotels: body.hotels }))
+  } catch {
+    /* storage full */
   }
-  throw new Error(`The hotel list is busy right now. Try again in a minute. (${(last as Error)?.message ?? 'no answer'})`)
+  return body.hotels
 }
