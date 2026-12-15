@@ -36,7 +36,7 @@ begin
 
   -- to-let: a poster with the box ticked, one without
   perform set_config('role', 'postgres', true);
-  insert into public.profile_private (user_id, birth_date, phone) values (arif, '2000-01-01', '+8801711111111') on conflict (user_id) do update set phone = '+8801711111111';
+  insert into public.profile_private (user_id, birth_date, phone, terms_version) values (arif, '2000-01-01', '+8801711111111', '2026-12-07') on conflict (user_id) do update set phone = '+8801711111111';
   l := gen_random_uuid(); l2 := gen_random_uuid();
   insert into public.listings (id, kind, title, poster_id, show_phone) values (l, 'to_let', 'Room with phone', arif, true);
   insert into public.listings (id, kind, title, poster_id, show_phone) values (l2, 'to_let', 'Room without phone', arif, false);
