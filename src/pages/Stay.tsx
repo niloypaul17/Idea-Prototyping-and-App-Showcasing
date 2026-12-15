@@ -89,8 +89,9 @@ export default function Stay() {
     if (on) setTimeout(() => setNote(''), 4500)
   }, [])
 
+  // phone: the whole screen. Wide window: a rounded panel beside the side bar, which stays visible
   return (
-    <div className="fixed inset-0 z-[1100] flex flex-col bg-paper" style={{ height: '100svh' }}>
+    <div className="fixed inset-0 z-[1100] flex h-svh flex-col overflow-hidden bg-paper md:bottom-3 md:left-[224px] md:right-3 md:top-3 md:h-auto md:rounded-[20px] lg:left-[236px]">
       {step === 'ask' && <Ask fromTour={fromTour} onGo={search} onPin={() => { setPlace({ name: 'your pin', lat: 23.8103, lng: 90.4125 }); setHotels([]); setDropping(true); setStep('map') }} onBack={() => navigate(-1)} />}
       {step === 'loading' && <Loading name={place?.name ?? ''} />}
       {step === 'map' && place && (
@@ -121,7 +122,7 @@ export default function Stay() {
           </div>
 
           {/* the notice, "Search this area" and any error stack in one column, so they never sit on top of each other */}
-          <div className="pointer-events-none absolute inset-x-0 top-[76px] flex flex-col items-center gap-2 pl-3 pr-14">
+          <div className="pointer-events-none absolute inset-x-0 top-[76px] flex flex-col items-center gap-2 pl-3 pr-14 lg:pl-[424px]">
             <p role="status" aria-live="polite" className={`glass-strong pointer-events-auto rounded-[12px] px-3 py-2 text-sm font-medium text-ink-950 ${note ? 'reveal-mask' : 'hidden'}`}>
               {note}
             </p>
@@ -392,7 +393,7 @@ function Details({ h, place, dates, setDates, onClose }: { h: Hotel; place: stri
   const links = bookingLinks(h, place === 'Near you' || place === 'your pin' ? '' : place.split(',')[0], dates)
   const field = 'h-11 w-full min-w-0 rounded-[10px] border border-ink-300 bg-surface px-2 text-[15px] text-ink-950'
   return (
-    <section role="dialog" aria-label={h.name} className="glass-strong shadow-tint absolute inset-x-0 bottom-0 max-h-[62svh] overflow-y-auto rounded-t-[20px] p-4" style={{ viewTransitionName: 'stay-card', paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
+    <section role="dialog" aria-label={h.name} className="glass-strong shadow-tint absolute inset-x-0 bottom-0 max-h-[62svh] overflow-y-auto rounded-t-[20px] p-4 lg:inset-x-auto lg:bottom-3 lg:left-3 lg:top-[76px] lg:max-h-none lg:w-[400px] lg:rounded-[20px]" style={{ viewTransitionName: 'stay-card', paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-2.5">
           <KindBadge kind={h.kind} size={36} />
