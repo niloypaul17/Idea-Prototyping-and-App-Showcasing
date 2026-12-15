@@ -328,18 +328,18 @@
   pointer-events: none;
   /* soft colour washes so the glass has something to frost */
   background:
-    radial-gradient(60% 45% at 12% 8%, rgb(244 119 11 / 0.16), transparent 70%),
-    radial-gradient(55% 40% at 95% 30%, rgb(214 160 60 / 0.14), transparent 70%),
-    radial-gradient(70% 50% at 40% 100%, rgb(244 119 11 / 0.12), transparent 70%), var(--color-paper);
+    radial-gradient(60% 45% at 12% 8%, rgb(244 119 11 / 0.1), transparent 70%),
+    radial-gradient(55% 40% at 95% 30%, rgb(244 160 90 / 0.06), transparent 70%),
+    radial-gradient(70% 50% at 40% 100%, rgb(244 119 11 / 0.07), transparent 70%), var(--color-paper);
 }
 /* light mode: richer washes and a soft shadow under each object, so the background shows clearly
    through the glass (owner, 3 Dec: "make the background more visible in light mode") */
 :is(html:not([data-theme='dark']), [data-scope='light']) .backdrop:not([data-scope='dark'] *) {
   background:
-    radial-gradient(60% 45% at 12% 6%, rgb(244 119 11 / 0.22), transparent 70%),
-    radial-gradient(55% 40% at 96% 28%, rgb(214 160 60 / 0.2), transparent 70%),
-    radial-gradient(70% 50% at 40% 100%, rgb(244 119 11 / 0.18), transparent 70%),
-    linear-gradient(180deg, #d2cfc4 0%, #bcb9ac 100%);
+    radial-gradient(60% 45% at 12% 6%, rgb(244 119 11 / 0.13), transparent 70%),
+    radial-gradient(55% 40% at 96% 28%, rgb(244 160 90 / 0.1), transparent 70%),
+    radial-gradient(70% 50% at 40% 100%, rgb(244 119 11 / 0.09), transparent 70%),
+    linear-gradient(180deg, #f6f1ec 0%, #efe8e1 55%, #e9e1d9 100%); /* soft warm ivory, eased (three stops) */
 }
 /* the shadow (and the far layer's blur) sit on each object's drawing, not on the moving parts: the
    browser draws them once, then only moves the result (measured: much smoother on phones) */
