@@ -51,11 +51,13 @@ begin
 end;
 $$;
 
--- the stars each commenter gave, shown beside their comment (a view over two tables the app may not read directly)
+-- the stars each COMMENTER gave, shown beside their comment. Only people who wrote a comment on the game appear:
+-- ratings of everyone else stay private (the app cannot read hub_ratings directly)
 create function public.game_comment_stars(p_id uuid) returns table (user_id uuid, stars integer)
 language sql stable security definer set search_path = '' as $$
   select r.user_id, r.stars from public.hub_ratings r
   where r.game_id = p_id
+    and exists (select 1 from public.hub_comments c where c.game_id = p_id and c.user_id = r.user_id)
     and exists (select 1 from public.hub_games g where g.id = p_id and (g.status = 'approved' or g.owner_id = auth.uid() or public.is_app_admin()))
 $$;
 

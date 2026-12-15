@@ -2,7 +2,7 @@
 // marks them read. Phones and browsers also get them as push notifications (Settings > Notifications).
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { AtSign, Bell, Megaphone, Users } from 'lucide-react'
+import { AtSign, Bell, Megaphone, MessageCircle, Users } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { timeAgo } from '../lib/format'
 import { EmptyState, PageHeader, Spinner } from '../components/ui'
@@ -10,7 +10,7 @@ import { PushToggle } from '../components/PushToggle'
 
 interface Note {
   id: string
-  kind: 'mention' | 'everyone' | 'tour' | 'admin'
+  kind: 'mention' | 'everyone' | 'tour' | 'admin' | 'enquiry'
   title: string
   body: string
   link: string
@@ -18,7 +18,7 @@ interface Note {
   created_at: string
 }
 
-const ICON = { mention: AtSign, everyone: Users, tour: Megaphone, admin: Bell }
+const ICON = { mention: AtSign, everyone: Users, tour: Megaphone, admin: Bell, enquiry: MessageCircle }
 
 export default function Notifications() {
   const [notes, setNotes] = useState<Note[] | null>(null)
