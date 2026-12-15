@@ -27,6 +27,13 @@ export default function Privacy() {
         <li>People who report stay anonymous.</li>
       </Part>
 
+      <Part title="How tour chat is locked">
+        <li>A tour has a chat key (AES-256). Your phone locks each message, photo, voice note and file with it before sending, and the server keeps only the locked copy.</li>
+        <li>The key itself is locked separately for each member's phone, so the server cannot open it. If you join with the invite link, the link carries a secret after the "#" (browsers never send that part to any server) that opens the old messages on your phone at once. Share the link only with people you want in the chat.</li>
+        <li>When someone leaves, the old link stops working and a new key is made. Anyone who was in the chat can still read what they already received.</li>
+        <li>We do not use the Signal app or its protocol. This is our own use of standard browser cryptography, and it has not had an outside security audit.</li>
+      </Part>
+
       <Part title="Outside services">
         <li>Supabase keeps the accounts, data and files; Vercel serves the app.</li>
         <li>To answer, Haatmilao AI sends your message (and voice, if you use it) to Google Gemini, or to Groq as a backup.</li>

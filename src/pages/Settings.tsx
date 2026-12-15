@@ -130,8 +130,9 @@ export default function Settings() {
           <h2 className="flex items-center gap-2 text-[13px] font-semibold text-urgent">
             <TriangleAlert size={15} strokeWidth={2} aria-hidden /> Danger zone
           </h2>
-          <p className="mt-1 text-xs leading-4 text-ink-500">Deleting your account removes everything and can't be undone.</p>
-          <div className="mt-3">
+          <p className="mt-1 text-xs leading-4 text-ink-700">Deleting your account removes everything and can't be undone. You can download a copy of your data first.</p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <DownloadMyData />
             <DeleteAccount />
           </div>
         </section>
@@ -373,6 +374,42 @@ function ProfileForm() {
 // Permanently delete my account. The delete-account Edge Function checks it's really me, refuses
 // while someone is counting on me (a help or relay in progress), removes my private files and
 // then the account; the database removes the rest.
+/** A copy of the data we hold about you that you are allowed to read, as one JSON file (nothing is sent anywhere). */
+function DownloadMyData() {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  async function download() {
+    setBusy(true)
+    setError('')
+    try {
+      const { data: u } = await supabase.auth.getUser()
+      const id = u.user?.id
+      if (!id) throw new Error('Sign in first.')
+      const [profile, priv, posts] = await Promise.all([
+        supabase.from('profiles').select('*').eq('id', id).maybeSingle(),
+        supabase.from('profile_private').select('*').eq('user_id', id).maybeSingle(),
+        supabase.from('posts').select('*').eq('requester_id', id),
+      ])
+      const file = { exported_at: new Date().toISOString(), email: u.user?.email, profile: profile.data, private_details: priv.data, requests: posts.data }
+      const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }))
+      const a = Object.assign(document.createElement('a'), { href: url, download: 'haatmilao-my-data.json' })
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not make the file.')
+    }
+    setBusy(false)
+  }
+  return (
+    <div>
+      <button onClick={() => void download()} disabled={busy} className="text-sm font-medium text-ink-900 underline underline-offset-4 disabled:opacity-50">
+        {busy ? 'Making the file…' : 'Download my data'}
+      </button>
+      {error && <p role="alert" className="mt-1 text-xs text-urgent">{error}</p>}
+    </div>
+  )
+}
+
 function DeleteAccount() {
   const [open, setOpen] = useState(false)
   const [typed, setTyped] = useState('')

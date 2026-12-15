@@ -1,7 +1,7 @@
 // Cookie policy (/cookies, public): the small things Haatmilao keeps in your browser. Everything listed is
 // strictly necessary (sign-in, your choices, the chat key), so no cookie banner is needed. There is no
 // analytics, advertising or tracking code at all; if that ever changes, it must load only after a "yes"
-// (src/lib/consent.ts). Keep this list in step with the code (grep localStorage / sessionStorage).
+//. Keep this list in step with the code (grep localStorage / sessionStorage).
 import { LegalPage, Part } from '../components/LegalPage'
 
 export default function Cookies() {

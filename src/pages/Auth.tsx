@@ -46,6 +46,8 @@ export default function Auth() {
   const [leaving, setLeaving] = useState(false)
   const [google, setGoogle] = useState(false)
   const [googleError, setGoogleError] = useState('')
+  const [agreed, setAgreed] = useState(false) // sign-up needs a ticked (never pre-ticked) box
+  const needAgree = mode === 'signup' && !agreed
   const angle = useRef(0)
   const navigate = useNavigate()
   const verb = mode === 'signup' ? 'Sign up' : 'Sign in'
@@ -96,7 +98,8 @@ export default function Auth() {
         {/* always shown; until Google is switched on in Supabase, a tap explains it instead of failing */}
         <button
           type="button"
-          className="auth-btn auth-google"
+          className="auth-btn auth-google disabled:opacity-50"
+          disabled={needAgree}
           onClick={async () => {
             setGoogleError('')
             if (!google && !(await providers()).google)
@@ -108,20 +111,26 @@ export default function Auth() {
           <GoogleLogo /> {verb} with Google
         </button>
         {googleError && <Notice>{googleError}</Notice>}
-        <button type="button" className="auth-btn btn-primary" onClick={() => setSheet('open')}>
+        <button type="button" className="auth-btn btn-primary disabled:opacity-50" disabled={needAgree} onClick={() => setSheet('open')}>
           <Mail size={19} strokeWidth={1.8} /> {verb} with email
         </button>
-        <p className="pt-1 text-center text-xs leading-4 text-ink-500">
-          By continuing you accept the{' '}
-          <Link to="/terms" className="underline">
-            Terms and Conditions
-          </Link>{' '}
-          and the{' '}
-          <Link to="/privacy" className="underline">
-            Privacy Policy
-          </Link>
-          .
-        </p>
+        {mode === 'signup' ? (
+          <label className="flex min-h-11 items-start gap-3 pt-1 text-left text-[13px] leading-5 text-ink-700">
+            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--color-accent)]" />
+            <span>
+              I have read and agree to the{' '}
+              <Link to="/terms" className="underline">Terms and Conditions</Link>, the{' '}
+              <Link to="/privacy" className="underline">Privacy Policy</Link> and the{' '}
+              <Link to="/cookies" className="underline">Cookie policy</Link>.
+            </span>
+          </label>
+        ) : (
+          <p className="pt-1 text-center text-xs leading-4 text-ink-700">
+            By signing in you accept the <Link to="/terms" className="underline">Terms</Link>,{' '}
+            <Link to="/privacy" className="underline">Privacy Policy</Link> and{' '}
+            <Link to="/cookies" className="underline">Cookie policy</Link>.
+          </p>
+        )}
       </div>
 
       {sheet !== 'closed' && (

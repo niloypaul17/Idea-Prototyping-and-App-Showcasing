@@ -116,8 +116,8 @@ export const KB_CHUNKS = [
     "id": "kudos-page",
     "source": "features.md",
     "title": "Shabash points page",
-    "body": "Shabash points page (/wallet): your Shabash points, trust level, thank-you cards, the weekly board, the streak with its 12-week history, and what you earned. Profile (/me): who you are, helps, minutes, rating, Proof of Help, and a \"More\" list (Games, Shabash points and streak, Tours, Spare minutes, Opportunities, History, Settings). Settings (/settings): your information (name, skills, about), private details (date of birth, mobile, city; only you see them), your CV (one PDF for one-tap job applications), Look (Light, Dark or System, and six colours: green, blue, red, orange, teal, rose), Notifications (on this device, and email updates), Sign-in (change email with a code, change password), Communities, Privacy, Terms, Contact us, Sign out, and far below in a separate \"Danger zone\": Delete my account. Notifications (/notifications): mentions and tour news. Contact us (/contact): a form that reaches the Haatmilao team.",
-    "hash": "117eae8d9edc7e75"
+    "body": "Shabash points page (/wallet): your Shabash points, trust level, thank-you cards, the weekly board, the streak with its 12-week history, and what you earned. Profile (/me): who you are, helps, minutes, rating, Proof of Help, and a \"More\" list (Games, Shabash points and streak, Tours, Spare minutes, Opportunities, History, Settings). Settings (/settings): your information (name, skills, about), private details (date of birth, mobile, city; only you see them), your CV (one PDF for one-tap job applications), Look (Light, Dark or System, and six colours: orange (the default), green, blue, red, teal, rose), Notifications (on this device, and email updates), Sign-in (change email with a code, change password), Communities, Privacy, Terms, Contact us, Sign out, and far below in a separate \"Danger zone\": Delete my account. Notifications (/notifications): mentions and tour news. Contact us (/contact): a form that reaches the Haatmilao team.",
+    "hash": "652b1480037c998e"
   },
   {
     "id": "active-now",
@@ -181,6 +181,13 @@ export const KB_CHUNKS = [
     "title": "Tours",
     "body": "Tours (/tours; Profile -> More -> Tours, or the laptop sidebar): plan a trip with friends. \"Plan a tour\" (name, where from the list of Bangladesh places, first and last day, optional meeting point and time), then share the invite link or 8-letter code; friends join with it (up to 30). Only members see a tour. Tabs: Chat (a group chat: photos, voice notes and files; @name mentions someone, @everyone tells all, @haatmilaoai asks you inside the group; mentions send a notification), Plan (day by day, with times), Checklist (who brings what), Costs (who paid what, split evenly, \"who pays whom\"; notes only, no money moves), Map (destination and checkpoints on a Bangladesh map; \"We're here\" check-in; after the tour a \"Where we went\" picture to share), Files (every photo, voice note and file sent in the chat), People. The planner is the tour admin: removes people, makes moderators, cancels or deletes the tour and can delete the chat (its files go too). Moderators can remove members, but not cancel.",
     "hash": "8c67725a4b9eae30"
+  },
+  {
+    "id": "tours-stay",
+    "source": "features.md",
+    "title": "Book a stay (hotel map)",
+    "body": "In a tour chat, the \"+\" tray has \"Book a stay\" (/stay). It asks where you want to book, with suggestions as you type, \"Use my location\" and \"Drop a pin\". After a short loading screen it shows a map with an orange pin on every hotel, guest house, hostel or cabin OpenStreetMap knows about. Zoomed out the map is flat; zoom in and it tilts into a 3D view with standing buildings, and a notice tells you. Tap a pin to fly to the hotel and see its details and links to compare prices on Booking.com, Agoda, Trip.com and Google Hotels, with your dates filled in. Haatmilao shows no prices or deals itself because no free service gives live ones; the booking sites show them. \"Haatmilao picks\" ranks places for saving money or for comfort.",
+    "hash": "0f1aa5abc8130223"
   },
   {
     "id": "tours-part2",
