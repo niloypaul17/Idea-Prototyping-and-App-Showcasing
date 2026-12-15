@@ -320,37 +320,58 @@
 }
 
 /* ---------- Moving backdrop ---------- */
+/* The two modes have different backgrounds on purpose (owner, 15 Dec):
+   - dark = a night sky: deep indigo, a celadon glow from above, a warm gold glow low down, and small stars
+   - light = warm paper: ivory, a teal wash top left, a coral wash bottom right, and a faint dotted grid */
 .backdrop {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  /* soft colour washes so the glass has something to frost */
   background:
-    radial-gradient(60% 45% at 12% 8%, color-mix(in srgb, var(--color-accent-strong) 12%, transparent), transparent 70%),
-    radial-gradient(55% 40% at 95% 30%, color-mix(in srgb, var(--color-accent-strong) 6%, transparent), transparent 70%),
-    radial-gradient(70% 50% at 40% 100%, color-mix(in srgb, var(--color-accent-strong) 8%, transparent), transparent 70%), var(--color-paper);
+    radial-gradient(75% 45% at 50% -8%, color-mix(in srgb, var(--color-accent-strong) 30%, transparent), transparent 70%),
+    radial-gradient(60% 40% at 90% 105%, color-mix(in srgb, var(--color-coral) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, #0d1730 0%, #0b1325 45%, #080f1f 100%);
 }
-/* light mode: richer washes and a soft shadow under each object, so the background shows clearly
-   through the glass (owner, 3 Dec: "make the background more visible in light mode") */
+/* stars (dark) and dots (light): one repeating picture, drawn once and never moved */
+.backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.8px 1.8px at 20px 30px, rgb(255 255 255 / 0.9), transparent 60%),
+    radial-gradient(1px 1px at 90px 70px, rgb(169 205 190 / 0.95), transparent 60%),
+    radial-gradient(2px 2px at 150px 20px, rgb(255 255 255 / 0.8), transparent 60%),
+    radial-gradient(1px 1px at 60px 140px, rgb(242 181 58 / 0.9), transparent 60%),
+    radial-gradient(1.5px 1.5px at 170px 120px, rgb(255 255 255 / 0.75), transparent 60%);
+  background-size: 200px 180px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+}
 :is(html:not([data-theme='dark']), [data-scope='light']) .backdrop:not([data-scope='dark'] *) {
   background:
-    radial-gradient(60% 45% at 12% 6%, color-mix(in srgb, var(--color-brand) 16%, transparent), transparent 70%),
-    radial-gradient(55% 40% at 96% 28%, color-mix(in srgb, var(--color-brand) 8%, transparent), transparent 70%),
-    radial-gradient(70% 50% at 40% 100%, color-mix(in srgb, var(--color-brand) 10%, transparent), transparent 70%),
-    linear-gradient(180deg, #fbf9f4 0%, #f6f3ea 55%, #f0ece1 100%); /* soft ivory with a faint lime wash */
+    radial-gradient(60% 45% at 8% 4%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%),
+    radial-gradient(55% 45% at 100% 100%, color-mix(in srgb, var(--color-coral) 18%, transparent), transparent 70%),
+    radial-gradient(45% 30% at 92% 22%, color-mix(in srgb, var(--color-coral) 8%, transparent), transparent 70%),
+    linear-gradient(180deg, #fcf8f0 0%, #f8f1e4 60%, #f3ead9 100%);
+}
+:is(html:not([data-theme='dark']), [data-scope='light']) .backdrop:not([data-scope='dark'] *)::before {
+  background-image: radial-gradient(1.3px 1.3px at 14px 14px, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 70%);
+  background-size: 28px 28px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+  mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
 }
 /* the shadow (and the far layer's blur) sit on each object's drawing, not on the moving parts: the
    browser draws them once, then only moves the result (measured: much smoother on phones) */
 :is(html:not([data-theme='dark']), [data-scope='light']) .bd-float:not([data-scope='dark'] *) > svg {
-  filter: drop-shadow(0 6px 12px rgb(27 26 23 / 0.1));
+  filter: drop-shadow(0 6px 12px rgb(15 27 26 / 0.1));
 }
 .bd-far .bd-float > svg {
   filter: blur(1.5px);
 }
 :is(html:not([data-theme='dark']), [data-scope='light']) .bd-far .bd-float:not([data-scope='dark'] *) > svg {
-  filter: blur(1.5px) drop-shadow(0 6px 12px rgb(27 26 23 / 0.1));
+  filter: blur(1.5px) drop-shadow(0 6px 12px rgb(15 27 26 / 0.1));
 }
 .backdrop-layer {
   position: absolute;

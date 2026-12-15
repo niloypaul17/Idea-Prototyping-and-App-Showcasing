@@ -433,8 +433,8 @@ html.ai-bounce .ai-bounce-me {
   margin: 0 8px;
   padding: 0 4px 0 6px;
   border-radius: 20px;
-  background: color-mix(in srgb, var(--color-surface) 75%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-accent-strong) 20%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent); /* no outline (owner, 15 Dec): the fill alone shows the box */
+  border: 0;
 }
 .ai-note {
   flex-shrink: 0;
@@ -566,4 +566,20 @@ html.ai-bounce .ai-bounce-me {
 .ai-speak:hover {
   color: var(--color-accent-strong);
   background: rgb(0 0 0 / 0.05);
+}
+
+/* Haatmilao AI text box: no outline around the field (owner, 15 Dec). Focus is shown by the whole bar getting a
+   little more solid, so keyboard users can still tell where they are. */
+.ai-bar input:focus,
+.ai-bar input:focus-visible {
+  outline: none !important;
+  box-shadow: none;
+}
+.ai-bar:focus-within {
+  background: color-mix(in srgb, var(--color-surface) 97%, transparent);
+}
+
+/* no turning outline line on the panel's edge (owner, 15 Dec: "the chat box has an outline"); the soft glow stays */
+.ai-panel::before {
+  display: none;
 }

@@ -139,7 +139,7 @@ function BottomNav() {
                 to={to}
                 end={to === '/'}
                 aria-label={text}
-                className={`${item} ${on ? 'font-semibold text-accent-strong' : 'font-medium text-ink-500 hover:text-ink-900'}`}
+                className={`${item} ${on ? 'font-semibold text-accent-strong' : 'font-medium text-ink-700 hover:text-ink-950'}`}
               >
                 <Icon size={24} strokeWidth={on ? 2 : 1.5} fill={on ? 'currentColor' : 'none'} fillOpacity={0.18} />
                 {label(text)}
@@ -153,7 +153,7 @@ function BottomNav() {
             onClick={() => setMore((o) => !o)}
             aria-label="More"
             aria-expanded={more}
-            className={`${item} font-medium text-ink-500 hover:text-ink-900`}
+            className={`${item} font-medium text-ink-700 hover:text-ink-950`}
           >
             <Menu size={24} strokeWidth={more ? 2 : 1.5} />
             {label('More')}

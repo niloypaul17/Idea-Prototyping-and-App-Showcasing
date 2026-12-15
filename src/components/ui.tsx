@@ -34,14 +34,21 @@ export function Button({
   )
 }
 
-export function Spinner({ label = 'Loading' }: { label?: string }) {
+/** Loading placeholder: grey bars in the shape of a list of cards, instead of a spinner. Screen readers hear "label". */
+export function Spinner({ label = 'Loading', rows = 3 }: { label?: string; rows?: number }) {
   return (
-    <div
-      className="flex items-center justify-center gap-2 py-12 text-sm text-ink-500"
-      role="status"
-    >
-      <LoaderCircle size={18} strokeWidth={1.5} className="animate-spin" />
-      {label}
+    <div className="space-y-3 px-1 py-4" role="status" aria-busy="true">
+      <span className="sr-only">{label}</span>
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="skeleton-card flex items-center gap-3 rounded-[14px] p-4" aria-hidden>
+          <div className="skeleton size-11 shrink-0 rounded-[12px]" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="skeleton h-3.5 w-2/3 rounded-md" />
+            <div className="skeleton h-3 w-full rounded-md" />
+            <div className="skeleton h-3 w-1/2 rounded-md" />
+          </div>
+        </div>
+      ))}
     </div>
   )
 }
