@@ -205,6 +205,13 @@ try {
   await pr.locator('img.chat-photo').waitFor({ timeout: 60000 })
   const src = await pr.locator('img.chat-photo').getAttribute('src')
   ok(src?.startsWith('blob:'), 'Rafi\'s browser shows the photo (opened on the device)')
+  // holding a photo (finger: pointerdown, wait 600 ms) opens the menu with Delete, and does not open the photo
+  await pr.locator('.chat-bubble.is-media').first().dispatchEvent('pointerdown', { pointerType: 'touch', clientX: 100, clientY: 400, bubbles: true })
+  await pr.waitForTimeout(650)
+  await pr.getByRole('dialog').getByRole('button', { name: /Save|Reply/ }).first().waitFor({ timeout: 5000 })
+  ok(true, 'holding a photo opens the message menu')
+  await pr.keyboard.press('Escape')
+
   const { data: files } = await rafi.from('tour_messages').select('file_path, mime').eq('tour_id', tourId).eq('kind', 'image')
   const { data: blob } = await rafi.storage.from('tour-files').download(files[0].file_path)
   const head = Buffer.from(await blob.arrayBuffer()).subarray(0, 8)
@@ -236,6 +243,7 @@ try {
   const [pick] = await Promise.all([pm.waitForEvent('filechooser'), pm.getByRole('button', { name: 'Choose a photo' }).click()])
   await pick.setFiles({ name: 'wall.png', mimeType: 'image/png', buffer: png })
   await pm.getByRole('button', { name: 'Change photo' }).waitFor({ timeout: 20000 }).catch(async (e) => {
+    { const { data: ff, error: fe } = await mitu.storage.from('tour-files').list(tourId); console.log('  [files in tour folder]', JSON.stringify(ff?.map((f) => f.name)), fe?.message ?? '') }
     console.log('  [photo page text]', (await pm.locator('section', { hasText: 'Chat photo' }).innerText()).replace(/\s+/g, ' '))
     throw e
   })
