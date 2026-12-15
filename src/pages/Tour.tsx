@@ -94,6 +94,15 @@ export default function Tour() {
   const [items, setItems] = useState<TourItem[]>([])
   const [costs, setCosts] = useState<TourCost[]>([])
   const [params, setParams] = useSearchParams()
+  // a place sent from the hotel map arrives as ?share=; it goes into the message box once, then leaves the address
+  const [draft] = useState(() => params.get('share') ?? '')
+  useEffect(() => {
+    if (params.has('share')) {
+      const next = new URLSearchParams(params)
+      next.delete('share')
+      setParams(next, { replace: true })
+    }
+  }, [params, setParams])
   const asked = params.get('tab')
   const panel: Panel = asked && PANELS.includes(asked) ? (asked as Panel) : 'chat'
   const open = (p: Panel | null) => setParams(!p || p === 'chat' ? {} : { tab: p }, { replace: panel !== 'chat' })
@@ -240,7 +249,7 @@ export default function Tour() {
           onTray={(a) => void tray(a)}
           onCall={(kind, joining) => setCall({ kind, joining })}
           callRef={callRef}
-          draft={params.get('share') ?? ''}
+          draft={draft}
         />
         {toast && (
           <p className="chat-toast" role="status">

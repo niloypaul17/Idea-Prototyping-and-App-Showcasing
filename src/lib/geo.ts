@@ -50,6 +50,18 @@ export async function placeName(p: LatLng): Promise<string> {
   }
 }
 
+// A town-level name for a spot (used to name the map area and to fill the booking sites' search): not a street.
+export async function areaName(p: LatLng): Promise<string> {
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=11&lat=${p.lat}&lon=${p.lng}`, { headers: { 'Accept-Language': 'en' } })
+    const a = (await res.json()).address ?? {}
+    const town = a.city || a.town || a.village || a.suburb || a.municipality || a.county || ''
+    return [town, a.state_district || a.state].filter((x, i, l) => x && l.indexOf(x) === i).slice(0, 2).join(', ')
+  } catch {
+    return ''
+  }
+}
+
 // Search for a place by name, limited to Bangladesh.
 export async function searchPlace(query: string): Promise<{ label: string; point: LatLng }[]> {
   if (query.trim().length < 3) return []

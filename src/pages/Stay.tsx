@@ -11,7 +11,7 @@ import { openAssistant } from '../components/Assistant'
 import { AiGlyph } from '../components/NowGlyphs'
 import { KIND_STYLE, KINDS_IN_ORDER, KindBadge } from '../components/stay/pins'
 import { Button } from '../components/ui'
-import { currentPosition, placeName, searchPlace } from '../lib/geo'
+import { areaName, currentPosition, searchPlace } from '../lib/geo'
 import { usePlaces } from '../lib/places'
 import { bookingLinks, reviewLinks, fetchHotels, rankHotels, tierOf, type Bounds, type Hotel, type Stay as StayDates } from '../lib/hotels'
 
@@ -49,6 +49,8 @@ export default function Stay() {
   const [threeD, setThreeD] = useState(false)
   const [note, setNote] = useState('')
   const [dropping, setDropping] = useState(false)
+  const [pending, setPending] = useState('') // the place being searched, named on the loading screen
+  const [refreshing, setRefreshing] = useState(false) // "Search this area" is running
   const [searching, setSearching] = useState(false) // the search box in the map's top bar is open
   const [kind, setKind] = useState('Hotel') // which type of place to show: 'Hotel' first, or 'all'
   const [tab, setTab] = useState<'all' | 'saver' | 'comfort'>('all') // which price side is in focus
@@ -61,20 +63,24 @@ export default function Stay() {
     return { checkin: a, checkout: b, guests: Math.min(10, Math.max(1, Number(params.get('n')) || 2)) }
   })
 
-  const search = useCallback(async (p: { name: string; lat: number; lng: number }, bounds?: Bounds) => {
-    setPlace(p)
-    setStep('loading')
+  // quiet = "Search this area": the map stays where it is (no loading screen, no jump back to the first zoom)
+  const search = useCallback(async (p: { name: string; lat: number; lng: number }, bounds?: Bounds, quiet = false) => {
+    if (quiet) setRefreshing(true)
+    else (setPending(p.name), setStep('loading'))
     setError('')
     setSelected(null)
     const t0 = Date.now()
     try {
       const list = await fetchHotels(bounds ?? around(p))
-      await new Promise((r) => setTimeout(r, Math.max(0, 1100 - (Date.now() - t0)))) // let the loading screen be seen
+      if (!quiet) await new Promise((r) => setTimeout(r, Math.max(0, 1100 - (Date.now() - t0)))) // let the loading screen be seen
+      setPlace(p)
       setHotels(list)
     } catch (e) {
       setHotels([])
+      setPlace(p)
       setError((e as Error).message)
     }
+    setRefreshing(false)
     setStep('map')
   }, [])
 
@@ -94,7 +100,7 @@ export default function Stay() {
   return (
     <div className="fixed inset-0 z-[1100] flex h-svh flex-col overflow-hidden bg-paper md:bottom-3 md:left-[224px] md:right-3 md:top-3 md:h-auto md:rounded-[20px] lg:left-[236px]">
       {step === 'ask' && <Ask fromTour={fromTour} onGo={search} onPin={() => { setPlace({ name: 'your pin', lat: 23.8103, lng: 90.4125 }); setHotels([]); setDropping(true); setStep('map') }} onBack={() => navigate(-1)} />}
-      {step === 'loading' && <Loading name={place?.name ?? ''} />}
+      {step === 'loading' && <Loading name={pending || place?.name || ''} />}
       {step === 'map' && place && (
         <div className="relative min-h-0 flex-1">
           <Suspense fallback={<div className="absolute inset-0" aria-busy />}>
@@ -139,14 +145,16 @@ export default function Stay() {
             {view && !dropping && (
               <button
                 type="button"
+                disabled={refreshing}
                 onClick={async () => {
-                  // the header names the area now in view (not the first place searched)
-                  const name = (await placeName(view.c)) || 'This map area'
-                  void search({ name, lat: view.c.lat, lng: view.c.lng }, view.b.north - view.b.south < 0.25 ? view.b : around(view.c))
+                  // the header names the area now in view (a town, not a street, not the first place searched)
+                  setRefreshing(true)
+                  const name = (await areaName(view.c)) || 'This map area'
+                  void search({ name, lat: view.c.lat, lng: view.c.lng }, view.b.north - view.b.south < 0.25 ? view.b : around(view.c), true)
                 }}
                 className="btn-glass pointer-events-auto h-11 px-4 text-sm"
               >
-                <Search size={16} /> Search this area
+                <Search size={16} /> {refreshing ? 'Searching…' : 'Search this area'}
               </button>
             )}
             {error && (
