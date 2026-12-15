@@ -349,8 +349,8 @@ function Picks({ place, list, all, unrated, found, kind, setKind, tab, setTab, o
         </p>
         {/* shown with a mouse only; on a phone you swipe */}
         <span className={`${empty ? "hidden!" : "hidden"} gap-1.5 pointer-fine:flex`}>
-          <button type="button" aria-label="Previous hotels" onClick={() => slide(-1)} className="btn-glass h-9 w-9"><ChevronLeft size={18} aria-hidden /></button>
-          <button type="button" aria-label="Next hotels" onClick={() => slide(1)} className="btn-glass h-9 w-9"><ChevronRight size={18} aria-hidden /></button>
+          <button type="button" aria-label="Previous hotels" onClick={() => slide(-1)} className="btn-glass h-9 w-9 shrink-0 px-0!"><ChevronLeft size={18} aria-hidden /></button>
+          <button type="button" aria-label="Next hotels" onClick={() => slide(1)} className="btn-glass h-9 w-9 shrink-0 px-0!"><ChevronRight size={18} aria-hidden /></button>
         </span>
       </div>
       {list.length === 0 ? (
