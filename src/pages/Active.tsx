@@ -62,7 +62,7 @@ export default function Active() {
                   <span className="relative flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-tint text-accent-strong">
                     <Icon size={19} strokeWidth={1.6} />
                     {now && (
-                      <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-surface bg-accent" />
+                      <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-surface bg-accent ring-1 ring-ink-950/60" />
                     )}
                   </span>
                   <span className="min-w-0 flex-1">

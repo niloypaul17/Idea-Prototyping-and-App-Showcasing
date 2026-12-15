@@ -52,7 +52,7 @@ export function TrustCard({ progress }: { progress: TrustProgress | null }) {
       <ul className="mt-3 space-y-1 text-sm leading-5 text-ink-700">
         {TRUST_UNLOCKS.slice(0, progress.level + 1).map((t) => (
           <li key={t} className="flex gap-2">
-            <Check size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-accent" aria-hidden /> {t}
+            <Check size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-accent-strong" aria-hidden /> {t}
           </li>
         ))}
       </ul>
@@ -100,7 +100,7 @@ export function KudosCards({ data }: { data: KudosData | null }) {
         const Icon = s?.icon
         return (
           <div key={i} className="flex items-start gap-3 rounded-[12px] bg-ink-100/60 p-3">
-            {Icon && <Icon size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-accent" aria-hidden />}
+            {Icon && <Icon size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-accent-strong" aria-hidden />}
             <p className="min-w-0 text-sm leading-5 text-ink-700">
               <span className="font-medium text-ink-950">{s?.label}</span> from {c.from_name || 'a neighbour'}
               {c.note && <> · {c.note}</>}
@@ -187,7 +187,7 @@ export function GiveKudos({ postId, to, helperName, onDone }: { postId: string; 
               type="button"
               aria-pressed={on}
               onClick={() => setSticker(k)}
-              className={`flex flex-col items-center gap-1 rounded-[12px] px-2 py-3 text-xs ${on ? 'bg-accent-tint text-accent-strong ring-1 ring-accent/50' : 'bg-ink-100/60 text-ink-700'}`}
+              className={`flex flex-col items-center gap-1 rounded-[12px] px-2 py-3 text-xs ${on ? 'bg-accent-tint text-accent-strong ring-1 ring-accent-strong/50' : 'bg-ink-100/60 text-ink-700'}`}
             >
               <Icon size={20} strokeWidth={1.75} aria-hidden /> {STICKERS[k].label}
             </button>

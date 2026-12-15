@@ -80,7 +80,7 @@ export default function TwinTrails({ puzzle, onDone, color, busy }: ScreenProps<
                 {/* face */}
                 <span
                   className={`absolute inset-0 flex flex-col justify-between rounded-[12px] border p-1.5 text-left [backface-visibility:hidden] [transform:rotateY(180deg)] ${
-                    matched.has(i) ? 'border-accent bg-accent-tint' : 'border-ink-900/10 bg-surface'
+                    matched.has(i) ? 'border-accent-strong bg-accent-tint' : 'border-ink-900/10 bg-surface'
                   }`}
                 >
                   <Mode size={14} strokeWidth={1.75} className="text-ink-500" />

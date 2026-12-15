@@ -164,7 +164,7 @@ export function ProofScene() {
             className="fx-pop inline-flex items-center gap-1 rounded-md bg-surface px-2 py-1 text-[12px] font-medium text-ink-700 shadow-sm"
             style={d(500 + i * 180)}
           >
-            {i === 3 && <BadgeCheck size={12} strokeWidth={2} className="text-accent" />}
+            {i === 3 && <BadgeCheck size={12} strokeWidth={2} className="text-accent-strong" />}
             {t}
           </span>
         ))}
@@ -226,7 +226,7 @@ export function ToursScene() {
   return (
     <div className="w-full flex flex-col justify-center gap-2 px-3" style={{ height: H }}>
       <p className="flex items-center gap-1.5 px-1 text-[12px] font-medium text-ink-950">
-        <MapPin size={12} strokeWidth={2} className="text-accent" />
+        <MapPin size={12} strokeWidth={2} className="text-accent-strong" />
         Sajek weekend
       </p>
       {rows.map(([what, when], i) => (

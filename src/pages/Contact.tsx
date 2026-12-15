@@ -86,7 +86,7 @@ export default function Contact() {
         <Card className="p-4">
           {sent ? (
             <div className="rise-in flex flex-col items-center py-6 text-center" role="status">
-              <CheckCircle2 size={44} strokeWidth={1.6} className="text-accent" />
+              <CheckCircle2 size={44} strokeWidth={1.6} className="text-accent-strong" />
               <h2 className="mt-3 text-lg font-semibold text-ink-950">Message sent</h2>
               <p className="mt-1 text-sm text-ink-500">We will reply to {email}.</p>
             </div>

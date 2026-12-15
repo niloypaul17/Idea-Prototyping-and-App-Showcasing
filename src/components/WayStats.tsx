@@ -108,7 +108,7 @@ export function WayStats() {
                 <div key={i} className="flex h-full flex-col items-center justify-end gap-1">
                   <div
                     className={`w-full max-w-7 rounded-md transition-[height] duration-700 ease-out motion-reduce:transition-none ${
-                      i === 6 ? 'bg-accent' : d > 0 ? 'bg-accent/45' : 'bg-ink-900/8'
+                      i === 6 ? 'bg-accent ring-1 ring-ink-950/60' : d > 0 ? 'bg-accent/70 ring-1 ring-ink-950/35' : 'bg-ink-900/8'
                     }`}
                     style={{ height: grown ? `${Math.max(d > 0 ? 8 : 4, (d / top) * 100)}%` : '4%', transitionDelay: `${i * 45}ms` }}
                   />
@@ -133,7 +133,7 @@ export function WayStats() {
                     </div>
                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-900/8">
                       <div
-                        className="h-full rounded-full bg-accent transition-[width] duration-700 ease-out motion-reduce:transition-none"
+                        className="h-full rounded-full bg-accent ring-1 ring-ink-950/60 transition-[width] duration-700 ease-out motion-reduce:transition-none"
                         style={{ width: grown ? `${(s.km[id] / most) * 100}%` : '0%', transitionDelay: `${150 + i * 70}ms` }}
                       />
                     </div>

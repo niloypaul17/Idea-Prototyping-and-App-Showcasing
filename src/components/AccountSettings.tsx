@@ -1,10 +1,9 @@
-// Settings parts for the account: colour theme, private details (birth date, mobile, city),
+// Settings parts for the account: private details (birth date, mobile, city),
 // password, email (with a code), CV, and email updates.
 import { useRef, useState, type FormEvent } from 'react'
-import { Check, FileText, Trash2, Upload } from 'lucide-react'
+import { FileText, Trash2, Upload } from 'lucide-react'
 import { useSession } from '../hooks/useSession'
 import { supabase, errorText } from '../lib/supabase'
-import { ACCENTS, chooseAccent, getAccent, type AccentId } from '../lib/accent'
 import { useCities } from '../lib/places'
 import { authError, signInWithEmail } from '../lib/auth'
 import {
@@ -20,37 +19,6 @@ import { NewPasswordForm } from '../pages/ResetPassword'
 import { Button, Card, Notice } from './ui'
 import { CodeEntry } from './CodeEntry'
 import { CityInput, FormField, PasswordInput, PhoneInput, fieldInput, useTouched } from './form'
-
-/** Six colour themes: the accent of buttons, links and highlights everywhere. */
-export function ThemeColours() {
-  const [current, setCurrent] = useState<AccentId>(getAccent())
-  return (
-    <Card className="p-4">
-      <p className="text-sm font-medium text-ink-900">Colour</p>
-      <p className="mt-0.5 text-xs text-ink-500">Buttons, links and highlights use it, in light and dark mode.</p>
-      <div role="radiogroup" aria-label="Colour theme" className="mt-3 grid grid-cols-6 gap-2">
-        {ACCENTS.map((a) => (
-          <button
-            key={a.id}
-            type="button"
-            role="radio"
-            aria-checked={current === a.id}
-            aria-label={a.label}
-            title={a.label}
-            className={`accent-swatch ${current === a.id ? 'is-on' : ''}`}
-            style={{ ['--sw' as string]: a.swatch }}
-            onClick={() => {
-              setCurrent(a.id)
-              void chooseAccent(a.id)
-            }}
-          >
-            <Check size={16} strokeWidth={3} aria-hidden />
-          </button>
-        ))}
-      </div>
-    </Card>
-  )
-}
 
 /** Birth date, mobile and city: private, editable, checked like at sign-up. */
 export function PrivateDetails() {

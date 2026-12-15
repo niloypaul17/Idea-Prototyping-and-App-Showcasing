@@ -161,7 +161,7 @@
 }
 .rule.is-ok .rule-dot {
   background: var(--color-accent);
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-strong);
   color: #fff;
   transform: scale(1.1);
 }
@@ -179,7 +179,7 @@
     box-shadow 0.2s;
 }
 .phone-wrap:focus-within {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-strong);
 }
 .phone-prefix {
   display: grid;
@@ -262,12 +262,12 @@
 }
 .terms-check input:checked + .terms-box {
   background: var(--color-accent);
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-strong);
   color: #fff;
   transform: scale(1.06);
 }
 .terms-check input:focus-visible + .terms-box {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-accent-strong);
   outline-offset: 2px;
 }
 

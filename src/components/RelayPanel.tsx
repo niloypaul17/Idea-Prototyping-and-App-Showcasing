@@ -125,7 +125,7 @@ export function RelayPanel({
     <div className="space-y-3">
       <Card className="p-4">
         <p className="flex items-center gap-2 text-[15px] font-medium text-ink-950">
-          <RouteIcon size={18} strokeWidth={1.75} className="text-accent" />
+          <RouteIcon size={18} strokeWidth={1.75} className="text-accent-strong" />
           Relay Chain
         </p>
         <p className="mt-1 text-sm leading-5 text-ink-700">
@@ -293,7 +293,7 @@ export function RelayPanel({
       {post.status === 'matched' && !post.relay_frozen && turn.receiver === me && (
         <Card className="p-4">
           <p className="flex items-center gap-2 text-[15px] font-medium text-ink-950">
-            <Package size={18} strokeWidth={1.75} className="text-accent" />
+            <Package size={18} strokeWidth={1.75} className="text-accent-strong" />
             Receive it
           </p>
           <p className="mt-1 mb-3 text-sm text-ink-700">
@@ -364,9 +364,9 @@ function ChainView({
           <span
             className={`absolute left-[7px] top-4 bottom-0 w-0.5 rounded-full ${
               current === i + 1
-                ? 'relay-moving bg-accent'
+                ? 'relay-moving bg-accent ring-1 ring-ink-950/60'
                 : s.status === 'delivered'
-                  ? 'bg-accent'
+                  ? 'bg-accent ring-1 ring-ink-950/60'
                   : 'bg-ink-300/60'
             }`}
             aria-hidden
@@ -374,14 +374,14 @@ function ChainView({
           <span
             className={`absolute left-0 top-1 size-4 rounded-full border-2 ${
               s.status === 'delivered' || current === i + 1
-                ? 'border-accent bg-accent'
+                ? 'border-accent-strong bg-accent'
                 : 'border-ink-300 bg-surface'
             }`}
             aria-hidden
           />
           <p className="text-sm text-ink-950">
             <span className="font-medium">{s.name}</span>
-            {s.mine && <span className="text-accent"> (you)</span>} · {s.from} → {s.to}
+            {s.mine && <span className="text-accent-strong"> (you)</span>} · {s.from} → {s.to}
           </p>
           <p className="text-xs text-ink-500">
             around {clock(s.at)} · {label[s.status]}

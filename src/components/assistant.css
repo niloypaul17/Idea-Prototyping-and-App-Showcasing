@@ -15,10 +15,10 @@
   overflow: hidden;
   border-radius: 12px;
   font-weight: 600;
-  color: #fff;
-  background: linear-gradient(135deg, #b45309 0%, #d9680c 40%, #f4770b 72%, #ffb066 100%);
+  color: var(--color-on-accent);
+  background: linear-gradient(135deg, var(--brand-lo) 0%, var(--brand-lo) 40%, var(--color-brand) 72%, var(--brand-hi) 100%);
   box-shadow:
-    0 8px 22px -8px rgb(244 119 11 / 0.6),
+    0 8px 22px -8px color-mix(in srgb, var(--color-brand) 60%, transparent),
     inset 0 1px 0 rgb(255 255 255 / 0.35),
     inset 0 -1px 0 rgb(0 0 0 / 0.12);
   transition:
@@ -28,7 +28,7 @@
 .ai-launch:hover {
   transform: translateY(-1px);
   box-shadow:
-    0 12px 30px -8px rgb(244 119 11 / 0.75),
+    0 12px 30px -8px color-mix(in srgb, var(--color-brand) 75%, transparent),
     inset 0 1px 0 rgb(255 255 255 / 0.4);
 }
 .ai-launch:active {
@@ -158,13 +158,13 @@ html.ai-bounce .ai-bounce-me {
   border-radius: 31px;
   background: conic-gradient(
     from var(--ai-a),
-    #b45309,
-    #f4770b,
+    var(--brand-lo),
+    var(--color-brand),
     #a7f0cd,
-    #f4770b,
+    var(--color-brand),
     #0f8a5f,
-    #ffb066,
-    #b45309
+    var(--brand-hi),
+    var(--brand-lo)
   );
   filter: blur(20px);
   opacity: 0.55;
@@ -231,13 +231,13 @@ html.ai-bounce .ai-bounce-me {
   pointer-events: none;
   background: conic-gradient(
     from var(--ai-a),
-    #b45309,
-    #f4770b,
+    var(--brand-lo),
+    var(--color-brand),
     #ffffff,
-    #ffb066,
+    var(--brand-hi),
     #0f8a5f,
     #a7f0cd,
-    #b45309
+    var(--brand-lo)
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -371,8 +371,8 @@ html.ai-bounce .ai-bounce-me {
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
-  color: #fff;
-  background: linear-gradient(135deg, #b45309, #f4770b 70%, #ffb066);
+  color: var(--color-on-accent);
+  background: linear-gradient(135deg, var(--brand-lo), var(--color-brand) 70%, var(--brand-hi));
   vertical-align: 1px;
 }
 .ai-bubble {
@@ -384,7 +384,7 @@ html.ai-bounce .ai-bounce-me {
   line-height: 1.42;
   color: var(--color-ink-950);
   background: color-mix(in srgb, var(--color-surface) 70%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-accent) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-accent-strong) 18%, transparent);
   animation: ai-pop 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
 }
 .ai-bubble-ai {
@@ -392,8 +392,8 @@ html.ai-bounce .ai-bounce-me {
 }
 .ai-bubble-me {
   margin-left: auto;
-  color: #fff;
-  background: linear-gradient(135deg, #d9680c, #f4770b);
+  color: var(--color-on-accent);
+  background: linear-gradient(135deg, var(--brand-lo), var(--color-brand));
   border-color: transparent;
   border-bottom-right-radius: 6px;
 }
@@ -413,7 +413,7 @@ html.ai-bounce .ai-bounce-me {
   font-size: 12.5px;
   color: var(--color-ink-900);
   background: color-mix(in srgb, var(--color-surface) 70%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-accent-strong) 35%, transparent);
   transition: background 0.2s;
 }
 .ai-chip:hover {
@@ -434,7 +434,7 @@ html.ai-bounce .ai-bounce-me {
   padding: 0 4px 0 6px;
   border-radius: 20px;
   background: color-mix(in srgb, var(--color-surface) 75%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-accent) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-accent-strong) 20%, transparent);
 }
 .ai-note {
   flex-shrink: 0;
@@ -456,14 +456,14 @@ html.ai-bounce .ai-bounce-me {
   justify-content: center;
   overflow: hidden;
   border-radius: 50%;
-  color: #fff;
+  color: var(--color-on-accent);
   box-shadow: 0 0 16px rgb(43 176 119 / 0.65);
 }
 .ai-orb::before {
   content: '';
   position: absolute;
   inset: -4px;
-  background: conic-gradient(from 0deg, #b45309, #f4770b, #a7f0cd, #f4770b, #b45309);
+  background: conic-gradient(from 0deg, var(--brand-lo), var(--color-brand), #a7f0cd, var(--color-brand), var(--brand-lo));
   animation: ai-spin 4s linear infinite;
 }
 .ai-orb svg {
@@ -494,7 +494,7 @@ html.ai-bounce .ai-bounce-me {
   background: color-mix(in srgb, var(--color-ink-100) 80%, transparent);
 }
 .ai-mic-on {
-  color: #fff;
+  color: var(--color-on-accent);
   background: var(--color-accent);
   transition: box-shadow 0.1s linear; /* the ring follows the voice (inline style) */
 }
@@ -528,9 +528,9 @@ html.ai-bounce .ai-bounce-me {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  color: #fff;
-  background: linear-gradient(135deg, #b45309, #f4770b);
-  box-shadow: 0 6px 16px -6px rgb(244 119 11 / 0.7);
+  color: var(--color-on-accent);
+  background: linear-gradient(135deg, var(--brand-lo), var(--color-brand));
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--color-brand) 70%, transparent);
   transition:
     opacity 0.2s,
     transform 0.15s;

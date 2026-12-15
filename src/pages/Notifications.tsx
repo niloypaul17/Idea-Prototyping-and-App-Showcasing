@@ -51,7 +51,7 @@ export default function Notifications() {
               <li key={n.id}>
                 <Link
                   to={n.link}
-                  className={`glass flex gap-3 rounded-[16px] p-3.5 transition-transform active:scale-[0.99] ${n.read_at ? '' : 'ring-1 ring-accent/40'}`}
+                  className={`glass flex gap-3 rounded-[16px] p-3.5 transition-transform active:scale-[0.99] ${n.read_at ? '' : 'ring-1 ring-accent-strong/40'}`}
                 >
                   <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-tint text-accent-strong">
                     <Icon size={17} strokeWidth={1.8} aria-hidden />

@@ -238,7 +238,7 @@ function People() {
                 <p className="flex items-center gap-1.5 text-[15px] text-ink-950">
                   <span className="truncate">{p.full_name || 'No name'}</span>
                   {p.verified && (
-                    <BadgeCheck size={15} strokeWidth={1.6} className="shrink-0 text-accent" aria-label="Verified" />
+                    <BadgeCheck size={15} strokeWidth={1.6} className="shrink-0 text-accent-strong" aria-label="Verified" />
                   )}
                   {p.is_admin && (
                     <ShieldCheck size={15} strokeWidth={1.6} className="shrink-0 text-ink-500" aria-label="Main admin" />

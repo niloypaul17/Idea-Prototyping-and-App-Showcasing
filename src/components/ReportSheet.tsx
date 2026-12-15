@@ -194,7 +194,7 @@ function ReportSheet({
               type="checkbox"
               checked={block}
               onChange={(e) => setBlock(e.target.checked)}
-              className="size-5 accent-[var(--color-accent)]"
+              className="size-5 accent-[var(--color-accent-strong)]"
             />
             Also block {first}
           </label>

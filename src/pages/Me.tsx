@@ -77,7 +77,7 @@ export default function Me() {
                   <BadgeCheck
                     size={18}
                     strokeWidth={1.5}
-                    className="shrink-0 text-accent"
+                    className="shrink-0 text-accent-strong"
                     aria-label="Verified institution email"
                   />
                 )}
@@ -160,7 +160,7 @@ export default function Me() {
                   <BadgeCheck
                     size={16}
                     strokeWidth={1.5}
-                    className="text-accent"
+                    className="text-accent-strong"
                     aria-label="Confirmed by QR handshake"
                   />
                 </Link>

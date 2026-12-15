@@ -96,7 +96,7 @@ export function AdminInbox() {
         ) : (
           <div className="space-y-2">
             {appeals.map((a) => (
-              <Card key={a.id} className={`p-4 ${a.status === 'open' ? 'ring-1 ring-accent/40' : ''}`}>
+              <Card key={a.id} className={`p-4 ${a.status === 'open' ? 'ring-1 ring-accent-strong/40' : ''}`}>
                 <div className="flex items-baseline justify-between gap-2">
                   <Link to={`/admin/user/${a.user_id}`} className="font-medium text-ink-950 hover:underline">{a.full_name}</Link>
                   <span className="text-xs text-ink-500">{timeAgo(a.created_at)}</span>
@@ -170,7 +170,7 @@ export function AdminInbox() {
         ) : (
           <div className="space-y-2">
             {contact.map((c) => (
-              <Card key={c.id} className={`p-4 ${c.status === 'open' ? 'ring-1 ring-accent/40' : 'opacity-70'}`}>
+              <Card key={c.id} className={`p-4 ${c.status === 'open' ? 'ring-1 ring-accent-strong/40' : 'opacity-70'}`}>
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="font-medium text-ink-950">{c.name}</span>
                   <span className="text-xs text-ink-500">{timeAgo(c.created_at)}</span>

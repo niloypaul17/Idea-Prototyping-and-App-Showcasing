@@ -36,7 +36,7 @@ import './opportunities.css'
 const KIND_ICON = { job: BriefcaseBusiness, internship: GraduationCap, to_let: HomeIcon }
 const RENTS = [5000, 8000, 10000, 15000, 25000]
 const selectClass =
-  'hairline h-9 shrink-0 rounded-[10px] bg-surface/80 px-3 text-[13px] text-ink-900 focus:border-accent focus:outline-none'
+  'hairline h-9 shrink-0 rounded-[10px] bg-surface/80 px-3 text-[13px] text-ink-900 focus:border-accent-strong focus:outline-none'
 
 // fixedKind="to_let" = the To-let page: only rooms, no kind tabs. Without it: Jobs and internships.
 export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }) {

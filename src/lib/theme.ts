@@ -22,7 +22,7 @@ function apply(pref: ThemePref) {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light'
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', dark ? '#0e0e10' : '#f3eee9')
+    ?.setAttribute('content', dark ? '#0b1325' : '#faf8f3')
 }
 
 // Blend from one theme to the other: a cross-fade of the whole page where the browser supports

@@ -273,7 +273,7 @@ export default function PostDetail() {
                     <BadgeCheck
                       size={16}
                       strokeWidth={1.5}
-                      className="text-accent"
+                      className="text-accent-strong"
                       aria-label="Verified"
                     />
                   )}
@@ -307,7 +307,7 @@ export default function PostDetail() {
         {!isRelay && post.status === 'done' && (
           <>
             <Card className="flex items-start gap-3 p-4">
-              <CircleCheck size={20} strokeWidth={1.5} className="mt-0.5 text-accent" />
+              <CircleCheck size={20} strokeWidth={1.5} className="mt-0.5 text-accent-strong" />
               <div className="text-sm leading-5 text-ink-700">
                 <p className="text-[15px] font-medium text-ink-950">Done with a QR handshake</p>
                 {post.done_at && `Confirmed at ${clock(post.done_at)}. `}
@@ -366,7 +366,7 @@ function Suggestions({ postId }: { postId: string }) {
                     <BadgeCheck
                       size={15}
                       strokeWidth={1.5}
-                      className="text-accent"
+                      className="text-accent-strong"
                       aria-label="Verified"
                     />
                   )}
@@ -623,7 +623,7 @@ function Chat({
             <ImagePlus size={18} strokeWidth={1.5} />
           </Button>
           <input
-            className="hairline h-12 min-w-0 flex-1 rounded-[12px] bg-surface/80 px-3 text-base focus:border-accent focus:outline-none"
+            className="hairline h-12 min-w-0 flex-1 rounded-[12px] bg-surface/80 px-3 text-base focus:border-accent-strong focus:outline-none"
             placeholder="Message"
             maxLength={1000}
             value={text}
@@ -673,13 +673,13 @@ function Rating({ postId, partnerName }: { postId: string; partnerName: string }
             <Star
               size={22}
               strokeWidth={1.5}
-              className={n <= stars ? 'fill-accent text-accent' : 'text-ink-300'}
+              className={n <= stars ? 'fill-accent-strong text-accent-strong' : 'text-ink-300'}
             />
           </button>
         ))}
       </div>
       <input
-        className="hairline mt-2 h-12 w-full rounded-[12px] bg-surface/80 px-3 text-base focus:border-accent focus:outline-none"
+        className="hairline mt-2 h-12 w-full rounded-[12px] bg-surface/80 px-3 text-base focus:border-accent-strong focus:outline-none"
         placeholder="A word about the help (optional)"
         maxLength={280}
         value={comment}

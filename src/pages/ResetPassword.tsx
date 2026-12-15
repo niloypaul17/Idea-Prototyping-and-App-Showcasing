@@ -35,7 +35,7 @@ export function NewPasswordForm({ onDone, submitLabel = 'Save new password' }: {
   if (saved)
     return (
       <div className="rise-in flex flex-col items-center py-6 text-center" role="status">
-        <CheckCircle2 size={44} strokeWidth={1.6} className="text-accent" />
+        <CheckCircle2 size={44} strokeWidth={1.6} className="text-accent-strong" />
         <p className="mt-3 text-[15px] font-medium text-ink-900">Your password is changed.</p>
       </div>
     )

@@ -54,7 +54,7 @@ export function StreakCard() {
                 d.active
                   ? 'bg-accent text-on-accent'
                   : d.isToday
-                    ? 'border border-accent text-accent-strong'
+                    ? 'border border-accent-strong text-accent-strong'
                     : 'bg-ink-100 text-ink-500'
               }`}
             >
@@ -85,7 +85,7 @@ function WeekRing({ count }: { count: number }) {
           fill="none"
           strokeWidth="6"
           strokeLinecap="round"
-          className="stroke-accent transition-[stroke-dashoffset] duration-700 ease-out"
+          className="stroke-accent-strong transition-[stroke-dashoffset] duration-700 ease-out"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - done)}
         />
@@ -185,9 +185,9 @@ export function StreakHistoryCard() {
               })}${d.helped ? ': helped or played' : ''}`}
               className={`size-4 rounded-[4px] ${
                 d.helped
-                  ? 'bg-accent'
+                  ? 'bg-accent ring-1 ring-ink-950/60'
                   : d.isToday
-                    ? 'border border-accent'
+                    ? 'border border-accent-strong'
                     : d.future
                       ? ''
                       : 'bg-ink-100'
@@ -199,10 +199,10 @@ export function StreakHistoryCard() {
 
       <div className="mt-3 flex items-center justify-center gap-3 text-[12px] text-ink-500">
         <span className="flex items-center gap-1">
-          <span className="size-2.5 rounded-[3px] bg-accent" /> Helped or won a game
+          <span className="size-2.5 rounded-[3px] bg-accent ring-1 ring-ink-950/60" /> Helped or won a game
         </span>
         <span className="flex items-center gap-1">
-          <span className="size-2.5 rounded-[3px] border border-accent" /> Today
+          <span className="size-2.5 rounded-[3px] border border-accent-strong" /> Today
         </span>
       </div>
 

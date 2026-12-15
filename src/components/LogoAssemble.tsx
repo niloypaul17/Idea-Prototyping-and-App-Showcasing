@@ -38,7 +38,7 @@ export function LogoAssemble({
       {/* logo-mark: the square the logo sits in (LeaveOverlay measures it to fly onto it) */}
       <div className="logo-mark relative" style={{ width: size, height: size }}>
         <svg
-          className="logo-click text-accent"
+          className="logo-click text-accent-strong"
           width={size}
           height={size}
           viewBox={LOGO_VIEWBOX}

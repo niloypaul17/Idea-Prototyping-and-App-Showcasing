@@ -296,7 +296,7 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
           </span>
           <input
             type="checkbox"
-            className="size-5 accent-[var(--color-accent)]"
+            className="size-5 accent-[var(--color-accent-strong)]"
             checked={daily}
             onChange={(e) => setDaily(e.target.checked)}
           />

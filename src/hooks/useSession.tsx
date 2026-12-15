@@ -2,7 +2,6 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { Session } from '@supabase/supabase-js'
 import { PUBLIC_PROFILE, supabase } from '../lib/supabase'
 import type { Circle, Profile } from '../types'
-import { applyAccent } from '../lib/accent'
 import { TERMS_VERSION } from '../lib/validate'
 
 // Everything the app needs to know about "me": login, profile, circles and the circle in view.
@@ -103,7 +102,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       priv = (again.data as PrivateProfile | null) ?? null
     }
     setPrivateProfile(priv)
-    applyAccent(priv?.theme)
     setLoadedFor(s.user.id)
   }, [])
 

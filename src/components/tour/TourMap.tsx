@@ -193,7 +193,7 @@ export function TourMap({
             <>
               {/* a soft white band under the dashes, so the trail reads on any map colour */}
               <Polyline positions={route} pathOptions={{ color: '#ffffff', weight: 7, opacity: 0.85 }} />
-              <Polyline positions={route} pathOptions={{ color: '#a64b06', weight: 3, dashArray: '2 8', lineCap: 'round' }} />
+              <Polyline positions={route} pathOptions={{ color: '#5f7a00', weight: 3, dashArray: '2 8', lineCap: 'round' }} />
             </>
           )}
           {dest && (
@@ -207,7 +207,7 @@ export function TourMap({
             </Marker>
           ))}
           {checkins.slice(0, 20).map((c) => (
-            <CircleMarker key={c.id} center={[c.lat, c.lng]} radius={6} pathOptions={{ color: '#c2410c', weight: 2, fillOpacity: 0.5 }}>
+            <CircleMarker key={c.id} center={[c.lat, c.lng]} radius={6} pathOptions={{ color: '#5f7a00', weight: 2, fillOpacity: 0.5 }}>
               <Tooltip>{names[c.user_id] ?? 'Someone'} was here</Tooltip>
             </CircleMarker>
           ))}
@@ -313,7 +313,7 @@ async function shareRoute(tour: Tour, points: Checkpoint[], reached: Set<string 
   c.width = W
   c.height = H
   const g = c.getContext('2d')!
-  const accent = getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim() || '#a64b06'
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--color-accent-strong').trim() || '#3f5200'
   g.fillStyle = '#f4f1ea'
   g.fillRect(0, 0, W, H)
   g.fillStyle = '#1d1c19'

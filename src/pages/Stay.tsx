@@ -225,7 +225,7 @@ function Ask({ fromTour, onGo, onPin, onBack }: { fromTour: { name: string; lat:
             {options.map((o, i) => (
               <li key={o.label + i} id={`stay-o${i}`} role="option" aria-selected={i === active}>
                 <button type="button" onClick={() => go(o)} className={`flex min-h-12 w-full items-center gap-2 px-3 text-left text-[15px] text-ink-900 ${i === active ? 'bg-accent-tint' : ''}`}>
-                  <MapPin size={16} className="shrink-0 text-accent" aria-hidden /> <span className="truncate">{o.label}</span>
+                  <MapPin size={16} className="shrink-0 text-accent-strong" aria-hidden /> <span className="truncate">{o.label}</span>
                 </button>
               </li>
             ))}
@@ -364,7 +364,7 @@ function Picks({ place, list, all, unrated, found, kind, setKind, tab, setTab, o
                 <span className="flex items-center gap-2"><KindBadge kind={h.kind} size={24} /><span className="truncate text-[15px] font-semibold text-ink-950">{h.name}</span></span>
                 <span className="mt-1 flex items-center gap-1 text-xs text-ink-700">
                   {h.kind}
-                  {h.stars ? <><Star size={12} className="fill-current text-accent" aria-hidden /> {h.stars} stars</> : ' · no rating listed'}
+                  {h.stars ? <><Star size={12} className="fill-current text-accent-strong" aria-hidden /> {h.stars} stars</> : ' · no rating listed'}
                 </span>
               </button>
               {/* quick actions without opening the card: call, and Google Maps (where Google shows its own photos, stars and reviews) */}
@@ -434,7 +434,7 @@ function Details({ h, place, dates, setDates, onClose }: { h: Hotel; place: stri
       <div className="mt-3 flex items-center gap-1.5 text-sm text-ink-900" aria-label={h.stars ? `${h.stars} out of 5 stars` : 'No star rating listed'}>
         {h.stars ? (
           <>
-            <span className="flex" aria-hidden>{[1, 2, 3, 4, 5].map((n) => <Star key={n} size={16} className={n <= h.stars! ? 'fill-current text-accent' : 'text-ink-300'} />)}</span>
+            <span className="flex" aria-hidden>{[1, 2, 3, 4, 5].map((n) => <Star key={n} size={16} className={n <= h.stars! ? 'fill-current text-accent-strong' : 'text-ink-300'} />)}</span>
             <span className="font-medium">{h.stars} star hotel rating</span>
           </>
         ) : (

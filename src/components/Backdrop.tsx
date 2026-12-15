@@ -38,7 +38,7 @@ const SHIFT = 30 // px a near object moves at full tilt
 const DRIFT = 22 // px of slow drift over time (halved if the computer asks for less motion)
 
 const glassFill = 'var(--bd-fill)' // frosted fill; darker in dark mode (index.css)
-const edge = 'rgb(244 119 11 / 0.35)'
+const edge = 'color-mix(in srgb, var(--color-accent-strong) 35%, transparent)'
 
 function Shape({ kind, size }: { kind: Kind; size: number }) {
   const common = { width: size, height: size, 'aria-hidden': true } as const

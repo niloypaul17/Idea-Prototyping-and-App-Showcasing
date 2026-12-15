@@ -92,7 +92,7 @@ export function Suspended() {
               <li key={a.id} className="rounded-[12px] bg-ink-100/50 px-3 py-2.5">
                 <p className="text-sm leading-5 text-ink-900">{a.message}</p>
                 <p className="mt-1 flex items-center gap-1 text-xs text-ink-500">
-                  {a.status === 'read' && <CheckCircle2 size={12} strokeWidth={2} className="text-accent" aria-hidden />}
+                  {a.status === 'read' && <CheckCircle2 size={12} strokeWidth={2} className="text-accent-strong" aria-hidden />}
                   {a.status === 'read' ? 'Read by an admin' : 'Sent'} · {timeAgo(a.created_at)}
                 </p>
               </li>

@@ -25,10 +25,10 @@
   border-radius: 22px;
   scroll-snap-align: center;
   background:
-    radial-gradient(120% 90% at 100% 0%, rgb(255 214 170 / 0.45), transparent 55%),
-    linear-gradient(140deg, #a84a07 0%, #d4600a 55%, #e8790f 100%);
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--color-brand) 38%, transparent), transparent 55%),
+    linear-gradient(140deg, var(--feature-from) 0%, var(--feature-to) 100%);
   box-shadow:
-    0 14px 30px -14px rgb(244 119 11 / 0.55),
+    0 14px 30px -14px color-mix(in srgb, var(--color-brand) 55%, transparent),
     inset 0 1px 0 rgb(255 255 255 / 0.3);
   transition: transform 0.2s ease;
 }

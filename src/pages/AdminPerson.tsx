@@ -77,7 +77,7 @@ export default function AdminPerson() {
               <p className="flex flex-wrap items-center gap-1.5 text-sm text-ink-700">
                 {p.verified && (
                   <span className="inline-flex items-center gap-1">
-                    <BadgeCheck size={15} strokeWidth={1.6} className="text-accent" /> Verified
+                    <BadgeCheck size={15} strokeWidth={1.6} className="text-accent-strong" /> Verified
                   </span>
                 )}
                 {p.is_admin && (

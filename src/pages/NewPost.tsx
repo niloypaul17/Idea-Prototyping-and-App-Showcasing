@@ -202,7 +202,7 @@ export default function NewPost() {
           </label>
           <textarea
             id="need"
-            className="hairline mt-1.5 min-h-28 w-full resize-none rounded-[12px] bg-surface/80 p-3 text-base leading-6 placeholder:text-ink-300 focus:border-accent focus:outline-none"
+            className="hairline mt-1.5 min-h-28 w-full resize-none rounded-[12px] bg-surface/80 p-3 text-base leading-6 placeholder:text-ink-300 focus:border-accent-strong focus:outline-none"
             placeholder="charger ta hall e rekhe aschi, keu library te ante parbe?"
             maxLength={500}
             value={text}
@@ -316,7 +316,7 @@ export default function NewPost() {
             </Field>
             <Field label="Details">
               <textarea
-                className="hairline min-h-20 w-full resize-none rounded-[12px] bg-surface/80 p-3 text-base leading-6 focus:border-accent focus:outline-none"
+                className="hairline min-h-20 w-full resize-none rounded-[12px] bg-surface/80 p-3 text-base leading-6 focus:border-accent-strong focus:outline-none"
                 maxLength={600}
                 value={card.description}
                 onChange={(e) => set('description', e.target.value)}
@@ -397,7 +397,7 @@ export default function NewPost() {
                 </span>
               </span>
               <span
-                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${openNearby ? 'bg-accent' : 'bg-ink-300/60'}`}
+                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${openNearby ? 'bg-accent ring-1 ring-ink-950/60' : 'bg-ink-300/60'}`}
               >
                 <span
                   className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform ${openNearby ? 'translate-x-5' : ''}`}
@@ -499,7 +499,7 @@ function SwitchRow({
         <span className="block text-xs leading-4 text-ink-500">{hint}</span>
       </span>
       <span
-        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-accent' : 'bg-ink-300/60'}`}
+        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-accent ring-1 ring-ink-950/60' : 'bg-ink-300/60'}`}
       >
         <span
           className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : ''}`}

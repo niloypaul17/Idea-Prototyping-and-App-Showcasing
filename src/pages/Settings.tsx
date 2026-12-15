@@ -19,7 +19,6 @@ import {
   EmailUpdates,
   MyCv,
   PrivateDetails,
-  ThemeColours,
 } from '../components/AccountSettings'
 
 export default function Settings() {
@@ -54,7 +53,6 @@ export default function Settings() {
         <Group title="Look">
           <div className="space-y-3">
             <AppearancePicker />
-            <ThemeColours />
           </div>
         </Group>
 

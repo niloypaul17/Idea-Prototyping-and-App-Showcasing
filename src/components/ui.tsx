@@ -129,7 +129,7 @@ export function Field({
 }
 
 export const inputClass =
-  'hairline h-12 w-full rounded-[12px] bg-surface/80 px-3 text-base text-ink-900 shadow-[inset_0_1px_2px_rgb(27_26_23/0.06)] transition-colors placeholder:text-ink-300 focus:border-accent focus:bg-surface focus:outline-none'
+  'hairline h-12 w-full rounded-[12px] bg-surface/80 px-3 text-base text-ink-900 shadow-[inset_0_1px_2px_rgb(27_26_23/0.06)] transition-colors placeholder:text-ink-300 focus:border-accent-strong focus:bg-surface focus:outline-none'
 
 // Page title row used at the top of every tab
 export function PageHeader({

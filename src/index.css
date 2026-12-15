@@ -9,25 +9,26 @@
   --font-sans: 'Inter Tight Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
-  /* warm graphite ramp */
-  /* warm charcoal ramp, one hue (30 deg) from #171717 down to ivory */
-  --color-ink-950: #0f0e0d;
-  --color-ink-900: #171717;
-  --color-ink-700: #45403b;
-  --color-ink-500: #6b645d;
-  --color-ink-300: #bdb4aa;
-  --color-ink-100: #e6dfd8;
-  --color-paper: #f3eee9; /* soft warm ivory */
-  /* card / field / pill surface: lighter ivory in light mode, a step above obsidian in dark mode */
-  --color-surface: #fbf8f5;
+  /* Light palette: Soft Ivory page, Midnight Black ink, Neon Lime accent.
+     Lime is a FILL colour (buttons, selected tabs, switches); it carries midnight-black text (15:1) and is never
+     used as text, icon or line on ivory (1.2:1). Anything that needs a readable accent uses --color-accent-strong,
+     a dark olive (8:1 on ivory). */
+  --color-ink-950: #08090b; /* midnight black */
+  --color-ink-900: #14161a;
+  --color-ink-700: #43464b;
+  --color-ink-500: #666a70;
+  --color-ink-300: #c9cac4;
+  --color-ink-100: #e9e7df;
+  --color-paper: #faf8f3; /* soft ivory */
+  /* card / field surface: white on the ivory page, a step above indigo in dark mode */
+  --color-surface: #ffffff;
 
-  /* orange accent. --color-accent is the readable orange (white text on it = 5:1, orange text on ivory = 4.6:1);
-     --color-brand is the vibrant #F4770B for big fills, focus rings and highlights */
-  --color-accent: #a64b06;
-  --color-accent-strong: #843a05;
-  --color-accent-tint: #fbebdc;
-  --color-brand: #f4770b;
-  --color-on-accent: #ffffff;
+  --color-accent: #cdf22b; /* neon lime: fills only */
+  --color-accent-strong: #3f5200; /* dark olive: accent text, icons, links, stars */
+  --color-accent-tint: #f1facb;
+  --color-brand: #cdf22b;
+  --color-on-accent: #08090b;
+  --color-focus: #08090b; /* keyboard focus ring: never lime */
 
   --color-urgent: #b3261e;
   --color-urgent-tint: #fbeceb;
@@ -41,7 +42,11 @@
 :root {
   --bd-fill: rgb(255 255 255 / 0.75);
   --bd-dim: 0.3; /* in-app backdrop strength (owner, 6 Dec: calmer shapes inside the app) */
-  --hand-dark: #2a2925; /* the graphite hand in the logo animation (light in dark mode) */
+  --hand-dark: #08090b; /* the hand in the logo animation (light in dark mode) */
+  --brand-lo: #a9c91a; /* deeper and lighter steps of the brand colour, for gradients */
+  --brand-hi: #e4fa7a;
+  --feature-from: #1f2a06; /* bright banners (Jobs cards, Games) are midnight with a lime glow; white text stays 15:1 */
+  --feature-to: #08090b;
 }
 
 @layer base {
@@ -76,7 +81,7 @@
   }
   /* visible focus ring for keyboard users */
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 }
@@ -124,8 +129,8 @@
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.95),
     inset 0 -1px 0 rgb(255 255 255 / 0.35),
-    0 0 0 1px rgb(27 26 23 / 0.12),
-    0 10px 30px -16px rgb(27 26 23 / 0.25);
+    0 0 0 1px rgb(8 9 11 / 0.12),
+    0 10px 30px -16px rgb(8 9 11 / 0.25);
 }
 /* a little more solid, for panels with forms and long text */
 @utility glass-strong {
@@ -141,8 +146,8 @@
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.95),
     inset 0 -1px 0 rgb(255 255 255 / 0.35),
-    0 0 0 1px rgb(27 26 23 / 0.12),
-    0 10px 28px -14px rgb(27 26 23 / 0.4);
+    0 0 0 1px rgb(8 9 11 / 0.12),
+    0 10px 28px -14px rgb(8 9 11 / 0.4);
 }
 /* glass look without the live blur, for things that repeat down a list (request cards, rows) */
 @utility glass-lite {
@@ -156,8 +161,8 @@
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.95),
     inset 0 -1px 0 rgb(255 255 255 / 0.3),
-    0 0 0 1px rgb(27 26 23 / 0.13),
-    0 6px 16px -10px rgb(27 26 23 / 0.4);
+    0 0 0 1px rgb(8 9 11 / 0.13),
+    0 6px 16px -10px rgb(8 9 11 / 0.4);
 }
 /* phones or browsers without blur: plain near-white so text stays readable */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -181,14 +186,14 @@
   border-radius: 12px;
   font-size: 15px;
   font-weight: 500;
-  color: white;
-  background: linear-gradient(180deg, #45433e 0%, #2a2925 48%, #1b1a17 100%);
-  border: 1px solid rgb(0 0 0 / 0.7);
+  color: var(--color-on-accent);
+  background: linear-gradient(180deg, var(--brand-hi) 0%, var(--color-brand) 55%, var(--brand-lo) 100%);
+  border: 1px solid rgb(8 9 11 / 0.85);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.22),
-    inset 0 -1px 0 rgb(0 0 0 / 0.3),
-    0 1px 2px rgb(27 26 23 / 0.25),
-    0 8px 20px -10px rgb(27 26 23 / 0.6);
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 1px 2px rgb(8 9 11 / 0.25),
+    0 8px 20px -10px color-mix(in srgb, var(--color-brand) 80%, transparent);
   transition:
     filter 150ms var(--ease-out),
     transform 150ms var(--ease-out);
@@ -221,9 +226,9 @@
   border: 1px solid rgb(255 255 255 / 0.8);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255),
-    0 0 0 1px rgb(27 26 23 / 0.08),
-    0 1px 2px rgb(27 26 23 / 0.08),
-    0 6px 16px -10px rgb(27 26 23 / 0.3);
+    0 0 0 1px rgb(8 9 11 / 0.08),
+    0 1px 2px rgb(8 9 11 / 0.08),
+    0 6px 16px -10px rgb(8 9 11 / 0.3);
   transition:
     background-color 150ms var(--ease-out),
     transform 150ms var(--ease-out);
@@ -315,52 +320,63 @@
    brand green kept for highlights. */
 html[data-theme='dark'],
 [data-scope='dark'] {
-  --color-ink-950: #ffffff;
-  --color-ink-900: #f3f4f6; /* pearl, rgb(243 244 246) */
-  --color-ink-700: #c9ccd1;
-  --color-ink-500: #9a9ea6; /* secondary text */
-  --color-ink-300: #585b62;
-  --color-ink-100: #2b2c31; /* fills and separators */
-  --color-paper: #0e0e10; /* obsidian, rgb(14 14 16) */
-  --color-surface: #1a1a1d; /* cards, fields, selected segment */
-  --color-accent: #f4770b;
-  --color-accent-strong: #ff9a3d;
-  --color-accent-tint: #2c1a0b;
-  --color-brand: #f4770b;
-  --color-on-accent: #0e0e10; /* charcoal on orange: 6.6:1 (white would be 2.9:1) */
+  /* Dark palette: Indigo page, Celadon for readable accents, Gold for fills (buttons, selected states). */
+  --color-ink-950: #f7f9f8;
+  --color-ink-900: #e8efec;
+  --color-ink-700: #bcc9c3;
+  --color-ink-500: #8e9f98; /* secondary text, 6.6:1 on indigo */
+  --color-ink-300: #3a4663;
+  --color-ink-100: #1b2641; /* fills and separators */
+  --color-paper: #0b1325; /* indigo */
+  --color-surface: #131d35; /* cards, fields, selected segment */
+  --color-accent: #f2b53a; /* gold: fills */
+  --color-accent-strong: #a9cdbe; /* celadon: accent text, icons, links */
+  --color-accent-tint: #16283a;
+  --color-brand: #f2b53a;
+  --color-on-accent: #0b1325; /* indigo on gold: 9:1 */
+  --color-focus: #a9cdbe;
   --color-urgent: #ff453a; /* Apple dark red */
   --color-urgent-tint: #3d1a18;
   --color-caution: #ff9f0a; /* Apple dark orange */
   --color-caution-tint: #3a2a10;
   --bd-fill: rgb(255 255 255 / 0.06);
   --bd-dim: 0.4;
-  --hand-dark: #f5f5f7;
+  --hand-dark: #f7f9f8;
+  --brand-lo: #c98f1c;
+  --brand-hi: #f8d07a;
+  --feature-from: #26396a;
+  --feature-to: #101a31;
   color-scheme: dark;
 }
 /* A part of the page shown in the other theme (data-scope; no screen uses it since the welcome page's
    lens was removed, kept so the theme rules stay in one shape): data-scope="dark" uses the block above, data-scope="light" puts the light values
    back. The dark rules below skip anything inside data-scope="light". Keep these in step with @theme. */
 [data-scope='light'] {
-  --color-ink-950: #0f0e0d;
-  --color-ink-900: #171717;
-  --color-ink-700: #45403b;
-  --color-ink-500: #6b645d;
-  --color-ink-300: #bdb4aa;
-  --color-ink-100: #e6dfd8;
-  --color-paper: #f3eee9;
-  --color-surface: #fbf8f5;
-  --color-accent: #a64b06;
-  --color-accent-strong: #843a05;
-  --color-accent-tint: #fbebdc;
-  --color-brand: #f4770b;
-  --color-on-accent: #ffffff;
+  --color-ink-950: #08090b;
+  --color-ink-900: #14161a;
+  --color-ink-700: #43464b;
+  --color-ink-500: #666a70;
+  --color-ink-300: #c9cac4;
+  --color-ink-100: #e9e7df;
+  --color-paper: #faf8f3;
+  --color-surface: #ffffff;
+  --color-accent: #cdf22b;
+  --color-accent-strong: #3f5200;
+  --color-accent-tint: #f1facb;
+  --color-brand: #cdf22b;
+  --color-on-accent: #08090b;
+  --color-focus: #08090b;
   --color-urgent: #b3261e;
   --color-urgent-tint: #fbeceb;
   --color-caution: #8a5a00;
   --color-caution-tint: #fbf3e2;
   --bd-fill: rgb(255 255 255 / 0.75);
   --bd-dim: 0.3;
-  --hand-dark: #2a2925;
+  --hand-dark: #08090b;
+  --brand-lo: #a9c91a;
+  --brand-hi: #e4fa7a;
+  --feature-from: #1f2a06;
+  --feature-to: #08090b;
   color-scheme: light;
 }
 /* dark glass = a see-through dark tint with a white diagonal shine and bright edges
@@ -373,7 +389,7 @@ html[data-theme='dark'],
       rgb(255 255 255 / 0.03) 45%,
       rgb(255 255 255 / 0.06) 100%
     ),
-    rgb(28 28 30 / 0.28);
+    rgb(19 29 53 / 0.3);
   border-color: rgb(255 255 255 / 0.13);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.16),
@@ -389,7 +405,7 @@ html[data-theme='dark'],
       rgb(255 255 255 / 0.04) 50%,
       rgb(255 255 255 / 0.07) 100%
     ),
-    rgb(28 28 30 / 0.5);
+    rgb(19 29 53 / 0.52);
   border-color: rgb(255 255 255 / 0.13);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.16),
@@ -406,7 +422,7 @@ html[data-theme='dark'],
       rgb(255 255 255 / 0.03) 50%,
       rgb(255 255 255 / 0.06) 100%
     ),
-    rgb(28 28 30 / 0.45);
+    rgb(19 29 53 / 0.48);
   border-color: rgb(255 255 255 / 0.12);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.14),
@@ -417,19 +433,19 @@ html[data-theme='dark'],
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :is(html[data-theme='dark'], [data-scope='dark']) .glass:not([data-scope='light'] *),
   :is(html[data-theme='dark'], [data-scope='dark']) .glass-strong:not([data-scope='light'] *) {
-    background: rgb(44 44 46 / 0.96);
+    background: rgb(24 36 64 / 0.96);
   }
 }
 /* dark mode primary = macOS default button: system blue with a soft sheen and white text */
 :is(html[data-theme='dark'], [data-scope='dark']) .btn-primary:not([data-scope='light'] *) {
-  color: #0e0e10;
-  background: linear-gradient(180deg, #ff9a3d 0%, #f4770b 55%, #e06a05 100%);
+  color: var(--color-on-accent);
+  background: linear-gradient(180deg, var(--brand-hi) 0%, var(--color-brand) 55%, var(--brand-lo) 100%);
   border-color: rgb(0 0 0 / 0.45);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.28),
     inset 0 -1px 0 rgb(0 0 0 / 0.15),
     0 1px 2px rgb(0 0 0 / 0.4),
-    0 8px 20px -10px rgb(244 119 11 / 0.55);
+    0 8px 20px -10px color-mix(in srgb, var(--color-brand) 55%, transparent);
 }
 :is(html[data-theme='dark'], [data-scope='dark']) .btn-primary:hover:not([data-scope='light'] *) {
   filter: brightness(1.08);
@@ -455,39 +471,39 @@ html[data-theme='dark'],
   .bg-ink-900.text-paper:not([data-scope='light'] *),
 :is(html[data-theme='dark'], [data-scope='dark'])
   .bg-surface.text-ink-950:not([data-scope='light'] *) {
-  /* deeper than the accent so white text stays readable (about 4.5:1) */
-  background: linear-gradient(180deg, #1c9160 0%, #137a4b 100%);
-  color: #fff;
+  /* gold with indigo text (9:1) */
+  background: linear-gradient(180deg, var(--brand-hi) 0%, var(--color-brand) 100%);
+  color: var(--color-on-accent);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
     0 1px 3px rgb(0 0 0 / 0.4),
-    0 4px 12px -6px rgb(48 199 126 / 0.5);
+    0 4px 12px -6px color-mix(in srgb, var(--color-brand) 60%, transparent);
 }
 /* laptop sidebar: the current page gets a green tint and green text (the phone tab bar already uses green) */
 :is(html[data-theme='dark'], [data-scope='dark'])
   .bg-surface\/80.text-ink-950:not([data-scope='light'] *) {
   background-color: var(--color-accent-tint);
   color: var(--color-accent-strong);
-  box-shadow: inset 0 0 0 1px rgb(48 199 126 / 0.25);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent-strong) 35%, transparent);
 }
 :is(html[data-theme='dark'], [data-scope='dark']) .hairline:not([data-scope='light'] *) {
   border-color: rgb(255 255 255 / 0.1);
 }
 /* macOS uses a blue focus ring in dark mode */
 :is(html[data-theme='dark'], [data-scope='dark']) :focus-visible:not([data-scope='light'] *) {
-  outline-color: #f4770b;
+  outline-color: var(--color-focus);
 }
 /* OpenStreetMap tiles are light; flip them to a dark map */
 :is(html[data-theme='dark'], [data-scope='dark']) .leaflet-tile:not([data-scope='light'] *) {
   filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
 }
 :is(html[data-theme='dark'], [data-scope='dark']) .leaflet-container:not([data-scope='light'] *) {
-  background: #0e0e10;
+  background: #0b1325;
 }
 :is(html[data-theme='dark'], [data-scope='dark'])
   .leaflet-control-attribution:not([data-scope='light'] *),
 :is(html[data-theme='dark'], [data-scope='dark']) .leaflet-bar a:not([data-scope='light'] *) {
-  background: rgb(44 44 46 / 0.88);
+  background: rgb(19 29 53 / 0.92);
   color: var(--color-ink-700);
 }
 
@@ -633,20 +649,6 @@ html.theme-fade *::after {
   }
 }
 
-/* ---------- Colour themes (Settings > Appearance): the accent changes everywhere ----------
-   html[data-accent] is set by src/lib/accent.ts (and by index.html before the first paint). Green is the
-   default. Each theme has a light and a dark set; "strong" stays readable as text on its tint. */
-html[data-accent='blue'] { --color-accent: #1f63c6; --color-accent-strong: #174c9a; --color-accent-tint: #e8f0fb; }
-html[data-accent='red'] { --color-accent: #c0362c; --color-accent-strong: #962a22; --color-accent-tint: #fbeae8; }
-html[data-accent='green'] { --color-accent: #0f7a4d; --color-accent-strong: #0b5f3c; --color-accent-tint: #e7f3ec; }
-html[data-accent='teal'] { --color-accent: #0e7c86; --color-accent-strong: #0a5f67; --color-accent-tint: #e4f4f5; }
-html[data-accent='rose'] { --color-accent: #c22d63; --color-accent-strong: #97224c; --color-accent-tint: #fbe9ef; }
-html[data-theme='dark'][data-accent='blue'] { --color-accent: #4d9bff; --color-accent-strong: #7db6ff; --color-accent-tint: #142a47; }
-html[data-theme='dark'][data-accent='red'] { --color-accent: #ff6b5e; --color-accent-strong: #ff9488; --color-accent-tint: #3d1a17; }
-html[data-theme='dark'][data-accent='green'] { --color-accent: #30c77e; --color-accent-strong: #5fd39c; --color-accent-tint: #173527; }
-html[data-theme='dark'][data-accent='teal'] { --color-accent: #2cc4cf; --color-accent-strong: #63d7df; --color-accent-tint: #10363a; }
-html[data-theme='dark'][data-accent='rose'] { --color-accent: #ff6b9d; --color-accent-strong: #ff94b8; --color-accent-tint: #3d1626; }
-
 /* ---------- On/off switch (iOS style) ---------- */
 .switch {
   position: relative;
@@ -758,31 +760,6 @@ html[data-theme='dark'][data-accent='rose'] { --color-accent: #ff6b9d; --color-a
   text-align: left;
 }
 
-/* colour theme swatches (Settings > Look) */
-.accent-swatch {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border-radius: 999px;
-  background: var(--sw);
-  color: transparent;
-  box-shadow:
-    inset 0 0 0 2px rgb(255 255 255 / 0.35),
-    0 3px 8px -3px var(--sw);
-  transition:
-    transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1),
-    box-shadow 0.25s;
-}
-.accent-swatch:hover {
-  transform: scale(1.06);
-}
-.accent-swatch.is-on {
-  color: #fff;
-  box-shadow:
-    0 0 0 3px var(--color-paper),
-    0 0 0 5px var(--sw);
-}
-
 /* ---------- tour chat (components/tour) ---------- */
 .no-scrollbar {
   scrollbar-width: none;
@@ -824,7 +801,7 @@ html[data-theme='dark'][data-accent='rose'] { --color-accent: #ff6b9d; --color-a
 }
 .tour-quick:hover,
 .tour-quick.is-on {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-strong);
   color: var(--color-accent-strong);
 }
 /* one scroll (the page), like a phone chat app; the newest message stops just above the box */
@@ -866,7 +843,7 @@ html[data-theme='dark'][data-accent='rose'] { --color-accent: #ff6b9d; --color-a
   border-radius: 16px 16px 6px 16px;
   border-color: transparent;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 .tour-msg-ai {
   align-self: center;
@@ -923,7 +900,7 @@ html[data-theme='dark'][data-accent='rose'] { --color-accent: #ff6b9d; --color-a
   color: var(--color-accent-strong);
 }
 .tour-msg-mine .tour-mention {
-  color: #fff;
+  color: var(--color-on-accent);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -1033,7 +1010,7 @@ html[data-theme='dark'][data-accent='rose'] { --color-accent: #ff6b9d; --color-a
 }
 .tour-send {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 .tour-send.is-recording {
   background: var(--color-urgent);
@@ -1055,7 +1032,7 @@ html[data-theme='dark'][data-accent='rose'] { --color-accent: #ff6b9d; --color-a
   field-sizing: content;
 }
 .tour-input:focus {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-accent-strong);
   outline-offset: 0;
 }
 .tour-file-tile {
@@ -1109,9 +1086,9 @@ html.kb-open .site-footer {
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.22);
 }
 .map-stop.is-reached {
-  background: #a64b06;
+  background: var(--color-accent-strong);
   border-color: #fff;
-  color: #fff;
+  color: var(--color-paper);
 }
 .map-dest {
   display: grid;
@@ -1120,9 +1097,9 @@ html.kb-open .site-footer {
   height: 34px;
   border-radius: 999px 999px 999px 4px;
   transform: rotate(-45deg);
-  background: #f4770b;
-  border: 3px solid #fff;
-  color: #fff;
+  background: var(--color-brand);
+  border: 3px solid var(--color-ink-950);
+  color: var(--color-on-accent);
   box-shadow: 0 3px 10px rgb(0 0 0 / 0.28);
 }
 .map-dest svg {
@@ -1132,7 +1109,7 @@ html.kb-open .site-footer {
 /* ---------- Design rules (owner list, 15 Dec) ---------- */
 /* focus ring stays visible on every control, light and dark */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-accent-strong);
   outline-offset: 2px;
 }
 /* slashed zeros in code and codes, so 0 and O are never confused */

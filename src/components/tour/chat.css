@@ -362,7 +362,7 @@ html:has(.chat-screen) body {
   height: 30px;
   align-items: center;
   padding: 0 10px;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-accent-strong);
   border-radius: 10px;
   background: var(--color-surface);
   color: var(--color-accent-strong);
@@ -848,7 +848,7 @@ html.kb-open .chat-bottom {
   border-radius: 14px;
 }
 .chat-bg-swatch.is-on .chat-bg-preview {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-strong);
   box-shadow: 0 0 0 2px var(--color-accent-tint);
 }
 .chat-bg-dot {
@@ -878,7 +878,7 @@ html.kb-open .chat-bottom {
   font-size: 26px;
 }
 .chat-emoji-choice.is-on {
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-accent-strong);
   background: var(--color-accent-tint);
 }
 

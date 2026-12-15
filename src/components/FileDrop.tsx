@@ -58,7 +58,7 @@ export function FileDrop({
           take(e.dataTransfer.files)
         }}
         className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-[14px] border-2 border-dashed px-4 py-5 text-center transition ${
-          over ? 'border-accent bg-accent-tint' : 'border-ink-900/20 bg-ink-100/40 hover:bg-ink-100/70'
+          over ? 'border-accent-strong bg-accent-tint' : 'border-ink-900/20 bg-ink-100/40 hover:bg-ink-100/70'
         }`}
       >
         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-accent-strong shadow-sm">

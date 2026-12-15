@@ -124,7 +124,7 @@ export default function Auth() {
         {mode === 'signup' && <Notice>Haatmilao is in testing and will be released soon. New accounts are closed for now.</Notice>}
         {mode === 'signup' ? (
           <label className="flex min-h-11 items-start gap-3 pt-1 text-left text-[13px] leading-5 text-ink-700">
-            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--color-accent)]" />
+            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--color-accent-strong)]" />
             <span>
               I have read and agree to the{' '}
               <Link to="/terms" className="underline">Terms and Conditions</Link>, the{' '}

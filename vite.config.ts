@@ -51,7 +51,7 @@ export default defineConfig({
       includeAssets: [
         'favicon.svg',
         'favicon.ico',
-        'icons/apple-touch-icon-v4.png',
+        'icons/apple-touch-icon-v5.png',
         'apple-touch-icon.png',
       ],
       manifest: {
@@ -62,16 +62,16 @@ export default defineConfig({
         description:
           'A community app for neighbours and classmates in Bangladesh: help, games, group tours, jobs and to-lets.',
         categories: ['social', 'lifestyle', 'travel'],
-        theme_color: '#f3eee9',
-        background_color: '#f3eee9',
+        theme_color: '#faf8f3',
+        background_color: '#faf8f3',
         display: 'standalone',
         orientation: 'any', // the app works turned sideways too
         start_url: '/',
         icons: [
-          { src: '/icons/icon-192-v4.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icons/icon-512-v4.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icons/icon-192-v5.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/icon-512-v5.png', sizes: '512x512', type: 'image/png' },
           {
-            src: '/icons/maskable-512-v4.png',
+            src: '/icons/maskable-512-v5.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',

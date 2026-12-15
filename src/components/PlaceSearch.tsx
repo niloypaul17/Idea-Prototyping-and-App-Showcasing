@@ -39,7 +39,7 @@ export function PlaceSearch({
   if (value)
     return (
       <div className="hairline flex h-12 items-center gap-2 rounded-[12px] bg-surface/80 px-3">
-        <MapPin size={16} strokeWidth={1.75} className="shrink-0 text-accent" />
+        <MapPin size={16} strokeWidth={1.75} className="shrink-0 text-accent-strong" />
         <span className="min-w-0 flex-1 truncate text-[15px] text-ink-900">{value.label}</span>
         <button
           type="button"

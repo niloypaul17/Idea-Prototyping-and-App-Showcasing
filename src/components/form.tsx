@@ -8,7 +8,7 @@ import { passwordRules, passwordStrength } from '../lib/validate'
 import './form.css'
 
 export const fieldInput =
-  'hairline h-12 w-full rounded-[12px] bg-surface/80 px-3 text-base text-ink-900 shadow-[inset_0_1px_2px_rgb(27_26_23/0.06)] transition-[border-color,background-color,box-shadow] placeholder:text-ink-300 focus:border-accent focus:bg-surface focus:outline-none'
+  'hairline h-12 w-full rounded-[12px] bg-surface/80 px-3 text-base text-ink-900 shadow-[inset_0_1px_2px_rgb(27_26_23/0.06)] transition-[border-color,background-color,box-shadow] placeholder:text-ink-300 focus:border-accent-strong focus:bg-surface focus:outline-none'
 
 /** Touched state for a set of fields: errors show only after the first blur (or a submit attempt). */
 export function useTouched<K extends string>() {
