@@ -29,11 +29,9 @@ export function GameCard({ g }: { g: HubGame }) {
         {g.tagline && <p className="line-clamp-2 text-[13px] leading-5 text-ink-700">{g.tagline}</p>}
         <p className="flex items-center gap-2 pt-1 text-xs text-ink-500">
           <span className="truncate">{g.platforms.map(platformLabel).join(' · ')}</span>
-          {r && (
-            <span className="ml-auto flex shrink-0 items-center gap-0.5">
-              <Star size={12} strokeWidth={1.8} aria-hidden /> {r}
-            </span>
-          )}
+          <span className="ml-auto flex shrink-0 items-center gap-0.5" aria-label={r ? `${r} out of 5 stars from ${g.rating_count} ratings` : 'No ratings yet'}>
+            <Star size={12} strokeWidth={1.8} fill={r ? 'currentColor' : 'none'} aria-hidden /> {r ? `${r} (${g.rating_count})` : 'No ratings'}
+          </span>
         </p>
       </div>
     </Link>
@@ -75,9 +73,6 @@ export default function Arcade() {
         <div className="flex items-center gap-2">
           <Link to="/games/new" className="btn-primary flex h-10 items-center gap-1.5 px-4 text-sm">
             <Plus size={16} aria-hidden /> Upload your game
-          </Link>
-          <Link to="/games/daily" className="ml-auto text-xs text-ink-500 underline">
-            Haatmilao daily games
           </Link>
         </div>
 

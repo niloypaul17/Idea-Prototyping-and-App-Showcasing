@@ -5,7 +5,7 @@ import { PostTo } from '../components/CommunityPick'
 import { useEffect, useState, type FormEvent } from 'react'
 import { ImagePlus, X } from 'lucide-react'
 import { addPhotos } from '../lib/listingPhotos'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { supabase, errorText } from '../lib/supabase'
 import {
   FIELDS,
@@ -45,6 +45,12 @@ export default function PostOpportunity() {
   const [photos, setPhotos] = useState<File[]>([])
   const [previews, setPreviews] = useState<string[]>([])
   const room = kind === 'to_let'
+  // "Let people call me" needs a mobile number in Settings; the number itself is never put in the ad (see listing_phone)
+  const [showPhone, setShowPhone] = useState(false)
+  const [hasPhone, setHasPhone] = useState(true)
+  useEffect(() => {
+    void supabase.from('profile_private').select('phone').maybeSingle().then(({ data }) => setHasPhone(Boolean(data?.phone)))
+  }, [])
 
   // small previews of the chosen photos (freed when the list changes)
   useEffect(() => {
@@ -57,6 +63,7 @@ export default function PostOpportunity() {
     e.preventDefault()
     if (title.trim().length < 3) return setError('Please give it a title.')
     if (room && !(Number(rent) > 0)) return setError('Please enter the monthly rent.')
+    if (room && photos.length === 0) return setError('Add at least one photo of the room, so people can see the place.')
     setBusy(true)
     setError('')
     const { data, error } = await supabase
@@ -70,7 +77,7 @@ export default function PostOpportunity() {
         details: details.trim(),
         apply_by: applyBy || null,
         ...(room
-          ? { rent: Number(rent), for_whom: forWhom, paid: true }
+          ? { rent: Number(rent), for_whom: forWhom, paid: true, show_phone: showPhone && hasPhone }
           : {
               field,
               work_mode: workMode,
@@ -84,17 +91,18 @@ export default function PostOpportunity() {
       setBusy(false)
       return setError(errorText(error))
     }
-    let photoError = ''
-    if (room && photos.length) {
+    if (room) {
       try {
         await addPhotos({ id: data.id, photos: [] } as unknown as Listing, photos)
       } catch (err) {
-        photoError = errorText(err)
+        // a room ad without photos must not stay live: remove it and let the person try again
+        await supabase.from('listings').delete().eq('id', data.id)
+        setBusy(false)
+        return setError(`The photos did not upload, so the ad was not posted. ${errorText(err)}`)
       }
     }
     setBusy(false)
-    // if a photo failed, the ad is still posted; the owner can add photos on the ad's page
-    navigate(`${room ? '/to-let' : '/opportunities'}/${data.id}`, { replace: true, state: photoError ? { photoError } : undefined })
+    navigate(`${room ? '/to-let' : '/opportunities'}/${data.id}`, { replace: true })
   }
 
   return (
@@ -232,7 +240,7 @@ export default function PostOpportunity() {
           {room && (
             <div>
               <p className="mb-1.5 text-sm font-medium text-ink-900">
-                Photos <span className="font-normal text-ink-500">· up to {MAX_PHOTOS}</span>
+                Photos <span className="font-normal text-ink-500">· at least 1 (3 is better), up to {MAX_PHOTOS}</span>
               </p>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                 {previews.map((src, i) => (
@@ -268,8 +276,19 @@ export default function PostOpportunity() {
                 )}
               </div>
               <p className="mt-1.5 text-xs text-ink-500">
-                Photos are made smaller before upload and are deleted when the ad is closed or deleted.
+                Show the room, the bathroom and the building. Photos are made smaller before upload and are deleted when the ad is closed or deleted.
               </p>
+              <label className={`mt-4 flex items-start gap-3 ${hasPhone ? '' : 'opacity-70'}`}>
+                <input type="checkbox" className="mt-1 size-5 shrink-0" checked={showPhone && hasPhone} disabled={!hasPhone} onChange={(e) => setShowPhone(e.target.checked)} />
+                <span className="text-sm text-ink-900">
+                  Let people call me on my profile number
+                  <span className="block text-xs text-ink-500">
+                    {hasPhone
+                      ? 'Off by default. Your number is not written in the ad: a signed-in member taps Call and the app gives it to them (20 requests an hour each).'
+                      : <>You have no mobile number saved. <Link to="/settings" className="underline">Add one in Settings</Link> to turn this on.</>}
+                  </span>
+                </span>
+              </label>
             </div>
           )}
 
@@ -295,7 +314,7 @@ export default function PostOpportunity() {
         </Card>
 
         <p className="px-1 text-xs leading-5 text-ink-500">
-          No fees and no phone numbers. Applications and CVs stay between you and the applicant.
+          No fees. Applications, CVs and chats stay between you and the other person. A room ad can offer a Call button only if you tick the box above.
         </p>
         {error && <Notice>{error}</Notice>}
         <Button type="submit" busy={busy} className="w-full">

@@ -23,6 +23,8 @@ export default function Privacy() {
       <Part title="Who sees what">
         <li>Your date of birth, mobile number, city, Shabash points total, email, chats, trips, exact location and CV are private to you. Main admins can see your birth date, mobile and city only to deal with a report or a safety problem.</li>
         <li>A CV you send is seen only by you and the person who posted that listing.</li>
+        <li>A to-let chat is seen only by the person who asked and the person who posted the ad. It is kept by Haatmilao and is not end-to-end locked. A poster can choose to show a Call button: their saved mobile number is then given to a signed-in member only when that member taps it (20 times an hour at most), and the number is never written in the ad.</li>
+        <li>Comments and star ratings on a community game are visible to signed-in members, with your name. You can delete your own comment.</li>
         <li>Tour chats are end-to-end encrypted: messages, photos, voice notes and files are locked on your phone before they are sent, and only the phones of people in that tour can open them. We store only the locked copy and cannot read it, and notifications say only that there is a new message. A message you send to @haatmilaoai is the exception: it goes to the AI to be answered, and the AI's answers are not encrypted. A tour's map and plan are seen only by the people in that tour.</li>
         <li>People who report stay anonymous.</li>
       </Part>
@@ -59,7 +61,7 @@ export default function Privacy() {
 
       <Part title="How long and how to delete">
         <li>Data is kept while your account exists. Delete it any time in Settings, Delete my account: your profile, private details, posts, chats, photos, files and CVs are removed.</li>
-        <li>Deleting a listing deletes its photos. Deleting a tour or its chat deletes its files.</li>
+        <li>Deleting a listing deletes its photos and the chats about it. Deleting a tour or its chat deletes its files.</li>
         <li>People you helped keep their own history, without your name.</li>
       </Part>
 

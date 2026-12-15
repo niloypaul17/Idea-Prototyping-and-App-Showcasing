@@ -9,9 +9,10 @@
 // (photos and CVs are then deleted from storage: src/lib/listingPhotos.ts).
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { ArrowLeft, CalendarClock, Check, FileText, ImagePlus, MapPin, Trash2, Upload, X } from 'lucide-react'
+import { ArrowLeft, CalendarClock, Check, FileText, ImagePlus, MapPin, Phone, Trash2, Upload, X } from 'lucide-react'
 import { Sparkles } from 'lucide-react'
 import { aiTask } from '../lib/aiTask'
+import { EnquiryChat } from '../components/EnquiryChat'
 import { addPhotos, closeListing, deleteListing, photoUrl, removePhoto } from '../lib/listingPhotos'
 import { supabase, errorText } from '../lib/supabase'
 import { ReportButton } from '../components/ReportSheet'
@@ -157,6 +158,8 @@ export default function Opportunity() {
         <p className="mt-4 text-xs text-ink-500">Posted {timeAgo(l.created_at)}</p>
       </Card>
 
+      {l.kind === 'to_let' && l.show_phone && l.active && !isPoster && <CallButton listingId={l.id} />}
+
       {l.is_demo && (
         <div className="mt-3">
           <Notice tone="info">
@@ -172,7 +175,7 @@ export default function Opportunity() {
 
       <div className="mt-4">
         {isPoster ? (
-          <PosterPanel listing={l} applicants={applicants} reload={load} />
+          <PosterPanel listing={l} applicants={applicants} reload={load} me={me} />
         ) : mine ? (
           <MyApplication app={mine} listing={l} me={me} reload={load} />
         ) : (
@@ -281,7 +284,7 @@ function ApplyForm({
       <form onSubmit={submit} className="mt-3 space-y-3">
         <Field
           label={l.kind === 'to_let' ? 'Message to the owner' : 'Short note'}
-          hint="Don’t write your phone number here: you can share it later if both of you agree."
+          hint={l.kind === 'to_let' ? 'This starts a private chat with the owner. Ask about the rent, the dates or a visit.' : 'Don’t write your phone number here: you can share it later if both of you agree.'}
         >
           <textarea
             value={note}
@@ -365,7 +368,7 @@ function MyApplication({
   const [error, setError] = useState('')
 
   async function withdraw() {
-    if (!window.confirm('Withdraw your application?')) return
+    if (!window.confirm(listing.kind === 'to_let' ? 'Close this chat? Its messages are deleted.' : 'Withdraw your application?')) return
     setBusy(true)
     const { error } = await supabase.from('applications').delete().eq('id', app.id)
     if (!error && app.cv_path)
@@ -377,9 +380,18 @@ function MyApplication({
 
   return (
     <Card className="p-5">
-      <p className="text-[13px] text-ink-500">Your application · {timeAgo(app.created_at)}</p>
-      <p className="mt-1 text-[17px] font-semibold text-ink-950">{STATUS_LABEL[app.status]}</p>
-      {app.note && <p className="mt-2 text-sm leading-5 text-ink-700">“{app.note}”</p>}
+      {listing.kind === 'to_let' ? (
+        <>
+          <p className="mb-2 text-[15px] font-semibold text-ink-950">Your chat with the owner</p>
+          <EnquiryChat applicationId={app.id} me={me} applicantId={app.applicant_id} firstNote={app.note} firstAt={app.created_at} otherName="the owner" open={listing.active} />
+        </>
+      ) : (
+        <>
+          <p className="text-[13px] text-ink-500">Your application · {timeAgo(app.created_at)}</p>
+          <p className="mt-1 text-[17px] font-semibold text-ink-950">{STATUS_LABEL[app.status]}</p>
+          {app.note && <p className="mt-2 text-sm leading-5 text-ink-700">“{app.note}”</p>}
+        </>
+      )}
       {app.cv_path && <p className="mt-2 text-xs text-ink-500">CV attached</p>}
       {error && (
         <div className="mt-3">
@@ -387,7 +399,7 @@ function MyApplication({
         </div>
       )}
       <Button kind="secondary" busy={busy} onClick={withdraw} className="mt-4 w-full">
-        Withdraw
+        {listing.kind === 'to_let' ? 'Close this chat' : 'Withdraw'}
       </Button>
     </Card>
   )
@@ -397,10 +409,12 @@ function PosterPanel({
   listing,
   applicants,
   reload,
+  me,
 }: {
   listing: Listing
   applicants: Applicant[]
   reload: () => void
+  me: string
 }) {
   const navigate = useNavigate()
   const [error, setError] = useState('')
@@ -476,7 +490,11 @@ function PosterPanel({
                   </button>
                 )}
               </div>
-              {a.note && <p className="mt-2 text-sm leading-5 text-ink-700">“{a.note}”</p>}
+              {room ? (
+                <ApplicantChat a={a} me={me} open={listing.active} />
+              ) : (
+                a.note && <p className="mt-2 text-sm leading-5 text-ink-700">“{a.note}”</p>
+              )}
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <Button
                   kind="secondary"
@@ -510,6 +528,51 @@ function PosterPanel({
         </Button>
       </div>
     </section>
+  )
+}
+
+// The poster's view of one enquiry: the chat opens under the person's name
+function ApplicantChat({ a, me, open }: { a: Applicant; me: string; open: boolean }) {
+  const [show, setShow] = useState(false)
+  return (
+    <div className="mt-2">
+      {!show && a.note && <p className="text-sm leading-5 text-ink-700">“{a.note}”</p>}
+      <Button kind="secondary" className="mt-2 h-10! w-full" onClick={() => setShow((v) => !v)} aria-expanded={show}>
+        {show ? 'Hide chat' : `Chat with ${a.name}`}
+      </Button>
+      {show && (
+        <div className="mt-2">
+          <EnquiryChat applicationId={a.id} me={me} applicantId={a.applicant_id} firstNote={a.note} firstAt={a.created_at} otherName={a.name} open={open} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+// "Call": the owner agreed to be called. The number is fetched only when you tap (the database counts it:
+// 20 an hour), then the phone's dialler opens. The number is also shown, for computers without a phone app.
+function CallButton({ listingId }: { listingId: string }) {
+  const [phone, setPhone] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  async function reveal() {
+    setBusy(true)
+    setError('')
+    const { data, error: e } = await supabase.rpc('listing_phone', { p_listing: listingId })
+    setBusy(false)
+    if (e) return setError(errorText(e))
+    if (!data) return setError('The owner has no number to show.')
+    setPhone(data as string)
+    window.location.href = `tel:${data as string}`
+  }
+  return (
+    <div className="mt-3">
+      <Button kind="secondary" busy={busy} onClick={() => void reveal()} className="w-full">
+        <Phone size={17} aria-hidden /> {phone ? `Call ${phone}` : 'Call the owner'}
+      </Button>
+      {error && <p role="alert" className="mt-1 text-xs text-urgent">{error}</p>}
+      <p className="mt-1 px-1 text-xs text-ink-500">The owner chose to show their number. Be polite; you can also chat below.</p>
+    </div>
   )
 }
 

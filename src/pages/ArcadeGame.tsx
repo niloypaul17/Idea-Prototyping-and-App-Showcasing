@@ -3,13 +3,14 @@
 // Plain text only (no html from creators). Browser games run in the sandbox (SandboxPlayer).
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { ArrowLeft, Download, ExternalLink, Flag, Pencil, Play, ShieldAlert, ShieldCheck, Star, Trash2 } from 'lucide-react'
+import { ArrowLeft, Download, ExternalLink, Flag, Pencil, Play, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { downloadUrl, mediaUrl } from '../lib/gameHubApi'
 import { formatSize, pageTheme, platformLabel, rating, type HubGame } from '../lib/gameHub'
 import { SandboxPlayer } from '../components/SandboxPlayer'
 import { Notice, Spinner } from '../components/ui'
+import { GameComments } from '../components/GameComments'
 
 export default function ArcadeGame() {
   const { id = '' } = useParams()
@@ -169,18 +170,6 @@ export default function ArcadeGame() {
               <p>Version {g.version} · {g.genre}</p>
               <p>{g.plays} {g.plays === 1 ? 'player' : 'players'}{r ? ` · ${r} of 5 (${g.rating_count})` : ''}</p>
               {g.tags.length > 0 && <p className="opacity-80">{g.tags.map((x) => `#${x}`).join(' ')}</p>}
-              {live && !isOwner && (
-                <div>
-                  <p className="mb-1">Your rating</p>
-                  <div className="flex gap-1">
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <button key={n} type="button" aria-label={`${n} stars`} onClick={() => void rate(n)}>
-                        <Star size={22} strokeWidth={1.6} fill={mineStars !== null && n <= mineStars ? 'currentColor' : 'none'} />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
               <div className="flex flex-wrap gap-3 pt-1">
                 {isOwner && (
                   <>
@@ -194,6 +183,8 @@ export default function ArcadeGame() {
               </div>
             </aside>
           </div>
+
+          <GameComments gameId={g.id} live={live} isOwner={isOwner} me={me} mineStars={mineStars} onRate={(n) => void rate(n)} ratingLine={r ? `${r} of 5 from ${g.rating_count} ${g.rating_count === 1 ? 'rating' : 'ratings'}` : 'No ratings yet'} />
         </div>
       </div>
     </div>

@@ -26,6 +26,8 @@ export type Listing = {
   featured: boolean
   poster_id: string | null
   active: boolean
+  /** to-let only: the poster ticked "let people call me" (the number itself is fetched with listing_phone) */
+  show_phone?: boolean
   created_at: string
   /** to-let only: paths in the public "listing-photos" bucket */
   photos?: string[]
