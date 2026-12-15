@@ -124,6 +124,24 @@ try {
   await pm.getByRole('button', { name: 'Send 👍' }).click()
   await pr.locator('.chat-bubble.is-emoji').waitFor({ timeout: 20000 })
   ok(true, 'the one-tap emoji arrives big, without a bubble')
+  // hold-to-record voice note: press and hold the mic (fake microphone), let go to send; Rafi gets a player
+  const mic = pm.getByRole('button', { name: /^Record a voice note/ })
+  const mb = await mic.boundingBox()
+  await pm.mouse.move(mb.x + mb.width / 2, mb.y + mb.height / 2)
+  await pm.mouse.down()
+  await pm.getByText(/Slide left to cancel/).waitFor({ timeout: 8000 })
+  ok(true, 'holding the mic starts recording and shows "slide left to cancel"')
+  await pm.waitForTimeout(2200)
+  await pm.mouse.up()
+  await pr.locator('audio.chat-voice').waitFor({ timeout: 40000 })
+  ok(true, 'letting go sent the voice note; Rafi\'s phone shows the player (locked file, opened on his phone)')
+  await send(pm, 'voice check done')
+  // a quick tap (under 0.6 s) must not send a note
+  const before = await pm.locator('audio.chat-voice').count()
+  await pm.mouse.move(mb.x + mb.width / 2, mb.y + mb.height / 2)
+  await pm.mouse.down(); await pm.waitForTimeout(150); await pm.mouse.up()
+  await pm.waitForTimeout(1500)
+  ok((await pm.locator('audio.chat-voice').count()) === before, 'a quick tap does not send a voice note')
   await pm.goto(`${base}/tours/${tourId}?tab=look`)
   await pm.getByRole('radio', { name: 'Dusk' }).click()
   await pm.getByRole('button', { name: 'Back to chat settings' }).click()
@@ -214,14 +232,22 @@ try {
 
   // a photo behind the chat, only on Mitu's phone
   await pm.goto(`${base}/tours/${tourId}?tab=look`)
+  await pm.waitForTimeout(4000) // the chat key must be open before a photo can be locked
   const [pick] = await Promise.all([pm.waitForEvent('filechooser'), pm.getByRole('button', { name: 'Choose a photo' }).click()])
   await pick.setFiles({ name: 'wall.png', mimeType: 'image/png', buffer: png })
-  await pm.getByRole('button', { name: 'Change photo' }).waitFor({ timeout: 20000 })
+  await pm.getByRole('button', { name: 'Change photo' }).waitFor({ timeout: 20000 }).catch(async (e) => {
+    console.log('  [photo page text]', (await pm.locator('section', { hasText: 'Chat photo' }).innerText()).replace(/\s+/g, ' '))
+    throw e
+  })
   await pm.goto(`${base}/tours/${tourId}`)
-  await pm.waitForFunction(() => { const t = document.querySelector('.chat-thread'); return !!t && getComputedStyle(t).backgroundImage.includes('data:image/jpeg') }, null, { timeout: 20000 })
+  await pm.waitForFunction(() => { const t = document.querySelector('.chat-thread'); return !!t && getComputedStyle(t).backgroundImage.includes('blob:') }, null, { timeout: 20000 })
   await pm.screenshot({ path: `${shots}/tour-chat-wallpaper.png` })
-  const rafiBg = await pr.evaluate(() => getComputedStyle(document.querySelector('.chat-thread')).backgroundImage)
-  ok(!rafiBg.includes('data:image'), "Mitu's own chat photo shows only on her phone, not on Rafi's")
+  const { data: wallFiles } = await mitu.storage.from('tour-files').list(tourId, { search: '.w' })
+  const wf = wallFiles?.find((f) => /\.w\d+$/.test(f.name))
+  ok(Boolean(wf), 'the chat photo is saved as a locked file (.w<key version>) for the whole tour')
+  const { data: wb } = await mitu.storage.from('tour-files').download(`${tourId}/${wf.name}`)
+  const wHead = new Uint8Array(await wb.arrayBuffer()).slice(0, 3)
+  ok(!(wHead[0] === 0xff && wHead[1] === 0xd8), 'the stored chat photo is locked bytes, not a JPEG')
 
   // Rafi leaves: Mitu's phone makes key version 2, which Rafi's device never receives
   await rafi.from('tour_members').delete().eq('tour_id', tourId).eq('user_id', rafiId)

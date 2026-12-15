@@ -6,8 +6,8 @@
 .stay-dark .maplibregl-canvas {
   filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
 }
+/* no position here: MapLibre places each marker with position:absolute + transform, and a position set here broke it (pins drifted) */
 .stay-pin {
-  position: relative;
   width: 36px;
   height: 36px;
   padding: 0;
@@ -95,7 +95,7 @@
     animation: none;
   }
 }
-/* zoom buttons sit under the header, clear of the list at the bottom */
+/* zoom buttons sit under the header on the right; the notices in the middle keep clear of them */
 .stay-map .maplibregl-ctrl-top-right {
-  top: 132px;
+  top: 76px;
 }

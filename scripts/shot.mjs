@@ -54,7 +54,7 @@ await page.evaluate(() => {
   const k = Object.keys(localStorage).find((x) => /^sb-.*-auth-token$/.test(x))
   const id = k && JSON.parse(localStorage.getItem(k) ?? '{}')?.user?.id
   if (id) localStorage.setItem(`hm-permissions-asked:${id}`, '1')
-})
+}).catch(() => {}) // signed-out pages: no storage on about:blank yet
 await page.goto(url)
 // close the "in testing" notice if it shows (sign-in page)
 if (/\/(login|welcome)/.test(url))

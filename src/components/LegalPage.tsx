@@ -24,7 +24,7 @@ export function LegalPage({ title, intro, other, children }: Props) {
           <ArrowLeft size={20} strokeWidth={1.5} />
         </button>
       </header>
-      <div className="rise-in space-y-7 px-4">
+      <main className="rise-in space-y-7 px-4">
         <section>
           <h1 className="text-[26px] font-semibold leading-8 tracking-tight text-ink-950">{title}</h1>
           <p className="mt-1 text-sm text-ink-500">Last updated {LEGAL_UPDATED}</p>
@@ -37,7 +37,7 @@ export function LegalPage({ title, intro, other, children }: Props) {
             {other.label}
           </Link>
         </p>
-      </div>
+      </main>
       <Footer />
     </div>
   )

@@ -113,26 +113,27 @@ export default function Stay() {
             </div>
           </div>
 
-          <p role="status" aria-live="polite" className={`glass-strong absolute left-1/2 top-[76px] -translate-x-1/2 rounded-[12px] px-3 py-2 text-sm font-medium text-ink-950 ${note ? 'reveal-mask' : 'hidden'}`}>
-            {note}
-          </p>
-
-          {view && !dropping && (
-            <button
-              type="button"
-              onClick={() => void search({ name: place.name, lat: view.c.lat, lng: view.c.lng }, view.b.north - view.b.south < 0.25 ? view.b : around(view.c))}
-              className="btn-glass absolute left-1/2 top-[124px] h-11 -translate-x-1/2 px-4 text-sm"
-            >
-              <Search size={16} /> Search this area
-            </button>
-          )}
-
-          {error && (
-            <div role="alert" className="glass-strong absolute inset-x-3 top-[124px] rounded-[14px] p-3 text-sm text-urgent">
-              {error}
-              <Button kind="secondary" className="mt-2 h-10! w-full text-sm!" onClick={() => void search(place)}>Try again</Button>
-            </div>
-          )}
+          {/* the notice, "Search this area" and any error stack in one column, so they never sit on top of each other */}
+          <div className="pointer-events-none absolute inset-x-0 top-[76px] flex flex-col items-center gap-2 pl-3 pr-14">
+            <p role="status" aria-live="polite" className={`glass-strong pointer-events-auto rounded-[12px] px-3 py-2 text-sm font-medium text-ink-950 ${note ? 'reveal-mask' : 'hidden'}`}>
+              {note}
+            </p>
+            {view && !dropping && (
+              <button
+                type="button"
+                onClick={() => void search({ name: place.name, lat: view.c.lat, lng: view.c.lng }, view.b.north - view.b.south < 0.25 ? view.b : around(view.c))}
+                className="btn-glass pointer-events-auto h-11 px-4 text-sm"
+              >
+                <Search size={16} /> Search this area
+              </button>
+            )}
+            {error && (
+              <div role="alert" className="glass-strong pointer-events-auto w-full rounded-[14px] p-3 text-sm text-urgent">
+                {error}
+                <Button kind="secondary" className="mt-2 h-10! w-full text-sm!" onClick={() => void search(place)}>Try again</Button>
+              </div>
+            )}
+          </div>
 
           {chosen ? (
             <Details h={chosen} place={place.name} dates={dates} setDates={setDates} onClose={() => setSelected(null)} />

@@ -60,7 +60,7 @@ export default function About() {
           <ArrowLeft size={20} strokeWidth={1.5} />
         </button>
       </header>
-      <div className="rise-in space-y-8 px-4">
+      <main className="rise-in space-y-8 px-4">
         <section>
           <h1 className="text-[26px] font-semibold leading-8 tracking-tight text-ink-950">
             A community app, built on handshakes
@@ -181,7 +181,7 @@ export default function About() {
             Privacy
           </Link>
         </p>
-      </div>
+      </main>
       <Footer />
     </div>
   )
