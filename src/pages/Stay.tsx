@@ -320,7 +320,7 @@ function Picks({ place, list, all, unrated, found, kind, setKind, tab, setTab, o
   }, [empty])
   const slide = (dir: 1 | -1) => row.current?.scrollBy({ left: dir * 480, behavior: 'smooth' })
   return (
-    <section aria-label="Hotels" className="glass-strong absolute inset-x-0 bottom-0 max-h-[52svh] overflow-y-auto rounded-t-[20px] p-3" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
+    <section aria-label="Hotels" className="glass-strong absolute inset-x-0 bottom-0 max-h-[52svh] overflow-y-auto rounded-t-[20px] p-3 lg:inset-x-auto lg:bottom-3 lg:left-3 lg:top-[76px] lg:max-h-none lg:w-[400px] lg:rounded-[20px]" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
       <div className="flex items-center gap-2">
         <label className="min-w-0 flex-1">
           <span className="sr-only">Type of place</span>
@@ -348,7 +348,7 @@ function Picks({ place, list, all, unrated, found, kind, setKind, tab, setTab, o
           {tab !== 'all' && unrated > 0 ? ` · ${unrated} with no rating listed only show under All` : ''}
         </p>
         {/* shown with a mouse only; on a phone you swipe */}
-        <span className={`${empty ? "hidden!" : "hidden"} gap-1.5 pointer-fine:flex`}>
+        <span className={`${empty ? "hidden!" : "hidden"} gap-1.5 pointer-fine:flex lg:hidden!`}>
           <button type="button" aria-label="Previous hotels" onClick={() => slide(-1)} className="btn-glass h-9 w-9 shrink-0 px-0!"><ChevronLeft size={18} aria-hidden /></button>
           <button type="button" aria-label="Next hotels" onClick={() => slide(1)} className="btn-glass h-9 w-9 shrink-0 px-0!"><ChevronRight size={18} aria-hidden /></button>
         </span>
@@ -356,9 +356,9 @@ function Picks({ place, list, all, unrated, found, kind, setKind, tab, setTab, o
       {list.length === 0 ? (
         <p className="py-3 text-sm text-ink-700">{found > 0 && all === 0 ? 'None of this type in view. Choose “All types” to see every place.' : all > 0 ? 'None on this price side. Tap All.' : 'No hotels found in this area yet. Zoom out, move the map, then tap “Search this area”.'}</p>
       ) : (
-        <ul ref={row} className="mt-2 flex snap-x gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
+        <ul ref={row} className="mt-2 flex snap-x gap-2 overflow-x-auto pb-1 lg:snap-none lg:flex-col lg:overflow-x-visible" style={{ scrollbarWidth: 'none' }}>
           {list.slice(0, 100).map((h) => (
-            <li key={h.id} className="hairline flex w-[236px] shrink-0 snap-start flex-col rounded-[14px] bg-surface">
+            <li key={h.id} className="hairline flex w-[236px] shrink-0 snap-start flex-col rounded-[14px] bg-surface lg:w-full">
               <button type="button" onClick={(e) => expandTo(e.currentTarget.closest('li')!, () => onPick(h.id))} className="min-w-0 flex-1 p-3 pb-1 text-left">
                 <span className="flex items-center gap-2"><KindBadge kind={h.kind} size={24} /><span className="truncate text-[15px] font-semibold text-ink-950">{h.name}</span></span>
                 <span className="mt-1 flex items-center gap-1 text-xs text-ink-700">
