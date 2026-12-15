@@ -70,7 +70,7 @@ export function tabFor(path: string): string | null {
 // Sub-tabs inside a bottom-bar section, so one tab holds everything of its kind (see SectionTabs.tsx).
 export const SECTION_TABS: Record<string, { to: string; label: string }[]> = {
   '/nearby': [
-    { to: '/nearby', label: 'Nearby' },
+    { to: '/nearby', label: 'Help' },
     { to: '/new', label: 'Ask' },
     { to: '/route', label: 'My way' },
     { to: '/spare', label: 'Spare minutes' },

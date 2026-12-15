@@ -107,7 +107,7 @@ export default function PostOpportunity() {
 
   return (
     <div className="mx-auto max-w-[640px] pb-8">
-      <PageHeader title="Post an opportunity" subtitle="Free · people apply inside the app" />
+      <PageHeader title="Post a job or room" subtitle="Free · people apply inside the app" />
       <form onSubmit={submit} className="space-y-4 px-4 md:px-6">
         <div className="grid grid-cols-3 gap-1" role="radiogroup" aria-label="Kind">
           {KINDS.map((k) => (

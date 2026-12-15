@@ -18,8 +18,8 @@ Home (the first screen, /): a greeting, a turning ring of parts of the community
 ## streak: Streak
 Streak (top of Home; the full 12-week history and best run are on the Shabash points page; the same number on the Games page): there is ONE streak for helping and games. A day counts if you helped someone or won at least one daily game. From the 3rd day in a row, every day you help gives +1 Shabash points (games alone never give this one); helping on 5 days in a week (Monday to Sunday) gives +2. Paid automatically.
 
-## nearby: Nearby
-Nearby (/nearby): map and list of open requests in your community, with filters. My way: save your trip (from, to, time, how you travel) to see requests on your route; people asking get matched with helpers already passing by.
+## nearby: Help (map and list)
+Help (/nearby, the Help tab): map and list of open requests in your community, with filters. My way: save your trip (from, to, time, how you travel) to see requests on your route; people asking get matched with helpers already passing by.
 
 ## relay-chain: Relay Chain
 Relay Chain: send an item across the city. Ask with category Relay and fill "Deliver to"; on the request page tap "Plan the relay": up to 3 people already travelling carry it part of the way each, with a QR hand-over at every step. Only Trusted people carry. The asker describes the item and adds a photo (no cash, phones, documents, medicine or jewellery; worth up to 1,500 taka), every hand-over needs a photo, and anyone in the relay can freeze it if something is wrong. Haatmilao cannot get stolen things back.
@@ -36,8 +36,8 @@ Active now (/active; the green pulse button on Home, in the phone top bar with a
 ## quick-scan: Quick scan
 Quick scan (/scan; the amber radar button in the same places): open requests near where you are right now (500 m, 1 km, 2 km or 5 km), from your communities and from other communities when the person asking switched on "Also show to people nearby outside my community" (on by default for urgent and blood asks). Anyone nearby can help with those; the exact spot stays hidden unless you share it. Needs location.
 
-## opportunities: Opportunities
-Jobs (/opportunities; the Jobs button in the bottom bar and sidebar): jobs and internships. To-let (/to-let; its own page, in More on phones and in the laptop sidebar): rooms and flats to let. Filters: field, on-site/remote, paid only, rent, who a room is for. Applying is free: a short note, plus your CV for jobs and internships (one tap if you saved a CV in Settings; only the person who posted it can open it). Rooms to let show up to 6 photos. Anyone can post one for free ("Post"); you can delete your own ad at any time, and its photos are deleted with it.
+## opportunities: Jobs and To-let
+Jobs (/opportunities; the Jobs button in the bottom bar and sidebar): jobs and internships. To-let (/to-let; its own page, in More on phones and in the laptop sidebar): rooms and flats to let. Filters: field, on-site/remote, paid only, rent, who a room is for. Applying is free: a short note, plus your CV for jobs and internships (one tap if you saved a CV in Settings; only the person who posted it can open it). Rooms to let need at least 1 photo and show up to 6. Asking about a room starts a private chat with the person who posted it (only the two of you can read it). If the poster ticked "Let people call me", a Call button shows their number only when you tap it. On a community game's page you can give 1 to 5 stars and write comments (no links). Anyone can post one for free ("Post"); you can delete your own ad at any time, and its photos are deleted with it.
 
 ## history: History
 History (/history; Profile -> More -> History, or the laptop sidebar): one timeline of what you asked, helped with, offered, relay legs you carried and applications you sent, with filters.
@@ -49,7 +49,7 @@ Deleting your account: Settings -> "Danger zone" at the very bottom -> "Delete m
 Games (/games; the "Daily games" card on Home, Explore in the sidebar, or Profile -> More): six short daily puzzles about Haatmilao's ideas: Relay Rush (pass a parcel rider to rider), Twin Trails (find matching trips), Spare Minutes Dash (fit the most help into 15 minutes), Safe or Not? (meet-up safety), How Far? (guess distances between Dhaka places) and Handshake Beat (tap when the hands meet). A new puzzle each day; the first play counts, later plays are practice. Wins and scores give points (+2 just for opening the app each day); winning at least one game a day keeps the one streak going (helping someone does too), with bonus points at 3, 7, 14 and 30 days and +1 Shabash points for every 7 days in a row, paid when you win a game (at most one a week). Badges and a weekly leaderboard per community. Scores are checked on the server.
 
 ## spare-minutes: Spare minutes
-Spare minutes (/spare; Profile -> More -> Spare minutes, the Home ring, or the "Spare minutes" button on Nearby): pick 5, 10, 15 or 30 minutes and see open asks you can walk to, do and walk back from in that time. Also quick questions about places ("Is the library full?"): answer in one line; ask your own (up to 5 open, they close after 3 hours; older answers fade).
+Spare minutes (/spare; Profile -> More -> Spare minutes, the Home ring, or the "Spare minutes" button on Help): pick 5, 10, 15 or 30 minutes and see open asks you can walk to, do and walk back from in that time. Also quick questions about places ("Is the library full?"): answer in one line; ask your own (up to 5 open, they close after 3 hours; older answers fade).
 
 ## route-twins: Route Twins
 Route Twins (on My way, for a trip saved as every day): switch on "Find Route Twins" to see people in your community who make the same trip (start and end within 600 m, leaving within 20 minutes). Tap "Go together?"; they say yes or no. Only first names, place names and times are shared until both agree. "Women only" matches you only with women and hides your trip from men; it asks once if you are a woman and keeps that private.

@@ -25,7 +25,7 @@ const MORE = [
   { to: '/wallet', label: 'Shabash points and streak', icon: Wallet },
   { to: '/tours', label: 'Tours', icon: Mountain },
   { to: '/spare', label: 'Spare minutes', icon: Timer },
-  { to: '/opportunities', label: 'Opportunities', icon: BriefcaseBusiness },
+  { to: '/opportunities', label: 'Jobs', icon: BriefcaseBusiness },
   { to: '/history', label: 'History', icon: History },
   { to: '/settings', label: 'Settings', icon: SettingsIcon },
 ]

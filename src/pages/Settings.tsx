@@ -6,7 +6,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Camera, ChevronRight, LoaderCircle, FileText, Info, Lock, LogOut, Mail, ShieldCheck, TriangleAlert, Users } from 'lucide-react'
 import { leaveApp } from '../components/LeaveOverlay'
-import { supabase, errorText } from '../lib/supabase'
+import { PUBLIC_PROFILE, supabase, errorText } from '../lib/supabase'
+import { signInWithEmail } from '../lib/auth'
 import { useSession } from '../hooks/useSession'
 import { Avatar, Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
 import { removeAvatar, setAvatar } from '../lib/avatars'
@@ -107,7 +108,7 @@ export default function Settings() {
             <Card className="divide-y divide-ink-900/8">
               {isAppAdmin && (
                 <Row to="/admin" icon={ShieldCheck} label="Admin panel">
-                  People, circles, reports and bans across Haatmilao
+                  People, communities, reports and bans across Haatmilao
                 </Row>
               )}
               {managed.map((c) => (
@@ -372,39 +373,84 @@ function ProfileForm() {
 // Permanently delete my account. The delete-account Edge Function checks it's really me, refuses
 // while someone is counting on me (a help or relay in progress), removes my private files and
 // then the account; the database removes the rest.
-/** A copy of the data we hold about you that you are allowed to read, as one JSON file (nothing is sent anywhere). */
+/** A copy of the data we hold about you that you are allowed to read, as a PDF made on this device (nothing is sent anywhere).
+ *  It asks for the password first, so someone who picks up an unlocked phone cannot take it. People who signed up with
+ *  Google have no password: they set one under Sign-in first. */
 function DownloadMyData() {
+  const { session } = useSession()
+  const hasPassword = (session?.user.identities ?? []).some((i) => i.provider === 'email')
+  const [open, setOpen] = useState(false)
+  const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   async function download() {
     setBusy(true)
     setError('')
     try {
-      const { data: u } = await supabase.auth.getUser()
-      const id = u.user?.id
+      const r = await signInWithEmail(session?.user.email ?? '', password)
+      if (r.error) throw new Error('That is not your password. Try again.')
+      const id = session?.user.id
       if (!id) throw new Error('Sign in first.')
-      const [profile, priv, posts] = await Promise.all([
-        supabase.from('profiles').select('*').eq('id', id).maybeSingle(),
+      const [profile, priv, posts, comments, chats] = await Promise.all([
+        supabase.from('profiles').select(PUBLIC_PROFILE).eq('id', id).maybeSingle(),
         supabase.from('profile_private').select('*').eq('user_id', id).maybeSingle(),
         supabase.from('posts').select('*').eq('requester_id', id),
+        supabase.from('hub_comments').select('body, created_at').eq('user_id', id),
+        supabase.from('application_messages').select('body, created_at').eq('sender_id', id),
       ])
-      const file = { exported_at: new Date().toISOString(), email: u.user?.email, profile: profile.data, private_details: priv.data, requests: posts.data }
-      const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }))
-      const a = Object.assign(document.createElement('a'), { href: url, download: 'haatmilao-my-data.json' })
-      a.click()
+      const { makePdf } = await import('../lib/dataPdf')
+      const show = (o: object | null | undefined) =>
+        Object.entries(o ?? {}).filter(([k, v]) => !/^id$|^theme$|_id$|embedding/.test(k) && v !== null && v !== '' && !(Array.isArray(v) && v.length === 0)).map(([k, v]) => ({ text: `${k}: ${typeof v === 'object' ? JSON.stringify(v) : String(v)}` }))
+      const lines = [
+        { text: 'My Haatmilao data', style: 'title' as const },
+        { text: `Made ${new Date().toLocaleString()} for ${session?.user.email ?? ''}. Only you can see this copy.` },
+        { text: 'Profile', style: 'head' as const },
+        ...show(profile.data),
+        { text: 'Private details (only you see them)', style: 'head' as const },
+        ...show(priv.data),
+        { text: `My requests (${posts.data?.length ?? 0})`, style: 'head' as const },
+        ...(posts.data ?? []).flatMap((p) => [...show(p), { text: ' ' }]),
+        { text: `My game comments (${comments.data?.length ?? 0})`, style: 'head' as const },
+        ...(comments.data ?? []).map((c) => ({ text: `${new Date(c.created_at).toLocaleDateString()}: ${c.body}` })),
+        { text: `My to-let chat messages (${chats.data?.length ?? 0})`, style: 'head' as const },
+        ...(chats.data ?? []).map((c) => ({ text: `${new Date(c.created_at).toLocaleDateString()}: ${c.body}` })),
+        { text: 'Not included: tour chats (they are locked, and only your phone can read them) and other people\'s details.' },
+      ]
+      const blob = await makePdf(lines)
+      const url = URL.createObjectURL(blob)
+      Object.assign(document.createElement('a'), { href: url, download: 'haatmilao-my-data.pdf' }).click()
       setTimeout(() => URL.revokeObjectURL(url), 10_000) // Safari can cancel the download if it is revoked at once
+      setOpen(false)
+      setPassword('')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not make the file.')
     }
     setBusy(false)
   }
-  return (
-    <div>
-      <button onClick={() => void download()} disabled={busy} className="text-sm font-medium text-ink-900 underline underline-offset-4 disabled:opacity-50">
-        {busy ? 'Making the file…' : 'Download my data (profile, details, requests)'}
+  if (!hasPassword)
+    return <p className="text-sm text-ink-700">To download your data, first set a password under Sign-in. We ask for it so nobody else can take your data.</p>
+  if (!open)
+    return (
+      <button onClick={() => setOpen(true)} className="text-sm font-medium text-ink-900 underline underline-offset-4">
+        Download my data as a PDF
       </button>
-      {error && <p role="alert" className="mt-1 text-xs text-urgent">{error}</p>}
-    </div>
+    )
+  return (
+    <form
+      className="space-y-2"
+      onSubmit={(e) => {
+        e.preventDefault()
+        void download()
+      }}
+    >
+      <label className="block text-sm font-medium text-ink-900" htmlFor="data-pw">Enter your password to download</label>
+      <input id="data-pw" type="password" autoComplete="current-password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
+      <div className="flex gap-2">
+        <Button type="submit" busy={busy} disabled={!password}>Download PDF</Button>
+        <Button type="button" kind="quiet" onClick={() => { setOpen(false); setPassword(''); setError('') }}>Cancel</Button>
+      </div>
+      {error && <p role="alert" className="text-xs text-urgent">{error}</p>}
+    </form>
   )
 }
 

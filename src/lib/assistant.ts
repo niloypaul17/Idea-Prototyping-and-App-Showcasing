@@ -20,13 +20,13 @@ export type ChatTurn = {
 
 const PAGES: Record<string, string> = {
   '/': 'Home',
-  '/nearby': 'Nearby',
+  '/nearby': 'Help',
   '/route': 'My way',
   '/new': 'Ask',
   '/wallet': 'Shabash points',
   '/me': 'Profile',
   '/about': 'About & impact',
-  '/opportunities': 'Opportunities',
+  '/opportunities': 'Jobs',
   '/history': 'History',
   '/spare': 'Spare minutes',
   '/tours': 'Tours',

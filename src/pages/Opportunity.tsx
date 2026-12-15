@@ -98,7 +98,7 @@ export default function Opportunity() {
     return (
       <EmptyState title="This listing is closed or was removed">
         <Link to="/opportunities" className="text-accent-strong">
-          Back to opportunities
+          Back to jobs and rooms
         </Link>
       </EmptyState>
     )
