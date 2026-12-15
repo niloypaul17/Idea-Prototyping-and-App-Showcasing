@@ -9,7 +9,7 @@ declare
   arif uuid := (select id from auth.users where email = 'arif.demo@haatmilao.test');
   nus uuid := (select id from auth.users where email = 'nusrat.demo@haatmilao.test');
   circ uuid := gen_random_uuid();
-  p uuid; p_pub uuid; p_priv uuid; failed boolean; n integer; cm uuid;
+  p uuid; p_pub uuid; p_priv uuid; p_new uuid; failed boolean; n integer; cm uuid;
 begin
   perform set_config('role', 'postgres', true);
   -- a test community: mitu, rafi and arif are in it; nusrat is not
@@ -133,7 +133,11 @@ begin
   failed := false;
   begin perform public.attach_feed_media(p_pub, '[{"path":"x/y/0.jpg","kind":"photo"}]'::jsonb); exception when others then failed := true; end;
   assert failed, 'a path outside my post folder is refused';
-  perform public.attach_feed_media(p_priv, jsonb_build_array(jsonb_build_object('path', mitu::text || '/' || p_priv::text || '/0.jpg', 'kind', 'photo')));
+  p_new := public.create_feed_post(circ, 'with a photo', 'community');
+  perform public.attach_feed_media(p_new, jsonb_build_array(jsonb_build_object('path', mitu::text || '/' || p_new::text || '/0.jpg', 'kind', 'photo')));
+  failed := false;
+  begin perform public.attach_feed_media(p_new, jsonb_build_array(jsonb_build_object('path', mitu::text || '/' || p_new::text || '/1.jpg', 'kind', 'photo'))); exception when others then failed := true; end;
+  assert failed, 'the file list can be set only once';
   -- the post is already published, so nothing can be attached again
   failed := false;
   begin perform public.attach_feed_media(p_pub, jsonb_build_array(jsonb_build_object('path', mitu::text || '/' || p_pub::text || '/0.jpg', 'kind', 'photo'))); exception when others then failed := true; end;
