@@ -41,7 +41,9 @@ const SUGGESTIONS = [
 ]
 
 // Any button can open Haatmilao AI
-export const openAssistant = () => window.dispatchEvent(new Event(OPEN_EVENT))
+// Pass a sentence to open it with that question typed in (not sent: the person taps send). As an onClick it gets the click event, which is ignored.
+export const openAssistant = (prompt?: unknown) =>
+  window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: typeof prompt === 'string' ? prompt : '' }))
 
 // Laptop sidebar (bottom) and phone top bar launchers
 export function AiLauncher({ compact = false }: { compact?: boolean }) {
@@ -102,7 +104,9 @@ export function Assistant() {
   })
 
   useEffect(() => {
-    const show = () => {
+    const show = (e: Event) => {
+      const asked = (e as CustomEvent<string>).detail
+      if (asked) setText(asked)
       setPhase('opening')
       setBurst(true)
       // the app (page, bars) gives a small bounce as the first ring goes out; see .ai-bounce in assistant.css

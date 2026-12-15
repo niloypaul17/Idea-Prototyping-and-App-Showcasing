@@ -51,7 +51,7 @@ export default defineConfig({
       includeAssets: [
         'favicon.svg',
         'favicon.ico',
-        'icons/apple-touch-icon-v3.png',
+        'icons/apple-touch-icon-v4.png',
         'apple-touch-icon.png',
       ],
       manifest: {
@@ -68,10 +68,10 @@ export default defineConfig({
         orientation: 'any', // the app works turned sideways too
         start_url: '/',
         icons: [
-          { src: '/icons/icon-192-v3.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icons/icon-512-v3.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icons/icon-192-v4.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/icon-512-v4.png', sizes: '512x512', type: 'image/png' },
           {
-            src: '/icons/maskable-512-v3.png',
+            src: '/icons/maskable-512-v4.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',

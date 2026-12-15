@@ -4,7 +4,7 @@
 // Real hotels come from OpenStreetMap; prices and deals live on the booking sites, so we only link to them.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { ArrowLeft, ExternalLink, LocateFixed, MapPin, Phone, Search, Sparkles, Star, X } from 'lucide-react'
+import { ArrowLeft, Check, ExternalLink, LocateFixed, MapPin, Phone, Search, Share2, Sparkles, Star, X } from 'lucide-react'
 import { LogoAssemble } from '../components/LogoAssemble'
 import { openAssistant } from '../components/Assistant'
 import { Button } from '../components/ui'
@@ -274,6 +274,9 @@ function Loading({ name }: { name: string }) {
 
 // ---------- the picks ----------
 function Picks({ list, budget, setBudget, onPick }: { list: Hotel[]; budget: 'saver' | 'comfort'; setBudget: (b: 'saver' | 'comfort') => void; onPick: (id: string) => void }) {
+  // the question typed into Haatmilao AI: the top places (names only, from OpenStreetMap) and what matters; under the 400 character limit
+  const names = list.slice(0, 5).map((h) => h.name).join(', ')
+  const askAbout = `I am booking a stay${names ? ` and found: ${names}` : ''}. I care most about ${budget === 'saver' ? 'saving money' : 'comfort'}. Which should I look at first, and what should I check before booking?`.slice(0, 400)
   return (
     <section aria-label="Hotels" className="glass-strong absolute inset-x-0 bottom-0 rounded-t-[20px] p-3" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
       <div className="flex items-center justify-between gap-2 px-1">
@@ -284,7 +287,7 @@ function Picks({ list, budget, setBudget, onPick }: { list: Hotel[]; budget: 'sa
               {b === 'saver' ? 'Save money' : 'More comfort'}
             </button>
           ))}
-          <button type="button" aria-label="Ask Haatmilao AI for help choosing" onClick={openAssistant} className="grid h-9 w-9 place-items-center rounded-[10px] text-accent-strong">
+          <button type="button" aria-label="Ask Haatmilao AI for help choosing" onClick={() => openAssistant(askAbout)} className="grid h-9 w-9 place-items-center rounded-[10px] text-accent-strong">
             <Sparkles size={16} />
           </button>
         </div>
@@ -312,10 +315,11 @@ function Picks({ list, budget, setBudget, onPick }: { list: Hotel[]; budget: 'sa
 
 // ---------- one hotel ----------
 function Details({ h, place, dates, setDates, onClose }: { h: Hotel; place: string; dates: StayDates; setDates: (d: StayDates) => void; onClose: () => void }) {
+  const [copied, setCopied] = useState(false)
   const links = bookingLinks(h, place === 'Near you' || place === 'your pin' ? '' : place.split(',')[0], dates)
   const field = 'h-11 w-full rounded-[10px] border border-ink-300 bg-surface px-2 text-[15px] text-ink-950'
   return (
-    <section role="dialog" aria-label={h.name} className="glass-strong reveal-mask absolute inset-x-0 bottom-0 max-h-[62svh] overflow-y-auto rounded-t-[20px] p-4" style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
+    <section role="dialog" aria-label={h.name} className="glass-strong shadow-tint reveal-mask absolute inset-x-0 bottom-0 max-h-[62svh] overflow-y-auto rounded-t-[20px] p-4" style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[20px] font-semibold leading-6 text-ink-950">{h.name}</h2>
@@ -358,6 +362,18 @@ function Details({ h, place, dates, setDates, onClose }: { h: Hotel; place: stri
       <p className="mt-2 text-xs text-ink-700">Booking.com opens with the cheapest first.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {h.website && <a href={h.website} target="_blank" rel="noopener noreferrer" className="btn-glass h-11 px-4 text-sm">Hotel website <ExternalLink size={14} aria-hidden /></a>}
+        <button
+          type="button"
+          className={`btn-glass h-11 px-4 text-sm ${copied ? 'pulse-confirm' : ''}`}
+          onClick={() => {
+            // share the place with the group: the phone's share sheet (paste it into the tour chat), else copy it
+            const text = `${h.name}${h.address ? `, ${h.address}` : ''} (${place}). Map: https://www.openstreetmap.org/?mlat=${h.lat}&mlon=${h.lng}#map=18/${h.lat}/${h.lng}`
+            if (navigator.share) void navigator.share({ title: h.name, text }).catch(() => {})
+            else void navigator.clipboard.writeText(text).then(() => setCopied(true))
+          }}
+        >
+          <span className="icon-swap" aria-hidden><Share2 size={14} data-on={copied ? undefined : ''} /><Check size={14} data-on={copied ? '' : undefined} /></span> {copied ? 'Copied' : 'Share with the group'}
+        </button>
         {h.phone && <a href={`tel:${h.phone.replace(/[^+\d]/g, '')}`} className="btn-glass h-11 px-4 text-sm"><Phone size={14} aria-hidden /> {h.phone}</a>}
       </div>
     </section>

@@ -4,7 +4,7 @@
 //   Mitu sends a photo; the stored file is locked bytes (not a PNG), Rafi's browser shows it.
 //   Messenger layout: reply and pin from the hold menu, the "+" tray, the one-tap emoji, the theme,
 //   and a video call between the two browsers (fake cameras) that connects phone to phone.
-//   Rafi leaves; Mitu's phone makes a new key (version 2) that Rafi's device never gets.
+//   Rafi leaves; Mitu's phone makes a new key version that Rafi's device never gets.
 // A temporary tour is made and deleted at the end (with its files).
 // Run: node scripts/e2e-tour-chat.mjs [base url, default https://haatmilao.vercel.app | dist]
 //   "dist" checks the build in dist/ before it is deployed (no server needed, scripts/lib/dist.mjs).
@@ -239,26 +239,27 @@ try {
 
   // a photo behind the chat, only on Mitu's phone
   await pm.goto(`${base}/tours/${tourId}?tab=look`)
-  await pm.waitForTimeout(4000) // the chat key must be open before a photo can be locked
+  await pm.waitForFunction(() => !document.body.innerText.includes('Chat is locking'), null, { timeout: 5000 }).catch(() => {})
+  await pm.waitForTimeout(12000) // the chat key must be open before a photo can be locked
   const [pick] = await Promise.all([pm.waitForEvent('filechooser'), pm.getByRole('button', { name: 'Choose a photo' }).click()])
   await pick.setFiles({ name: 'wall.png', mimeType: 'image/png', buffer: png })
   await pm.getByRole('button', { name: 'Change photo' }).waitFor({ timeout: 20000 }).catch(async (e) => {
-    { const { data: ff, error: fe } = await mitu.storage.from('tour-files').list(tourId); console.log('  [files in tour folder]', JSON.stringify(ff?.map((f) => f.name)), fe?.message ?? '') }
-    { const r = await mitu.storage.from('tour-files').list(tourId, { limit: 20, search: '.w', sortBy: { column: 'created_at', order: 'desc' } }); console.log('  [search .w finds]', JSON.stringify(r.data?.map((f) => f.name)), r.error?.message ?? '') }
     console.log('  [photo page text]', (await pm.locator('section', { hasText: 'Chat photo' }).innerText()).replace(/\s+/g, ' '))
     throw e
   })
   await pm.goto(`${base}/tours/${tourId}`)
   await pm.waitForFunction(() => { const t = document.querySelector('.chat-thread'); return !!t && getComputedStyle(t).backgroundImage.includes('blob:') }, null, { timeout: 20000 })
   await pm.screenshot({ path: `${shots}/tour-chat-wallpaper.png` })
-  const { data: wallFiles } = await mitu.storage.from('tour-files').list(tourId, { search: '.w' })
+  const { data: wallFiles } = await mitu.storage.from('tour-files').list(tourId, { limit: 100 })
   const wf = wallFiles?.find((f) => /\.w\d+$/.test(f.name))
   ok(Boolean(wf), 'the chat photo is saved as a locked file (.w<key version>) for the whole tour')
   const { data: wb } = await mitu.storage.from('tour-files').download(`${tourId}/${wf.name}`)
   const wHead = new Uint8Array(await wb.arrayBuffer()).slice(0, 3)
   ok(!(wHead[0] === 0xff && wHead[1] === 0xd8), 'the stored chat photo is locked bytes, not a JPEG')
 
-  // Rafi leaves: Mitu's phone makes key version 2, which Rafi's device never receives
+  // Rafi leaves: Mitu's phone makes the next key version, which Rafi's device never receives
+  // (a phone that waits over 3 s for a key makes a fresh one, so the version may already be above 1: compare with the one before)
+  const vBefore = (await mitu.from('tours').select('key_version').eq('id', tourId).single()).data.key_version
   await rafi.from('tour_members').delete().eq('tour_id', tourId).eq('user_id', rafiId)
   await pm.reload()
   await box(pm).waitFor()
@@ -270,12 +271,12 @@ try {
   for (let i = 0; i < 20; i++) {
     ;({ data: last } = await mitu.from('tour_messages').select('body').eq('tour_id', tourId).eq('kind', 'text')
       .order('created_at', { ascending: false }).limit(1))
-    if (last[0]?.body.startsWith('e2e1:2:')) break
+    if (Number(/^e2e1:(\d+):/.exec(last[0]?.body ?? '')?.[1]) > vBefore) break
     await new Promise((r) => setTimeout(r, 500))
   }
-  ok(last[0].body.startsWith('e2e1:2:'), 'a new key (version 2) is used after someone left')
+  ok(Number(/^e2e1:(\d+):/.exec(last[0].body)?.[1]) > vBefore, `a new key (above version ${vBefore}) is used after someone left`)
   const { data: rafiKeys } = await rafi.from('tour_keys').select('version').eq('tour_id', tourId)
-  ok(!rafiKeys.some((k) => k.version === 2), 'Rafi\'s device has no copy of the new key')
+  ok(!rafiKeys.some((k) => k.version > vBefore), 'Rafi\'s device has no copy of the new key')
 
   await pm.screenshot({ path: `${shots}/tour-chat-mitu.png` })
   console.log('\nAll end-to-end encryption checks passed.')

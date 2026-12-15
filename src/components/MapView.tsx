@@ -18,7 +18,7 @@ const postIcon = (urgent: boolean, selected: boolean) =>
     className: '',
     iconSize: [22, 22],
     iconAnchor: [11, 11],
-    html: `<span style="display:block;width:22px;height:22px;border-radius:999px;background:${urgent ? '#b3261e' : '#262521'};border:3px solid ${selected ? '#0f7a4d' : '#fff'};box-shadow:0 1px 3px rgba(0,0,0,.25)"></span>`,
+    html: `<span style="display:block;width:22px;height:22px;border-radius:999px;background:${urgent ? '#b3261e' : '#262521'};border:3px solid ${selected ? '#f4770b' : '#fff'};box-shadow:0 1px 3px rgba(0,0,0,.25)"></span>`,
   })
 
 const meIcon = L.divIcon({
