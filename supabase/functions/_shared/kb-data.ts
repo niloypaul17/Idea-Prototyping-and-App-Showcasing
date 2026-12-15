@@ -94,9 +94,9 @@ export const KB_CHUNKS = [
   {
     "id": "nearby",
     "source": "features.md",
-    "title": "Nearby",
-    "body": "Nearby (/nearby): map and list of open requests in your community, with filters. My way: save your trip (from, to, time, how you travel) to see requests on your route; people asking get matched with helpers already passing by.",
-    "hash": "6a1e98cae986358e"
+    "title": "Help (map and list)",
+    "body": "Help (/nearby, the Help tab): map and list of open requests in your community, with filters. My way: save your trip (from, to, time, how you travel) to see requests on your route; people asking get matched with helpers already passing by.",
+    "hash": "f54c3d0d2eaa33be"
   },
   {
     "id": "relay-chain",
@@ -116,8 +116,8 @@ export const KB_CHUNKS = [
     "id": "kudos-page",
     "source": "features.md",
     "title": "Shabash points page",
-    "body": "Shabash points page (/wallet): your Shabash points, trust level, thank-you cards, the weekly board, the streak with its 12-week history, and what you earned. Profile (/me): who you are, helps, minutes, rating, Proof of Help, and a \"More\" list (Games, Shabash points and streak, Tours, Spare minutes, Opportunities, History, Settings). Settings (/settings): your information (name, skills, about), private details (date of birth, mobile, city; only you see them), your CV (one PDF for one-tap job applications), Look (Light, Dark or System, and six colours: orange (the default), green, blue, red, teal, rose), Notifications (on this device, and email updates), Sign-in (change email with a code, change password), Communities, Privacy, Terms, Contact us, Sign out, and far below in a separate \"Danger zone\": Delete my account. Notifications (/notifications): mentions and tour news. Contact us (/contact): a form that reaches the Haatmilao team.",
-    "hash": "652b1480037c998e"
+    "body": "Shabash points page (/wallet): your Shabash points, trust level, thank-you cards, the weekly board, the streak with its 12-week history, and what you earned. Profile (/me): who you are, helps, minutes, rating, Proof of Help, and a \"More\" list (Games, Shabash points and streak, Tours, Spare minutes, Opportunities, History, Settings). Settings (/settings): your information (name, skills, about), private details (date of birth, mobile, city; only you see them), your CV (one PDF for one-tap job applications), Look (Light, Dark or System; Light is soft ivory with midnight black and neon lime, Dark is indigo with celadon and gold), Notifications (on this device, and email updates), Sign-in (change email with a code, change password), Communities, Privacy, Terms, Contact us, Sign out, and far below in a separate \"Danger zone\": Delete my account. Notifications (/notifications): mentions and tour news. Contact us (/contact): a form that reaches the Haatmilao team.",
+    "hash": "a4a915c81085eb92"
   },
   {
     "id": "active-now",
@@ -136,9 +136,9 @@ export const KB_CHUNKS = [
   {
     "id": "opportunities",
     "source": "features.md",
-    "title": "Opportunities",
-    "body": "Jobs (/opportunities; the Jobs button in the bottom bar and sidebar): jobs and internships. To-let (/to-let; its own page, in More on phones and in the laptop sidebar): rooms and flats to let. Filters: field, on-site/remote, paid only, rent, who a room is for. Applying is free: a short note, plus your CV for jobs and internships (one tap if you saved a CV in Settings; only the person who posted it can open it). Rooms to let show up to 6 photos. Anyone can post one for free (\"Post\"); you can delete your own ad at any time, and its photos are deleted with it.",
-    "hash": "dd4a1770f0cf5234"
+    "title": "Jobs and To-let",
+    "body": "Jobs (/opportunities; the Jobs button in the bottom bar and sidebar): jobs and internships. To-let (/to-let; its own page, in More on phones and in the laptop sidebar): rooms and flats to let. Filters: field, on-site/remote, paid only, rent, who a room is for. Applying is free: a short note, plus your CV for jobs and internships (one tap if you saved a CV in Settings; only the person who posted it can open it). Rooms to let need at least 1 photo and show up to 6. Asking about a room starts a private chat with the person who posted it (only the two of you can read it). If the poster ticked \"Let people call me\", a Call button shows their number only when you tap it. On a community game's page you can give 1 to 5 stars and write comments (no links). Anyone can post one for free (\"Post\"); you can delete your own ad at any time, and its photos are deleted with it.",
+    "hash": "ca9bd43b792b4dd7"
   },
   {
     "id": "history",
@@ -165,8 +165,8 @@ export const KB_CHUNKS = [
     "id": "spare-minutes",
     "source": "features.md",
     "title": "Spare minutes",
-    "body": "Spare minutes (/spare; Profile -> More -> Spare minutes, the Home ring, or the \"Spare minutes\" button on Nearby): pick 5, 10, 15 or 30 minutes and see open asks you can walk to, do and walk back from in that time. Also quick questions about places (\"Is the library full?\"): answer in one line; ask your own (up to 5 open, they close after 3 hours; older answers fade).",
-    "hash": "ecf24c4bd576604a"
+    "body": "Spare minutes (/spare; Profile -> More -> Spare minutes, the Home ring, or the \"Spare minutes\" button on Help): pick 5, 10, 15 or 30 minutes and see open asks you can walk to, do and walk back from in that time. Also quick questions about places (\"Is the library full?\"): answer in one line; ask your own (up to 5 open, they close after 3 hours; older answers fade).",
+    "hash": "4edcf1f737231a03"
   },
   {
     "id": "route-twins",
@@ -186,8 +186,8 @@ export const KB_CHUNKS = [
     "id": "tours-stay",
     "source": "features.md",
     "title": "Book a stay (hotel map)",
-    "body": "In a tour chat, the \"+\" tray has \"Book a stay\" (/stay). It asks where you want to book, with suggestions as you type, \"Use my location\" and \"Drop a pin\". After a short loading screen it shows a map with an orange pin on every hotel, guest house, hostel or cabin OpenStreetMap knows about. Zoomed out the map is flat; zoom in and it tilts into a 3D view with standing buildings, and a notice tells you. Tap a pin to fly to the hotel and see its details and links to compare prices on Booking.com, Agoda, Trip.com and Google Hotels, with your dates filled in. Haatmilao shows no prices or deals itself because no free service gives live ones; the booking sites show them. \"Haatmilao picks\" ranks places for saving money or for comfort.",
-    "hash": "0f1aa5abc8130223"
+    "body": "In a tour chat, the \"+\" tray has \"Book a stay\" (/stay). It asks where you want to book, with suggestions as you type, \"Use my location\" and \"Drop a pin\". After a short loading screen it shows a map with a coloured pin on every hotel, guest house, hostel or cabin OpenStreetMap knows about. Zoomed out the map is flat; zoom in and it tilts into a 3D view with standing buildings, and a notice tells you. Tap a pin to fly to the hotel and see its details and links to compare prices on Booking.com, Agoda, Trip.com and Google Hotels, with your dates filled in. Haatmilao shows no prices or deals itself because no free service gives live ones; the booking sites show them. \"Haatmilao picks\" ranks places for saving money or for comfort.",
+    "hash": "63f66499b2097f77"
   },
   {
     "id": "tours-part2",
