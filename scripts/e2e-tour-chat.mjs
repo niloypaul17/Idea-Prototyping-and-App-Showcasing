@@ -257,6 +257,20 @@ try {
   const wHead = new Uint8Array(await wb.arrayBuffer()).slice(0, 3)
   ok(!(wHead[0] === 0xff && wHead[1] === 0xd8), 'the stored chat photo is locked bytes, not a JPEG')
 
+  // the group's round picture: Mitu picks it in the chat settings, Rafi's header shows the same picture, stored locked
+  await pm.goto(`${base}/tours/${tourId}?tab=settings`)
+  await pm.waitForTimeout(8000)
+  const [gpick] = await Promise.all([pm.waitForEvent('filechooser'), pm.getByRole('button', { name: 'Choose a group picture' }).click()])
+  await gpick.setFiles({ name: 'group.png', mimeType: 'image/png', buffer: png })
+  await pm.getByRole('button', { name: 'Change the group picture' }).waitFor({ timeout: 30000 })
+  await pr.goto(`${base}/tours/${tourId}`)
+  await pr.waitForFunction(() => getComputedStyle(document.querySelector('.chat-head .chat-badge')).backgroundImage.includes('blob:'), null, { timeout: 40000 })
+  ok(true, 'the group picture shows in the chat header on Rafi\'s phone too')
+  const { data: gFiles } = await mitu.storage.from('tour-files').list(tourId, { limit: 100 })
+  const gf = gFiles?.find((f) => /\.g\d+$/.test(f.name))
+  const gHead = gf ? new Uint8Array(await (await mitu.storage.from('tour-files').download(`${tourId}/${gf.name}`)).data.arrayBuffer()).slice(0, 3) : [0xff, 0xd8]
+  ok(Boolean(gf) && !(gHead[0] === 0xff && gHead[1] === 0xd8), 'the stored group picture is locked bytes (.g<key version>), not a JPEG')
+
   // Rafi leaves: Mitu's phone makes the next key version, which Rafi's device never receives
   // (a phone that waits over 3 s for a key makes a fresh one, so the version may already be above 1: compare with the one before)
   const vBefore = (await mitu.from('tours').select('key_version').eq('id', tourId).single()).data.key_version

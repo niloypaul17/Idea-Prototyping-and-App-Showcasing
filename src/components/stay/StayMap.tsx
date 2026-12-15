@@ -38,6 +38,7 @@ export function StayMap(p: StayMapProps) {
   const map = useRef<maplibregl.Map | null>(null)
   const markers = useRef(new Map<string, maplibregl.Marker>())
   const threeD = useRef(false)
+  const flying = useRef(false) // a flight to a hotel or a new place is running
   const live = useRef(p)
   useEffect(() => {
     live.current = p // the map is made once; its handlers read the newest props from here
@@ -61,26 +62,26 @@ export function StayMap(p: StayMapProps) {
     me.setAttribute('aria-label', 'The place you searched')
     new maplibregl.Marker({ element: me }).setLngLat([p.centre.lng, p.centre.lat]).addTo(m)
 
-    // the notice and labels follow the zoom; the tilt waits for the zoom to finish, because a tilt started in the
-    // middle of a wheel or pinch zoom is cancelled by it
+    // The camera tilts a little with every step of the zoom (flat when far out, side-on when close in), instead
+    // of jumping to a tilt after the zoom stops. That is smooth with a mouse wheel, the +/- buttons and a pinch.
+    // While a flight to a hotel is running the flight sets the tilt itself.
     const settle = () => {
       const z = m.getZoom()
       const want = z >= ZOOM_3D
       box.current?.setAttribute('data-labels', z >= 15.8 ? '1' : '0')
+      if (!flying.current) {
+        const t = Math.min(1, Math.max(0, (z - 14.3) / 2)) // 0 at zoom 14.3, 1 at 16.3
+        const pitch = 64 * t * t * (3 - 2 * t) // smoothstep
+        if (Math.abs(m.getPitch() - pitch) > 0.4) m.setPitch(pitch)
+      }
       if (want !== threeD.current) {
         threeD.current = want
         live.current.onThreeD(want)
         markers.current.forEach((mk) => mk.getElement().setAttribute('data-3d', want ? '1' : '0'))
       }
     }
-    const tilt = () => {
-      settle()
-      const want = threeD.current
-      if (want && m.getPitch() < 55) m.easeTo({ pitch: 68, bearing: m.getBearing() || -28, duration: 1500, easing: (x) => 1 - Math.pow(1 - x, 3) }) // side-on, like looking down a street
-      else if (!want && m.getPitch() > 0) m.easeTo({ pitch: 0, bearing: 0, duration: 1100 })
-    }
     m.on('zoom', settle)
-    m.on('zoomend', tilt)
+    m.on('moveend', () => (flying.current = false))
     m.on('moveend', () => {
       const b = m.getBounds()
       const c = m.getCenter()
@@ -137,12 +138,14 @@ export function StayMap(p: StayMapProps) {
     const h = p.hotels.find((x) => x.id === p.selectedId)
     if (h && map.current) {
       threeD.current = true
+      flying.current = true
       map.current.flyTo({ center: [h.lng, h.lat], zoom: 17.8, pitch: 68, bearing: -28, duration: 2400 })
     }
   }, [p.selectedId, p.hotels])
 
   // a new search place: fly there flat
   useEffect(() => {
+    flying.current = true
     map.current?.flyTo({ center: [p.centre.lng, p.centre.lat], zoom: 13.6, pitch: 0, bearing: 0, duration: 1600 })
     threeD.current = false
   }, [p.centre.lat, p.centre.lng])

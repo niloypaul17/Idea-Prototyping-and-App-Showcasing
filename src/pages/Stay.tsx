@@ -3,9 +3,9 @@
 // the map (flat, 3D when you zoom in) with pins and a list of picks -> tap a pin for details and booking links.
 // Real hotels come from OpenStreetMap; prices and deals live on the booking sites, so we only link to them.
 import { flushSync } from 'react-dom'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { ArrowLeft, Check, ExternalLink, LocateFixed, MapPin, Phone, Search, Share2, Star, X, Clock, Mail, BedDouble } from 'lucide-react'
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, ExternalLink, LocateFixed, MapPin, Phone, Search, Share2, Star, X, Clock, Mail, BedDouble } from 'lucide-react'
 import { LogoAssemble } from '../components/LogoAssemble'
 import { openAssistant } from '../components/Assistant'
 import { AiGlyph } from '../components/NowGlyphs'
@@ -301,6 +301,24 @@ function Picks({ place, list, all, unrated, found, kind, setKind, tab, setTab, o
     { id: 'saver', label: 'Save money' },
     { id: 'comfort', label: 'More comfort' },
   ] as const
+  // A mouse wheel only scrolls up and down, so on a PC the row of cards could not move sideways. The wheel now
+  // moves the row (while it can still move that way), and two arrow buttons (shown with a mouse) do the same.
+  const row = useRef<HTMLUListElement>(null)
+  const empty = list.length === 0
+  useEffect(() => {
+    const el = row.current
+    if (!el) return
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return // already a sideways wheel or trackpad swipe
+      const max = el.scrollWidth - el.clientWidth
+      if ((e.deltaY < 0 && el.scrollLeft <= 0) || (e.deltaY > 0 && el.scrollLeft >= max - 1)) return // at the end: let the page scroll
+      e.preventDefault()
+      el.scrollLeft += e.deltaY
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [empty])
+  const slide = (dir: 1 | -1) => row.current?.scrollBy({ left: dir * 480, behavior: 'smooth' })
   return (
     <section aria-label="Hotels" className="glass-strong absolute inset-x-0 bottom-0 max-h-[52svh] overflow-y-auto rounded-t-[20px] p-3" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
       <div className="flex items-center gap-2">
@@ -324,14 +342,21 @@ function Picks({ place, list, all, unrated, found, kind, setKind, tab, setTab, o
           </button>
         ))}
       </div>
-      <p className="mt-1.5 text-xs text-ink-700">
-        {list.length} shown{tab === 'all' ? '' : ` of ${all}`}
-        {tab !== 'all' && unrated > 0 ? ` · ${unrated} with no rating listed only show under All` : ''}
-      </p>
+      <div className="mt-1.5 flex items-center justify-between gap-2">
+        <p className="text-xs text-ink-700">
+          {list.length} shown{tab === 'all' ? '' : ` of ${all}`}
+          {tab !== 'all' && unrated > 0 ? ` · ${unrated} with no rating listed only show under All` : ''}
+        </p>
+        {/* shown with a mouse only; on a phone you swipe */}
+        <span className={`${empty ? "hidden!" : "hidden"} gap-1.5 pointer-fine:flex`}>
+          <button type="button" aria-label="Previous hotels" onClick={() => slide(-1)} className="btn-glass h-9 w-9"><ChevronLeft size={18} aria-hidden /></button>
+          <button type="button" aria-label="Next hotels" onClick={() => slide(1)} className="btn-glass h-9 w-9"><ChevronRight size={18} aria-hidden /></button>
+        </span>
+      </div>
       {list.length === 0 ? (
         <p className="py-3 text-sm text-ink-700">{found > 0 && all === 0 ? 'None of this type in view. Choose “All types” to see every place.' : all > 0 ? 'None on this price side. Tap All.' : 'No hotels found in this area yet. Zoom out, move the map, then tap “Search this area”.'}</p>
       ) : (
-        <ul className="mt-2 flex snap-x gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
+        <ul ref={row} className="mt-2 flex snap-x gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
           {list.slice(0, 100).map((h) => (
             <li key={h.id} className="hairline flex w-[236px] shrink-0 snap-start flex-col rounded-[14px] bg-surface">
               <button type="button" onClick={(e) => expandTo(e.currentTarget.closest('li')!, () => onPick(h.id))} className="min-w-0 flex-1 p-3 pb-1 text-left">

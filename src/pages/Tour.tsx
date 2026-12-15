@@ -140,6 +140,7 @@ export default function Tour() {
 
   // the chat's keys: opened once, shared with new members' phones while this screen is open
   const { lock, error: lockError, tick: keysTick } = useTourLock(id, me, members.length)
+  const groupPic = useWallpaper(id ?? '', lock, keysTick, 'g') // the group's round picture (locked like the messages)
 
   // first names by id, for "Rafi brings…" and "Mitu paid…"
   const names = useMemo(
@@ -200,8 +201,8 @@ export default function Tour() {
             <ArrowLeft size={22} strokeWidth={2} />
           </button>
           <button type="button" className="chat-head-title" onClick={() => open('settings')} aria-label="Chat settings">
-            <span className="chat-badge" aria-hidden>
-              {tour.title.trim().charAt(0).toUpperCase()}
+            <span className="chat-badge" aria-hidden style={groupPic ? { background: `url("${groupPic}") center / cover` } : undefined}>
+              {!groupPic && tour.title.trim().charAt(0).toUpperCase()}
             </span>
             <span className="min-w-0">
               <span className="block truncate text-[15px] font-semibold leading-5 text-ink-950">{tour.title}</span>
@@ -273,6 +274,8 @@ export default function Tour() {
               <SettingsPanel
                 tour={tour}
                 members={members.length}
+                lock={lock}
+                pic={groupPic}
                 open={open}
                 finish={<Finish tour={tour} members={members} me={me} onDone={load} />}
                 onShare={async () => {
@@ -358,6 +361,8 @@ type Act = (run: () => PromiseLike<{ error: unknown }>) => Promise<void>
 function SettingsPanel({
   tour,
   members,
+  lock,
+  pic,
   open,
   finish,
   onShare,
@@ -365,6 +370,8 @@ function SettingsPanel({
 }: {
   tour: TourT
   members: number
+  lock: TourLock | null
+  pic: string | null
   open: (p: Panel) => void
   finish: ReactNode
   onShare: () => void
@@ -387,9 +394,7 @@ function SettingsPanel({
   return (
     <div className="space-y-4">
       <div className="flex flex-col items-center text-center">
-        <span className="chat-badge is-big" aria-hidden>
-          {tour.title.trim().charAt(0).toUpperCase()}
-        </span>
+        <GroupPicture tourId={tour.id} title={tour.title} lock={lock} pic={pic} />
         <h3 className="mt-3 text-[20px] font-semibold leading-7 text-ink-950">{tour.title}</h3>
         <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-700">
           <MapPin size={15} className="text-accent-strong" aria-hidden /> {tour.destination}
@@ -449,6 +454,52 @@ function SettingsPanel({
         ))}
       </ul>
     </div>
+  )
+}
+
+// The group's picture, like a WhatsApp group icon: tap it to choose a photo, everyone in the tour sees it.
+// It is locked with the tour key like the messages, so the server only holds scrambled bytes.
+function GroupPicture({ tourId, title, lock, pic }: { tourId: string; title: string; lock: TourLock | null; pic: string | null }) {
+  const input = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  return (
+    <>
+      <button
+        type="button"
+        className="chat-badge is-big relative"
+        style={pic ? { background: `url("${pic}") center / cover` } : undefined}
+        aria-label={pic ? 'Change the group picture' : 'Choose a group picture'}
+        disabled={busy}
+        onClick={() => input.current?.click()}
+      >
+        {!pic && title.trim().charAt(0).toUpperCase()}
+        <span className="absolute -bottom-0.5 -right-0.5 grid h-7 w-7 place-items-center rounded-full border border-ink-300 bg-surface text-ink-900" aria-hidden>
+          {busy ? <LoaderCircle size={14} className="animate-spin" /> : <ImagePlus size={14} />}
+        </span>
+      </button>
+      {pic && (
+        <button type="button" className="mt-2 text-xs text-ink-500 hover:text-urgent" onClick={() => void clearWallpaper(tourId, 'g')}>
+          Remove picture
+        </button>
+      )}
+      {error && <p className="mt-1 text-xs text-urgent">{error}</p>}
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0]
+          e.target.value = ''
+          if (!f) return
+          setBusy(true)
+          setError('')
+          const job = lock ? setWallpaper(tourId, lock, f, 'g') : Promise.reject(new Error('The chat is still setting up. Try again in a moment.'))
+          job.catch((err: Error) => setError(err.message)).finally(() => setBusy(false))
+        }}
+      />
+    </>
   )
 }
 
