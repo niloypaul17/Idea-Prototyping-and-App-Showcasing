@@ -7,6 +7,7 @@ import {
   House,
   Info,
   Mountain,
+  Search,
   Settings as SettingsIcon,
   ShieldCheck,
   User,
@@ -36,6 +37,7 @@ export const MORE_GROUPS: NavGroup[] = [
   {
     title: 'You',
     rows: [
+      { to: '/people', label: 'People', icon: Search },
       { to: '/me', label: 'Profile', icon: User },
       { to: '/wallet', label: 'Points', icon: Wallet },
       { to: '/history', label: 'History', icon: History },

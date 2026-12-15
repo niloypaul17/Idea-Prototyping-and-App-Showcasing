@@ -9,6 +9,7 @@ import { errorText } from '../../lib/supabase'
 import { Avatar, EmptyState, Notice, Spinner } from '../ui'
 import { Composer } from './Composer'
 import { PostCard } from './PostCard'
+import { Stories } from './Stories'
 
 export function Feed() {
   const { session, profile, circle, circles } = useSession()
@@ -69,6 +70,7 @@ export function Feed() {
 
   return (
     <section aria-label="Community feed" className="mt-5">
+      <Stories />
       <div className="glass-strong flex items-center gap-3 rounded-2xl p-3">
         <Avatar name={profile?.full_name ?? ''} photo={profile?.avatar} size={40} />
         <button type="button" onClick={() => circle && setComposing(true)} disabled={!circle} className="glass-lite flex h-11 min-w-0 flex-1 items-center gap-2 rounded-[12px] px-3 text-left text-[15px] text-ink-700">

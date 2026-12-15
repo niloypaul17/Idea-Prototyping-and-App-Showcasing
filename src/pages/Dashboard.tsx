@@ -4,6 +4,7 @@ import { Notices } from '../components/Notices'
 import { Link } from 'react-router'
 import { TO_LET } from '../components/navItems'
 import { HomeRing } from '../components/HomeRing'
+import { RingDock } from '../components/RingDock'
 import { Building2, Dices, Mountain, BriefcaseBusiness, Gamepad2, Plus, ScanLine, Users } from 'lucide-react'
 import { useSession } from '../hooks/useSession'
 import { Feed } from '../components/feed/Feed'
@@ -54,6 +55,7 @@ export default function Dashboard() {
       <FinishDetails />
 
       {/* every part of the community, equal, on one turning ring (same ring as the sign-in page) */}
+      <RingDock>
       <HomeRing />
 
       {/* one small tile for every part, all the same size */}
@@ -65,6 +67,7 @@ export default function Dashboard() {
           </Link>
         ))}
       </div>
+      </RingDock>
 
       {/* the community feed (the streak now lives under Points; help, games and jobs are one tap away in the bottom bar) */}
       <Feed />

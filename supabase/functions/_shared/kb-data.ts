@@ -193,8 +193,8 @@ export const KB_CHUNKS = [
     "id": "tours-part2",
     "source": "features.md",
     "title": "Tours (continued)",
-    "body": "After the last day, members tap \"We did it\": with 3 or more people and more than half confirming (within 14 days), everyone who confirmed and joined before the start earns 2 Shabash points, at most one tour reward every 30 days.",
-    "hash": "0b4e639df8640ef5"
+    "body": "After the last day, members tap \"We did it\": with 3 or more people and more than half confirming (within 14 days), everyone who confirmed and joined before the start earns 2 Shabash points, at most one tour reward every 30 days.\n\n\n## Home feed, stories, people and profiles\n\nThe Home tab shows the big ring and eight buttons, then \"What's on your mind?\" and the community feed. People post text, photos and one short video (up to 30 seconds and 10 MB), and others react (like, love, haha, wow, sad, care) and comment. Every post is checked by Haatmilao AI before anyone else can see it: community life, games, jobs, places, tours, memes and news are welcome; politics, abuse, nudity, violence, scams and other people's private details are not. A post can be seen by the public, by my community, by handshakes only, or only by me. A menu above the feed switches between my communities, handshakes and following, and public. Stories are a photo or a video up to 15 seconds that last 24 hours. The search button at the top (People) finds someone by name: you can follow anyone, and you can shake hands only with people in the same community. A private account shows its posts and stories only to handshakes and followers it approves (Settings, Private account). Profiles show posts, about and photos. The streak is now on the Points tab. When you scroll down the feed, the ring turns into a small ring in the corner; tap it to bring the big ring back.",
+    "hash": "8973f04fe66cbdfe"
   },
   {
     "id": "games-hub",

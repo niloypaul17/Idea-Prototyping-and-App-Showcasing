@@ -1221,3 +1221,35 @@ body:has(.app-sheet) #root {
     animation: none;
   }
 }
+
+/* The small ring that waits in the corner while the big ring is scrolled out of view (RingDock.tsx) */
+.ring-dock {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, -10px, 0) scale(0.4);
+  transition:
+    opacity 0.25s ease,
+    transform 0.35s cubic-bezier(0.2, 1.2, 0.3, 1);
+}
+.ring-dock.is-on {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+.ring-dock-spin {
+  animation: ring-dock-turn 14s linear infinite;
+}
+@keyframes ring-dock-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring-dock,
+  .ring-dock.is-on {
+    transition: none;
+  }
+  .ring-dock-spin {
+    animation: none;
+  }
+}

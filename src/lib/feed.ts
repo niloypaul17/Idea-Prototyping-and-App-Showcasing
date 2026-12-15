@@ -2,7 +2,7 @@
 // All writing goes through database functions (supabase/migrations/20261228090000_feed.sql); every new post is
 // "pending" until the feed-scan function has checked it. Files are private: links are signed and short-lived.
 import imageCompression from 'browser-image-compression'
-import { Frown, Globe, HandHeart, Heart, Laugh, Lock, PartyPopper, ThumbsUp, Users } from 'lucide-react'
+import { Frown, Globe, HandHeart, Heart, HeartHandshake, Laugh, Lock, PartyPopper, ThumbsUp, Users } from 'lucide-react'
 import { supabase } from './supabase'
 
 export type FeedMedia = { path: string; kind: 'photo' | 'video' }
@@ -23,12 +23,12 @@ export type FeedRow = {
   my_reaction: string | null
   comment_count: number
 }
-export type Scope = 'community' | 'following' | 'public'
+export type Scope = 'community' | 'following' | 'public' | 'author'
 
-// "handshake" is not offered until the handshake screens exist (the database refuses it too)
 export const AUDIENCES = [
   { id: 'community', label: 'My community', note: 'People in this community', icon: Users },
   { id: 'public', label: 'Public', note: 'Anyone on Haatmilao', icon: Globe },
+  { id: 'handshake', label: 'Handshakes only', note: 'People you shook hands with', icon: HeartHandshake },
   { id: 'private', label: 'Only me', note: 'Saved for you, nobody else sees it', icon: Lock },
 ] as const
 
@@ -45,8 +45,8 @@ export const MAX_FILES = 4 // 4 photos, or 3 photos and a video
 export const MAX_VIDEO_BYTES = 10 * 1024 * 1024
 export const MAX_VIDEO_SECONDS = 30
 
-export async function loadFeed(scope: Scope, circle: string | null, before?: string): Promise<FeedRow[]> {
-  const { data, error } = await supabase.rpc('feed_page', { p_scope: scope, p_circle: circle, p_before: before ?? null, p_limit: 10 })
+export async function loadFeed(scope: Scope, circle: string | null, before?: string, author?: string): Promise<FeedRow[]> {
+  const { data, error } = await supabase.rpc('feed_page', { p_scope: scope, p_circle: circle, p_before: before ?? null, p_limit: 10, p_author: author ?? null })
   if (error) throw error
   return (data ?? []) as FeedRow[]
 }
@@ -107,8 +107,10 @@ export async function fileProblem(file: File, haveVideo: boolean): Promise<strin
 export type PostResult = { id: string; status: 'published' | 'rejected' | 'pending'; reason: string }
 
 /** Create the post (pending), upload the files, then have the AI check it. Nothing is left behind if a step fails. */
-export async function createPost(a: { circle: string; body: string; audience: Audience; files: File[]; me: string }): Promise<PostResult> {
-  const { data: id, error } = await supabase.rpc('create_feed_post', { p_circle: a.circle, p_body: a.body, p_audience: a.audience })
+export async function createPost(a: { circle: string; body: string; audience: Audience; files: File[]; me: string; story?: boolean }): Promise<PostResult> {
+  const { data: id, error } = a.story
+    ? await supabase.rpc('create_story', { p_circle: a.circle, p_text: a.body, p_audience: a.audience })
+    : await supabase.rpc('create_feed_post', { p_circle: a.circle, p_body: a.body, p_audience: a.audience })
   if (error) throw error
   const uploaded: string[] = []
   try {

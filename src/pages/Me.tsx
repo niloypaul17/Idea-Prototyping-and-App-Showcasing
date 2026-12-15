@@ -16,7 +16,8 @@ import { supabase } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { averageRating, clock } from '../lib/format'
 import { CATEGORIES } from '../lib/categories'
-import { Avatar, Card, PageHeader } from '../components/ui'
+import { Card, PageHeader } from '../components/ui'
+import { ProfileBody } from '../components/ProfileBody'
 import type { Post } from '../types'
 
 // The rest of the app, for phones (the laptop sidebar lists these too)
@@ -67,43 +68,7 @@ export default function Me() {
         }
       />
       <div className="rise-in space-y-4 px-4 pb-8">
-        <Card className="p-4">
-          <div className="flex items-center gap-3">
-            <Avatar name={profile.full_name} photo={profile.avatar} size={52} />
-            <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1 text-[17px] font-semibold text-ink-950">
-                <span className="truncate">{profile.full_name}</span>
-                {profile.verified && (
-                  <BadgeCheck
-                    size={18}
-                    strokeWidth={1.5}
-                    className="shrink-0 text-accent-strong"
-                    aria-label="Verified institution email"
-                  />
-                )}
-              </p>
-              <p className="truncate text-sm text-ink-500">
-                {profile.verified ? 'Verified institution email' : session?.user.email}
-              </p>
-            </div>
-          </div>
-          {profile.bio && <p className="mt-3 text-sm leading-5 text-ink-700">{profile.bio}</p>}
-          {profile.skills.length > 0 && (
-            <p className="mt-3 flex flex-wrap gap-1.5">
-              {profile.skills.map((s) => (
-                <span
-                  key={s}
-                  className="tabular-nums rounded-md bg-ink-100 px-2 py-0.5 text-xs text-ink-700"
-                >
-                  {s}
-                </span>
-              ))}
-            </p>
-          )}
-          <Link to="/settings" className="btn-glass mt-4 h-11 w-full">
-            Edit profile
-          </Link>
-        </Card>
+        <ProfileBody id={profile.id} me={profile.id} about={<div className="space-y-4">
 
         <div className="grid grid-cols-3 gap-2 text-center">
           {[
@@ -185,6 +150,7 @@ export default function Me() {
             ))}
           </Card>
         </section>
+        </div>} />
       </div>
     </div>
   )

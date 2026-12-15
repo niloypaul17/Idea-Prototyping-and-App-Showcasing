@@ -10,7 +10,7 @@ import { PushToggle } from '../components/PushToggle'
 
 interface Note {
   id: string
-  kind: 'mention' | 'everyone' | 'tour' | 'admin' | 'enquiry' | 'feed_comment'
+  kind: 'mention' | 'everyone' | 'tour' | 'admin' | 'enquiry' | 'feed_comment' | 'people'
   title: string
   body: string
   link: string
@@ -18,7 +18,7 @@ interface Note {
   created_at: string
 }
 
-const ICON = { mention: AtSign, everyone: Users, tour: Megaphone, admin: Bell, enquiry: MessageCircle, feed_comment: MessageCircle }
+const ICON = { mention: AtSign, everyone: Users, tour: Megaphone, admin: Bell, enquiry: MessageCircle, feed_comment: MessageCircle, people: Users }
 
 export default function Notifications() {
   const [notes, setNotes] = useState<Note[] | null>(null)

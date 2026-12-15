@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { createPortal } from 'react-dom'
-import { Building2, Clock3, Dices, Menu, Plus, Route, ScanLine, Users } from 'lucide-react'
+import { Building2, Clock3, Dices, Menu, Plus, Route, ScanLine, Search, Users } from 'lucide-react'
 import { LogoAssemble } from './LogoAssemble'
 import { PermissionsSheet } from './PermissionsSheet'
 import { StreakChip } from './StreakCard'
@@ -91,6 +91,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
         </button>
         <CommunitySwitcher className="flex-1" />
         <div className="flex shrink-0 items-center gap-1.5">
+          <Link to="/people" aria-label="Search for people" className="grid size-9 place-items-center rounded-full text-ink-900"><Search size={18} aria-hidden /></Link>
           <NowIcons />
           <AiLauncher compact />
         </div>

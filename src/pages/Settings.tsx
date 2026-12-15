@@ -7,6 +7,7 @@ import { Link } from 'react-router'
 import { Camera, ChevronRight, LoaderCircle, FileText, Info, Lock, LogOut, Mail, ShieldCheck, TriangleAlert, Users } from 'lucide-react'
 import { leaveApp } from '../components/LeaveOverlay'
 import { PUBLIC_PROFILE, supabase, errorText } from '../lib/supabase'
+import { getProfile, setPrivate } from '../lib/people'
 import { signInWithEmail } from '../lib/auth'
 import { useSession } from '../hooks/useSession'
 import { Avatar, Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
@@ -120,6 +121,10 @@ export default function Settings() {
           </Group>
         )}
 
+        <Group title="Private account">
+          <PrivateAccount />
+        </Group>
+
         <Group title="Blocked people">
           <BlockedPeople />
         </Group>
@@ -174,6 +179,39 @@ function Row({
 }
 
 // People I blocked (only I see this list). Unblock brings their posts back.
+// Private account: only handshakes and followers you approve see your posts and stories
+function PrivateAccount() {
+  const me = useSession().session?.user.id ?? ''
+  const [on, setOn] = useState<boolean | null>(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    getProfile(me).then((p) => setOn(p?.is_private ?? false), () => setOn(false))
+  }, [me])
+  async function flip() {
+    const next = !on
+    setOn(next)
+    try {
+      await setPrivate(next)
+      setError('')
+    } catch (e) {
+      setOn(!next)
+      setError(errorText(e))
+    }
+  }
+  return (
+    <Card className="p-4">
+      <label className="flex items-start gap-3">
+        <input type="checkbox" checked={Boolean(on)} disabled={on === null} onChange={() => void flip()} className="mt-1 size-5 shrink-0 accent-[var(--color-accent-strong)]" />
+        <span className="text-sm text-ink-900">
+          <span className="block font-medium">Make my account private</span>
+          <span className="mt-0.5 block text-xs leading-5 text-ink-700">Only people you shook hands with, and followers you approve, see your posts and stories. Your name and photo can still be found in search so people can ask.</span>
+        </span>
+      </label>
+      {error && <p role="alert" className="mt-2 text-sm text-urgent">{error}</p>}
+    </Card>
+  )
+}
+
 function BlockedPeople() {
   const [people, setPeople] = useState<{ id: string; full_name: string }[] | null>(null)
   const [busy, setBusy] = useState('')
