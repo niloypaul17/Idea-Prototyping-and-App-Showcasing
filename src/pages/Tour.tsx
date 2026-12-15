@@ -773,7 +773,7 @@ function CheckTab({
                   act(() => supabase.from('tour_items').update({ done: !i.done }).eq('id', i.id))
                 }
                 className={`flex size-6 shrink-0 items-center justify-center rounded-lg border transition-colors ${
-                  i.done ? 'border-accent bg-accent text-white' : 'border-ink-300 bg-surface/70'
+                  i.done ? 'border-accent bg-accent text-on-accent' : 'border-ink-300 bg-surface/70'
                 }`}
               >
                 {i.done && <Check size={15} strokeWidth={2.5} />}

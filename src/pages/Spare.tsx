@@ -112,7 +112,7 @@ export default function Spare() {
                 aria-checked={spare === m}
                 onClick={() => setSpare(m)}
                 className={`h-12 rounded-[12px] text-[15px] font-semibold tabular-nums transition-colors ${
-                  spare === m ? 'bg-accent text-white' : 'hairline bg-surface/70 text-ink-900'
+                  spare === m ? 'bg-accent text-on-accent' : 'hairline bg-surface/70 text-ink-900'
                 }`}
               >
                 {m} min

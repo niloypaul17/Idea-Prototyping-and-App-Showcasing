@@ -249,7 +249,7 @@ function PhotoPicker() {
         disabled={busy}
       >
         <Avatar name={profile.full_name} photo={profile.avatar} size={64} />
-        <span className="absolute -right-0.5 -bottom-0.5 grid size-6 place-items-center rounded-full bg-accent text-white ring-2 ring-white">
+        <span className="absolute -right-0.5 -bottom-0.5 grid size-6 place-items-center rounded-full bg-accent text-on-accent ring-2 ring-white">
           {busy ? <LoaderCircle size={13} className="animate-spin" /> : <Camera size={13} strokeWidth={2} />}
         </span>
       </button>

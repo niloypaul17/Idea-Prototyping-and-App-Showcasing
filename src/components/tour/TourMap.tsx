@@ -193,7 +193,7 @@ export function TourMap({
             <>
               {/* a soft white band under the dashes, so the trail reads on any map colour */}
               <Polyline positions={route} pathOptions={{ color: '#ffffff', weight: 7, opacity: 0.85 }} />
-              <Polyline positions={route} pathOptions={{ color: '#0f7a4d', weight: 3, dashArray: '2 8', lineCap: 'round' }} />
+              <Polyline positions={route} pathOptions={{ color: '#a64b06', weight: 3, dashArray: '2 8', lineCap: 'round' }} />
             </>
           )}
           {dest && (
@@ -276,7 +276,7 @@ export function TourMap({
         <Card className="divide-y divide-ink-100/80 overflow-hidden">
           {points.map((p, i) => (
             <div key={p.id} className="flex items-center gap-3 px-4 py-2.5">
-              <span className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold ${reached.has(p.id) ? 'bg-accent text-white' : 'bg-ink-100 text-ink-700'}`}>
+              <span className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold ${reached.has(p.id) ? 'bg-accent text-on-accent' : 'bg-ink-100 text-ink-700'}`}>
                 {i + 1}
               </span>
               <span className="min-w-0 flex-1 truncate text-sm text-ink-900">{p.name}</span>
@@ -313,7 +313,7 @@ async function shareRoute(tour: Tour, points: Checkpoint[], reached: Set<string 
   c.width = W
   c.height = H
   const g = c.getContext('2d')!
-  const accent = getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim() || '#0f7a4d'
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim() || '#a64b06'
   g.fillStyle = '#f4f1ea'
   g.fillRect(0, 0, W, H)
   g.fillStyle = '#1d1c19'

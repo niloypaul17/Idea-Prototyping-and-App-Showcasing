@@ -10,20 +10,24 @@
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
   /* warm graphite ramp */
-  --color-ink-950: #1b1a17;
-  --color-ink-900: #262521;
-  --color-ink-700: #4a4842;
-  --color-ink-500: #75726a;
-  --color-ink-300: #b9b5ab;
-  --color-ink-100: #ecebe6;
-  --color-paper: #cbc8bd;
-  /* card / field / pill surface: white in light mode, warm graphite in dark mode */
-  --color-surface: #ffffff;
+  /* warm charcoal ramp, one hue (30 deg) from #171717 down to ivory */
+  --color-ink-950: #0f0e0d;
+  --color-ink-900: #171717;
+  --color-ink-700: #45403b;
+  --color-ink-500: #6b645d;
+  --color-ink-300: #bdb4aa;
+  --color-ink-100: #e6dfd8;
+  --color-paper: #f3eee9; /* soft warm ivory */
+  /* card / field / pill surface: lighter ivory in light mode, a step above obsidian in dark mode */
+  --color-surface: #fbf8f5;
 
-  /* rickshaw green accent */
-  --color-accent: #0f7a4d;
-  --color-accent-strong: #0b5f3c;
-  --color-accent-tint: #e7f3ec;
+  /* orange accent. --color-accent is the readable orange (white text on it = 5:1, orange text on ivory = 4.6:1);
+     --color-brand is the vibrant #F4770B for big fills, focus rings and highlights */
+  --color-accent: #a64b06;
+  --color-accent-strong: #843a05;
+  --color-accent-tint: #fbebdc;
+  --color-brand: #f4770b;
+  --color-on-accent: #ffffff;
 
   --color-urgent: #b3261e;
   --color-urgent-tint: #fbeceb;
@@ -312,16 +316,18 @@
 html[data-theme='dark'],
 [data-scope='dark'] {
   --color-ink-950: #ffffff;
-  --color-ink-900: #f5f5f7; /* label */
-  --color-ink-700: #c7c7cc;
-  --color-ink-500: #98989d; /* secondary label (systemGray) */
-  --color-ink-300: #636366; /* systemGray2 */
-  --color-ink-100: #3a3a3c; /* fills and separators (systemGray4) */
-  --color-paper: #1c1c1e; /* window background */
-  --color-surface: #2c2c2e; /* cards, fields, selected segment */
-  --color-accent: #30c77e;
-  --color-accent-strong: #5fd39c;
-  --color-accent-tint: #173527;
+  --color-ink-900: #f3f4f6; /* pearl, rgb(243 244 246) */
+  --color-ink-700: #c9ccd1;
+  --color-ink-500: #9a9ea6; /* secondary text */
+  --color-ink-300: #585b62;
+  --color-ink-100: #2b2c31; /* fills and separators */
+  --color-paper: #0e0e10; /* obsidian, rgb(14 14 16) */
+  --color-surface: #1a1a1d; /* cards, fields, selected segment */
+  --color-accent: #f4770b;
+  --color-accent-strong: #ff9a3d;
+  --color-accent-tint: #2c1a0b;
+  --color-brand: #f4770b;
+  --color-on-accent: #0e0e10; /* charcoal on orange: 6.6:1 (white would be 2.9:1) */
   --color-urgent: #ff453a; /* Apple dark red */
   --color-urgent-tint: #3d1a18;
   --color-caution: #ff9f0a; /* Apple dark orange */
@@ -335,17 +341,19 @@ html[data-theme='dark'],
    lens was removed, kept so the theme rules stay in one shape): data-scope="dark" uses the block above, data-scope="light" puts the light values
    back. The dark rules below skip anything inside data-scope="light". Keep these in step with @theme. */
 [data-scope='light'] {
-  --color-ink-950: #1b1a17;
-  --color-ink-900: #262521;
-  --color-ink-700: #4a4842;
-  --color-ink-500: #75726a;
-  --color-ink-300: #b9b5ab;
-  --color-ink-100: #ecebe6;
-  --color-paper: #cbc8bd;
-  --color-surface: #ffffff;
-  --color-accent: #0f7a4d;
-  --color-accent-strong: #0b5f3c;
-  --color-accent-tint: #e7f3ec;
+  --color-ink-950: #0f0e0d;
+  --color-ink-900: #171717;
+  --color-ink-700: #45403b;
+  --color-ink-500: #6b645d;
+  --color-ink-300: #bdb4aa;
+  --color-ink-100: #e6dfd8;
+  --color-paper: #f3eee9;
+  --color-surface: #fbf8f5;
+  --color-accent: #a64b06;
+  --color-accent-strong: #843a05;
+  --color-accent-tint: #fbebdc;
+  --color-brand: #f4770b;
+  --color-on-accent: #ffffff;
   --color-urgent: #b3261e;
   --color-urgent-tint: #fbeceb;
   --color-caution: #8a5a00;
@@ -414,14 +422,14 @@ html[data-theme='dark'],
 }
 /* dark mode primary = macOS default button: system blue with a soft sheen and white text */
 :is(html[data-theme='dark'], [data-scope='dark']) .btn-primary:not([data-scope='light'] *) {
-  color: #fff;
-  background: linear-gradient(180deg, #3a95ff 0%, #0a84ff 50%, #0071e3 100%);
+  color: #0e0e10;
+  background: linear-gradient(180deg, #ff9a3d 0%, #f4770b 55%, #e06a05 100%);
   border-color: rgb(0 0 0 / 0.45);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.28),
     inset 0 -1px 0 rgb(0 0 0 / 0.15),
     0 1px 2px rgb(0 0 0 / 0.4),
-    0 8px 20px -10px rgb(10 132 255 / 0.55);
+    0 8px 20px -10px rgb(244 119 11 / 0.55);
 }
 :is(html[data-theme='dark'], [data-scope='dark']) .btn-primary:hover:not([data-scope='light'] *) {
   filter: brightness(1.08);
@@ -467,14 +475,14 @@ html[data-theme='dark'],
 }
 /* macOS uses a blue focus ring in dark mode */
 :is(html[data-theme='dark'], [data-scope='dark']) :focus-visible:not([data-scope='light'] *) {
-  outline-color: #0a84ff;
+  outline-color: #f4770b;
 }
 /* OpenStreetMap tiles are light; flip them to a dark map */
 :is(html[data-theme='dark'], [data-scope='dark']) .leaflet-tile:not([data-scope='light'] *) {
   filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
 }
 :is(html[data-theme='dark'], [data-scope='dark']) .leaflet-container:not([data-scope='light'] *) {
-  background: #1c1c1e;
+  background: #0e0e10;
 }
 :is(html[data-theme='dark'], [data-scope='dark'])
   .leaflet-control-attribution:not([data-scope='light'] *),
@@ -630,12 +638,12 @@ html.theme-fade *::after {
    default. Each theme has a light and a dark set; "strong" stays readable as text on its tint. */
 html[data-accent='blue'] { --color-accent: #1f63c6; --color-accent-strong: #174c9a; --color-accent-tint: #e8f0fb; }
 html[data-accent='red'] { --color-accent: #c0362c; --color-accent-strong: #962a22; --color-accent-tint: #fbeae8; }
-html[data-accent='orange'] { --color-accent: #b85a00; --color-accent-strong: #8f4600; --color-accent-tint: #fdf0e3; }
+html[data-accent='green'] { --color-accent: #0f7a4d; --color-accent-strong: #0b5f3c; --color-accent-tint: #e7f3ec; }
 html[data-accent='teal'] { --color-accent: #0e7c86; --color-accent-strong: #0a5f67; --color-accent-tint: #e4f4f5; }
 html[data-accent='rose'] { --color-accent: #c22d63; --color-accent-strong: #97224c; --color-accent-tint: #fbe9ef; }
 html[data-theme='dark'][data-accent='blue'] { --color-accent: #4d9bff; --color-accent-strong: #7db6ff; --color-accent-tint: #142a47; }
 html[data-theme='dark'][data-accent='red'] { --color-accent: #ff6b5e; --color-accent-strong: #ff9488; --color-accent-tint: #3d1a17; }
-html[data-theme='dark'][data-accent='orange'] { --color-accent: #ff9a3d; --color-accent-strong: #ffb46e; --color-accent-tint: #3d2611; }
+html[data-theme='dark'][data-accent='green'] { --color-accent: #30c77e; --color-accent-strong: #5fd39c; --color-accent-tint: #173527; }
 html[data-theme='dark'][data-accent='teal'] { --color-accent: #2cc4cf; --color-accent-strong: #63d7df; --color-accent-tint: #10363a; }
 html[data-theme='dark'][data-accent='rose'] { --color-accent: #ff6b9d; --color-accent-strong: #ff94b8; --color-accent-tint: #3d1626; }
 
@@ -1101,7 +1109,7 @@ html.kb-open .site-footer {
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.22);
 }
 .map-stop.is-reached {
-  background: #0f7a4d;
+  background: #a64b06;
   border-color: #fff;
   color: #fff;
 }
@@ -1112,7 +1120,7 @@ html.kb-open .site-footer {
   height: 34px;
   border-radius: 999px 999px 999px 4px;
   transform: rotate(-45deg);
-  background: #0f7a4d;
+  background: #f4770b;
   border: 3px solid #fff;
   color: #fff;
   box-shadow: 0 3px 10px rgb(0 0 0 / 0.28);

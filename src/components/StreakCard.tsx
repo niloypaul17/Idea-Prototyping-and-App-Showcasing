@@ -52,7 +52,7 @@ export function StreakCard() {
               key={d.date}
               className={`flex size-6 items-center justify-center rounded-full text-[11px] font-medium ${
                 d.active
-                  ? 'bg-accent text-white'
+                  ? 'bg-accent text-on-accent'
                   : d.isToday
                     ? 'border border-accent text-accent-strong'
                     : 'bg-ink-100 text-ink-500'

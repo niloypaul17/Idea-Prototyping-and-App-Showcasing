@@ -219,11 +219,11 @@ export function Assistant() {
         <svg className="ai-waves" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden>
           <defs>
             <linearGradient id="ai-wave-grad" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0" stopColor="#5fd39c" stopOpacity="0" />
-              <stop offset="0.25" stopColor="#2bb077" />
+              <stop offset="0" stopColor="#ffb066" stopOpacity="0" />
+              <stop offset="0.25" stopColor="#f4770b" />
               <stop offset="0.5" stopColor="#d9fbe9" />
               <stop offset="0.75" stopColor="#0f8a5f" />
-              <stop offset="1" stopColor="#5fd39c" stopOpacity="0" />
+              <stop offset="1" stopColor="#ffb066" stopOpacity="0" />
             </linearGradient>
           </defs>
           {WAVES.map((w) => (

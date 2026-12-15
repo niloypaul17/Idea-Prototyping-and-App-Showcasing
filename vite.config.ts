@@ -62,8 +62,8 @@ export default defineConfig({
         description:
           'A community app for neighbours and classmates in Bangladesh: help, games, group tours, jobs and to-lets.',
         categories: ['social', 'lifestyle', 'travel'],
-        theme_color: '#cbc8bd',
-        background_color: '#cbc8bd',
+        theme_color: '#f3eee9',
+        background_color: '#f3eee9',
         display: 'standalone',
         orientation: 'any', // the app works turned sideways too
         start_url: '/',

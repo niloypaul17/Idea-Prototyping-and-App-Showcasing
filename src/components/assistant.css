@@ -16,7 +16,7 @@
   border-radius: 12px;
   font-weight: 600;
   color: #fff;
-  background: linear-gradient(135deg, #0b6e4b 0%, #14935f 40%, #2bb077 72%, #5fd39c 100%);
+  background: linear-gradient(135deg, #b45309 0%, #d9680c 40%, #f4770b 72%, #ffb066 100%);
   box-shadow:
     0 8px 22px -8px rgb(20 147 95 / 0.7),
     inset 0 1px 0 rgb(255 255 255 / 0.35),
@@ -158,13 +158,13 @@ html.ai-bounce .ai-bounce-me {
   border-radius: 31px;
   background: conic-gradient(
     from var(--ai-a),
-    #0b6e4b,
-    #2bb077,
+    #b45309,
+    #f4770b,
     #a7f0cd,
-    #2bb077,
+    #f4770b,
     #0f8a5f,
-    #5fd39c,
-    #0b6e4b
+    #ffb066,
+    #b45309
   );
   filter: blur(20px);
   opacity: 0.55;
@@ -231,13 +231,13 @@ html.ai-bounce .ai-bounce-me {
   pointer-events: none;
   background: conic-gradient(
     from var(--ai-a),
-    #0b6e4b,
-    #2bb077,
+    #b45309,
+    #f4770b,
     #ffffff,
-    #5fd39c,
+    #ffb066,
     #0f8a5f,
     #a7f0cd,
-    #0b6e4b
+    #b45309
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -372,7 +372,7 @@ html.ai-bounce .ai-bounce-me {
   font-size: 12px;
   font-weight: 600;
   color: #fff;
-  background: linear-gradient(135deg, #0b6e4b, #2bb077 70%, #5fd39c);
+  background: linear-gradient(135deg, #b45309, #f4770b 70%, #ffb066);
   vertical-align: 1px;
 }
 .ai-bubble {
@@ -393,7 +393,7 @@ html.ai-bounce .ai-bounce-me {
 .ai-bubble-me {
   margin-left: auto;
   color: #fff;
-  background: linear-gradient(135deg, #14935f, #2bb077);
+  background: linear-gradient(135deg, #d9680c, #f4770b);
   border-color: transparent;
   border-bottom-right-radius: 6px;
 }
@@ -463,7 +463,7 @@ html.ai-bounce .ai-bounce-me {
   content: '';
   position: absolute;
   inset: -4px;
-  background: conic-gradient(from 0deg, #0b6e4b, #2bb077, #a7f0cd, #2bb077, #0b6e4b);
+  background: conic-gradient(from 0deg, #b45309, #f4770b, #a7f0cd, #f4770b, #b45309);
   animation: ai-spin 4s linear infinite;
 }
 .ai-orb svg {
@@ -529,7 +529,7 @@ html.ai-bounce .ai-bounce-me {
   justify-content: center;
   border-radius: 50%;
   color: #fff;
-  background: linear-gradient(135deg, #0b6e4b, #2bb077);
+  background: linear-gradient(135deg, #b45309, #f4770b);
   box-shadow: 0 6px 16px -6px rgb(20 147 95 / 0.8);
   transition:
     opacity 0.2s,

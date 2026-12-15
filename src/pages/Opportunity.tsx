@@ -304,7 +304,7 @@ function ApplyForm({
             onClick={() => setUseProfileCv((v) => !v)}
             className={`hairline flex w-full items-center gap-3 rounded-[12px] px-4 py-3.5 text-left ${useProfileCv ? 'bg-accent-tint' : 'bg-surface/60'}`}
           >
-            <span className={`grid size-6 shrink-0 place-items-center rounded-full ${useProfileCv ? 'bg-accent text-white' : 'hairline text-transparent'}`}>
+            <span className={`grid size-6 shrink-0 place-items-center rounded-full ${useProfileCv ? 'bg-accent text-on-accent' : 'hairline text-transparent'}`}>
               <Check size={14} strokeWidth={2.5} />
             </span>
             <span className="min-w-0 flex-1 text-sm">

@@ -94,7 +94,7 @@ export default function SafeOrNot({ puzzle, onDone, color, busy, reveal }: Scree
               type="button"
               onClick={() => void choose(true)}
               disabled={asking}
-              className="flex h-16 items-center justify-center gap-2 rounded-[18px] bg-accent text-[17px] font-semibold text-white active:scale-[0.98]"
+              className="flex h-16 items-center justify-center gap-2 rounded-[18px] bg-accent text-[17px] font-semibold text-on-accent active:scale-[0.98]"
             >
               <ShieldCheck size={22} strokeWidth={1.75} /> Safe
             </button>

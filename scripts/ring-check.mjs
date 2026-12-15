@@ -1,6 +1,6 @@
 // Measures the Home ring (src/components/HomeRing.tsx): for each tall-factor, the smallest gap between
 // icon boxes over a full turn, so the ring size is chosen by numbers, not by eye. Run: node scripts/ring-check.mjs
-const N = Number(process.argv[2] ?? 10), ICON = 40, LABEL = 16
+const N = Number(process.argv[2] ?? 10), ICON = Number(process.argv[3] ?? 36), LABEL = 14
 const orbitRadius = (w) => (w >= 1024 ? 250 : w >= 768 ? 210 : Math.max(110, Math.min(170, (w - 32) / 2 - 30)))
 function slot(i, angle, r, tall) {
   const a = ((i * 360) / N + angle) * (Math.PI / 180), d = Math.cos(a)

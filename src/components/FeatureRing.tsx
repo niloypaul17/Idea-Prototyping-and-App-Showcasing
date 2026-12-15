@@ -365,7 +365,7 @@ export function FeatureRing({
                 </div>
                 <p className="mt-2.5 text-[13px] leading-[18px] text-ink-500">{f.line}</p>
                 {link && (
-                  <span className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-accent px-3 text-[13px] font-medium text-white">
+                  <span className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-accent px-3 text-[13px] font-medium text-on-accent">
                     {link.cta} <ArrowRight size={14} strokeWidth={2} />
                   </span>
                 )}

@@ -12,7 +12,7 @@ export const GAME_LIST: GameMeta[] = [
     title: GAME_TITLES['relay-rush'],
     rule: 'Hand a parcel from rider to rider across the city',
     icon: Package,
-    color: '#0f7a4d',
+    color: '#f4770b',
   },
   {
     id: 'twin-trails',

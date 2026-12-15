@@ -228,7 +228,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
                 onClick={() => setPaidOnly(!paidOnly)}
                 aria-pressed={paidOnly}
                 className={`h-9 shrink-0 rounded-[10px] px-3.5 text-[13px] font-medium transition-colors ${
-                  paidOnly ? 'bg-accent text-white' : 'hairline bg-surface/80 text-ink-900'
+                  paidOnly ? 'bg-accent text-on-accent' : 'hairline bg-surface/80 text-ink-900'
                 }`}
               >
                 Paid only

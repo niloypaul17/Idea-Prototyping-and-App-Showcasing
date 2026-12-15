@@ -23,7 +23,9 @@ const PARTS: Part[] = [
   { label: 'To-let', icon: Building2, to: TO_LET },
 ]
 const DEG_PER_S = 10 // steady turn
-const TALL = 1.1 // a little taller than the sign-in ring. Sizes chosen with scripts/ring-check.mjs (8 icons: no overlap)
+const TALL = 0.95 // shorter ring. Sizes chosen with scripts/ring-check.mjs (8 icons of 36 px on phones: gap > 0 at 360, 375, 414)
+const WIDE = 1.16
+const iconSize = (w: number) => (w < 768 ? 36 : 40)
 
 function place(i: number, angle: number, r: number) {
   const s = orbitSlot(i, PARTS.length, angle, r)
@@ -51,7 +53,7 @@ export function HomeRing() {
         s.angle -= s.speed * dt
         s.speed += (DEG_PER_S - s.speed) * (1 - Math.pow(0.15, dt)) // coasts back to the steady turn
       }
-      const r = orbitRadius(window.innerWidth) * 1.1
+      const r = orbitRadius(window.innerWidth) * WIDE
       stage.current?.style.setProperty('--orbit-r', `${r}px`)
       icons.current.forEach((el, i) => {
         if (!el) return
@@ -93,7 +95,8 @@ export function HomeRing() {
     st.current.moved = false
   }
 
-  const r0 = orbitRadius(typeof window === 'undefined' ? 390 : window.innerWidth) * 1.1
+  const ico = iconSize(typeof window === 'undefined' ? 390 : window.innerWidth)
+  const r0 = orbitRadius(typeof window === 'undefined' ? 390 : window.innerWidth) * WIDE
   return (
     <div
       ref={stage}
@@ -124,7 +127,7 @@ export function HomeRing() {
               icons.current[i] = el
             },
             className: 'orbit-icon glass',
-            style: { ...place(i, 0, r0), width: 40, height: 40, borderRadius: 14, ['--i' as string]: i },
+            style: { ...place(i, 0, r0), width: ico, height: ico, borderRadius: 14, ['--i' as string]: i },
           }
           return 'to' in p ? (
             <Link key={p.label} to={p.to} onClick={tap} aria-label={p.label} {...props}>

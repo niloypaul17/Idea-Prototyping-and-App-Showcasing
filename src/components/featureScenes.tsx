@@ -111,7 +111,7 @@ export function QrScene() {
         <span className="fx-scan absolute inset-x-1 top-1 h-0.5 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" />
       </div>
       <div className="fx-pop flex flex-col items-start gap-1" style={d(1400)}>
-        <span className="flex size-8 items-center justify-center rounded-full bg-accent text-white">
+        <span className="flex size-8 items-center justify-center rounded-full bg-accent text-on-accent">
           <BadgeCheck size={18} strokeWidth={1.75} />
         </span>
         <span className="text-[12px] font-medium text-ink-900">Handshake done</span>
@@ -291,7 +291,7 @@ export function StreakScene() {
           <span
             key={i}
             className={`flex size-6 items-center justify-center rounded-full text-[10px] font-medium ${
-              i < 5 ? 'fx-pop bg-accent text-white' : 'bg-ink-100 text-ink-500'
+              i < 5 ? 'fx-pop bg-accent text-on-accent' : 'bg-ink-100 text-ink-500'
             }`}
             style={i < 5 ? d(200 + i * 160) : undefined}
           >

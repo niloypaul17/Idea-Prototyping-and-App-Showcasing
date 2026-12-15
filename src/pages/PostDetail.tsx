@@ -565,7 +565,7 @@ function Chat({
           return (
             <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
               <div
-                className={`max-w-[80%] rounded-2xl px-3 py-2 text-[15px] leading-5 ${mine ? 'bg-accent text-white' : 'bg-ink-100 text-ink-900'}`}
+                className={`max-w-[80%] rounded-2xl px-3 py-2 text-[15px] leading-5 ${mine ? 'bg-accent text-on-accent' : 'bg-ink-100 text-ink-900'}`}
               >
                 {!mine && (
                   <p className="-mr-1 mb-0.5 flex items-center justify-between gap-2 text-xs font-medium text-ink-500">

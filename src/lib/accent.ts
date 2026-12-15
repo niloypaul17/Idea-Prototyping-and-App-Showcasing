@@ -4,10 +4,10 @@
 import { supabase } from './supabase'
 
 export const ACCENTS = [
+  { id: 'orange', label: 'Orange', swatch: '#f4770b' },
   { id: 'green', label: 'Green', swatch: '#0f7a4d' },
   { id: 'blue', label: 'Blue', swatch: '#1f63c6' },
   { id: 'red', label: 'Red', swatch: '#c0362c' },
-  { id: 'orange', label: 'Orange', swatch: '#b85a00' },
   { id: 'teal', label: 'Teal', swatch: '#0e7c86' },
   { id: 'rose', label: 'Rose', swatch: '#c22d63' },
 ] as const
@@ -19,17 +19,17 @@ const isAccent = (v: unknown): v is AccentId => ACCENTS.some((a) => a.id === v)
 export function getAccent(): AccentId {
   try {
     const v = localStorage.getItem(KEY)
-    return isAccent(v) ? v : 'green'
+    return isAccent(v) ? v : 'orange'
   } catch {
-    return 'green'
+    return 'orange'
   }
 }
 
-/** Put the accent on <html>; green = no attribute (the default colours). */
+/** Put the accent on <html>; orange = no attribute (the default colours). */
 export function applyAccent(v: string | null | undefined) {
   if (!isAccent(v)) return
   const html = document.documentElement
-  if (v === 'green') delete html.dataset.accent
+  if (v === 'orange') delete html.dataset.accent
   else html.dataset.accent = v
   try {
     localStorage.setItem(KEY, v)

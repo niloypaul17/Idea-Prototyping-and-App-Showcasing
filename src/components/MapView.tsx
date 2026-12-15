@@ -25,21 +25,21 @@ const meIcon = L.divIcon({
   className: '',
   iconSize: [18, 18],
   iconAnchor: [9, 9],
-  html: '<span style="display:block;width:18px;height:18px;border-radius:999px;background:#0f7a4d;border:3px solid #fff;box-shadow:0 0 0 6px rgba(15,122,77,.18)"></span>',
+  html: '<span style="display:block;width:18px;height:18px;border-radius:999px;background:#f4770b;border:3px solid #fff;box-shadow:0 0 0 6px rgba(15,122,77,.18)"></span>',
 })
 
 const pinIcon = L.divIcon({
   className: '',
   iconSize: [26, 26],
   iconAnchor: [13, 13],
-  html: '<span style="display:block;width:26px;height:26px;border-radius:999px;background:#0f7a4d;border:4px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"></span>',
+  html: '<span style="display:block;width:26px;height:26px;border-radius:999px;background:#f4770b;border:4px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"></span>',
 })
 
 const endIcon = L.divIcon({
   className: '',
   iconSize: [12, 12],
   iconAnchor: [6, 6],
-  html: '<span style="display:block;width:12px;height:12px;border-radius:999px;background:#0f7a4d"></span>',
+  html: '<span style="display:block;width:12px;height:12px;border-radius:999px;background:#f4770b"></span>',
 })
 
 function FollowCenter({ center, zoom }: { center: LatLng; zoom: number }) {
@@ -139,7 +139,7 @@ export function MapView({
               [route.from.lat, route.from.lng],
               [route.to.lat, route.to.lng],
             ]}
-            pathOptions={{ color: '#0f7a4d', weight: 4, dashArray: '2 10', lineCap: 'round' }}
+            pathOptions={{ color: '#a64b06', weight: 4, dashArray: '2 10', lineCap: 'round' }}
           />
           <Marker position={[route.to.lat, route.to.lng]} icon={endIcon} />
         </>
