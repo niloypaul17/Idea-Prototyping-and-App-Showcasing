@@ -11,7 +11,7 @@ import { openAssistant } from '../components/Assistant'
 import { AiGlyph } from '../components/NowGlyphs'
 import { KIND_STYLE, KINDS_IN_ORDER, KindBadge } from '../components/stay/pins'
 import { Button } from '../components/ui'
-import { currentPosition, searchPlace } from '../lib/geo'
+import { currentPosition, placeName, searchPlace } from '../lib/geo'
 import { usePlaces } from '../lib/places'
 import { bookingLinks, reviewLinks, fetchHotels, rankHotels, tierOf, type Bounds, type Hotel, type Stay as StayDates } from '../lib/hotels'
 
@@ -49,6 +49,7 @@ export default function Stay() {
   const [threeD, setThreeD] = useState(false)
   const [note, setNote] = useState('')
   const [dropping, setDropping] = useState(false)
+  const [searching, setSearching] = useState(false) // the search box in the map's top bar is open
   const [kind, setKind] = useState('Hotel') // which type of place to show: 'Hotel' first, or 'all'
   const [tab, setTab] = useState<'all' | 'saver' | 'comfort'>('all') // which price side is in focus
   const [view, setView] = useState<{ b: Bounds; c: LatLng } | null>(null)
@@ -115,10 +116,19 @@ export default function Stay() {
             <button type="button" aria-label="Back" onClick={() => setStep('ask')} className="glass-strong grid size-11 place-items-center rounded-[14px] text-ink-900">
               <ArrowLeft size={20} />
             </button>
-            <div className="glass-strong min-w-0 flex-1 rounded-[14px] px-3 py-2">
-              <p className="truncate text-sm font-semibold text-ink-950">{place.name}</p>
-              <p className="text-xs text-ink-700">{dropping ? 'Tap the map to drop your pin' : `${ranked.length} ${kind === 'all' ? 'places' : (KIND_STYLE[kind]?.plural ?? 'places').toLowerCase()} · ${threeD ? '3D view' : 'flat view, zoom in for 3D'}`}</p>
-            </div>
+            {searching ? (
+              <MapSearch onGo={(p) => { setSearching(false); void search(p) }} onClose={() => setSearching(false)} />
+            ) : (
+              <>
+                <div className="glass-strong min-w-0 flex-1 rounded-[14px] px-3 py-2">
+                  <p className="truncate text-sm font-semibold text-ink-950">{place.name}</p>
+                  <p className="text-xs text-ink-700">{dropping ? 'Tap the map to drop your pin' : `${ranked.length} ${kind === 'all' ? 'places' : (KIND_STYLE[kind]?.plural ?? 'places').toLowerCase()} · ${threeD ? '3D view' : 'flat view, zoom in for 3D'}`}</p>
+                </div>
+                <button type="button" aria-label="Search for another place" onClick={() => setSearching(true)} className="glass-strong grid size-11 shrink-0 place-items-center rounded-[14px] text-ink-900">
+                  <Search size={20} />
+                </button>
+              </>
+            )}
           </div>
 
           {/* the notice, "Search this area" and any error stack in one column, so they never sit on top of each other */}
@@ -129,7 +139,11 @@ export default function Stay() {
             {view && !dropping && (
               <button
                 type="button"
-                onClick={() => void search({ name: place.name, lat: view.c.lat, lng: view.c.lng }, view.b.north - view.b.south < 0.25 ? view.b : around(view.c))}
+                onClick={async () => {
+                  // the header names the area now in view (not the first place searched)
+                  const name = (await placeName(view.c)) || 'This map area'
+                  void search({ name, lat: view.c.lat, lng: view.c.lng }, view.b.north - view.b.south < 0.25 ? view.b : around(view.c))
+                }}
                 className="btn-glass pointer-events-auto h-11 px-4 text-sm"
               >
                 <Search size={16} /> Search this area
@@ -144,7 +158,7 @@ export default function Stay() {
           </div>
 
           {chosen ? (
-            <Details h={chosen} place={place.name} dates={dates} setDates={setDates} onClose={() => setSelected(null)} />
+            <Details h={chosen} place={place.name} tourId={params.get('tour')} dates={dates} setDates={setDates} onClose={() => setSelected(null)} />
           ) : (
             !dropping && <Picks place={place.name} list={shown} all={ranked.length} unrated={ranked.filter((h) => tierOf(h) === 'unknown').length} found={hotels.length} kind={kind} setKind={setKind} tab={tab} setTab={setTab} onPick={setSelected} />
           )}
@@ -387,11 +401,71 @@ function Picks({ place, list, all, unrated, found, kind, setKind, tab, setTab, o
   )
 }
 
+// ---------- search for another place from the map ----------
+function MapSearch({ onGo, onClose }: { onGo: (p: { name: string; lat: number; lng: number }) => void; onClose: () => void }) {
+  const [text, setText] = useState('')
+  const [options, setOptions] = useState<{ label: string; point: LatLng }[]>([])
+  const [msg, setMsg] = useState('')
+  const places = usePlaces() // our own list of places answers while typing; the outside search runs on Enter only
+  const go = (o: { label: string; point: LatLng }) => onGo({ name: o.label, ...o.point })
+  function type(v: string) {
+    setText(v)
+    setMsg('')
+    const q = v.trim().toLowerCase()
+    setOptions(q.length < 2 ? [] : places.filter((p) => p.name.toLowerCase().includes(q)).slice(0, 5).map((p) => ({ label: p.name, point: { lat: p.lat, lng: p.lng } })))
+  }
+  async function run() {
+    if (text.trim().length < 3) return options[0] ? go(options[0]) : setMsg('Type at least 3 letters.')
+    try {
+      const found = await searchPlace(text)
+      if (found.length === 0) setMsg('Nothing found. Try another spelling.')
+      else if (found.length === 1) go(found[0])
+      else setOptions(found)
+    } catch {
+      setMsg('Place search is not answering. Try again.')
+    }
+  }
+  return (
+    <div className="relative min-w-0 flex-1">
+      <div className="glass-strong flex h-11 items-center gap-1 rounded-[14px] pl-3 pr-1">
+        <Search size={18} className="shrink-0 text-ink-700" aria-hidden />
+        <input
+          autoFocus
+          aria-label="Search for a place"
+          autoComplete="off"
+          value={text}
+          onChange={(e) => type(e.target.value)}
+          onKeyDown={(e) => (e.key === 'Enter' ? (e.preventDefault(), void run()) : e.key === 'Escape' && onClose())}
+          placeholder="Search a town or place"
+          className="stay-bare h-full min-w-0 flex-1 bg-transparent px-1 text-[16px] text-ink-950 placeholder:text-ink-700"
+        />
+        <button type="button" aria-label="Close search" onClick={onClose} className="grid size-9 shrink-0 place-items-center rounded-[10px] text-ink-700">
+          <X size={18} />
+        </button>
+      </div>
+      {(options.length > 0 || msg) && (
+        <ul className="glass-strong absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-[14px]">
+          {options.map((o, i) => (
+            <li key={o.label + i}>
+              <button type="button" onClick={() => go(o)} className="flex min-h-11 w-full items-center gap-2 px-3 text-left text-[15px] text-ink-900">
+                <MapPin size={16} className="shrink-0 text-accent-strong" aria-hidden /> <span className="truncate">{o.label}</span>
+              </button>
+            </li>
+          ))}
+          {msg && <li role="alert" className="px-3 py-2 text-sm text-urgent">{msg}</li>}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 // ---------- one hotel ----------
-function Details({ h, place, dates, setDates, onClose }: { h: Hotel; place: string; dates: StayDates; setDates: (d: StayDates) => void; onClose: () => void }) {
+function Details({ h, place, tourId, dates, setDates, onClose }: { h: Hotel; place: string; tourId: string | null; dates: StayDates; setDates: (d: StayDates) => void; onClose: () => void }) {
+  const navigate = useNavigate()
   const [copied, setCopied] = useState(false)
+  const [shareErr, setShareErr] = useState('')
   const links = bookingLinks(h, place === 'Near you' || place === 'your pin' ? '' : place.split(',')[0], dates)
-  const field = 'h-11 w-full min-w-0 rounded-[10px] border border-ink-300 bg-surface px-2 text-[15px] text-ink-950'
+  const field = 'stay-field mt-1 block h-11 w-full min-w-0 max-w-full rounded-[10px] border border-ink-300 bg-surface px-2 text-[15px] text-ink-950'
   return (
     <section role="dialog" aria-label={h.name} className="glass-strong shadow-tint absolute inset-x-0 bottom-0 max-h-[62svh] overflow-y-auto rounded-t-[20px] p-4 lg:inset-x-auto lg:bottom-3 lg:left-3 lg:top-[76px] lg:max-h-none lg:w-[400px] lg:rounded-[20px]" style={{ viewTransitionName: 'stay-card', paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
       <div className="flex items-start justify-between gap-3">
@@ -460,14 +534,14 @@ function Details({ h, place, dates, setDates, onClose }: { h: Hotel; place: stri
 
       <h3 className="mt-4 text-sm font-semibold text-ink-950">Your dates</h3>
       <p className="text-xs text-ink-700">Used only to fill in the booking sites' search for you. We do not save them or send them to Haatmilao.</p>
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        <label className="text-xs text-ink-700">Check in
+      <div className="mt-4 grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
+        <label className="min-w-0 text-xs text-ink-700">Check in
           <input type="date" className={field} min={today()} value={dates.checkin} onChange={(e) => e.target.value && setDates({ ...dates, checkin: e.target.value, checkout: e.target.value >= dates.checkout ? plusDays(e.target.value, 1) : dates.checkout })} />
         </label>
-        <label className="text-xs text-ink-700">Check out
+        <label className="min-w-0 text-xs text-ink-700">Check out
           <input type="date" className={field} min={plusDays(dates.checkin, 1)} value={dates.checkout} onChange={(e) => e.target.value > dates.checkin && setDates({ ...dates, checkout: e.target.value })} />
         </label>
-        <label className="col-span-2 text-xs text-ink-700">Guests
+        <label className="min-w-0 text-xs text-ink-700 min-[380px]:col-span-2">Guests
           <input type="number" inputMode="numeric" min={1} max={10} className={field} value={dates.guests} onChange={(e) => setDates({ ...dates, guests: Math.min(10, Math.max(1, Number(e.target.value) || 1)) })} />
         </label>
       </div>
@@ -490,15 +564,22 @@ function Details({ h, place, dates, setDates, onClose }: { h: Hotel; place: stri
           type="button"
           className={`btn-glass h-11 px-4 text-sm ${copied ? 'pulse-confirm' : ''}`}
           onClick={() => {
-            // share the place with the group: the phone's share sheet (paste it into the tour chat), else copy it
+            // Opened from a tour: go back to that tour's chat with the place typed in the message box (the chat is
+            // end-to-end encrypted, so you press send there). Otherwise the phone's share sheet, else copy.
             const text = `${h.name}${h.address ? `, ${h.address}` : ''} (${place}). Map: https://www.openstreetmap.org/?mlat=${h.lat}&mlon=${h.lng}#map=18/${h.lat}/${h.lng}`
-            if (navigator.share) void navigator.share({ title: h.name, text }).catch(() => {})
-            else void navigator.clipboard.writeText(text).then(() => setCopied(true))
+            setShareErr('')
+            if (tourId) return navigate(`/tours/${tourId}?share=${encodeURIComponent(text)}`)
+            if (navigator.share) return void navigator.share({ title: h.name, text }).catch(() => {})
+            navigator.clipboard.writeText(text).then(
+              () => (setCopied(true), setTimeout(() => setCopied(false), 2000)),
+              () => setShareErr('Could not copy. Press and hold the address on the map to copy it.'),
+            )
           }}
         >
-          <span className="icon-swap" aria-hidden><Share2 size={14} data-on={copied ? undefined : ''} /><Check size={14} data-on={copied ? '' : undefined} /></span> {copied ? 'Copied' : 'Share with the group'}
+          <span className="icon-swap" aria-hidden><Share2 size={14} data-on={copied ? undefined : ''} /><Check size={14} data-on={copied ? '' : undefined} /></span> {copied ? 'Copied' : tourId ? 'Send to the tour chat' : 'Share this place'}
         </button>
       </div>
+      {shareErr && <p role="alert" className="mt-2 px-1 text-xs text-urgent">{shareErr}</p>}
       <p className="mt-2 px-1 text-xs text-ink-700">Map © <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · <a className="underline" href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · OpenMapTiles</p>
     </section>
   )

@@ -177,6 +177,7 @@ export function TourChat({
   onTray,
   onCall,
   callRef,
+  draft,
 }: {
   tour: Tour
   members: TourMember[]
@@ -195,6 +196,8 @@ export function TourChat({
   onCall: (kind: CallKind, joining: boolean) => void
   /** the header's call buttons start a call through this (the locked call message goes first) */
   callRef: { current: ((kind: CallKind) => void) | null }
+  /** text to put in the message box, not sent (a place shared from the hotel map) */
+  draft?: string
 }) {
   const [messages, setMessages] = useState<TourMessage[]>([])
   const [more, setMore] = useState(false)
@@ -217,6 +220,9 @@ export function TourChat({
   const [recording, setRecording] = useState<{ stop: (send: boolean) => void; started: number } | null>(null)
   const [now, setNow] = useState(Date.now())
   const box = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    if (draft) setText((t) => t || draft)
+  }, [draft])
   const photoRef = useRef<HTMLInputElement>(null)
   const [makingPoll, setMakingPoll] = useState(false)
   // HD: send photos at full size (default). Off = smaller photos to save mobile data. Kept on this phone.

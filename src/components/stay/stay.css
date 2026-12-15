@@ -105,3 +105,22 @@
 .stay-map .maplibregl-ctrl-top-right {
   top: 76px;
 }
+
+/* Date boxes: the phone's own date control has a minimum width that made Check in and Check out run into each other */
+.stay-field {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.stay-field::-webkit-date-and-time-value {
+  text-align: left;
+  min-width: 0;
+}
+
+/* the map search box sits inside a glass bar that already shows focus: no second outline */
+.stay-bare:focus,
+.stay-bare:focus-visible {
+  outline: none !important;
+}

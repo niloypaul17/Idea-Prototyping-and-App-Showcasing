@@ -38,6 +38,7 @@ export function StayMap(p: StayMapProps) {
   const map = useRef<maplibregl.Map | null>(null)
   const markers = useRef(new Map<string, maplibregl.Marker>())
   const threeD = useRef(false)
+  const me = useRef<maplibregl.Marker | null>(null) // the pin for the place searched
   const flying = useRef(false) // a flight to a hotel or a new place is running
   const live = useRef(p)
   useEffect(() => {
@@ -56,11 +57,11 @@ export function StayMap(p: StayMapProps) {
     })
     map.current = m
     m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')
-    const me = document.createElement('div')
-    me.className = 'stay-me'
-    me.setAttribute('role', 'img')
-    me.setAttribute('aria-label', 'The place you searched')
-    new maplibregl.Marker({ element: me }).setLngLat([p.centre.lng, p.centre.lat]).addTo(m)
+    const dot = document.createElement('div')
+    dot.className = 'stay-me'
+    dot.setAttribute('role', 'img')
+    dot.setAttribute('aria-label', 'The place you searched')
+    me.current = new maplibregl.Marker({ element: dot }).setLngLat([p.centre.lng, p.centre.lat]).addTo(m)
 
     // The camera tilts a little with every step of the zoom (flat when far out, side-on when close in), instead
     // of jumping to a tilt after the zoom stops. That is smooth with a mouse wheel, the +/- buttons and a pinch.
@@ -143,10 +144,16 @@ export function StayMap(p: StayMapProps) {
     }
   }, [p.selectedId, p.hotels])
 
-  // a new search place: fly there flat
+  // a new search place: the marker moves there and the camera flies there flat. "Search this area" gives a centre
+  // the map is already looking at: then nothing moves (no jump back to the first zoom).
   useEffect(() => {
+    const m = map.current
+    if (!m) return
+    me.current?.setLngLat([p.centre.lng, p.centre.lat])
+    const c = m.getCenter()
+    if (Math.abs(c.lat - p.centre.lat) < 0.0005 && Math.abs(c.lng - p.centre.lng) < 0.0005) return
     flying.current = true
-    map.current?.flyTo({ center: [p.centre.lng, p.centre.lat], zoom: 13.6, pitch: 0, bearing: 0, duration: 1600 })
+    m.flyTo({ center: [p.centre.lng, p.centre.lat], zoom: 13.6, pitch: 0, bearing: 0, duration: 1600 })
     threeD.current = false
   }, [p.centre.lat, p.centre.lng])
 
