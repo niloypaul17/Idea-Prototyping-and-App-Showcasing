@@ -1,0 +1,207 @@
+// One post in the feed: author, words, photos/video, reactions and comments. The author also sees where the
+// AI check stands ("checking", "not allowed" with the reason) and can delete the post.
+import { useEffect, useRef, useState } from 'react'
+import { MessageCircle, MoreHorizontal, RotateCw, ThumbsUp, Trash2 } from 'lucide-react'
+import { AUDIENCES, REACTIONS, react, removePost, scan, signedUrls, type FeedRow } from '../../lib/feed'
+import { timeAgo } from '../../lib/format'
+import { errorText } from '../../lib/supabase'
+import { Avatar } from '../ui'
+import { ReportButton } from '../ReportSheet'
+import { Comments } from './Comments'
+
+// plain text with https links made tappable (they open another site in a new tab)
+function Linked({ text }: { text: string }) {
+  const parts = text.split(/(https?:\/\/[^\s]+)/g)
+  return (
+    <>
+      {parts.map((p, i) =>
+        /^https?:\/\//.test(p) ? (
+          <a key={i} href={p} target="_blank" rel="noopener noreferrer nofollow ugc" className="break-all text-accent-strong underline">
+            {p}
+          </a>
+        ) : (
+          p
+        ),
+      )}
+    </>
+  )
+}
+
+export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me: string; onGone: (id: string) => void; open?: boolean }) {
+  const [row, setRow] = useState(post)
+  const [urls, setUrls] = useState<Record<string, string>>({})
+  const [picker, setPicker] = useState(false)
+  const [comments, setComments] = useState(open)
+  const [menu, setMenu] = useState(false)
+  const [error, setError] = useState('')
+  const [rechecking, setRechecking] = useState(false)
+  const hold = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const mine = row.author_id === me
+  const audience = AUDIENCES.find((a) => a.id === row.audience)
+
+  useEffect(() => {
+    let live = true
+    if (row.media.length) void signedUrls(row.media.map((m) => m.path)).then((u) => live && setUrls(u))
+    return () => {
+      live = false
+    }
+  }, [row.media])
+
+  async function pick(kind: string | null) {
+    setPicker(false)
+    setError('')
+    const before = row
+    const counts = { ...row.reactions }
+    if (row.my_reaction) counts[row.my_reaction] = Math.max(0, (counts[row.my_reaction] ?? 1) - 1)
+    const next = kind === row.my_reaction ? null : kind
+    if (next) counts[next] = (counts[next] ?? 0) + 1
+    setRow({ ...row, reactions: counts, my_reaction: next })
+    try {
+      await react(row.id, kind)
+    } catch (e) {
+      setRow(before)
+      setError(errorText(e))
+    }
+  }
+  async function del() {
+    if (!window.confirm('Delete this post?')) return
+    try {
+      await removePost(row.id)
+      onGone(row.id)
+    } catch (e) {
+      setError(errorText(e))
+    }
+  }
+  async function recheck() {
+    setRechecking(true)
+    const r = await scan(row.id)
+    setRechecking(false)
+    if (r.status !== 'pending') setRow({ ...row, status: r.status, reject_reason: r.reason })
+    else setError('Still checking. Try again in a minute.')
+  }
+
+  const total = Object.values(row.reactions).reduce((a, b) => a + b, 0)
+  const mineReaction = REACTIONS.find((r) => r.kind === row.my_reaction)
+  const topKinds = REACTIONS.filter((r) => (row.reactions[r.kind] ?? 0) > 0).sort((a, b) => (row.reactions[b.kind] ?? 0) - (row.reactions[a.kind] ?? 0)).slice(0, 3)
+
+  return (
+    <article className="glass-strong rounded-2xl p-3.5" aria-label={`Post by ${row.author_name}`}>
+      <header className="flex items-start gap-2.5">
+        <Avatar name={row.author_name} photo={row.author_avatar} size={40} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[15px] font-semibold text-ink-950">{row.author_name}</p>
+          <p className="flex items-center gap-1.5 text-xs text-ink-700">
+            {timeAgo(row.created_at)}
+            {audience && (
+              <>
+                <span aria-hidden>·</span>
+                <audience.icon size={12} aria-hidden /> <span>{audience.label}</span>
+              </>
+            )}
+          </p>
+        </div>
+        <div className="relative">
+          <button type="button" aria-label="More for this post" aria-expanded={menu} onClick={() => setMenu((m) => !m)} className="grid size-10 place-items-center rounded-[10px] text-ink-700 hover:bg-ink-100">
+            <MoreHorizontal size={20} aria-hidden />
+          </button>
+          {menu && (
+            <div className="glass-strong absolute right-0 top-full z-10 mt-1 w-44 rounded-[12px] p-1">
+              {mine ? (
+                <button type="button" onClick={() => void del()} className="flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 text-left text-[15px] text-urgent">
+                  <Trash2 size={16} aria-hidden /> Delete post
+                </button>
+              ) : (
+                <div className="px-1 py-1">
+                  <ReportButton kind="feed_post" target={row.id} targetUser={row.author_id} targetName={row.author_name} look="text" className="min-h-11 w-full justify-start px-2" />
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </header>
+
+      {mine && row.status !== 'published' && (
+        <div role="status" className="mt-2.5 rounded-[12px] border border-ink-300 bg-surface/70 px-3 py-2 text-sm text-ink-900">
+          {row.status === 'pending' && (
+            <span className="flex items-center justify-between gap-2">
+              <span>Haatmilao AI is checking this post. Only you can see it until it is checked.</span>
+              <button type="button" onClick={() => void recheck()} disabled={rechecking} aria-label="Check again" className="grid size-9 shrink-0 place-items-center rounded-[10px] hover:bg-ink-100">
+                <RotateCw size={16} className={rechecking ? 'animate-spin' : ''} aria-hidden />
+              </button>
+            </span>
+          )}
+          {row.status === 'rejected' && <span className="text-urgent">Not shown. {row.reject_reason}</span>}
+          {row.status === 'hidden' && <span>Hidden after reports. An admin will look at it.</span>}
+        </div>
+      )}
+
+      {row.body && (
+        <p className="mt-2.5 whitespace-pre-wrap break-words text-[16px] leading-6 text-ink-950">
+          <Linked text={row.body} />
+        </p>
+      )}
+
+      {row.media.length > 0 && (
+        <div className={`mt-2.5 grid gap-1.5 overflow-hidden rounded-[14px] ${row.media.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+          {row.media.map((m) =>
+            !urls[m.path] ? (
+              <div key={m.path} className="skeleton aspect-[4/3] w-full" aria-hidden />
+            ) : m.kind === 'video' ? (
+              <video key={m.path} src={urls[m.path]} controls playsInline preload="metadata" className="max-h-[420px] w-full rounded-[10px] bg-black object-contain" aria-label="Video in the post" />
+            ) : (
+              <img key={m.path} src={urls[m.path]} alt="Photo in the post" loading="lazy" className="max-h-[420px] w-full rounded-[10px] object-cover" />
+            ),
+          )}
+        </div>
+      )}
+
+      {row.status === 'published' && (
+        <>
+          {(total > 0 || row.comment_count > 0) && (
+            <p className="mt-2.5 flex items-center justify-between text-[13px] text-ink-700">
+              <span className="flex items-center gap-1.5">
+                {topKinds.map((r) => <r.icon key={r.kind} size={14} className="text-accent-strong" aria-label={r.label} />)}
+                {total > 0 && <span>{total}</span>}
+              </span>
+              {row.comment_count > 0 && <button type="button" onClick={() => setComments(true)} className="min-h-8 hover:underline">{row.comment_count} comment{row.comment_count === 1 ? '' : 's'}</button>}
+            </p>
+          )}
+          <div className="relative mt-2 grid grid-cols-2 gap-1.5 border-t border-ink-300/50 pt-2">
+            <div className="relative">
+              <button
+                type="button"
+                aria-pressed={Boolean(row.my_reaction)}
+                onClick={() => void pick(row.my_reaction ?? 'like')}
+                onContextMenu={(e) => (e.preventDefault(), setPicker(true))}
+                onPointerDown={() => (hold.current = setTimeout(() => setPicker(true), 450))}
+                onPointerUp={() => clearTimeout(hold.current)}
+                onPointerLeave={() => clearTimeout(hold.current)}
+                className={`flex h-11 w-full items-center justify-center gap-2 rounded-[10px] text-[15px] font-medium hover:bg-ink-100 ${row.my_reaction ? 'text-accent-strong' : 'text-ink-700'}`}
+              >
+                {mineReaction ? <mineReaction.icon size={18} aria-hidden /> : <ThumbsUp size={18} aria-hidden />}
+                {mineReaction?.label ?? 'Like'}
+              </button>
+              <button type="button" aria-label="Choose a reaction" aria-expanded={picker} onClick={() => setPicker((p) => !p)} className="absolute right-1 top-1 grid size-9 place-items-center rounded-[8px] text-xs text-ink-500">
+                <span aria-hidden>▾</span>
+              </button>
+              {picker && (
+                <div role="group" aria-label="Reactions" className="glass-strong absolute bottom-full left-0 z-10 mb-1 flex gap-1 rounded-[14px] p-1.5">
+                  {REACTIONS.map((r) => (
+                    <button key={r.kind} type="button" aria-label={r.label} title={r.label} onClick={() => void pick(r.kind)} className={`grid size-11 place-items-center rounded-[10px] hover:bg-ink-100 ${row.my_reaction === r.kind ? 'bg-accent-tint text-accent-strong' : 'text-ink-900'}`}>
+                      <r.icon size={20} aria-hidden />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <button type="button" aria-expanded={comments} onClick={() => setComments((c) => !c)} className="flex h-11 items-center justify-center gap-2 rounded-[10px] text-[15px] font-medium text-ink-700 hover:bg-ink-100">
+              <MessageCircle size={18} aria-hidden /> Comment
+            </button>
+          </div>
+          {comments && <Comments postId={row.id} postAuthor={row.author_id} me={me} onCount={(n) => setRow((r) => (r.comment_count === n ? r : { ...r, comment_count: n }))} />}
+        </>
+      )}
+      {error && <p role="alert" className="mt-2 text-sm text-urgent">{error}</p>}
+    </article>
+  )
+}

@@ -1,0 +1,138 @@
+// "What's on your mind?": write a post, add photos or one short video, choose who sees it. After posting, the
+// sheet shows the AI check: live, not allowed (with the reason), or still checking.
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Check, Clapperboard, ImagePlus, X } from 'lucide-react'
+import { AUDIENCES, MAX_FILES, createPost, fileProblem, type Audience, type PostResult } from '../../lib/feed'
+import { errorText } from '../../lib/supabase'
+import { Button } from '../ui'
+import { Sheet } from '../Sheet'
+
+export function Composer({ circle, circleName, me, onClose, onPosted }: { circle: string; circleName: string; me: string; onClose: () => void; onPosted: () => void }) {
+  const [text, setText] = useState('')
+  const [files, setFiles] = useState<File[]>([])
+  const [audience, setAudience] = useState<Audience>('community')
+  const [busy, setBusy] = useState('')
+  const [error, setError] = useState('')
+  const [result, setResult] = useState<PostResult | null>(null)
+  const pick = useRef<HTMLInputElement>(null)
+  const previews = useMemo(() => files.map((f) => ({ f, url: URL.createObjectURL(f) })), [files])
+  useEffect(() => () => previews.forEach((p) => URL.revokeObjectURL(p.url)), [previews])
+
+  async function add(list: FileList | null) {
+    setError('')
+    let have = files.some((f) => f.type.startsWith('video/'))
+    const next = [...files]
+    for (const f of Array.from(list ?? [])) {
+      if (next.length >= MAX_FILES) {
+        setError(`Up to ${MAX_FILES} files per post.`)
+        break
+      }
+      const bad = await fileProblem(f, have)
+      if (bad) {
+        setError(bad)
+        continue
+      }
+      if (f.type.startsWith('video/')) have = true
+      next.push(f)
+    }
+    setFiles(next)
+    if (pick.current) pick.current.value = ''
+  }
+
+  async function post() {
+    if (busy || (!text.trim() && files.length === 0)) return
+    setError('')
+    setBusy(files.length ? 'Uploading…' : 'Posting…')
+    try {
+      const r = await createPost({ circle, body: text, audience, files, me })
+      setResult(r)
+      onPosted()
+    } catch (e) {
+      setError(errorText(e))
+    }
+    setBusy('')
+  }
+
+  if (result)
+    return (
+      <Sheet title={result.status === 'published' ? 'Your post is live' : result.status === 'rejected' ? 'This post is not allowed' : 'Your post is being checked'} onClose={onClose}>
+        <div role="status" className="space-y-4">
+          <p className="text-[15px] leading-6 text-ink-900">
+            {result.status === 'published' && 'Haatmilao AI checked it. People who can see it will find it in the feed.'}
+            {result.status === 'rejected' && `${result.reason} You can see it in your feed, but nobody else can.`}
+            {result.status === 'pending' && 'The checker is busy. Only you can see the post until it passes. Open Home again in a minute and tap the refresh icon on your post.'}
+          </p>
+          <Button className="w-full" onClick={onClose}>
+            <Check size={18} aria-hidden /> Done
+          </Button>
+        </div>
+      </Sheet>
+    )
+
+  return (
+    <Sheet title="Create a post" subtitle={`In ${circleName}`} onClose={onClose}>
+      <div className="space-y-3">
+        <label className="block">
+          <span className="sr-only">What is on your mind?</span>
+          <textarea
+            autoFocus
+            value={text}
+            maxLength={2000}
+            onChange={(e) => setText(e.target.value)}
+            rows={4}
+            placeholder="What's on your mind?"
+            className="w-full resize-none rounded-[14px] border border-ink-300 bg-surface p-3 text-[16px] leading-6 text-ink-950 placeholder:text-ink-500"
+          />
+        </label>
+
+        {previews.length > 0 && (
+          <ul className="grid grid-cols-4 gap-2">
+            {previews.map((p, i) => (
+              <li key={p.url} className="relative aspect-square overflow-hidden rounded-[10px] bg-ink-100">
+                {p.f.type.startsWith('video/') ? (
+                  <span className="grid size-full place-items-center text-ink-700"><Clapperboard size={26} aria-label="Video" /></span>
+                ) : (
+                  <img src={p.url} alt="" className="size-full object-cover" />
+                )}
+                <button type="button" aria-label="Remove this file" onClick={() => setFiles(files.filter((_, j) => j !== i))} className="absolute right-1 top-1 grid size-8 place-items-center rounded-full bg-ink-950/70 text-paper">
+                  <X size={14} aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="flex items-center justify-between gap-2">
+          <input ref={pick} type="file" accept="image/*,video/mp4,video/webm" multiple hidden onChange={(e) => void add(e.target.files)} />
+          <Button kind="secondary" className="h-11! px-3! text-sm!" onClick={() => pick.current?.click()} disabled={files.length >= MAX_FILES}>
+            <ImagePlus size={18} aria-hidden /> Photo or video
+          </Button>
+          <span className="text-xs text-ink-700">{text.length}/2000</span>
+        </div>
+        <p className="text-xs leading-5 text-ink-700">Videos: one per post, up to 30 seconds and 10 MB.</p>
+
+        <fieldset>
+          <legend className="mb-1.5 text-[13px] font-medium text-ink-700">Who can see this?</legend>
+          <div className="space-y-1.5">
+            {AUDIENCES.map((a) => (
+              <button key={a.id} type="button" aria-pressed={audience === a.id} onClick={() => setAudience(a.id)} className={`flex min-h-12 w-full items-center gap-3 rounded-[12px] px-3 py-2 text-left ${audience === a.id ? 'bg-accent-tint text-accent-strong ring-1 ring-accent-strong/50' : 'glass-lite text-ink-900'}`}>
+                <a.icon size={18} aria-hidden className="shrink-0" />
+                <span className="min-w-0">
+                  <span className="block text-[15px] font-medium">{a.label}</span>
+                  <span className="block text-xs text-ink-700">{a.note}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <p className="rounded-[12px] bg-ink-100/60 px-3 py-2 text-xs leading-5 text-ink-700">
+          Haatmilao AI checks every post before others see it. Posts about community life, games, places, jobs, memes and news are welcome. Politics, abuse, nudity, violence, scams and other people&apos;s private details are not.
+        </p>
+        {error && <p role="alert" className="text-sm text-urgent">{error}</p>}
+        <Button className="w-full" busy={Boolean(busy)} disabled={!text.trim() && files.length === 0} onClick={() => void post()}>
+          {busy || 'Post'}
+        </Button>
+      </div>
+    </Sheet>
+  )
+}

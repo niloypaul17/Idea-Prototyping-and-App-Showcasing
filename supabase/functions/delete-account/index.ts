@@ -73,6 +73,13 @@ Deno.serve(withCors(async (req) => {
       }
     }
 
+    // feed photos and videos: <me>/<post>/<file>
+    const { data: feedPosts } = await admin.storage.from('feed-media').list(me, { limit: 1000 })
+    for (const f of feedPosts ?? []) {
+      const { data: files } = await admin.storage.from('feed-media').list(`${me}/${f.name}`, { limit: 100 })
+      if (files?.length) await admin.storage.from('feed-media').remove(files.map((x) => `${me}/${f.name}/${x.name}`))
+    }
+
     // the profile photo
     const { data: photos } = await admin.storage.from('avatars').list(me)
     if (photos?.length) await admin.storage.from('avatars').remove(photos.map((f) => `${me}/${f.name}`))

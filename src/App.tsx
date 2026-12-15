@@ -16,6 +16,7 @@ import { AUTH_HOLD } from './pages/Auth'
 import NotFound from './pages/NotFound'
 
 // Screens other than the first ones load on demand, so the app opens fast on mobile data.
+const FeedPost = lazy(() => import('./pages/FeedPost'))
 const Arcade = lazy(() => import('./pages/Arcade'))
 const ArcadeGame = lazy(() => import('./pages/ArcadeGame'))
 const ArcadeUpload = lazy(() => import('./pages/ArcadeUpload'))
@@ -134,6 +135,7 @@ export default function App() {
           <Route path="post/:id" element={<PostDetail />} />
           <Route path="route" element={<MyWay />} />
           <Route path="wallet" element={<Wallet />} />
+          <Route path="feed/:id" element={<FeedPost />} />
           <Route path="me" element={<Me />} />
           <Route path="profile" element={<Navigate to="/me" replace />} />
           <Route path="settings" element={<Settings />} />

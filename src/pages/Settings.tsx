@@ -391,12 +391,14 @@ function DownloadMyData() {
       if (r.error) throw new Error('That is not your password. Try again.')
       const id = session?.user.id
       if (!id) throw new Error('Sign in first.')
-      const [profile, priv, posts, comments, chats] = await Promise.all([
+      const [profile, priv, posts, comments, chats, feed, feedComments] = await Promise.all([
         supabase.from('profiles').select(PUBLIC_PROFILE).eq('id', id).maybeSingle(),
         supabase.from('profile_private').select('*').eq('user_id', id).maybeSingle(),
         supabase.from('posts').select('*').eq('requester_id', id),
         supabase.from('hub_comments').select('body, created_at').eq('user_id', id),
         supabase.from('application_messages').select('body, created_at').eq('sender_id', id),
+        supabase.from('feed_posts').select('body, audience, status, created_at').eq('author_id', id).neq('status', 'deleted'),
+        supabase.from('feed_comments').select('body, created_at').eq('author_id', id),
       ])
       const { makePdf } = await import('../lib/dataPdf')
       const show = (o: object | null | undefined) =>
@@ -414,6 +416,10 @@ function DownloadMyData() {
         ...(comments.data ?? []).map((c) => ({ text: `${new Date(c.created_at).toLocaleDateString()}: ${c.body}` })),
         { text: `My to-let chat messages (${chats.data?.length ?? 0})`, style: 'head' as const },
         ...(chats.data ?? []).map((c) => ({ text: `${new Date(c.created_at).toLocaleDateString()}: ${c.body}` })),
+        { text: `My feed posts (${feed.data?.length ?? 0})`, style: 'head' as const },
+        ...(feed.data ?? []).map((c) => ({ text: `${new Date(c.created_at).toLocaleDateString()} (${c.audience}, ${c.status}): ${c.body || '(photo or video)'}` })),
+        { text: `My feed comments (${feedComments.data?.length ?? 0})`, style: 'head' as const },
+        ...(feedComments.data ?? []).map((c) => ({ text: `${new Date(c.created_at).toLocaleDateString()}: ${c.body}` })),
         { text: 'Not included: tour chats (they are locked, and only your phone can read them) and other people\'s details.' },
       ]
       const blob = await makePdf(lines)

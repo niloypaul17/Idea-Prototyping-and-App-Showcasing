@@ -5,7 +5,7 @@ import { useSession } from '../hooks/useSession'
 import { useStreak } from '../hooks/useStreak'
 import { timeAgo } from '../lib/format'
 import { Card, EmptyState, PageHeader, Spinner } from '../components/ui'
-import { StreakHistoryCard } from '../components/StreakCard'
+import { StreakCard, StreakHistoryCard } from '../components/StreakCard'
 import { BadgeRow, KudosBoard, KudosCards, TrustCard, useKudos, useTrust } from '../components/KudosParts'
 import type { LedgerRow } from '../types'
 
@@ -68,6 +68,7 @@ export default function Wallet() {
           <KudosBoard circleId={circle?.id} />
         </Card>
 
+        <StreakCard />
         <StreakHistoryCard />
 
         <section>
