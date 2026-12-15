@@ -14,7 +14,7 @@ const EXT = /\.w(\d{1,3})$/
 export async function loadWallpaper(tourId: string, lock: TourLock): Promise<string | null> {
   const { data } = await supabase.storage
     .from('tour-files')
-    .list(tourId, { limit: 20, search: '.w', sortBy: { column: 'created_at', order: 'desc' } })
+    .list(tourId, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } }) // no `search`: it only matches the start of a name
   const file = (data ?? []).find((f) => EXT.test(f.name))
   if (!file) return null
   const version = Number(EXT.exec(file.name)![1])
@@ -37,7 +37,7 @@ export async function setWallpaper(tourId: string, lock: TourLock, file: File) {
 
 /** Remove the background (the files you or an admin may delete). */
 export async function clearWallpaper(tourId: string) {
-  const { data } = await supabase.storage.from('tour-files').list(tourId, { limit: 50, search: '.w' })
+  const { data } = await supabase.storage.from('tour-files').list(tourId, { limit: 100 })
   const names = (data ?? []).filter((f) => EXT.test(f.name)).map((f) => `${tourId}/${f.name}`)
   if (names.length) await supabase.storage.from('tour-files').remove(names)
   window.dispatchEvent(new Event(EVENT))

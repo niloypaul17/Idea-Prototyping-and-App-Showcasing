@@ -244,6 +244,7 @@ try {
   await pick.setFiles({ name: 'wall.png', mimeType: 'image/png', buffer: png })
   await pm.getByRole('button', { name: 'Change photo' }).waitFor({ timeout: 20000 }).catch(async (e) => {
     { const { data: ff, error: fe } = await mitu.storage.from('tour-files').list(tourId); console.log('  [files in tour folder]', JSON.stringify(ff?.map((f) => f.name)), fe?.message ?? '') }
+    { const r = await mitu.storage.from('tour-files').list(tourId, { limit: 20, search: '.w', sortBy: { column: 'created_at', order: 'desc' } }); console.log('  [search .w finds]', JSON.stringify(r.data?.map((f) => f.name)), r.error?.message ?? '') }
     console.log('  [photo page text]', (await pm.locator('section', { hasText: 'Chat photo' }).innerText()).replace(/\s+/g, ' '))
     throw e
   })
