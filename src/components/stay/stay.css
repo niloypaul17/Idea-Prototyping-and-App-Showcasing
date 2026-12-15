@@ -18,12 +18,6 @@
   place-items: start center;
   filter: drop-shadow(0 6px 6px color-mix(in srgb, #171717 35%, transparent));
 }
-.stay-pin .pin-body {
-  fill: #f4770b; /* more comfort */
-}
-.stay-pin[data-tier='saver'] .pin-body {
-  fill: #1d6fd8; /* save money: blue, so the two are told apart by more than red against green */
-}
 .stay-pin {
   transition: opacity 0.3s;
 }

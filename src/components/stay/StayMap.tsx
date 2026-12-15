@@ -7,13 +7,13 @@ import * as maplibregl from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url' // our own copy of the map worker (served from this site, so the content rules allow it)
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './stay.css'
+import { pinSvg } from './pins'
 import { tierOf, type Bounds, type Hotel } from '../../lib/hotels'
 
 maplibregl.setWorkerUrl(workerUrl)
 
 const STYLE = 'https://tiles.openfreemap.org/styles/liberty'
 const ZOOM_3D = 15
-const PIN = `<svg viewBox="0 0 36 36" aria-hidden="true"><path class="pin-body" d="M18 34C18 34 5 22.5 5 14a13 13 0 0 1 26 0c0 8.5-13 20-13 20Z" stroke="#171717" stroke-width="2"/><circle cx="18" cy="14" r="5" fill="#171717"/></svg>`
 
 export type StayMapProps = {
   centre: { lat: number; lng: number }
@@ -110,10 +110,10 @@ export function StayMap(p: StayMapProps) {
       el.type = 'button'
       el.className = 'stay-pin'
       el.dataset['3d'] = threeD.current ? '1' : '0'
-      el.dataset.tier = tierOf(h) // orange = more comfort, blue = save money (see stay.css)
+      el.dataset.tier = tierOf(h) // fades when the other price tab is chosen; the pin's colour and icon come from its kind (pins.tsx)
       el.setAttribute('aria-label', `${h.name}, ${h.kind}. Show details`)
       el.setAttribute('aria-pressed', 'false')
-      el.innerHTML = `${PIN}<span class="stay-pin-name"></span>`
+      el.innerHTML = `${pinSvg(h.kind)}<span class="stay-pin-name"></span>`
       el.querySelector('.stay-pin-name')!.textContent = h.name
       el.addEventListener('click', (e) => {
         e.stopPropagation()

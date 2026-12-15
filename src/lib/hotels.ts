@@ -14,6 +14,9 @@ export type Hotel = {
   website?: string
   address?: string
   amenities: string[]
+  email?: string
+  hours?: string // OpenStreetMap opening_hours, as written
+  rooms?: number
 }
 
 const KINDS: Record<string, string> = {
@@ -45,6 +48,25 @@ const safeUrl = (v: string | undefined) => {
   return /^https?:\/\/[^\s]+\.[^\s]+$/i.test(u) ? u : undefined
 }
 
+const amenitiesOf = (t: Record<string, string>) =>
+  [
+    t.internet_access === 'wlan' || t.internet_access === 'yes' ? 'Wi-Fi' : '',
+    t.air_conditioning === 'yes' ? 'Air conditioning' : '',
+    t.swimming_pool === 'yes' ? 'Pool' : '',
+    t.breakfast === 'yes' ? 'Breakfast' : '',
+    t.restaurant === 'yes' ? 'Restaurant' : '',
+    t.parking === 'yes' ? 'Parking' : '',
+  ].filter(Boolean)
+const extrasOf = (t: Record<string, string>) => {
+  const rooms = Number.parseInt(t.rooms ?? '', 10)
+  const email = clean(t.email ?? t['contact:email'], 80)
+  return {
+    email: email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : undefined,
+    hours: clean(t.opening_hours, 80),
+    rooms: rooms > 0 && rooms < 5000 ? rooms : undefined,
+  }
+}
+
 export function parseHotels(json: unknown): Hotel[] {
   const els = ((json as { elements?: OsmEl[] })?.elements ?? []) as OsmEl[]
   const out: Hotel[] = []
@@ -59,14 +81,7 @@ export function parseHotels(json: unknown): Hotel[] {
     if (seen.has(key)) continue
     seen.add(key)
     const stars = Number.parseInt(t.stars ?? '', 10)
-    const amenities = [
-      t.internet_access === 'wlan' || t.internet_access === 'yes' ? 'Wi-Fi' : '',
-      t.air_conditioning === 'yes' ? 'Air conditioning' : '',
-      t.swimming_pool === 'yes' ? 'Pool' : '',
-      t.breakfast === 'yes' ? 'Breakfast' : '',
-      t.restaurant === 'yes' ? 'Restaurant' : '',
-      t.parking === 'yes' ? 'Parking' : '',
-    ].filter(Boolean)
+    const amenities = amenitiesOf(t)
     const address = clean([t['addr:housenumber'], t['addr:street'], t['addr:city'] ?? t['addr:suburb']].filter(Boolean).join(', '), 120)
     out.push({
       id: `${e.type}${e.id}`,
@@ -79,6 +94,7 @@ export function parseHotels(json: unknown): Hotel[] {
       website: safeUrl(t.website ?? t['contact:website']),
       address,
       amenities,
+      ...extrasOf(t),
     })
   }
   return out
@@ -107,7 +123,8 @@ export function parseNominatim(rows: unknown): Hotel[] {
       stars: stars >= 1 && stars <= 5 ? stars : undefined,
       phone: clean(t.phone ?? t['contact:phone'], 30),
       website: safeUrl(t.website ?? t['contact:website']),
-      amenities: [],
+      amenities: amenitiesOf(t),
+      ...extrasOf(t),
     })
   }
   return out
@@ -126,6 +143,15 @@ export function bookingLinks(h: Hotel, area: string, s: Stay) {
     { site: 'Agoda', url: `https://www.agoda.com/search?textToSearch=${q(text)}&checkIn=${s.checkin}&los=${nights(s)}&adults=${s.guests}&rooms=1` },
     { site: 'Trip.com', url: `https://www.trip.com/hotels/list?keyword=${q(text)}&checkin=${s.checkin}&checkout=${s.checkout}&adult=${s.guests}` },
     { site: 'Google Hotels', url: `https://www.google.com/travel/search?q=${q(`${text} hotel`)}` },
+  ]
+}
+
+/** Where guests write reviews. OpenStreetMap has none, so we never show a rating we do not have: these open other sites. */
+export function reviewLinks(h: Hotel, area: string) {
+  const text = encodeURIComponent(`${h.name} ${area}`.trim())
+  return [
+    { site: 'Google Maps', url: `https://www.google.com/maps/search/?api=1&query=${text}` },
+    { site: 'Tripadvisor', url: `https://www.tripadvisor.com/Search?q=${text}` },
   ]
 }
 

@@ -28,7 +28,7 @@
     radial-gradient(120% 90% at 100% 0%, rgb(167 240 205 / 0.45), transparent 55%),
     linear-gradient(140deg, #0b6e4b 0%, #14935f 55%, #2bb077 100%);
   box-shadow:
-    0 14px 30px -14px rgb(20 147 95 / 0.65),
+    0 14px 30px -14px rgb(244 119 11 / 0.55),
     inset 0 1px 0 rgb(255 255 255 / 0.3);
   transition: transform 0.2s ease;
 }
