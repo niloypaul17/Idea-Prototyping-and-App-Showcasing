@@ -11,7 +11,7 @@ import { openAssistant } from '../components/Assistant'
 import { Button } from '../components/ui'
 import { currentPosition, searchPlace } from '../lib/geo'
 import { usePlaces } from '../lib/places'
-import { bookingLinks, fetchHotels, rankHotels, type Bounds, type Hotel, type Stay as StayDates } from '../lib/hotels'
+import { bookingLinks, fetchHotels, rankHotels, tierOf, type Bounds, type Hotel, type Stay as StayDates } from '../lib/hotels'
 
 const StayMap = lazy(() => import('../components/stay/StayMap').then((m) => ({ default: m.StayMap })))
 
@@ -47,7 +47,7 @@ export default function Stay() {
   const [threeD, setThreeD] = useState(false)
   const [note, setNote] = useState('')
   const [dropping, setDropping] = useState(false)
-  const [budget, setBudget] = useState<'saver' | 'comfort'>('saver')
+  const [tab, setTab] = useState<'all' | 'saver' | 'comfort'>('all') // which kind of stay is in focus
   const [view, setView] = useState<{ b: Bounds; c: LatLng } | null>(null)
   const [dates, setDates] = useState<StayDates>(() => {
     const from = params.get('from')
@@ -74,7 +74,8 @@ export default function Stay() {
     setStep('map')
   }, [])
 
-  const ranked = useMemo(() => (place ? rankHotels(hotels, place, budget) : []), [hotels, place, budget])
+  const ranked = useMemo(() => (place ? rankHotels(hotels, place, tab === 'comfort' ? 'comfort' : 'saver') : []), [hotels, place, tab])
+  const shown = useMemo(() => (tab === 'all' ? ranked : ranked.filter((h) => tierOf(h) === tab)), [ranked, tab])
   const chosen = hotels.find((h) => h.id === selected) ?? null
 
   // the 3D notice appears for a few seconds, and is read out (aria-live)
@@ -94,6 +95,7 @@ export default function Stay() {
             <StayMap
               centre={place}
               hotels={ranked}
+              focus={tab}
               selectedId={selected}
               dark={dark}
               onSelect={setSelected}
@@ -139,7 +141,7 @@ export default function Stay() {
           {chosen ? (
             <Details h={chosen} place={place.name} dates={dates} setDates={setDates} onClose={() => setSelected(null)} />
           ) : (
-            !dropping && <Picks list={ranked} budget={budget} setBudget={setBudget} onPick={setSelected} />
+            !dropping && <Picks list={shown} all={ranked.length} tab={tab} setTab={setTab} onPick={setSelected} />
           )}
         </div>
       )}
@@ -283,27 +285,33 @@ function expandTo(card: HTMLElement, change: () => void) {
 }
 
 // ---------- the picks ----------
-function Picks({ list, budget, setBudget, onPick }: { list: Hotel[]; budget: 'saver' | 'comfort'; setBudget: (b: 'saver' | 'comfort') => void; onPick: (id: string) => void }) {
+function Picks({ list, all, tab, setTab, onPick }: { list: Hotel[]; all: number; tab: 'all' | 'saver' | 'comfort'; setTab: (t: 'all' | 'saver' | 'comfort') => void; onPick: (id: string) => void }) {
   // the question typed into Haatmilao AI: the top places (names only, from OpenStreetMap) and what matters; under the 400 character limit
   const names = list.slice(0, 5).map((h) => h.name).join(', ')
-  const askAbout = `I am booking a stay${names ? ` and found: ${names}` : ''}. I care most about ${budget === 'saver' ? 'saving money' : 'comfort'}. Which should I look at first, and what should I check before booking?`.slice(0, 400)
+  const askAbout = `I am booking a stay${names ? ` and found: ${names}` : ''}. I care most about ${tab === 'saver' ? 'saving money' : tab === 'comfort' ? 'comfort' : 'a good balance of price and comfort'}. Which should I look at first, and what should I check before booking?`.slice(0, 400)
+  const TABS = [
+    { id: 'all', label: 'All', dot: '' },
+    { id: 'saver', label: 'Save money', dot: '#1d6fd8' },
+    { id: 'comfort', label: 'More comfort', dot: '#f4770b' },
+  ] as const
   return (
     <section aria-label="Hotels" className="glass-strong absolute inset-x-0 bottom-0 rounded-t-[20px] p-3" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
       <div className="flex items-center justify-between gap-2 px-1">
-        <p className="text-sm font-semibold text-ink-950">Haatmilao picks</p>
-        <div role="group" aria-label="What matters" className="flex gap-1 text-xs">
-          {(['saver', 'comfort'] as const).map((b) => (
-            <button key={b} type="button" aria-pressed={budget === b} onClick={() => setBudget(b)} className={`h-11 rounded-[10px] px-3 font-medium ${budget === b ? 'bg-accent text-on-accent' : 'text-ink-700'}`}>
-              {b === 'saver' ? 'Save money' : 'More comfort'}
-            </button>
-          ))}
-          <button type="button" aria-label="Ask Haatmilao AI for help choosing" onClick={() => openAssistant(askAbout)} className="grid h-11 w-11 place-items-center rounded-[10px] text-accent-strong">
-            <Sparkles size={16} />
+        <p className="text-sm font-semibold text-ink-950">Haatmilao picks <span className="font-normal text-ink-700">({list.length}{tab === 'all' ? '' : ` of ${all}`})</span></p>
+        <button type="button" aria-label="Ask Haatmilao AI for help choosing" onClick={() => openAssistant(askAbout)} className="grid h-11 w-11 place-items-center rounded-[10px] text-accent-strong">
+          <Sparkles size={16} />
+        </button>
+      </div>
+      <div role="group" aria-label="Kind of stay" className="flex gap-1 px-1 text-xs">
+        {TABS.map((t) => (
+          <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)} className={`flex h-11 items-center gap-1.5 rounded-[10px] px-3 font-medium ${tab === t.id ? 'bg-accent text-on-accent' : 'text-ink-700'}`}>
+            {t.dot && <span aria-hidden className="size-2.5 rounded-full ring-2 ring-white/70" style={{ background: t.dot }} />}
+            {t.label}
           </button>
-        </div>
+        ))}
       </div>
       {list.length === 0 ? (
-        <p className="px-1 py-4 text-sm text-ink-700">No hotels found in this area yet. Zoom out, move the map, then tap “Search this area”.</p>
+        <p className="px-1 py-4 text-sm text-ink-700">{all > 0 ? 'None of this kind in view. Tap All to see every place.' : 'No hotels found in this area yet. Zoom out, move the map, then tap “Search this area”.'}</p>
       ) : (
         <ul className="mt-2 flex snap-x gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
           {list.slice(0, 12).map((h) => (
@@ -328,7 +336,7 @@ function Picks({ list, budget, setBudget, onPick }: { list: Hotel[]; budget: 'sa
 function Details({ h, place, dates, setDates, onClose }: { h: Hotel; place: string; dates: StayDates; setDates: (d: StayDates) => void; onClose: () => void }) {
   const [copied, setCopied] = useState(false)
   const links = bookingLinks(h, place === 'Near you' || place === 'your pin' ? '' : place.split(',')[0], dates)
-  const field = 'h-11 w-full rounded-[10px] border border-ink-300 bg-surface px-2 text-[15px] text-ink-950'
+  const field = 'h-11 w-full min-w-0 rounded-[10px] border border-ink-300 bg-surface px-2 text-[15px] text-ink-950'
   return (
     <section role="dialog" aria-label={h.name} className="glass-strong shadow-tint absolute inset-x-0 bottom-0 max-h-[62svh] overflow-y-auto rounded-t-[20px] p-4" style={{ viewTransitionName: 'stay-card', paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
       <div className="flex items-start justify-between gap-3">
@@ -346,14 +354,14 @@ function Details({ h, place, dates, setDates, onClose }: { h: Hotel; place: stri
       {h.address && <p className="mt-2 text-sm text-ink-700">{h.address}</p>}
       {h.amenities.length > 0 && <p className="mt-1 text-sm text-ink-700">{h.amenities.join(' · ')}</p>}
 
-      <div className="mt-4 grid grid-cols-3 gap-2">
+      <div className="mt-4 grid grid-cols-2 gap-2">
         <label className="text-xs text-ink-700">Check in
           <input type="date" className={field} min={today()} value={dates.checkin} onChange={(e) => e.target.value && setDates({ ...dates, checkin: e.target.value, checkout: e.target.value >= dates.checkout ? plusDays(e.target.value, 1) : dates.checkout })} />
         </label>
         <label className="text-xs text-ink-700">Check out
           <input type="date" className={field} min={plusDays(dates.checkin, 1)} value={dates.checkout} onChange={(e) => e.target.value > dates.checkin && setDates({ ...dates, checkout: e.target.value })} />
         </label>
-        <label className="text-xs text-ink-700">Guests
+        <label className="col-span-2 text-xs text-ink-700">Guests
           <input type="number" inputMode="numeric" min={1} max={10} className={field} value={dates.guests} onChange={(e) => setDates({ ...dates, guests: Math.min(10, Math.max(1, Number(e.target.value) || 1)) })} />
         </label>
       </div>

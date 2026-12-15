@@ -137,6 +137,10 @@ const metres = (a: { lat: number; lng: number }, b: { lat: number; lng: number }
 }
 
 /** Best first. budget: a saver prefers simple places (hostel, guest house); otherwise stars, comforts and a close spot win. */
+/** Which kind of stay this is: "comfort" (4+ stars, a resort or well equipped) or "saver" (everything else, usually cheaper). */
+export type Tier = 'saver' | 'comfort'
+export const tierOf = (h: Hotel): Tier => ((h.stars ?? 0) >= 4 || h.kind === 'Resort' || h.amenities.length >= 3 ? 'comfort' : 'saver')
+
 export function rankHotels(list: Hotel[], centre: { lat: number; lng: number }, budget: 'saver' | 'comfort') {
   const score = (h: Hotel) => {
     const near = Math.max(0, 1 - metres(h, centre) / 3000) * 3

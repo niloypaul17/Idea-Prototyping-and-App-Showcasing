@@ -7,18 +7,20 @@ import * as maplibregl from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url' // our own copy of the map worker (served from this site, so the content rules allow it)
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './stay.css'
-import type { Bounds, Hotel } from '../../lib/hotels'
+import { tierOf, type Bounds, type Hotel } from '../../lib/hotels'
 
 maplibregl.setWorkerUrl(workerUrl)
 
 const STYLE = 'https://tiles.openfreemap.org/styles/liberty'
 const ZOOM_3D = 15
-const PIN = `<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 34C18 34 5 22.5 5 14a13 13 0 0 1 26 0c0 8.5-13 20-13 20Z" fill="#f4770b" stroke="#171717" stroke-width="2"/><circle cx="18" cy="14" r="5" fill="#171717"/></svg>`
+const PIN = `<svg viewBox="0 0 36 36" aria-hidden="true"><path class="pin-body" d="M18 34C18 34 5 22.5 5 14a13 13 0 0 1 26 0c0 8.5-13 20-13 20Z" stroke="#171717" stroke-width="2"/><circle cx="18" cy="14" r="5" fill="#171717"/></svg>`
 
 export type StayMapProps = {
   centre: { lat: number; lng: number }
   hotels: Hotel[]
   selectedId: string | null
+  /** which kind is in focus: the other kind's pins fade */
+  focus: 'all' | 'saver' | 'comfort'
   dark: boolean
   /** someone tapped a pin */
   onSelect: (id: string) => void
@@ -108,6 +110,7 @@ export function StayMap(p: StayMapProps) {
       el.type = 'button'
       el.className = 'stay-pin'
       el.dataset['3d'] = threeD.current ? '1' : '0'
+      el.dataset.tier = tierOf(h) // orange = more comfort, blue = save money (see stay.css)
       el.setAttribute('aria-label', `${h.name}, ${h.kind}. Show details`)
       el.setAttribute('aria-pressed', 'false')
       el.innerHTML = `${PIN}<span class="stay-pin-name"></span>`
@@ -119,6 +122,14 @@ export function StayMap(p: StayMapProps) {
       have.set(h.id, new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([h.lng, h.lat]).addTo(m))
     }
   }, [p.hotels])
+
+  // the other kind fades when one is picked
+  useEffect(() => {
+    markers.current.forEach((mk) => {
+      const el = mk.getElement()
+      el.dataset.dim = p.focus !== 'all' && el.dataset.tier !== p.focus ? '1' : '0'
+    })
+  }, [p.focus, p.hotels])
 
   // the chosen hotel: pin grows, camera flies down to a tilted view of it
   useEffect(() => {
