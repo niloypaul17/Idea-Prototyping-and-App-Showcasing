@@ -8,12 +8,12 @@ const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.pr
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : NaN)
 
 export default async function handler(
-  req: { method?: string; body?: unknown },
+  req: { method?: string; query?: Record<string, string | string[] | undefined> },
   res: { status: (n: number) => { json: (b: unknown) => void }; setHeader: (k: string, v: string) => void },
 ) {
-  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
-  const b = (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body ?? {})) as Record<string, unknown>
-  const box: Bounds = { south: num(b.south), west: num(b.west), north: num(b.north), east: num(b.east) }
+  if (req.method !== 'GET') return res.status(405).json({ error: 'GET only' })
+  const q = req.query ?? {}
+  const box: Bounds = { south: num(Number(q.south)), west: num(Number(q.west)), north: num(Number(q.north)), east: num(Number(q.east)) }
   const ok =
     Object.values(box).every(Number.isFinite) &&
     box.south < box.north && box.west < box.east &&

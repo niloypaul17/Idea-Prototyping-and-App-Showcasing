@@ -150,8 +150,12 @@ export function rankHotels(list: Hotel[], centre: { lat: number; lng: number }, 
 // ---------- cache (24 h) so the free service is asked once per area ----------
 export const cacheKey = (b: Bounds) => `hm-hotels:${[b.south, b.west, b.north, b.east].map((n) => n.toFixed(2)).join(',')}`
 
-/** Ask our own /api/hotels (it asks Overpass for us). Throws a readable error. */
-export async function fetchHotels(b: Bounds, signal?: AbortSignal): Promise<Hotel[]> {
+/** Ask our own /api/hotels (it asks OpenStreetMap for us). Throws a readable error. */
+export async function fetchHotels(area: Bounds, signal?: AbortSignal): Promise<Hotel[]> {
+  // snap the box to a 0.02 degree grid (about 2 km): the same town asks the same question, so the CDN and the
+  // phone's cache answer repeats and the free OpenStreetMap services are asked once a day per area
+  const g = 0.02
+  const b: Bounds = { south: Math.floor(area.south / g) * g, west: Math.floor(area.west / g) * g, north: Math.ceil(area.north / g) * g, east: Math.ceil(area.east / g) * g }
   const key = cacheKey(b)
   try {
     const hit = JSON.parse(localStorage.getItem(key) ?? 'null') as { at: number; hotels: Hotel[] } | null
@@ -159,7 +163,8 @@ export async function fetchHotels(b: Bounds, signal?: AbortSignal): Promise<Hote
   } catch {
     /* no cache */
   }
-  const res = await fetch('/api/hotels', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b), signal })
+  const qs = new URLSearchParams(Object.entries(b).map(([k, v]) => [k, v.toFixed(2)]))
+  const res = await fetch(`/api/hotels?${qs}`, { signal }) // GET, so Vercel's CDN can cache the answer
   const body = (await res.json().catch(() => ({}))) as { hotels?: Hotel[]; error?: string }
   if (!res.ok || !body.hotels) throw new Error(body.error ?? 'The hotel list is busy right now. Try again in a minute.')
   try {

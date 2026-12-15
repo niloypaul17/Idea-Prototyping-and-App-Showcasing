@@ -27,6 +27,9 @@ export function getAccent(): AccentId {
 
 /** Put the accent on <html>; orange = no attribute (the default colours). */
 export function applyAccent(v: string | null | undefined) {
+  // shortcut: 'green' used to be the default for everyone, so it means orange until migration 20261224090000_theme_orange_default
+  // is applied; remove this line (and the one in public/boot-theme.js) after that, so an explicit green choice survives
+  if (v === 'green' && !localStorage.getItem('hm-accent-v2')) v = 'orange'
   if (!isAccent(v)) return
   const html = document.documentElement
   if (v === 'orange') delete html.dataset.accent
@@ -40,6 +43,7 @@ export function applyAccent(v: string | null | undefined) {
 
 /** Change it now (with a soft cross-fade) and save it on the account. */
 export async function chooseAccent(v: AccentId) {
+  localStorage.setItem('hm-accent-v2', '1') // an explicit choice: from now on green really means green
   const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown }
   if (doc.startViewTransition) doc.startViewTransition(() => applyAccent(v))
   else applyAccent(v)

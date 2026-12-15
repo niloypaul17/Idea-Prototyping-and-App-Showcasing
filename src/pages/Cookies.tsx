@@ -16,6 +16,7 @@ export default function Cookies() {
         <li>Your choices: light or dark mode, colour, chosen community, closed notices, photo quality (HD or SD) in tour chats.</li>
         <li>Chat key: a lock key made on your phone for tour chats. It never leaves the device, and the server only gets its public half.</li>
         <li>Short-lived notes for this visit only (cleared when you close the tab): where to go after sign-in, that a sign-in code was sent, that the app reloaded once for an update.</li>
+        <li>Hotel search: the hotels found for an area on the Stay map are kept for 24 hours on your phone so the same search is not asked twice.</li>
         <li>Offline copy: the app files and map pictures, so the app opens fast and works with a weak connection.</li>
       </Part>
 

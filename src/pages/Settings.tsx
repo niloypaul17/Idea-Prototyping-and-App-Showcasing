@@ -394,7 +394,7 @@ function DownloadMyData() {
       const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }))
       const a = Object.assign(document.createElement('a'), { href: url, download: 'haatmilao-my-data.json' })
       a.click()
-      URL.revokeObjectURL(url)
+      setTimeout(() => URL.revokeObjectURL(url), 10_000) // Safari can cancel the download if it is revoked at once
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not make the file.')
     }
@@ -403,7 +403,7 @@ function DownloadMyData() {
   return (
     <div>
       <button onClick={() => void download()} disabled={busy} className="text-sm font-medium text-ink-900 underline underline-offset-4 disabled:opacity-50">
-        {busy ? 'Making the file…' : 'Download my data'}
+        {busy ? 'Making the file…' : 'Download my data (profile, details, requests)'}
       </button>
       {error && <p role="alert" className="mt-1 text-xs text-urgent">{error}</p>}
     </div>

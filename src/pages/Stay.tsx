@@ -2,13 +2,14 @@
 // tour's place and dates) or on its own. Steps: ask where -> a loading screen while hotels are found ->
 // the map (flat, 3D when you zoom in) with pins and a list of picks -> tap a pin for details and booking links.
 // Real hotels come from OpenStreetMap; prices and deals live on the booking sites, so we only link to them.
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { ArrowLeft, ExternalLink, LocateFixed, MapPin, Phone, Search, Sparkles, Star, X } from 'lucide-react'
 import { LogoAssemble } from '../components/LogoAssemble'
 import { openAssistant } from '../components/Assistant'
 import { Button } from '../components/ui'
 import { currentPosition, searchPlace } from '../lib/geo'
+import { usePlaces } from '../lib/places'
 import { bookingLinks, fetchHotels, rankHotels, type Bounds, type Hotel, type Stay as StayDates } from '../lib/hotels'
 
 const StayMap = lazy(() => import('../components/stay/StayMap').then((m) => ({ default: m.StayMap })))
@@ -150,17 +151,34 @@ function Ask({ fromTour, onGo, onPin, onBack }: { fromTour: { name: string; lat:
   const [options, setOptions] = useState<{ label: string; point: LatLng }[]>([])
   const [active, setActive] = useState(-1)
   const [msg, setMsg] = useState('')
-  const timer = useRef(0)
-
+  
+  // suggestions while typing come from our own list of Bangladesh places (no outside call per key press: the free
+  // OpenStreetMap search forbids that). A full search runs only when you press Enter or tap "Search the map for ...".
+  const places = usePlaces()
   function type(v: string) {
     setText(v)
     setActive(-1)
-    window.clearTimeout(timer.current)
-    if (v.trim().length < 3) return setOptions([])
-    // wait for a pause in typing: the free search service allows about one question a second
-    timer.current = window.setTimeout(() => {
-      searchPlace(v).then(setOptions).catch(() => setMsg('Place search is not answering. Try again.'))
-    }, 450)
+    setMsg('')
+    const q = v.trim().toLowerCase()
+    setOptions(
+      q.length < 2
+        ? []
+        : places
+            .filter((p) => p.name.toLowerCase().includes(q))
+            .slice(0, 6)
+            .map((p) => ({ label: p.name, point: { lat: p.lat, lng: p.lng } })),
+    )
+  }
+  async function searchMap() {
+    setMsg('')
+    try {
+      const found = await searchPlace(text)
+      if (found.length === 0) setMsg('Nothing found. Try another spelling, or drop a pin on the map.')
+      else if (found.length === 1) go(found[0])
+      else setOptions(found)
+    } catch {
+      setMsg('Place search is not answering. Try again, or drop a pin.')
+    }
   }
   const go = (o: { label: string; point: LatLng }) => onGo({ name: o.label, ...o.point })
 
@@ -187,7 +205,7 @@ function Ask({ fromTour, onGo, onPin, onBack }: { fromTour: { name: string; lat:
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown') (e.preventDefault(), setActive((a) => Math.min(options.length - 1, a + 1)))
             else if (e.key === 'ArrowUp') (e.preventDefault(), setActive((a) => Math.max(0, a - 1)))
-            else if (e.key === 'Enter' && options[Math.max(0, active)]) go(options[Math.max(0, active)])
+            else if (e.key === 'Enter') (e.preventDefault(), active >= 0 && options[active] ? go(options[active]) : text.trim().length >= 3 ? void searchMap() : options[0] && go(options[0]))
             else if (e.key === 'Escape') setOptions([])
           }}
           placeholder="Cox's Bazar, Sylhet, Sajek…"
@@ -206,6 +224,11 @@ function Ask({ fromTour, onGo, onPin, onBack }: { fromTour: { name: string; lat:
         )}
       </div>
 
+      {text.trim().length >= 3 && (
+        <Button kind="secondary" className="mt-2 w-full" onClick={() => void searchMap()}>
+          <Search size={18} /> Search the map for “{text.trim().slice(0, 30)}”
+        </Button>
+      )}
       <div className="mt-4 grid gap-2">
         {fromTour && (
           <Button onClick={() => onGo(fromTour)}>

@@ -17,7 +17,7 @@ export const MAX_REPLY = 600
 export const MAX_DRAFT = 300
 
 export const MAX_POST = 500
-export const ROUTES = ['/', '/nearby', '/route', '/new', '/wallet', '/me', '/about', '/opportunities', '/history', '/spare', '/tours', '/settings', '/active', '/scan', '/games', '/notifications', '/contact', '/privacy', '/terms'] as const
+export const ROUTES = ['/', '/nearby', '/route', '/new', '/wallet', '/me', '/about', '/opportunities', '/history', '/spare', '/tours', '/stay', '/settings', '/active', '/scan', '/games', '/notifications', '/contact', '/privacy', '/terms'] as const
 export type Route = (typeof ROUTES)[number]
 export type Action =
   | { type: 'navigate'; to: string } // a Route, or /tours/<one of the person's tours>
