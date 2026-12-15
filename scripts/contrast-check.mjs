@@ -3,8 +3,8 @@
 const L = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] }
 const cr = (a, b) => { const [x, y] = [L(a), L(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
 const sets = {
-  light: { paper: '#faf8f3', surface: '#ffffff', ink950: '#08090b', ink900: '#14161a', ink700: '#43464b', ink500: '#666a70', ink300: '#c9cac4', accent: '#cdf22b', strong: '#3f5200', onAccent: '#08090b', tint: '#f1facb', focus: '#08090b', urgent: '#b3261e', pin: '#5f7a00' },
-  dark: { paper: '#0b1325', surface: '#131d35', ink950: '#f7f9f8', ink900: '#e8efec', ink700: '#bcc9c3', ink500: '#8e9f98', ink300: '#3a4663', accent: '#f2b53a', strong: '#a9cdbe', onAccent: '#0b1325', tint: '#16283a', focus: '#a9cdbe', urgent: '#ff453a', pin: '#5f7a00' },
+  light: { paper: '#faf8f3', surface: '#ffffff', ink950: '#08090b', ink900: '#14161a', ink700: '#43464b', ink500: '#666a70', ink300: '#c9cac4', accent: '#a8cf63', strong: '#2f4a12', onAccent: '#08090b', tint: '#eaf3d2', focus: '#08090b', urgent: '#b3261e', pin: '#4f7a1a' },
+  dark: { paper: '#0b1325', surface: '#131d35', ink950: '#f7f9f8', ink900: '#e8efec', ink700: '#bcc9c3', ink500: '#8e9f98', ink300: '#3a4663', accent: '#f2b53a', strong: '#a9cdbe', onAccent: '#0b1325', tint: '#16283a', focus: '#a9cdbe', urgent: '#ff453a', pin: '#4f7a1a' },
 }
 let bad = 0
 for (const [n, t] of Object.entries(sets)) {
@@ -20,5 +20,5 @@ for (const [n, t] of Object.entries(sets)) {
   for (const [l, a, b, min] of rows) { const r = cr(a, b); if (r < min) bad++; console.log(`${n.padEnd(5)} ${l.padEnd(28)} ${r.toFixed(2)} ${r >= min ? 'ok' : 'FAIL (needs ' + min + ')'}`) }
 }
 // lime is a fill, never text: show why
-console.log(`note  lime on ivory ${cr('#cdf22b', '#faf8f3').toFixed(2)} (so lime is never used as text or a lone indicator)`)
+console.log(`note  sage on ivory ${cr('#a8cf63', '#faf8f3').toFixed(2)} (so lime is never used as text or a lone indicator)`)
 process.exit(bad ? 1 : 0)

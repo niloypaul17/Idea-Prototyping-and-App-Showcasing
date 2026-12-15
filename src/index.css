@@ -9,7 +9,7 @@
   --font-sans: 'Inter Tight Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
-  /* Light palette: Soft Ivory page, Midnight Black ink, Neon Lime accent.
+  /* Light palette: Soft Ivory page, Midnight Black ink, Soft Sage accent.
      Lime is a FILL colour (buttons, selected tabs, switches); it carries midnight-black text (15:1) and is never
      used as text, icon or line on ivory (1.2:1). Anything that needs a readable accent uses --color-accent-strong,
      a dark olive (8:1 on ivory). */
@@ -23,10 +23,10 @@
   /* card / field surface: white on the ivory page, a step above indigo in dark mode */
   --color-surface: #ffffff;
 
-  --color-accent: #cdf22b; /* neon lime: fills only */
-  --color-accent-strong: #3f5200; /* dark olive: accent text, icons, links, stars */
-  --color-accent-tint: #f1facb;
-  --color-brand: #cdf22b;
+  --color-accent: #a8cf63; /* soft sage green (owner changed from neon lime, 15 Dec): fills only */
+  --color-accent-strong: #2f4a12; /* dark olive: accent text, icons, links, stars */
+  --color-accent-tint: #eaf3d2;
+  --color-brand: #a8cf63;
   --color-on-accent: #08090b;
   --color-focus: #08090b; /* keyboard focus ring: never lime */
 
@@ -43,9 +43,9 @@
   --bd-fill: rgb(255 255 255 / 0.75);
   --bd-dim: 0.3; /* in-app backdrop strength (owner, 6 Dec: calmer shapes inside the app) */
   --hand-dark: #08090b; /* the hand in the logo animation (light in dark mode) */
-  --brand-lo: #a9c91a; /* deeper and lighter steps of the brand colour, for gradients */
-  --brand-hi: #e4fa7a;
-  --feature-from: #1f2a06; /* bright banners (Jobs cards, Games) are midnight with a lime glow; white text stays 15:1 */
+  --brand-lo: #86b243; /* deeper and lighter steps of the brand colour, for gradients */
+  --brand-hi: #cae394;
+  --feature-from: #14220c; /* bright banners (Jobs cards, Games) are midnight with a lime glow; white text stays 15:1 */
   --feature-to: #08090b;
 }
 
@@ -360,10 +360,10 @@ html[data-theme='dark'],
   --color-ink-100: #e9e7df;
   --color-paper: #faf8f3;
   --color-surface: #ffffff;
-  --color-accent: #cdf22b;
-  --color-accent-strong: #3f5200;
-  --color-accent-tint: #f1facb;
-  --color-brand: #cdf22b;
+  --color-accent: #a8cf63;
+  --color-accent-strong: #2f4a12;
+  --color-accent-tint: #eaf3d2;
+  --color-brand: #a8cf63;
   --color-on-accent: #08090b;
   --color-focus: #08090b;
   --color-urgent: #b3261e;
@@ -373,9 +373,9 @@ html[data-theme='dark'],
   --bd-fill: rgb(255 255 255 / 0.75);
   --bd-dim: 0.3;
   --hand-dark: #08090b;
-  --brand-lo: #a9c91a;
-  --brand-hi: #e4fa7a;
-  --feature-from: #1f2a06;
+  --brand-lo: #86b243;
+  --brand-hi: #cae394;
+  --feature-from: #14220c;
   --feature-to: #08090b;
   color-scheme: light;
 }

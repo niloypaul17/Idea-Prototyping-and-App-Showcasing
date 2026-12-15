@@ -7,7 +7,7 @@ import { Button } from '../components/ui'
 import type { RushPuzzle } from '../../supabase/functions/_shared/games/relay-rush.ts'
 import type { ScreenProps } from './types'
 
-const RIDER_COLORS = ['#5f7a00', '#0f766e', '#b3601a', '#0a7bbd', '#c2367a', '#3f4a8a']
+const RIDER_COLORS = ['#4f7a1a', '#0f766e', '#b3601a', '#0a7bbd', '#c2367a', '#3f4a8a']
 const MAX = 4
 
 export default function RelayRush({ puzzle, onDone, busy }: ScreenProps<RushPuzzle, number[]>) {

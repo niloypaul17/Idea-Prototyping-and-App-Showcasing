@@ -18,28 +18,28 @@ const postIcon = (urgent: boolean, selected: boolean) =>
     className: '',
     iconSize: [22, 22],
     iconAnchor: [11, 11],
-    html: `<span style="display:block;width:22px;height:22px;border-radius:999px;background:${urgent ? '#b3261e' : '#262521'};border:3px solid ${selected ? '#cdf22b' : '#fff'};outline:${selected ? '2px solid #08090b' : 'none'};box-shadow:0 1px 3px rgba(0,0,0,.25)"></span>`,
+    html: `<span style="display:block;width:22px;height:22px;border-radius:999px;background:${urgent ? '#b3261e' : '#262521'};border:3px solid ${selected ? '#a8cf63' : '#fff'};outline:${selected ? '2px solid #08090b' : 'none'};box-shadow:0 1px 3px rgba(0,0,0,.25)"></span>`,
   })
 
 const meIcon = L.divIcon({
   className: '',
   iconSize: [18, 18],
   iconAnchor: [9, 9],
-  html: '<span style="display:block;width:18px;height:18px;border-radius:999px;background:#cdf22b;border:3px solid #08090b;box-shadow:0 0 0 6px rgba(205,242,43,.35)"></span>',
+  html: '<span style="display:block;width:18px;height:18px;border-radius:999px;background:#a8cf63;border:3px solid #08090b;box-shadow:0 0 0 6px rgba(168,207,99,.35)"></span>',
 })
 
 const pinIcon = L.divIcon({
   className: '',
   iconSize: [26, 26],
   iconAnchor: [13, 13],
-  html: '<span style="display:block;width:26px;height:26px;border-radius:999px;background:#cdf22b;border:4px solid #08090b;box-shadow:0 1px 4px rgba(0,0,0,.3)"></span>',
+  html: '<span style="display:block;width:26px;height:26px;border-radius:999px;background:#a8cf63;border:4px solid #08090b;box-shadow:0 1px 4px rgba(0,0,0,.3)"></span>',
 })
 
 const endIcon = L.divIcon({
   className: '',
   iconSize: [12, 12],
   iconAnchor: [6, 6],
-  html: '<span style="display:block;width:12px;height:12px;border-radius:999px;background:#5f7a00"></span>',
+  html: '<span style="display:block;width:12px;height:12px;border-radius:999px;background:#4f7a1a"></span>',
 })
 
 function FollowCenter({ center, zoom }: { center: LatLng; zoom: number }) {
@@ -139,7 +139,7 @@ export function MapView({
               [route.from.lat, route.from.lng],
               [route.to.lat, route.to.lng],
             ]}
-            pathOptions={{ color: '#5f7a00', weight: 4, dashArray: '2 10', lineCap: 'round' }}
+            pathOptions={{ color: '#4f7a1a', weight: 4, dashArray: '2 10', lineCap: 'round' }}
           />
           <Marker position={[route.to.lat, route.to.lng]} icon={endIcon} />
         </>

@@ -4,7 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 
 const svg = readFileSync('public/favicon.svg', 'utf8') // public/favicon.svg is the source: midnight tile, lime mark
-const mark = svg.match(/<g fill="#cdf22b"[\s\S]*<\/g>/)[0]
+const mark = svg.match(/<g fill="#a8cf63"[\s\S]*<\/g>/)[0]
 const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe']
 const browser = await chromium.launch({ executablePath: chrome.find((p) => existsSync(p)) ?? chrome[0] })
 // size, how much of the tile the mark fills (maskable icons keep the mark inside the safe zone), rounded corners or full bleed

@@ -75,8 +75,8 @@ function WeekRing({ count }: { count: number }) {
   const c = 2 * Math.PI * r
   const done = Math.min(count, WEEKLY_DAYS) / WEEKLY_DAYS
   return (
-    <div className="relative size-16 shrink-0" aria-hidden>
-      <svg viewBox="0 0 64 64" className="size-16 -rotate-90">
+    <div className="relative size-[84px] shrink-0" aria-hidden>
+      <svg viewBox="0 0 64 64" className="size-[84px] -rotate-90">
         <circle cx="32" cy="32" r={r} fill="none" strokeWidth="6" className="stroke-ink-100" />
         <circle
           cx="32"
