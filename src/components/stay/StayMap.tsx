@@ -59,18 +59,26 @@ export function StayMap(p: StayMapProps) {
     me.setAttribute('aria-label', 'The place you searched')
     new maplibregl.Marker({ element: me }).setLngLat([p.centre.lng, p.centre.lat]).addTo(m)
 
+    // the notice and labels follow the zoom; the tilt waits for the zoom to finish, because a tilt started in the
+    // middle of a wheel or pinch zoom is cancelled by it
     const settle = () => {
       const z = m.getZoom()
       const want = z >= ZOOM_3D
       box.current?.setAttribute('data-labels', z >= 15.8 ? '1' : '0')
       if (want !== threeD.current) {
         threeD.current = want
-        m.easeTo({ pitch: want ? 68 : 0, bearing: want ? (m.getBearing() || -28) : 0, duration: 1500, easing: (x) => 1 - Math.pow(1 - x, 3) }) // a side-on view, like looking down a street
         live.current.onThreeD(want)
         markers.current.forEach((mk) => mk.getElement().setAttribute('data-3d', want ? '1' : '0'))
       }
     }
+    const tilt = () => {
+      settle()
+      const want = threeD.current
+      if (want && m.getPitch() < 55) m.easeTo({ pitch: 68, bearing: m.getBearing() || -28, duration: 1500, easing: (x) => 1 - Math.pow(1 - x, 3) }) // side-on, like looking down a street
+      else if (!want && m.getPitch() > 0) m.easeTo({ pitch: 0, bearing: 0, duration: 1100 })
+    }
     m.on('zoom', settle)
+    m.on('zoomend', tilt)
     m.on('moveend', () => {
       const b = m.getBounds()
       const c = m.getCenter()
