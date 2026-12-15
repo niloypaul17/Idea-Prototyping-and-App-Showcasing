@@ -112,7 +112,7 @@ export function WayStats() {
                     }`}
                     style={{ height: grown ? `${Math.max(d > 0 ? 8 : 4, (d / top) * 100)}%` : '4%', transitionDelay: `${i * 45}ms` }}
                   />
-                  <span className={`text-[11px] ${i === 6 ? 'font-semibold text-ink-950' : 'text-ink-500'}`}>{dayLetter(i)}</span>
+                  <span className={`text-[12px] ${i === 6 ? 'font-semibold text-ink-950' : 'text-ink-500'}`}>{dayLetter(i)}</span>
                 </div>
               ))}
             </div>

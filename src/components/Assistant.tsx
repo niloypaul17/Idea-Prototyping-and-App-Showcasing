@@ -296,7 +296,7 @@ export function Assistant() {
                           )}
                       {i !== typing && t.action?.type === 'draft_request' && (
                         <div className="ai-bubble ai-bubble-ai mt-1.5">
-                          <p className="text-[11px] font-medium text-ink-500">Draft request</p>
+                          <p className="text-[12px] font-medium text-ink-500">Draft request</p>
                           <p className="mt-0.5">{t.action.text}</p>
                           <button
                             onClick={() =>
@@ -312,7 +312,7 @@ export function Assistant() {
                       )}
                       {i !== typing && t.action?.type === 'post_tour' && (
                         <div className="ai-bubble ai-bubble-ai mt-1.5">
-                          <p className="text-[11px] font-medium text-ink-500">For your tour group</p>
+                          <p className="text-[12px] font-medium text-ink-500">For your tour group</p>
                           <p className="mt-0.5 whitespace-pre-line">{t.action.text}</p>
                           {t.posted ? (
                             <p className="mt-1.5 flex items-center gap-1 text-[13px] font-medium text-accent-strong">

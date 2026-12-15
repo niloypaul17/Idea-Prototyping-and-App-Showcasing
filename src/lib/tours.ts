@@ -62,7 +62,9 @@ export function tourPhase(start: string, end: string, today: string): 'upcoming'
 }
 
 /** The link friends open to join a tour. */
-export const inviteLink = (origin: string, code: string) => `${origin}/tours/join/${code}`
+/** The invite link. With a secret the new member can read the old chat at once (src/lib/inviteKey.ts). */
+export const inviteLink = (origin: string, code: string, secret = '') =>
+  `${origin}/tours/join/${code}${secret ? `#k=${secret}` : ''}`
 
 /** Today's date in Dhaka as 'YYYY-MM-DD' (the dates the database compares against). */
 export const dhakaToday = () =>

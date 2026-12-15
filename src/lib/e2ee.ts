@@ -8,6 +8,10 @@
 //   message      "e2e1:<version>:<iv>:<locked JSON>"   JSON = { t: text, n?: file name }
 //   file         the file bytes locked with the same tour key: <iv (12 bytes)><locked bytes>
 import { supabase } from './supabase'
+import { lockSecretWithKey, lockWithSecret, newInviteSecret, unlockSecretWithKey, unlockWithSecret } from './inviteKey'
+
+/** Where the join page leaves the invite secret for this tour until the chat has used it (this tab only). */
+export const inviteStoreKey = (tourId: string) => `hm-invite-${tourId}`
 
 const enc = new TextEncoder()
 const dec = new TextDecoder()
@@ -120,6 +124,8 @@ export type TourLock = {
   decryptFile: (data: Blob, body: string) => Promise<Blob | null>
   /** share keys with members' devices that lack them; make a new key when someone left */
   sync: () => Promise<void>
+  /** the secret for the invite link (made the first time); '' while this phone has no key yet */
+  inviteSecret: () => Promise<string>
 }
 
 export function isLocked(body: string) {
@@ -213,9 +219,60 @@ export async function openTour(tourId: string, userId: string): Promise<TourLock
     await shareMissing()
   }
 
+  /** Joined with a link that carried the invite secret: open the locked keys now, so history reads at once. */
+  async function redeemInvite() {
+    const secret = sessionStorage.getItem(inviteStoreKey(tourId))
+    if (!secret) return
+    const { data } = await supabase.from('tour_invite_keys').select('version, wrapped').eq('tour_id', tourId)
+    const rows: { version: number; device_id: string; wrapped: string }[] = []
+    for (const r of data ?? []) {
+      try {
+        const k = await unlockWithSecret(secret, r.wrapped)
+        keys.set(r.version, k)
+        rows.push({ version: r.version, device_id: device.id, wrapped: await wrapFor(device, device.publicKey, k) })
+      } catch {
+        /* a link from before someone left: those keys are gone, the normal key sharing takes over */
+      }
+    }
+    if (rows.length) await supabase.rpc('share_tour_key', { p_tour: tourId, p_by: device.id, p_rows: rows })
+    if (rows.length || !data?.length) sessionStorage.removeItem(inviteStoreKey(tourId))
+  }
+
+  async function inviteSecret(): Promise<string> {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const { data: t } = await supabase.from('tours').select('invite_secret_enc, invite_secret_version').eq('id', tourId).single()
+      let secret = ''
+      let enc: string = t?.invite_secret_enc ?? ''
+      if (enc && t?.invite_secret_version != null && keys.has(t.invite_secret_version)) {
+        try {
+          secret = await unlockSecretWithKey(keys.get(t.invite_secret_version)!, enc)
+        } catch {
+          return ''
+        }
+      } else if (enc) return '' // made by a key this phone does not hold yet
+      else {
+        if (current === null) return ''
+        secret = newInviteSecret()
+        enc = await lockSecretWithKey(secret, keys.get(current)!)
+      }
+      const rows: { version: number; wrapped: string }[] = []
+      for (const [version, k] of keys) rows.push({ version, wrapped: await lockWithSecret(secret, k) })
+      const { data: ok } = await supabase.rpc('set_tour_invite', {
+        p_tour: tourId,
+        p_version: t?.invite_secret_version ?? current,
+        p_secret_enc: enc,
+        p_rows: rows,
+      })
+      if (ok) return secret
+    }
+    return ''
+  }
+
+  await redeemInvite()
   await sync()
 
   const lock: TourLock = {
+    inviteSecret,
     get version() {
       return current
     },

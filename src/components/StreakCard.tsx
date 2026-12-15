@@ -50,7 +50,7 @@ export function StreakCard() {
           {s.week.map((d, i) => (
             <li
               key={d.date}
-              className={`flex size-6 items-center justify-center rounded-full text-[11px] font-medium ${
+              className={`flex size-6 items-center justify-center rounded-full text-[12px] font-medium ${
                 d.active
                   ? 'bg-accent text-on-accent'
                   : d.isToday
@@ -94,7 +94,7 @@ function WeekRing({ count }: { count: number }) {
         <span className="text-[17px] font-semibold tabular-nums text-ink-950">
           {Math.min(count, WEEKLY_DAYS)}/{WEEKLY_DAYS}
         </span>
-        <span className="mt-0.5 text-[9px] text-ink-500">this week</span>
+        <span className="mt-0.5 text-[12px] text-ink-500">this week</span>
       </span>
     </div>
   )
@@ -154,7 +154,7 @@ export function StreakHistoryCard() {
         ].map(([k, v]) => (
           <div key={k} className="rounded-[12px] bg-ink-100/60 px-2 py-2">
             <dd className="text-[17px] font-semibold tabular-nums text-ink-950">{v}</dd>
-            <dt className="text-[11px] text-ink-500">{k}</dt>
+            <dt className="text-[12px] text-ink-500">{k}</dt>
           </div>
         ))}
       </dl>
@@ -169,7 +169,7 @@ export function StreakHistoryCard() {
           {DAY_LETTERS.map((d, i) => (
             <span
               key={i}
-              className="flex h-4 w-3 items-center text-[9px] font-medium leading-none text-ink-500"
+              className="flex h-4 w-3 items-center text-[12px] font-medium leading-none text-ink-500"
             >
               {i % 2 === 0 ? d : ''}
             </span>
@@ -197,7 +197,7 @@ export function StreakHistoryCard() {
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-center gap-3 text-[11px] text-ink-500">
+      <div className="mt-3 flex items-center justify-center gap-3 text-[12px] text-ink-500">
         <span className="flex items-center gap-1">
           <span className="size-2.5 rounded-[3px] bg-accent" /> Helped or won a game
         </span>

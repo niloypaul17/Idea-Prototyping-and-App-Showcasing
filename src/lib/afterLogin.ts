@@ -4,11 +4,11 @@ export const AFTER_LOGIN = 'hm-after-login'
 
 /** Keep the path if it is a tour invite link. */
 export function rememberPath(path: string) {
-  if (/^\/tours\/join\/[A-Za-z0-9]{8}$/.test(path)) sessionStorage.setItem(AFTER_LOGIN, path)
+  if (/^\/tours\/join\/[A-Za-z0-9]{8}(#k=[A-Za-z0-9_-]{22})?$/.test(path)) sessionStorage.setItem(AFTER_LOGIN, path)
 }
 
 /** Where to go after signing in: the saved invite, or Home. */
 export function afterLoginPath() {
   const p = sessionStorage.getItem(AFTER_LOGIN)
-  return p && /^\/tours\/join\/[A-Za-z0-9]{8}$/.test(p) ? p : '/'
+  return p && /^\/tours\/join\/[A-Za-z0-9]{8}(#k=[A-Za-z0-9_-]{22})?$/.test(p) ? p : '/'
 }

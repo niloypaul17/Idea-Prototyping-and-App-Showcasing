@@ -28,7 +28,7 @@ export function TourStatus({ tour }: { tour: Pick<Tour, 'start_date' | 'end_date
           : [days === 1 ? 'Tomorrow' : `In ${days} days`, false]
   return (
     <span
-      className={`shrink-0 rounded-md px-2.5 py-1 text-[11px] font-semibold ${
+      className={`shrink-0 rounded-md px-2.5 py-1 text-[12px] font-semibold ${
         strong ? 'bg-accent-tint text-accent-strong' : 'bg-ink-100 text-ink-700'
       }`}
     >

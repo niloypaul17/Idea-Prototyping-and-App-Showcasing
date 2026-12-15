@@ -108,7 +108,7 @@ function BottomNav() {
   const where = useLocation().pathname
   useEffect(() => setMore(false), [where])
   const current = tabFor(useLocation().pathname)
-  const item = 'flex h-full w-full flex-col items-center justify-center text-[11px] transition-colors'
+  const item = 'flex h-full w-full flex-col items-center justify-center text-[12px] transition-colors'
   const label = (text: string) => (
     <span
       aria-hidden
@@ -226,7 +226,7 @@ function SideNav() {
         {groups.map((group, i) => (
           <div key={i} className="mt-3">
             {'title' in group && group.title && (
-              <p className="mb-1 px-2.5 text-[11px] font-semibold text-ink-500">{group.title}</p>
+              <p className="mb-1 px-2.5 text-[12px] font-semibold text-ink-500">{group.title}</p>
             )}
             <ul className="space-y-0.5">
               {group.rows.map(({ to, label, icon: Icon }) => (

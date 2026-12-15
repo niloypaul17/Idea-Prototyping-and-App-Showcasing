@@ -163,7 +163,7 @@ export default function Dashboard() {
           <div className="divide-y divide-ink-900/8 overflow-hidden rounded-[8px] bg-surface/60">
             {fresh.map((f) => (
               <Link key={f.to} to={f.to} className="flex items-center gap-3 px-3 py-3 hover:bg-ink-100/40">
-                <span className="rounded-md bg-accent-tint px-2 py-0.5 text-[11px] font-semibold text-accent-strong">{f.note}</span>
+                <span className="rounded-md bg-accent-tint px-2 py-0.5 text-[12px] font-semibold text-accent-strong">{f.note}</span>
                 <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink-950">{f.title}</span>
                 <ChevronRight size={15} className="shrink-0 text-ink-500" />
               </Link>
@@ -268,7 +268,7 @@ function Panel({
         </span>
         <h2 className="text-[15px] font-semibold text-ink-950">{title}</h2>
         {count && (
-          <span className="rounded-md bg-ink-100 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-ink-700">
+          <span className="rounded-md bg-ink-100 px-2 py-0.5 text-[12px] font-semibold tabular-nums text-ink-700">
             {count}
           </span>
         )}
@@ -321,7 +321,7 @@ function PostRow({ post, distance }: { post: Post; distance?: number }) {
           <span className="shrink-0">{timeAgo(post.created_at)}</span>
         </span>
       </span>
-      <span className="shrink-0 rounded-md bg-accent-tint px-2 py-1 text-[11px] font-semibold tabular-nums text-accent-strong">
+      <span className="shrink-0 rounded-md bg-accent-tint px-2 py-1 text-[12px] font-semibold tabular-nums text-accent-strong">
         +{post.credits} Shabash points
       </span>
     </Link>

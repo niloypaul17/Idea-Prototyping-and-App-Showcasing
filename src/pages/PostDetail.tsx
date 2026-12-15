@@ -592,7 +592,7 @@ function Chat({
                 {m.body}
                 {!mine && m.body && <Translate text={m.body} />}
                 <p
-                  className={`tabular-nums mt-0.5 text-right text-[10px] ${mine ? 'text-white/70' : 'text-ink-500'}`}
+                  className={`tabular-nums mt-0.5 text-right text-[12px] ${mine ? 'text-white/70' : 'text-ink-500'}`}
                 >
                   {clock(m.created_at)}
                 </p>

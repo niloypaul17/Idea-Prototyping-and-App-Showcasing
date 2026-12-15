@@ -17,6 +17,7 @@ export function Footer({ className = '' }: { className?: string }) {
             <Link to="/contact">Contact</Link>
             <Link to="/terms">Terms</Link>
             <Link to="/privacy">Privacy</Link>
+            <Link to="/cookies">Cookies</Link>
             <a href={`mailto:${SUPPORT_EMAIL}`} aria-label={`Email ${SUPPORT_EMAIL}`} title={SUPPORT_EMAIL}>
               <Mail size={16} strokeWidth={1.8} aria-hidden />
             </a>

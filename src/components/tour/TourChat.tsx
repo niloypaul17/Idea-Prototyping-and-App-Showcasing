@@ -555,12 +555,46 @@ export function TourChat({
     }
   }
 
+  // Hold the mic to record, let go to send, slide left to cancel (like WhatsApp). Keyboard users press Enter or
+  // Space instead: that starts a recording they send or cancel with the buttons.
+  const held = useRef({ mode: 'tap' as 'tap' | 'hold', down: false })
+  const recRef = useRef<{ stop: (send: boolean) => void; started: number } | null>(null)
+  const [slide, setSlide] = useState(false)
+  function micDown(e: ReactPointerEvent<HTMLButtonElement>) {
+    if (e.button !== 0 || !canSend || busy) return
+    e.preventDefault()
+    const x0 = e.clientX
+    held.current = { mode: 'hold', down: true }
+    const move = (ev: PointerEvent) => setSlide(ev.clientX - x0 < -70)
+    const up = (ev: PointerEvent) => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      held.current.down = false
+      const cancel = ev.type === 'pointercancel' || ev.clientX - x0 < -70
+      setSlide(false)
+      const r = recRef.current
+      if (r) r.stop(!cancel && Date.now() - r.started > 600) // under 0.6 s is a tap, not a note
+      else if (!cancel) setError('Hold the mic button while you speak, let go to send.')
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    void record()
+  }
+
   async function record() {
     if (!canSend || recording) return
     setError('')
     setPanel('')
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+      if (held.current.mode === 'hold' && !held.current.down) {
+        // let go before the microphone was ready (first time: the permission question): nothing to send
+        stream.getTracks().forEach((t) => t.stop())
+        setError('Hold the mic button while you speak, let go to send.')
+        return
+      }
       const mime = pickMime((m) => MediaRecorder.isTypeSupported(m))
       const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined)
       const chunks: Blob[] = []
@@ -576,14 +610,18 @@ export function TourChat({
         if (send && blob.size > 1500) void sendFile(new File([blob], `voice.${type.split('/')[1] ?? 'webm'}`, { type }), 'voice')
       }
       rec.start()
-      setRecording({
-        stop: (s) => {
+      const started = Date.now()
+      const handle = {
+        stop: (s: boolean) => {
           send = s
           if (rec.state === 'recording') rec.stop()
+          recRef.current = null
         },
-        started: Date.now(),
-      })
-      setNow(Date.now())
+        started,
+      }
+      recRef.current = handle
+      setRecording(handle)
+      setNow(started)
     } catch {
       setError('The microphone is blocked. Allow it in Settings > Permissions, then try again.')
     }
@@ -987,6 +1025,11 @@ export function TourChat({
                   <span className="chat-rec-dot" aria-hidden />
                   Recording {Math.floor((now - recording.started) / 60000)}:
                   {String(Math.floor(((now - recording.started) / 1000) % 60)).padStart(2, '0')}
+                  {held.current.down && (
+                    <span className={`ml-2 text-xs ${slide ? 'text-urgent' : 'text-ink-500'}`}>
+                      {slide ? 'Let go to cancel' : '‹ Slide left to cancel · let go to send'}
+                    </span>
+                  )}
                 </div>
                 <button type="button" className="chat-send" aria-label="Send the voice note" onClick={() => recording.stop(true)}>
                   <SendHorizontal size={19} strokeWidth={2} />
@@ -1008,7 +1051,7 @@ export function TourChat({
                     <button type="button" className="chat-tool" aria-label="Take a photo" disabled={!canSend || Boolean(busy)} onClick={() => cameraRef.current?.click()}>
                       <Camera size={21} strokeWidth={1.8} />
                     </button>
-                    <button type="button" className="chat-tool" aria-label="Record a voice note" disabled={!canSend || Boolean(busy)} onClick={() => void record()}>
+                    <button type="button" className="chat-tool" aria-label="Record a voice note: hold to record, let go to send" disabled={!canSend || Boolean(busy)} style={{ touchAction: 'none' }} onContextMenu={(e) => e.preventDefault()} onPointerDown={micDown} onClick={(e) => { if (e.detail === 0) { held.current = { mode: 'tap', down: false }; void record() } }}>
                       <Mic size={21} strokeWidth={1.8} />
                     </button>
                   </>

@@ -59,7 +59,7 @@ export function PostCard({
         <span className="block text-[15px] font-medium tabular-nums text-ink-950">
           +{post.credits}
         </span>
-        <span className="block text-[11px] text-ink-500">
+        <span className="block text-[12px] text-ink-500">
           Shabash points
         </span>
       </span>

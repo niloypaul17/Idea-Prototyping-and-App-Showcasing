@@ -103,7 +103,7 @@ export function SideDrawer({ onClose }: { onClose: () => void }) {
         </NavLink>
 
         <div className="mt-2">
-          <p className="px-2.5 text-[11px] font-semibold text-ink-500">Community</p>
+          <p className="px-2.5 text-[12px] font-semibold text-ink-500">Community</p>
           <CommunitySwitcher />
         </div>
 
@@ -123,7 +123,7 @@ export function SideDrawer({ onClose }: { onClose: () => void }) {
         <nav className="mt-1 flex-1" aria-label="More">
           {groups.map((g) => (
             <div key={g.title} className="mt-3">
-              <p className="mb-1 px-2.5 text-[11px] font-semibold text-ink-500">{g.title}</p>
+              <p className="mb-1 px-2.5 text-[12px] font-semibold text-ink-500">{g.title}</p>
               <ul className="space-y-0.5">
                 {g.rows.map(({ to, label, icon: Icon }) => (
                   <li key={to}>

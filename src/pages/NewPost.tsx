@@ -261,7 +261,7 @@ export default function NewPost() {
           <Card className="space-y-4 p-4">
             <div className="flex items-center justify-between">
               <p className="text-[15px] font-medium text-ink-950">Check your request</p>
-              {aiNote && <span className="tabular-nums text-[11px] text-ink-500">{aiNote}</span>}
+              {aiNote && <span className="tabular-nums text-[12px] text-ink-500">{aiNote}</span>}
             </div>
 
             {card.safety !== 'ok' && (

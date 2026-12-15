@@ -31,6 +31,7 @@ const Scan = lazy(() => import('./pages/Scan'))
 const About = lazy(() => import('./pages/About'))
 const Terms = lazy(() => import('./pages/Terms'))
 const Privacy = lazy(() => import('./pages/Privacy'))
+const Cookies = lazy(() => import('./pages/Cookies'))
 const Opportunities = lazy(() => import('./pages/Opportunities'))
 const Opportunity = lazy(() => import('./pages/Opportunity'))
 const PostOpportunity = lazy(() => import('./pages/PostOpportunity'))
@@ -61,7 +62,7 @@ function Protected({
   const { pathname } = useLocation()
   if (loading) return <Spinner />
   if (!session) {
-    rememberPath(pathname) // a tour invite link opened while signed out: come back after sign-in
+    rememberPath(pathname + window.location.hash) // a tour invite link opened while signed out: come back after sign-in
     return <Navigate to="/welcome" replace />
   }
   if (banned) return <Suspended /> // a main admin deactivated this account
@@ -99,6 +100,7 @@ export default function App() {
         <Route path="/about" element={<About />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/cookies" element={<Cookies />} />
         <Route path="/contact" element={<Contact />} />
         {/* older links: details are added in Settings now */}
         <Route path="/complete-profile" element={<Navigate to="/settings#private" replace />} />

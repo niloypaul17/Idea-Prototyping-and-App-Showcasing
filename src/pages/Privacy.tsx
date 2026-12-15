@@ -33,7 +33,7 @@ export default function Privacy() {
         <li>Before answering, Haatmilao AI looks up a few short notes about how the app works, and, only when you ask about open requests, the titles and categories of requests you can already see. It never reads other people's messages, exact spots, tour chats or private details. Google's free Gemini tier may use what is sent to it to improve its products, so do not type phone numbers, addresses or other private details into the AI.</li>
         <li>If you sign in with Google, Google tells us your name and email.</li>
         <li>A download file of a game you upload (zip or apk) may be sent to VirusTotal to be scanned for viruses. Browser games are never sent; they run in a sandbox with no network.</li>
-        <li>Map pictures come from OpenStreetMap and CARTO; place search sends the words you type to OpenStreetMap.</li>
+        <li>Map pictures come from OpenStreetMap and CARTO (and OpenFreeMap for the 3D hotel map); place and hotel search send the words you type and the area you look at to OpenStreetMap services. Hotel booking buttons open other websites (Booking.com, Agoda, Trip.com, Google Hotels); we send them only the hotel name and your dates, and those sites have their own rules.</li>
         <li>Notifications go through your browser's push service (Google, Apple or Mozilla), which sees only that a message is sent.</li>
         <li>No ads, no tracking, no analytics, and we never sell or share your data.</li>
       </Part>

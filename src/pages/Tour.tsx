@@ -71,8 +71,9 @@ const TITLES: Record<Exclude<Panel, 'chat' | 'pinned'>, string> = {
 const taka = (n: number) => `৳${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
 
 /** Share the invite link (the phone's share sheet), or copy it on a computer. Returns a short note. */
-async function shareInvite(tour: TourT): Promise<string> {
-  const link = inviteLink(window.location.origin, tour.invite_code)
+async function shareInvite(tour: TourT, lock: TourLock | null): Promise<string> {
+  const secret = (await lock?.inviteSecret().catch(() => '')) ?? ''
+  const link = inviteLink(window.location.origin, tour.invite_code, secret)
   if (typeof navigator.share === 'function') {
     await navigator
       .share({ title: tour.title, text: `Join my tour “${tour.title}” on Haatmilao (code ${tour.invite_code}): ${link}`, url: link })
@@ -181,7 +182,7 @@ export default function Tour() {
     if (a === 'tickets') return setParams({ tab: 'files', show: 'ticket' })
     if (a === 'games') return navigate('/games/daily')
     if (a === 'code') return setCodeOpen(true)
-    const note = await shareInvite(tour!)
+    const note = await shareInvite(tour!, lock)
     if (note) setToast(note)
   }
 
@@ -269,7 +270,7 @@ export default function Tour() {
                 open={open}
                 finish={<Finish tour={tour} members={members} me={me} onDone={load} />}
                 onShare={async () => {
-                  const note = await shareInvite(tour)
+                  const note = await shareInvite(tour, lock)
                   if (note) setToast(note)
                 }}
                 onCode={() => setCodeOpen(true)}
@@ -315,7 +316,7 @@ export default function Tour() {
             <Button
               className="h-11! text-sm!"
               onClick={async () => {
-                const note = await shareInvite(tour)
+                const note = await shareInvite(tour, lock)
                 if (note) setToast(note)
                 setCodeOpen(false)
               }}
@@ -784,7 +785,7 @@ function CheckTab({
                 {i.text}
               </span>
               {i.assigned_to && (
-                <span className="shrink-0 rounded-md bg-accent-tint px-2 py-0.5 text-[11px] font-medium text-accent-strong">
+                <span className="shrink-0 rounded-md bg-accent-tint px-2 py-0.5 text-[12px] font-medium text-accent-strong">
                   {names[i.assigned_to] ?? 'Someone'}
                 </span>
               )}
@@ -1053,13 +1054,13 @@ function PeopleTab({
                   {ROLE_LABEL[m.role] && <span className="ml-1.5 text-xs text-ink-500">· {ROLE_LABEL[m.role]}</span>}
                 </span>
                 {codes[m.user_id] && (
-                  <span className="flex items-center gap-1 text-[11px] text-ink-500 tabular-nums">
+                  <span className="flex items-center gap-1 text-[12px] text-ink-500 tabular-nums">
                     <ShieldCheck size={12} strokeWidth={1.9} aria-hidden /> Safety code {codes[m.user_id]}
                   </span>
                 )}
               </span>
               {m.confirmed_done && (
-                <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-accent-strong">
+                <span className="flex shrink-0 items-center gap-1 text-[12px] font-medium text-accent-strong">
                   <Check size={13} strokeWidth={2.4} /> Confirmed
                 </span>
               )}

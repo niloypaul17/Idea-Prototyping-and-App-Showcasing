@@ -345,14 +345,14 @@ export function FeatureRing({
                   </span>
                   <span className="min-w-0 leading-4">
                     <span className="block truncate text-[12px] font-semibold text-ink-950">{f.by[0]}</span>
-                    <span className="block truncate text-[11px] text-ink-500">in {f.by[1]}</span>
+                    <span className="block truncate text-[12px] text-ink-500">in {f.by[1]}</span>
                   </span>
-                  <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-md bg-ink-100 px-1.5 py-1 text-[11px] font-medium text-ink-700">
+                  <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-md bg-ink-100 px-1.5 py-1 text-[12px] font-medium text-ink-700">
                     <Icon size={12} strokeWidth={1.75} />
                     {f.label}
                   </span>
                   {f.soon && (
-                    <span className="ml-auto rounded-md bg-ink-100 px-2 py-0.5 text-[11px] text-ink-500">
+                    <span className="ml-auto rounded-md bg-ink-100 px-2 py-0.5 text-[12px] text-ink-500">
                       Coming soon
                     </span>
                   )}

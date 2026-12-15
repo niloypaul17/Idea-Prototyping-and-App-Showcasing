@@ -95,7 +95,7 @@ export function PlaceSearch({
           ))}
         </ul>
       )}
-      <p className="mt-1 text-[11px] text-ink-500">Search by OpenStreetMap Nominatim</p>
+      <p className="mt-1 text-[12px] text-ink-500">Search by OpenStreetMap Nominatim</p>
     </div>
   )
 }

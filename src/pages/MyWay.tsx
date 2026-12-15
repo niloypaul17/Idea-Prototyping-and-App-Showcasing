@@ -265,7 +265,7 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
                 key={key}
                 type="button"
                 onClick={() => setMode(key)}
-                className={`flex h-14 flex-col items-center justify-center gap-1 rounded-[6px] text-[11px] font-medium ${mode === key ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
+                className={`flex h-14 flex-col items-center justify-center gap-1 rounded-[6px] text-[12px] font-medium ${mode === key ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
               >
                 <Icon size={18} strokeWidth={1.5} />
                 {label}

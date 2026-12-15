@@ -107,8 +107,8 @@ export function TourFiles({ tourId, lock, show }: { tourId: string; lock: TourLo
                   </span>
                 )}
               </button>
-              <p className="mt-1 truncate text-[11px] leading-4 text-ink-700">{names[m.id] ?? '…'}</p>
-              <p className="text-[10px] leading-3 text-ink-500">{timeAgo(m.created_at)}</p>
+              <p className="mt-1 truncate text-[12px] leading-4 text-ink-700">{names[m.id] ?? '…'}</p>
+              <p className="text-[12px] leading-3 text-ink-500">{timeAgo(m.created_at)}</p>
             </li>
           ))}
         </ul>

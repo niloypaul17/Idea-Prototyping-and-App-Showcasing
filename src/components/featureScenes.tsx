@@ -55,7 +55,7 @@ export function RouteScene() {
         style={{ offsetPath: `path("${route}")` }}
       />
       <span
-        className="tabular-nums fx-pop absolute right-1 bottom-2 rounded-md bg-surface px-2 py-1 text-[11px] text-accent-strong shadow-sm"
+        className="tabular-nums fx-pop absolute right-1 bottom-2 rounded-md bg-surface px-2 py-1 text-[12px] text-accent-strong shadow-sm"
         style={d(1300)}
       >
         8 min · on your way
@@ -74,7 +74,7 @@ export function WriterScene() {
         {['Study help', '15 min', '1 Shabash point', 'AIUB library'].map((t, i) => (
           <span
             key={t}
-            className="fx-pop rounded-md bg-accent-tint px-2 py-1 text-[11px] font-medium text-accent-strong"
+            className="fx-pop rounded-md bg-accent-tint px-2 py-1 text-[12px] font-medium text-accent-strong"
             style={d(1500 + i * 140)}
           >
             {t}
@@ -115,7 +115,7 @@ export function QrScene() {
           <BadgeCheck size={18} strokeWidth={1.75} />
         </span>
         <span className="text-[12px] font-medium text-ink-900">Handshake done</span>
-        <span className="tabular-nums text-[11px] text-ink-500">1 Shabash point earned</span>
+        <span className="tabular-nums text-[12px] text-ink-500">1 Shabash point earned</span>
       </div>
     </div>
   )
@@ -124,7 +124,7 @@ export function QrScene() {
 export function CreditsScene() {
   return (
     <div className="w-full flex flex-col justify-center px-4" style={{ height: H }}>
-      <p className="text-[11px] text-ink-500">Your balance</p>
+      <p className="text-[12px] text-ink-500">Your balance</p>
       <div className="flex items-baseline gap-1.5">
         <span className="relative inline-block h-[40px] overflow-hidden text-[34px] font-medium leading-[40px] tabular-nums text-ink-950">
           <span className="fx-roll block">
@@ -154,14 +154,14 @@ export function ProofScene() {
         </span>
         <div>
           <p className="text-[13px] font-medium text-ink-950">Rafi Hasan</p>
-          <p className="tabular-nums text-[11px] text-ink-500">14 helps · 4.9 rating</p>
+          <p className="tabular-nums text-[12px] text-ink-500">14 helps · 4.9 rating</p>
         </div>
       </div>
       <div className="flex flex-wrap gap-1.5">
         {['Figma', 'Study help', 'On time', 'Verified by QR'].map((t, i) => (
           <span
             key={t}
-            className="fx-pop inline-flex items-center gap-1 rounded-md bg-surface px-2 py-1 text-[11px] font-medium text-ink-700 shadow-sm"
+            className="fx-pop inline-flex items-center gap-1 rounded-md bg-surface px-2 py-1 text-[12px] font-medium text-ink-700 shadow-sm"
             style={d(500 + i * 180)}
           >
             {i === 3 && <BadgeCheck size={12} strokeWidth={2} className="text-accent" />}
@@ -192,7 +192,7 @@ export function GamesScene() {
         </p>
       ))}
       <span
-        className="fx-pop self-end rounded-md bg-accent-tint px-2 py-1 text-[11px] font-medium text-accent-strong"
+        className="fx-pop self-end rounded-md bg-accent-tint px-2 py-1 text-[12px] font-medium text-accent-strong"
         style={d(1300)}
       >
         Played today · streak kept
@@ -243,12 +243,12 @@ export function ToursScene() {
         {['NP', 'AS'].map((n) => (
           <span
             key={n}
-            className="flex size-6 items-center justify-center rounded-full bg-ink-100 text-[10px] font-medium text-ink-700"
+            className="flex size-6 items-center justify-center rounded-full bg-ink-100 text-[12px] font-medium text-ink-700"
           >
             {n}
           </span>
         ))}
-        <span className="text-[11px] text-ink-500">Rafi and Tanvir are going</span>
+        <span className="text-[12px] text-ink-500">Rafi and Tanvir are going</span>
       </div>
     </div>
   )
@@ -268,11 +268,11 @@ export function OpportunitiesScene() {
           <span className="block truncate text-[12px] font-medium text-ink-950">
             Part-time maths tutor
           </span>
-          <span className="block text-[11px] text-ink-500">Kuril · posted by a member</span>
+          <span className="block text-[12px] text-ink-500">Kuril · posted by a member</span>
         </span>
       </div>
       <span
-        className="fx-pop self-start rounded-md bg-accent-tint px-2 py-1 text-[11px] font-medium text-accent-strong"
+        className="fx-pop self-start rounded-md bg-accent-tint px-2 py-1 text-[12px] font-medium text-accent-strong"
         style={d(1100)}
       >
         CV shared only with the poster
@@ -290,7 +290,7 @@ export function StreakScene() {
         {days.map((day, i) => (
           <span
             key={i}
-            className={`flex size-6 items-center justify-center rounded-full text-[10px] font-medium ${
+            className={`flex size-6 items-center justify-center rounded-full text-[12px] font-medium ${
               i < 5 ? 'fx-pop bg-accent text-on-accent' : 'bg-ink-100 text-ink-500'
             }`}
             style={i < 5 ? d(200 + i * 160) : undefined}
@@ -322,11 +322,11 @@ export function ToLetScene() {
         </span>
         <span className="min-w-0">
           <span className="block truncate text-[12px] font-medium text-ink-950">Room for a student</span>
-          <span className="block text-[11px] text-ink-500">Kuratoli · 3 photos</span>
+          <span className="block text-[12px] text-ink-500">Kuratoli · 3 photos</span>
         </span>
       </div>
       <span
-        className="fx-pop self-start rounded-md bg-accent-tint px-2 py-1 text-[11px] font-medium text-accent-strong"
+        className="fx-pop self-start rounded-md bg-accent-tint px-2 py-1 text-[12px] font-medium text-accent-strong"
         style={d(1100)}
       >
         Never pay just to see it
