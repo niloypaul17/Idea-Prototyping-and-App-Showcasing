@@ -257,7 +257,7 @@ function Badges({ s }: { s: GameSummary }) {
             >
               <span
                 className={`flex size-10 items-center justify-center rounded-full ${
-                  on ? 'game-badge-on text-white' : 'bg-ink-100 text-ink-500'
+                  on ? 'game-badge-on text-[#08090b]' : 'bg-ink-100 text-ink-500'
                 }`}
               >
                 {on ? (

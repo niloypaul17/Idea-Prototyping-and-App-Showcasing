@@ -115,7 +115,7 @@
   background: #d38b00;
 }
 .strength-track.is-strong span {
-  background: var(--color-accent);
+  background: var(--color-accent-strong);
 }
 .strength-label {
   min-width: 76px;
@@ -162,7 +162,7 @@
 .rule.is-ok .rule-dot {
   background: var(--color-accent);
   border-color: var(--color-accent-strong);
-  color: #fff;
+  color: var(--color-on-accent);
   transform: scale(1.1);
 }
 
@@ -263,7 +263,7 @@
 .terms-check input:checked + .terms-box {
   background: var(--color-accent);
   border-color: var(--color-accent-strong);
-  color: #fff;
+  color: var(--color-on-accent);
   transform: scale(1.06);
 }
 .terms-check input:focus-visible + .terms-box {
