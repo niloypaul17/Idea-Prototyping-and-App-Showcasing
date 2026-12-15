@@ -42,7 +42,8 @@ export default async function handler(
         continue
       }
       res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800')
-      return res.status(200).json({ hotels: parseHotels(json) })
+      const hotels = parseHotels(json)
+      return res.status(200).json({ hotels, source: new URL(url).host, total: hotels.length })
     } catch (e) {
       why.push(`${new URL(url).host} ${(e as Error).name}`) // shown to the person only as a hint, no private data
     }
@@ -50,9 +51,9 @@ export default async function handler(
   // Overpass is down or refusing us: ask Nominatim (also OpenStreetMap, fewer details) for the same box
   try {
     const found = new Map<string, ReturnType<typeof parseNominatim>[number]>()
-    for (const q of ['hotel', 'guest house', 'resort']) {
+    for (const q of ['hotel', 'guest house', 'resort', 'hostel', 'motel']) {
       const r = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=jsonv2&extratags=1&limit=40&bounded=1&viewbox=${box.west},${box.north},${box.east},${box.south}&q=${encodeURIComponent(q)}`,
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&extratags=1&limit=50&bounded=1&viewbox=${box.west},${box.north},${box.east},${box.south}&q=${encodeURIComponent(q)}`,
         { headers: { Accept: 'application/json', 'User-Agent': 'Haatmilao/1.0 (hotel map; https://haatmilao.vercel.app)' }, signal: AbortSignal.timeout(10_000) },
       )
       if (!r.ok) {
@@ -64,7 +65,7 @@ export default async function handler(
     }
     if (found.size) {
       res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800')
-      return res.status(200).json({ hotels: [...found.values()] })
+      return res.status(200).json({ hotels: [...found.values()], source: 'nominatim', total: found.size, why })
     }
   } catch (e) {
     why.push(`nominatim ${(e as Error).name}`)

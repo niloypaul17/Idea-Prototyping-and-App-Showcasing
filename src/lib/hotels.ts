@@ -30,7 +30,7 @@ const KINDS: Record<string, string> = {
 }
 
 /** The Overpass question: every lodging place with a name inside the box (capped, so the answer stays small). */
-export function overpassQuery(b: Bounds, limit = 80) {
+export function overpassQuery(b: Bounds, limit = 300) {
   const box = `${b.south.toFixed(4)},${b.west.toFixed(4)},${b.north.toFixed(4)},${b.east.toFixed(4)}`
   return `[out:json][timeout:20];nwr["tourism"~"^(${Object.keys(KINDS).join('|')})$"]["name"](${box});out tags center ${limit};`
 }
