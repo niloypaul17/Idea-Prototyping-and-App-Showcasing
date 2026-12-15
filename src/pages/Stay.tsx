@@ -116,7 +116,7 @@ export default function Stay() {
             </button>
             <div className="glass-strong min-w-0 flex-1 rounded-[14px] px-3 py-2">
               <p className="truncate text-sm font-semibold text-ink-950">{place.name}</p>
-              <p className="text-xs text-ink-700">{dropping ? 'Tap the map to drop your pin' : `${ranked.length} {kind === 'all' ? 'places' : (KIND_STYLE[kind]?.plural ?? 'places').toLowerCase()} · ${threeD ? '3D view' : 'flat view, zoom in for 3D'}`}</p>
+              <p className="text-xs text-ink-700">{dropping ? 'Tap the map to drop your pin' : `${ranked.length} ${kind === 'all' ? 'places' : (KIND_STYLE[kind]?.plural ?? 'places').toLowerCase()} · ${threeD ? '3D view' : 'flat view, zoom in for 3D'}`}</p>
             </div>
           </div>
 
@@ -145,7 +145,7 @@ export default function Stay() {
           {chosen ? (
             <Details h={chosen} place={place.name} dates={dates} setDates={setDates} onClose={() => setSelected(null)} />
           ) : (
-            !dropping && <Picks list={shown} all={ranked.length} found={hotels.length} kind={kind} setKind={setKind} tab={tab} setTab={setTab} onPick={setSelected} />
+            !dropping && <Picks list={shown} all={ranked.length} unrated={ranked.filter((h) => tierOf(h) === 'unknown').length} found={hotels.length} kind={kind} setKind={setKind} tab={tab} setTab={setTab} onPick={setSelected} />
           )}
         </div>
       )}
@@ -289,7 +289,7 @@ function expandTo(card: HTMLElement, change: () => void) {
 }
 
 // ---------- the picks ----------
-function Picks({ list, all, found, kind, setKind, tab, setTab, onPick }: { list: Hotel[]; all: number; found: number; kind: string; setKind: (k: string) => void; tab: 'all' | 'saver' | 'comfort'; setTab: (t: 'all' | 'saver' | 'comfort') => void; onPick: (id: string) => void }) {
+function Picks({ list, all, unrated, found, kind, setKind, tab, setTab, onPick }: { list: Hotel[]; all: number; unrated: number; found: number; kind: string; setKind: (k: string) => void; tab: 'all' | 'saver' | 'comfort'; setTab: (t: 'all' | 'saver' | 'comfort') => void; onPick: (id: string) => void }) {
   // the question typed into Haatmilao AI: the top places (names only, from OpenStreetMap) and what matters; under the 400 character limit
   const names = list.slice(0, 5).map((h) => h.name).join(', ')
   const askAbout = `I am booking a stay${names ? ` and found: ${names}` : ''}. I care most about ${tab === 'saver' ? 'saving money' : tab === 'comfort' ? 'comfort' : 'a good balance of price and comfort'}. Which should I look at first, and what should I check before booking?`.slice(0, 400)
@@ -321,6 +321,7 @@ function Picks({ list, all, found, kind, setKind, tab, setTab, onPick }: { list:
         ))}
         <span className="ml-auto pr-1 text-ink-700">{list.length}{tab === 'all' ? '' : ` of ${all}`}</span>
       </div>
+      {tab !== 'all' && unrated > 0 && <p className="px-2 text-xs text-ink-700">{unrated} with no rating listed only show under All.</p>}
       {list.length === 0 ? (
         <p className="px-1 py-4 text-sm text-ink-700">{found > 0 && all === 0 ? 'None of this type in view. Choose “All types” to see every place.' : all > 0 ? 'None on this price side. Tap All.' : 'No hotels found in this area yet. Zoom out, move the map, then tap “Search this area”.'}</p>
       ) : (

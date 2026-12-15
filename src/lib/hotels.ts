@@ -163,9 +163,14 @@ const metres = (a: { lat: number; lng: number }, b: { lat: number; lng: number }
 }
 
 /** Best first. budget: a saver prefers simple places (hostel, guest house); otherwise stars, comforts and a close spot win. */
-/** Which kind of stay this is: "comfort" (4+ stars, a resort or well equipped) or "saver" (everything else, usually cheaper). */
-export type Tier = 'saver' | 'comfort'
-export const tierOf = (h: Hotel): Tier => ((h.stars ?? 0) >= 4 || h.kind === 'Resort' || h.amenities.length >= 3 ? 'comfort' : 'saver')
+/** Price side, only when the data says so: 'comfort' (3+ stars, a resort or 2+ comforts listed), 'saver' (1-2 stars, or a
+ *  hostel, guest house or motel), otherwise 'unknown': OpenStreetMap has no rating for it, so we do not guess. */
+export type Tier = 'saver' | 'comfort' | 'unknown'
+export const tierOf = (h: Hotel): Tier => {
+  if ((h.stars ?? 0) >= 3 || h.kind === 'Resort' || h.amenities.length >= 2) return 'comfort'
+  if ((h.stars ?? 9) <= 2 || h.kind === 'Hostel' || h.kind === 'Guest house' || h.kind === 'Motel') return 'saver'
+  return 'unknown'
+}
 
 export function rankHotels(list: Hotel[], centre: { lat: number; lng: number }, budget: 'saver' | 'comfort') {
   const score = (h: Hotel) => {

@@ -27,7 +27,7 @@ await page.evaluate((t) => {
 }, process.env.SHOT_THEME ?? 'light')
 await page.goto(`${base}/stay?lat=21.4272&lng=91.9758&name=Cox%27s%20Bazar&from=2026-12-20&to=2026-12-23&n=3`)
 await page.getByRole('button', { name: /Near the tour/ }).click()
-await page.getByText(/places ·/).waitFor({ timeout: 30000 })
+await page.getByText(/· (3D view|flat view)/).waitFor({ timeout: 30000 })
 await page.waitForTimeout(3000)
 const out = process.env.OUT_DIR ?? '.'
 const c = await page.locator('.stay-map').boundingBox()
