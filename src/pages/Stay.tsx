@@ -145,7 +145,7 @@ export default function Stay() {
           {chosen ? (
             <Details h={chosen} place={place.name} dates={dates} setDates={setDates} onClose={() => setSelected(null)} />
           ) : (
-            !dropping && <Picks list={shown} all={ranked.length} unrated={ranked.filter((h) => tierOf(h) === 'unknown').length} found={hotels.length} kind={kind} setKind={setKind} tab={tab} setTab={setTab} onPick={setSelected} />
+            !dropping && <Picks place={place.name} list={shown} all={ranked.length} unrated={ranked.filter((h) => tierOf(h) === 'unknown').length} found={hotels.length} kind={kind} setKind={setKind} tab={tab} setTab={setTab} onPick={setSelected} />
           )}
         </div>
       )}
@@ -288,8 +288,11 @@ function expandTo(card: HTMLElement, change: () => void) {
   doc.startViewTransition(() => flushSync(change))
 }
 
+// Google Maps search for the place (free link, no key): Google shows its own photos, star score and reviews there.
+const mapsLink = (h: Hotel, place: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${h.name} ${place === 'Near you' || place === 'your pin' ? '' : place.split(',')[0]}`.trim())}`
+
 // ---------- the picks ----------
-function Picks({ list, all, unrated, found, kind, setKind, tab, setTab, onPick }: { list: Hotel[]; all: number; unrated: number; found: number; kind: string; setKind: (k: string) => void; tab: 'all' | 'saver' | 'comfort'; setTab: (t: 'all' | 'saver' | 'comfort') => void; onPick: (id: string) => void }) {
+function Picks({ place, list, all, unrated, found, kind, setKind, tab, setTab, onPick }: { place: string; list: Hotel[]; all: number; unrated: number; found: number; kind: string; setKind: (k: string) => void; tab: 'all' | 'saver' | 'comfort'; setTab: (t: 'all' | 'saver' | 'comfort') => void; onPick: (id: string) => void }) {
   // the question typed into Haatmilao AI: the top places (names only, from OpenStreetMap) and what matters; under the 400 character limit
   const names = list.slice(0, 5).map((h) => h.name).join(', ')
   const askAbout = `I am booking a stay${names ? ` and found: ${names}` : ''}. I care most about ${tab === 'saver' ? 'saving money' : tab === 'comfort' ? 'comfort' : 'a good balance of price and comfort'}. Which should I look at first, and what should I check before booking?`.slice(0, 400)
@@ -299,42 +302,56 @@ function Picks({ list, all, unrated, found, kind, setKind, tab, setTab, onPick }
     { id: 'comfort', label: 'More comfort' },
   ] as const
   return (
-    <section aria-label="Hotels" className="glass-strong absolute inset-x-0 bottom-0 rounded-t-[20px] p-3" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
-      <div className="flex items-center gap-2 px-1">
-        <label className="flex min-w-0 flex-1 items-center gap-2 text-sm font-semibold text-ink-950">
+    <section aria-label="Hotels" className="glass-strong absolute inset-x-0 bottom-0 max-h-[52svh] overflow-y-auto rounded-t-[20px] p-3" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
+      <div className="flex items-center gap-2">
+        <label className="min-w-0 flex-1">
           <span className="sr-only">Type of place</span>
-          <select value={kind} onChange={(e) => setKind(e.target.value)} className="h-11 min-w-0 flex-1 rounded-[10px] border border-ink-300 bg-surface px-2 text-[15px] font-medium text-ink-950">
+          <select value={kind} onChange={(e) => setKind(e.target.value)} className="h-11 w-full min-w-0 rounded-[10px] border border-ink-300 bg-surface px-2 text-[15px] font-medium text-ink-950">
             {KINDS_IN_ORDER.map((k) => <option key={k} value={k}>{KIND_STYLE[k].plural}</option>)}
             <option value="all">All types</option>
           </select>
         </label>
         {/* the same animated Haatmilao AI button as on Home; it opens the assistant with a question about these places typed in */}
-        <button type="button" aria-label="Ask Haatmilao AI for help choosing" onClick={() => openAssistant(askAbout)} className="ai-launch h-11 shrink-0 px-3.5 text-[15px]">
+        <button type="button" aria-label="Ask Haatmilao AI for help choosing" onClick={() => openAssistant(askAbout)} className="ai-launch h-11 shrink-0 px-4 text-[15px]">
           <AiGlyph size={17} /> AI
         </button>
       </div>
-      <div role="group" aria-label="Price side" className="flex items-center gap-1 px-1 text-xs">
+      {/* three equal buttons on their own line, so they can never sit on top of the type menu */}
+      <div role="group" aria-label="Price side" className="mt-2 grid grid-cols-3 gap-1.5 text-xs">
         {TABS.map((t) => (
-          <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)} className={`h-11 rounded-[10px] px-3 font-medium ${tab === t.id ? 'bg-accent text-on-accent' : 'text-ink-700'}`}>
+          <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)} className={`h-11 min-w-0 rounded-[10px] px-1 text-center font-medium leading-tight ${tab === t.id ? 'bg-accent text-on-accent' : 'bg-ink-100 text-ink-900'}`}>
             {t.label}
           </button>
         ))}
-        <span className="ml-auto pr-1 text-ink-700">{list.length}{tab === 'all' ? '' : ` of ${all}`}</span>
       </div>
-      {tab !== 'all' && unrated > 0 && <p className="px-2 text-xs text-ink-700">{unrated} with no rating listed only show under All.</p>}
+      <p className="mt-1.5 text-xs text-ink-700">
+        {list.length} shown{tab === 'all' ? '' : ` of ${all}`}
+        {tab !== 'all' && unrated > 0 ? ` · ${unrated} with no rating listed only show under All` : ''}
+      </p>
       {list.length === 0 ? (
-        <p className="px-1 py-4 text-sm text-ink-700">{found > 0 && all === 0 ? 'None of this type in view. Choose “All types” to see every place.' : all > 0 ? 'None on this price side. Tap All.' : 'No hotels found in this area yet. Zoom out, move the map, then tap “Search this area”.'}</p>
+        <p className="py-3 text-sm text-ink-700">{found > 0 && all === 0 ? 'None of this type in view. Choose “All types” to see every place.' : all > 0 ? 'None on this price side. Tap All.' : 'No hotels found in this area yet. Zoom out, move the map, then tap “Search this area”.'}</p>
       ) : (
         <ul className="mt-2 flex snap-x gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
-          {list.slice(0, 12).map((h) => (
-            <li key={h.id} className="w-[220px] shrink-0 snap-start">
-              <button type="button" onClick={(e) => expandTo(e.currentTarget, () => onPick(h.id))} className="hairline h-full w-full rounded-[14px] bg-surface p-3 text-left">
+          {list.slice(0, 100).map((h) => (
+            <li key={h.id} className="hairline flex w-[236px] shrink-0 snap-start flex-col rounded-[14px] bg-surface">
+              <button type="button" onClick={(e) => expandTo(e.currentTarget.closest('li')!, () => onPick(h.id))} className="min-w-0 flex-1 p-3 pb-1 text-left">
                 <span className="flex items-center gap-2"><KindBadge kind={h.kind} size={24} /><span className="truncate text-[15px] font-semibold text-ink-950">{h.name}</span></span>
-                <span className="mt-0.5 flex items-center gap-1 text-xs text-ink-700">
+                <span className="mt-1 flex items-center gap-1 text-xs text-ink-700">
                   {h.kind}
-                  {h.stars && <><Star size={12} className="fill-current text-accent" aria-hidden /> {h.stars}</>}
+                  {h.stars ? <><Star size={12} className="fill-current text-accent" aria-hidden /> {h.stars} stars</> : ' · no rating listed'}
                 </span>
               </button>
+              {/* quick actions without opening the card: call, and Google Maps (where Google shows its own photos, stars and reviews) */}
+              <div className="flex gap-1.5 p-2 pt-1">
+                {h.phone && (
+                  <a href={`tel:${h.phone.replace(/[^+\d]/g, '')}`} aria-label={`Call ${h.name}`} className="btn-glass h-11 flex-1 px-2 text-xs">
+                    <Phone size={14} aria-hidden /> Call
+                  </a>
+                )}
+                <a href={mapsLink(h, place)} target="_blank" rel="noopener noreferrer" aria-label={`${h.name} on Google Maps, with reviews (opens another site)`} className="btn-glass h-11 flex-1 px-2 text-xs">
+                  <Star size={14} aria-hidden /> Google reviews
+                </a>
+              </div>
             </li>
           ))}
         </ul>
@@ -364,6 +381,29 @@ function Details({ h, place, dates, setDates, onClose }: { h: Hotel; place: stri
         </button>
       </div>
 
+      {/* the ways to reach the hotel, first: call, email, website, and its page on Google Maps */}
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        {h.phone && (
+          <a href={`tel:${h.phone.replace(/[^+\d]/g, '')}`} className="btn-primary col-span-2 h-12 px-4 text-[16px]">
+            <Phone size={18} aria-hidden /> Call {h.phone}
+          </a>
+        )}
+        {h.email && (
+          <a href={`mailto:${h.email}`} className="btn-glass h-11 min-w-0 px-3 text-sm">
+            <Mail size={16} aria-hidden /> <span className="truncate">Email</span>
+          </a>
+        )}
+        {h.website && (
+          <a href={h.website} target="_blank" rel="noopener noreferrer" className="btn-glass h-11 min-w-0 px-3 text-sm">
+            <ExternalLink size={16} aria-hidden /> <span className="truncate">Website</span><span className="sr-only">(opens another site)</span>
+          </a>
+        )}
+        <a href={mapsLink(h, place)} target="_blank" rel="noopener noreferrer" className="btn-glass col-span-2 h-11 px-3 text-sm">
+          <MapPin size={16} aria-hidden /> Open on Google Maps <span className="sr-only">(opens another site)</span>
+        </a>
+      </div>
+      {!h.phone && !h.email && !h.website && <p className="mt-2 text-xs text-ink-700">No phone, email or website is listed for this place in OpenStreetMap. Google Maps may have them.</p>}
+
       {/* what OpenStreetMap knows. Nothing is invented: a missing line means it is not listed there */}
       <div className="mt-3 flex items-center gap-1.5 text-sm text-ink-900" aria-label={h.stars ? `${h.stars} out of 5 stars` : 'No star rating listed'}>
         {h.stars ? (
@@ -386,8 +426,6 @@ function Details({ h, place, dates, setDates, onClose }: { h: Hotel; place: stri
 
       <ul className="mt-3 space-y-1.5 text-sm text-ink-900">
         {h.address && <li className="flex gap-2"><MapPin size={16} className="mt-0.5 shrink-0 text-ink-700" aria-hidden />{h.address}</li>}
-        {h.phone && <li><a href={`tel:${h.phone.replace(/[^+\d]/g, '')}`} className="flex gap-2 font-medium text-accent-strong"><Phone size={16} className="mt-0.5 shrink-0" aria-hidden />{h.phone}</a></li>}
-        {h.email && <li><a href={`mailto:${h.email}`} className="flex gap-2 break-all font-medium text-accent-strong"><Mail size={16} className="mt-0.5 shrink-0" aria-hidden />{h.email}</a></li>}
         {h.hours && <li className="flex gap-2"><Clock size={16} className="mt-0.5 shrink-0 text-ink-700" aria-hidden />{h.hours}</li>}
         {h.rooms && <li className="flex gap-2"><BedDouble size={16} className="mt-0.5 shrink-0 text-ink-700" aria-hidden />{h.rooms} rooms</li>}
         {h.amenities.length > 0 && <li className="text-ink-700">{h.amenities.join(' · ')}</li>}
@@ -422,7 +460,6 @@ function Details({ h, place, dates, setDates, onClose }: { h: Hotel; place: stri
       </ul>
       <p className="mt-2 text-xs text-ink-700">Booking.com opens with the cheapest first.</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        {h.website && <a href={h.website} target="_blank" rel="noopener noreferrer" className="btn-glass h-11 px-4 text-sm">Hotel website <ExternalLink size={14} aria-hidden /></a>}
         <button
           type="button"
           className={`btn-glass h-11 px-4 text-sm ${copied ? 'pulse-confirm' : ''}`}

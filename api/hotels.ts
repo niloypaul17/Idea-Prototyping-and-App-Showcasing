@@ -4,7 +4,15 @@
 // day. Only a map box comes in, and no account or personal data is sent anywhere.
 import { overpassQuery, parseHotels, parseNominatim, type Bounds } from '../src/lib/hotels.js'
 
-const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
+const SERVERS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://lz4.overpass-api.de/api/interpreter',
+  'https://z.overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.openstreetmap.fr/api/interpreter',
+  'https://overpass.osm.jp/api/interpreter',
+]
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : NaN)
 
 export default async function handler(
@@ -27,7 +35,7 @@ export default async function handler(
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'Haatmilao/1.0 (hotel map; https://haatmilao.vercel.app)' },
         body: new URLSearchParams({ data: overpassQuery(box) }),
-        signal: AbortSignal.timeout(22_000),
+        signal: AbortSignal.timeout(12_000),
       })
       if (!r.ok) {
         why.push(`${new URL(url).host} ${r.status}`)

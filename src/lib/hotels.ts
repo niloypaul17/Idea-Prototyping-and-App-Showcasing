@@ -200,12 +200,33 @@ export async function fetchHotels(area: Bounds, signal?: AbortSignal): Promise<H
   }
   const qs = new URLSearchParams(Object.entries(b).map(([k, v]) => [k, v.toFixed(2)]))
   const res = await fetch(`/api/hotels?${qs}`, { signal }) // GET, so Vercel's CDN can cache the answer
-  const body = (await res.json().catch(() => ({}))) as { hotels?: Hotel[]; error?: string }
-  if (!res.ok || !body.hotels) throw new Error(body.error ?? 'The hotel list is busy right now. Try again in a minute.')
+  const body = (await res.json().catch(() => ({}))) as { hotels?: Hotel[]; error?: string; source?: string }
+  let hotels = body.hotels
+  // Overpass refuses our server (it blocks cloud hosts), so the server falls back to Nominatim, which lists fewer places.
+  // Then ask Overpass straight from this phone (the full list). Only the map box is sent; Overpass sees this phone's IP address.
+  if (!hotels || body.source === 'nominatim') {
+    const full = await overpassFromBrowser(b, signal)
+    if (full.length > (hotels?.length ?? 0)) hotels = full
+  }
+  if (!hotels || (!res.ok && hotels.length === 0)) throw new Error(body.error ?? 'The hotel list is busy right now. Try again in a minute.')
   try {
-    localStorage.setItem(key, JSON.stringify({ at: Date.now(), hotels: body.hotels }))
+    localStorage.setItem(key, JSON.stringify({ at: Date.now(), hotels }))
   } catch {
     /* storage full */
   }
-  return body.hotels
+  return hotels
+}
+
+/** The full OpenStreetMap list straight from Overpass. Returns [] when it is busy or refuses (then the shorter list is used). */
+async function overpassFromBrowser(b: Bounds, signal?: AbortSignal): Promise<Hotel[]> {
+  for (const base of ['https://overpass-api.de/api/interpreter', 'https://lz4.overpass-api.de/api/interpreter']) {
+    try {
+      const r = await fetch(`${base}?data=${encodeURIComponent(overpassQuery(b))}`, { signal: signal ?? AbortSignal.timeout(15_000) })
+      if (!r.ok) continue
+      return parseHotels(await r.json())
+    } catch {
+      /* try the next one */
+    }
+  }
+  return []
 }

@@ -8,7 +8,7 @@ const base = process.argv[2] ?? 'https://haatmilao.vercel.app'
 const env = loadEnv()
 const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe']
 const browser = await chromium.launch({ executablePath: chrome.find((p) => existsSync(p)) ?? chrome[0] })
-const context = await browser.newContext({ viewport: { width: 414, height: 800 }, deviceScaleFactor: 1 })
+const context = await browser.newContext({ viewport: { width: Number(process.env.SHOT_W ?? 414), height: 800 }, deviceScaleFactor: 1 })
 const page = await context.newPage()
 const problems = []
 page.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
