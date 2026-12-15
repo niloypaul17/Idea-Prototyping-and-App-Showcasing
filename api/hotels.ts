@@ -4,15 +4,7 @@
 // day. Only a map box comes in, and no account or personal data is sent anywhere.
 import { overpassQuery, parseHotels, parseNominatim, type Bounds } from '../src/lib/hotels.js'
 
-const SERVERS = [
-  'https://overpass-api.de/api/interpreter',
-  'https://lz4.overpass-api.de/api/interpreter',
-  'https://z.overpass-api.de/api/interpreter',
-  'https://overpass.private.coffee/api/interpreter',
-  'https://overpass.kumi.systems/api/interpreter',
-  'https://overpass.openstreetmap.fr/api/interpreter',
-  'https://overpass.osm.jp/api/interpreter',
-]
+const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : NaN)
 
 export default async function handler(
@@ -35,7 +27,7 @@ export default async function handler(
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'Haatmilao/1.0 (hotel map; https://haatmilao.vercel.app)' },
         body: new URLSearchParams({ data: overpassQuery(box) }),
-        signal: AbortSignal.timeout(12_000),
+        signal: AbortSignal.timeout(8_000),
       })
       if (!r.ok) {
         why.push(`${new URL(url).host} ${r.status}`)
@@ -56,24 +48,37 @@ export default async function handler(
       why.push(`${new URL(url).host} ${(e as Error).name}`) // shown to the person only as a hint, no private data
     }
   }
-  // Overpass is down or refusing us: ask Nominatim (also OpenStreetMap, fewer details) for the same box
+  // Overpass refuses cloud servers (406/403), so ask Nominatim (also OpenStreetMap, fewer details). One question returns
+  // at most 50 places, so the box is cut into four and each part is asked, one question a second as Nominatim requires.
   try {
     const found = new Map<string, ReturnType<typeof parseNominatim>[number]>()
-    for (const q of ['hotel', 'guest house', 'resort', 'hostel', 'motel']) {
-      const r = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=jsonv2&extratags=1&limit=50&bounded=1&viewbox=${box.west},${box.north},${box.east},${box.south}&q=${encodeURIComponent(q)}`,
-        { headers: { Accept: 'application/json', 'User-Agent': 'Haatmilao/1.0 (hotel map; https://haatmilao.vercel.app)' }, signal: AbortSignal.timeout(10_000) },
-      )
-      if (!r.ok) {
-        why.push(`nominatim ${r.status}`)
-        break
+    const mx = (box.west + box.east) / 2
+    const my = (box.south + box.north) / 2
+    const parts: Bounds[] = [
+      { south: my, west: box.west, north: box.north, east: mx },
+      { south: my, west: mx, north: box.north, east: box.east },
+      { south: box.south, west: box.west, north: my, east: mx },
+      { south: box.south, west: mx, north: my, east: box.east },
+    ]
+    const started = Date.now()
+    outer: for (const q of ['hotel', 'guest house', 'resort']) {
+      for (const p of parts) {
+        if (Date.now() - started > 40_000) break outer // never keep a person waiting longer than this
+        const r = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=jsonv2&extratags=1&limit=50&bounded=1&viewbox=${p.west},${p.north},${p.east},${p.south}&q=${encodeURIComponent(q)}`,
+          { headers: { Accept: 'application/json', 'User-Agent': 'Haatmilao/1.0 (hotel map; https://haatmilao.vercel.app)' }, signal: AbortSignal.timeout(10_000) },
+        )
+        if (!r.ok) {
+          why.push(`nominatim ${r.status}`)
+          break outer
+        }
+        for (const h of parseNominatim(await r.json())) found.set(h.id, h)
+        await new Promise((ok) => setTimeout(ok, 1100))
       }
-      for (const h of parseNominatim(await r.json())) found.set(h.id, h)
-      await new Promise((ok) => setTimeout(ok, 1100)) // Nominatim allows one question a second
     }
     if (found.size) {
       res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800')
-      return res.status(200).json({ hotels: [...found.values()], source: 'nominatim', total: found.size, why })
+      return res.status(200).json({ hotels: [...found.values()], source: 'nominatim', total: found.size })
     }
   } catch (e) {
     why.push(`nominatim ${(e as Error).name}`)
