@@ -1,0 +1,97 @@
+/* Stay map (src/components/stay/StayMap.tsx). Pins are orange with a charcoal rim; the map flips to a dark look in dark mode. */
+.stay-map {
+  position: absolute;
+  inset: 0;
+}
+.stay-dark .maplibregl-canvas {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
+}
+.stay-pin {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: start center;
+  filter: drop-shadow(0 6px 6px color-mix(in srgb, #171717 35%, transparent));
+}
+.stay-pin svg {
+  width: 36px;
+  height: 36px;
+}
+.stay-pin[data-3d='1'] svg {
+  animation: stay-bob 1.6s ease-in-out infinite;
+}
+.stay-pin[aria-pressed='true'] svg {
+  transform: scale(1.25);
+  transform-origin: 50% 100%;
+}
+.stay-pin .stay-pin-name {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 2px;
+  max-width: 140px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-ink-900);
+  font: 600 12px/16px var(--font-sans);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 4px 10px -4px color-mix(in srgb, #171717 40%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.stay-pin:hover .stay-pin-name,
+.stay-pin:focus-visible .stay-pin-name,
+.stay-pin[aria-pressed='true'] .stay-pin-name,
+.stay-map[data-labels='1'] .stay-pin .stay-pin-name {
+  opacity: 1;
+}
+@keyframes stay-bob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.stay-me {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #171717;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 6px color-mix(in srgb, #f4770b 35%, transparent);
+}
+/* full-screen loading while hotels are found */
+.stay-loading-line {
+  animation: stay-line 0.5s var(--ease-out) both;
+}
+@keyframes stay-line {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(4px);
+  }
+}
+.stay-skeleton {
+  background: linear-gradient(100deg, var(--color-ink-100) 30%, color-mix(in srgb, var(--color-ink-100) 40%, var(--color-surface)) 50%, var(--color-ink-100) 70%);
+  background-size: 200% 100%;
+  animation: stay-shimmer 1.3s linear infinite;
+}
+@keyframes stay-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stay-pin[data-3d='1'] svg,
+  .stay-skeleton,
+  .stay-loading-line {
+    animation: none;
+  }
+}

@@ -10,6 +10,7 @@ import {
   ImageUpscale,
   Gamepad2,
   KeyRound,
+  BedDouble,
   Map as MapIcon,
   Pin,
   Share2,
@@ -36,12 +37,14 @@ export type TrayAction =
   | 'poll'
   | 'photo'
   | 'hd'
+  | 'stay'
 
 const TILES: { id: TrayAction; label: string; icon: typeof MapIcon }[] = [
   { id: 'code', label: 'Invite code', icon: KeyRound },
   { id: 'share', label: 'Share link', icon: Share2 },
   { id: 'costs', label: 'Costs', icon: Wallet },
   { id: 'map', label: 'Map', icon: MapIcon },
+  { id: 'stay', label: 'Book a stay', icon: BedDouble },
   { id: 'plan', label: 'Plan', icon: CalendarDays },
   { id: 'check', label: 'Checklist', icon: CheckSquare },
   { id: 'games', label: 'Mini games', icon: Gamepad2 },

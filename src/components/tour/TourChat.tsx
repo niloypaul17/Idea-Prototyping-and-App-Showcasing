@@ -183,7 +183,7 @@ export function TourChat({
   pinnedOpen: boolean
   onOpen: (t: TourTabId | 'pinned' | null) => void
   /** tray tiles that are not about sending: invite code, share, games */
-  onTray: (a: 'code' | 'share' | 'games' | 'tickets') => void
+  onTray: (a: 'code' | 'share' | 'games' | 'tickets' | 'stay') => void
   /** open the call screen; `joining` = joining a call that someone else started */
   onCall: (kind: CallKind, joining: boolean) => void
   /** the header's call buttons start a call through this (the locked call message goes first) */
@@ -727,7 +727,7 @@ export function TourChat({
       localStorage.setItem('tourPhotoHd', hd ? '0' : '1')
       return setHd(!hd)
     }
-    if (a === 'code' || a === 'share' || a === 'games' || a === 'tickets') return onTray(a)
+    if (a === 'code' || a === 'share' || a === 'games' || a === 'tickets' || a === 'stay') return onTray(a)
     if (a === 'pinned') return onOpen('pinned')
     if (a === 'ticket') {
       setTicket(true)

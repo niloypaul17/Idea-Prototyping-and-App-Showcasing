@@ -32,6 +32,7 @@ const About = lazy(() => import('./pages/About'))
 const Terms = lazy(() => import('./pages/Terms'))
 const Privacy = lazy(() => import('./pages/Privacy'))
 const Cookies = lazy(() => import('./pages/Cookies'))
+const Stay = lazy(() => import('./pages/Stay'))
 const Opportunities = lazy(() => import('./pages/Opportunities'))
 const Opportunity = lazy(() => import('./pages/Opportunity'))
 const PostOpportunity = lazy(() => import('./pages/PostOpportunity'))
@@ -148,6 +149,7 @@ export default function App() {
           <Route path="tours" element={<Tours />} />
           <Route path="tours/new" element={<TourNew />} />
           <Route path="tours/join/:code" element={<TourJoin />} />
+          <Route path="stay" element={<Stay />} />
           <Route path="tours/:id" element={<Tour />} />
           <Route path="circle-admin/:id" element={<CircleAdmin />} />
           <Route path="admin" element={<Admin />} />

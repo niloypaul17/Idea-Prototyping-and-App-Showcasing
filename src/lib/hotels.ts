@@ -1,0 +1,153 @@
+// Hotels around a place, for the Stay map (/stay). Real places come from OpenStreetMap through the free
+// Overpass service; nothing here invents prices or offers (no free service gives live ones). Booking
+// buttons are plain search links on other sites with the hotel's name and the dates filled in.
+// Pure functions (no Supabase, no browser), so they are tested in tests/hotels.test.ts.
+export type Bounds = { south: number; west: number; north: number; east: number }
+export type Hotel = {
+  id: string
+  name: string
+  lat: number
+  lng: number
+  kind: string // hotel, guest house, hostel, resort, motel, apartment, chalet
+  stars?: number
+  phone?: string
+  website?: string
+  address?: string
+  amenities: string[]
+}
+
+const KINDS: Record<string, string> = {
+  hotel: 'Hotel',
+  guest_house: 'Guest house',
+  hostel: 'Hostel',
+  resort: 'Resort',
+  motel: 'Motel',
+  apartment: 'Apartment',
+  chalet: 'Cabin',
+}
+
+/** The Overpass question: every lodging place with a name inside the box (capped, so the answer stays small). */
+export function overpassQuery(b: Bounds, limit = 80) {
+  const box = `${b.south.toFixed(4)},${b.west.toFixed(4)},${b.north.toFixed(4)},${b.east.toFixed(4)}`
+  return `[out:json][timeout:20];nwr["tourism"~"^(${Object.keys(KINDS).join('|')})$"]["name"](${box});out center tags ${limit};`
+}
+
+type OsmEl = { type: string; id: number; lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string> }
+
+const clean = (v: string | undefined, max: number) => {
+  const t = (v ?? '').replace(/\s+/g, ' ').trim()
+  return t ? t.slice(0, max) : undefined
+}
+const safeUrl = (v: string | undefined) => {
+  const t = clean(v, 200)
+  if (!t) return undefined
+  const u = /^https?:\/\//i.test(t) ? t : `https://${t}`
+  return /^https?:\/\/[^\s]+\.[^\s]+$/i.test(u) ? u : undefined
+}
+
+export function parseHotels(json: unknown): Hotel[] {
+  const els = ((json as { elements?: OsmEl[] })?.elements ?? []) as OsmEl[]
+  const out: Hotel[] = []
+  const seen = new Set<string>()
+  for (const e of els) {
+    const t = e.tags ?? {}
+    const lat = e.lat ?? e.center?.lat
+    const lng = e.lon ?? e.center?.lon
+    const name = clean(t.name, 80)
+    if (!name || typeof lat !== 'number' || typeof lng !== 'number') continue
+    const key = `${name.toLowerCase()}|${lat.toFixed(3)}|${lng.toFixed(3)}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    const stars = Number.parseInt(t.stars ?? '', 10)
+    const amenities = [
+      t.internet_access === 'wlan' || t.internet_access === 'yes' ? 'Wi-Fi' : '',
+      t.air_conditioning === 'yes' ? 'Air conditioning' : '',
+      t.swimming_pool === 'yes' ? 'Pool' : '',
+      t.breakfast === 'yes' ? 'Breakfast' : '',
+      t.restaurant === 'yes' ? 'Restaurant' : '',
+      t.parking === 'yes' ? 'Parking' : '',
+    ].filter(Boolean)
+    const address = clean([t['addr:housenumber'], t['addr:street'], t['addr:city'] ?? t['addr:suburb']].filter(Boolean).join(', '), 120)
+    out.push({
+      id: `${e.type}${e.id}`,
+      name,
+      lat,
+      lng,
+      kind: KINDS[t.tourism ?? ''] ?? 'Hotel',
+      stars: stars >= 1 && stars <= 5 ? stars : undefined,
+      phone: clean(t.phone ?? t['contact:phone'], 30),
+      website: safeUrl(t.website ?? t['contact:website']),
+      address,
+      amenities,
+    })
+  }
+  return out
+}
+
+// ---------- booking links ----------
+export type Stay = { checkin: string; checkout: string; guests: number }
+const nights = (s: Stay) => Math.max(1, Math.round((Date.parse(s.checkout) - Date.parse(s.checkin)) / 86_400_000))
+const q = encodeURIComponent
+
+/** Search links on other sites. They open in a new tab, and only the hotel name, place and dates are sent. */
+export function bookingLinks(h: Hotel, area: string, s: Stay) {
+  const text = `${h.name} ${area}`.trim()
+  return [
+    { site: 'Booking.com', url: `https://www.booking.com/searchresults.html?ss=${q(text)}&checkin=${s.checkin}&checkout=${s.checkout}&group_adults=${s.guests}&no_rooms=1&order=price` },
+    { site: 'Agoda', url: `https://www.agoda.com/search?textToSearch=${q(text)}&checkIn=${s.checkin}&los=${nights(s)}&adults=${s.guests}&rooms=1` },
+    { site: 'Trip.com', url: `https://www.trip.com/hotels/list?keyword=${q(text)}&checkin=${s.checkin}&checkout=${s.checkout}&adult=${s.guests}` },
+    { site: 'Google Hotels', url: `https://www.google.com/travel/search?q=${q(`${text} hotel`)}` },
+  ]
+}
+
+// ---------- Haatmilao picks (a plain ranking, no AI call, no invented prices) ----------
+const metres = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
+  const r = (d: number) => (d * Math.PI) / 180
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2
+  return 12_742_000 * Math.asin(Math.sqrt(h))
+}
+
+/** Best first. budget: a saver prefers simple places (hostel, guest house); otherwise stars, comforts and a close spot win. */
+export function rankHotels(list: Hotel[], centre: { lat: number; lng: number }, budget: 'saver' | 'comfort') {
+  const score = (h: Hotel) => {
+    const near = Math.max(0, 1 - metres(h, centre) / 3000) * 3
+    const cheapKind = h.kind === 'Hostel' || h.kind === 'Guest house' || h.kind === 'Motel' ? 2 : 0
+    const stars = (h.stars ?? 2.5) * (budget === 'comfort' ? 1 : -0.4)
+    return near + stars + (budget === 'saver' ? cheapKind : 0) + h.amenities.length * 0.4 + (h.phone || h.website ? 0.5 : 0)
+  }
+  return [...list].sort((a, b) => score(b) - score(a))
+}
+
+// ---------- cache (24 h) so the free service is asked once per area ----------
+export const cacheKey = (b: Bounds) => `hm-hotels:${[b.south, b.west, b.north, b.east].map((n) => n.toFixed(2)).join(',')}`
+
+const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
+
+/** Ask Overpass (second server if the first is busy). Throws a readable error. */
+export async function fetchHotels(b: Bounds, signal?: AbortSignal): Promise<Hotel[]> {
+  const key = cacheKey(b)
+  try {
+    const hit = JSON.parse(localStorage.getItem(key) ?? 'null') as { at: number; hotels: Hotel[] } | null
+    if (hit && Date.now() - hit.at < 86_400_000) return hit.hotels
+  } catch {
+    /* no cache */
+  }
+  let last: unknown
+  for (const url of SERVERS) {
+    try {
+      const res = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: overpassQuery(b) }), signal })
+      if (!res.ok) throw new Error(`status ${res.status}`)
+      const hotels = parseHotels(await res.json())
+      try {
+        localStorage.setItem(key, JSON.stringify({ at: Date.now(), hotels }))
+      } catch {
+        /* storage full */
+      }
+      return hotels
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') throw e
+      last = e
+    }
+  }
+  throw new Error(`The hotel list is busy right now. Try again in a minute. (${(last as Error)?.message ?? 'no answer'})`)
+}

@@ -1,0 +1,341 @@
+// Stay (/stay): find a hotel, guest house or cabin on a map. Opened from a tour chat's "+" tray (it knows the
+// tour's place and dates) or on its own. Steps: ask where -> a loading screen while hotels are found ->
+// the map (flat, 3D when you zoom in) with pins and a list of picks -> tap a pin for details and booking links.
+// Real hotels come from OpenStreetMap; prices and deals live on the booking sites, so we only link to them.
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
+import { ArrowLeft, ExternalLink, LocateFixed, MapPin, Phone, Search, Sparkles, Star, X } from 'lucide-react'
+import { LogoAssemble } from '../components/LogoAssemble'
+import { openAssistant } from '../components/Assistant'
+import { Button } from '../components/ui'
+import { currentPosition, searchPlace } from '../lib/geo'
+import { bookingLinks, fetchHotels, rankHotels, type Bounds, type Hotel, type Stay as StayDates } from '../lib/hotels'
+
+const StayMap = lazy(() => import('../components/stay/StayMap').then((m) => ({ default: m.StayMap })))
+
+type LatLng = { lat: number; lng: number }
+const today = () => new Date().toISOString().slice(0, 10)
+const plusDays = (iso: string, n: number) => new Date(Date.parse(iso) + n * 86_400_000).toISOString().slice(0, 10)
+const around = (c: LatLng, d = 0.045): Bounds => ({ south: c.lat - d, west: c.lng - d, north: c.lat + d, east: c.lng + d })
+
+function useDark() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
+  useEffect(() => {
+    const o = new MutationObserver(() => setDark(document.documentElement.dataset.theme === 'dark'))
+    o.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => o.disconnect()
+  }, [])
+  return dark
+}
+
+const LOADING_LINES = ['Looking for hotels around', 'Checking guest houses and cabins', 'Placing pins on the map', 'Nearly there']
+
+export default function Stay() {
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const dark = useDark()
+  const lat = Number(params.get('lat'))
+  const lng = Number(params.get('lng'))
+  const fromTour = params.get('lat') && Number.isFinite(lat) && Number.isFinite(lng) ? { name: params.get('name') ?? 'the tour', lat, lng } : null
+  const [step, setStep] = useState<'ask' | 'loading' | 'map'>('ask')
+  const [place, setPlace] = useState<{ name: string; lat: number; lng: number } | null>(null)
+  const [hotels, setHotels] = useState<Hotel[]>([])
+  const [selected, setSelected] = useState<string | null>(null)
+  const [error, setError] = useState('')
+  const [threeD, setThreeD] = useState(false)
+  const [note, setNote] = useState('')
+  const [dropping, setDropping] = useState(false)
+  const [budget, setBudget] = useState<'saver' | 'comfort'>('saver')
+  const [view, setView] = useState<{ b: Bounds; c: LatLng } | null>(null)
+  const [dates, setDates] = useState<StayDates>(() => {
+    const from = params.get('from')
+    const to = params.get('to')
+    const a = from && /^\d{4}-\d{2}-\d{2}$/.test(from) && from >= today() ? from : plusDays(today(), 7)
+    const b = to && /^\d{4}-\d{2}-\d{2}$/.test(to) && to > a ? to : plusDays(a, 2)
+    return { checkin: a, checkout: b, guests: Math.min(10, Math.max(1, Number(params.get('n')) || 2)) }
+  })
+
+  const search = useCallback(async (p: { name: string; lat: number; lng: number }, bounds?: Bounds) => {
+    setPlace(p)
+    setStep('loading')
+    setError('')
+    setSelected(null)
+    const t0 = Date.now()
+    try {
+      const list = await fetchHotels(bounds ?? around(p))
+      await new Promise((r) => setTimeout(r, Math.max(0, 1100 - (Date.now() - t0)))) // let the loading screen be seen
+      setHotels(list)
+    } catch (e) {
+      setHotels([])
+      setError((e as Error).message)
+    }
+    setStep('map')
+  }, [])
+
+  const ranked = useMemo(() => (place ? rankHotels(hotels, place, budget) : []), [hotels, place, budget])
+  const chosen = hotels.find((h) => h.id === selected) ?? null
+
+  // the 3D notice appears for a few seconds, and is read out (aria-live)
+  const on3D = useCallback((on: boolean) => {
+    setThreeD(on)
+    setNote(on ? '3D view on. Tap a pin to fly to a hotel.' : '')
+    if (on) setTimeout(() => setNote(''), 4500)
+  }, [])
+
+  return (
+    <div className="fixed inset-0 z-40 flex flex-col bg-paper" style={{ height: '100svh' }}>
+      {step === 'ask' && <Ask fromTour={fromTour} onGo={search} onPin={() => { setPlace({ name: 'your pin', lat: 23.8103, lng: 90.4125 }); setHotels([]); setDropping(true); setStep('map') }} onBack={() => navigate(-1)} />}
+      {step === 'loading' && <Loading name={place?.name ?? ''} />}
+      {step === 'map' && place && (
+        <div className="relative min-h-0 flex-1">
+          <Suspense fallback={<div className="absolute inset-0" aria-busy />}>
+            <StayMap
+              centre={place}
+              hotels={ranked}
+              selectedId={selected}
+              dark={dark}
+              onSelect={setSelected}
+              onThreeD={on3D}
+              onMoved={(b, c) => setView({ b, c })}
+              dropping={dropping}
+              onDrop={(p) => { setDropping(false); void search({ name: 'your pin', ...p }) }}
+            />
+          </Suspense>
+
+          <div className="absolute inset-x-0 top-0 flex items-center gap-2 p-3" style={{ paddingTop: 'max(12px, env(safe-area-inset-top))' }}>
+            <button type="button" aria-label="Back" onClick={() => setStep('ask')} className="glass-strong grid size-11 place-items-center rounded-[14px] text-ink-900">
+              <ArrowLeft size={20} />
+            </button>
+            <div className="glass-strong min-w-0 flex-1 rounded-[14px] px-3 py-2">
+              <p className="truncate text-sm font-semibold text-ink-950">{place.name}</p>
+              <p className="text-xs text-ink-700">{dropping ? 'Tap the map to drop your pin' : `${hotels.length} places · ${threeD ? '3D view' : 'flat view, zoom in for 3D'}`}</p>
+            </div>
+          </div>
+
+          <p role="status" aria-live="polite" className={`glass-strong absolute left-1/2 top-[76px] -translate-x-1/2 rounded-[12px] px-3 py-2 text-sm font-medium text-ink-950 ${note ? 'reveal-mask' : 'hidden'}`}>
+            {note}
+          </p>
+
+          {view && !dropping && (
+            <button
+              type="button"
+              onClick={() => void search({ name: place.name, lat: view.c.lat, lng: view.c.lng }, view.b.north - view.b.south < 0.25 ? view.b : around(view.c))}
+              className="btn-glass absolute left-1/2 top-[124px] h-11 -translate-x-1/2 px-4 text-sm"
+            >
+              <Search size={16} /> Search this area
+            </button>
+          )}
+
+          {error && (
+            <div role="alert" className="glass-strong absolute inset-x-3 top-[124px] rounded-[14px] p-3 text-sm text-urgent">
+              {error}
+              <Button kind="secondary" className="mt-2 h-10! w-full text-sm!" onClick={() => void search(place)}>Try again</Button>
+            </div>
+          )}
+
+          {chosen ? (
+            <Details h={chosen} place={place.name} dates={dates} setDates={setDates} onClose={() => setSelected(null)} />
+          ) : (
+            !dropping && <Picks list={ranked} budget={budget} setBudget={setBudget} onPick={setSelected} />
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ---------- step 1: where? ----------
+function Ask({ fromTour, onGo, onPin, onBack }: { fromTour: { name: string; lat: number; lng: number } | null; onGo: (p: { name: string; lat: number; lng: number }) => void; onPin: () => void; onBack: () => void }) {
+  const [text, setText] = useState('')
+  const [options, setOptions] = useState<{ label: string; point: LatLng }[]>([])
+  const [active, setActive] = useState(-1)
+  const [msg, setMsg] = useState('')
+  const timer = useRef(0)
+
+  function type(v: string) {
+    setText(v)
+    setActive(-1)
+    window.clearTimeout(timer.current)
+    if (v.trim().length < 3) return setOptions([])
+    // wait for a pause in typing: the free search service allows about one question a second
+    timer.current = window.setTimeout(() => {
+      searchPlace(v).then(setOptions).catch(() => setMsg('Place search is not answering. Try again.'))
+    }, 450)
+  }
+  const go = (o: { label: string; point: LatLng }) => onGo({ name: o.label, ...o.point })
+
+  return (
+    <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col px-4 pb-6" style={{ paddingTop: 'max(12px, env(safe-area-inset-top))' }}>
+      <button type="button" aria-label="Back" onClick={onBack} className="grid size-11 place-items-center rounded-[12px] text-ink-700 hover:bg-ink-100">
+        <ArrowLeft size={20} />
+      </button>
+      <h1 className="mt-6 text-[28px] font-semibold leading-9 tracking-tight text-ink-950">Where do you want to book a hotel?</h1>
+      <p className="mt-2 text-[15px] leading-6 text-ink-700">Type a town, a beach or a hotel name. You can also use your location or drop a pin.</p>
+
+      <div className="relative mt-5">
+        <label htmlFor="stay-q" className="sr-only">Place</label>
+        <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-500" aria-hidden />
+        <input
+          id="stay-q"
+          role="combobox"
+          aria-expanded={options.length > 0}
+          aria-controls="stay-options"
+          aria-activedescendant={active >= 0 ? `stay-o${active}` : undefined}
+          autoComplete="off"
+          value={text}
+          onChange={(e) => type(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowDown') (e.preventDefault(), setActive((a) => Math.min(options.length - 1, a + 1)))
+            else if (e.key === 'ArrowUp') (e.preventDefault(), setActive((a) => Math.max(0, a - 1)))
+            else if (e.key === 'Enter' && options[Math.max(0, active)]) go(options[Math.max(0, active)])
+            else if (e.key === 'Escape') setOptions([])
+          }}
+          placeholder="Cox's Bazar, Sylhet, Sajek…"
+          className="h-14 w-full rounded-[14px] border border-ink-300 bg-surface pl-10 pr-3 text-[16px] text-ink-950 placeholder:text-ink-500"
+        />
+        {options.length > 0 && (
+          <ul id="stay-options" role="listbox" className="glass-strong absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-[14px]">
+            {options.map((o, i) => (
+              <li key={o.label + i} id={`stay-o${i}`} role="option" aria-selected={i === active}>
+                <button type="button" onClick={() => go(o)} className={`flex min-h-12 w-full items-center gap-2 px-3 text-left text-[15px] text-ink-900 ${i === active ? 'bg-accent-tint' : ''}`}>
+                  <MapPin size={16} className="shrink-0 text-accent" aria-hidden /> <span className="truncate">{o.label}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="mt-4 grid gap-2">
+        {fromTour && (
+          <Button onClick={() => onGo(fromTour)}>
+            <MapPin size={18} /> Near the tour: {fromTour.name}
+          </Button>
+        )}
+        <Button kind="secondary" onClick={() => currentPosition().then((p) => onGo({ name: 'Near you', ...p })).catch((e: Error) => setMsg(e.message))}>
+          <LocateFixed size={18} /> Use my location
+        </Button>
+        <Button kind="secondary" onClick={onPin}>
+          <MapPin size={18} /> Drop a pin on the map
+        </Button>
+      </div>
+      {msg && <p role="alert" className="mt-3 text-sm text-urgent">{msg}</p>}
+      <p className="mt-auto pt-6 text-xs leading-5 text-ink-500">Hotels and map data from OpenStreetMap contributors. We show real places, not prices: booking sites show the price for your dates.</p>
+    </div>
+  )
+}
+
+// ---------- step 2: loading ----------
+function Loading({ name }: { name: string }) {
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    const t = setInterval(() => setI((n) => Math.min(n + 1, LOADING_LINES.length - 1)), 900)
+    return () => clearInterval(t)
+  }, [])
+  return (
+    <div role="status" aria-live="polite" className="flex flex-1 flex-col items-center justify-center gap-6 px-6 text-center">
+      <LogoAssemble size={84} bare />
+      <p key={i} className="stay-loading-line text-[18px] font-semibold text-ink-950">
+        {LOADING_LINES[i]}
+        {i === 0 && name ? ` ${name.split(',')[0]}` : ''}…
+      </p>
+      <div className="w-full max-w-[320px] space-y-3" aria-hidden>
+        {[0, 1, 2].map((n) => (
+          <div key={n} className="stay-skeleton h-14 rounded-[14px]" style={{ opacity: 1 - n * 0.25 }} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// ---------- the picks ----------
+function Picks({ list, budget, setBudget, onPick }: { list: Hotel[]; budget: 'saver' | 'comfort'; setBudget: (b: 'saver' | 'comfort') => void; onPick: (id: string) => void }) {
+  return (
+    <section aria-label="Hotels" className="glass-strong absolute inset-x-0 bottom-0 rounded-t-[20px] p-3" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
+      <div className="flex items-center justify-between gap-2 px-1">
+        <p className="text-sm font-semibold text-ink-950">Haatmilao picks</p>
+        <div role="group" aria-label="What matters" className="flex gap-1 text-xs">
+          {(['saver', 'comfort'] as const).map((b) => (
+            <button key={b} type="button" aria-pressed={budget === b} onClick={() => setBudget(b)} className={`h-9 rounded-[10px] px-3 font-medium ${budget === b ? 'bg-accent text-on-accent' : 'text-ink-700'}`}>
+              {b === 'saver' ? 'Save money' : 'More comfort'}
+            </button>
+          ))}
+          <button type="button" aria-label="Ask Haatmilao AI for help choosing" onClick={openAssistant} className="grid h-9 w-9 place-items-center rounded-[10px] text-accent-strong">
+            <Sparkles size={16} />
+          </button>
+        </div>
+      </div>
+      {list.length === 0 ? (
+        <p className="px-1 py-4 text-sm text-ink-700">No hotels found in this area yet. Zoom out, move the map, then tap “Search this area”.</p>
+      ) : (
+        <ul className="mt-2 flex snap-x gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
+          {list.slice(0, 12).map((h) => (
+            <li key={h.id} className="w-[220px] shrink-0 snap-start">
+              <button type="button" onClick={() => onPick(h.id)} className="hairline h-full w-full rounded-[14px] bg-surface p-3 text-left">
+                <span className="block truncate text-[15px] font-semibold text-ink-950">{h.name}</span>
+                <span className="mt-0.5 flex items-center gap-1 text-xs text-ink-700">
+                  {h.kind}
+                  {h.stars && <><Star size={12} className="fill-current text-accent" aria-hidden /> {h.stars}</>}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+// ---------- one hotel ----------
+function Details({ h, place, dates, setDates, onClose }: { h: Hotel; place: string; dates: StayDates; setDates: (d: StayDates) => void; onClose: () => void }) {
+  const links = bookingLinks(h, place === 'Near you' || place === 'your pin' ? '' : place.split(',')[0], dates)
+  const field = 'h-11 w-full rounded-[10px] border border-ink-300 bg-surface px-2 text-[15px] text-ink-950'
+  return (
+    <section role="dialog" aria-label={h.name} className="glass-strong reveal-mask absolute inset-x-0 bottom-0 max-h-[62svh] overflow-y-auto rounded-t-[20px] p-4" style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-[20px] font-semibold leading-6 text-ink-950">{h.name}</h2>
+          <p className="mt-0.5 flex items-center gap-1 text-sm text-ink-700">
+            {h.kind}
+            {h.stars && <><Star size={13} className="fill-current text-accent" aria-hidden /> {h.stars} stars</>}
+          </p>
+        </div>
+        <button type="button" aria-label="Close details" onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded-[12px] text-ink-700 hover:bg-ink-100">
+          <X size={20} />
+        </button>
+      </div>
+      {h.address && <p className="mt-2 text-sm text-ink-700">{h.address}</p>}
+      {h.amenities.length > 0 && <p className="mt-1 text-sm text-ink-700">{h.amenities.join(' · ')}</p>}
+
+      <div className="mt-4 grid grid-cols-3 gap-2">
+        <label className="text-xs text-ink-700">Check in
+          <input type="date" className={field} min={today()} value={dates.checkin} onChange={(e) => e.target.value && setDates({ ...dates, checkin: e.target.value, checkout: e.target.value >= dates.checkout ? plusDays(e.target.value, 1) : dates.checkout })} />
+        </label>
+        <label className="text-xs text-ink-700">Check out
+          <input type="date" className={field} min={plusDays(dates.checkin, 1)} value={dates.checkout} onChange={(e) => e.target.value > dates.checkin && setDates({ ...dates, checkout: e.target.value })} />
+        </label>
+        <label className="text-xs text-ink-700">Guests
+          <input type="number" inputMode="numeric" min={1} max={10} className={field} value={dates.guests} onChange={(e) => setDates({ ...dates, guests: Math.min(10, Math.max(1, Number(e.target.value) || 1)) })} />
+        </label>
+      </div>
+
+      <h3 className="mt-4 text-sm font-semibold text-ink-950">Compare prices on</h3>
+      <p className="text-xs text-ink-700">These open the booking sites in a new tab. Prices and deals change, so check each one.</p>
+      <ul className="mt-2 grid grid-cols-2 gap-2">
+        {links.map((l, i) => (
+          <li key={l.site}>
+            <a href={l.url} target="_blank" rel="noopener noreferrer" className={`flex h-12 items-center justify-center gap-1.5 rounded-[12px] text-[15px] font-medium ${i === 0 ? 'btn-primary' : 'btn-glass'}`}>
+              {l.site} <ExternalLink size={14} aria-hidden />
+              <span className="sr-only">(opens another site)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-ink-700">Booking.com opens with the cheapest first.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {h.website && <a href={h.website} target="_blank" rel="noopener noreferrer" className="btn-glass h-11 px-4 text-sm">Hotel website <ExternalLink size={14} aria-hidden /></a>}
+        {h.phone && <a href={`tel:${h.phone.replace(/[^+\d]/g, '')}`} className="btn-glass h-11 px-4 text-sm"><Phone size={14} aria-hidden /> {h.phone}</a>}
+      </div>
+    </section>
+  )
+}
