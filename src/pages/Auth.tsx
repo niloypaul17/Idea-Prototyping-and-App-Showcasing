@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { ArrowLeft, Mail, X } from 'lucide-react'
 import { afterLoginPath } from '../lib/afterLogin'
 import {
+  authError,
   continueWithGoogle,
   providers,
   resendSignupCode,
@@ -13,6 +14,7 @@ import {
 } from '../lib/auth'
 import { checkEmail } from '../lib/validate'
 import { Button, Notice } from '../components/ui'
+import { TestingNotice } from '../components/TestingNotice'
 import { Backdrop } from '../components/Backdrop'
 import { morphTo } from '../lib/morph'
 import { IconOrbit } from '../components/IconOrbit'
@@ -45,7 +47,11 @@ export default function Auth() {
   const [sheet, setSheet] = useState<'closed' | 'open' | 'closing'>('closed')
   const [leaving, setLeaving] = useState(false)
   const [google, setGoogle] = useState(false)
-  const [googleError, setGoogleError] = useState('')
+  // Google sends a refused new account back with the reason after the # (registration is closed while testing)
+  const [googleError, setGoogleError] = useState(() => {
+    const why = new URLSearchParams(window.location.hash.slice(1)).get('error_description')
+    return why ? authError(why.replace(/\+/g, ' ')) : ''
+  })
   const [agreed, setAgreed] = useState(false) // sign-up needs a ticked (never pre-ticked) box
   const needAgree = mode === 'signup' && !agreed
   const angle = useRef(0)
@@ -63,6 +69,7 @@ export default function Auth() {
     <div
       className={`auth-page relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] ${sheet === 'open' ? 'auth-sheet-up' : ''} ${entry.morphing ? 'auth-enter' : ''} ${leaving ? 'auth-leave' : ''}`}
     >
+      <TestingNotice page="signin" delay={900} />
       <Backdrop />
       <header className="flex items-center justify-between">
         <Link
@@ -114,6 +121,7 @@ export default function Auth() {
         <button type="button" className="auth-btn btn-primary disabled:opacity-50" disabled={needAgree} onClick={() => setSheet('open')}>
           <Mail size={19} strokeWidth={1.8} /> {verb} with email
         </button>
+        {mode === 'signup' && <Notice>Haatmilao is in testing and will be released soon. New accounts are closed for now.</Notice>}
         {mode === 'signup' ? (
           <label className="flex min-h-11 items-start gap-3 pt-1 text-left text-[13px] leading-5 text-ink-700">
             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--color-accent)]" />

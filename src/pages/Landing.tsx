@@ -5,6 +5,7 @@ import { Backdrop } from '../components/Backdrop'
 import { LogoAssemble } from '../components/LogoAssemble'
 import { ARRIVE_HOLD_MS, FeatureRing } from '../components/FeatureRing'
 import { Footer } from '../components/Footer'
+import { TestingNotice } from '../components/TestingNotice'
 
 // First screen for visitors. Sign in / Sign up sit at the top so they are one tap away.
 // Below: the logo builds itself, the headline, a turning ring of cards (one per part of the community), and three steps,
@@ -201,6 +202,7 @@ function WelcomeBody({
           <Steps className="grid" />
         </div>
         <Footer className={leaving ? 'is-leaving' : ''} />
+        <TestingNotice page="welcome" />
       </div>
     </>
   )

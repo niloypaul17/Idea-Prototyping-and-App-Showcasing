@@ -21,6 +21,8 @@ export function authError(error: unknown): string {
     return 'Choose a stronger password: 8+ characters with a capital letter, a number and a symbol.'
   if (m.includes('email not confirmed')) return 'Confirm your email first: enter the code we sent you.'
   if (m.includes('banned')) return 'This account is deactivated. Sign in to see why, or contact us.'
+  if (m.includes('registration is closed') || m.includes('database error saving new user'))
+    return 'Haatmilao is in testing and will be released soon. New accounts are closed for now. If you already have an account, sign in.'
   if (m.includes('signups not allowed') || m.includes('signup is disabled'))
     return 'New accounts are paused right now. Try again later.'
   if (m.includes('fetch') || m.includes('network')) return 'No connection. Check your internet and try again.'
