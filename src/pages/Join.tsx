@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { ArrowLeft } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { afterLoginPath } from '../lib/afterLogin'
 import { currentPosition } from '../lib/geo'
@@ -56,7 +57,15 @@ export default function Join() {
       <Backdrop live={false} />
       <PageHeader
         title={circles.length ? 'Communities' : 'Join a community'}
-        subtitle="Help, games, tours and jobs all happen inside a community: your campus, office, area or trip group"
+        subtitle="Your campus, area or group"
+        action={
+          // a first-time member has nowhere to go back to: they need a community first
+          circles.length > 0 && (
+            <Button kind="secondary" className="h-11! shrink-0 px-3! text-sm!" onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))}>
+              <ArrowLeft size={16} aria-hidden /> Back
+            </Button>
+          )
+        }
       />
       <div className="rise-in space-y-4 px-4">
         {error && <Notice>{error}</Notice>}
