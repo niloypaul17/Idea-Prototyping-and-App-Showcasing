@@ -75,13 +75,13 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
 
   return (
     <div className="space-y-4">
+      <div className="relative ml-8">
+      {/* half outside the card: the card leaves room for it on the left (owner, 16 Dec) */}
+      <span className="absolute -left-11 top-9 z-10 rounded-full"><Avatar name={p.full_name} photo={p.avatar} size={88} /></span>
       <div className="glass-strong overflow-hidden rounded-2xl">
-        {/* the photo stands against the left edge, outside the cover; the cover's side curves round it like a bubble */}
-        <div className="relative h-40 md:h-48">
-          <div className="absolute inset-y-0 left-16 right-0 overflow-hidden rounded-bl-2xl bg-gradient-to-br from-accent-strong/30 to-accent-tint" style={{ mask: 'radial-gradient(circle 54px at -20px 50%, #0000 98%, #000)' }}>
-            {cover && <img src={cover} alt="" className="size-full object-cover" />}
-          </div>
-          <span className="absolute left-0 top-1/2 -translate-y-1/2 rounded-full"><Avatar name={p.full_name} photo={p.avatar} size={88} /></span>
+        {/* the cover's side curves round the photo like a bubble */}
+        <div className="h-40 bg-gradient-to-br from-accent-strong/30 to-accent-tint" style={{ mask: 'radial-gradient(circle 52px at 0 50%, #0000 98%, #000)' }}>
+          {cover && <img src={cover} alt="" className="size-full object-cover" />}
         </div>
         <div className="px-4 pb-4">
           {own && (
@@ -130,6 +130,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
           </dl>
           <p className="mt-2 text-center text-xs text-ink-700">{p.followers} follower{p.followers === 1 ? '' : 's'}</p>
         </div>
+      </div>
       </div>
 
       {!p.can_view ? (
