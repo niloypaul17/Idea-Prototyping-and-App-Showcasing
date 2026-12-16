@@ -3,6 +3,7 @@
 // Run: npm run build, then
 //   node scripts/shot-dist.mjs <path, e.g. /tours/ID?tab=settings> <out.png> [width] [height]
 //   SHOT_AS=<demo email> signs in as someone else (default Mitu). SHOT_CLICK=<css> clicks it first.
+//   SHOT_SCROLL=<px> scrolls down first.
 //   SHOT_THEME=dark (or light) picks the colour mode.
 import { existsSync } from 'node:fs'
 import { chromium } from 'playwright-core'
@@ -52,6 +53,10 @@ await page.goto(base + path)
 await page.waitForTimeout(3500)
 if (process.env.SHOT_CLICK) {
   await page.locator(process.env.SHOT_CLICK).first().click()
+  await page.waitForTimeout(900)
+}
+if (process.env.SHOT_SCROLL) {
+  await page.evaluate((y) => window.scrollTo(0, y), Number(process.env.SHOT_SCROLL))
   await page.waitForTimeout(900)
 }
 await page.screenshot({ path: out })

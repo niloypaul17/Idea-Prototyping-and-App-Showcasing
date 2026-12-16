@@ -32,12 +32,13 @@ function greeting() {
   return h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
 }
 
+// The page is always tall enough (min-h) to scroll the ring all the way into the corner, even with an empty feed.
 export default function Dashboard() {
   const { profile, circle } = useSession()
   const firstName = profile?.full_name?.split(' ')[0] ?? ''
 
   return (
-    <div className="mx-auto max-w-[720px] px-4 pt-3 pb-8 md:px-6 md:pt-6">
+    <div className="mx-auto min-h-[calc(100dvh+340px)] max-w-[720px] px-4 pt-3 pb-8 md:px-6 md:pt-6">
       <header className="mb-1">
         <p className="text-[13px] text-ink-500">
           {greeting()}
@@ -61,8 +62,8 @@ export default function Dashboard() {
       {/* one small tile for every part, all the same size */}
       <div className="mb-4 grid grid-cols-4 gap-2">
         {QUICK.map(({ to, label, icon: Icon }) => (
-          <Link key={to} to={to} className="glass-lite flex h-[60px] flex-col items-center justify-center gap-1 rounded-[14px] text-[12px] font-medium text-ink-950 transition-transform active:scale-[0.97]">
-            <Icon size={19} strokeWidth={1.7} className="text-accent-strong" />
+          <Link key={to} to={to} data-fold="button" className="glass-lite flex h-11 flex-col items-center justify-center gap-0.5 rounded-[12px] text-[11px] leading-3 font-medium text-ink-950 active:scale-[0.97]">
+            <Icon size={16} strokeWidth={1.7} className="text-accent-strong" />
             {label}
           </Link>
         ))}

@@ -23,14 +23,15 @@ const PARTS: Part[] = [
   { label: 'To-let', icon: Building2, to: TO_LET },
 ]
 const DEG_PER_S = 10 // steady turn
-const TALL = 0.95 // shorter ring. Sizes chosen with scripts/ring-check.mjs (8 icons of 36 px on phones: gap > 0 at 360, 375, 414)
-const WIDE = 1.16
-const iconSize = (w: number) => (w < 768 ? 36 : 40)
+// Phones: the same close ring as the sign-in page (back icons tuck a little behind each other). Wider screens: open ring.
+const sizes = (w: number) =>
+  w < 768 ? { wide: 1, tall: 1, icon: 44, logo: 78, mark: 40 } : { wide: 1.16, tall: 0.95, icon: 40, logo: 62, mark: 32 }
+const screenW = () => (typeof window === 'undefined' ? 390 : window.innerWidth)
 
-function place(i: number, angle: number, r: number) {
+function place(i: number, angle: number, r: number, tall: number) {
   const s = orbitSlot(i, PARTS.length, angle, r)
   return {
-    transform: `translate(-50%, -50%) translate3d(${s.x.toFixed(1)}px, ${(s.y * TALL).toFixed(1)}px, 0) scale(${s.scale.toFixed(3)})`,
+    transform: `translate(-50%, -50%) translate3d(${s.x.toFixed(1)}px, ${(s.y * tall).toFixed(1)}px, 0) scale(${s.scale.toFixed(3)})`,
     zIndex: s.z,
     opacity: s.opacity,
     back: s.depth <= 0.1, // back half: no label, so nothing sits on top of the icon below
@@ -53,11 +54,12 @@ export function HomeRing() {
         s.angle -= s.speed * dt
         s.speed += (DEG_PER_S - s.speed) * (1 - Math.pow(0.15, dt)) // coasts back to the steady turn
       }
-      const r = orbitRadius(window.innerWidth) * WIDE
+      const { wide, tall } = sizes(window.innerWidth)
+      const r = orbitRadius(window.innerWidth) * wide
       stage.current?.style.setProperty('--orbit-r', `${r}px`)
       icons.current.forEach((el, i) => {
         if (!el) return
-        const p = place(i, s.angle, r)
+        const p = place(i, s.angle, r, tall)
         el.style.transform = p.transform
         el.style.zIndex = String(p.zIndex)
         el.style.opacity = String(p.opacity)
@@ -95,13 +97,14 @@ export function HomeRing() {
     st.current.moved = false
   }
 
-  const ico = iconSize(typeof window === 'undefined' ? 390 : window.innerWidth)
-  const r0 = orbitRadius(typeof window === 'undefined' ? 390 : window.innerWidth) * WIDE
+  const size = sizes(screenW())
+  const r0 = orbitRadius(screenW()) * size.wide
   return (
     <div
       ref={stage}
+      data-fold="ring"
       className="orbit-stage orbit-live"
-      style={{ height: Math.round(2 * r0 * 0.36 * TALL + 84), ['--orbit-r' as string]: `${r0}px` }}
+      style={{ height: Math.round(2 * r0 * 0.36 * size.tall + 84), ['--orbit-r' as string]: `${r0}px` }}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
@@ -110,9 +113,9 @@ export function HomeRing() {
       aria-label="Parts of Haatmilao"
     >
       <div className="orbit-ring">
-        <div className="orbit-track" style={{ height: `calc(var(--orbit-r) * ${0.72 * TALL})` }} />
-        <div className="orbit-logo glass" style={{ width: 62, height: 62, borderRadius: 20 }}>
-          <LogoAssemble size={32} bare fromRest />
+        <div className="orbit-track" style={{ height: `calc(var(--orbit-r) * ${0.72 * size.tall})` }} />
+        <div className="orbit-logo glass" style={{ width: size.logo, height: size.logo, borderRadius: size.logo / 3 }}>
+          <LogoAssemble size={size.mark} bare fromRest />
         </div>
         {PARTS.map((p, i) => {
           const Icon = p.icon
@@ -127,7 +130,7 @@ export function HomeRing() {
               icons.current[i] = el
             },
             className: 'orbit-icon glass',
-            style: { ...place(i, 0, r0), width: ico, height: ico, borderRadius: 14, ['--i' as string]: i },
+            style: { ...place(i, 0, r0, size.tall), width: size.icon, height: size.icon, borderRadius: 14, ['--i' as string]: i },
           }
           return 'to' in p ? (
             <Link key={p.label} to={p.to} onClick={tap} aria-label={p.label} {...props}>

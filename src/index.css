@@ -1244,12 +1244,3 @@ body:has(.app-sheet) #root {
     transform: rotate(360deg);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .ring-dock,
-  .ring-dock.is-on {
-    transition: none;
-  }
-  .ring-dock-spin {
-    animation: none;
-  }
-}

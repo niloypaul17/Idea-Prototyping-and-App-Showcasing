@@ -1,27 +1,76 @@
-// The home ring and the eight buttons start big. When you scroll down to read the feed they scroll away and a
-// small turning ring appears in the top corner; tap it (or scroll to the top) and you are back at the big ring.
-// Only transform and opacity animate. Reduced motion: it simply appears and disappears.
+// The home ring and the eight buttons start big. As you scroll down to the feed, the buttons fold into the ring one
+// after another, then the ring shrinks and travels to the top corner, where it becomes a small turning ring. Scrolling
+// up (or tapping it) plays the same thing backwards. It follows your finger: the positions come from the scroll.
+// Only transform and opacity change. Motion plays even with "reduce motion" on (owner's choice, design guide).
+// Parts to fold are marked with data-fold="ring" (one) and data-fold="button".
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { foldProgress, stagger } from '../lib/orbit'
 
 export function RingDock({ children }: { children: ReactNode }) {
   const hero = useRef<HTMLDivElement>(null)
+  const dock = useRef<HTMLButtonElement>(null)
   const [docked, setDocked] = useState(false)
+
   useEffect(() => {
     const el = hero.current
     if (!el) return
-    const o = new IntersectionObserver(([e]) => setDocked(!e.isIntersecting), { rootMargin: '-72px 0px 0px 0px' })
-    o.observe(el)
-    return () => o.disconnect()
+    let raf = 0
+    const apply = () => {
+      raf = 0
+      const box = el.getBoundingClientRect()
+      const p = foldProgress(box.top, box.height)
+      setDocked(p > 0.92)
+      // offsetTop/Left ignore transforms, so these are the places things would be without the fold
+      const centre = (n: HTMLElement) => ({ x: box.left + n.offsetLeft + n.offsetWidth / 2, y: box.top + n.offsetTop + n.offsetHeight / 2 })
+      const ring = el.querySelector<HTMLElement>('[data-fold="ring"]')
+      const d = dock.current
+      if (!ring || !d) return
+      const from = centre(ring)
+      // the dock's own transform (it starts small and high) must not count, so read its layout place
+      const to = { x: d.offsetLeft + d.offsetWidth / 2, y: d.offsetTop + d.offsetHeight / 2 }
+      // the ring holds its place under the top bar while the page scrolls under it, then flies to the corner
+      const start = { x: from.x, y: 72 + ring.offsetTop + ring.offsetHeight / 2 }
+      const q = Math.min(1, Math.max(0, (p - 0.2) / 0.8))
+      const e = q * q * (3 - 2 * q)
+      const shrink = d.offsetWidth / Math.min(ring.offsetWidth, 340)
+      const at = p ? { x: start.x + (to.x - start.x) * e, y: start.y + (to.y - start.y) * e } : from
+      ring.style.transform = p ? `translate3d(${at.x - from.x}px, ${at.y - from.y}px, 0) scale(${1 + (shrink - 1) * e})` : ''
+      ring.style.opacity = String(p < 0.85 ? 1 : Math.max(0, (1 - p) / 0.15))
+      el.querySelectorAll<HTMLElement>('[data-fold="button"]').forEach((b, i) => {
+        const t = stagger(p, i)
+        const c = centre(b)
+        b.style.transform = t ? `translate3d(${(at.x - c.x) * t}px, ${(at.y - c.y) * t}px, 0) scale(${1 - 0.8 * t})` : ''
+        b.style.opacity = String(1 - t * t * t)
+      })
+      // half-folded things float over the feed: they must not catch its taps
+      el.style.pointerEvents = p > 0.15 ? 'none' : ''
+      el.style.visibility = p >= 1 ? 'hidden' : ''
+    }
+    const onScroll = () => {
+      raf ||= requestAnimationFrame(apply)
+    }
+    apply()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
   }, [])
+
   return (
     <>
-      <div ref={hero}>{children}</div>
+      <div ref={hero} className="relative z-20">
+        {children}
+      </div>
       <button
+        ref={dock}
         type="button"
         aria-label="Show the community ring"
         aria-hidden={!docked}
         tabIndex={docked ? 0 : -1}
-        onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         className={`ring-dock glass-strong fixed right-3 top-[calc(68px+env(safe-area-inset-top))] z-[850] grid size-12 place-items-center rounded-full md:right-6 md:top-4 ${docked ? 'is-on' : ''}`}
       >
         <svg viewBox="0 0 48 48" className="size-9" aria-hidden>
