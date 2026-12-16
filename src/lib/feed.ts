@@ -38,6 +38,17 @@ export function extrasReady() {
   return ready
 }
 
+/** True once posts can go up without the AI check (migration 20261230110000). */
+let optional: Promise<boolean> | undefined
+export function checkOptional() {
+  // a made-up id: "Post not found" means the function is there
+  optional ??= Promise.resolve(supabase.rpc('publish_unchecked', { p_id: '00000000-0000-0000-0000-000000000000' })).then(
+    ({ error }) => error?.message === 'Post not found',
+    () => false,
+  )
+  return optional
+}
+
 export const AUDIENCES = [
   { id: 'community', label: 'My community', note: 'People in this community', icon: Users },
   { id: 'public', label: 'Public', note: 'Anyone on Haatmilao', icon: Globe },
@@ -117,10 +128,10 @@ export async function fileProblem(file: File, haveVideo: boolean): Promise<strin
   return null
 }
 
-export type PostResult = { id: string; status: 'published' | 'rejected' | 'pending'; reason: string }
+export type PostResult = { id: string; status: 'published' | 'rejected' | 'pending'; reason: string; checked?: false }
 
 /** Create the post (pending), upload the files, then have the AI check it. Nothing is left behind if a step fails. */
-export async function createPost(a: { circle: string; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[] }): Promise<PostResult> {
+export async function createPost(a: { circle: string; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[]; check?: boolean }): Promise<PostResult> {
   const { data: id, error } = a.story
     ? await supabase.rpc('create_story', { p_circle: a.circle, p_text: a.body, p_audience: a.audience })
     : await supabase.rpc('create_feed_post', { p_circle: a.circle, p_body: a.body, p_audience: a.audience })
@@ -151,6 +162,11 @@ export async function createPost(a: { circle: string; body: string; audience: Au
     if (uploaded.length) await supabase.storage.from('feed-media').remove(uploaded)
     await supabase.rpc('delete_feed_post', { p_id: id })
     throw e
+  }
+  // words only may skip the check; photos, videos and stories are always checked
+  if (a.check === false && !a.story && !a.files.length) {
+    const { error: e4 } = await supabase.rpc('publish_unchecked', { p_id: id })
+    if (!e4) return { id, status: 'published', reason: '', checked: false }
   }
   return { id, ...(await scan(id)) }
 }

@@ -2,7 +2,7 @@
 // and the posts, newest first, ten at a time.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { PenLine } from 'lucide-react'
+import { Clapperboard, PenLine, Play, Trophy, Users } from 'lucide-react'
 import { useSession } from '../../hooks/useSession'
 import { loadFeed, type FeedRow, type Scope } from '../../lib/feed'
 import { errorText } from '../../lib/supabase'
@@ -10,6 +10,12 @@ import { Avatar, EmptyState, Notice, Spinner } from '../ui'
 import { Composer } from './Composer'
 import { PostCard } from './PostCard'
 import { Stories } from './Stories'
+
+const GAME_STARTS = [
+  ['Find players', 'Looking for players. Game: \nWhen: \n#teamup', Users],
+  ['My score', 'New score: \n#highscore', Trophy],
+  ['Clip', 'Watch this. \n#clip', Clapperboard],
+] as const
 
 export function Feed() {
   const { session, profile, circle, circles } = useSession()
@@ -20,12 +26,13 @@ export function Feed() {
   const [more, setMore] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState('')
-  const [composing, setComposing] = useState(false)
+  const [composing, setComposing] = useState<string | null>(null) // null: closed, else the words to start with
   const end = useRef<HTMLDivElement>(null)
 
   const current = view || (circle ? `c:${circle.id}` : 'public')
   const scope: Scope = current.startsWith('c:') ? 'community' : (current as Scope)
   const circleId = current.startsWith('c:') ? current.slice(2) : null
+  const gaming = circles.find((c) => c.id === (circleId ?? circle?.id))?.kind === 'game'
   const circleName = circles.find((c) => c.id === (circleId ?? circle?.id))?.name ?? circle?.name ?? 'your community'
 
   const first = useCallback(async () => {
@@ -73,10 +80,24 @@ export function Feed() {
       <Stories />
       <div className="glass-strong flex items-center gap-2 rounded-[14px] p-1.5">
         <Avatar name={profile?.full_name ?? ''} photo={profile?.avatar} size={30} />
-        <button type="button" onClick={() => circle && setComposing(true)} disabled={!circle} className="glass-lite flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[10px] px-2.5 text-left text-[13px] text-ink-700">
-          <PenLine size={14} aria-hidden className="shrink-0" /> <span className="truncate">What&apos;s on your mind?</span>
+        <button type="button" onClick={() => circle && setComposing('')} disabled={!circle} className="glass-lite flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[10px] px-2.5 text-left text-[13px] text-ink-700">
+          <PenLine size={14} aria-hidden className="shrink-0" /> <span className="truncate">{gaming ? 'Share a score, a clip or find teammates' : "What's on your mind?"}</span>
         </button>
       </div>
+
+      {gaming && (
+        // game communities: one tap to start the usual posts
+        <div className="mt-2 flex gap-1.5 overflow-x-auto" aria-label="Start a gaming post">
+          {GAME_STARTS.map(([label, text, Icon]) => (
+            <button key={label} type="button" onClick={() => setComposing(text)} className="glass-lite flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium text-ink-950">
+              <Icon size={14} aria-hidden className="text-accent-strong" /> {label}
+            </button>
+          ))}
+          <Link to="/games/daily" className="glass-lite flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium text-ink-950">
+            <Play size={14} aria-hidden className="text-accent-strong" /> Play
+          </Link>
+        </div>
+      )}
 
       <div className="mt-3 flex items-center justify-between gap-3">
         <h2 className="text-[17px] font-semibold text-ink-950">Feed</h2>
@@ -113,12 +134,12 @@ export function Feed() {
           </div>
         )}
         <p className="px-1 text-center text-xs text-ink-700">
-          Posts are checked by Haatmilao AI before others see them. See something wrong? Use the ⋯ menu to report it.{' '}
+          A tick shows Haatmilao AI checked a post. See something wrong? Use the ⋯ menu to report it.{' '}
           <Link to="/terms" className="underline">Rules</Link>
         </p>
       </div>
 
-      {composing && circle && <Composer circle={circleId ?? circle.id} circleName={circleName} me={me} onClose={() => setComposing(false)} onPosted={() => void first()} />}
+      {composing !== null && circle && <Composer start={composing} game={gaming} circle={circleId ?? circle.id} circleName={circleName} me={me} onClose={() => setComposing(null)} onPosted={() => void first()} />}
     </section>
   )
 }

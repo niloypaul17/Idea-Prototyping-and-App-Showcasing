@@ -2,15 +2,18 @@
 // sheet shows the AI check: live, not allowed (with the reason), or still checking.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Clapperboard, ImagePlus, X } from 'lucide-react'
-import { AUDIENCES, MAX_FILES, createPost, extrasReady, fileProblem, type Audience, type PostResult } from '../../lib/feed'
+import { AUDIENCES, MAX_FILES, createPost, checkOptional, extrasReady, fileProblem, type Audience, type PostResult } from '../../lib/feed'
 import { FILTERS, filterCss } from '../../lib/extras'
 import { Attach, type Attached } from './Attach'
 import { errorText } from '../../lib/supabase'
 import { Button } from '../ui'
 import { Sheet } from '../Sheet'
 
-export function Composer({ circle, circleName, me, onClose, onPosted }: { circle: string; circleName: string; me: string; onClose: () => void; onPosted: () => void }) {
-  const [text, setText] = useState('')
+export function Composer({ circle, circleName, me, start = '', game, onClose, onPosted }: { circle: string; circleName: string; me: string; start?: string; game?: boolean; onClose: () => void; onPosted: () => void }) {
+  const [text, setText] = useState(start)
+  const [check, setCheck] = useState(true)
+  const [canSkip, setCanSkip] = useState(false)
+  useEffect(() => void checkOptional().then(setCanSkip), [])
   const [files, setFiles] = useState<File[]>([])
   const [audience, setAudience] = useState<Audience>('community')
   const [busy, setBusy] = useState('')
@@ -49,7 +52,7 @@ export function Composer({ circle, circleName, me, onClose, onPosted }: { circle
     setError('')
     setBusy(files.length ? 'Uploading…' : 'Posting…')
     try {
-      const r = await createPost({ circle, body: text, audience, files, me, extras: attached.extras, tagged: attached.tagged })
+      const r = await createPost({ circle, body: text, audience, files, me, extras: attached.extras, tagged: attached.tagged, check })
       setResult(r)
       onPosted()
     } catch (e) {
@@ -63,7 +66,7 @@ export function Composer({ circle, circleName, me, onClose, onPosted }: { circle
       <Sheet title={result.status === 'published' ? 'Your post is live' : result.status === 'rejected' ? 'This post is not allowed' : 'Your post is being checked'} onClose={onClose}>
         <div role="status" className="space-y-4">
           <p className="text-[15px] leading-6 text-ink-900">
-            {result.status === 'published' && 'Haatmilao AI checked it. People who can see it will find it in the feed.'}
+            {result.status === 'published' && `${result.checked === false ? 'Posted without the AI check.' : 'Haatmilao AI checked it.'} People who can see it will find it in the feed.`}
             {result.status === 'rejected' && `${result.reason} You can see it in your feed, but nobody else can.`}
             {result.status === 'pending' && 'The checker is busy. Only you can see the post until it passes. Open Home again in a minute and tap the refresh icon on your post.'}
           </p>
@@ -85,7 +88,7 @@ export function Composer({ circle, circleName, me, onClose, onPosted }: { circle
             maxLength={2000}
             onChange={(e) => setText(e.target.value)}
             rows={4}
-            placeholder="What's on your mind?"
+            placeholder={game ? 'Share a score, a clip or find teammates' : "What's on your mind?"}
             className="w-full resize-none rounded-[14px] border border-ink-300 bg-surface p-3 text-[16px] leading-6 text-ink-950 placeholder:text-ink-500"
           />
         </label>
@@ -139,8 +142,19 @@ export function Composer({ circle, circleName, me, onClose, onPosted }: { circle
           </div>
         </fieldset>
 
+        {canSkip && files.length === 0 ? (
+          <label className="glass-lite flex min-h-12 items-center gap-3 rounded-[12px] px-3 py-2">
+            <input type="checkbox" checked={check} onChange={(e) => setCheck(e.target.checked)} className="size-5 shrink-0 accent-[var(--color-accent-strong)]" />
+            <span className="min-w-0">
+              <span className="block text-[15px] font-medium text-ink-950">Check with Haatmilao AI</span>
+              <span className="block text-xs leading-5 text-ink-700">{check ? 'Your post gets a tick that shows it was checked.' : 'Goes up at once, without a tick. People can still report it.'}</span>
+            </span>
+          </label>
+        ) : (
+          files.length > 0 && <p className="text-xs leading-5 text-ink-700">Photos and videos are always checked by Haatmilao AI.</p>
+        )}
         <p className="rounded-[12px] bg-ink-100/60 px-3 py-2 text-xs leading-5 text-ink-700">
-          Haatmilao AI checks every post before others see it. Posts about community life, games, places, jobs, memes and news are welcome. Politics, abuse, nudity, violence, scams and other people&apos;s private details are not.
+          The rules hold for every post: no politics, abuse, nudity, violence, scams or other people&apos;s private details.
         </p>
         {error && <p role="alert" className="text-sm text-urgent">{error}</p>}
         <Button className="w-full" busy={Boolean(busy)} disabled={!text.trim() && files.length === 0} onClick={() => void post()}>

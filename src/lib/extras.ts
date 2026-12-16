@@ -3,7 +3,7 @@
 export type EventKind = 'tour' | 'game' | 'date'
 export type PostEvent = { kind: EventKind; ref?: string; title: string; at?: string; place?: string }
 export type Overlay = { t: 'text' | 'sticker' | 'location' | 'people' | 'event'; x: number; y: number; s: number; v?: string; c?: string }
-export type Extras = { location?: string; filter?: string; event?: PostEvent; overlays?: Overlay[] }
+export type Extras = { checked?: string; location?: string; filter?: string; event?: PostEvent; overlays?: Overlay[] }
 export type Tagged = { id: string; name: string }
 export type Social = { mentions: Tagged[]; going: number; im_going: boolean; tour: 'member' | 'asked' | 'none' | null }
 

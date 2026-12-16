@@ -2,7 +2,7 @@
 // AI check stands ("checking", "not allowed" with the reason) and can delete the post.
 import { supabase } from '../../lib/supabase'
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, MessageCircle, MoreHorizontal, RotateCw, Share2, ThumbsUp, Trash2 } from 'lucide-react'
+import { BadgeCheck, ChevronDown, MessageCircle, MoreHorizontal, RotateCw, Share2, ThumbsUp, Trash2 } from 'lucide-react'
 import { AUDIENCES, REACTIONS, react, removePost, scan, signedUrls, type FeedRow } from '../../lib/feed'
 import { timeAgo } from '../../lib/format'
 import { errorText } from '../../lib/supabase'
@@ -92,12 +92,20 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
         <Avatar name={row.author_name} photo={row.author_avatar} size={40} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold text-ink-950">{row.author_name}</p>
-          <p className="flex items-center gap-1.5 text-xs text-ink-700">
+          <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-ink-700">
             {timeAgo(row.created_at)}
             {audience && (
               <>
                 <span aria-hidden>·</span>
                 <audience.icon size={12} aria-hidden /> <span>{audience.label}</span>
+              </>
+            )}
+            {row.extras?.checked && (
+              <>
+                <span aria-hidden>·</span>
+                <span className="flex items-center gap-1 text-accent-strong">
+                  <BadgeCheck size={12} aria-hidden /> AI checked
+                </span>
               </>
             )}
           </p>

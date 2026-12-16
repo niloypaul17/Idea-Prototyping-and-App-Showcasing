@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { supabase, errorText } from '../lib/supabase'
 import { afterLoginPath } from '../lib/afterLogin'
 import { currentPosition } from '../lib/geo'
+import { checkOptional } from '../lib/feed'
 import { useSession } from '../hooks/useSession'
 import { Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
 import { Backdrop } from '../components/Backdrop'
@@ -17,6 +18,8 @@ export default function Join() {
   const [kind, setKind] = useState('campus')
   const [busy, setBusy] = useState<'join' | 'create' | null>(null)
   const [error, setError] = useState('')
+  const [games, setGames] = useState(false) // true once the database knows game communities (same migration)
+  useEffect(() => void checkOptional().then(setGames), [])
 
   async function join(e: FormEvent) {
     e.preventDefault()
@@ -95,6 +98,7 @@ export default function Join() {
                 <option value="office">Office</option>
                 <option value="neighbourhood">Neighbourhood</option>
                 <option value="club">Club</option>
+                {games && <option value="game">Game community</option>}
                 <option value="trip">Trip group</option>
                 <option value="other">Other</option>
               </select>

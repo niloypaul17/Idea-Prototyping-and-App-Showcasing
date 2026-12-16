@@ -32,11 +32,9 @@ const OBJECTS: Obj[] = [
 ]
 // shooting stars: start x %, y %, seconds per round (the star shows for the first part of it), delay
 const SHOOTING = [
-  [55, 4, 5, 0.4],
-  [88, 14, 7, 2.2],
-  [30, 2, 9, 4.1],
-  [96, 40, 8, 5.6],
-  [70, 26, 11, 7.3],
+  [55, 4, 11, 1],
+  [88, 16, 17, 6],
+  [34, 2, 23, 13],
 ]
 const DEPTH = [0.35, 0.65, 1]
 // the far layer is also a little blurred: welcome.css .bd-far (on each object, drawn once, not on the
