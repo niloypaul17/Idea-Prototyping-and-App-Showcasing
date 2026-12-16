@@ -15,7 +15,6 @@ import { ADMIN_GROUP, MAIN_ROWS, MORE_GROUPS, TO_LET, TO_LET_ROW, tabFor } from 
 import { ActiveProvider } from '../hooks/useActive'
 import { useSession } from '../hooks/useSession'
 import { checkInToday } from '../lib/games'
-import { useCompactOnScroll } from '../hooks/useCompactOnScroll'
 import { useViewportHeight } from '../hooks/useViewportHeight'
 import { initials } from '../lib/format'
 import { avatarUrl } from '../lib/avatars'
@@ -23,8 +22,7 @@ import { avatarUrl } from '../lib/avatars'
 // Layout for signed-in screens.
 // Phones (under 768px, 375–414px wide): page on top, fixed bottom navigation.
 // Tablets and laptops (768px and up): a side navigation column and a wider content area.
-// Phones: floating rounded glass bars on top and at the bottom (the bottom one gets smaller while you
-// scroll down); laptops: the glass sidebar. All over a still version of the welcome page's backdrop.
+// Phones: floating rounded glass bars on top and at the bottom; laptops: the glass sidebar. All over a still version of the welcome page's backdrop.
 export function AppShell() {
   // +2 game points for the first visit of the day (asked once a day per browser, see src/lib/games.ts)
   const me = useSession().session?.user.id
@@ -102,9 +100,8 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
 
 // Phones: a floating rounded glass bar at the bottom with six buttons: Home, Help (asking and helping),
 // Games, Tours, Jobs and More (a small pop-up). The selected tab turns green and its icon fills in.
-// While you scroll down it shrinks (narrower, shorter, no labels) and grows back when you scroll up or stop.
+// Always small, icons only (owner, 16 Dec); each button keeps its name for screen readers.
 function BottomNav() {
-  const compact = useCompactOnScroll()
   const [more, setMore] = useState(false)
   const where = useLocation().pathname
   useEffect(() => setMore(false), [where])
@@ -112,28 +109,12 @@ function BottomNav() {
   // where the glass blob sits: the open section; To-let and the open More pop-up are under "More"
   const at = more || current === TO_LET ? MAIN_ROWS.length : MAIN_ROWS.findIndex((r) => r.to === current)
   const item = 'flex h-full w-full flex-col items-center justify-center text-[12px] transition-colors'
-  const label = (text: string) => (
-    <span
-      aria-hidden
-      className={`overflow-hidden leading-4 transition-[opacity,max-height,margin] duration-200 motion-reduce:transition-none ${
-        compact ? 'max-h-0 opacity-0' : 'mt-0.5 max-h-4 opacity-100'
-      }`}
-    >
-      {text}
-    </span>
-  )
   return (
     <nav
-      className={`app-bottom-nav ai-bounce-me fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-[1000] mx-auto w-[calc(100%-24px)] transition-[max-width] duration-300 ease-out motion-reduce:transition-none md:hidden ${
-        compact ? 'max-w-[330px]' : 'max-w-[456px]'
-      }`}
+      className="app-bottom-nav ai-bounce-me fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-[1000] mx-auto w-[calc(100%-24px)] max-w-[330px] md:hidden"
       aria-label="Main"
     >
-      <ul
-        className={`glass grid grid-cols-6 rounded-[22px] transition-[height] duration-300 ease-out motion-reduce:transition-none ${
-          compact ? 'h-12' : 'h-16'
-        }`}
-      >
+      <ul className="glass grid h-12 grid-cols-6 rounded-[22px]">
         {MAIN_ROWS.map(({ to, label: text, icon: Icon }) => {
           const on = current === to
           return (
@@ -145,7 +126,6 @@ function BottomNav() {
                 className={`${item} ${on ? 'font-semibold text-accent-strong' : 'font-medium text-ink-700 hover:text-ink-950'}`}
               >
                 <Icon size={24} strokeWidth={on ? 2 : 1.5} fill={on ? 'currentColor' : 'none'} fillOpacity={0.18} />
-                {label(text)}
               </NavLink>
             </li>
           )
@@ -159,7 +139,6 @@ function BottomNav() {
             className={`${item} font-medium text-ink-700 hover:text-ink-950`}
           >
             <Menu size={24} strokeWidth={more ? 2 : 1.5} />
-            {label('More')}
           </button>
           {more && <MorePop onClose={() => setMore(false)} />}
         </li>

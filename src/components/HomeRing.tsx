@@ -1,7 +1,7 @@
 // Home: the parts of the community as a slowly turning ring of icons around the logo, the same ring as
 // the sign-in page (positions from src/lib/orbit.ts, look from auth.css). Every part is equal: tap an
 // icon to open it; drag sideways to spin the ring (a drag never counts as a tap).
-import { useEffect, useRef, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Link } from 'react-router'
 import { Building2, BriefcaseBusiness, Dices, Gamepad2, HeartHandshake, Mountain, Wallet } from 'lucide-react'
 import { AiGlyph } from './NowGlyphs'
@@ -23,9 +23,8 @@ const PARTS: Part[] = [
   { label: 'To-let', icon: Building2, to: TO_LET },
 ]
 const DEG_PER_S = 10 // steady turn
-// Phones: a small ring where nothing overlaps (owner, 16 Dec). Wider screens: open ring.
-const sizes = (w: number) =>
-  w < 768 ? { wide: 0.94, tall: 1.12, icon: 36, logo: 54, mark: 28, pad: 80 } : { wide: 1.16, tall: 0.95, icon: 40, logo: 62, mark: 32, pad: 84 }
+// Tablets and laptops only: an open ring. Phones show the small card deck below (MiniDeck) instead.
+const SIZE = { wide: 1.16, tall: 0.95, icon: 40, logo: 62, mark: 32, pad: 84 }
 const screenW = () => (typeof window === 'undefined' ? 390 : window.innerWidth)
 
 function place(i: number, angle: number, r: number, tall: number) {
@@ -54,7 +53,7 @@ export function HomeRing() {
         s.angle -= s.speed * dt
         s.speed += (DEG_PER_S - s.speed) * (1 - Math.pow(0.15, dt)) // coasts back to the steady turn
       }
-      const { wide, tall } = sizes(window.innerWidth)
+      const { wide, tall } = SIZE
       const r = orbitRadius(window.innerWidth) * wide
       stage.current?.style.setProperty('--orbit-r', `${r}px`)
       icons.current.forEach((el, i) => {
@@ -106,7 +105,7 @@ export function HomeRing() {
     st.current.moved = false
   }
 
-  const size = sizes(screenW())
+  const size = SIZE
   const r0 = orbitRadius(screenW()) * size.wide
   return (
     <div
@@ -130,7 +129,7 @@ export function HomeRing() {
           const Icon = p.icon
           const inner = (
             <>
-              {p.glyph ? <AiGlyph size={18} /> : <Icon size={16} strokeWidth={1.7} />}
+              {p.glyph ? <AiGlyph size={20} /> : <Icon size={18} strokeWidth={1.7} />}
               <span className="absolute top-full mt-0.5 whitespace-nowrap text-[10px] font-medium text-ink-900">{p.label}</span>
             </>
           )
@@ -139,7 +138,7 @@ export function HomeRing() {
               icons.current[i] = el
             },
             className: 'orbit-icon glass',
-            style: { ...place(i, 0, r0, size.tall), width: size.icon, height: size.icon, borderRadius: 12, ['--i' as string]: i },
+            style: { ...place(i, 0, r0, size.tall), width: size.icon, height: size.icon, borderRadius: 14, ['--i' as string]: i },
           }
           return 'to' in p ? (
             <Link key={p.label} to={p.to} onClick={tap} aria-label={p.label} {...props}>
@@ -162,5 +161,41 @@ export function HomeRing() {
         })}
       </div>
     </div>
+  )
+}
+
+/** Phones: the same parts as a tiny deck of cards beside the greeting. The front card changes by itself;
+ *  tap it to open that part. */
+export function MiniDeck() {
+  const [front, setFront] = useState(0)
+  useEffect(() => {
+    const t = setInterval(() => setFront((f) => (f + 1) % PARTS.length), 2200)
+    return () => clearInterval(t)
+  }, [])
+  return (
+    <nav aria-label="Parts of Haatmilao" className="relative h-14 w-[76px] shrink-0">
+      {PARTS.map((p, i) => {
+        const d = (i - front + PARTS.length) % PARTS.length // 0 = front, 1 and 2 peek out behind
+        const Icon = p.icon
+        const props = {
+          'aria-label': p.label,
+          'aria-hidden': d !== 0,
+          tabIndex: d === 0 ? 0 : -1,
+          className: 'glass-strong absolute left-0 top-0 grid h-14 w-12 place-items-center rounded-[12px] text-accent-strong transition-[transform,opacity] duration-500',
+          style: {
+            transform: d === PARTS.length - 1 ? 'translateX(-14px) rotate(-10deg)' : `translateX(${Math.min(d, 3) * 12}px) scale(${1 - Math.min(d, 3) * 0.1})`,
+            opacity: d < 3 ? 1 - d * 0.3 : 0,
+            zIndex: PARTS.length - d,
+            pointerEvents: d === 0 ? ('auto' as const) : ('none' as const),
+          },
+        }
+        const art = p.glyph ? <AiGlyph size={20} /> : <Icon size={20} strokeWidth={1.7} aria-hidden />
+        return 'to' in p ? (
+          <Link key={p.label} to={p.to} {...props}>{art}</Link>
+        ) : (
+          <button key={p.label} type="button" onClick={p.onOpen} {...props}>{art}</button>
+        )
+      })}
+    </nav>
   )
 }

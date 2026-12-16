@@ -178,12 +178,12 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
                 onPointerDown={() => (hold.current = setTimeout(() => setPicker(true), 450))}
                 onPointerUp={() => clearTimeout(hold.current)}
                 onPointerLeave={() => clearTimeout(hold.current)}
-                className={`flex h-11 w-full items-center justify-center gap-2 rounded-[10px] text-[15px] font-medium hover:bg-ink-100 ${row.my_reaction ? 'text-accent-strong' : 'text-ink-700'}`}
+                className={`flex h-11 w-full items-center justify-center gap-1.5 rounded-[10px] pr-5 text-sm font-medium hover:bg-ink-100 ${row.my_reaction ? 'text-accent-strong' : 'text-ink-700'}`}
               >
                 {mineReaction ? <mineReaction.icon size={18} aria-hidden /> : <ThumbsUp size={18} aria-hidden />}
                 {mineReaction?.label ?? 'Like'}
               </button>
-              <button type="button" aria-label="Choose a reaction" aria-expanded={picker} onClick={() => setPicker((p) => !p)} className="absolute right-1 top-1 grid size-9 place-items-center rounded-[8px] text-xs text-ink-500">
+              <button type="button" aria-label="Choose a reaction" aria-expanded={picker} onClick={() => setPicker((p) => !p)} className="absolute right-0 top-1 grid h-9 w-6 place-items-center rounded-[8px] text-xs text-ink-500">
                 <span aria-hidden>▾</span>
               </button>
               {picker && (
@@ -196,11 +196,11 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
                 </div>
               )}
             </div>
-            <button type="button" aria-expanded={comments} onClick={() => setComments((c) => !c)} className="flex h-11 items-center justify-center gap-2 rounded-[10px] text-[15px] font-medium text-ink-700 hover:bg-ink-100">
+            <button type="button" aria-expanded={comments} onClick={() => setComments((c) => !c)} className="flex h-11 items-center justify-center gap-1.5 rounded-[10px] text-sm font-medium text-ink-700 hover:bg-ink-100">
               <MessageCircle size={18} aria-hidden /> Comment
             </button>
             {row.audience !== 'private' && (
-              <button type="button" onClick={() => void share()} className="flex h-11 items-center justify-center gap-2 rounded-[10px] text-[15px] font-medium text-ink-700 hover:bg-ink-100">
+              <button type="button" onClick={() => void share()} className="flex h-11 items-center justify-center gap-1.5 rounded-[10px] text-sm font-medium text-ink-700 hover:bg-ink-100">
                 <Share2 size={18} aria-hidden /> {copied ? 'Link copied' : 'Share'}
               </button>
             )}
