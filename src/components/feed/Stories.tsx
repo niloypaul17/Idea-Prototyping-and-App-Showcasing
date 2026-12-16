@@ -1,28 +1,77 @@
 // Stories: a photo or a short video (up to 15 s) that lasts 24 hours. Seen by people in the same community, and by
 // followers and handshakes, depending on the audience chosen. Checked by Haatmilao AI like every post.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, Eye, ImagePlus, Plus, Trash2, X } from 'lucide-react'
+import { Clapperboard, Eye, Plus, Trash2, X } from 'lucide-react'
 import { useSession } from '../../hooks/useSession'
-import { AUDIENCES, createPost, removePost, scan, signedUrls, videoSeconds, type Audience } from '../../lib/feed'
+import { removePost, signedUrls, videoSeconds } from '../../lib/feed'
+import type { Extras, Social } from '../../lib/extras'
+import { timeAgo } from '../../lib/format'
 import { errorText, supabase } from '../../lib/supabase'
-import { Avatar, Button } from '../ui'
-import { Sheet } from '../Sheet'
+import { Avatar } from '../ui'
+import { StoryStage } from './StoryStage'
+import { PostExtras } from './PostExtras'
 
-type Story = { id: string; author_id: string; author_name: string; author_avatar: string | null; media: { path: string; kind: 'photo' | 'video' }[]; body: string; created_at: string; expires_at: string; status: string; seen: boolean }
+const StoryEditor = lazy(() => import('./StoryEditor').then((m) => ({ default: m.StoryEditor })))
+
+type Story = { id: string; author_id: string; author_name: string; author_avatar: string | null; media: { path: string; kind: 'photo' | 'video' }[]; body: string; created_at: string; expires_at: string; status: string; seen: boolean; extras?: Extras; social?: Social }
 type Viewer = { user_id: string; full_name: string; avatar: string | null }
 const PHOTO_MS = 6000
 
+/** why a picked file cannot be a story, or null */
+async function storyProblem(f: File) {
+  if (f.type.startsWith('image/')) return null
+  if (!['video/mp4', 'video/webm'].includes(f.type)) return 'Use a photo, or an MP4 or WebM video.'
+  if (f.size > 10 * 1024 * 1024) return 'The video is over 10 MB. Trim it or record it at a lower quality.'
+  if ((await videoSeconds(f)) > 16) return 'Story videos are up to 15 seconds.'
+  return null
+}
+
+/** A button that opens the phone's own gallery, then the story editor. `children` is what the button looks like. */
+export function AddStory({ className, label, children, onDone }: { className: string; label: string; children: ReactNode; onDone?: () => void }) {
+  const { session, circle } = useSession()
+  const [files, setFiles] = useState<File[] | null>(null)
+  const [error, setError] = useState('')
+  const pick = useRef<HTMLInputElement>(null)
+  async function choose(list: FileList | null) {
+    setError('')
+    const good: File[] = []
+    for (const f of Array.from(list ?? []).slice(0, 10)) {
+      const bad = await storyProblem(f)
+      if (bad) setError(bad)
+      else good.push(f)
+    }
+    if (pick.current) pick.current.value = ''
+    if (good.length) setFiles(good)
+  }
+  return (
+    <>
+      <input ref={pick} type="file" accept="image/*,video/mp4,video/webm" multiple hidden onChange={(e) => void choose(e.target.files)} />
+      <button type="button" aria-label={label} className={className} disabled={!circle} onClick={() => pick.current?.click()}>
+        {children}
+      </button>
+      {error && <p role="alert" className="text-xs text-urgent">{error}</p>}
+      {files && circle && (
+        <Suspense fallback={null}>
+          <StoryEditor files={files} circle={circle.id} me={session?.user.id ?? ''} problem={storyProblem} onClose={() => setFiles(null)} onDone={() => onDone?.()} />
+        </Suspense>
+      )}
+    </>
+  )
+}
+
 export function Stories() {
-  const { session, profile, circle } = useSession()
+  const { session, profile } = useSession()
   const me = session?.user.id ?? ''
   const [list, setList] = useState<Story[]>([])
+  const [thumbs, setThumbs] = useState<Record<string, string>>({})
   const [open, setOpen] = useState<string | null>(null) // author id being watched
-  const [adding, setAdding] = useState(false)
 
   const load = useCallback(async () => {
     const { data } = await supabase.rpc('stories_list')
-    setList((data ?? []) as Story[])
+    const rows = (data ?? []) as Story[]
+    setList(rows)
+    setThumbs(await signedUrls(rows.flatMap((r) => r.media.filter((m) => m.kind === 'photo').map((m) => m.path))))
   }, [])
   useEffect(() => {
     // remove the files of my expired stories, then load the live ones
@@ -39,31 +88,49 @@ export function Stories() {
   const people = [...byAuthor.entries()].filter(([a]) => a !== me).sort((a, b) => Number(a[1].every((s) => s.seen)) - Number(b[1].every((s) => s.seen)))
   const mine = byAuthor.get(me)
 
+  const ticket = (name: string, photo: string | null, ss: Story[], line: string) => {
+    const last = ss[ss.length - 1]
+    const pic = last?.media[0]?.path
+    return (
+      <>
+        <span className="st-stub bg-ink-100">
+          {pic && thumbs[pic] ? <img src={thumbs[pic]} alt="" className="size-full object-cover" /> : last?.media[0]?.kind === 'video' ? <Clapperboard size={20} aria-hidden /> : <Avatar name={name} photo={photo} size={36} />}
+        </span>
+        <span className="st-face">
+          <span className="truncate text-[13px] font-semibold text-ink-950">{line}</span>
+          <span className="truncate text-[11px] text-ink-700">{last ? timeAgo(last.created_at) : '24 hours'}</span>
+        </span>
+      </>
+    )
+  }
+
   return (
     <section aria-label="Stories" className="mt-4">
-      <ul className="flex gap-3 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
+      <ul className="flex items-center gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
+        {mine && (
+          <li className="shrink-0">
+            <button type="button" onClick={() => setOpen(me)} aria-label="Watch your story" className="st-ticket glass-lite">{ticket(profile?.full_name ?? '', profile?.avatar ?? null, mine, 'Your story')}</button>
+          </li>
+        )}
         <li className="shrink-0">
-          <button type="button" onClick={() => (mine ? setOpen(me) : setAdding(true))} aria-label={mine ? 'Your story' : 'Add to your story'} className="flex w-[68px] flex-col items-center gap-1">
-            <span className={`relative rounded-full p-[3px] ${mine ? 'bg-accent-strong' : 'bg-ink-300'}`}>
-              <span className="block rounded-full border-2 border-paper"><Avatar name={profile?.full_name ?? ''} photo={profile?.avatar} size={52} /></span>
-              <span role="presentation" onClick={(e) => (e.stopPropagation(), setAdding(true))} className="absolute -bottom-0.5 -right-0.5 grid size-6 place-items-center rounded-full border-2 border-paper bg-accent text-on-accent"><Plus size={14} aria-hidden /></span>
-            </span>
-            <span className="w-full truncate text-center text-xs text-ink-900">Your story</span>
-          </button>
+          <AddStory label="Add to your story" onDone={() => void load()} className={mine ? 'grid h-16 w-12 place-items-center rounded-[12px] bg-accent text-on-accent' : 'st-ticket glass-lite'}>
+            {mine ? <Plus size={20} aria-hidden /> : (
+              <>
+                <span className="st-stub bg-ink-100"><Plus size={22} aria-hidden className="text-accent-strong" /></span>
+                <span className="st-face"><span className="text-[13px] font-semibold text-ink-950">My story</span><span className="text-[11px] text-ink-700">Photo or video</span></span>
+              </>
+            )}
+          </AddStory>
         </li>
         {people.map(([a, ss]) => (
           <li key={a} className="shrink-0">
-            <button type="button" onClick={() => setOpen(a)} aria-label={`${ss[0].author_name}'s story`} className="flex w-[68px] flex-col items-center gap-1">
-              <span className={`rounded-full p-[3px] ${ss.every((s) => s.seen) ? 'bg-ink-300' : 'bg-accent-strong'}`}>
-                <span className="block rounded-full border-2 border-paper"><Avatar name={ss[0].author_name} photo={ss[0].author_avatar} size={52} /></span>
-              </span>
-              <span className="w-full truncate text-center text-xs text-ink-900">{ss[0].author_name.split(' ')[0]}</span>
+            <button type="button" onClick={() => setOpen(a)} aria-label={`${ss[0].author_name}'s story`} className={`st-ticket glass-lite ${ss.every((s) => s.seen) ? 'st-seen' : ''}`}>
+              {ticket(ss[0].author_name, ss[0].author_avatar, ss, ss[0].author_name.split(' ')[0])}
             </button>
           </li>
         ))}
       </ul>
       {open && byAuthor.get(open) && <Viewer stories={byAuthor.get(open)!} me={me} onClose={() => (setOpen(null), void load())} />}
-      {adding && circle && <AddStory circle={circle.id} me={me} onClose={() => setAdding(false)} onDone={() => void load()} />}
     </section>
   )
 }
@@ -123,10 +190,8 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
         <button type="button" onClick={onClose} aria-label="Close" className="grid size-10 place-items-center"><X size={22} aria-hidden /></button>
       </div>
       <div className="relative min-h-0 flex-1">
-        {s.media[0]?.kind === 'video' && url ? (
-          <video key={url} src={url} autoPlay playsInline onEnded={next} className="size-full object-contain" aria-label="Story video" />
-        ) : url ? (
-          <img src={url} alt="Story" className="size-full object-contain" />
+        {url ? (
+          <StoryStage url={url} video={s.media[0]?.kind === 'video'} extras={s.extras} tagged={s.social?.mentions} onVideoEnd={next} />
         ) : (
           <div className="grid size-full place-items-center text-sm text-white/80">{s.status === 'pending' && mine ? 'Haatmilao AI is checking your story…' : 'Loading…'}</div>
         )}
@@ -134,6 +199,11 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
         <button type="button" aria-label="Next" onClick={next} className="absolute inset-y-0 right-0 w-1/3" />
         {s.body && <p className="absolute inset-x-4 bottom-6 rounded-[12px] bg-black/55 px-3 py-2 text-center text-[17px] leading-6">{s.body}</p>}
       </div>
+      {(s.extras?.event || s.extras?.location || Boolean(s.social?.mentions.length)) && (
+        <div key={s.id} className="mx-3 mb-2 rounded-[14px] bg-surface px-3 pb-2 text-ink-950">
+          <PostExtras post={s.id} extras={s.extras} social={s.social} me={me} />
+        </div>
+      )}
       {mine && (
         <div className="px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-2 text-sm">
           <p className="flex items-center gap-1.5"><Eye size={16} aria-hidden /> {viewers === null ? '…' : `${viewers.length} seen`}{s.status === 'pending' ? ' · being checked, only you see it' : s.status === 'rejected' ? ' · not allowed' : ''}</p>
@@ -142,72 +212,5 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
       )}
     </div>,
     document.body,
-  )
-}
-
-function AddStory({ circle, me, onClose, onDone }: { circle: string; me: string; onClose: () => void; onDone: () => void }) {
-  const [file, setFile] = useState<File | null>(null)
-  const [text, setText] = useState('')
-  const [audience, setAudience] = useState<Audience>('community')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [result, setResult] = useState('')
-  const pick = useRef<HTMLInputElement>(null)
-
-  async function choose(f: File | undefined) {
-    setError('')
-    if (!f) return
-    if (!f.type.startsWith('image/')) {
-      if (!['video/mp4', 'video/webm'].includes(f.type)) return setError('Use a photo, or an MP4 or WebM video.')
-      if (f.size > 10 * 1024 * 1024) return setError('The video is over 10 MB. Trim it or record it at a lower quality.')
-      if ((await videoSeconds(f)) > 16) return setError('Story videos are up to 15 seconds.')
-    }
-    setFile(f)
-  }
-  async function post() {
-    if (!file || busy) return
-    setBusy(true)
-    setError('')
-    try {
-      const r = await createPost({ circle, body: text, audience, files: [file], me, story: true })
-      if (r.status === 'pending') void scan(r.id)
-      setResult(r.status === 'published' ? 'Your story is live for 24 hours.' : r.status === 'rejected' ? `${r.reason} Only you can see it.` : 'Haatmilao AI is busy. Only you see the story until it is checked.')
-      onDone()
-    } catch (e) {
-      setError(errorText(e))
-    }
-    setBusy(false)
-  }
-  if (result)
-    return (
-      <Sheet title="Story" onClose={onClose}>
-        <p role="status" className="text-[15px] leading-6 text-ink-900">{result}</p>
-        <Button className="mt-4 w-full" onClick={onClose}><Check size={18} aria-hidden /> Done</Button>
-      </Sheet>
-    )
-  return (
-    <Sheet title="Add to your story" subtitle="Disappears after 24 hours" onClose={onClose}>
-      <div className="space-y-3">
-        <input ref={pick} type="file" accept="image/*,video/mp4,video/webm" hidden onChange={(e) => void choose(e.target.files?.[0])} />
-        <Button kind="secondary" className="w-full" onClick={() => pick.current?.click()}><ImagePlus size={18} aria-hidden /> {file ? file.name.slice(0, 28) : 'Choose a photo or video'}</Button>
-        <label className="block">
-          <span className="sr-only">Words on your story</span>
-          <input value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="Add a few words (optional)" className="h-12 w-full rounded-[12px] border border-ink-300 bg-surface px-3 text-[16px] text-ink-950 placeholder:text-ink-500" />
-        </label>
-        <fieldset>
-          <legend className="mb-1.5 text-[13px] font-medium text-ink-700">Who can see it?</legend>
-          <div className="space-y-1.5">
-            {AUDIENCES.filter((a) => a.id !== 'private').map((a) => (
-              <button key={a.id} type="button" aria-pressed={audience === a.id} onClick={() => setAudience(a.id)} className={`flex min-h-11 w-full items-center gap-3 rounded-[12px] px-3 text-left text-[15px] ${audience === a.id ? 'bg-accent-tint text-accent-strong ring-1 ring-accent-strong/50' : 'glass-lite text-ink-900'}`}>
-                <a.icon size={18} aria-hidden /> {a.label}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <p className="text-xs leading-5 text-ink-700">Haatmilao AI checks stories before others see them.</p>
-        {error && <p role="alert" className="text-sm text-urgent">{error}</p>}
-        <Button className="w-full" busy={busy} disabled={!file} onClick={() => void post()}>Share story</Button>
-      </div>
-    </Sheet>
   )
 }

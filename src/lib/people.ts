@@ -8,6 +8,8 @@ export type Request = { kind: 'handshake' | 'follow'; user_id: string; full_name
 export type ProfileView = {
   id: string; full_name: string; avatar: string | null; bio: string; is_private: boolean; verified: boolean
   relation: Relation; same_community: boolean; can_view: boolean; followers: number; handshakes: number; posts: number
+  // missing until the database has migration 20261229090000
+  cover?: string | null; work?: string; town?: string; links?: { label: string; url: string }[]; joined?: string; helps?: number
 }
 
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {

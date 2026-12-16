@@ -2,7 +2,9 @@
 // sheet shows the AI check: live, not allowed (with the reason), or still checking.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Clapperboard, ImagePlus, X } from 'lucide-react'
-import { AUDIENCES, MAX_FILES, createPost, fileProblem, type Audience, type PostResult } from '../../lib/feed'
+import { AUDIENCES, MAX_FILES, createPost, extrasReady, fileProblem, type Audience, type PostResult } from '../../lib/feed'
+import { FILTERS, filterCss } from '../../lib/extras'
+import { Attach, type Attached } from './Attach'
 import { errorText } from '../../lib/supabase'
 import { Button } from '../ui'
 import { Sheet } from '../Sheet'
@@ -14,6 +16,9 @@ export function Composer({ circle, circleName, me, onClose, onPosted }: { circle
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [result, setResult] = useState<PostResult | null>(null)
+  const [attached, setAttached] = useState<Attached>({ extras: {}, tagged: [] })
+  const [ready, setReady] = useState(false)
+  useEffect(() => void extrasReady().then(setReady), [])
   const pick = useRef<HTMLInputElement>(null)
   const previews = useMemo(() => files.map((f) => ({ f, url: URL.createObjectURL(f) })), [files])
   useEffect(() => () => previews.forEach((p) => URL.revokeObjectURL(p.url)), [previews])
@@ -44,7 +49,7 @@ export function Composer({ circle, circleName, me, onClose, onPosted }: { circle
     setError('')
     setBusy(files.length ? 'Uploading…' : 'Posting…')
     try {
-      const r = await createPost({ circle, body: text, audience, files, me })
+      const r = await createPost({ circle, body: text, audience, files, me, extras: attached.extras, tagged: attached.tagged })
       setResult(r)
       onPosted()
     } catch (e) {
@@ -92,7 +97,7 @@ export function Composer({ circle, circleName, me, onClose, onPosted }: { circle
                 {p.f.type.startsWith('video/') ? (
                   <span className="grid size-full place-items-center text-ink-700"><Clapperboard size={26} aria-label="Video" /></span>
                 ) : (
-                  <img src={p.url} alt="" className="size-full object-cover" />
+                  <img src={p.url} alt="" className="size-full object-cover" style={{ filter: filterCss(attached.extras.filter) }} />
                 )}
                 <button type="button" aria-label="Remove this file" onClick={() => setFiles(files.filter((_, j) => j !== i))} className="absolute right-1 top-1 grid size-8 place-items-center rounded-full bg-ink-950/70 text-paper">
                   <X size={14} aria-hidden />
@@ -108,7 +113,16 @@ export function Composer({ circle, circleName, me, onClose, onPosted }: { circle
           </Button>
           <span className="text-xs text-ink-700">{text.length}/2000</span>
         </div>
-        <p className="text-xs leading-5 text-ink-700">Videos: one per post, up to 30 seconds and 10 MB.</p>
+        <p className="text-xs leading-5 text-ink-700">Videos: one per post, up to 30 seconds and 10 MB. Add #hashtags in your words.</p>
+
+        {ready && files.length > 0 && (
+          <div className="flex gap-1.5 overflow-x-auto" role="radiogroup" aria-label="Filter">
+            {FILTERS.map((f) => (
+              <button key={f.id} type="button" role="radio" aria-checked={(attached.extras.filter ?? '') === f.id} onClick={() => setAttached({ ...attached, extras: { ...attached.extras, filter: f.id || undefined } })} className={`h-10 shrink-0 rounded-[10px] px-3 text-sm ${(attached.extras.filter ?? '') === f.id ? 'bg-accent-tint font-medium text-accent-strong' : 'glass-lite text-ink-700'}`}>{f.label}</button>
+            ))}
+          </div>
+        )}
+        {ready && <Attach value={attached} onChange={setAttached} />}
 
         <fieldset>
           <legend className="mb-1.5 text-[13px] font-medium text-ink-700">Who can see this?</legend>

@@ -31,6 +31,8 @@ const context = await browser.newContext({
   reducedMotion: process.env.SHOT_RM ? 'reduce' : 'no-preference',
 })
 await serveDist(context)
+// SHOT_READY=1 shows the parts that wait for the newest database migrations (screenshots only)
+if (process.env.SHOT_READY) await context.route('**/rest/v1/rpc/remove_my_tag', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: 'null' }))
 const page = await context.newPage()
 const problems = []
 page.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
@@ -60,6 +62,12 @@ if (process.env.SHOT_CLICK) {
 if (process.env.SHOT_SCROLL) {
   await page.evaluate((y) => window.scrollTo(0, y), Number(process.env.SHOT_SCROLL))
   await page.waitForTimeout(900)
+}
+if (process.env.SHOT_FILE) {
+  await page.locator('input[type=file][multiple]').first().setInputFiles(process.env.SHOT_FILE.split(','))
+  await page.waitForTimeout(1500)
+  for (const name of (process.env.SHOT_TAPS ?? '').split(',').filter(Boolean)) await page.getByRole('button', { name }).first().click()
+  await page.waitForTimeout(600)
 }
 if (process.env.SHOT_RING) {
   // ring checks: front icons tappable at rest, then one wheel notch glides instead of jumping, dock still spins

@@ -2,6 +2,7 @@
 //   your information (name, skills, about) · appearance (light / dark / system) · circles ·
 //   about and impact · blocked people · sign out · delete account.
 // Profile (Me.tsx) shows who you are; this page is where you change it.
+import { extrasReady } from '../lib/feed'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Camera, ChevronRight, LoaderCircle, FileText, Info, Lock, LogOut, Mail, ShieldCheck, TriangleAlert, Users } from 'lucide-react'
@@ -335,6 +336,9 @@ function ProfileForm() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
+  // with the new database, bio is edited on the profile page (it is checked before saving)
+  const [ready, setReady] = useState(false)
+  useEffect(() => void extrasReady().then(setReady), [])
 
   useEffect(() => {
     if (!profile) return
@@ -357,7 +361,7 @@ function ProfileForm() {
       .from('profiles')
       .update({
         full_name: name.trim(),
-        bio: bio.trim(),
+        ...(ready ? {} : { bio: bio.trim() }),
         skills: skills
           .split(',')
           .map((s) => s.trim().toLowerCase())
@@ -390,6 +394,9 @@ function ProfileForm() {
           placeholder="recursion, figma, guitar"
         />
       </Field>
+      {ready ? (
+        <p className="text-sm text-ink-700">Bio, cover photo and links are edited on <Link to="/me" className="text-accent-strong underline">your profile</Link>.</p>
+      ) : (
       <Field label="About you">
         <input
           className={inputClass}
@@ -399,6 +406,7 @@ function ProfileForm() {
           placeholder="CSE, 3rd year. Usually at the library after 2"
         />
       </Field>
+      )}
       {error && <Notice>{error}</Notice>}
       {saved && !changed && <p className="text-sm text-accent-strong">Saved.</p>}
       <Button className="w-full" busy={busy} disabled={!changed || !name.trim()} onClick={save}>

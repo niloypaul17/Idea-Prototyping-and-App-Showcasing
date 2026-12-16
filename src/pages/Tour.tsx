@@ -9,6 +9,7 @@
 //   pinned    pinned messages                       look    chat background and one-tap emoji
 // The chat is end-to-end encrypted (components/tour/TourChat.tsx), so are calls (lib/call.ts).
 // The database decides who may see or change what (RLS) and pays the credits (confirm_tour_done).
+import { JoinRequests } from '../components/JoinRequests'
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import {
@@ -1108,6 +1109,7 @@ function PeopleTab({
 
   return (
     <div className="space-y-4">
+      {(isOwner || myRole === 'moderator') && <JoinRequests tour={tour.id} onAdded={() => void act(async () => ({ error: null }))} />}
       <Card className="divide-y divide-ink-100/80 overflow-hidden">
         {members.map((m) => {
           const canRemove =

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import {
-  BadgeCheck,
   BriefcaseBusiness,
   ChevronRight,
   Gamepad2,
@@ -15,7 +14,6 @@ import {
 import { supabase } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { averageRating, clock } from '../lib/format'
-import { CATEGORIES } from '../lib/categories'
 import { Card, PageHeader } from '../components/ui'
 import { ProfileBody } from '../components/ProfileBody'
 import type { Post } from '../types'
@@ -36,6 +34,7 @@ const MORE = [
 export default function Me() {
   const { profile, session } = useSession()
   const [helps, setHelps] = useState<Post[]>([])
+  const [all, setAll] = useState(false)
 
   useEffect(() => {
     if (!session) return
@@ -68,24 +67,10 @@ export default function Me() {
         }
       />
       <div className="rise-in space-y-4 px-4 pb-8">
-        <ProfileBody id={profile.id} me={profile.id} about={<div className="space-y-4">
-
-        <div className="grid grid-cols-3 gap-2 text-center">
-          {[
-            ['Helps given', profile.helps_given],
-            ['Minutes', minutes],
-            ['Rating', rating ? `${rating} of 5` : '–'],
-          ].map(([k, v]) => (
-            <div key={k as string} className="rounded-2xl bg-surface/70 px-2 py-3">
-              <p className="text-[18px] font-medium tabular-nums text-ink-950">{v}</p>
-              <p className="mt-0.5 text-xs text-ink-500">{k}</p>
-            </div>
-          ))}
-        </div>
-
+        <ProfileBody id={profile.id} me={profile.id} proof={
         <section>
           <div className="mb-2 flex items-center justify-between">
-            <p className="text-[13px] font-medium text-ink-700">Proof of Help</p>
+            <p className="text-[13px] font-medium text-ink-700">Proof of Help{rating ? ` · rated ${rating} of 5` : ''}{minutes ? ` · ${minutes} min` : ''}</p>
             {helps.length > 0 && (
               <button
                 className="flex items-center gap-1 text-xs font-medium text-accent-strong"
@@ -106,34 +91,31 @@ export default function Me() {
               Each help you give is confirmed by QR and listed here. Add it to your CV.
             </Card>
           ) : (
-            <Card className="divide-y divide-ink-900/8">
-              {helps.map((p) => (
-                <Link
-                  key={p.id}
-                  to={`/post/${p.id}`}
-                  className="flex items-center gap-3 px-4 py-3 hover:bg-ink-100/40"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-ink-950">{p.title}</p>
-                    <p className="text-xs text-ink-500">
-                      {CATEGORIES[p.category].label} · {p.minutes} min ·{' '}
-                      {p.done_at
-                        ? `${new Date(p.done_at).toLocaleDateString('en-GB')} ${clock(p.done_at)}`
-                        : ''}
-                    </p>
-                  </div>
-                  <BadgeCheck
-                    size={16}
-                    strokeWidth={1.5}
-                    className="text-accent-strong"
-                    aria-label="Confirmed by QR handshake"
-                  />
-                </Link>
-              ))}
-            </Card>
+            <>
+              {/* the route line: one dot for each help, newest first */}
+              <ol className="ml-2 space-y-3 border-l-2 border-dashed border-accent-strong/60 pl-4">
+                {helps.slice(0, all ? 20 : 3).map((p) => (
+                  <li key={p.id} className="relative">
+                    <span className="absolute -left-[22px] top-1.5 size-2.5 rounded-full bg-accent-strong" aria-hidden />
+                    <Link to={`/post/${p.id}`} className="block min-h-11">
+                      <p className="truncate text-sm font-medium text-ink-950">{p.title}</p>
+                      <p className="font-mono text-xs text-ink-700">
+                        {p.minutes} min{p.done_at ? ` · ${new Date(p.done_at).toLocaleDateString('en-GB')} ${clock(p.done_at)}` : ''}
+                      </p>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+              {helps.length > 3 && (
+                <button type="button" onClick={() => setAll(!all)} className="btn-glass mt-2 h-11 w-full text-sm">
+                  {all ? 'Show fewer' : `Show ${helps.length} helps`}
+                </button>
+              )}
+            </>
           )}
         </section>
 
+        } footer={
         <section>
           <p className="mb-2 text-[13px] font-medium text-ink-700">More</p>
           <Card className="divide-y divide-ink-900/8">
@@ -150,7 +132,7 @@ export default function Me() {
             ))}
           </Card>
         </section>
-        </div>} />
+        } />
       </div>
     </div>
   )

@@ -1,0 +1,119 @@
+/* Story stage (StoryStage.tsx) and the ticket banners in the tray (Stories.tsx) */
+.st-stage {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 9 / 16;
+  height: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #000;
+}
+.st-placed {
+  position: absolute;
+  translate: -50% -50%;
+  width: max-content;
+  max-width: 92%;
+  text-align: center;
+  line-height: 1.2;
+  z-index: 1;
+}
+.st-movable {
+  touch-action: none;
+  cursor: grab;
+  border: 1px dashed transparent;
+  border-radius: 10px;
+  padding: 4px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.st-movable.is-on {
+  border-color: #fff;
+}
+.st-text {
+  font-weight: 600;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.st-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  border-radius: 0.6em;
+  background: rgb(255 255 255 / 0.92);
+  color: #08090b;
+  padding: 0.35em 0.6em;
+  font-weight: 600;
+}
+.st-sticker {
+  background: #f2b53a;
+}
+.st-fly {
+  animation: st-fly 1.6s ease-in-out infinite;
+}
+.st-bob {
+  animation: st-bob 2s ease-in-out infinite;
+}
+.st-wiggle {
+  animation: st-wiggle 1.4s ease-in-out infinite;
+}
+.st-beat {
+  animation: st-beat 1.2s ease-in-out infinite;
+}
+@keyframes st-fly {
+  50% {
+    transform: translate(6px, -6px);
+  }
+}
+@keyframes st-bob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes st-wiggle {
+  25% {
+    transform: rotate(-6deg);
+  }
+  75% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes st-beat {
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+/* a slim paper ticket: picture stub, a torn line with two notches, then the name. Grey edge once seen. */
+.st-ticket {
+  --notch: 66px;
+  display: flex;
+  width: 156px;
+  height: 64px;
+  align-items: stretch;
+  border-radius: 12px;
+  text-align: left;
+  mask: radial-gradient(circle 6px at var(--notch) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 6px at var(--notch) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+.st-stub {
+  width: 66px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-left: 4px solid var(--color-accent-strong);
+}
+.st-seen .st-stub {
+  border-left-color: var(--color-ink-300);
+}
+.st-face {
+  min-width: 0;
+  flex: 1;
+  border-left: 1px dashed var(--color-ink-300);
+  padding: 0 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}

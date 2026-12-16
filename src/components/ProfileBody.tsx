@@ -1,29 +1,47 @@
-// A profile, laid out like a social page: cover, photo, name, counts, buttons, then tabs (Posts, About, Photos).
-// Private accounts show only the header to people who are not handshakes or approved followers.
+// A profile as a "community passport": cover with the photo in a bubble on its left, who you are and your links,
+// a ticket stub with your numbers, Proof of Help as a route line, then posts and photos.
+// Private accounts show only the top to people who are not handshakes or approved followers.
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { BadgeCheck, Briefcase, CalendarDays, Link as LinkIcon, Lock, MapPin, PenLine, Plus, Settings as SettingsIcon } from 'lucide-react'
 import { Link } from 'react-router'
-import { BadgeCheck, Lock, Settings as SettingsIcon } from 'lucide-react'
+import { useSession } from '../hooks/useSession'
 import { Avatar, EmptyState, Spinner } from './ui'
 import { PersonActions } from './PersonActions'
 import { PostCard } from './feed/PostCard'
-import { loadFeed, signedUrls, type FeedRow } from '../lib/feed'
+import { Composer } from './feed/Composer'
+import { AddStory } from './feed/Stories'
+import { ProfileEdit } from './ProfileEdit'
+import { extrasReady, loadFeed, signedUrls, type FeedRow } from '../lib/feed'
 import { getProfile, type ProfileView } from '../lib/people'
-import { errorText } from '../lib/supabase'
+import { avatarUrl } from '../lib/avatars'
+import { CATEGORIES } from '../lib/categories'
+import { errorText, supabase } from '../lib/supabase'
 
-type Tab = 'posts' | 'about' | 'photos'
+type Help = { category: keyof typeof CATEGORIES; minutes: number; done_at: string | null }
+const chip = 'inline-flex min-h-8 items-center gap-1.5 rounded-[10px] bg-surface/70 px-2.5 text-[13px] text-ink-900'
 
-export function ProfileBody({ id, me, about }: { id: string; me: string; about?: ReactNode }) {
+export function ProfileBody({ id, me, proof, footer }: { id: string; me: string; proof?: ReactNode; footer?: ReactNode }) {
+  const { circle, profile: mine } = useSession()
   const [p, setP] = useState<ProfileView | null | undefined>(undefined)
-  const [tab, setTab] = useState<Tab>('posts')
   const [rows, setRows] = useState<FeedRow[] | null>(null)
   const [more, setMore] = useState(false)
   const [error, setError] = useState('')
   const [pics, setPics] = useState<Record<string, string>>({})
+  const [ready, setReady] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [composing, setComposing] = useState(false)
+  const [points, setPoints] = useState<number | null>(null)
+  const [helps, setHelps] = useState<Help[]>([])
   const own = id === me
 
+  const who = useCallback(() => getProfile(id).then(setP, () => setP(null)), [id])
   useEffect(() => {
-    getProfile(id).then(setP, () => setP(null))
-  }, [id])
+    void who()
+    void extrasReady().then(setReady)
+    // points are private: only ever asked for, and shown, on my own page
+    if (own) void supabase.rpc('my_credits').then(({ data }) => setPoints(typeof data === 'number' ? data : null))
+    else void supabase.rpc('proof_of_help', { p_user: id }).then(({ data }) => setHelps((data ?? []) as Help[]))
+  }, [who, own, id])
 
   const load = useCallback(async (before?: string) => {
     try {
@@ -41,66 +59,117 @@ export function ProfileBody({ id, me, about }: { id: string; me: string; about?:
 
   const photos = (rows ?? []).flatMap((r) => r.media.filter((m) => m.kind === 'photo').map((m) => m.path))
   useEffect(() => {
-    if (tab === 'photos' && photos.length) void signedUrls(photos).then(setPics)
+    if (photos.length) void signedUrls(photos).then(setPics)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, rows])
+  }, [rows])
 
   if (p === undefined) return <Spinner label="Loading the profile" rows={2} />
   if (p === null) return <EmptyState title="Person not found">They may have left, or you may not be able to see them.</EmptyState>
 
-  const tabs: [Tab, string][] = [['posts', 'Posts'], ['about', 'About'], ['photos', 'Photos']]
+  const cover = avatarUrl(p.cover)
+  const first = p.full_name.split(' ')[0]
+  // an older database cannot tell another person's helps: leave the number out, do not show a false 0
+  const helped = p.helps ?? (own ? mine?.helps_given : undefined)
+  const stats: [string, number][] = [...(helped === undefined ? [] : [['Helps', helped] as [string, number]]), ['Handshakes', p.handshakes], ...(own && points !== null ? [['Points', points] as [string, number]] : [['Posts', p.posts] as [string, number]])]
+  const heading = 'mb-2 text-[15px] font-semibold text-ink-950'
+
   return (
-    <div>
+    <div className="space-y-4">
       <div className="glass-strong overflow-hidden rounded-2xl">
-        <div className="h-24 bg-gradient-to-br from-accent-tint to-ink-100 md:h-32" aria-hidden />
+        {/* the cover's lower edge curves round the photo, like a bubble */}
+        <div className="h-32 bg-gradient-to-br from-accent-tint to-ink-100 md:h-40" style={{ mask: 'radial-gradient(circle 52px at 64px 100%, #0000 98%, #000)' }}>
+          {cover && <img src={cover} alt="" className="size-full object-cover" />}
+        </div>
         <div className="px-4 pb-4">
-          <div className="-mt-10 flex items-end justify-between gap-3">
-            <span className="rounded-full border-4 border-surface"><Avatar name={p.full_name} photo={p.avatar} size={80} /></span>
-            {own && (
-              <Link to="/settings" aria-label="Edit profile in Settings" className="btn-glass h-10 gap-1.5 px-3 text-sm"><SettingsIcon size={16} aria-hidden /> Edit profile</Link>
-            )}
+          <div className="-mt-11 flex items-end justify-between gap-3">
+            <span className="relative ml-1 rounded-full"><Avatar name={p.full_name} photo={p.avatar} size={88} /></span>
+            <div className="flex gap-2">
+              {own && (ready ? (
+                <button type="button" onClick={() => setEditing(true)} className="btn-glass h-10 gap-1.5 px-3 text-sm"><PenLine size={15} aria-hidden /> Edit profile</button>
+              ) : (
+                <Link to="/settings" className="btn-glass h-10 gap-1.5 px-3 text-sm"><SettingsIcon size={15} aria-hidden /> Edit profile</Link>
+              ))}
+            </div>
           </div>
-          <h1 className="mt-2 flex items-center gap-1.5 text-[22px] font-semibold leading-7 text-ink-950">
+          <h1 className="mt-2.5 flex items-center gap-1.5 text-[22px] font-semibold leading-7 text-ink-950">
             <span className="truncate">{p.full_name}</span>
             {p.verified && <BadgeCheck size={18} className="shrink-0 text-accent-strong" aria-label="Verified institution email" />}
             {p.is_private && <Lock size={15} className="shrink-0 text-ink-700" aria-label="Private account" />}
           </h1>
-          {p.can_view && p.bio && <p className="mt-1 text-[15px] leading-6 text-ink-900">{p.bio}</p>}
-          <p className="mt-2 flex gap-5 text-sm text-ink-700">
-            <span><b className="tabular-nums text-ink-950">{p.posts}</b> posts</span>
-            <span><b className="tabular-nums text-ink-950">{p.handshakes}</b> handshakes</span>
-            <span><b className="tabular-nums text-ink-950">{p.followers}</b> followers</span>
-          </p>
+          {p.can_view && p.bio && <p className="mt-1 whitespace-pre-wrap text-[15px] leading-6 text-ink-900">{p.bio}</p>}
+          {(p.work || p.town || p.joined) && (
+            <p className="mt-2.5 flex flex-wrap gap-1.5">
+              {p.work && <span className={chip}><Briefcase size={14} aria-hidden /> {p.work}</span>}
+              {p.town && <span className={chip}><MapPin size={14} aria-hidden /> {p.town}</span>}
+              {p.joined && <span className={chip}><CalendarDays size={14} aria-hidden /> Joined {new Date(p.joined).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</span>}
+            </p>
+          )}
+          {p.links && p.links.length > 0 && (
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {p.links.filter((l) => l.url.startsWith('https://')).map((l) => (
+                <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer nofollow ugc" className="btn-glass h-10 gap-1.5 px-3 text-sm"><LinkIcon size={14} aria-hidden /> {l.label}</a></li>
+              ))}
+            </ul>
+          )}
           {!own && <div className="mt-3"><PersonActions id={p.id} relation={p.relation} sameCommunity={p.same_community} onChange={(relation) => setP({ ...p, relation })} /></div>}
+          {own && circle && (
+            <div className="mt-3 flex gap-2">
+              <AddStory label="Add to your story" className="btn-glass h-11 flex-1 gap-1.5 text-sm"><Plus size={16} aria-hidden /> Add story</AddStory>
+              <button type="button" onClick={() => setComposing(true)} className="btn-glass h-11 flex-1 gap-1.5 text-sm"><PenLine size={16} aria-hidden /> New post</button>
+            </div>
+          )}
         </div>
-        <div role="tablist" aria-label="Profile" className="grid grid-cols-3 border-t border-ink-300/50">
-          {tabs.map(([t, label]) => (
-            <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-12 text-[15px] font-medium ${tab === t ? 'border-b-2 border-accent-strong text-accent-strong' : 'text-ink-700'}`}>{label}</button>
-          ))}
+        {/* the ticket stub: a torn edge, then the numbers */}
+        <div className="border-t-2 border-dashed border-ink-300/70 px-4 py-3">
+          <dl className="grid auto-cols-fr grid-flow-col divide-x divide-ink-300/50 text-center">
+            {stats.map(([k, v]) => (
+              <div key={k}><dd className="font-mono text-[20px] font-medium tabular-nums text-ink-950">{v}</dd><dt className="text-xs text-ink-700">{k}</dt></div>
+            ))}
+          </dl>
+          <p className="mt-2 text-center text-xs text-ink-700">{p.followers} follower{p.followers === 1 ? '' : 's'}</p>
         </div>
       </div>
 
-      <div className="mt-4 space-y-3">
-        {!p.can_view ? (
-          <EmptyState title="This account is private">Follow {p.full_name.split(' ')[0]} or shake hands to see their posts.</EmptyState>
-        ) : tab === 'posts' ? (
-          rows === null ? <Spinner label="Loading posts" rows={2} /> : rows.length === 0 ? <EmptyState title="No posts yet">{own ? 'Share something from Home.' : 'Nothing posted yet.'}</EmptyState> : (
-            <>
-              {rows.map((r) => <PostCard key={r.id} post={r} me={me} onGone={(x) => setRows((l) => (l ?? []).filter((y) => y.id !== x))} />)}
-              {more && <button type="button" onClick={() => void load(rows[rows.length - 1].created_at)} className="btn-glass mx-auto h-11 px-5 text-sm">Show more</button>}
-            </>
-          )
-        ) : tab === 'photos' ? (
-          photos.length === 0 ? <EmptyState title="No photos yet" /> : (
-            <ul className="grid grid-cols-3 gap-1.5">
-              {photos.map((path) => <li key={path} className="aspect-square overflow-hidden rounded-[10px] bg-ink-100">{pics[path] && <img src={pics[path]} alt="Photo from a post" loading="lazy" className="size-full object-cover" />}</li>)}
-            </ul>
-          )
-        ) : (
-          about ?? <p className="px-1 text-sm text-ink-700">{p.bio || 'Nothing here yet.'}</p>
-        )}
-        {error && <p role="alert" className="text-sm text-urgent">{error}</p>}
-      </div>
+      {!p.can_view ? (
+        <EmptyState title="This account is private">Follow {first} or shake hands to see their posts.</EmptyState>
+      ) : (
+        <>
+          {proof}
+          {!own && helps.length > 0 && (
+            <section>
+              <h2 className={heading}>Proof of Help</h2>
+              <ol className="ml-2 space-y-3 border-l-2 border-dashed border-accent-strong/60 pl-4">
+                {helps.map((h, i) => (
+                  <li key={i} className="relative">
+                    <span className="absolute -left-[22px] top-1.5 size-2.5 rounded-full bg-accent-strong" aria-hidden />
+                    <p className="text-sm font-medium text-ink-950">{CATEGORIES[h.category]?.label ?? 'Help'}</p>
+                    <p className="font-mono text-xs text-ink-700">{h.minutes} min{h.done_at ? ` · ${new Date(h.done_at).toLocaleDateString('en-GB')}` : ''}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+          {photos.length > 0 && (
+            <section>
+              <h2 className={heading}>Photos</h2>
+              <ul className="flex gap-2 overflow-x-auto pb-1">
+                {photos.map((path) => <li key={path} className="h-28 w-24 shrink-0 overflow-hidden rounded-[12px] bg-ink-100">{pics[path] && <img src={pics[path]} alt="Photo from a post" loading="lazy" className="size-full object-cover" />}</li>)}
+              </ul>
+            </section>
+          )}
+          <section>
+            <h2 className={heading}>Posts</h2>
+            <div className="space-y-3">
+              {rows === null ? <Spinner label="Loading posts" rows={2} /> : rows.length === 0 ? <EmptyState title="No posts yet">{own ? 'Share something with the button above.' : 'Nothing posted yet.'}</EmptyState> : rows.map((r) => <PostCard key={r.id} post={r} me={me} onGone={(x) => setRows((l) => (l ?? []).filter((y) => y.id !== x))} />)}
+              {more && rows && <button type="button" onClick={() => void load(rows[rows.length - 1].created_at)} className="btn-glass mx-auto h-11 px-5 text-sm">Show more</button>}
+            </div>
+          </section>
+        </>
+      )}
+      {footer}
+      {error && <p role="alert" className="text-sm text-urgent">{error}</p>}
+      {editing && <ProfileEdit p={p} onClose={() => setEditing(false)} onSaved={() => (setEditing(false), void who())} />}
+      {composing && circle && <Composer circle={circle.id} circleName={circle.name} me={me} onClose={() => setComposing(false)} onPosted={() => void load()} />}
     </div>
   )
 }

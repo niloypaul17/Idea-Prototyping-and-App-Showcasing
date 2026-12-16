@@ -91,6 +91,64 @@ async function gemini(text: string, files: { mime: string; data: string }[]): Pr
   throw new Error(last)
 }
 
+async function check(text: string, files: { mime: string; data: string }[]): Promise<Verdict> {
+  try {
+    return await gemini(text, files)
+  } catch (e) {
+    if (files.length > 0) throw e // photos and videos need Gemini; wait and try again later
+    const g = (await groqJson(SYSTEM + '\nAnswer as {"ok": boolean, "category": one of fine, politics, abuse, sexual, violence, self_harm, scam_spam, private_info, illegal, other}.', [
+      { role: 'user', text: `<post_text>\n${text.slice(0, 4000)}\n</post_text>` },
+    ])).data as Verdict
+    if (typeof g.ok !== 'boolean') throw e
+    return g
+  }
+}
+
+type Row = { extras?: { location?: string; event?: { title?: string; place?: string }; overlays?: { v?: string }[] }; tags?: string[] }
+const extraWords = ({ extras: x = {}, tags = [] }: Row) =>
+  [x.location, x.event?.title, x.event?.place, ...(x.overlays ?? []).map((o) => o.v), ...tags.map((t) => '#' + t)].filter(Boolean).join('\n')
+
+// Profile "passport": check the words, links and cover together, then save them. Nothing unchecked is stored.
+type ProfileIn = { bio?: string; work?: string; town?: string; links?: { label: string; url: string }[]; cover?: string | null }
+async function profile(admin: ReturnType<typeof createClient>, user: string, p: ProfileIn, origin: string | null) {
+  const links = (Array.isArray(p.links) ? p.links : []).slice(0, 6).map((l) => ({ label: String(l?.label ?? '').trim(), url: String(l?.url ?? '').trim() }))
+  if (links.some((l) => !l.label || l.label.length > 30 || !/^https:\/\/[^\s<>"]{3,200}$/.test(l.url))) return json({ error: 'Each link needs a name and an address that starts with https://' }, 400, origin)
+  const bio = String(p.bio ?? '').trim(), work = String(p.work ?? '').trim(), town = String(p.town ?? '').trim()
+  if (bio.length > 280 || work.length > 80 || town.length > 60) return json({ error: 'Some text is too long' }, 400, origin)
+  // cover: undefined = keep, '' = remove, else base64 JPEG
+  const cover = typeof p.cover === 'string' ? p.cover : null
+  if (cover && (cover.length > 420_000 || !cover.startsWith('/9j/'))) return json({ error: 'That cover photo cannot be used' }, 400, origin)
+  const { error: limit } = await admin.rpc('start_profile_scan', { p_user: user })
+  if (limit) return json({ error: /function|does not exist/i.test(limit.message) ? 'Profile editing is not ready yet. Try again later.' : limit.message }, 429, origin)
+
+  const text = [
+    "This is a person's profile, not a post. Links to their own social pages, portfolio or shop are normal.",
+    bio, work, town, ...links.map((l) => `${l.label}: ${l.url}`),
+  ].join('\n')
+  let v: Verdict
+  try {
+    v = await check(text, cover ? [{ mime: 'image/jpeg', data: cover }] : [])
+  } catch (e) {
+    console.error('feed-scan profile:', e instanceof Error ? e.message : e)
+    return json({ error: 'Haatmilao AI is busy, so nothing was saved. Try again in a minute.' }, 503, origin)
+  }
+  if (!v.ok) return json({ error: (WHY[v.category] ?? WHY.other).replaceAll('Posts', 'Profiles') }, 422, origin)
+
+  let path: string | null = cover
+  if (cover) {
+    path = `${user}/${crypto.randomUUID().replaceAll('-', '').slice(0, 12)}.jpg`
+    const up = await admin.storage.from('avatars').upload(path, Uint8Array.from(atob(cover), (c) => c.charCodeAt(0)), { contentType: 'image/jpeg' })
+    if (up.error) return json({ error: 'Could not save the cover photo' }, 500, origin)
+  }
+  const { data: old, error } = await admin.rpc('save_profile_public', { p_user: user, p_bio: bio, p_work: work, p_town: town, p_links: links, p_cover: path })
+  if (error) {
+    if (cover && path) await admin.storage.from('avatars').remove([path])
+    return json({ error: 'Could not save your profile' }, 500, origin)
+  }
+  if (old) await admin.storage.from('avatars').remove([old as string])
+  return json({ status: 'saved' }, 200, origin)
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get('origin')
   if (req.method === 'OPTIONS') return json('ok', 200, origin)
@@ -100,10 +158,12 @@ Deno.serve(async (req) => {
   })
   const { data: auth } = await user.auth.getUser()
   if (!auth?.user) return json({ error: 'Please sign in' }, 401, origin)
-  const id = String((await req.json().catch(() => ({})))?.post_id ?? '')
+  const body = await req.json().catch(() => ({}))
+  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
+  if (body?.profile) return profile(admin, auth.user.id, body.profile, origin)
+  const id = String(body?.post_id ?? '')
   if (!/^[0-9a-f-]{36}$/.test(id)) return json({ error: 'Bad request' }, 400, origin)
 
-  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   // the text and the file list come from the database row, never from the request
   const { data: started, error: startErr } = await admin.rpc('start_feed_scan', { p_id: id, p_user: auth.user.id })
   if (startErr) return json({ error: startErr.message }, 429, origin)
@@ -125,17 +185,10 @@ Deno.serve(async (req) => {
       if (total > MAX_INLINE) throw new Error('media too big')
       files.push({ mime: blob.type || (m.kind === 'video' ? 'video/mp4' : 'image/jpeg'), data: b64(bytes) })
     }
-    let v: Verdict
-    try {
-      v = await gemini(post.body ?? '', files)
-    } catch (e) {
-      if (files.length > 0) throw e // photos and videos need Gemini; wait and try again later
-      const g = (await groqJson(SYSTEM + '\nAnswer as {"ok": boolean, "category": one of fine, politics, abuse, sexual, violence, self_harm, scam_spam, private_info, illegal, other}.', [
-        { role: 'user', text: `<post_text>\n${(post.body ?? '').slice(0, 2000)}\n</post_text>` },
-      ])).data as Verdict
-      if (typeof g.ok !== 'boolean') throw e
-      v = g
-    }
+    // every other word people will see: place, event, words on a story, hashtags and tagged names
+    const { data: row, error: rowErr } = await admin.from('feed_posts').select('extras, tags, post_mentions(profiles(full_name))').eq('id', id).maybeSingle()
+    if (rowErr && !/column|relation|relationship/.test(rowErr.message)) throw new Error(rowErr.message) // never publish with words unread
+    const v = await check([post.body ?? '', row ? extraWords(row) : ''].filter(Boolean).join('\n'), files)
     const reason = v.ok ? '' : (WHY[v.category] ?? WHY.other)
     await admin.rpc('set_feed_status', { p_id: id, p_status: v.ok ? 'published' : 'rejected', p_reason: reason })
     return json({ status: v.ok ? 'published' : 'rejected', reason }, 200, origin)

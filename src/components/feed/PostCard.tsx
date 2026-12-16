@@ -8,24 +8,8 @@ import { errorText } from '../../lib/supabase'
 import { Avatar } from '../ui'
 import { ReportButton } from '../ReportSheet'
 import { Comments } from './Comments'
-
-// plain text with https links made tappable (they open another site in a new tab)
-function Linked({ text }: { text: string }) {
-  const parts = text.split(/(https?:\/\/[^\s]+)/g)
-  return (
-    <>
-      {parts.map((p, i) =>
-        /^https?:\/\//.test(p) ? (
-          <a key={i} href={p} target="_blank" rel="noopener noreferrer nofollow ugc" className="break-all text-accent-strong underline">
-            {p}
-          </a>
-        ) : (
-          p
-        ),
-      )}
-    </>
-  )
-}
+import { Linked, PostExtras } from './PostExtras'
+import { filterCss } from '../../lib/extras'
 
 export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me: string; onGone: (id: string) => void; open?: boolean }) {
   const [row, setRow] = useState(post)
@@ -141,15 +125,17 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
         </p>
       )}
 
+      <PostExtras post={row.id} extras={row.extras} social={row.social} me={me} />
+
       {row.media.length > 0 && (
         <div className={`mt-2.5 grid gap-1.5 overflow-hidden rounded-[14px] ${row.media.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
           {row.media.map((m) =>
             !urls[m.path] ? (
               <div key={m.path} className="skeleton aspect-[4/3] w-full" aria-hidden />
             ) : m.kind === 'video' ? (
-              <video key={m.path} src={urls[m.path]} controls playsInline preload="metadata" className="max-h-[420px] w-full rounded-[10px] bg-black object-contain" aria-label="Video in the post" />
+              <video key={m.path} src={urls[m.path]} controls playsInline preload="metadata" className="max-h-[420px] w-full rounded-[10px] bg-black object-contain" aria-label="Video in the post" style={{ filter: filterCss(row.extras?.filter) }} />
             ) : (
-              <img key={m.path} src={urls[m.path]} alt="Photo in the post" loading="lazy" className="max-h-[420px] w-full rounded-[10px] object-cover" />
+              <img key={m.path} src={urls[m.path]} alt="Photo in the post" loading="lazy" className="max-h-[420px] w-full rounded-[10px] object-cover" style={{ filter: filterCss(row.extras?.filter) }} />
             ),
           )}
         </div>

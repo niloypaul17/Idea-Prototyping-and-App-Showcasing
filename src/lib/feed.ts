@@ -4,6 +4,7 @@
 import imageCompression from 'browser-image-compression'
 import { Frown, Globe, HandHeart, Heart, HeartHandshake, Laugh, Lock, PartyPopper, ThumbsUp, Users } from 'lucide-react'
 import { supabase } from './supabase'
+import { hasExtras, type Extras, type Social, type Tagged } from './extras'
 
 export type FeedMedia = { path: string; kind: 'photo' | 'video' }
 export type Audience = 'public' | 'community' | 'handshake' | 'private'
@@ -22,8 +23,20 @@ export type FeedRow = {
   reactions: Record<string, number>
   my_reaction: string | null
   comment_count: number
+  extras?: Extras // missing until the database has migration 20261229100000
+  social?: Social
 }
-export type Scope = 'community' | 'following' | 'public' | 'author'
+export type Scope = 'community' | 'following' | 'public' | 'author' | 'tag'
+
+/** True once the database has the passport and extras migrations. Until then the app hides those parts. */
+let ready: Promise<boolean> | undefined
+export function extrasReady() {
+  ready ??= Promise.resolve(supabase.rpc('remove_my_tag', { p_post: '00000000-0000-0000-0000-000000000000' })).then(
+    ({ error }) => !error,
+    () => false,
+  )
+  return ready
+}
 
 export const AUDIENCES = [
   { id: 'community', label: 'My community', note: 'People in this community', icon: Users },
@@ -45,8 +58,8 @@ export const MAX_FILES = 4 // 4 photos, or 3 photos and a video
 export const MAX_VIDEO_BYTES = 10 * 1024 * 1024
 export const MAX_VIDEO_SECONDS = 30
 
-export async function loadFeed(scope: Scope, circle: string | null, before?: string, author?: string): Promise<FeedRow[]> {
-  const { data, error } = await supabase.rpc('feed_page', { p_scope: scope, p_circle: circle, p_before: before ?? null, p_limit: 10, p_author: author ?? null })
+export async function loadFeed(scope: Scope, circle: string | null, before?: string, author?: string, tag?: string): Promise<FeedRow[]> {
+  const { data, error } = await supabase.rpc('feed_page', { p_scope: scope, p_circle: circle, p_before: before ?? null, p_limit: 10, p_author: author ?? null, ...(tag ? { p_tag: tag } : {}) })
   if (error) throw error
   return (data ?? []) as FeedRow[]
 }
@@ -107,7 +120,7 @@ export async function fileProblem(file: File, haveVideo: boolean): Promise<strin
 export type PostResult = { id: string; status: 'published' | 'rejected' | 'pending'; reason: string }
 
 /** Create the post (pending), upload the files, then have the AI check it. Nothing is left behind if a step fails. */
-export async function createPost(a: { circle: string; body: string; audience: Audience; files: File[]; me: string; story?: boolean }): Promise<PostResult> {
+export async function createPost(a: { circle: string; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[] }): Promise<PostResult> {
   const { data: id, error } = a.story
     ? await supabase.rpc('create_story', { p_circle: a.circle, p_text: a.body, p_audience: a.audience })
     : await supabase.rpc('create_feed_post', { p_circle: a.circle, p_body: a.body, p_audience: a.audience })
@@ -128,6 +141,11 @@ export async function createPost(a: { circle: string; body: string; audience: Au
     if (media.length) {
       const { error: e2 } = await supabase.rpc('attach_feed_media', { p_id: id, p_media: media })
       if (e2) throw e2
+    }
+    // must land before the check below, so the checker reads it too
+    if (hasExtras(a.extras ?? {}, a.tagged ?? [])) {
+      const { error: e3 } = await supabase.rpc('set_post_extras', { p_id: id, p_extras: a.extras ?? {}, p_mentions: (a.tagged ?? []).map((t) => t.id) })
+      if (e3) throw e3
     }
   } catch (e) {
     if (uploaded.length) await supabase.storage.from('feed-media').remove(uploaded)

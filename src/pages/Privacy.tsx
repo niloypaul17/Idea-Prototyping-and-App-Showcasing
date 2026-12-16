@@ -12,6 +12,7 @@ export default function Privacy() {
     >
       <Part title="What we store">
         <li>Your account: email, name, date of birth and mobile number (you can add these later if you sign in with Google), city if you give it, the date you accepted these terms, your colour theme, and the profile you fill in (bio, skills, CV).</li>
+        <li>What you choose to add: a cover photo, work or study, town and links on your profile; on posts and stories, a place name (typed or searched with OpenStreetMap, no map position is saved), hashtags, tagged people and events. Haatmilao AI checks these before others see them. A private account hides the profile details and links from strangers; the cover photo, like your profile photo, can be seen by signed-in people.</li>
         <li>What you post and do: requests, chats, tour messages with their photos, voice notes and files, check-ins on a tour map, ratings, trips, game plays, listings with their photos, and applications.</li>
         <li>Location only when you share it: others see an area of about 200 m; the exact spot goes only to the person you are matched with, or to your tour group when you check in.</li>
         <li>What you type or say to Haatmilao AI, to answer you and to keep it safe. Voice clips are turned into text and not kept. Attempts to misuse the AI are flagged for the admins.</li>
