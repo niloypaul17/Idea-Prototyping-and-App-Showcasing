@@ -76,9 +76,9 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
   return (
     <div className="space-y-4">
       <div className="glass-strong overflow-hidden rounded-2xl">
-        {/* the photo sits on the left, halfway down the cover, inside a round "bubble" cut into it */}
+        {/* the photo stands at the side; the cover starts beside it and wraps round it like a bubble */}
         <div className="relative h-36 md:h-44">
-          <div className="h-full bg-gradient-to-br from-accent-tint to-ink-100" style={{ mask: 'radial-gradient(circle 52px at 64px 50%, #0000 98%, #000)' }}>
+          <div className="absolute inset-y-0 left-16 right-0 overflow-hidden rounded-bl-2xl bg-gradient-to-br from-accent-strong/30 to-accent-tint" style={{ mask: 'radial-gradient(circle 52px at 0 50%, #0000 98%, #000)' }}>
             {cover && <img src={cover} alt="" className="size-full object-cover" />}
           </div>
           <span className="absolute left-5 top-1/2 -translate-y-1/2 rounded-full"><Avatar name={p.full_name} photo={p.avatar} size={88} /></span>
