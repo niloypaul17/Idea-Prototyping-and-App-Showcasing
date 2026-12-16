@@ -30,6 +30,14 @@ const OBJECTS: Obj[] = [
   { kind: 'pin', x: 66, y: 44, size: 28, rot: 4, layer: 0 },
   { kind: 'qr', x: 48, y: 76, size: 34, rot: 8, layer: 1 },
 ]
+// shooting stars: start x %, y %, seconds per round (the star shows for the first part of it), delay
+const SHOOTING = [
+  [55, 4, 5, 0.4],
+  [88, 14, 7, 2.2],
+  [30, 2, 9, 4.1],
+  [96, 40, 8, 5.6],
+  [70, 26, 11, 7.3],
+]
 const DEPTH = [0.35, 0.65, 1]
 // the far layer is also a little blurred: welcome.css .bd-far (on each object, drawn once, not on the
 // whole moving layer, which the browser would have to blur again every frame)
@@ -241,6 +249,10 @@ export function Backdrop({ live = true }: { live?: boolean }) {
 
   return (
     <div className="backdrop" data-live={live} aria-hidden>
+      {/* dark mode only (welcome.css): a few shooting stars crossing the night sky */}
+      {SHOOTING.map(([x, y, seconds, delay]) => (
+        <i key={x} className="bd-shoot" style={{ left: `${x}%`, top: `${y}%`, animationDuration: `${seconds}s`, animationDelay: `${delay}s` }} />
+      ))}
       {[0, 1, 2].map((layer) => (
         <div
           key={layer}

@@ -71,10 +71,10 @@ export function Feed() {
   return (
     <section aria-label="Community feed" className="mt-5">
       <Stories />
-      <div className="glass-strong flex items-center gap-3 rounded-2xl p-3">
-        <Avatar name={profile?.full_name ?? ''} photo={profile?.avatar} size={40} />
-        <button type="button" onClick={() => circle && setComposing(true)} disabled={!circle} className="glass-lite flex h-11 min-w-0 flex-1 items-center gap-2 rounded-[12px] px-3 text-left text-[15px] text-ink-700">
-          <PenLine size={16} aria-hidden className="shrink-0" /> <span className="truncate">What&apos;s on your mind?</span>
+      <div className="glass-strong flex items-center gap-2 rounded-[14px] p-1.5">
+        <Avatar name={profile?.full_name ?? ''} photo={profile?.avatar} size={30} />
+        <button type="button" onClick={() => circle && setComposing(true)} disabled={!circle} className="glass-lite flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[10px] px-2.5 text-left text-[13px] text-ink-700">
+          <PenLine size={14} aria-hidden className="shrink-0" /> <span className="truncate">What&apos;s on your mind?</span>
         </button>
       </div>
 
