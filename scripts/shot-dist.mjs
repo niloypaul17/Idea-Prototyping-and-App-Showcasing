@@ -4,6 +4,7 @@
 //   node scripts/shot-dist.mjs <path, e.g. /tours/ID?tab=settings> <out.png> [width] [height]
 //   SHOT_AS=<demo email> signs in as someone else (default Mitu). SHOT_CLICK=<css> clicks it first.
 //   SHOT_SCROLL=<px> scrolls down first.
+//   SHOT_RM=1 runs with "reduce motion" on. SHOT_RING=1 runs the Home ring checks.
 //   SHOT_THEME=dark (or light) picks the colour mode.
 import { existsSync } from 'node:fs'
 import { chromium } from 'playwright-core'
@@ -27,6 +28,7 @@ const context = await browser.newContext({
   isMobile: width < 768,
   hasTouch: width < 768,
   serviceWorkers: 'block',
+  reducedMotion: process.env.SHOT_RM ? 'reduce' : 'no-preference',
 })
 await serveDist(context)
 const page = await context.newPage()
@@ -58,6 +60,27 @@ if (process.env.SHOT_CLICK) {
 if (process.env.SHOT_SCROLL) {
   await page.evaluate((y) => window.scrollTo(0, y), Number(process.env.SHOT_SCROLL))
   await page.waitForTimeout(900)
+}
+if (process.env.SHOT_RING) {
+  // ring checks: front icons tappable at rest, then one wheel notch glides instead of jumping, dock still spins
+  const blocked = await page.$$eval('.orbit-icon[data-back="0"]', (els) =>
+    els.filter((e) => { const r = e.getBoundingClientRect(); return !e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) }).map((e) => e.getAttribute('aria-label')))
+  console.log('front icons not tappable:', blocked.join(', ') || 'none')
+  const ringAt = () => page.$eval('[data-fold="ring"]', (e) => e.style.transform || 'rest')
+  await page.mouse.move(width / 2, height / 2)
+  await page.mouse.wheel(0, 200)
+  await page.waitForTimeout(60)
+  console.log('60 ms after a wheel notch:', await ringAt())
+  await page.waitForTimeout(1200)
+  console.log('1.2 s after:', await ringAt())
+  await page.mouse.wheel(0, 900)
+  await page.waitForTimeout(1200)
+  console.log('docked:', await page.$eval('.ring-dock', (e) => getComputedStyle(e).opacity), 'spin:', await page.$eval('.ring-dock-spin', (e) => getComputedStyle(e).animationName))
+  await page.click('.ring-dock')
+  await page.waitForTimeout(150)
+  console.log('150 ms after tapping the dock, scrollY:', await page.evaluate(() => Math.round(scrollY)))
+  await page.waitForTimeout(900)
+  console.log('then scrollY:', await page.evaluate(() => Math.round(scrollY)))
 }
 await page.screenshot({ path: out })
 const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)

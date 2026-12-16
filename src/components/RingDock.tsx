@@ -6,6 +6,18 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { foldProgress, stagger } from '../lib/orbit'
 
+// Own animation: the browser's smooth scroll jumps when the device has animations off.
+function glideToTop(ms = 450) {
+  const from = window.scrollY
+  const t0 = performance.now()
+  const step = (now: number) => {
+    const k = Math.min(1, (now - t0) / ms)
+    window.scrollTo(0, from * (1 - k) ** 3)
+    if (k < 1) requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+}
+
 export function RingDock({ children }: { children: ReactNode }) {
   const hero = useRef<HTMLDivElement>(null)
   const dock = useRef<HTMLButtonElement>(null)
@@ -15,10 +27,15 @@ export function RingDock({ children }: { children: ReactNode }) {
     const el = hero.current
     if (!el) return
     let raf = 0
+    let shown = -1
+    // what is drawn chases the scroll, so a mouse wheel that jumps in steps (Windows animations off) still glides
     const apply = () => {
       raf = 0
       const box = el.getBoundingClientRect()
-      const p = foldProgress(box.top, box.height)
+      const target = foldProgress(box.top, box.height)
+      shown = shown < 0 || Math.abs(target - shown) < 0.004 ? target : shown + (target - shown) * 0.18
+      if (shown !== target) raf = requestAnimationFrame(apply)
+      const p = shown
       setDocked(p > 0.92)
       // offsetTop/Left ignore transforms, so these are the places things would be without the fold
       const centre = (n: HTMLElement) => ({ x: box.left + n.offsetLeft + n.offsetWidth / 2, y: box.top + n.offsetTop + n.offsetHeight / 2 })
@@ -34,11 +51,11 @@ export function RingDock({ children }: { children: ReactNode }) {
       const e = q * q * (3 - 2 * q)
       const shrink = d.offsetWidth / Math.min(ring.offsetWidth, 340)
       const at = p ? { x: start.x + (to.x - start.x) * e, y: start.y + (to.y - start.y) * e } : from
+      const buttons = [...el.querySelectorAll<HTMLElement>('[data-fold="button"]')].map((b) => ({ b, c: centre(b) }))
       ring.style.transform = p ? `translate3d(${at.x - from.x}px, ${at.y - from.y}px, 0) scale(${1 + (shrink - 1) * e})` : ''
       ring.style.opacity = String(p < 0.85 ? 1 : Math.max(0, (1 - p) / 0.15))
-      el.querySelectorAll<HTMLElement>('[data-fold="button"]').forEach((b, i) => {
+      buttons.forEach(({ b, c }, i) => {
         const t = stagger(p, i)
-        const c = centre(b)
         b.style.transform = t ? `translate3d(${(at.x - c.x) * t}px, ${(at.y - c.y) * t}px, 0) scale(${1 - 0.8 * t})` : ''
         b.style.opacity = String(1 - t * t * t)
       })
@@ -70,7 +87,7 @@ export function RingDock({ children }: { children: ReactNode }) {
         aria-label="Show the community ring"
         aria-hidden={!docked}
         tabIndex={docked ? 0 : -1}
-        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        onClick={() => glideToTop()}
         className={`ring-dock glass-strong fixed right-3 top-[calc(68px+env(safe-area-inset-top))] z-[850] grid size-12 place-items-center rounded-full md:right-6 md:top-4 ${docked ? 'is-on' : ''}`}
       >
         <svg viewBox="0 0 48 48" className="size-9" aria-hidden>
