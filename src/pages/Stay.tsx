@@ -2,6 +2,7 @@
 // tour's place and dates) or on its own. Steps: ask where -> a loading screen while hotels are found ->
 // the map (flat, 3D when you zoom in) with pins and a list of picks -> tap a pin for details and booking links.
 // Real hotels come from OpenStreetMap; prices and deals live on the booking sites, so we only link to them.
+import { DateBoxes } from '../components/DateBoxes'
 import { flushSync } from 'react-dom'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
@@ -542,14 +543,14 @@ function Details({ h, place, tourId, dates, setDates, onClose }: { h: Hotel; pla
 
       <h3 className="mt-4 text-sm font-semibold text-ink-950">Your dates</h3>
       <p className="text-xs text-ink-700">Used only to fill in the booking sites' search for you. We do not save them or send them to Haatmilao.</p>
-      <div className="mt-4 grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
-        <label className="min-w-0 text-xs text-ink-700">Check in
-          <input type="date" className={field} min={today()} value={dates.checkin} onChange={(e) => e.target.value && setDates({ ...dates, checkin: e.target.value, checkout: e.target.value >= dates.checkout ? plusDays(e.target.value, 1) : dates.checkout })} />
-        </label>
-        <label className="min-w-0 text-xs text-ink-700">Check out
-          <input type="date" className={field} min={plusDays(dates.checkin, 1)} value={dates.checkout} onChange={(e) => e.target.value > dates.checkin && setDates({ ...dates, checkout: e.target.value })} />
-        </label>
-        <label className="min-w-0 text-xs text-ink-700 min-[380px]:col-span-2">Guests
+      <div className="mt-4 grid grid-cols-1 gap-2">
+        <div className="min-w-0 text-xs text-ink-700">Check in
+          <DateBoxes label="Check in" className={field} min={today()} value={dates.checkin} onChange={(v) => v && setDates({ ...dates, checkin: v, checkout: v >= dates.checkout ? plusDays(v, 1) : dates.checkout })} />
+        </div>
+        <div className="min-w-0 text-xs text-ink-700">Check out
+          <DateBoxes label="Check out" className={field} min={plusDays(dates.checkin, 1)} value={dates.checkout} onChange={(v) => v > dates.checkin && setDates({ ...dates, checkout: v })} />
+        </div>
+        <label className="min-w-0 text-xs text-ink-700">Guests
           <input type="number" inputMode="numeric" min={1} max={10} className={field} value={dates.guests} onChange={(e) => setDates({ ...dates, guests: Math.min(10, Math.max(1, Number(e.target.value) || 1)) })} />
         </label>
       </div>

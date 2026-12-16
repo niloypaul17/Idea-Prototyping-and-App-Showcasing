@@ -23,9 +23,9 @@ const PARTS: Part[] = [
   { label: 'To-let', icon: Building2, to: TO_LET },
 ]
 const DEG_PER_S = 10 // steady turn
-// Phones: the same close ring as the sign-in page (back icons tuck a little behind each other). Wider screens: open ring.
+// Phones: a small ring where nothing overlaps (owner, 16 Dec). Wider screens: open ring.
 const sizes = (w: number) =>
-  w < 768 ? { wide: 1, tall: 1, icon: 44, logo: 78, mark: 40 } : { wide: 1.16, tall: 0.95, icon: 40, logo: 62, mark: 32 }
+  w < 768 ? { wide: 0.94, tall: 1.12, icon: 36, logo: 54, mark: 28, pad: 80 } : { wide: 1.16, tall: 0.95, icon: 40, logo: 62, mark: 32, pad: 84 }
 const screenW = () => (typeof window === 'undefined' ? 390 : window.innerWidth)
 
 function place(i: number, angle: number, r: number, tall: number) {
@@ -50,7 +50,7 @@ export function HomeRing() {
       const dt = Math.min(now - prev, 50) / 1000
       prev = now
       const s = st.current
-      if (s.id === -1) {
+      if (s.id === -1 || !s.moved) { // a finger just resting on the ring does not stop it
         s.angle -= s.speed * dt
         s.speed += (DEG_PER_S - s.speed) * (1 - Math.pow(0.15, dt)) // coasts back to the steady turn
       }
@@ -68,7 +68,19 @@ export function HomeRing() {
       raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
-    return () => cancelAnimationFrame(raf)
+    // the finger can lift anywhere, also outside the ring: listen on the whole window
+    const release = () => {
+      const s = st.current
+      if (s.id === -1) return
+      if (performance.now() - s.last > 100) s.speed = DEG_PER_S // held still before letting go: no fling
+      s.id = -1
+    }
+    const events = ['pointerup', 'pointercancel', 'blur'] as const
+    events.forEach((e) => window.addEventListener(e, release))
+    return () => {
+      cancelAnimationFrame(raf)
+      events.forEach((e) => window.removeEventListener(e, release))
+    }
   }, [])
 
   const down = (e: PointerEvent) => {
@@ -89,9 +101,6 @@ export function HomeRing() {
     s.x = e.clientX
     s.last = now
   }
-  const up = (e: PointerEvent) => {
-    if (e.pointerId === st.current.id) st.current.id = -1
-  }
   const tap = (e: { preventDefault: () => void }) => {
     if (st.current.moved) e.preventDefault()
     st.current.moved = false
@@ -104,11 +113,11 @@ export function HomeRing() {
       ref={stage}
       data-fold="ring"
       className="orbit-stage orbit-live"
-      style={{ height: Math.round(2 * r0 * 0.36 * size.tall + 84), ['--orbit-r' as string]: `${r0}px` }}
+      style={{ height: Math.round(2 * r0 * 0.36 * size.tall + size.pad), ['--orbit-r' as string]: `${r0}px` }}
       onPointerDown={down}
       onPointerMove={move}
-      onPointerUp={up}
-      onPointerCancel={up}
+      onContextMenu={(e) => e.preventDefault()}
+      onDragStart={(e) => e.preventDefault()}
       role="navigation"
       aria-label="Parts of Haatmilao"
     >
@@ -121,7 +130,7 @@ export function HomeRing() {
           const Icon = p.icon
           const inner = (
             <>
-              {p.glyph ? <AiGlyph size={20} /> : <Icon size={18} strokeWidth={1.7} />}
+              {p.glyph ? <AiGlyph size={18} /> : <Icon size={16} strokeWidth={1.7} />}
               <span className="absolute top-full mt-0.5 whitespace-nowrap text-[10px] font-medium text-ink-900">{p.label}</span>
             </>
           )
@@ -130,7 +139,7 @@ export function HomeRing() {
               icons.current[i] = el
             },
             className: 'orbit-icon glass',
-            style: { ...place(i, 0, r0, size.tall), width: size.icon, height: size.icon, borderRadius: 14, ['--i' as string]: i },
+            style: { ...place(i, 0, r0, size.tall), width: size.icon, height: size.icon, borderRadius: 12, ['--i' as string]: i },
           }
           return 'to' in p ? (
             <Link key={p.label} to={p.to} onClick={tap} aria-label={p.label} {...props}>

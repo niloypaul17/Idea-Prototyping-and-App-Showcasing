@@ -46,7 +46,7 @@ export function todayIso(d = new Date()): string {
 export const MIN_AGE = 13
 
 export function checkBirthDate(v: string, today = todayIso()): string {
-  if (!v) return 'Pick your date of birth.'
+  if (!v) return 'Type a real date of birth: day, month and year.'
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return 'Write the date as day, month and year.'
   const d = new Date(v + 'T00:00:00')
   if (Number.isNaN(d.getTime()) || todayIso(d) !== v) return 'This date does not exist. Check the day and month.'

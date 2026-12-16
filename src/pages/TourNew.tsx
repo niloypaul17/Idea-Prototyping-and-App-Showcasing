@@ -1,6 +1,7 @@
 // Plan a new tour: name, where (from the places list or a spot on the map), dates, and (optional)
 // where and when everyone meets.
 // The database makes me the owner and gives the tour an invite code (create_tour).
+import { DateBoxes } from '../components/DateBoxes'
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { supabase, errorText } from '../lib/supabase'
@@ -78,36 +79,22 @@ export default function TourNew() {
           </div>
           {/* stacked on phones: two date boxes side by side don't fit at 375 px */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label="First day">
-              <input
-                type="date"
-                min={today}
-                value={start}
-                onChange={(e) => setStart(e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-            <Field label="Last day">
-              <input
-                type="date"
-                min={start || today}
-                value={end}
-                onChange={(e) => setEnd(e.target.value)}
-                className={inputClass}
-              />
-            </Field>
+            <div>
+              <span className="mb-1.5 block text-[13px] font-medium text-ink-700">First day</span>
+              <DateBoxes label="First day" min={today} value={start} onChange={setStart} />
+            </div>
+            <div>
+              <span className="mb-1.5 block text-[13px] font-medium text-ink-700">Last day</span>
+              <DateBoxes label="Last day" min={start || today} value={end} onChange={setEnd} />
+            </div>
           </div>
           <Field label="Meeting point (optional)">
             <PlaceSearch value={meet} onChange={setMeet} placeholder="e.g. Kuril bus stop" />
           </Field>
-          <Field label="Meeting time (optional)">
-            <input
-              type="datetime-local"
-              value={meetAt}
-              onChange={(e) => setMeetAt(e.target.value)}
-              className={inputClass}
-            />
-          </Field>
+          <div>
+            <span className="mb-1.5 block text-[13px] font-medium text-ink-700">Meeting time (optional)</span>
+            <DateBoxes label="Meeting" time value={meetAt} onChange={setMeetAt} />
+          </div>
           {error && <Notice>{error}</Notice>}
           <Button type="submit" busy={busy} className="w-full">
             Create tour

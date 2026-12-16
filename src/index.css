@@ -598,60 +598,6 @@ html.theme-fade *::after {
   }
 }
 
-/* Active now in the phone top bar (owner, 7 Dec): every 6 s the icon opens into a pill that says
-   "Active now", holds it for about 2.5 s, then closes back into the icon. The dot or count on top
-   flashes only when something is new (.now-flash). Still (icon only) for reduced motion. */
-.now-pill-label {
-  max-width: 0;
-  margin-left: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  opacity: 0;
-  animation: now-pill 6s cubic-bezier(0.22, 1, 0.36, 1) 1.2s infinite;
-}
-@keyframes now-pill {
-  0% {
-    max-width: 0;
-    margin-left: 0;
-    opacity: 0;
-  }
-  9%,
-  50% {
-    max-width: 84px;
-    margin-left: 6px;
-    opacity: 1;
-  }
-  59%,
-  100% {
-    max-width: 0;
-    margin-left: 0;
-    opacity: 0;
-  }
-}
-.now-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 9999px;
-  background: #22c55e;
-  border: 1.5px solid #fff;
-}
-.now-flash {
-  box-shadow: 0 0 8px 1px rgb(34 197 94 / 0.9);
-  animation: now-flash 1s ease-in-out infinite;
-}
-@keyframes now-flash {
-  50% {
-    transform: scale(1.25);
-    opacity: 0.55;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .now-pill-label,
-  .now-flash {
-    animation: none;
-  }
-}
-
 /* ---------- On/off switch (iOS style) ---------- */
 .switch {
   position: relative;
@@ -1220,6 +1166,25 @@ body:has(.app-sheet) #root {
   .skeleton {
     animation: none;
   }
+}
+
+/* The Home ring and buttons folding into the corner (RingDock.tsx) */
+.ring-hero {
+  transition:
+    height 0.42s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s;
+}
+.ring-hero [data-fold] {
+  transition:
+    transform 0.42s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.28s ease;
+}
+.ring-hero.is-folded {
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    height 0.42s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s 0.42s;
 }
 
 /* The small ring that waits in the corner while the big ring is scrolled out of view (RingDock.tsx) */

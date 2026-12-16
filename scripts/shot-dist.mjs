@@ -7,6 +7,7 @@
 //   SHOT_RM=1 runs with "reduce motion" on. SHOT_RING=1 runs the Home ring checks.
 //   SHOT_THEME=dark (or light) picks the colour mode.
 import { existsSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
 import { loadEnv } from './lib/env.mjs'
 import { DIST_BASE, serveDist } from './lib/dist.mjs'
@@ -69,6 +70,8 @@ if (process.env.SHOT_FILE) {
   for (const name of (process.env.SHOT_TAPS ?? '').split(',').filter(Boolean)) await page.getByRole('button', { name }).first().click()
   await page.waitForTimeout(600)
 }
+// SHOT_PROBE=<file.mjs> runs its default export(page, context) before the screenshot
+if (process.env.SHOT_PROBE) await (await import(pathToFileURL(process.env.SHOT_PROBE))).default(page, context)
 if (process.env.SHOT_RING) {
   // ring checks: front icons tappable at rest, then one wheel notch glides instead of jumping, dock still spins
   const blocked = await page.$$eval('.orbit-icon[data-back="0"]', (els) =>

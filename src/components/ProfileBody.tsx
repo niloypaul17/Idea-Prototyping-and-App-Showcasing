@@ -76,21 +76,23 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
   return (
     <div className="space-y-4">
       <div className="glass-strong overflow-hidden rounded-2xl">
-        {/* the cover's lower edge curves round the photo, like a bubble */}
-        <div className="h-32 bg-gradient-to-br from-accent-tint to-ink-100 md:h-40" style={{ mask: 'radial-gradient(circle 52px at 64px 100%, #0000 98%, #000)' }}>
-          {cover && <img src={cover} alt="" className="size-full object-cover" />}
+        {/* the photo sits on the left, halfway down the cover, inside a round "bubble" cut into it */}
+        <div className="relative h-36 md:h-44">
+          <div className="h-full bg-gradient-to-br from-accent-tint to-ink-100" style={{ mask: 'radial-gradient(circle 52px at 64px 50%, #0000 98%, #000)' }}>
+            {cover && <img src={cover} alt="" className="size-full object-cover" />}
+          </div>
+          <span className="absolute left-5 top-1/2 -translate-y-1/2 rounded-full"><Avatar name={p.full_name} photo={p.avatar} size={88} /></span>
         </div>
         <div className="px-4 pb-4">
-          <div className="-mt-11 flex items-end justify-between gap-3">
-            <span className="relative ml-1 rounded-full"><Avatar name={p.full_name} photo={p.avatar} size={88} /></span>
-            <div className="flex gap-2">
-              {own && (ready ? (
+          {own && (
+            <div className="mt-3 flex justify-end">
+              {ready ? (
                 <button type="button" onClick={() => setEditing(true)} className="btn-glass h-10 gap-1.5 px-3 text-sm"><PenLine size={15} aria-hidden /> Edit profile</button>
               ) : (
                 <Link to="/settings" className="btn-glass h-10 gap-1.5 px-3 text-sm"><SettingsIcon size={15} aria-hidden /> Edit profile</Link>
-              ))}
+              )}
             </div>
-          </div>
+          )}
           <h1 className="mt-2.5 flex items-center gap-1.5 text-[22px] font-semibold leading-7 text-ink-950">
             <span className="truncate">{p.full_name}</span>
             {p.verified && <BadgeCheck size={18} className="shrink-0 text-accent-strong" aria-label="Verified institution email" />}

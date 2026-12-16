@@ -1,5 +1,6 @@
 // Settings parts for the account: private details (birth date, mobile, city),
 // password, email (with a code), CV, and email updates.
+import { DateBoxes } from './DateBoxes'
 import { useRef, useState, type FormEvent } from 'react'
 import { FileText, Trash2, Upload } from 'lucide-react'
 import { useSession } from '../hooks/useSession'
@@ -65,8 +66,7 @@ export function PrivateDetails() {
         <p className="text-xs leading-4 text-ink-500">Only you can see these. Your mobile helps the people you meet reach you.</p>
         <FormField label="Date of birth" error={errors.birth} show={Boolean(touched.birth)}>
           {({ id, describedBy, invalid }) => (
-            <input id={id} aria-describedby={describedBy} aria-invalid={invalid || undefined} type="date"
-              className={`${fieldInput} date-input`} value={birth} onChange={(e) => setBirth(e.target.value)} onBlur={() => touch('birth')} />
+            <DateBoxes id={id} describedBy={describedBy} invalid={invalid} label="Date of birth" birthday className={fieldInput} value={birth} onChange={setBirth} onBlur={() => touch('birth')} />
           )}
         </FormField>
         <FormField label="Mobile number" error={errors.phone} show={Boolean(touched.phone)}>

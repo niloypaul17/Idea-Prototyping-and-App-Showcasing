@@ -1,16 +1,18 @@
-// Notifications: mentions and @everyone in tour chats, tour news and admin notes. Opening the page
-// marks them read. Phones and browsers also get them as push notifications (Settings > Notifications).
+// Notifications in parts: reactions, comments, shares and tags; follow and handshake requests; chats (with
+// what is going on right now); and news. Opening the page marks them read. Phones and browsers can also get
+// them as push notifications (the switch at the bottom).
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { AtSign, Bell, Megaphone, MessageCircle, Users } from 'lucide-react'
+import { AtSign, Bell, Megaphone, MessageCircle, Share2, ThumbsUp, UserPlus, Users } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { timeAgo } from '../lib/format'
+import { useActive } from '../hooks/useActive'
 import { EmptyState, PageHeader, Spinner } from '../components/ui'
 import { PushToggle } from '../components/PushToggle'
 
 interface Note {
   id: string
-  kind: 'mention' | 'everyone' | 'tour' | 'admin' | 'enquiry' | 'feed_comment' | 'people'
+  kind: 'mention' | 'everyone' | 'tour' | 'admin' | 'enquiry' | 'feed_comment' | 'people' | 'like' | 'share'
   title: string
   body: string
   link: string
@@ -18,10 +20,23 @@ interface Note {
   created_at: string
 }
 
-const ICON = { mention: AtSign, everyone: Users, tour: Megaphone, admin: Bell, enquiry: MessageCircle, feed_comment: MessageCircle, people: Users }
+const ICON = { mention: AtSign, everyone: Users, tour: Megaphone, admin: Bell, enquiry: MessageCircle, feed_comment: MessageCircle, people: UserPlus, like: ThumbsUp, share: Share2 }
+const TABS = ['All', 'Activity', 'People', 'Chats', 'News'] as const
+type Tab = (typeof TABS)[number]
+
+function tabOf(n: Note): Tab {
+  if (n.kind === 'like' || n.kind === 'share' || n.kind === 'feed_comment' || n.title === 'You were tagged') return 'Activity'
+  if (n.kind === 'people') return 'People'
+  if (n.kind === 'mention' || n.kind === 'everyone' || n.kind === 'enquiry') return 'Chats'
+  return 'News'
+}
+
+const row = 'glass flex gap-3 rounded-[16px] p-3.5 transition-transform active:scale-[0.99]'
 
 export default function Notifications() {
   const [notes, setNotes] = useState<Note[] | null>(null)
+  const [tab, setTab] = useState<Tab>('All')
+  const { items } = useActive()
 
   useEffect(() => {
     void supabase
@@ -35,24 +50,47 @@ export default function Notifications() {
       })
   }, [])
 
+  const shown = (notes ?? []).filter((n) => tab === 'All' || tabOf(n) === tab)
+  const active = tab === 'Chats' ? (items ?? []) : []
+
   return (
-    <div className="space-y-4">
+    <div className="pb-8">
       <PageHeader title="Notifications" />
-      <PushToggle />
+      <div className="space-y-4 px-4 md:px-6">
+      <div role="tablist" aria-label="Kind of notification" className="flex gap-1 overflow-x-auto">
+        {TABS.map((t) => (
+          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-10 shrink-0 rounded-[10px] px-3 text-sm ${tab === t ? 'bg-accent-tint font-semibold text-accent-strong' : 'glass-lite text-ink-700'}`}>
+            {t}
+          </button>
+        ))}
+      </div>
+      {tab === 'People' && <Link to="/people" className="btn-glass flex h-11 w-full gap-2 text-sm"><UserPlus size={16} aria-hidden /> Answer follow and handshake requests</Link>}
+      {active.length > 0 && (
+        <section>
+          <h2 className="mb-2 text-[13px] font-medium text-ink-700">Going on now</h2>
+          <ul className="space-y-2">
+            {active.map((a) => (
+              <li key={a.id}>
+                <Link to={a.to} className={`${row} flex-col gap-0.5`}>
+                  <span className="block truncate text-[15px] font-medium text-ink-950">{a.title}</span>
+                  <span className="block text-sm text-ink-700">{a.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {notes === null ? (
         <Spinner />
-      ) : notes.length === 0 ? (
-        <EmptyState title="Nothing new">When someone mentions you in a tour chat, it shows here.</EmptyState>
+      ) : shown.length === 0 && active.length === 0 ? (
+        <EmptyState title="Nothing here yet">Reactions, requests, chats and news show up here.</EmptyState>
       ) : (
         <ul className="space-y-2">
-          {notes.map((n) => {
-            const Icon = ICON[n.kind]
+          {shown.map((n) => {
+            const Icon = ICON[n.kind] ?? Bell
             return (
               <li key={n.id}>
-                <Link
-                  to={n.link}
-                  className={`glass flex gap-3 rounded-[16px] p-3.5 transition-transform active:scale-[0.99] ${n.read_at ? '' : 'ring-1 ring-accent-strong/40'}`}
-                >
+                <Link to={n.link} className={`${row} ${n.read_at ? '' : 'ring-1 ring-accent-strong/40'}`}>
                   <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-tint text-accent-strong">
                     <Icon size={17} strokeWidth={1.8} aria-hidden />
                   </span>
@@ -67,6 +105,8 @@ export default function Notifications() {
           })}
         </ul>
       )}
+      <PushToggle />
+      </div>
     </div>
   )
 }

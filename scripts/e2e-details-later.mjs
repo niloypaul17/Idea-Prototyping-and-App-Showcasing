@@ -46,7 +46,7 @@ try {
   await page.waitForURL(/\/settings/)
   const phone = page.locator('input[type=tel]')
   await phone.waitFor()
-  await page.locator('input[type=date]').fill('2009-05-01') // 17: allowed now (13 or older)
+  for (const [box, v] of [['day', '01'], ['month', '05'], ['year', '2009']]) await page.getByLabel(`Date of birth: ${box}`).fill(v) // 17: allowed now (13 or older)
   await phone.fill(`17${String(Date.now()).slice(-8)}`)
   await phone.blur()
   await page.getByRole('button', { name: 'Save details' }).click()

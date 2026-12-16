@@ -1,7 +1,8 @@
 // One post in the feed: author, words, photos/video, reactions and comments. The author also sees where the
 // AI check stands ("checking", "not allowed" with the reason) and can delete the post.
+import { supabase } from '../../lib/supabase'
 import { useEffect, useRef, useState } from 'react'
-import { MessageCircle, MoreHorizontal, RotateCw, ThumbsUp, Trash2 } from 'lucide-react'
+import { MessageCircle, MoreHorizontal, RotateCw, Share2, ThumbsUp, Trash2 } from 'lucide-react'
 import { AUDIENCES, REACTIONS, react, removePost, scan, signedUrls, type FeedRow } from '../../lib/feed'
 import { timeAgo } from '../../lib/format'
 import { errorText } from '../../lib/supabase'
@@ -19,6 +20,21 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
   const [menu, setMenu] = useState(false)
   const [error, setError] = useState('')
   const [rechecking, setRechecking] = useState(false)
+  const [copied, setCopied] = useState(false)
+  // the phone's share sheet, or copy the link; then tell the author (ignored by an older database)
+  async function share() {
+    const url = `${location.origin}/feed/${row.id}`
+    try {
+      if (navigator.share) await navigator.share({ url })
+      else {
+        await navigator.clipboard.writeText(url)
+        setCopied(true)
+      }
+    } catch {
+      return // closed the share sheet
+    }
+    void supabase.rpc('share_post', { p_post: row.id })
+  }
   const hold = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const mine = row.author_id === me
   const audience = AUDIENCES.find((a) => a.id === row.audience)
@@ -152,7 +168,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
               {row.comment_count > 0 && <button type="button" onClick={() => setComments(true)} className="min-h-8 hover:underline">{row.comment_count} comment{row.comment_count === 1 ? '' : 's'}</button>}
             </p>
           )}
-          <div className="relative mt-2 grid grid-cols-2 gap-1.5 border-t border-ink-300/50 pt-2">
+          <div className="relative mt-2 grid grid-cols-3 gap-1.5 border-t border-ink-300/50 pt-2">
             <div className="relative">
               <button
                 type="button"
@@ -183,6 +199,11 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
             <button type="button" aria-expanded={comments} onClick={() => setComments((c) => !c)} className="flex h-11 items-center justify-center gap-2 rounded-[10px] text-[15px] font-medium text-ink-700 hover:bg-ink-100">
               <MessageCircle size={18} aria-hidden /> Comment
             </button>
+            {row.audience !== 'private' && (
+              <button type="button" onClick={() => void share()} className="flex h-11 items-center justify-center gap-2 rounded-[10px] text-[15px] font-medium text-ink-700 hover:bg-ink-100">
+                <Share2 size={18} aria-hidden /> {copied ? 'Link copied' : 'Share'}
+              </button>
+            )}
           </div>
           {comments && <Comments postId={row.id} postAuthor={row.author_id} me={me} onCount={(n) => setRow((r) => (r.comment_count === n ? r : { ...r, comment_count: n }))} />}
         </>

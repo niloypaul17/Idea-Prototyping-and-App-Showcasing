@@ -1,6 +1,7 @@
 // The sign-up form. Email sign-up asks for everything; after Google the name and email come from
 // the Google account (details are added later in Settings).
 // The button stays off until every field is valid. Errors show after you leave a field.
+import { DateBoxes } from './DateBoxes'
 import { useState, type FormEvent } from 'react'
 import { useCities } from '../lib/places'
 import {
@@ -13,7 +14,6 @@ import {
   checkPassword,
   checkPhone,
   fullPhone,
-  todayIso,
   MIN_AGE,
 } from '../lib/validate'
 import { Button, Notice } from './ui'
@@ -80,8 +80,6 @@ export function RegistrationForm({
     terms: terms ? '' : 'Tick the box to accept the Terms and Conditions and the Privacy Policy.',
   }
   const ready = Object.values(errors).every((e) => !e)
-  const today = todayIso()
-  const maxBirth = `${Number(today.slice(0, 4)) - MIN_AGE}${today.slice(4)}`
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -155,19 +153,7 @@ export function RegistrationForm({
         hint={`You must be ${MIN_AGE} or older.`}
       >
         {({ id, describedBy, invalid }) => (
-          <input
-            id={id}
-            aria-describedby={describedBy}
-            aria-invalid={invalid || undefined}
-            className={`${fieldInput} date-input`}
-            type="date"
-            min="1900-01-01"
-            max={maxBirth}
-            autoComplete="bday"
-            value={birth}
-            onChange={(e) => setBirth(e.target.value)}
-            onBlur={() => touch('birth')}
-          />
+          <DateBoxes id={id} describedBy={describedBy} invalid={invalid} label="Date of birth" birthday className={fieldInput} value={birth} onChange={setBirth} onBlur={() => touch('birth')} />
         )}
       </FormField>
 

@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { TO_LET } from '../components/navItems'
 import { HomeRing } from '../components/HomeRing'
 import { RingDock } from '../components/RingDock'
-import { Building2, Dices, Mountain, BriefcaseBusiness, Gamepad2, Plus, ScanLine, Users } from 'lucide-react'
+import { Building2, Dices, Mountain, BriefcaseBusiness, Gamepad2, Plus, ScanLine, Bell } from 'lucide-react'
 import { useSession } from '../hooks/useSession'
 import { Feed } from '../components/feed/Feed'
 import { FinishDetails } from '../components/FinishDetails'
@@ -18,7 +18,7 @@ const QUICK = [
   { to: '/opportunities/new', label: 'Post job', icon: BriefcaseBusiness },
   { to: '/games/daily', label: 'Daily games', icon: Dices },
   { to: '/scan', label: 'Scan', icon: ScanLine },
-  { to: '/active', label: 'Active', icon: Users },
+  { to: '/notifications', label: 'Alerts', icon: Bell },
   { to: TO_LET, label: 'To-let', icon: Building2 },
 ]
 
@@ -60,10 +60,10 @@ export default function Dashboard() {
       <HomeRing />
 
       {/* one small tile for every part, all the same size */}
-      <div className="mb-4 grid grid-cols-4 gap-2">
+      <div className="mx-1 mb-4 grid grid-cols-4 gap-1.5 md:mx-0 md:gap-2">
         {QUICK.map(({ to, label, icon: Icon }) => (
-          <Link key={to} to={to} data-fold="button" className="glass-lite flex h-11 flex-col items-center justify-center gap-0.5 rounded-[12px] text-[11px] leading-3 font-medium text-ink-950 active:scale-[0.97]">
-            <Icon size={16} strokeWidth={1.7} className="text-accent-strong" />
+          <Link key={to} to={to} data-fold="button" className="glass-lite flex h-10 md:h-11 flex-col items-center justify-center gap-0.5 rounded-[12px] text-[11px] leading-3 font-medium text-ink-950 active:scale-[0.97]">
+            <Icon size={14} strokeWidth={1.7} className="text-accent-strong" />
             {label}
           </Link>
         ))}

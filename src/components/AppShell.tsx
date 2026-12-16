@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { createPortal } from 'react-dom'
-import { Building2, Clock3, Dices, Menu, Plus, Route, ScanLine, Search, Users } from 'lucide-react'
+import { Bell, Building2, Clock3, Dices, Menu, Plus, Route, ScanLine, Search } from 'lucide-react'
 import { LogoAssemble } from './LogoAssemble'
 import { PermissionsSheet } from './PermissionsSheet'
 import { StreakChip } from './StreakCard'
 import { Backdrop } from './Backdrop'
 import { AiLauncher, Assistant } from './Assistant'
-import { NowIcons } from './NowButtons'
+import { BellLink } from './BellLink'
 import { CommunitySwitcher, POP_BLUR } from './CommunitySwitcher'
 import { SideDrawer } from './SideDrawer'
 import { SectionTabs } from './SectionTabs'
@@ -68,7 +68,7 @@ export function AppShell() {
 }
 
 // Phones: a slim floating glass bar on top: your photo (opens the side bar), the community switcher,
-// Active now and Haatmilao AI. (Quick scan lives in Help; the streak is on Home and in the side bar.)
+// notifications and Haatmilao AI. (Quick scan lives in Help; the streak is on Home and in the side bar.)
 function TopBar({ onMenu }: { onMenu: () => void }) {
   const profile = useSession().profile
   const photo = avatarUrl(profile?.avatar)
@@ -92,7 +92,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
         <CommunitySwitcher className="flex-1" />
         <div className="flex shrink-0 items-center gap-1.5">
           <Link to="/people" aria-label="Search for people" className="grid size-9 place-items-center rounded-full text-ink-900"><Search size={18} aria-hidden /></Link>
-          <NowIcons />
+          <BellLink />
           <AiLauncher compact />
         </div>
       </div>
@@ -171,7 +171,7 @@ function BottomNav() {
 const MORE_QUICK = [
   { to: '/new', label: 'Ask for help', icon: Plus },
   { to: '/scan', label: 'Quick scan', icon: ScanLine },
-  { to: '/active', label: 'Active now', icon: Users },
+  { to: '/notifications', label: 'Notifications', icon: Bell },
   { to: '/spare', label: 'Spare minutes', icon: Clock3 },
   { to: '/route', label: 'My way', icon: Route },
   { to: '/games/daily', label: 'Daily games', icon: Dices },

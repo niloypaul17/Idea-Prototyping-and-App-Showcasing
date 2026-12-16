@@ -1,5 +1,6 @@
 // Post a job, internship or room to let. Free. The database rules make sure members can only post
 // real listings under their own name (never "Demo" or "Featured"). Rooms can have up to 6 photos.
+import { DateBoxes } from '../components/DateBoxes'
 import { useSession } from '../hooks/useSession'
 import { PostTo } from '../components/CommunityPick'
 import { useEffect, useState, type FormEvent } from 'react'
@@ -303,12 +304,7 @@ export default function PostOpportunity() {
           </Field>
           {!room && (
             <Field label="Apply by (optional)">
-              <input
-                type="date"
-                value={applyBy}
-                onChange={(e) => setApplyBy(e.target.value)}
-                className={inputClass}
-              />
+              <DateBoxes label="Apply by" value={applyBy} onChange={setApplyBy} />
             </Field>
           )}
         </Card>

@@ -3,6 +3,7 @@ import {
   BriefcaseBusiness,
   Gamepad2,
   HeartHandshake,
+  Bell,
   History,
   House,
   Info,
@@ -37,6 +38,7 @@ export const MORE_GROUPS: NavGroup[] = [
   {
     title: 'You',
     rows: [
+      { to: '/notifications', label: 'Notifications', icon: Bell },
       { to: '/people', label: 'People', icon: Search },
       { to: '/me', label: 'Profile', icon: User },
       { to: '/wallet', label: 'Points', icon: Wallet },

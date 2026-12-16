@@ -81,8 +81,8 @@ export const KB_CHUNKS = [
     "id": "home",
     "source": "features.md",
     "title": "Home",
-    "body": "Home (the first screen, /): a greeting, a turning ring of parts of the community (Help, Games, Daily games, Tours, Jobs, To-let, AI, Points), small equal buttons (Ask, Scan, Active, Spare, Daily games, Tours, To-let, My way), then the streak, Shabash points and helps, what is new in your community, what needs help near you and what is in progress. Phone bottom bar: Home, Help, Games, Tours, Jobs, More. \"More\" (the 3-bar button) opens a small pop-up with quick actions: Ask for help, Quick scan, Active now, Spare minutes, My way, Daily games, To-let. Your profile photo (top left) opens the side bar: profile, community switcher, Haatmilao AI, points, history, settings, About, light/dark. The laptop sidebar lists Home, Help, Games, Tours, Jobs, To-let, then You and App.",
-    "hash": "5d342d45fb51f8c4"
+    "body": "Home (the first screen, /): a greeting, a turning ring of parts of the community (Help, Games, Daily games, Tours, Jobs, To-let, AI, Points), small equal buttons (Ask, Scan, Alerts, Spare, Daily games, Tours, To-let, My way), then the streak, Shabash points and helps, what is new in your community, what needs help near you and what is in progress. Phone bottom bar: Home, Help, Games, Tours, Jobs, More. \"More\" (the 3-bar button) opens a small pop-up with quick actions: Ask for help, Quick scan, Active now, Spare minutes, My way, Daily games, To-let. Your profile photo (top left) opens the side bar: profile, community switcher, Haatmilao AI, points, history, settings, About, light/dark. The laptop sidebar lists Home, Help, Games, Tours, Jobs, To-let, then You and App.",
+    "hash": "ed9f1fdd4682acdc"
   },
   {
     "id": "streak",
@@ -123,8 +123,8 @@ export const KB_CHUNKS = [
     "id": "active-now",
     "source": "features.md",
     "title": "Active now",
-    "body": "Active now (/active; the green pulse button on Home, in the phone top bar with a count, and at the top of the laptop sidebar): everything you are part of that is still going on, what needs you first: helps in progress (you are helping / getting help / waiting for a helper), relay legs you carry, and tours that are on now or coming up.",
-    "hash": "43a42d9798d216d2"
+    "body": "Active now (/active; the Active now tab inside Help, and the Chats part of Notifications): everything you are part of that is still going on, what needs you first: helps in progress (you are helping / getting help / waiting for a helper), relay legs you carry, and tours that are on now or coming up.",
+    "hash": "f1000bcb8c9e54e5"
   },
   {
     "id": "quick-scan",
@@ -207,8 +207,8 @@ export const KB_CHUNKS = [
     "id": "profiles-stories",
     "source": "features.md",
     "title": "Profiles, stories, tags and events",
-    "body": "A profile has a cover photo, the profile picture on its left, bio, work or study, town, links, a ticket stub with helps, handshakes and (only to yourself) points, Proof of Help, photos and posts; change it with Edit profile (checked by Haatmilao AI before saving). Stories show as small ticket banners; tap My story to pick photos from the phone or use the camera, then add words, stickers, filters, a place, tags or an event. Posts and stories can have a place, #hashtags (tap one to see more), tagged people (who can remove their tag) and an event: a tour (others ask to join and the tour admin or a moderator adds them), a game with a Play button, or a date people can mark as going. The streak is now on the Points tab. As you scroll down the feed, the eight buttons fold into the ring and the ring shrinks into the corner; scroll up or tap it to bring it back.",
-    "hash": "3fcf682527f12b7a"
+    "body": "A profile has a cover photo, the profile picture on its left, bio, work or study, town, links, a ticket stub with helps, handshakes and (only to yourself) points, Proof of Help, photos and posts; change it with Edit profile (checked by Haatmilao AI before saving). Stories show as small ticket banners; tap My story to pick photos from the phone or use the camera, then add words, stickers, filters, a place, tags or an event. Posts and stories can have a place, #hashtags (tap one to see more), tagged people (who can remove their tag) and an event: a tour (others ask to join and the tour admin or a moderator adds them), a game with a Play button, or a date people can mark as going. The streak is now on the Points tab. When you start scrolling down the feed, the eight buttons fold into the ring and the ring shrinks into the corner; go back to the top or tap it to bring it back. The bell in the top bar opens Notifications, in parts: Activity (reactions, comments, shares, tags), People (follow and handshake requests), Chats (mentions, enquiries and what is going on now) and News. Posts have a Share button that sends the post's link. Dates are typed in three boxes: day, month, year.",
+    "hash": "f9dce686f6ae5c5f"
   },
   {
     "id": "games-hub",

@@ -24,17 +24,3 @@ export function orbitRadius(w: number) {
 
 /** The sign-in ring starts this small, then grows to full size (auth.css .orbit-ring uses the same). */
 export const ORBIT_START_SCALE = 0.84
-
-const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
-const smooth = (n: number) => n * n * (3 - 2 * n)
-
-/** How far the Home ring has folded into the corner: 0 while the hero is below the top bar (`edge`), 1 once
- *  all but its last 40 px has scrolled past. `top` and `height` are the hero's place on screen. */
-export function foldProgress(top: number, height: number, edge = 72) {
-  return clamp01((edge - top) / Math.max(1, height - 40))
-}
-
-/** Button i's own progress: they leave one after another and are all inside the ring by 0.75. */
-export function stagger(p: number, i: number) {
-  return smooth(clamp01((p - i * 0.035) / 0.5))
-}

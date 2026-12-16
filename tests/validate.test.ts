@@ -40,7 +40,7 @@ test('13 or older, counted on the exact day', () => {
   assert.match(checkBirthDate('2013-12-08', '2026-12-07'), /13 years/)
   assert.match(checkBirthDate('2030-01-01', '2026-12-07'), /future/)
   assert.match(checkBirthDate('2001-02-30', '2026-12-07'), /does not exist/)
-  assert.match(checkBirthDate('', '2026-12-07'), /Pick/)
+  assert.match(checkBirthDate('', '2026-12-07'), /Type a real date/)
 })
 
 test('Bangladeshi mobile numbers', () => {

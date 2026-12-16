@@ -7,6 +7,7 @@ import { GAME_TITLES } from '../../lib/gameStreak'
 import { errorText, supabase } from '../../lib/supabase'
 import type { EventKind, Extras, Tagged } from '../../lib/extras'
 import { inputClass } from '../ui'
+import { DateBoxes } from '../DateBoxes'
 
 export type Attached = { extras: Extras; tagged: Tagged[] }
 type Panel = '' | 'place' | 'tag' | 'event'
@@ -112,7 +113,7 @@ function EventPanel({ onPick }: { onPick: (e: NonNullable<Extras['event']>) => v
       {kind === 'date' ? (
         <>
           <input className={inputClass} value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder="Name of the event" aria-label="Event name" />
-          <input className={inputClass} type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} aria-label="Date and time" />
+          <DateBoxes label="Event date" time value={at} onChange={setAt} />
           <input className={inputClass} value={place} maxLength={80} onChange={(e) => setPlace(e.target.value)} placeholder="Where (optional)" aria-label="Event place" />
           <button type="button" className="btn-glass h-11 w-full text-sm" disabled={title.trim().length < 3 || !at} onClick={() => onPick({ kind, title: title.trim(), at: at.slice(0, 16), place: place.trim() || undefined })}>Add this event</button>
         </>

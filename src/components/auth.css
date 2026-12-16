@@ -11,6 +11,7 @@
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none; /* holding an icon must not open the phone's link menu */
 }
 .orbit-stage:active {
   cursor: grabbing;

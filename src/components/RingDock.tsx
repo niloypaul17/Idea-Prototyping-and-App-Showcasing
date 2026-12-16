@@ -1,10 +1,9 @@
-// The home ring and the eight buttons start big. As you scroll down to the feed, the buttons fold into the ring one
-// after another, then the ring shrinks and travels to the top corner, where it becomes a small turning ring. Scrolling
-// up (or tapping it) plays the same thing backwards. It follows your finger: the positions come from the scroll.
-// Only transform and opacity change. Motion plays even with "reduce motion" on (owner's choice, design guide).
+// The home ring and the eight buttons start big. Once you start scrolling to the feed, the buttons fly into the
+// ring, the ring shrinks to the top corner and becomes a small turning ring, and the feed moves up into the room.
+// Back at the top (or tapping the corner ring) plays it backwards. It is one animation that always finishes, so a
+// held or slow finger never leaves it half folded. Motion plays even with "reduce motion" on (owner's choice).
 // Parts to fold are marked with data-fold="ring" (one) and data-fold="button".
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { foldProgress, stagger } from '../lib/orbit'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 // Own animation: the browser's smooth scroll jumps when the device has animations off.
 function glideToTop(ms = 450) {
@@ -24,62 +23,58 @@ export function RingDock({ children }: { children: ReactNode }) {
   const [docked, setDocked] = useState(false)
 
   useEffect(() => {
-    const el = hero.current
-    if (!el) return
-    let raf = 0
-    let shown = -1
-    // what is drawn chases the scroll, so a mouse wheel that jumps in steps (Windows animations off) still glides
-    const apply = () => {
-      raf = 0
-      const box = el.getBoundingClientRect()
-      const target = foldProgress(box.top, box.height)
-      shown = shown < 0 || Math.abs(target - shown) < 0.004 ? target : shown + (target - shown) * 0.18
-      if (shown !== target) raf = requestAnimationFrame(apply)
-      const p = shown
-      setDocked(p > 0.92)
-      // offsetTop/Left ignore transforms, so these are the places things would be without the fold
-      const centre = (n: HTMLElement) => ({ x: box.left + n.offsetLeft + n.offsetWidth / 2, y: box.top + n.offsetTop + n.offsetHeight / 2 })
-      const ring = el.querySelector<HTMLElement>('[data-fold="ring"]')
-      const d = dock.current
-      if (!ring || !d) return
-      const from = centre(ring)
-      // the dock's own transform (it starts small and high) must not count, so read its layout place
-      const to = { x: d.offsetLeft + d.offsetWidth / 2, y: d.offsetTop + d.offsetHeight / 2 }
-      // the ring holds its place under the top bar while the page scrolls under it, then flies to the corner
-      const start = { x: from.x, y: 72 + ring.offsetTop + ring.offsetHeight / 2 }
-      const q = Math.min(1, Math.max(0, (p - 0.2) / 0.8))
-      const e = q * q * (3 - 2 * q)
-      const shrink = d.offsetWidth / Math.min(ring.offsetWidth, 340)
-      const at = p ? { x: start.x + (to.x - start.x) * e, y: start.y + (to.y - start.y) * e } : from
-      const buttons = [...el.querySelectorAll<HTMLElement>('[data-fold="button"]')].map((b) => ({ b, c: centre(b) }))
-      ring.style.transform = p ? `translate3d(${at.x - from.x}px, ${at.y - from.y}px, 0) scale(${1 + (shrink - 1) * e})` : ''
-      ring.style.opacity = String(p < 0.85 ? 1 : Math.max(0, (1 - p) / 0.15))
-      buttons.forEach(({ b, c }, i) => {
-        const t = stagger(p, i)
-        b.style.transform = t ? `translate3d(${(at.x - c.x) * t}px, ${(at.y - c.y) * t}px, 0) scale(${1 - 0.8 * t})` : ''
-        b.style.opacity = String(1 - t * t * t)
-      })
-      // half-folded things float over the feed: they must not catch its taps
-      el.style.pointerEvents = p > 0.15 ? 'none' : ''
-      el.style.visibility = p >= 1 ? 'hidden' : ''
-    }
-    const onScroll = () => {
-      raf ||= requestAnimationFrame(apply)
-    }
-    apply()
+    // two different points (24 and 4 px), so it cannot flicker between the two states
+    const onScroll = () => setDocked((on) => window.scrollY > (on ? 4 : 24))
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    // the browser must not move the scroll to "keep my place" when the ring's room closes
+    document.documentElement.style.overflowAnchor = document.body.style.overflowAnchor = 'none'
     return () => {
-      cancelAnimationFrame(raf)
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      document.documentElement.style.overflowAnchor = document.body.style.overflowAnchor = ''
     }
   }, [])
 
+  useLayoutEffect(() => {
+    const el = hero.current
+    const inner = el?.firstElementChild as HTMLElement | null
+    const ring = el?.querySelector<HTMLElement>('[data-fold="ring"]')
+    const d = dock.current
+    if (!el || !inner || !ring || !d) return
+    const buttons = [...el.querySelectorAll<HTMLElement>('[data-fold="button"]')]
+    if (docked) {
+      // offsetTop/Left ignore transforms: the places things are without the fold
+      const box = el.getBoundingClientRect()
+      const centre = (n: HTMLElement) => ({ x: box.left + n.offsetLeft + n.offsetWidth / 2, y: box.top + n.offsetTop + n.offsetHeight / 2 })
+      const from = centre(ring)
+      const to = { x: d.offsetLeft + d.offsetWidth / 2, y: d.offsetTop + d.offsetHeight / 2 }
+      const moves = buttons.map((b) => ({ b, c: centre(b) }))
+      el.style.height = `${inner.offsetHeight}px`
+      void el.offsetHeight // the browser needs a starting height to animate from
+      el.style.height = '0px'
+      ring.style.transform = `translate3d(${to.x - from.x}px, ${to.y - from.y}px, 0) scale(${d.offsetWidth / Math.min(ring.offsetWidth, 340)})`
+      ring.style.opacity = '0'
+      moves.forEach(({ b, c }, i) => {
+        b.style.transitionDelay = `${i * 15}ms`
+        b.style.transform = `translate3d(${from.x - c.x}px, ${from.y - c.y}px, 0) scale(0.2)`
+        b.style.opacity = '0'
+      })
+    } else if (el.style.height) {
+      el.style.height = `${inner.offsetHeight}px`
+      for (const n of [ring, ...buttons]) n.style.transform = n.style.opacity = ''
+    }
+  }, [docked])
+
   return (
     <>
-      <div ref={hero} className="relative z-20">
-        {children}
+      <div
+        ref={hero}
+        className={`ring-hero relative z-20 ${docked ? 'is-folded' : ''}`}
+        onTransitionEnd={(e) => {
+          if (e.target === e.currentTarget && !docked) e.currentTarget.style.height = ''
+        }}
+      >
+        <div className="flow-root">{children}</div>
       </div>
       <button
         ref={dock}
