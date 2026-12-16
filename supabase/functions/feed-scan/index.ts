@@ -104,9 +104,10 @@ async function check(text: string, files: { mime: string; data: string }[]): Pro
   }
 }
 
-type Row = { extras?: { location?: string; event?: { title?: string; place?: string }; overlays?: { v?: string }[] }; tags?: string[] }
-const extraWords = ({ extras: x = {}, tags = [] }: Row) =>
-  [x.location, x.event?.title, x.event?.place, ...(x.overlays ?? []).map((o) => o.v), ...tags.map((t) => '#' + t)].filter(Boolean).join('\n')
+type Row = { extras?: { location?: string; event?: { title?: string; place?: string }; overlays?: { v?: string }[] }; social?: { mentions?: { name: string }[] } }
+// hashtags need no list of their own: they are already inside the post's words and the story's words
+const extraWords = ({ extras: x, social }: Row) =>
+  [x?.location, x?.event?.title, x?.event?.place, ...(x?.overlays ?? []).map((o) => o.v), ...(social?.mentions ?? []).map((m) => m.name)].filter(Boolean).join('\n')
 
 // Profile "passport": check the words, links and cover together, then save them. Nothing unchecked is stored.
 type ProfileIn = { bio?: string; work?: string; town?: string; links?: { label: string; url: string }[]; cover?: string | null }
@@ -185,10 +186,12 @@ Deno.serve(async (req) => {
       if (total > MAX_INLINE) throw new Error('media too big')
       files.push({ mime: blob.type || (m.kind === 'video' ? 'video/mp4' : 'image/jpeg'), data: b64(bytes) })
     }
-    // every other word people will see: place, event, words on a story, hashtags and tagged names
-    const { data: row, error: rowErr } = await admin.from('feed_posts').select('extras, tags, post_mentions(profiles(full_name))').eq('id', id).maybeSingle()
-    if (rowErr && !/column|relation|relationship/.test(rowErr.message)) throw new Error(rowErr.message) // never publish with words unread
-    const v = await check([post.body ?? '', row ? extraWords(row) : ''].filter(Boolean).join('\n'), files)
+    // every other word people will see: place, event, words on a story and tagged names. Read as the author
+    // through feed_page: the server key has no table access here (that left every post "pending").
+    const { data: rows, error: rowErr } = await user.rpc('feed_page', { p_scope: 'public', p_post: id, p_limit: 1 })
+    const row = (rows as Row[] | null)?.[0]
+    if (rowErr || !row) throw new Error(rowErr?.message ?? 'post not readable') // never publish with words unread
+    const v = await check([post.body ?? '', extraWords(row)].filter(Boolean).join('\n'), files)
     const reason = v.ok ? '' : (WHY[v.category] ?? WHY.other)
     await admin.rpc('set_feed_status', { p_id: id, p_status: v.ok ? 'published' : 'rejected', p_reason: reason })
     return json({ status: v.ok ? 'published' : 'rejected', reason }, 200, origin)

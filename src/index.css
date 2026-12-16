@@ -1249,3 +1249,30 @@ html[data-theme='dark'] .nav-blob > span {
     transform: rotate(360deg);
   }
 }
+
+/* Reactions (PostCard.tsx): the choices rise one by one, and each kind moves its own way when given. */
+.like-choice {
+  animation: like-rise 0.28s cubic-bezier(0.34, 1.5, 0.5, 1) both;
+}
+.like-choice > svg {
+  transition: transform 0.15s ease;
+}
+.like-choice:hover > svg,
+.like-choice:active > svg {
+  transform: scale(1.35) translateY(-2px);
+}
+.like-icon {
+  display: inline-flex;
+}
+.like-like { animation: like-thumb 0.6s ease-out; }
+.like-love { animation: like-beat 0.8s ease-out; }
+.like-care { animation: like-beat 0.8s ease-out; }
+.like-haha { animation: like-shake 0.7s ease-in-out; }
+.like-wow { animation: like-pop 0.6s ease-out; }
+.like-sad { animation: like-drop 0.8s ease-in-out; }
+@keyframes like-rise { from { opacity: 0; transform: translateY(10px) scale(0.6); } }
+@keyframes like-thumb { 30% { transform: scale(1.7) rotate(-22deg) translateY(-4px); } 60% { transform: scale(0.9) rotate(8deg); } }
+@keyframes like-beat { 20% { transform: scale(1.6); } 40% { transform: scale(0.95); } 60% { transform: scale(1.4); } }
+@keyframes like-shake { 20% { transform: rotate(-20deg) scale(1.35); } 40% { transform: rotate(18deg) scale(1.35); } 60% { transform: rotate(-12deg) scale(1.2); } 80% { transform: rotate(8deg); } }
+@keyframes like-pop { 0% { transform: scale(0.3) rotate(-60deg); } 55% { transform: scale(1.7) rotate(12deg); } }
+@keyframes like-drop { 35% { transform: translateY(5px) scale(1.3); } 70% { transform: translateY(-2px); } }

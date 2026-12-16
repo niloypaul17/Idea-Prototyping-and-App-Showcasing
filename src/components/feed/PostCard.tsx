@@ -16,6 +16,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
   const [row, setRow] = useState(post)
   const [urls, setUrls] = useState<Record<string, string>>({})
   const [picker, setPicker] = useState(false)
+  const [pop, setPop] = useState<string | null>(null)
   const [comments, setComments] = useState(open)
   const [menu, setMenu] = useState(false)
   const [error, setError] = useState('')
@@ -49,6 +50,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
 
   async function pick(kind: string | null) {
     setPicker(false)
+    setPop(kind === row.my_reaction ? null : kind) // animate only a reaction just given, not ones already there
     setError('')
     const before = row
     const counts = { ...row.reactions }
@@ -180,17 +182,20 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
                 onPointerLeave={() => clearTimeout(hold.current)}
                 className={`flex h-11 w-full items-center justify-center gap-1.5 rounded-[10px] pr-5 text-sm font-medium hover:bg-ink-100 ${row.my_reaction ? 'text-accent-strong' : 'text-ink-700'}`}
               >
-                {mineReaction ? <mineReaction.icon size={18} aria-hidden /> : <ThumbsUp size={18} aria-hidden />}
+                <span key={pop} className={`like-icon ${pop ? `like-${pop}` : ''}`} aria-hidden>
+                  {mineReaction ? <mineReaction.icon size={18} /> : <ThumbsUp size={18} />}
+                </span>
                 {mineReaction?.label ?? 'Like'}
               </button>
               <button type="button" aria-label="Choose a reaction" aria-expanded={picker} onClick={() => setPicker((p) => !p)} className="absolute right-0 top-1 grid h-9 w-6 place-items-center rounded-[8px] text-xs text-ink-500">
                 <span aria-hidden>▾</span>
               </button>
               {picker && (
-                <div role="group" aria-label="Reactions" className="glass-strong absolute bottom-full left-0 z-10 mb-1 flex gap-1 rounded-[14px] p-1.5">
-                  {REACTIONS.map((r) => (
-                    <button key={r.kind} type="button" aria-label={r.label} title={r.label} onClick={() => void pick(r.kind)} className={`grid size-11 place-items-center rounded-[10px] hover:bg-ink-100 ${row.my_reaction === r.kind ? 'bg-accent-tint text-accent-strong' : 'text-ink-900'}`}>
+                <div role="group" aria-label="Reactions" style={{ background: 'var(--color-surface)' }} className="glass-strong absolute bottom-full left-0 z-10 mb-1 flex gap-0.5 rounded-[14px] p-1.5">
+                  {REACTIONS.map((r, i) => (
+                    <button key={r.kind} type="button" aria-pressed={row.my_reaction === r.kind} onClick={() => void pick(r.kind)} style={{ animationDelay: `${i * 35}ms` }} className={`like-choice flex h-14 w-12 flex-col items-center justify-center gap-1 rounded-[10px] text-[11px] font-medium hover:bg-ink-100 ${row.my_reaction === r.kind ? 'bg-accent-tint text-accent-strong' : 'text-ink-900'}`}>
                       <r.icon size={20} aria-hidden />
+                      {r.label}
                     </button>
                   ))}
                 </div>

@@ -189,7 +189,8 @@ export function MiniDeck() {
             pointerEvents: d === 0 ? ('auto' as const) : ('none' as const),
           },
         }
-        const art = p.glyph ? <AiGlyph size={20} /> : <Icon size={20} strokeWidth={1.7} aria-hidden />
+        // only the front card shows its icon: the glass is clear, so icons behind would read through it
+        const art = <span className={d === 0 ? undefined : 'opacity-0'}>{p.glyph ? <AiGlyph size={20} /> : <Icon size={20} strokeWidth={1.7} aria-hidden />}</span>
         return 'to' in p ? (
           <Link key={p.label} to={p.to} {...props}>{art}</Link>
         ) : (
