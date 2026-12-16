@@ -2,7 +2,7 @@
 // AI check stands ("checking", "not allowed" with the reason) and can delete the post.
 import { supabase } from '../../lib/supabase'
 import { useEffect, useRef, useState } from 'react'
-import { MessageCircle, MoreHorizontal, RotateCw, Share2, ThumbsUp, Trash2 } from 'lucide-react'
+import { ChevronDown, MessageCircle, MoreHorizontal, RotateCw, Share2, ThumbsUp, Trash2 } from 'lucide-react'
 import { AUDIENCES, REACTIONS, react, removePost, scan, signedUrls, type FeedRow } from '../../lib/feed'
 import { timeAgo } from '../../lib/format'
 import { errorText } from '../../lib/supabase'
@@ -188,7 +188,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
                 {mineReaction?.label ?? 'Like'}
               </button>
               <button type="button" aria-label="Choose a reaction" aria-expanded={picker} onClick={() => setPicker((p) => !p)} className="absolute right-0 top-1 grid h-9 w-6 place-items-center rounded-[8px] text-xs text-ink-500">
-                <span aria-hidden>▾</span>
+                <ChevronDown size={14} aria-hidden />
               </button>
               {picker && (
                 <div role="group" aria-label="Reactions" style={{ background: 'var(--color-surface)' }} className="glass-strong absolute bottom-full left-0 z-10 mb-1 flex gap-0.5 rounded-[14px] p-1.5">
