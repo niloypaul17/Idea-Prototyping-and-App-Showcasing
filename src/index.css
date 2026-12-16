@@ -1168,6 +1168,46 @@ body:has(.app-sheet) #root {
   }
 }
 
+/* The glass blob on the phone's bottom bar (AppShell.tsx BottomNav). Clear glass, never misty. */
+.nav-blob {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: calc(100% / 6);
+  padding-inline: 2px;
+  pointer-events: none;
+  transition:
+    transform 0.5s cubic-bezier(0.34, 1.35, 0.5, 1),
+    opacity 0.25s ease;
+}
+.nav-blob > span {
+  display: block;
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.28), transparent 45%, color-mix(in srgb, var(--color-accent-strong) 16%, transparent));
+  border: 1px solid color-mix(in srgb, var(--color-accent-strong) 30%, transparent);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.85),
+    inset 0 -2px 6px color-mix(in srgb, var(--color-accent-strong) 18%, transparent),
+    0 3px 10px rgb(8 9 11 / 0.14);
+  animation: nav-blob-squish 0.5s ease-out;
+}
+html[data-theme='dark'] .nav-blob > span {
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.14), transparent 45%, rgb(255 255 255 / 0.06));
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.35),
+    0 3px 10px rgb(0 0 0 / 0.35);
+}
+@keyframes nav-blob-squish {
+  35% {
+    transform: scale(1.28, 0.82);
+  }
+  70% {
+    transform: scale(0.94, 1.05);
+  }
+}
+
 /* The Home ring and buttons folding into the corner (RingDock.tsx) */
 .ring-hero {
   transition:

@@ -75,14 +75,16 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
 
   return (
     <div className="space-y-4">
-      <div className="relative ml-8">
-      {/* half outside the card: the card leaves room for it on the left (owner, 16 Dec) */}
-      <span className="absolute -left-11 top-9 z-10 rounded-full"><Avatar name={p.full_name} photo={p.avatar} size={88} /></span>
-      <div className="glass-strong overflow-hidden rounded-2xl">
-        {/* the cover's side curves round the photo like a bubble */}
-        <div className="h-40 bg-gradient-to-br from-accent-strong/30 to-accent-tint" style={{ mask: 'radial-gradient(circle 52px at 0 50%, #0000 98%, #000)' }}>
-          {cover && <img src={cover} alt="" className="size-full object-cover" />}
+      <div>
+        {/* only the cover is shifted right, to leave room for the photo half outside it; the rest stays full width */}
+        <div className="relative ml-8">
+          <span className="absolute -left-11 top-9 z-10 rounded-full"><Avatar name={p.full_name} photo={p.avatar} size={88} /></span>
+          {/* the cover's side curves round the photo like a bubble */}
+          <div className="h-40 overflow-hidden rounded-t-2xl bg-gradient-to-br from-accent-strong/30 to-accent-tint" style={{ mask: 'radial-gradient(circle 52px at 0 50%, #0000 98%, #000)' }}>
+            {cover && <img src={cover} alt="" className="size-full object-cover" />}
+          </div>
         </div>
+      <div className="glass-strong overflow-hidden rounded-2xl rounded-tr-none">
         <div className="px-4 pb-4">
           {own && (
             <div className="mt-3 flex justify-end">

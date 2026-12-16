@@ -109,6 +109,8 @@ function BottomNav() {
   const where = useLocation().pathname
   useEffect(() => setMore(false), [where])
   const current = tabFor(useLocation().pathname)
+  // where the glass blob sits: the open section; To-let and the open More pop-up are under "More"
+  const at = more || current === TO_LET ? MAIN_ROWS.length : MAIN_ROWS.findIndex((r) => r.to === current)
   const item = 'flex h-full w-full flex-col items-center justify-center text-[12px] transition-colors'
   const label = (text: string) => (
     <span
@@ -162,6 +164,10 @@ function BottomNav() {
           {more && <MorePop onClose={() => setMore(false)} />}
         </li>
       </ul>
+      {/* a drop of clear glass over the selected section; it slides and stretches to the next one (owner, 16 Dec) */}
+      <span aria-hidden className={`nav-blob ${at < 0 ? 'opacity-0' : ''}`} style={{ transform: `translateX(${Math.max(0, at) * 100}%)` }}>
+        <span key={at} />
+      </span>
     </nav>
   )
 }
