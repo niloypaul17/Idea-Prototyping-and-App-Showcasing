@@ -78,7 +78,7 @@ export function CodeEntry({
       <div className="code-sheen" aria-hidden />
       <div className="relative">
         <h2 className="text-center text-[20px] font-semibold tracking-tight text-ink-950">{title}</h2>
-        <p className="mt-1 text-center text-[13px] text-ink-500">
+        <p className="mt-1 text-center text-sm text-ink-500">
           {tr('Sent to')} <span className="font-medium text-ink-700">{email}</span>
         </p>
 

@@ -106,11 +106,11 @@ export function Feed() {
         // game communities: one tap to start the usual posts
         <div className="mt-2 flex gap-1.5 overflow-x-auto" aria-label={t('Start a gaming post')}>
           {GAME_STARTS.map(([label, text, Icon]) => (
-            <button key={label} type="button" onClick={() => setComposing(text)} className="glass-lite flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium text-ink-950">
+            <button key={label} type="button" onClick={() => setComposing(text)} className="glass-lite flex h-11 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium text-ink-950">
               <Icon size={14} aria-hidden className="text-accent-strong" /> {label}
             </button>
           ))}
-          <Link to="/games/daily" className="glass-lite flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium text-ink-950">
+          <Link to="/games/daily" className="glass-lite flex h-11 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium text-ink-950">
             <Play size={14} aria-hidden className="text-accent-strong" /> {t('Play')}
           </Link>
         </div>
@@ -155,7 +155,7 @@ export function Feed() {
             </button>
           </div>
         )}
-        <p className="px-1 text-center text-[13px] leading-5 text-ink-700">
+        <p className="px-1 text-center text-sm leading-5 text-ink-700">
           {t('A tick shows Haatmilao AI checked a post. See something wrong? Use the ⋯ menu to report it.')}{' '}
           <Link to="/terms" className="underline">{t('Rules')}</Link>
         </p>

@@ -61,7 +61,7 @@ export default function Me() {
           <Link
             to="/settings"
             aria-label={t('Settings')}
-            className="btn-glass mt-0.5 size-10 rounded-full p-0"
+            className="btn-glass mt-0.5 size-11 rounded-full p-0"
           >
             <SettingsIcon size={18} strokeWidth={1.6} />
           </Link>
@@ -71,7 +71,7 @@ export default function Me() {
         <ProfileBody id={profile.id} me={profile.id} proof={
         <section>
           <div className="mb-2 flex items-center justify-between">
-            <p className="text-[13px] font-medium text-ink-700">{t('Proof of Help')}{rating ? t(' · rated {rating} of 5', { rating }) : ''}{minutes ? t(' · {minutes} min', { minutes }) : ''}</p>
+            <p className="text-sm font-medium text-ink-700">{t('Proof of Help')}{rating ? t(' · rated {rating} of 5', { rating }) : ''}{minutes ? t(' · {minutes} min', { minutes }) : ''}</p>
             {helps.length > 0 && (
               <button
                 className="flex items-center gap-1 text-xs font-medium text-accent-strong"
@@ -118,7 +118,7 @@ export default function Me() {
 
         } footer={
         <section>
-          <p className="mb-2 text-[13px] font-medium text-ink-700">{t('More')}</p>
+          <p className="mb-2 text-sm font-medium text-ink-700">{t('More')}</p>
           <Card className="divide-y divide-ink-900/8">
             {MORE.map(({ to, label, icon: Icon }) => (
               <Link

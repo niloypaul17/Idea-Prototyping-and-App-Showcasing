@@ -60,7 +60,7 @@ export default function Notifications() {
       <div className="space-y-4 px-4 md:px-6">
       <div role="tablist" aria-label={tr('Kind of notification')} className="flex gap-1 overflow-x-auto">
         {TABS.map((t) => (
-          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-10 shrink-0 rounded-[10px] px-3 text-sm ${tab === t ? 'bg-accent-tint font-semibold text-accent-strong' : 'glass-lite text-ink-700'}`}>
+          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-11 shrink-0 rounded-[10px] px-3 text-sm ${tab === t ? 'bg-accent-tint font-semibold text-accent-strong' : 'glass-lite text-ink-700'}`}>
             {t}
           </button>
         ))}
@@ -68,7 +68,7 @@ export default function Notifications() {
       {tab === 'People' && <Link to="/people" className="btn-glass flex h-11 w-full gap-2 text-sm"><UserPlus size={16} aria-hidden /> {tr('Answer follow and handshake requests')}</Link>}
       {active.length > 0 && (
         <section>
-          <h2 className="mb-2 text-[13px] font-medium text-ink-700">{tr('Going on now')}</h2>
+          <h2 className="mb-2 text-sm font-medium text-ink-700">{tr('Going on now')}</h2>
           <ul className="space-y-2">
             {active.map((a) => (
               <li key={a.id}>

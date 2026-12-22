@@ -10,7 +10,8 @@ const places = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join()
 test('every translation keeps its places and is written in Bangla', () => {
   for (const [en, b] of Object.entries(bn)) {
     assert.equal(places(b), places(en), en)
-    if (!['EN', 'https://', '17XXXXXXXX'].includes(en)) assert.match(b, /[\u0980-\u09ff]/, en)
+    // names and signs stay as they are; anything else with letters must be Bangla
+    if (/[A-Za-z]/.test(b.replace(/\{\w+\}/g, '')) && !['EN', 'https://', '17XXXXXXXX', 'AIUB', 'AIUB26', 'OpenFreeMap', '· OpenMapTiles'].includes(en)) assert.match(b, /[\u0980-\u09ff]/, en)
     assert.doesNotMatch(b, /—|–/, en)
   }
 })

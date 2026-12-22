@@ -4,7 +4,7 @@
 // focusing it pauses it. Geometry and colours: src/lib/sdg.ts.
 import { LogoMark } from './Logo'
 import { SDG_GOALS, SERVED, wheelSegments } from '../lib/sdg'
-import { t } from '../lib/i18n'
+import { num, t } from '../lib/i18n'
 
 const R0 = 46 // inner radius of the coloured ring
 const R1 = 100 // outer radius
@@ -19,7 +19,7 @@ export function SdgWheel() {
         tabIndex={0}
         role="img"
         aria-label={t('The 17 Sustainable Development Goals. Haatmilao works on goals {v1}.', { v1: served
-          .map((g) => `${g.n} ${g.name}`)
+          .map((g) => `${num(g.n)} ${t(g.name)}`)
           .join(', ') })}
       >
         <svg viewBox="-104 -104 208 208" className="sdg-spin size-full" aria-hidden="true">
@@ -39,7 +39,7 @@ export function SdgWheel() {
                   fontSize={on ? 15 : 12}
                   fontWeight={600}
                 >
-                  {g.n}
+                  {num(g.n)}
                 </text>
               </g>
             )
@@ -52,7 +52,7 @@ export function SdgWheel() {
           </div>
         </div>
       </div>
-      <figcaption className="mt-3 text-center text-[13px] leading-5 text-ink-500">
+      <figcaption className="mt-3 text-center text-sm leading-5 text-ink-500">
         {t('In colour: the goals Haatmilao works on')}
       </figcaption>
     </figure>

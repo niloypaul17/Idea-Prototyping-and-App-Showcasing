@@ -180,7 +180,7 @@ export default function NewPost() {
         subtitle={tr('In {v1} · asking is always free', { v1: circle?.name ?? 'your community' })}
       />
 
-      <div className="rise-in pc-cols space-y-4 px-4 pb-8">
+      <div className="rise-in pc-cols space-y-4 px-4 pb-8 md:px-6">
         {/* Quick scan moved here from the top bar (owner, 6 Dec): the other side of asking is helping */}
         <Link
           to="/scan"
@@ -191,19 +191,19 @@ export default function NewPost() {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-medium text-ink-950">{tr('Quick scan')}</span>
-            <span className="block text-[13px] text-ink-500">{tr('Help someone nearby instead')}</span>
+            <span className="block text-sm text-ink-500">{tr('Help someone nearby instead')}</span>
           </span>
           <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
         </Link>
 
         {/* Step 1: free text or voice */}
         <Card className="p-4">
-          <label htmlFor="need" className="text-[13px] font-medium text-ink-700">
+          <label htmlFor="need" className="text-sm font-medium text-ink-700">
             {tr('What do you need? Bangla, English or Banglish')}
           </label>
           <textarea
             id="need"
-            className="hairline mt-1.5 min-h-28 w-full resize-none rounded-[12px] bg-surface/80 p-3 text-base leading-6 placeholder:text-ink-300 focus:border-accent-strong focus:outline-none"
+            className="hairline mt-1.5 min-h-28 w-full resize-none rounded-[12px] bg-surface/80 p-3 text-base leading-6 placeholder:text-ink-500 focus:border-accent-strong focus:outline-none"
             placeholder={tr('charger ta hall e rekhe aschi, keu library te ante parbe?')}
             maxLength={500}
             value={text}
@@ -262,7 +262,7 @@ export default function NewPost() {
           <Card className="pc-cols space-y-4 p-4">
             <div className="flex items-center justify-between">
               <p className="text-[15px] font-medium text-ink-950">{tr('Check your request')}</p>
-              {aiNote && <span className="tabular-nums text-[12px] text-ink-500">{aiNote}</span>}
+              {aiNote && <span className="tabular-nums text-xs text-ink-500">{aiNote}</span>}
             </div>
 
             {card.safety !== 'ok' && (
@@ -278,7 +278,7 @@ export default function NewPost() {
                   key={t}
                   type="button"
                   onClick={() => set('type', t)}
-                  className={`h-9 rounded-[6px] text-[13px] font-medium ${card.type === t ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
+                  className={`h-11 rounded-[6px] text-sm font-medium ${card.type === t ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
                 >
                   {t === 'ask' ? tr('I need help') : tr('I can help')}
                 </button>
@@ -372,7 +372,7 @@ export default function NewPost() {
                     key={u}
                     type="button"
                     onClick={() => set('urgency', u)}
-                    className={`h-9 rounded-[6px] text-[13px] font-medium capitalize ${card.urgency === u ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
+                    className={`h-11 rounded-[6px] text-sm font-medium capitalize ${card.urgency === u ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
                   >
                     {u === 'high' ? tr('Urgent') : u}
                   </button>

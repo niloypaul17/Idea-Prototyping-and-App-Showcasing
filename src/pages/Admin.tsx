@@ -23,7 +23,7 @@ import {
   Tabs,
   type AdminReport,
 } from '../components/adminParts'
-import { t as tr } from '../lib/i18n'
+import { num, t as tr } from '../lib/i18n'
 
 type Tab = 'overview' | 'inbox' | 'people' | 'communities' | 'reports' | 'games' | 'uploads'
 const TABS: Tab[] = ['overview', 'inbox', 'people', 'communities', 'reports', 'games', 'uploads']
@@ -246,7 +246,7 @@ function People() {
                   )}
                 </p>
                 <p className="truncate text-xs text-ink-500">
-                  {plural(p.circles, 'community')} · {plural(p.posts, 'post')} {tr('· helped')} {p.helps_given}
+                  {num(p.circles)} {p.circles === 1 ? tr('community') : tr('communities')} · {plural(p.posts, 'post')} {tr('· helped')} {p.helps_given}
                   {p.rating != null && tr(' · rated {rating}', { rating: p.rating })}
                 </p>
               </div>
@@ -316,12 +316,12 @@ function Circles({ onChange }: { onChange: () => void }) {
               {tr('Admins:')} {c.admins.length ? c.admins.join(', ') : <span className="text-ink-500">{tr('none yet')}</span>}
             </p>
             <div className="mt-3 flex gap-2">
-              <Link to={`/circle-admin/${c.id}`} className="btn-glass h-10 flex-1 px-3 text-sm">
+              <Link to={`/circle-admin/${c.id}`} className="btn-glass h-11 flex-1 px-3 text-sm">
                 {tr('Manage')}
               </Link>
               <Button
                 kind="danger"
-                className="h-10! flex-1 px-3! text-sm!"
+                className="h-11! flex-1 px-3! text-sm!"
                 onClick={() => {
                   setTyped('')
                   setRemove(c)
@@ -350,7 +350,7 @@ function Circles({ onChange }: { onChange: () => void }) {
           }}
         >
           <label className="block">
-            <span className="mb-1.5 block text-[13px] font-medium text-ink-700">
+            <span className="mb-1.5 block text-sm font-medium text-ink-700">
               {tr('Type')} <span className="tabular-nums">{remove.name}</span> {tr('to confirm')}
             </span>
             <input value={typed} onChange={(e) => setTyped(e.target.value)} className={inputClass} />
@@ -391,7 +391,7 @@ function Reports({ onChange }: { onChange: () => void }) {
           }}
           extra={
             r.target_user && (
-              <Link to={`/admin/user/${r.target_user}`} className="btn-glass h-10 flex-1 px-3 text-sm">
+              <Link to={`/admin/user/${r.target_user}`} className="btn-glass h-11 flex-1 px-3 text-sm">
                 {tr('Open person')}
               </Link>
             )
@@ -419,7 +419,7 @@ function GamesWatch() {
   if (rows === null) return <Spinner />
   return (
     <div className="space-y-3">
-      <p className="px-1 text-[13px] leading-5 text-ink-500">
+      <p className="px-1 text-sm leading-5 text-ink-500">
         {tr('Full marks in every game, 5 or more days in a row. Could be a script; could be a very good player.')}
       </p>
       {rows.length === 0 ? (

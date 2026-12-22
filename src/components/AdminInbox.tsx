@@ -58,7 +58,7 @@ export function AdminInbox() {
   return (
     <div className="space-y-6">
       <section>
-        <h2 className="mb-2 flex items-center gap-2 px-1 text-[13px] font-medium text-ink-500">
+        <h2 className="mb-2 flex items-center gap-2 px-1 text-sm font-medium text-ink-500">
           <PackageX size={15} strokeWidth={1.8} aria-hidden /> {t('Relay disputes')}
         </h2>
         {disputes.length === 0 ? (
@@ -72,7 +72,7 @@ export function AdminInbox() {
                   <span className="text-xs text-ink-500">{timeAgo(d.created_at)}</span>
                 </div>
                 <p className="text-xs text-ink-500">{t('Item:')} {d.item_note} {t('· reported by')} {d.reporter_name ?? t('someone')}{d.suspect_name ? t(' · holder: {suspect_name}', { suspect_name: d.suspect_name }) : ''}</p>
-                {d.note && <p className="mt-1.5 whitespace-pre-line text-[15px] leading-6 text-ink-900">{t(d.note)}</p>}
+                {d.note && <p className="mt-1.5 whitespace-pre-line text-base leading-6 text-ink-900">{t(d.note)}</p>}
                 {d.item_photo && <DisputePhoto path={d.item_photo} />}
                 {d.status === 'open' ? (
                   <div className="mt-3 grid grid-cols-2 gap-2">
@@ -89,7 +89,7 @@ export function AdminInbox() {
       </section>
 
       <section>
-        <h2 className="mb-2 flex items-center gap-2 px-1 text-[13px] font-medium text-ink-500">
+        <h2 className="mb-2 flex items-center gap-2 px-1 text-sm font-medium text-ink-500">
           <MessageSquareWarning size={15} strokeWidth={1.8} aria-hidden /> {t('Messages from deactivated people')}
         </h2>
         {appeals.length === 0 ? (
@@ -102,7 +102,7 @@ export function AdminInbox() {
                   <Link to={`/admin/user/${a.user_id}`} className="font-medium text-ink-950 hover:underline">{a.full_name}</Link>
                   <span className="text-xs text-ink-500">{timeAgo(a.created_at)}</span>
                 </div>
-                <p className="mt-1.5 whitespace-pre-line text-[15px] leading-6 text-ink-900">{a.message}</p>
+                <p className="mt-1.5 whitespace-pre-line text-base leading-6 text-ink-900">{a.message}</p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   {a.still_deactivated ? (
                     <Button busy={busy === a.id} onClick={() => act(a.id, async () => {
@@ -125,7 +125,7 @@ export function AdminInbox() {
       </section>
 
       <section>
-        <h2 className="mb-2 flex items-center gap-2 px-1 text-[13px] font-medium text-ink-500">
+        <h2 className="mb-2 flex items-center gap-2 px-1 text-sm font-medium text-ink-500">
           <Bot size={15} strokeWidth={1.8} aria-hidden /> {t('Haatmilao AI misuse')}
         </h2>
         {flags.length === 0 ? (
@@ -141,8 +141,8 @@ export function AdminInbox() {
                   <span className="text-xs text-ink-500">{timeAgo(f.created_at)}</span>
                 </div>
                 <p className="mt-1 text-sm font-medium text-urgent">{FLAG_LABEL[f.kind] ?? f.kind}</p>
-                {f.excerpt && <p className="mt-1 rounded-[10px] bg-ink-100/60 px-3 py-2 font-mono text-[13px] leading-5 text-ink-900">{f.excerpt}</p>}
-                <p className="mt-1 text-xs text-ink-500">{f.flags_this_week} {t('flag')}{f.flags_this_week === 1 ? '' : 's'} {t('in the last 7 days')}</p>
+                {f.excerpt && <p className="mt-1 rounded-[10px] bg-ink-100/60 px-3 py-2 font-mono text-sm leading-5 text-ink-900">{f.excerpt}</p>}
+                <p className="mt-1 text-xs text-ink-500">{f.flags_this_week} {f.flags_this_week === 1 ? t('flag') : t('flags')} {t('in the last 7 days')}</p>
                 {f.status === 'open' && (
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <Button kind="secondary" disabled={busy === f.id} onClick={() => act(f.id, () => Promise.resolve(supabase.rpc('admin_handle_ai_flag', { p_id: f.id, p_status: 'dismissed' })))}>
@@ -163,7 +163,7 @@ export function AdminInbox() {
       </section>
 
       <section>
-        <h2 className="mb-2 flex items-center gap-2 px-1 text-[13px] font-medium text-ink-500">
+        <h2 className="mb-2 flex items-center gap-2 px-1 text-sm font-medium text-ink-500">
           <Mail size={15} strokeWidth={1.8} aria-hidden /> {t('Contact form')}
         </h2>
         {contact.length === 0 ? (
@@ -177,7 +177,7 @@ export function AdminInbox() {
                   <span className="text-xs text-ink-500">{timeAgo(c.created_at)}</span>
                 </div>
                 <p className="text-xs text-ink-500">{c.topic} · {c.email}</p>
-                <p className="mt-1.5 whitespace-pre-line text-[15px] leading-6 text-ink-900">{c.message}</p>
+                <p className="mt-1.5 whitespace-pre-line text-base leading-6 text-ink-900">{c.message}</p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <a className="btn-glass h-11 rounded-[12px] text-sm" href={`mailto:${c.email}?subject=${encodeURIComponent('Re: your message to Haatmilao')}`}>{t('Reply by email')}</a>
                   {c.status === 'open' && (

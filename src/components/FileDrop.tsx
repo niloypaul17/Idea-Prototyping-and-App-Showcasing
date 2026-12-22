@@ -42,7 +42,7 @@ export function FileDrop({
 
   return (
     <div className="space-y-2">
-      <p className="text-[13px] font-medium text-ink-700">{label}</p>
+      <p className="text-sm font-medium text-ink-700">{label}</p>
       <div
         role="button"
         tabIndex={0}

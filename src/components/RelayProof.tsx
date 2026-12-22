@@ -9,7 +9,7 @@ import { relayPhotoUrl, uploadRelayPhoto } from '../lib/relayPhoto'
 import { Button, Card, Field, Notice, inputClass } from './ui'
 import { QrScan } from './Qr'
 import type { Post } from '../types'
-import { t } from '../lib/i18n'
+import { locale, t } from '../lib/i18n'
 
 // A phone camera or gallery picker that shows what was picked
 function PhotoPick({ file, onFile, label }: { file: File | null; onFile: (f: File | null) => void; label: string }) {
@@ -77,7 +77,7 @@ export function ItemForm({ post, onDone }: { post: Post; onDone: () => void }) {
       <Field label={t('The item')} hint={t('For example: a book and a notebook in a bag.')}>
         <input className={inputClass} maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
       </Field>
-      <Field label={t('About how much is it worth? (taka)')} hint={t('Up to {v1}.', { v1: MAX_ITEM_VALUE.toLocaleString('en-US') })}>
+      <Field label={t('About how much is it worth? (taka)')} hint={t('Up to {v1}.', { v1: MAX_ITEM_VALUE.toLocaleString(locale()) })}>
         <input
           className={inputClass}
           inputMode="numeric"

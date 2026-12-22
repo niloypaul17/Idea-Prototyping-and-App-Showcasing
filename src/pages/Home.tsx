@@ -7,7 +7,7 @@ import { useLocation } from '../hooks/useLocation'
 import { DEFAULT_CENTER, distanceM } from '../lib/geo'
 import { MapView } from '../components/MapView'
 import { PostCard } from '../components/PostCard'
-import { EmptyState, Notice, Spinner } from '../components/ui'
+import { EmptyState, Notice, PageHeader, Spinner } from '../components/ui'
 import type { LatLng } from '../types'
 import { t } from '../lib/i18n'
 
@@ -59,21 +59,16 @@ export default function Home() {
   return (
     // Laptop (lg): fills the window; list on the left, map on the right. Phone: map on top, list below.
     <div className="lg:flex lg:h-[calc(100dvh-52px)] lg:flex-col">
-      <header className="flex items-center justify-between gap-3 px-4 pb-3 pt-5 md:px-6 md:pt-7">
-        <div className="min-w-0">
-          <h1 className="text-[22px] font-semibold leading-7 tracking-tight text-ink-950">
-            {t('Help')}
-          </h1>
-          <p className="mt-0.5 truncate text-sm text-ink-500">{circle?.name}</p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2.5">
-          <span className="hidden text-xs tabular-nums text-ink-500 sm:inline">{posts.length} {t('open')}</span>
-          {/* asking and helping live together on this screen */}
-          <Link to="/new" className="btn-primary h-9 rounded-[10px] px-3 text-[13px]">
-            <Plus size={15} strokeWidth={1.9} /> {t('Ask')}
+      {/* asking and helping live together on this screen */}
+      <PageHeader
+        title={t('Help')}
+        subtitle={`${circle?.name ?? ''} · ${t('{n} open', { n: posts.length })}`}
+        action={
+          <Link to="/new" className="btn-primary">
+            <Plus size={18} strokeWidth={2} aria-hidden /> {t('Ask')}
           </Link>
-        </div>
-      </header>
+        }
+      />
 
       <div className="lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[400px_minmax(0,1fr)] xl:grid-cols-[460px_minmax(0,1fr)]">
         <div className="relative px-4 pt-1 md:px-6 lg:order-2 lg:h-full lg:pb-6 lg:pl-0 lg:pt-0">
@@ -107,7 +102,7 @@ export default function Home() {
                 role="tab"
                 aria-selected={filter === f.key}
                 onClick={() => setFilter(f.key)}
-                className={`h-9 rounded-[10px] text-[13px] font-medium transition-colors ${
+                className={`h-11 rounded-[10px] text-sm font-medium transition-colors ${
                   filter === f.key ? 'bg-ink-900 text-paper' : 'text-ink-700 hover:bg-ink-100'
                 }`}
               >

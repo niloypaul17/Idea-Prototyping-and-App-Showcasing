@@ -1,5 +1,7 @@
 // Community games hub: the shared types, labels and small helpers (the rules themselves live in the database,
 // migration 20261220090000_game_hub.sql; the client only mirrors them to give friendly messages early).
+import { t } from './i18n.ts'
+
 export const PLATFORMS = [
   { id: 'web', label: 'Play in browser' },
   { id: 'windows', label: 'Windows' },
@@ -9,7 +11,7 @@ export const PLATFORMS = [
   { id: 'ios', label: 'iPhone / iPad' },
 ] as const
 export type PlatformId = (typeof PLATFORMS)[number]['id']
-export const platformLabel = (id: string) => PLATFORMS.find((p) => p.id === id)?.label ?? id
+export const platformLabel = (id: string) => t(PLATFORMS.find((p) => p.id === id)?.label ?? id)
 
 export const GENRES = ['action', 'puzzle', 'adventure', 'platformer', 'racing', 'strategy', 'sports', 'story', 'educational', 'other'] as const
 

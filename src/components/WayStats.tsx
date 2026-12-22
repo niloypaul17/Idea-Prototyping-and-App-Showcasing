@@ -113,7 +113,7 @@ export function WayStats() {
                     }`}
                     style={{ height: grown ? `${Math.max(d > 0 ? 8 : 4, (d / top) * 100)}%` : '4%', transitionDelay: `${i * 45}ms` }}
                   />
-                  <span className={`text-[12px] ${i === 6 ? 'font-semibold text-ink-950' : 'text-ink-500'}`}>{dayLetter(i)}</span>
+                  <span className={`text-xs ${i === 6 ? 'font-semibold text-ink-950' : 'text-ink-500'}`}>{dayLetter(i)}</span>
                 </div>
               ))}
             </div>
@@ -147,7 +147,7 @@ export function WayStats() {
 
         {trips.length > 0 && (
           <>
-            <h3 className="mt-5 text-[13px] font-medium text-ink-700">{tr('Latest trips')}</h3>
+            <h3 className="mt-5 text-sm font-medium text-ink-700">{tr('Latest trips')}</h3>
             <ul className="mt-1.5 divide-y divide-ink-900/8">
               {trips.slice(0, 4).map((t) => {
                 const Icon = ICON[MODE_GROUP[t.mode] ?? 'walk']

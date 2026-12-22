@@ -70,7 +70,7 @@ export function EnquiryChat({ applicationId, me, applicantId, firstNote, firstAt
             <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-[85%] rounded-[14px] px-3 py-2 text-[15px] leading-5 ${mine ? 'bg-accent text-on-accent' : 'bg-surface text-ink-950'}`}>
                 <p className="break-words whitespace-pre-line">{m.body}</p>
-                <p className={`mt-0.5 text-[11px] ${mine ? 'text-on-accent/70' : 'text-ink-500'}`}>{timeAgo(m.created_at)}</p>
+                <p className={`mt-0.5 text-xs ${mine ? 'text-on-accent/70' : 'text-ink-500'}`}>{timeAgo(m.created_at)}</p>
               </div>
             </div>
           )

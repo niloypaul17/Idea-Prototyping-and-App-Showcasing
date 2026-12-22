@@ -9,7 +9,7 @@ import './form.css'
 import { t as tr } from '../lib/i18n'
 
 export const fieldInput =
-  'hairline h-12 w-full rounded-[12px] bg-surface/80 px-3 text-base text-ink-900 shadow-[inset_0_1px_2px_rgb(27_26_23/0.06)] transition-[border-color,background-color,box-shadow] placeholder:text-ink-300 focus:border-accent-strong focus:bg-surface focus:outline-none'
+  'hairline h-12 w-full rounded-[12px] bg-surface/80 px-3 text-base text-ink-900 shadow-[inset_0_1px_2px_rgb(27_26_23/0.06)] transition-[border-color,background-color,box-shadow] placeholder:text-ink-500 focus:border-accent-strong focus:bg-surface focus:outline-none'
 
 /** Touched state for a set of fields: errors show only after the first blur (or a submit attempt). */
 export function useTouched<K extends string>() {
@@ -42,7 +42,7 @@ export function FormField({
   const describedBy = [visible ? errId : '', hint ? hintId : ''].filter(Boolean).join(' ') || undefined
   return (
     <div className={`form-field ${visible ? 'is-invalid' : ''}`}>
-      <label htmlFor={id} className="mb-1.5 block text-[13px] font-medium text-ink-700">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink-700">
         {label}
       </label>
       {children({ id, describedBy, invalid: visible })}

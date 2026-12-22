@@ -19,17 +19,17 @@ import {
 } from '../lib/gameStreak'
 import '../games/games.css'
 import { dayLetters } from '../lib/format'
-import { t } from '../lib/i18n'
+import { num, t } from '../lib/i18n'
 
 export default function Games() {
   const { summary, error } = useGames()
   return (
     <div className="page-wide pb-8">
       <PageHeader
-        title={t('Games')}
+        title={t('Daily games')}
         subtitle={t('A new puzzle every day. One streak for games and helping.')}
       />
-      <div className="space-y-4 px-4">
+      <div className="space-y-4 px-4 md:px-6">
         {error && <Notice>{error}</Notice>}
         {!summary && !error && <Spinner />}
         {summary && (
@@ -64,7 +64,7 @@ function StreakHero({ s }: { s: GameSummary }) {
           <p className="text-[28px] font-semibold leading-8 tabular-nums">
             {s.streak} {s.streak === 1 ? t('day') : t('days')}
           </p>
-          <p className="text-[13px] leading-5 text-white/85">
+          <p className="text-sm leading-5 text-white/85">
             {wonToday
               ? t('Won today. See you tomorrow.')
               : keptToday
@@ -79,7 +79,7 @@ function StreakHero({ s }: { s: GameSummary }) {
         {week.map((d, i) => (
           <li key={d.date} className="flex flex-col items-center gap-1">
             <span
-              className={`flex size-8 items-center justify-center rounded-full text-[12px] font-semibold ${
+              className={`flex size-8 items-center justify-center rounded-full text-xs font-semibold ${
                 d.won ? 'bg-white text-[#0b5e3b]' : 'bg-white/18 text-white/80'
               } ${d.isToday ? 'ring-2 ring-white/90 ring-offset-2 ring-offset-transparent' : ''}`}
             >
@@ -91,12 +91,13 @@ function StreakHero({ s }: { s: GameSummary }) {
       <div className="mt-4 grid grid-cols-3 gap-2 text-center">
         <Stat label={t('Points today')} value={s.points_today} />
         <Stat label={t('This week')} value={s.points_week} />
-        <Stat label={t('To +1 Shabash point')} value={`${toCredit} ${toCredit === 1 ? 'day' : 'days'}`} />
+        <Stat label={t('To +1 Shabash point')} value={`${num(toCredit)} ${toCredit === 1 ? t('day') : t('days')}`} />
       </div>
       {next && (
-        <p className="mt-3 text-[13px] leading-5 text-white/85">
-          {next.days - s.streak} {t('more')} {next.days - s.streak === 1 ? t('day') : t('days')} {t('to the')}{' '}
-          {next.days}{t('-day badge and +')}{next.points} {t('points.')}
+        <p className="mt-3 text-sm leading-5 text-white/85">
+          {next.days - s.streak === 1
+            ? t('1 more day to the {d}-day badge and +{p} points.', { d: next.days, p: next.points })
+            : t('{n} more days to the {d}-day badge and +{p} points.', { n: next.days - s.streak, d: next.days, p: next.points })}
         </p>
       )}
     </section>
@@ -106,8 +107,8 @@ function StreakHero({ s }: { s: GameSummary }) {
 function Stat({ label, value }: { label: string; value: number | string }) {
   return (
     <div className="rounded-[14px] bg-white/14 px-2 py-2">
-      <p className="text-[17px] font-semibold tabular-nums">{value}</p>
-      <p className="text-[12px] leading-4 text-white/80">{t(label)}</p>
+      <p className="text-[17px] font-semibold tabular-nums">{num(value)}</p>
+      <p className="text-xs leading-4 text-white/80">{t(label)}</p>
     </div>
   )
 }
@@ -133,9 +134,9 @@ function GameGrid({ s }: { s: GameSummary }) {
                 <span className="mt-2 text-[15px] font-semibold leading-5 text-ink-950">
                   {t(g.title)}
                 </span>
-                <span className="mt-0.5 flex-1 text-[12px] leading-4 text-ink-500">{g.rule}</span>
+                <span className="mt-0.5 flex-1 text-xs leading-4 text-ink-500">{t(g.rule)}</span>
                 <span
-                  className={`mt-2 inline-flex h-7 items-center gap-1 self-start rounded-md px-2.5 text-[12px] font-semibold ${
+                  className={`mt-2 inline-flex h-9 items-center gap-1 self-start rounded-[10px] px-3 text-sm font-semibold ${
                     play
                       ? play.won
                         ? 'bg-accent-tint text-accent-strong'
@@ -188,7 +189,7 @@ function Leaderboard() {
           <select
             value={circleId}
             onChange={(e) => setCircleId(e.target.value)}
-            className="ml-auto h-8 max-w-[160px] rounded-[8px] bg-surface/70 px-2 text-[13px] text-ink-700"
+            className="ml-auto h-11 max-w-[160px] rounded-[8px] bg-surface/70 px-2 text-sm text-ink-700"
             aria-label={t('Community')}
           >
             {circles.map((c) => (
@@ -198,7 +199,7 @@ function Leaderboard() {
             ))}
           </select>
         ) : (
-          <span className="ml-auto truncate text-[13px] text-ink-500">{circle?.name}</span>
+          <span className="ml-auto truncate text-sm text-ink-500">{circle?.name}</span>
         )}
       </div>
       {failed && <p className="mt-3 text-sm text-ink-500">{t('Could not load the leaderboard.')}</p>}
@@ -215,7 +216,7 @@ function Leaderboard() {
                 className={`flex h-10 items-center gap-3 rounded-[10px] px-2 ${mine ? 'bg-accent-tint' : ''}`}
               >
                 <span
-                  className={`flex size-7 items-center justify-center rounded-full text-[13px] font-semibold tabular-nums ${
+                  className={`flex size-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums ${
                     r.place === 1
                       ? 'bg-[#f2c94c] text-[#5c4300]'
                       : r.place <= 3
@@ -268,11 +269,11 @@ function Badges({ s }: { s: GameSummary }) {
                   <Lock size={16} strokeWidth={1.75} />
                 )}
               </span>
-              <span className="mt-1.5 text-[12px] font-medium leading-4 text-ink-900">
+              <span className="mt-1.5 text-xs font-medium leading-4 text-ink-900">
                 {badgeLabel(b)}
               </span>
               {!on && (
-                <span className="mt-0.5 text-[12px] leading-4 text-ink-500">{badgeHint(b)}</span>
+                <span className="mt-0.5 text-xs leading-4 text-ink-500">{badgeHint(b)}</span>
               )}
             </li>
           )

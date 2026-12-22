@@ -28,8 +28,8 @@ export function JoinRequests({ tour, onAdded }: { tour: string; onAdded: () => v
         <div key={a.user_id} className="flex items-center gap-3">
           <Avatar name={a.full_name} photo={a.avatar} size={34} />
           <span className="min-w-0 flex-1 truncate text-sm text-ink-900">{a.full_name}</span>
-          <Button className="h-10! px-3! text-sm!" onClick={() => void answer(a.user_id, true)}>{t('Add')}</Button>
-          <Button kind="secondary" className="h-10! px-3! text-sm!" onClick={() => void answer(a.user_id, false)}>{t('No')}</Button>
+          <Button className="h-11! px-3! text-sm!" onClick={() => void answer(a.user_id, true)}>{t('Add')}</Button>
+          <Button kind="secondary" className="h-11! px-3! text-sm!" onClick={() => void answer(a.user_id, false)}>{t('No')}</Button>
         </div>
       ))}
       {error && <p role="alert" className="text-sm text-urgent">{error}</p>}

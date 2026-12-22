@@ -26,7 +26,7 @@ export const GAME_LIST: GameMeta[] = [
     title: GAME_TITLES['spare-dash'],
     rule: 'Fit the most help into 15 minutes',
     icon: Timer,
-    color: '#c46a12',
+    color: '#a85808',
   },
   {
     id: 'safe-or-not',

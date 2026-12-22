@@ -74,12 +74,12 @@ export function Tabs<T extends string>({
           role="tab"
           aria-selected={value === t.id}
           onClick={() => onChange(t.id)}
-          className={`h-9 rounded-xl text-[13px] font-medium transition-colors ${
+          className={`h-11 rounded-xl text-sm font-medium transition-colors ${
             value === t.id ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500 hover:text-ink-900'
           }`}
         >
           {tr(t.label)}
-          {t.count ? <span className="tabular-nums ml-1 text-[12px] text-urgent">{t.count}</span> : null}
+          {t.count ? <span className="tabular-nums ml-1 text-xs text-urgent">{t.count}</span> : null}
         </button>
       ))}
     </div>
@@ -131,7 +131,7 @@ export function ConfirmSheet({
   return (
     <Sheet title={title} dismiss={finished || cancelled} onClose={() => onClose(finished)}>
       <div className="space-y-4">
-        <div className="text-[15px] leading-6 text-ink-700">{body}</div>
+        <div className="text-base leading-6 text-ink-700">{body}</div>
         {children}
         {error && <Notice>{error}</Notice>}
         <div className="grid grid-cols-2 gap-2">
@@ -173,13 +173,13 @@ export function ReportCard({
           {r.reports === 1 ? tr('Reported once') : tr('Reported by {reports}', { reports: r.reports })} · {timeAgo(r.first_at)}
         </span>
       </p>
-      <blockquote className="mt-2.5 whitespace-pre-line rounded-[12px] bg-ink-100/60 px-3 py-2.5 text-[15px] leading-6 text-ink-900">
+      <blockquote className="mt-2.5 whitespace-pre-line rounded-[12px] bg-ink-100/60 px-3 py-2.5 text-base leading-6 text-ink-900">
         {r.snapshot}
       </blockquote>
       <p className="mt-2.5 flex flex-wrap gap-1.5">
         {r.reasons.map((x) => (
           <span key={x} className="rounded-md bg-urgent-tint px-2 py-0.5 text-xs text-urgent">
-            {reasonLabel(x)}
+            {tr(reasonLabel(x))}
           </span>
         ))}
       </p>
@@ -193,11 +193,11 @@ export function ReportCard({
       {r.status === 'open' && (
         <div className="mt-3 flex flex-wrap gap-2">
           {canHide && (
-            <Button kind="danger" className="h-10! flex-1 px-3! text-sm!" onClick={() => setConfirm('hide')}>
+            <Button kind="danger" className="h-11! flex-1 px-3! text-sm!" onClick={() => setConfirm('hide')}>
               {tr('Hide')} {what}
             </Button>
           )}
-          <Button kind="secondary" className="h-10! flex-1 px-3! text-sm!" onClick={() => setConfirm('dismiss')}>
+          <Button kind="secondary" className="h-11! flex-1 px-3! text-sm!" onClick={() => setConfirm('dismiss')}>
             {tr('Dismiss')}
           </Button>
           {extra}

@@ -17,7 +17,7 @@ export function RouteLine({ minutes, label }: { minutes: number; label: string }
         />
         <circle cx="24" cy="4" r="3" fill="currentColor" />
       </svg>
-      <span className="font-mono text-[12px] tabular-nums">
+      <span className="font-mono text-xs tabular-nums">
         {minutes} {t('min ·')} {label}
       </span>
     </span>

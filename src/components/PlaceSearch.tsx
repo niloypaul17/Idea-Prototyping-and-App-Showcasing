@@ -45,7 +45,7 @@ export function PlaceSearch({
         <button
           type="button"
           onClick={() => onChange(null)}
-          className="flex size-8 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100"
+          className="flex size-11 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100"
           aria-label={t('Change place')}
         >
           <X size={16} strokeWidth={1.75} />
@@ -96,7 +96,7 @@ export function PlaceSearch({
           ))}
         </ul>
       )}
-      <p className="mt-1 text-[12px] text-ink-500">{t('Search by OpenStreetMap Nominatim')}</p>
+      <p className="mt-1 text-xs text-ink-500">{t('Search by OpenStreetMap Nominatim')}</p>
     </div>
   )
 }

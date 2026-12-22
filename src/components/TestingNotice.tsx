@@ -35,7 +35,7 @@ export function TestingNotice({ page, delay = 500 }: { page: string; delay?: num
       <div className="space-y-4">
         <div className="flex gap-3 rounded-[16px] bg-accent-tint p-3 text-accent-strong">
           <FlaskConical size={20} strokeWidth={1.6} className="mt-0.5 shrink-0" aria-hidden />
-          <p className="text-[15px] leading-6">
+          <p className="text-base leading-6">
             {tr('This app is being tested and will be released soon. New accounts are closed for now, so you can\'t register yet. If you already have an account, sign in as usual.')}
           </p>
         </div>

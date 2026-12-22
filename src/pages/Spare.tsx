@@ -17,7 +17,7 @@ import { timeAgo } from '../lib/format'
 import { PostCard } from '../components/PostCard'
 import { Button, Card, EmptyState, Field, Notice, PageHeader, inputClass } from '../components/ui'
 import type { LatLng } from '../types'
-import { t as tr } from '../lib/i18n'
+import { num, t as tr } from '../lib/i18n'
 
 type Question = {
   id: string
@@ -116,7 +116,7 @@ export default function Spare() {
                   spare === m ? 'bg-accent text-on-accent' : 'hairline bg-surface/70 text-ink-900'
                 }`}
               >
-                {m} {tr('min')}
+                {num(m)} {tr('min')}
               </button>
             ))}
           </div>
@@ -131,12 +131,12 @@ export default function Spare() {
 
       <section className="mt-5 px-4 md:px-6">
         <h2 className="mb-2 px-1 text-[15px] font-semibold text-ink-950">
-          {tr('Fits your')} {spare} {tr('minutes')}{' '}
+          {tr('Fits your')} {num(spare)} {tr('minutes')}{' '}
           <span className="font-normal text-ink-500">· {fits.length}</span>
         </h2>
         {fits.length === 0 ? (
           <Card className="p-4 text-sm leading-5 text-ink-500">
-            {tr('Nothing fits')} {spare} {tr('minutes right now. Try a longer time or answer a question below.')}
+            {tr('Nothing fits')} {num(spare)} {tr('minutes right now. Try a longer time or answer a question below.')}
           </Card>
         ) : (
           <div className="space-y-2.5">
@@ -259,9 +259,9 @@ function QuestionCard({
                 key={a}
                 disabled={busy}
                 onClick={() => answer(a)}
-                className="hairline h-8 rounded-[10px] bg-surface/80 px-3 text-[13px] text-ink-900 hover:bg-surface"
+                className="hairline h-11 rounded-[10px] bg-surface/80 px-3 text-sm text-ink-900 hover:bg-surface"
               >
-                {a}
+                {tr(a)}
               </button>
             ))}
           </div>
@@ -284,7 +284,7 @@ function QuestionCard({
               type="submit"
               disabled={busy || !text.trim()}
               aria-label={tr('Send answer')}
-              className="btn-primary h-10! w-11! shrink-0 px-0!"
+              className="btn-primary h-11! w-11! shrink-0 px-0!"
             >
               <Send size={16} strokeWidth={1.75} />
             </button>
@@ -368,10 +368,10 @@ function AskQuestion({
             <button
               type="button"
               key={t}
-              onClick={() => setQuestion(t)}
-              className="hairline h-8 rounded-[10px] bg-surface/80 px-3 text-[13px] text-ink-700 hover:bg-surface"
+              onClick={() => setQuestion(tr(t))}
+              className="hairline h-11 rounded-[10px] bg-surface/80 px-3 text-sm text-ink-700 hover:bg-surface"
             >
-              {t}
+              {tr(t)}
             </button>
           ))}
         </div>

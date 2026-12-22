@@ -16,10 +16,11 @@ import { getProfile, type ProfileView } from '../lib/people'
 import { avatarUrl } from '../lib/avatars'
 import { CATEGORIES } from '../lib/categories'
 import { errorText, supabase } from '../lib/supabase'
-import { locale, t } from '../lib/i18n'
+import { plural } from '../lib/format'
+import { locale, num, t } from '../lib/i18n'
 
 type Help = { category: keyof typeof CATEGORIES; minutes: number; done_at: string | null }
-const chip = 'inline-flex min-h-8 items-center gap-1.5 rounded-[10px] bg-surface/70 px-2.5 text-[13px] text-ink-900'
+const chip = 'inline-flex min-h-8 items-center gap-1.5 rounded-[10px] bg-surface/70 px-2.5 text-sm text-ink-900'
 
 export function ProfileBody({ id, me, proof, footer }: { id: string; me: string; proof?: ReactNode; footer?: ReactNode }) {
   const { circle, profile: mine } = useSession()
@@ -90,9 +91,9 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
           {own && (
             <div className="mt-3 flex justify-end">
               {ready ? (
-                <button type="button" onClick={() => setEditing(true)} className="btn-glass h-10 gap-1.5 px-3 text-sm"><PenLine size={15} aria-hidden /> {t('Edit profile')}</button>
+                <button type="button" onClick={() => setEditing(true)} className="btn-glass h-11 gap-1.5 px-3 text-sm"><PenLine size={15} aria-hidden /> {t('Edit profile')}</button>
               ) : (
-                <Link to="/settings" className="btn-glass h-10 gap-1.5 px-3 text-sm"><SettingsIcon size={15} aria-hidden /> {t('Edit profile')}</Link>
+                <Link to="/settings" className="btn-glass h-11 gap-1.5 px-3 text-sm"><SettingsIcon size={15} aria-hidden /> {t('Edit profile')}</Link>
               )}
             </div>
           )}
@@ -101,7 +102,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
             {p.verified && <BadgeCheck size={18} className="shrink-0 text-accent-strong" aria-label={t('Verified institution email')} />}
             {p.is_private && <Lock size={15} className="shrink-0 text-ink-700" aria-label={t('Private account')} />}
           </h1>
-          {p.can_view && p.bio && <p className="mt-1 whitespace-pre-wrap text-[15px] leading-6 text-ink-900">{p.bio}</p>}
+          {p.can_view && p.bio && <p className="mt-1 whitespace-pre-wrap text-base leading-6 text-ink-900">{p.bio}</p>}
           {(p.work || p.town || p.joined) && (
             <p className="mt-2.5 flex flex-wrap gap-1.5">
               {p.work && <span className={chip}><Briefcase size={14} aria-hidden /> {p.work}</span>}
@@ -112,7 +113,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
           {p.links && p.links.length > 0 && (
             <ul className="mt-2 flex flex-wrap gap-1.5">
               {p.links.filter((l) => l.url.startsWith('https://')).map((l) => (
-                <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer nofollow ugc" className="btn-glass h-10 gap-1.5 px-3 text-sm"><LinkIcon size={14} aria-hidden /> {t(l.label)}</a></li>
+                <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer nofollow ugc" className="btn-glass h-11 gap-1.5 px-3 text-sm"><LinkIcon size={14} aria-hidden /> {t(l.label)}</a></li>
               ))}
             </ul>
           )}
@@ -128,10 +129,10 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
         <div className="border-t-2 border-dashed border-ink-300/70 px-4 py-3">
           <dl className="grid auto-cols-fr grid-flow-col divide-x divide-ink-300/50 text-center">
             {stats.map(([k, v]) => (
-              <div key={k}><dd className="font-mono text-[20px] font-medium tabular-nums text-ink-950">{v}</dd><dt className="text-xs text-ink-700">{k}</dt></div>
+              <div key={k}><dd className="font-mono text-[20px] font-medium tabular-nums text-ink-950">{num(v)}</dd><dt className="text-xs text-ink-700">{t(k)}</dt></div>
             ))}
           </dl>
-          <p className="mt-2 text-center text-xs text-ink-700">{p.followers} {t('follower')}{p.followers === 1 ? '' : 's'}</p>
+          <p className="mt-2 text-center text-xs text-ink-700">{plural(p.followers, 'follower')}</p>
         </div>
       </div>
       </div>
@@ -149,7 +150,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
                 {helps.map((h, i) => (
                   <li key={i} className="relative">
                     <span className="absolute -left-[22px] top-1.5 size-2.5 rounded-full bg-accent-strong" aria-hidden />
-                    <p className="text-sm font-medium text-ink-950">{CATEGORIES[h.category]?.label ?? t('Help')}</p>
+                    <p className="text-sm font-medium text-ink-950">{t(CATEGORIES[h.category]?.label ?? 'Help')}</p>
                     <p className="font-mono text-xs text-ink-700">{h.minutes} {t('min')}{h.done_at ? ` · ${new Date(h.done_at).toLocaleDateString(locale())}` : ''}</p>
                   </li>
                 ))}

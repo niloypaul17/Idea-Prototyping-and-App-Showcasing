@@ -66,7 +66,7 @@ export function Composer({ circle, circleName, me, start = '', game, onClose, on
     return (
       <Sheet title={result.status === 'published' ? t('Your post is live') : result.status === 'rejected' ? t('This post is not allowed') : t('Your post is being checked')} onClose={onClose}>
         <div role="status" className="space-y-4">
-          <p className="text-[15px] leading-6 text-ink-900">
+          <p className="text-base leading-6 text-ink-900">
             {result.status === 'published' && t('{v1} People who can see it will find it in the feed.', { v1: result.checked === false ? t('Posted without the AI check.') : t('Haatmilao AI checked it.') })}
             {result.status === 'rejected' && t('{reason} You can see it in your feed, but nobody else can.', { reason: result.reason })}
             {result.status === 'pending' && t('The checker is busy. Only you can see the post until it passes. Open Home again in a minute and tap the refresh icon on your post.')}
@@ -103,7 +103,7 @@ export function Composer({ circle, circleName, me, start = '', game, onClose, on
                 ) : (
                   <img src={p.url} alt="" className="size-full object-cover" style={{ filter: filterCss(attached.extras.filter) }} />
                 )}
-                <button type="button" aria-label={t('Remove this file')} onClick={() => setFiles(files.filter((_, j) => j !== i))} className="absolute right-1 top-1 grid size-8 place-items-center rounded-full bg-ink-950/70 text-paper">
+                <button type="button" aria-label={t('Remove this file')} onClick={() => setFiles(files.filter((_, j) => j !== i))} className="absolute right-1 top-1 grid size-11 place-items-center rounded-full bg-ink-950/70 text-paper">
                   <X size={14} aria-hidden />
                 </button>
               </li>
@@ -122,14 +122,14 @@ export function Composer({ circle, circleName, me, start = '', game, onClose, on
         {ready && files.length > 0 && (
           <div className="flex gap-1.5 overflow-x-auto" role="radiogroup" aria-label={t('Filter')}>
             {FILTERS.map((f) => (
-              <button key={f.id} type="button" role="radio" aria-checked={(attached.extras.filter ?? '') === f.id} onClick={() => setAttached({ ...attached, extras: { ...attached.extras, filter: f.id || undefined } })} className={`h-10 shrink-0 rounded-[10px] px-3 text-sm ${(attached.extras.filter ?? '') === f.id ? 'bg-accent-tint font-medium text-accent-strong' : 'glass-lite text-ink-700'}`}>{t(f.label)}</button>
+              <button key={f.id} type="button" role="radio" aria-checked={(attached.extras.filter ?? '') === f.id} onClick={() => setAttached({ ...attached, extras: { ...attached.extras, filter: f.id || undefined } })} className={`h-11 shrink-0 rounded-[10px] px-3 text-sm ${(attached.extras.filter ?? '') === f.id ? 'bg-accent-tint font-medium text-accent-strong' : 'glass-lite text-ink-700'}`}>{t(f.label)}</button>
             ))}
           </div>
         )}
         {ready && <Attach value={attached} onChange={setAttached} />}
 
         <fieldset>
-          <legend className="mb-1.5 text-[13px] font-medium text-ink-700">{t('Who can see this?')}</legend>
+          <legend className="mb-1.5 text-sm font-medium text-ink-700">{t('Who can see this?')}</legend>
           <div className="space-y-1.5">
             {AUDIENCES.map((a) => (
               <button key={a.id} type="button" aria-pressed={audience === a.id} onClick={() => setAudience(a.id)} className={`flex min-h-12 w-full items-center gap-3 rounded-[12px] px-3 py-2 text-left ${audience === a.id ? 'bg-accent-tint text-accent-strong ring-1 ring-accent-strong/50' : 'glass-lite text-ink-900'}`}>

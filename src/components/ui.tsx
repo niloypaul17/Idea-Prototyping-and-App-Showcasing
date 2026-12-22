@@ -1,7 +1,10 @@
 // Small building blocks shared by every screen, so spacing, radius and colour stay consistent.
 import { avatarUrl } from '../lib/avatars'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { LoaderCircle, TriangleAlert } from 'lucide-react'
+import { LoaderCircle, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { useLocation } from 'react-router'
+import { placeOf } from './navItems'
+import { PetalBadge } from './PetalBadge'
 import { initials } from '../lib/format'
 import { t } from '../lib/i18n'
 
@@ -36,7 +39,7 @@ export function Button({
 }
 
 /** Loading placeholder: grey bars in the shape of a list of cards, instead of a spinner. Screen readers hear "label". */
-export function Spinner({ label = 'Loading', rows = 3 }: { label?: string; rows?: number }) {
+export function Spinner({ label = t('Loading'), rows = 3 }: { label?: string; rows?: number }) {
   return (
     <div className="space-y-3 px-1 py-4" role="status" aria-busy="true">
       <span className="sr-only">{label}</span>
@@ -81,8 +84,8 @@ export function Notice({
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="px-6 py-12 text-center">
-      <p className="text-[15px] font-medium text-ink-900">{title}</p>
-      {children && <div className="mt-1 text-sm leading-5 text-ink-500">{children}</div>}
+      <p className="text-[17px] font-semibold text-ink-950">{title}</p>
+      {children && <div className="mx-auto mt-1 max-w-[44ch] text-base leading-6 text-ink-700">{children}</div>}
     </div>
   )
 }
@@ -130,7 +133,7 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[13px] font-medium text-ink-700">{label}</span>
+      <span className="mb-1.5 block text-sm font-medium text-ink-700">{label}</span>
       {children}
       {hint && <span className="mt-1 block text-xs text-ink-500">{hint}</span>}
     </label>
@@ -138,25 +141,34 @@ export function Field({
 }
 
 export const inputClass =
-  'hairline h-12 w-full rounded-[12px] bg-surface/80 px-3 text-base text-ink-900 shadow-[inset_0_1px_2px_rgb(27_26_23/0.06)] transition-colors placeholder:text-ink-300 focus:border-accent-strong focus:bg-surface focus:outline-none'
+  'hairline h-12 w-full rounded-[12px] bg-surface/80 px-3 text-base text-ink-900 shadow-[inset_0_1px_2px_rgb(27_26_23/0.06)] transition-colors placeholder:text-ink-500 focus:border-accent-strong focus:bg-surface focus:outline-none'
 
-// Page title row used at the top of every tab
+/** The top of a page: its title on a small wave in the section's colour, with the page's badge. The main button goes in `action`. */
 export function PageHeader({
   title,
   subtitle,
   action,
+  icon,
 }: {
   title: string
   subtitle?: string
   action?: ReactNode
+  icon?: LucideIcon
 }) {
+  const place = placeOf(useLocation().pathname)
   return (
-    <header className="flex items-start justify-between gap-3 px-4 pb-3 pt-5 md:px-6">
-      <div className="min-w-0">
-        <h1 className="text-[22px] font-semibold leading-7 tracking-tight text-ink-950">{title}</h1>
-        {subtitle && <p className="mt-0.5 truncate text-sm text-ink-500">{subtitle}</p>}
+    <header className={`page-head ${place.sec}`}>
+      <svg className="page-waves" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden>
+        {['one', 'two', 'thread'].map((c) => (
+          <path key={c} className={`page-wave-${c}`} d="M0 20C120 2 260 2 420 18S760 42 1000 14" />
+        ))}
+      </svg>
+      <PetalBadge icon={icon ?? place.icon} />
+      <div className="page-title">
+        <h1>{title}</h1>
+        {subtitle?.trim() && <p>{subtitle}</p>}
       </div>
-      {action}
+      {action && <div className="page-action">{action}</div>}
     </header>
   )
 }

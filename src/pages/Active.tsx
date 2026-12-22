@@ -29,7 +29,7 @@ export default function Active() {
               : t('{count} going on · what needs you comes first', { count })
         }
       />
-      <div className="rise-in space-y-4 px-4 pb-8">
+      <div className="rise-in space-y-4 px-4 pb-8 md:px-6">
         {items === null ? (
           <Spinner />
         ) : items.length === 0 ? (

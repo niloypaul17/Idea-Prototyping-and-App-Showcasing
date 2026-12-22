@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink, Ticket } from 'lucide-react'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { DateBoxes } from '../components/DateBoxes'
 import { Card, Field, PageHeader, inputClass } from '../components/ui'
@@ -31,7 +31,7 @@ export default function Tickets() {
   const links = ready ? ticketLinks(a, b, go, kind === 'round' ? back : '') : null
 
   const city = (label: string, value: string, set: (v: string) => void) => (
-    <Field label={label}>
+    <Field label={t(label)}>
       <select value={value} onChange={(e) => set(e.target.value)} className={inputClass}>
         <option value="">{t('Choose a city')}</option>
         {TICKET_CITIES.map((c) => (
@@ -43,7 +43,7 @@ export default function Tickets() {
 
   return (
     <div className="page pb-8">
-      <PageHeader title={t('Book tickets')} subtitle={t('Train, bus or flight, on the seller\'s own site')} />
+      <PageHeader title={t('Book tickets')} subtitle={t('Train, bus or flight, on the seller\'s own site')} icon={Ticket} />
       <div className="pc-cols px-4 md:px-6">
         <Card className="space-y-4 p-4">
           <GlassTabs
@@ -51,8 +51,8 @@ export default function Tickets() {
             value={kind}
             onValueChange={setKind}
             options={[
-              { value: 'one', label: 'One way' },
-              { value: 'round', label: 'Round trip' },
+              { value: 'one', label: t('One way') },
+              { value: 'round', label: t('Round trip') },
             ]}
             className="!grid w-full grid-cols-2 !rounded-[14px]"
             highlightClassName="!rounded-[10px] bg-white dark:bg-white/15"
@@ -60,12 +60,12 @@ export default function Tickets() {
           {city('From', from, setFrom)}
           {city('To', to, setTo)}
           <div>
-            <span className="mb-1.5 block text-[13px] font-medium text-ink-700">{t('Going on')}</span>
+            <span className="mb-1.5 block text-sm font-medium text-ink-700">{t('Going on')}</span>
             <DateBoxes label={t('Going on')} min={start} value={go} onChange={setGo} />
           </div>
           {kind === 'round' && (
             <div>
-              <span className="mb-1.5 block text-[13px] font-medium text-ink-700">{t('Coming back on')}</span>
+              <span className="mb-1.5 block text-sm font-medium text-ink-700">{t('Coming back on')}</span>
               <DateBoxes label={t('Coming back on')} min={go || start} value={back} onChange={setBack} />
             </div>
           )}

@@ -119,11 +119,11 @@ export default function PostOpportunity() {
               role="radio"
               aria-checked={kind === k.id}
               onClick={() => setKind(k.id)}
-              className={`h-10 rounded-[10px] text-[13px] font-medium transition-colors ${
+              className={`h-11 rounded-[10px] text-sm font-medium transition-colors ${
                 kind === k.id ? 'bg-ink-900 text-paper' : 'text-ink-700 hover:bg-ink-100'
               }`}
             >
-              {k.id === 'to_let' ? t('Room to let') : k.label.slice(0, -1)}
+              {k.id === 'to_let' ? t('Room to let') : t(k.label.slice(0, -1))}
             </button>
           ))}
         </div>
@@ -179,7 +179,7 @@ export default function PostOpportunity() {
                 >
                   {Object.entries(FOR_WHOM).map(([k, v]) => (
                     <option key={k} value={k}>
-                      {v}
+                      {t(v)}
                     </option>
                   ))}
                 </select>
@@ -196,7 +196,7 @@ export default function PostOpportunity() {
                   >
                     {Object.entries(FIELDS).map(([k, v]) => (
                       <option key={k} value={k}>
-                        {v}
+                        {t(v)}
                       </option>
                     ))}
                   </select>
@@ -209,7 +209,7 @@ export default function PostOpportunity() {
                   >
                     {Object.entries(WORK_MODES).map(([k, v]) => (
                       <option key={k} value={k}>
-                        {v}
+                        {t(v)}
                       </option>
                     ))}
                   </select>
@@ -252,7 +252,7 @@ export default function PostOpportunity() {
                       type="button"
                       aria-label={t('Remove photo {v1}', { v1: i + 1 })}
                       onClick={() => setPhotos((list) => list.filter((_, j) => j !== i))}
-                      className="absolute top-1 right-1 grid size-7 place-items-center rounded-full bg-ink-950/60 text-white"
+                      className="absolute top-1 right-1 grid size-11 place-items-center rounded-full bg-ink-950/60 text-white"
                     >
                       <X size={15} strokeWidth={2} />
                     </button>

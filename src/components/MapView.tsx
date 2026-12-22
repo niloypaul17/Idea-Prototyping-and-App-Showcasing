@@ -142,11 +142,11 @@ export function MapView({
             ]}
             pathOptions={{ color: '#0b6b66', weight: 4, dashArray: '2 10', lineCap: 'round' }}
           />
-          <Marker position={[route.to.lat, route.to.lng]} icon={endIcon} />
+          <Marker position={[route.to.lat, route.to.lng]} icon={endIcon} title={t('Your stop')} />
         </>
       )}
-      {exact && <Marker position={[exact.lat, exact.lng]} icon={pinIcon} />}
-      {pin && <Marker position={[pin.lat, pin.lng]} icon={pinIcon} />}
+      {exact && <Marker position={[exact.lat, exact.lng]} icon={pinIcon} title={t('Place')} />}
+      {pin && <Marker position={[pin.lat, pin.lng]} icon={pinIcon} title={t('Place')} />}
       {me && <Marker position={[me.lat, me.lng]} icon={meIcon} title={t('You')} />}
     </MapContainer>
   )

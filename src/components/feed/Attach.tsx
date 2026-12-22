@@ -13,7 +13,7 @@ import { t as tr } from '../../lib/i18n'
 export type Attached = { extras: Extras; tagged: Tagged[] }
 type Panel = '' | 'place' | 'tag' | 'event'
 const row = 'glass-lite flex min-h-11 w-full items-center gap-2 rounded-[12px] px-3 text-left text-[15px] text-ink-900'
-const chip = 'inline-flex min-h-9 items-center gap-1.5 rounded-[10px] bg-accent-tint px-2.5 text-[13px] font-medium text-accent-strong'
+const chip = 'inline-flex min-h-9 items-center gap-1.5 rounded-[10px] bg-accent-tint px-2.5 text-sm font-medium text-accent-strong'
 
 export function Attach({ value, onChange }: { value: Attached; onChange: (v: Attached) => void }) {
   const [panel, setPanel] = useState<Panel>('')
@@ -64,7 +64,7 @@ function PlacePanel({ onPick }: { onPick: (name: string) => void }) {
       </div>
       {q.trim() && <button type="button" className={row} onClick={() => onPick(q.trim())}>{tr('Use "')}{q.trim()}&quot;</button>}
       {found?.map((f) => <button key={f} type="button" className={row} onClick={() => onPick(f)}><MapPin size={16} aria-hidden /> {f}</button>)}
-      <p className="text-[12px] text-ink-500">{tr('Search by OpenStreetMap Nominatim')}</p>
+      <p className="text-xs text-ink-500">{tr('Search by OpenStreetMap Nominatim')}</p>
     </div>
   )
 }
@@ -106,7 +106,7 @@ function EventPanel({ onPick }: { onPick: (e: NonNullable<Extras['event']>) => v
     <div className="space-y-1.5">
       <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={tr('Kind of event')}>
         {kinds.map(([k, label, Icon]) => (
-          <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={`flex h-10 items-center justify-center gap-1.5 rounded-[10px] text-sm ${kind === k ? 'bg-accent-tint font-medium text-accent-strong' : 'text-ink-700'}`}>
+          <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={`flex h-11 items-center justify-center gap-1.5 rounded-[10px] text-sm ${kind === k ? 'bg-accent-tint font-medium text-accent-strong' : 'text-ink-700'}`}>
             <Icon size={15} aria-hidden /> {label}
           </button>
         ))}

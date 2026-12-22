@@ -140,12 +140,12 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
             <div className="mt-2 rounded-[12px] bg-accent-tint p-3 text-sm leading-5 text-ink-900">
               {tr('Women-only matches you only with women, and men never see your trip. Are you a woman? This stays private and is used only for this.')}
               <div className="mt-2 flex gap-2">
-                <Button className="h-9! px-3! text-sm!" onClick={iAmAWoman}>
+                <Button className="h-11! px-3! text-sm!" onClick={iAmAWoman}>
                   {tr('Yes, I’m a woman')}
                 </Button>
                 <Button
                   kind="quiet"
-                  className="h-9! px-3! text-sm!"
+                  className="h-11! px-3! text-sm!"
                   onClick={() => setConfirmWoman(false)}
                 >
                   {tr('Not now')}
@@ -168,7 +168,7 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
                       <p className="truncate text-[15px] font-medium text-ink-950">
                         {t.full_name ?? t.first_name}
                         {t.link_status === 'accepted' && (
-                          <span className="ml-2 rounded-md bg-accent-tint px-2 py-0.5 text-[12px] font-semibold text-accent-strong">
+                          <span className="ml-2 rounded-md bg-accent-tint px-2 py-0.5 text-xs font-semibold text-accent-strong">
                             {tr('Route Twin')}
                           </span>
                         )}
@@ -186,7 +186,7 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
                     {t.link_status === null && (
                       <Button
                         kind="secondary"
-                        className="h-9! w-full text-sm!"
+                        className="h-11! w-full text-sm!"
                         onClick={() => ask(t)}
                       >
                         {tr('Go together?')}
@@ -199,12 +199,12 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
                     )}
                     {t.link_status === 'asked' && !t.i_asked && (
                       <div className="grid grid-cols-2 gap-2">
-                        <Button className="h-9! text-sm!" onClick={() => answer(t, true)}>
+                        <Button className="h-11! text-sm!" onClick={() => answer(t, true)}>
                           {tr('Yes, let’s go')}
                         </Button>
                         <Button
                           kind="quiet"
-                          className="h-9! text-sm!"
+                          className="h-11! text-sm!"
                           onClick={() => answer(t, false)}
                         >
                           {tr('No, thanks')}
@@ -246,7 +246,7 @@ function Switch({
       aria-checked={on}
       aria-label={label}
       onClick={() => onChange(!on)}
-      className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-accent ring-1 ring-ink-950/60' : 'bg-ink-300/60'}`}
+      className={`relative h-11 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-accent ring-1 ring-ink-950/60' : 'bg-ink-300/60'}`}
     >
       <span
         className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : ''}`}

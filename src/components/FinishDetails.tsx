@@ -28,7 +28,7 @@ export function FinishDetails() {
         type="button"
         aria-label={t('Later')}
         title={t('Later')}
-        className="grid size-9 shrink-0 place-items-center rounded-full text-ink-500 hover:bg-ink-100/60"
+        className="grid size-11 shrink-0 place-items-center rounded-full text-ink-500 hover:bg-ink-100/60"
         onClick={() => {
           localStorage.setItem(SNOOZE, String(Date.now() + 7 * 86400e3))
           setHidden(true)

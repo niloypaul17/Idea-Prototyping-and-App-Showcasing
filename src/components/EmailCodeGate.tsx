@@ -48,7 +48,7 @@ export function EmailCodeGate() {
           onClick={cancel}
           aria-label={t('Cancel and sign out')}
           title={t('Cancel and sign out')}
-          className="absolute top-3 right-3 grid size-9 place-items-center rounded-full text-ink-500 transition-colors hover:bg-ink-900/6 hover:text-ink-950"
+          className="absolute top-3 right-3 grid size-11 place-items-center rounded-full text-ink-500 transition-colors hover:bg-ink-900/6 hover:text-ink-950"
         >
           <X size={20} strokeWidth={1.8} />
         </button>
@@ -58,7 +58,7 @@ export function EmailCodeGate() {
         <h1 className="mt-4 text-center text-[22px] font-semibold leading-7 tracking-tight text-ink-950">
           {t('Confirm your email')}
         </h1>
-        <p className="mt-2 text-center text-[15px] leading-6 text-ink-700">
+        <p className="mt-2 text-center text-base leading-6 text-ink-700">
           {t('We sent a 6-digit code to')} <span className="font-medium text-ink-950">{email}</span>{t('. It works for 5 minutes.')}
         </p>
         {error && <Notice>{error}</Notice>}

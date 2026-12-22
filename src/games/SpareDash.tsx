@@ -65,7 +65,7 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
           )}
         </svg>
         <span
-          className="absolute flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-ink-950 text-paper shadow-md"
+          className="absolute flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-ink-900 text-paper shadow-md"
           style={{ left: `${cell(0)}%`, top: `${cell(0)}%` }}
           aria-label={tr('Bus stop, you start and end here')}
         >

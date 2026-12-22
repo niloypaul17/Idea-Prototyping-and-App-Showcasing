@@ -93,7 +93,7 @@ export default function ArcadeGame() {
           ) : (
             <div className="h-28" style={{ background: t.accent }} />
           )}
-          <Link to="/games" aria-label={tr('Back to games')} className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white">
+          <Link to="/games" aria-label={tr('Back to games')} className="absolute left-3 top-3 flex h-11 w-9 items-center justify-center rounded-full bg-black/55 text-white">
             <ArrowLeft size={18} />
           </Link>
         </div>
@@ -142,7 +142,7 @@ export default function ArcadeGame() {
           </div>
 
           {g.dl_file && (
-            <p className="flex items-start gap-2 text-[13px] opacity-90">
+            <p className="flex items-start gap-2 text-sm opacity-90">
               {g.scan_status === 'clean' ? <ShieldCheck size={16} className="mt-0.5 shrink-0" aria-hidden /> : <ShieldAlert size={16} className="mt-0.5 shrink-0" aria-hidden />}
               {g.scan_status === 'clean' && tr('Scanned: no threats found. Still, only run files from people you trust.')}
               {g.scan_status === 'none' && tr('Not virus-scanned. Only run files from people you trust, and keep your antivirus on.')}
@@ -157,7 +157,7 @@ export default function ArcadeGame() {
 
           <div className="grid gap-5 md:grid-cols-[1fr_260px]">
             <div className="space-y-4">
-              {g.description && <p className="whitespace-pre-line break-words text-[15px] leading-6">{tr(g.description)}</p>}
+              {g.description && <p className="whitespace-pre-line break-words text-base leading-6">{tr(g.description)}</p>}
               {g.shots.length > 0 && (
                 <div className="grid grid-cols-2 gap-2">
                   {g.shots.map((s) => (
@@ -166,7 +166,7 @@ export default function ArcadeGame() {
                 </div>
               )}
             </div>
-            <aside className="space-y-3 rounded-[12px] p-3 text-[13px]" style={{ background: 'rgba(127,127,127,0.12)' }}>
+            <aside className="space-y-3 rounded-[12px] p-3 text-sm" style={{ background: 'rgba(127,127,127,0.12)' }}>
               <p>{tr('By')} <span className="font-semibold">{owner}</span></p>
               <p>{tr('Version')} {g.version} · {g.genre}</p>
               <p>{g.plays} {g.plays === 1 ? tr('player') : tr('players')}{r ? tr(' · {r} of 5 ({rating_count})', { r, rating_count: g.rating_count }) : ''}</p>

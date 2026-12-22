@@ -1,12 +1,12 @@
 // Posts with one hashtag (/tag/:tag). Only posts I may see, the same rule as the feed.
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Hash } from 'lucide-react'
 import { useSession } from '../hooks/useSession'
 import { extrasReady, loadFeed, type FeedRow } from '../lib/feed'
 import { errorText } from '../lib/supabase'
 import { PostCard } from '../components/feed/PostCard'
-import { EmptyState, Notice, Spinner } from '../components/ui'
+import { EmptyState, Notice, PageHeader, Spinner } from '../components/ui'
 import { t } from '../lib/i18n'
 
 export default function Tag() {
@@ -25,7 +25,9 @@ export default function Tag() {
   return (
     <div className="page space-y-3 px-4 pb-10 pt-4">
       <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 text-sm text-ink-700"><ArrowLeft size={16} aria-hidden /> {t('Home')}</Link>
-      <h1 className="text-[22px] font-semibold text-ink-950">#{tag}</h1>
+      <div className="-mx-4">
+        <PageHeader title={`#${tag}`} icon={Hash} />
+      </div>
       {error && <Notice>{error}</Notice>}
       {rows === null ? <Spinner label={t('Loading posts')} rows={2} /> : rows.length === 0 && !error ? <EmptyState title={t('No posts yet')}>{t('Nothing with this hashtag that you can see.')}</EmptyState> : <div className="pc-cols space-y-3">{rows.map((r) => <PostCard key={r.id} post={r} me={session?.user.id ?? ''} onGone={(x) => setRows((l) => (l ?? []).filter((y) => y.id !== x))} />)}</div>}
     </div>

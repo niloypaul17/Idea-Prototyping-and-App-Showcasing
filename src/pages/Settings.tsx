@@ -133,7 +133,7 @@ export default function Settings() {
 
         {/* far from Sign out, behind its own confirm step, so nobody deletes by mistake */}
         <section className="mt-12 rounded-[18px] border border-urgent/25 p-4">
-          <h2 className="flex items-center gap-2 text-[13px] font-semibold text-urgent">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-urgent">
             <TriangleAlert size={15} strokeWidth={2} aria-hidden /> {tr('Danger zone')}
           </h2>
           <p className="mt-1 text-xs leading-4 text-ink-700">{tr('Deleting your account removes everything and can\'t be undone. You can download a copy of your data first.')}</p>
@@ -151,7 +151,7 @@ export default function Settings() {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mb-6 break-inside-avoid">
-      <h2 className="mb-2 px-1 text-[13px] font-medium text-ink-500">{tr(title)}</h2>
+      <h2 className="mb-2 px-1 text-sm font-medium text-ink-500">{tr(title)}</h2>
       {children}
     </section>
   )
@@ -249,7 +249,7 @@ function BlockedPeople() {
         <div key={p.id} className="flex items-center gap-3 px-4 py-2.5">
           <Avatar name={p.full_name} size={32} />
           <span className="min-w-0 flex-1 truncate text-sm text-ink-900">{p.full_name}</span>
-          <Button kind="secondary" className="h-9! px-3! text-sm!" busy={busy === p.id} onClick={() => unblock(p.id)}>
+          <Button kind="secondary" className="h-11! px-3! text-sm!" busy={busy === p.id} onClick={() => unblock(p.id)}>
             {tr('Unblock')}
           </Button>
         </div>

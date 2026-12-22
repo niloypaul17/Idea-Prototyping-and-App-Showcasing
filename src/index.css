@@ -10,6 +10,12 @@
   --font-sans: 'Inter Tight Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
+  /* Read by every age: nothing under 13px, help texts 15px, body text 16px */
+  --text-xs: 13px;
+  --text-xs--line-height: 18px;
+  --text-sm: 15px;
+  --text-sm--line-height: 21px;
+
   /* Light palette, from rickshaw painting (owner, 23 Dec): warm cream page, peacock teal, marigold, coral red, leaf green.
      Teal is the main colour; the bright ones are fills (badges, waves, section colours below), never body text. */
   --color-ink-950: #12211f; /* midnight black */
@@ -736,27 +742,6 @@ html.theme-ink::view-transition-new(root) {
   opacity: 0;
   pointer-events: none;
 }
-.notfound-badge {
-  display: grid;
-  place-items: center;
-  width: 88px;
-  height: 88px;
-  border-radius: 28px;
-  color: var(--color-accent-strong);
-  background: var(--color-accent-tint);
-  animation: notfound-turn 6s ease-in-out infinite;
-}
-@keyframes notfound-turn {
-  50% {
-    transform: rotate(-12deg) translateY(-4px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .notfound-badge {
-    animation: none;
-  }
-}
-
 /* native date field: same height as the others on iPhone */
 .date-input {
   -webkit-appearance: none;
@@ -1399,5 +1384,142 @@ html.own-pull body {
 /* its hint in a readable grey (the kit's own is paler) */
 .desk-bar [data-glass-host] .whitespace-pre,
 .search-over [data-glass-host] .whitespace-pre {
+  color: var(--color-ink-700);
+}
+
+/* The top of every page (ui.tsx PageHeader): title, badge and main button over a small wave in the section's colour */
+.page-head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  overflow: hidden;
+  margin: 12px 16px 16px;
+  padding: 14px 16px 30px;
+  border-radius: 24px;
+  color: #fff;
+  background: radial-gradient(120% 160% at 100% 0%, #11857b, #07433f 62%);
+  box-shadow: 0 14px 26px -20px rgb(7 67 63 / 0.9);
+}
+html[data-theme='dark'] .page-head {
+  background: radial-gradient(120% 160% at 100% 0%, #24469a, #13265a 62%);
+  box-shadow: none;
+}
+.page-head .petal-badge {
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.28));
+}
+.page-title {
+  min-width: 0;
+  flex: 1 1 120px;
+}
+.page-title h1 {
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.page-title p {
+  margin-top: 1px;
+  font-size: 15px;
+  line-height: 20px;
+  text-wrap: pretty;
+}
+.page-waves {
+  position: absolute;
+  inset: auto -2% -4px;
+  width: 104%;
+  height: 34px;
+  overflow: visible;
+}
+.page-waves path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.page-wave-one {
+  stroke: var(--sec, #35b3a5);
+  stroke-width: 22px;
+  transform: translateY(8px);
+}
+.page-head:is(.sec-home, .sec-events) .page-wave-one {
+  stroke: #35b3a5; /* their own teal is the colour behind it */
+}
+.page-wave-two {
+  stroke: #ffb52e;
+  stroke-width: 6px;
+  transform: translateY(20px);
+}
+.page-head:is(.sec-games, .sec-points) .page-wave-two {
+  stroke: #ef5b41;
+}
+.page-wave-thread {
+  stroke: #fff0c9;
+  stroke-width: 2px;
+  stroke-dasharray: 1 7;
+  stroke-linecap: round;
+  transform: translateY(8px);
+}
+/* the one main button of a page: marigold, in light and dark */
+.page-action {
+  position: relative;
+}
+html .page-head .page-action :is(a, button):is(a, button, .x) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  min-width: 44px;
+  padding-inline: 14px;
+  border-color: transparent;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #2b1a00;
+  background: #ffbf3f;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+@media (min-width: 768px) {
+  .page-head {
+    margin: 4px 24px 20px;
+    padding: 20px 26px 38px;
+    gap: 10px 20px;
+  }
+  .page-head .petal-badge {
+    width: 68px;
+    height: 68px;
+  }
+  .page-title h1 {
+    font-size: 30px;
+    line-height: 38px;
+  }
+  .page-title p {
+    font-size: 16px;
+    line-height: 22px;
+  }
+}
+html .page-head .page-action :is(a, button)[aria-label] {
+  padding: 0; /* an icon alone */
+}
+html .page-head .page-action :is(a, button):not(.btn-primary):not(.x) {
+  color: #fff;
+  background: rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+}
+.page-action svg {
+  width: 20px;
+  height: 20px;
+}
+/* the chosen one of a few (filters, segments): one look everywhere, the main colour (dark mode: gold, above) */
+html:not([data-theme='dark']) .bg-ink-900.text-paper {
+  background: var(--color-brand);
+  color: #fff;
+}
+/* the words of the glass tabs that are not chosen: the kit's grey is a little too pale on cream */
+.text-neutral-500 {
   color: var(--color-ink-700);
 }

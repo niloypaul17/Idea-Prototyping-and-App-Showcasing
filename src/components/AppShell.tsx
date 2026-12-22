@@ -56,7 +56,7 @@ export function AppShell() {
         {wide && <SideNav />}
         {!inChat && <TopBar onMenu={() => setMenu(true)} />}
         <main
-          className={`ai-bounce-me mx-auto w-full md:flex-1 md:pb-0 ${
+          className={`ai-bounce-me mx-auto w-full md:min-w-0 md:flex-1 md:pb-0 ${
             inChat ? 'md:mx-0 md:max-w-none' : 'max-w-[480px] pb-[calc(92px+env(safe-area-inset-bottom))] sm:max-w-[640px] md:max-w-none md:overflow-x-clip' // tablets and PCs use the whole width beside the side bar
           }`}
         >
@@ -124,7 +124,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
 
 // Phones: a floating rounded glass bar at the bottom with six buttons: Home, Help (asking and helping),
 // Games, Tours, Jobs and More (a small pop-up). The selected tab turns green and its icon fills in.
-// Always small, icons only (owner, 16 Dec); each button keeps its name for screen readers.
+// Every icon has its word under it, so nobody has to guess (plan of 23 Dec; before that it was icons only).
 function BottomNav() {
   const [more, setMore] = useState(false)
   const where = useLocation().pathname
@@ -132,13 +132,13 @@ function BottomNav() {
   const current = tabFor(useLocation().pathname)
   // where the glass blob sits: the open section; To-let and the open More pop-up are under "More"
   const at = more || current === TO_LET ? MAIN_ROWS.length : MAIN_ROWS.findIndex((r) => r.to === current)
-  const item = 'flex h-full w-full flex-col items-center justify-center text-[12px] transition-colors'
+  const item = 'flex h-full w-full flex-col items-center justify-center gap-px text-[13px] leading-4 transition-colors'
   return (
     <nav
-      className="app-bottom-nav ai-bounce-me fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-[1000] mx-auto w-[calc(100%-24px)] max-w-[330px] md:hidden"
+      className="app-bottom-nav ai-bounce-me fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-[1000] mx-auto w-[calc(100%-24px)] max-w-[380px] md:hidden"
       aria-label={t('Main')}
     >
-      <ul className="glass grid h-12 grid-cols-6 rounded-[22px]">
+      <ul className="glass grid h-14 grid-cols-6 rounded-[22px]">
         {MAIN_ROWS.map(({ to, label: text, icon: Icon }) => {
           const on = current === to
           return (
@@ -146,11 +146,11 @@ function BottomNav() {
               <NavLink
                 to={to}
                 end={to === '/'}
-                aria-label={t(text)}
                 onClick={() => to === where && to === '/' && refreshHome()}
                 className={`${item} ${on ? 'font-semibold text-accent-strong' : 'font-medium text-ink-700 hover:text-ink-950'}`}
               >
-                <Icon size={24} strokeWidth={on ? 2 : 1.5} fill={on ? 'currentColor' : 'none'} fillOpacity={0.18} />
+                <Icon size={22} strokeWidth={on ? 2 : 1.6} fill={on ? 'currentColor' : 'none'} fillOpacity={0.18} aria-hidden />
+                {t(text)}
               </NavLink>
             </li>
           )
@@ -160,11 +160,11 @@ function BottomNav() {
             type="button"
             onClick={() => setMore((o) => !o)}
             data-more
-            aria-label={t('More')}
             aria-expanded={more}
             className={`${item} font-medium text-ink-700 hover:text-ink-950`}
           >
-            <Menu size={24} strokeWidth={more ? 2 : 1.5} />
+            <Menu size={22} strokeWidth={more ? 2 : 1.6} aria-hidden />
+            {t('More')}
           </button>
           {more && <MorePop onClose={() => setMore(false)} />}
         </li>

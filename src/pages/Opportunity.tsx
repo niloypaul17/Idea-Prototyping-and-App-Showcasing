@@ -106,9 +106,9 @@ export default function Opportunity() {
 
   const isPoster = l.poster_id === me
   const facts = [
-    l.kind === 'to_let' && l.for_whom ? `For ${FOR_WHOM[l.for_whom].toLowerCase()}` : null,
-    l.work_mode ? WORK_MODES[l.work_mode] : null,
-    l.field ? FIELDS[l.field] : null,
+    l.kind === 'to_let' && l.for_whom ? t(`For ${FOR_WHOM[l.for_whom].toLowerCase()}`) : null,
+    l.work_mode ? t(WORK_MODES[l.work_mode]) : null,
+    l.field ? t(FIELDS[l.field]) : null,
   ].filter(Boolean)
 
   return (
@@ -116,7 +116,7 @@ export default function Opportunity() {
       <div className="mb-3 flex items-center justify-between">
         <button
           onClick={() => navigate(-1)}
-          className="inline-flex h-9 items-center gap-1.5 rounded-[10px] px-2 text-sm text-ink-700 hover:bg-ink-100"
+          className="inline-flex h-11 items-center gap-1.5 rounded-[10px] px-2 text-sm text-ink-700 hover:bg-ink-100"
         >
           <ArrowLeft size={17} strokeWidth={1.75} /> {t('Back')}
         </button>
@@ -124,7 +124,7 @@ export default function Opportunity() {
       </div>
 
       <Card className="p-5">
-        <p className="flex items-center gap-2 text-[13px] text-ink-500">
+        <p className="flex items-center gap-2 text-sm text-ink-500">
           {l.org}
           {l.is_demo && <span className="opp-demo">{t('Demo')}</span>}
         </p>
@@ -132,7 +132,7 @@ export default function Opportunity() {
           {l.title}
         </h1>
         <p className="mt-2 text-[17px] font-semibold text-accent-strong">{priceLine(l)}</p>
-        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-ink-700">
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-ink-700">
           <span className="inline-flex items-center gap-1.5">
             <MapPin size={15} strokeWidth={1.75} className="text-ink-500" /> {l.area || t('Not given')}
           </span>
@@ -154,7 +154,7 @@ export default function Opportunity() {
         )}
         {l.kind === 'to_let' && (l.photos?.length ?? 0) > 0 && <Gallery photos={l.photos ?? []} />}
         {l.details && (
-          <p className="mt-4 text-[15px] leading-6 whitespace-pre-line text-ink-900">{l.details}</p>
+          <p className="mt-4 text-base leading-6 whitespace-pre-line text-ink-900">{l.details}</p>
         )}
         <p className="mt-4 text-xs text-ink-500">{t('Posted')} {timeAgo(l.created_at)}</p>
       </Card>
@@ -388,8 +388,8 @@ function MyApplication({
         </>
       ) : (
         <>
-          <p className="text-[13px] text-ink-500">{t('Your application ·')} {timeAgo(app.created_at)}</p>
-          <p className="mt-1 text-[17px] font-semibold text-ink-950">{STATUS_LABEL[app.status]}</p>
+          <p className="text-sm text-ink-500">{t('Your application ·')} {timeAgo(app.created_at)}</p>
+          <p className="mt-1 text-[17px] font-semibold text-ink-950">{t(STATUS_LABEL[app.status])}</p>
           {app.note && <p className="mt-2 text-sm leading-5 text-ink-700">“{t(app.note)}”</p>}
         </>
       )}
@@ -479,13 +479,13 @@ function PosterPanel({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-medium text-ink-950">{a.name}</p>
                   <p className="text-xs text-ink-500">
-                    {STATUS_LABEL[a.status]} · {timeAgo(a.created_at)}
+                    {t(STATUS_LABEL[a.status])} · {timeAgo(a.created_at)}
                   </p>
                 </div>
                 {a.cv_path && (
                   <button
                     onClick={() => openCv(a)}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-accent-tint px-3 text-[13px] font-medium text-accent-strong"
+                    className="inline-flex h-11 items-center gap-1.5 rounded-[10px] bg-accent-tint px-3 text-sm font-medium text-accent-strong"
                   >
                     <FileText size={15} strokeWidth={1.75} /> {t('CV')}
                   </button>
@@ -499,7 +499,7 @@ function PosterPanel({
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <Button
                   kind="secondary"
-                  className="h-10!"
+                  className="h-11!"
                   disabled={a.status === 'shortlisted'}
                   onClick={() => setStatus(a, 'shortlisted')}
                 >
@@ -507,7 +507,7 @@ function PosterPanel({
                 </Button>
                 <Button
                   kind="quiet"
-                  className="h-10!"
+                  className="h-11!"
                   disabled={a.status === 'declined'}
                   onClick={() => setStatus(a, 'declined')}
                 >
@@ -538,7 +538,7 @@ function ApplicantChat({ a, me, open }: { a: Applicant; me: string; open: boolea
   return (
     <div className="mt-2">
       {!show && a.note && <p className="text-sm leading-5 text-ink-700">“{t(a.note)}”</p>}
-      <Button kind="secondary" className="mt-2 h-10! w-full" onClick={() => setShow((v) => !v)} aria-expanded={show}>
+      <Button kind="secondary" className="mt-2 h-11! w-full" onClick={() => setShow((v) => !v)} aria-expanded={show}>
         {show ? t('Hide chat') : t('Chat with {name}', { name: a.name })}
       </Button>
       {show && (
@@ -628,7 +628,7 @@ function PhotoManager({ listing, reload }: { listing: Listing; reload: () => voi
               aria-label={t('Delete photo {v1}', { v1: i + 1 })}
               disabled={busy}
               onClick={() => void run(() => removePhoto(listing, p))}
-              className="absolute top-1 right-1 grid size-7 place-items-center rounded-full bg-ink-950/60 text-white"
+              className="absolute top-1 right-1 grid size-11 place-items-center rounded-full bg-ink-950/60 text-white"
             >
               <X size={15} strokeWidth={2} />
             </button>

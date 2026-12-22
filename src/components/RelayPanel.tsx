@@ -130,8 +130,7 @@ export function RelayPanel({
           {t('Relay Chain')}
         </p>
         <p className="mt-1 text-sm leading-5 text-ink-700">
-          {t('From')} <b className="font-medium text-ink-950">{post.place_label || t('the pickup')}</b> {t('to')}{' '}
-          <b className="font-medium text-ink-950">{post.dest_label || t('the drop-off')}</b>{t(', carried by people already going part of the way. Every hand-over is a QR handshake.')}
+          {t('From {a} to {b}, carried by people already going part of the way. Every hand-over is a QR handshake.', { a: post.place_label || t('the pickup'), b: post.dest_label || t('the drop-off') })}
         </p>
 
         <ItemSummary post={post} />

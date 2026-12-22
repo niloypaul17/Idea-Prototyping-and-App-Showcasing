@@ -2,8 +2,8 @@
 // handshake and follow requests.
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { Lock, Search } from 'lucide-react'
-import { Avatar, Card, EmptyState } from '../components/ui'
+import { Lock, Search, Users } from 'lucide-react'
+import { Avatar, Card, EmptyState, PageHeader } from '../components/ui'
 import { PersonActions } from '../components/PersonActions'
 import { answerFollow, answerShake, peopleRequests, searchPeople, type Person, type Request } from '../lib/people'
 import { errorText } from '../lib/supabase'
@@ -36,9 +36,10 @@ export default function People() {
   }
 
   return (
-    <div className="page-wide px-4 pb-10 pt-4 md:px-6 md:pt-6">
-      <h1 className="text-[24px] font-semibold tracking-tight text-ink-950">{tr('People')}</h1>
-      <p className="mt-1 text-sm text-ink-700">{tr('Find someone to follow. You can shake hands only with people in your community.')}</p>
+    <div className="page-wide px-4 pb-10 md:px-6">
+      <div className="-mx-4 md:-mx-6">
+        <PageHeader title={tr('People')} subtitle={tr('Find someone to follow. You can shake hands only with people in your community.')} icon={Users} />
+      </div>
       <div className="relative mt-4">
         <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-500" aria-hidden />
         <label htmlFor="people-q" className="sr-only">{tr('Search people by name')}</label>
@@ -78,8 +79,8 @@ export default function People() {
                     <span className="block truncate text-[15px] font-semibold text-ink-950">{r.full_name}</span>
                     <span className="block text-xs text-ink-700">{r.kind === 'handshake' ? tr('Wants to shake hands') : tr('Wants to follow you')}</span>
                   </Link>
-                  <button type="button" onClick={() => void answer(r, true)} className="btn-primary h-10 px-3 text-sm">{tr('Accept')}</button>
-                  <button type="button" onClick={() => void answer(r, false)} className="btn-glass h-10 px-3 text-sm">{tr('Decline')}</button>
+                  <button type="button" onClick={() => void answer(r, true)} className="btn-primary h-11 px-3 text-sm">{tr('Accept')}</button>
+                  <button type="button" onClick={() => void answer(r, false)} className="btn-glass h-11 px-3 text-sm">{tr('Decline')}</button>
                 </Card>
               </li>
             ))}

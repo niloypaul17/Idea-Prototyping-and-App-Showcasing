@@ -1,6 +1,6 @@
 // Contact: a form saved for the Haatmilao team (send_contact_message), plus email and phone.
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { useNavigate } from 'react-router'
 import { ArrowLeft, CheckCircle2, Mail, Phone } from 'lucide-react'
 import { useSession } from '../hooks/useSession'
 import { supabase, errorText } from '../lib/supabase'
@@ -8,7 +8,7 @@ import { checkEmail, checkName } from '../lib/validate'
 import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_LABEL } from '../lib/site'
 import { Backdrop } from '../components/Backdrop'
 import { Footer } from '../components/Footer'
-import { Button, Card, Notice } from '../components/ui'
+import { Button, Card, Notice, PageHeader } from '../components/ui'
 import { FormField, fieldInput, useTouched } from '../components/form'
 import { t } from '../lib/i18n'
 
@@ -21,6 +21,7 @@ const TOPICS = [
 ] as const
 
 export default function Contact() {
+  const navigate = useNavigate()
   const { session, profile } = useSession()
   const [name, setName] = useState(profile?.full_name ?? '')
   const [email, setEmail] = useState(session?.user.email ?? '')
@@ -60,18 +61,21 @@ export default function Contact() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))]">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col pt-[max(4px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))]">
       <Backdrop live={false} />
-      <header className="flex items-center gap-3">
-        <Link to={session ? '/settings' : '/welcome'} className="btn-glass size-11 rounded-full p-0 text-ink-700" aria-label={t('Back')}>
-          <ArrowLeft size={20} strokeWidth={1.5} />
-        </Link>
-        <h1 className="text-[22px] font-semibold tracking-tight text-ink-950">{t('Contact us')}</h1>
-      </header>
+      <PageHeader
+        title={t('Contact us')}
+        icon={Mail}
+        action={
+          <button type="button" onClick={() => navigate(session ? '/settings' : '/welcome')}>
+            <ArrowLeft size={18} aria-hidden /> {t('Back')}
+          </button>
+        }
+      />
 
-      <main className="mt-5 flex-1 space-y-4">
+      <main className="flex-1 space-y-4 px-4">
         <Card className="p-4">
-          <p className="text-[15px] leading-6 text-ink-700">
+          <p className="text-base leading-6 text-ink-700">
             {t('Questions, problems or ideas: we read every message and reply by email, usually within two days.')}
           </p>
           <div className="mt-3 flex flex-col gap-2 text-[15px]">

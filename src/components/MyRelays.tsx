@@ -38,7 +38,7 @@ export function MyRelays() {
   if (hops.length === 0) return null
   return (
     <section className="px-4 pb-3" aria-label={t('Relays for you')}>
-      <h2 className="mb-2 text-[13px] font-medium text-ink-500">{t('Relays for you')}</h2>
+      <h2 className="mb-2 text-sm font-medium text-ink-500">{t('Relays for you')}</h2>
       <ul className="space-y-2">
         {hops.map((h) => (
           <li key={h.hop_id}>

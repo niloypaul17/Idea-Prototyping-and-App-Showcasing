@@ -52,7 +52,7 @@ export function StreakCard() {
           {s.week.map((d, i) => (
             <li
               key={d.date}
-              className={`flex size-6 items-center justify-center rounded-full text-[12px] font-medium ${
+              className={`flex size-6 items-center justify-center rounded-full text-xs font-medium ${
                 d.active
                   ? 'bg-accent text-on-accent'
                   : d.isToday
@@ -96,7 +96,7 @@ function WeekRing({ count }: { count: number }) {
         <span className="text-[17px] font-semibold tabular-nums text-ink-950">
           {num(`${Math.min(count, WEEKLY_DAYS)}/${WEEKLY_DAYS}`)}
         </span>
-        <span className="mt-0.5 text-[12px] text-ink-500">{t('this week')}</span>
+        <span className="mt-0.5 text-xs text-ink-500">{t('this week')}</span>
       </span>
     </div>
   )
@@ -109,7 +109,7 @@ export function StreakChip({ className = '' }: { className?: string }) {
   return (
     <Link
       to="/wallet"
-      className={`flex h-8 items-center gap-1 rounded-[10px] bg-ink-100/70 px-2.5 text-[13px] font-semibold tabular-nums text-ink-950 ${className}`}
+      className={`flex h-11 items-center gap-1 rounded-[10px] bg-ink-100/70 px-2.5 text-sm font-semibold tabular-nums text-ink-950 ${className}`}
       aria-label={t('Streak: {streak} days in a row', { streak: s.streak })}
     >
       <Flame
@@ -150,13 +150,13 @@ export function StreakHistoryCard() {
 
       <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
         {[
-          ['Now', `${s.streak} ${s.streak === 1 ? 'day' : 'days'}`],
-          ['Best', `${h.best} ${h.best === 1 ? 'day' : 'days'}`],
-          ['Streak days', String(h.total)],
+          [t('Now'), `${num(s.streak)} ${s.streak === 1 ? t('day') : t('days')}`],
+          [t('Best'), `${num(h.best)} ${h.best === 1 ? t('day') : t('days')}`],
+          [t('Streak days'), num(h.total)],
         ].map(([k, v]) => (
           <div key={k} className="rounded-[12px] bg-ink-100/60 px-2 py-2">
             <dd className="text-[17px] font-semibold tabular-nums text-ink-950">{v}</dd>
-            <dt className="text-[12px] text-ink-500">{k}</dt>
+            <dt className="text-xs text-ink-500">{k}</dt>
           </div>
         ))}
       </dl>
@@ -171,7 +171,7 @@ export function StreakHistoryCard() {
           {dayLetters().map((d, i) => (
             <span
               key={i}
-              className="flex h-4 w-3 items-center text-[12px] font-medium leading-none text-ink-500"
+              className="flex h-4 w-3 items-center text-xs font-medium leading-none text-ink-500"
             >
               {i % 2 === 0 ? d : ''}
             </span>
@@ -184,7 +184,7 @@ export function StreakHistoryCard() {
               title={`${new Date(`${d.date}T00:00:00`).toLocaleDateString(locale(), {
                 day: 'numeric',
                 month: 'short',
-              })}${d.helped ? ': helped or played' : ''}`}
+              })}${d.helped ? `: ${t('helped or played')}` : ''}`}
               className={`size-4 rounded-[4px] ${
                 d.helped
                   ? 'bg-accent ring-1 ring-ink-950/60'
@@ -199,7 +199,7 @@ export function StreakHistoryCard() {
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-center gap-3 text-[12px] text-ink-500">
+      <div className="mt-3 flex items-center justify-center gap-3 text-xs text-ink-500">
         <span className="flex items-center gap-1">
           <span className="size-2.5 rounded-[3px] bg-accent ring-1 ring-ink-950/60" /> {t('Helped or won a game')}
         </span>

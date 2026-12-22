@@ -2,6 +2,8 @@
 // carried, applications I sent). Pure function, so it is unit-tested (tests/history.test.ts).
 // No imports on purpose: Node runs the tests on this file directly.
 
+import { num, t } from './i18n.ts'
+
 export type HistoryPost = {
   id: string
   title: string
@@ -42,7 +44,7 @@ export type HistoryItem = {
   to: string // where tapping it goes
 }
 
-const POST_STATUS = { open: 'Open', matched: 'In progress', done: 'Done', cancelled: 'Cancelled' }
+const POST_STATUS = { open: 'Still open', matched: 'In progress', done: 'Done', cancelled: 'Cancelled' }
 const HOP_STATUS = {
   asked: 'Asked to carry',
   accepted: 'Accepted',
@@ -76,7 +78,7 @@ export function buildHistory(
       key: `post-${p.id}`,
       kind,
       title: p.title,
-      status: POST_STATUS[p.status],
+      status: t(POST_STATUS[p.status]),
       at: p.done_at ?? p.matched_at ?? p.created_at,
       to: `/post/${p.id}`,
     })
@@ -85,8 +87,8 @@ export function buildHistory(
     items.push({
       key: `hop-${h.id}`,
       kind: 'carried',
-      title: `Relay leg ${h.hop_no} to ${h.drop_label}`,
-      status: `${HOP_STATUS[h.status]} · ${h.credits} Shabash points`,
+      title: t('Relay leg {n} to {place}', { n: h.hop_no, place: h.drop_label }),
+      status: `${t(HOP_STATUS[h.status])} · ${num(h.credits)} ${t('Shabash points')}`,
       at: h.delivered_at ?? h.pickup_at,
       to: `/post/${h.post_id}`,
     })
@@ -95,8 +97,8 @@ export function buildHistory(
     items.push({
       key: `app-${a.id}`,
       kind: 'applied',
-      title: a.listing?.title ?? 'A listing that was removed',
-      status: APP_STATUS[a.status],
+      title: a.listing?.title ?? t('A listing that was removed'),
+      status: t(APP_STATUS[a.status]),
       at: a.created_at,
       to: `/opportunities/${a.listing_id}`,
     })

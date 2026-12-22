@@ -1,4 +1,9 @@
 import {
+  Activity,
+  Clock3,
+  Dices,
+  Route,
+  Users,
   Bot,
   Building2,
   BriefcaseBusiness,
@@ -15,6 +20,7 @@ import {
   ShieldCheck,
   User,
   Wallet,
+  type LucideIcon,
 } from 'lucide-react'
 
 export type NavRow = { to: string; label: string; icon: typeof House; sec?: string } // sec: the section's colour class (index.css)
@@ -85,24 +91,33 @@ export function tabFor(path: string): string | null {
   if (path === '/') return '/'
   if (/^\/(nearby|new|post|scan|spare|route|active)(\/|$)/.test(path)) return '/nearby'
   if (/^\/games(\/|$)/.test(path)) return '/games'
-  if (/^\/tours(\/|$)/.test(path)) return '/tours'
+  if (/^\/(tours|tickets|stay)(\/|$)/.test(path)) return '/tours'
   if (/^\/opportunities(\/|$)/.test(path)) return '/opportunities'
   if (/^\/to-let(\/|$)/.test(path)) return TO_LET
   return null
 }
 
 // Sub-tabs inside a bottom-bar section, so one tab holds everything of its kind (see SectionTabs.tsx).
-export const SECTION_TABS: Record<string, { to: string; label: string }[]> = {
+export const SECTION_TABS: Record<string, { to: string; label: string; icon: LucideIcon }[]> = {
   '/nearby': [
-    { to: '/nearby', label: 'Help' },
-    { to: '/new', label: 'Ask' },
-    { to: '/route', label: 'My way' },
-    { to: '/spare', label: 'Spare minutes' },
-    { to: '/scan', label: 'Quick scan' },
-    { to: '/active', label: 'Active now' },
+    { to: '/nearby', label: 'Help', icon: HeartHandshake },
+    { to: '/new', label: 'Ask', icon: PenLine },
+    { to: '/route', label: 'My way', icon: Route },
+    { to: '/spare', label: 'Spare minutes', icon: Clock3 },
+    { to: '/scan', label: 'Quick scan', icon: ScanLine },
+    { to: '/active', label: 'Active now', icon: Activity },
   ],
   '/games': [
-    { to: '/games', label: 'Games' },
-    { to: '/games/daily', label: 'Daily games' },
+    { to: '/games', label: 'Games', icon: Gamepad2 },
+    { to: '/games/daily', label: 'Daily games', icon: Dices },
   ],
+}
+
+/** The icon and the section colour of a page, for its header (ui.tsx PageHeader) and the section's tabs. */
+export function placeOf(path: string): { icon: LucideIcon; sec: string } {
+  const tab = tabFor(path)
+  const part = PARTS.find((p) => p.to === tab)
+  const rows = [...Object.values(SECTION_TABS).flat(), ...PARTS, ...MORE_GROUPS.flatMap((g) => g.rows)]
+  const row = rows.filter((r) => path === r.to || path.startsWith(r.to + '/')).sort((a, b) => b.to.length - a.to.length)[0] as NavRow | undefined
+  return { icon: row?.icon ?? part?.icon ?? Users, sec: part?.sec ?? row?.sec ?? (path === '/wallet' ? 'sec-points' : 'sec-home') }
 }

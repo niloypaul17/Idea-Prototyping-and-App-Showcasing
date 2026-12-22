@@ -144,7 +144,7 @@ export function RegistrationForm({
 
           {lockedEmail && (
             <div>
-              <span className="mb-1.5 block text-[13px] font-medium text-ink-700">{t('Email')}</span>
+              <span className="mb-1.5 block text-sm font-medium text-ink-700">{t('Email')}</span>
               <div className={`${fieldInput} flex items-center text-ink-500`}>{lockedEmail}</div>
             </div>
           )}

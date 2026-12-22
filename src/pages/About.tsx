@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Info } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { Card } from '../components/ui'
+import { Card, PageHeader } from '../components/ui'
 import { Backdrop } from '../components/Backdrop'
 import { SdgWheel } from '../components/SdgWheel'
 import { Footer } from '../components/Footer'
-import { t } from '../lib/i18n'
+import { locale, num, t } from '../lib/i18n'
 
 interface Impact {
   helps_done: number
@@ -52,52 +52,49 @@ export default function About() {
   return (
     <div className="mx-auto min-h-dvh w-full max-w-[480px] pb-12 md:max-w-[720px] md:pt-6">
       <Backdrop live={false} />
-      <header className="flex items-center gap-2 px-2 pt-3">
-        <button
-          onClick={() => navigate(-1)}
-          className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
-          aria-label={t('Back')}
-        >
-          <ArrowLeft size={20} strokeWidth={1.5} />
-        </button>
-      </header>
+      <PageHeader
+        title={t('A community app, built on handshakes')}
+        icon={Info}
+        action={
+          <button type="button" onClick={() => navigate(-1)}>
+            <ArrowLeft size={18} aria-hidden /> {t('Back')}
+          </button>
+        }
+      />
       <main className="rise-in space-y-8 px-4">
         <section>
-          <h1 className="text-[26px] font-semibold leading-8 tracking-tight text-ink-950">
-            {t('A community app, built on handshakes')}
-          </h1>
-          <p className="mt-2 text-[15px] leading-6 text-ink-700">
+          <p className="text-base leading-6 text-ink-700">
             {t('Haatmilao (হাত মেলাও, “shake hands”) brings the people of a campus, office or area together in one place: help each other, play and share games, plan tours, and find jobs, internships and rooms. Help is one part, and every help starts with a handshake.')}
           </p>
         </section>
 
         <section aria-label={t('Live impact')}>
-          <p className="mb-2 text-[13px] font-medium text-ink-700">{t('Help so far, live')}</p>
+          <p className="mb-2 text-sm font-medium text-ink-700">{t('Help so far, live')}</p>
           <div className="grid grid-cols-2 gap-2">
             {[
               ['Helps confirmed by QR', impact?.helps_done],
               ['Minutes of help', impact?.minutes_helped],
               ['Matched on the way', impact?.on_the_way_helps],
               ['Open right now', impact?.open_requests],
-              ['Saved vs paid help', impact ? `৳${money.toLocaleString('en-US')}` : undefined],
-              ['CO₂ avoided', impact ? `${co2} kg` : undefined],
+              ['Saved vs paid help', impact ? `৳${money.toLocaleString(locale())}` : undefined],
+              ['CO₂ avoided', impact ? `${co2} ${t('kg')}` : undefined],
             ].map(([k, v]) => (
               <Card key={k as string} className="px-4 py-3">
                 <p className="text-[22px] font-medium tabular-nums text-ink-950">
-                  {v ?? '–'}
+                  {v === undefined ? '–' : num(v as string | number)}
                 </p>
-                <p className="mt-0.5 text-xs text-ink-500">{k}</p>
+                <p className="mt-0.5 text-xs text-ink-500">{t(k as string)}</p>
               </Card>
             ))}
           </div>
           <p className="mt-2 text-xs leading-5 text-ink-500">
-            {t('Money saved assumes ৳')}{TUTOR_BDT_PER_HOUR}{t('/hour for paid help. CO₂ assumes each on-the-way help avoids a')} {TRIP_KM_AVOIDED} {t('km CNG trip at')} {CO2_KG_PER_KM} {t('kg/km.')}
+            {t('Money saved assumes ৳')}{num(TUTOR_BDT_PER_HOUR)}{t('/hour for paid help. CO₂ assumes each on-the-way help avoids a')} {num(TRIP_KM_AVOIDED)} {t('km CNG trip at')} {num(CO2_KG_PER_KM)} {t('kg/km.')}
           </p>
         </section>
 
         <section>
           <h2 className="text-[17px] font-semibold text-ink-950">{t('The problem')}</h2>
-          <ul className="mt-2 space-y-2 text-[15px] leading-6 text-ink-700">
+          <ul className="mt-2 space-y-2 text-base leading-6 text-ink-700">
             <li>
               {t('People who live, study or work near each other still use scattered Facebook groups and chats for help, games, trips, jobs and rooms.')}
             </li>
@@ -108,7 +105,7 @@ export default function About() {
 
         <section>
           <h2 className="text-[17px] font-semibold text-ink-950">{t('What is inside')}</h2>
-          <ul className="mt-2 space-y-2 text-[15px] leading-6 text-ink-700">
+          <ul className="mt-2 space-y-2 text-base leading-6 text-ink-700">
             <li><span className="font-medium text-ink-950">{t('Communities.')}</span> {t('Join your campus, office or area with a code. Posts are seen inside it.')}</li>
             <li><span className="font-medium text-ink-950">{t('Help.')}</span> {t('Ask, find requests on your way, spend spare minutes, send small things by relay.')}</li>
             <li><span className="font-medium text-ink-950">{t('Games.')}</span> {t('Play games made by members, upload your own after an admin checks it, and win the daily games.')}</li>
@@ -119,7 +116,7 @@ export default function About() {
 
         <section>
           <h2 className="text-[17px] font-semibold text-ink-950">{t('How help works')}</h2>
-          <ol className="mt-2 space-y-3 text-[15px] leading-6 text-ink-700">
+          <ol className="mt-2 space-y-3 text-base leading-6 text-ink-700">
             <li>
               <span className="font-medium text-ink-950">{t('AI request writer.')}</span> {t('Type or speak in Bangla, English or Banglish. Gemini (with Groq as a fallback) returns the category, skills, urgency, a Shabash points estimate and a safety check.')}
             </li>
@@ -147,10 +144,10 @@ export default function About() {
             {SDGS.map(([n, name, how]) => (
               <li key={n} className="flex gap-3">
                 <span className="w-8 shrink-0 text-[15px] font-medium tabular-nums text-accent-strong">
-                  {n}
+                  {num(n)}
                 </span>
                 <span className="text-sm leading-5 text-ink-700">
-                  <span className="font-medium text-ink-950">{name}.</span> {how}
+                  <span className="font-medium text-ink-950">{t(name as string)}:</span> {t(how as string)}
                 </span>
               </li>
             ))}

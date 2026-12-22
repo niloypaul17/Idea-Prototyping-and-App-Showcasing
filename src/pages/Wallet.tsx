@@ -8,7 +8,7 @@ import { Card, EmptyState, PageHeader, Spinner } from '../components/ui'
 import { StreakCard, StreakHistoryCard } from '../components/StreakCard'
 import { BadgeRow, KudosBoard, KudosCards, TrustCard, useKudos, useTrust } from '../components/KudosParts'
 import type { LedgerRow } from '../types'
-import { t } from '../lib/i18n'
+import { num, t } from '../lib/i18n'
 
 const KIND_LABEL: Record<LedgerRow['kind'], string> = {
   welcome: 'Welcome',
@@ -42,10 +42,10 @@ export default function Wallet() {
   return (
     <div className="page-wide md:pt-4">
       <PageHeader title={t('Shabash points')} subtitle={t('Thanks, trust and streaks. Never money.')} />
-      <div className="rise-in space-y-4 px-4 pb-8">
+      <div className="rise-in space-y-4 px-4 pb-8 md:px-6">
         <Card className="p-5">
           <p className="text-sm text-ink-500">{t('Your Shabash points')}</p>
-          <p className="mt-1 text-[44px] font-medium leading-none tabular-nums text-ink-950">{profile?.credits ?? 0}</p>
+          <p className="mt-1 text-[44px] font-medium leading-none tabular-nums text-ink-950">{num(profile?.credits ?? 0)}</p>
           <p className="mt-3 text-sm leading-5 text-ink-500">
             {t('You earn them by helping, and nothing is ever spent. Asking is always free.')}
           </p>
@@ -73,7 +73,7 @@ export default function Wallet() {
         <StreakHistoryCard />
 
         <section>
-          <p className="mb-2 text-[13px] font-medium text-ink-700">{t('What you earned')}</p>
+          <p className="mb-2 text-sm font-medium text-ink-700">{t('What you earned')}</p>
           {rows === null ? (
             <Spinner />
           ) : rows.length === 0 ? (
@@ -83,7 +83,7 @@ export default function Wallet() {
               {rows.map((r) => (
                 <div key={r.id} className="flex items-center gap-3 px-4 py-3">
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-ink-950">{KIND_LABEL[r.kind]}</p>
+                    <p className="text-sm font-medium text-ink-950">{t(KIND_LABEL[r.kind])}</p>
                     <p className="truncate text-xs text-ink-500">
                       {r.post_id ? (
                         <Link to={`/post/${r.post_id}`} className="hover:underline">
@@ -95,7 +95,7 @@ export default function Wallet() {
                       · {timeAgo(r.created_at)}
                     </p>
                   </div>
-                  <span className="text-[15px] font-medium tabular-nums text-accent-strong">+{r.amount}</span>
+                  <span className="text-[15px] font-medium tabular-nums text-accent-strong">+{num(r.amount)}</span>
                 </div>
               ))}
             </Card>

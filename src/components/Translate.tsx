@@ -21,13 +21,13 @@ export function Translate({ text }: { text: string }) {
     else setError(r.message)
   }
 
-  if (out) return <span className="mt-1 block border-t border-ink-900/10 pt-1 text-[13px] opacity-90">{out}</span>
+  if (out) return <span className="mt-1 block border-t border-ink-900/10 pt-1 text-sm opacity-90">{out}</span>
   return (
     <>
-      <button type="button" onClick={() => void go()} disabled={busy} className="mt-1 block text-[12px] underline opacity-70">
+      <button type="button" onClick={() => void go()} disabled={busy} className="mt-1 block text-xs underline opacity-70">
         {busy ? tr('Translating…') : tr('Translate')}
       </button>
-      {error && <span className="block text-[12px] opacity-70">{error}</span>}
+      {error && <span className="block text-xs opacity-70">{error}</span>}
     </>
   )
 }

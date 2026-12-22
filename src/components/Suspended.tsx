@@ -64,7 +64,7 @@ export function Suspended() {
         <h1 className="mt-4 text-center text-[22px] font-semibold leading-7 tracking-tight text-ink-950">
           {t('Your account is deactivated')}
         </h1>
-        <p className="mt-2 text-center text-[15px] leading-6 text-ink-700">
+        <p className="mt-2 text-center text-base leading-6 text-ink-700">
           {t('Haatmilao\'s admins paused it to keep the people in your communities safe.')}
         </p>
         {reason && (
@@ -72,7 +72,7 @@ export function Suspended() {
         )}
 
         <label className="mt-5 block">
-          <span className="mb-1.5 block text-[13px] font-medium text-ink-700">{t('Write to the admins')}</span>
+          <span className="mb-1.5 block text-sm font-medium text-ink-700">{t('Write to the admins')}</span>
           <textarea
             className={`${fieldInput} h-28 resize-none py-2.5`}
             maxLength={500}

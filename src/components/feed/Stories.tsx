@@ -99,8 +99,8 @@ export function Stories({ round = 0 }: { round?: number }) {
           {pic && thumbs[pic] ? <img src={thumbs[pic]} alt="" className="size-full object-cover" /> : last?.media[0]?.kind === 'video' ? <Clapperboard size={20} aria-hidden /> : <Avatar name={name} photo={photo} size={36} />}
         </span>
         <span className="st-face">
-          <span className="truncate text-[13px] font-semibold text-ink-950">{line}</span>
-          <span className="truncate text-[11px] text-ink-700">{last ? timeAgo(last.created_at) : t('24 hours')}</span>
+          <span className="truncate text-sm font-semibold text-ink-950">{line}</span>
+          <span className="truncate text-xs text-ink-700">{last ? timeAgo(last.created_at) : t('24 hours')}</span>
         </span>
       </>
     )
@@ -119,7 +119,7 @@ export function Stories({ round = 0 }: { round?: number }) {
             {mine ? <Plus size={20} aria-hidden /> : (
               <>
                 <span className="st-stub bg-ink-100"><Plus size={22} aria-hidden className="text-accent-strong" /></span>
-                <span className="st-face"><span className="text-[13px] font-semibold text-ink-950">{t('My story')}</span><span className="text-[11px] text-ink-700">{t('Photo or video')}</span></span>
+                <span className="st-face"><span className="text-sm font-semibold text-ink-950">{t('My story')}</span><span className="text-xs text-ink-700">{t('Photo or video')}</span></span>
               </>
             )}
           </AddStory>
@@ -188,8 +188,8 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
       <div className="flex items-center gap-2 px-3 py-2">
         <Avatar name={s.author_name} photo={s.author_avatar} size={36} />
         <p className="min-w-0 flex-1 truncate text-sm font-semibold">{s.author_name}</p>
-        {mine && <button type="button" onClick={() => void del()} aria-label={t('Delete this story')} className="grid size-10 place-items-center"><Trash2 size={18} aria-hidden /></button>}
-        <button type="button" onClick={onClose} aria-label={t('Close')} className="grid size-10 place-items-center"><X size={22} aria-hidden /></button>
+        {mine && <button type="button" onClick={() => void del()} aria-label={t('Delete this story')} className="grid size-11 place-items-center"><Trash2 size={18} aria-hidden /></button>}
+        <button type="button" onClick={onClose} aria-label={t('Close')} className="grid size-11 place-items-center"><X size={22} aria-hidden /></button>
       </div>
       <div className="relative min-h-0 flex-1">
         {url ? (

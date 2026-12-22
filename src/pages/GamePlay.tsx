@@ -138,11 +138,11 @@ export default function GamePlay() {
           <Icon size={18} strokeWidth={1.75} />
         </span>
         <div className="min-w-0">
-          <h1 className="truncate text-[19px] font-semibold leading-6 text-ink-950">{meta.title}</h1>
-          <p className="truncate text-[13px] leading-4 text-ink-500">{meta.rule}</p>
+          <h1 className="truncate text-[19px] font-semibold leading-6 text-ink-950">{t(meta.title)}</h1>
+          <p className="truncate text-sm leading-4 text-ink-500">{t(meta.rule)}</p>
         </div>
         {practice && !(outcome && !outcome.practice) && (
-          <span className="ml-auto shrink-0 rounded-md bg-ink-100 px-2.5 py-1 text-[12px] font-medium text-ink-700">
+          <span className="ml-auto shrink-0 rounded-md bg-ink-100 px-2.5 py-1 text-xs font-medium text-ink-700">
             {t('Practice')}
           </span>
         )}
@@ -194,13 +194,13 @@ function ResultSheet({ outcome, onPractice }: { outcome: Outcome; onPractice: ()
   return (
     <div className="fixed inset-0 z-[1200] flex items-end justify-center bg-ink-950/30 p-3 md:items-center" role="dialog" aria-modal="true" aria-label={t('Result')}>
       <div className="game-result-pop glass-strong w-full max-w-[440px] rounded-[20px] p-5 pb-[calc(20px+env(safe-area-inset-bottom))]">
-        <p className="text-[13px] font-medium text-ink-500">
+        <p className="text-sm font-medium text-ink-500">
           {outcome.practice ? t('Practice, not counted') : server?.repeat ? t('Already played today') : t('Today\'s puzzle')}
         </p>
         <h2 className="mt-1 text-[26px] font-semibold leading-8 text-ink-950">
           {result.won ? t('You won') : t('Not this time')}
         </h2>
-        <p className="mt-1 text-[15px] leading-6 text-ink-700">{result.detail}</p>
+        <p className="mt-1 text-base leading-6 text-ink-700">{result.detail}</p>
         <p className="mt-3 text-[32px] font-medium tabular-nums text-ink-950">
           {result.score}
           <span className="text-[18px] text-ink-500">/{result.max}</span>

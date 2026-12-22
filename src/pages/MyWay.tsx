@@ -96,7 +96,7 @@ export default function MyWay() {
         }
         action={
           trip && (
-            <Button kind="quiet" className="h-10 px-3 text-sm" onClick={endTrip}>
+            <Button kind="quiet" className="h-11 px-3 text-sm" onClick={endTrip}>
               <X size={16} strokeWidth={1.5} />
               {tr('End')}
             </Button>
@@ -130,7 +130,7 @@ export default function MyWay() {
             <RouteTwins trip={trip} onTripChange={load} />
           </section>
           <section className="space-y-2 px-4 pt-4">
-            <p className="text-[13px] font-medium text-ink-700">
+            <p className="text-sm font-medium text-ink-700">
               {tr('Requests within 600 m of your route')}
             </p>
             {along === null ? (
@@ -204,7 +204,7 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
   }
 
   return (
-    <div className="rise-in space-y-4 px-4 pb-8">
+    <div className="rise-in space-y-4 px-4 md:px-6 pb-8">
       <Card className="space-y-4 p-4">
         <p className="text-sm text-ink-700">
           {tr('From')} <span className="font-medium text-ink-950">{from?.label ?? tr('finding you…')}</span>
@@ -266,7 +266,7 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
                 key={key}
                 type="button"
                 onClick={() => setMode(key)}
-                className={`flex h-14 flex-col items-center justify-center gap-1 rounded-[6px] text-[12px] font-medium ${mode === key ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
+                className={`flex h-14 flex-col items-center justify-center gap-1 rounded-[6px] text-xs font-medium ${mode === key ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
               >
                 <Icon size={18} strokeWidth={1.5} />
                 {tr(label)}
@@ -281,7 +281,7 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
                 key={m}
                 type="button"
                 onClick={() => setLeaves(m)}
-                className={`h-9 rounded-[6px] text-[13px] font-medium ${leaves === m ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
+                className={`h-11 rounded-[6px] text-sm font-medium ${leaves === m ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
               >
                 {m === 0 ? tr('Now') : tr('{m} min', { m })}
               </button>

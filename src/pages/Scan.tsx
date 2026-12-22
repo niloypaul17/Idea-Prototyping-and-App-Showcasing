@@ -61,7 +61,7 @@ export default function Scan() {
   return (
     <div className="page-wide md:pt-4">
       <PageHeader title={t('Quick scan')} subtitle={t('Help or get help right where you are')} />
-      <div className="rise-in space-y-4 px-4 pb-8">
+      <div className="rise-in space-y-4 px-4 pb-8 md:px-6">
         {/* how far to look */}
         <div className="grid grid-cols-4 gap-1 rounded-[12px] bg-ink-100/70 p-1" role="radiogroup">
           {RADII.map((m) => (
@@ -70,7 +70,7 @@ export default function Scan() {
               role="radio"
               aria-checked={radius === m}
               onClick={() => setRadius(m)}
-              className={`h-9 rounded-[8px] text-[13px] font-medium transition-colors ${
+              className={`h-11 rounded-[8px] text-sm font-medium transition-colors ${
                 radius === m ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'
               }`}
             >
@@ -99,7 +99,7 @@ export default function Scan() {
         ) : (
           <>
             {error && <Notice>{error}</Notice>}
-            <p className="px-1 text-[13px] text-ink-500">
+            <p className="px-1 text-sm text-ink-500">
               {rows.length === 0
                 ? t('Nothing open within {v1}.', { v1: radiusLabel(radius) })
                 : t('{length} open within {v2}, nearest first (urgent on top).', { length: rows.length, v2: radiusLabel(radius) })}
@@ -124,7 +124,7 @@ export default function Scan() {
               {t('Ask, and switch on “Also show to people nearby” so anyone close can help.')}
             </p>
           </div>
-          <Link to="/new" className="btn-primary h-10 shrink-0 px-4 text-sm">
+          <Link to="/new" className="btn-primary h-11 shrink-0 px-4 text-sm">
             <Plus size={16} strokeWidth={1.75} />
             {t('Ask')}
           </Link>

@@ -138,7 +138,7 @@ export default function ArcadeUpload() {
   return (
     <div className="page pb-10">
       <PageHeader title={old ? tr('Edit your game') : tr('Upload a game')} subtitle={tr('Free for everyone. An admin checks it before it goes live.')} />
-      <form onSubmit={submit} className="pc-cols space-y-4 px-4">
+      <form onSubmit={submit} className="pc-cols space-y-4 px-4 md:px-6">
         <Notice tone="info">
           {tr('Only upload games you made. Browser games are one .html file and run in a locked sandbox. Downloads are .zip or .apk up to 45 MB, or a link to itch.io, GitHub or Google Drive. Viruses or hacking tools mean a permanent ban.')}
         </Notice>

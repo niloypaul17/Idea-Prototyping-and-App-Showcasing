@@ -60,11 +60,11 @@ export function ProfileEdit({ p, onClose, onSaved }: { p: ProfileView; onClose: 
             {preview && <button type="button" className="btn-glass h-11 px-3 text-sm" onClick={() => setCover('')}>{t('Remove')}</button>}
           </div>
         </div>
-        <label className="block text-[13px] font-medium text-ink-700">{t('Bio')}<textarea className={`${inputClass} mt-1 h-20! py-2`} maxLength={280} value={bio} onChange={(e) => setBio(e.target.value)} placeholder={t('CSE, 3rd year. Usually at the library after 2')} /></label>
-        <label className="block text-[13px] font-medium text-ink-700">{t('Work or study')}<input className={`${inputClass} mt-1`} maxLength={80} value={work} onChange={(e) => setWork(e.target.value)} placeholder={t('AIUB, CSE')} /></label>
-        <label className="block text-[13px] font-medium text-ink-700">{t('Town or area')}<input className={`${inputClass} mt-1`} maxLength={60} value={town} onChange={(e) => setTown(e.target.value)} placeholder={t('Uttara, Dhaka')} /></label>
+        <label className="block text-sm font-medium text-ink-700">{t('Bio')}<textarea className={`${inputClass} mt-1 h-20! py-2`} maxLength={280} value={bio} onChange={(e) => setBio(e.target.value)} placeholder={t('CSE, 3rd year. Usually at the library after 2')} /></label>
+        <label className="block text-sm font-medium text-ink-700">{t('Work or study')}<input className={`${inputClass} mt-1`} maxLength={80} value={work} onChange={(e) => setWork(e.target.value)} placeholder={t('AIUB, CSE')} /></label>
+        <label className="block text-sm font-medium text-ink-700">{t('Town or area')}<input className={`${inputClass} mt-1`} maxLength={60} value={town} onChange={(e) => setTown(e.target.value)} placeholder={t('Uttara, Dhaka')} /></label>
         <fieldset className="space-y-2">
-          <legend className="text-[13px] font-medium text-ink-700">{t('Social media and other links')}</legend>
+          <legend className="text-sm font-medium text-ink-700">{t('Social media and other links')}</legend>
           {links.map((l, i) => (
             <div key={i} className="flex gap-2">
               <input className={`${inputClass} w-28! shrink-0`} maxLength={30} value={l.label} onChange={(e) => setLinks(links.map((x, n) => (n === i ? { ...x, label: e.target.value } : x)))} placeholder={t('Facebook')} aria-label={t('Link name')} />

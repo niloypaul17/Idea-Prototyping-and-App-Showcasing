@@ -24,7 +24,7 @@ import {
   type HistoryPost,
 } from '../lib/history'
 import { EmptyState, Notice, PageHeader, Spinner } from '../components/ui'
-import { t } from '../lib/i18n'
+import { num, t } from '../lib/i18n'
 
 const KIND: Record<HistoryKind, { label: string; icon: LucideIcon }> = {
   asked: { label: 'Asked', icon: HandHelping },
@@ -101,7 +101,7 @@ export default function History() {
           {(['helped', 'asked', 'applied'] as const).map((k) => (
             <div key={k} className="glass-lite rounded-2xl px-3 py-2.5 text-center">
               <p className="text-xl font-semibold text-ink-950 tabular-nums">
-                {k === 'helped' ? count('helped') + count('carried') : count(k)}
+                {num(k === 'helped' ? count('helped') + count('carried') : count(k))}
               </p>
               <p className="text-xs text-ink-500">{t(KIND[k].label)}</p>
             </div>
@@ -120,7 +120,7 @@ export default function History() {
             role="tab"
             aria-selected={filter === f.key}
             onClick={() => setFilter(f.key)}
-            className={`h-9 shrink-0 rounded-[10px] px-4 text-[13px] font-medium transition-colors ${
+            className={`h-11 shrink-0 rounded-[10px] px-4 text-sm font-medium transition-colors ${
               filter === f.key ? 'bg-ink-900 text-paper' : 'hairline bg-surface/70 text-ink-700'
             }`}
           >
@@ -159,7 +159,7 @@ export default function History() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[15px] text-ink-950">{i.title}</span>
                       <span className="block text-xs text-ink-500">
-                        {label} · {i.status} · {timeAgo(i.at)}
+                        {t(label)} · {i.status} · {timeAgo(i.at)}
                       </span>
                     </span>
                     <ChevronRight size={17} strokeWidth={1.5} className="shrink-0 text-ink-300" />

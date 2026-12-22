@@ -3,7 +3,9 @@
 // A streak day = a Dhaka day on which you won at least one daily game or helped someone
 // (migration 20261210090000_one_streak.sql). Tested in tests/game-streak.test.ts.
 
-// game names, also used by badges (kept here so this file has no imports and runs in plain Node tests)
+import { t } from './i18n.ts'
+
+// game names, also used by badges
 export const GAME_TITLES: Record<string, string> = {
   'relay-rush': 'Relay Rush',
   'twin-trails': 'Twin Trails',
@@ -42,19 +44,19 @@ export const nextMilestone = (streak: number) => MILESTONES.find((m) => m.days >
 export const daysToCredit = (streak: number) => CREDIT_EVERY - (streak % CREDIT_EVERY)
 
 export function badgeLabel(badge: string): string {
-  if (badge === 'first_win') return 'First win'
-  if (badge === 'full_house') return 'Full house'
-  if (badge.startsWith('streak_')) return `${badge.slice(7)} days in a row`
-  if (badge.startsWith('master_')) return `${GAME_TITLES[badge.slice(7)] ?? 'Game'} master`
+  if (badge === 'first_win') return t('First win')
+  if (badge === 'full_house') return t('Full house')
+  if (badge.startsWith('streak_')) return t('{n} days in a row', { n: Number(badge.slice(7)) })
+  if (badge.startsWith('master_')) return t('{game} master', { game: t(GAME_TITLES[badge.slice(7)] ?? 'Game') })
   return badge
 }
 
 // what each badge is for (shown under locked badges)
 export function badgeHint(badge: string): string {
-  if (badge === 'first_win') return 'Win any daily game'
-  if (badge === 'full_house') return 'Win all six games in one day'
-  if (badge.startsWith('streak_')) return `Keep your streak ${badge.slice(7)} days, then win a game`
-  if (badge.startsWith('master_')) return `Win ${GAME_TITLES[badge.slice(7)] ?? 'it'} on 5 days`
+  if (badge === 'first_win') return t('Win any daily game')
+  if (badge === 'full_house') return t('Win all six games in one day')
+  if (badge.startsWith('streak_')) return t('Keep your streak {n} days, then win a game', { n: Number(badge.slice(7)) })
+  if (badge.startsWith('master_')) return t('Win {game} on 5 days', { game: t(GAME_TITLES[badge.slice(7)] ?? 'it') })
   return ''
 }
 

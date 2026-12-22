@@ -104,7 +104,7 @@ export function Sheet({
             <button
               type="button"
               onClick={close}
-              className="btn-glass size-9 shrink-0 rounded-full p-0 text-ink-700"
+              className="btn-glass size-11 shrink-0 rounded-full p-0 text-ink-700"
               aria-label={t('Close')}
             >
               <X size={16} strokeWidth={1.75} />

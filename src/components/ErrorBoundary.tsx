@@ -37,7 +37,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     return (
       <main className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col items-center justify-center px-6 text-center">
         <h1 className="text-[24px] font-semibold leading-8 tracking-tight text-ink-950">{t('Something went wrong on this screen')}</h1>
-        <p className="mt-2 max-w-[34ch] text-[15px] leading-6 text-ink-700">
+        <p className="mt-2 max-w-[34ch] text-base leading-6 text-ink-700">
           {t('Your account and data are safe. Reload to try again, or go back to Home.')}
         </p>
         <div className="mt-6 flex gap-3">

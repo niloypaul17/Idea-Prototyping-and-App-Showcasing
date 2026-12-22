@@ -196,7 +196,7 @@ function Members({ circleId, onChange }: { circleId: string; onChange: () => voi
             </div>
             <Button
               kind="secondary"
-              className="h-9! shrink-0 px-3! text-sm!"
+              className="h-11! shrink-0 px-3! text-sm!"
               onClick={() => setOpen(m)}
             >
               {t('Manage')}
@@ -264,7 +264,7 @@ function MemberSheet({
       onClose={() => onClose(finished)}
     >
       <div className="space-y-3">
-        <div className="text-[15px] leading-6 text-ink-700">
+        <div className="text-base leading-6 text-ink-700">
           {toAdmin
             ? t('An admin handles reports, manages members and posts announcements.')
             : self
@@ -330,7 +330,7 @@ function Announce({ circleId }: { circleId: string }) {
     <div className="space-y-3">
       <Card className="space-y-3 p-4">
         <label className="block">
-          <span className="mb-1.5 block text-[13px] font-medium text-ink-700">
+          <span className="mb-1.5 block text-sm font-medium text-ink-700">
             {t('New announcement')}
           </span>
           <textarea
@@ -357,12 +357,12 @@ function Announce({ circleId }: { circleId: string }) {
             {rows.map((a) => (
               <div key={a.id} className="flex items-start gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[15px] leading-6 text-ink-900">{a.body}</p>
+                  <p className="text-base leading-6 text-ink-900">{a.body}</p>
                   <p className="text-xs text-ink-500">{timeAgo(a.created_at)}</p>
                 </div>
                 <button
                   onClick={() => setRemove(a)}
-                  className="flex size-9 shrink-0 items-center justify-center rounded-[10px] text-ink-500 transition-colors hover:bg-ink-100 hover:text-urgent"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-[10px] text-ink-500 transition-colors hover:bg-ink-100 hover:text-urgent"
                   aria-label={t('Delete announcement')}
                 >
                   <Trash2 size={16} strokeWidth={1.75} />

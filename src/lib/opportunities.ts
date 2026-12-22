@@ -1,6 +1,7 @@
 // Opportunities: jobs, internships and rooms to let. Types, labels and the list filter.
 // (Tables, rules and the private CV bucket: supabase/migrations/20261204110000_opportunities.sql)
 
+import { moneyLocale, t } from './i18n.ts'
 export type ListingKind = 'job' | 'internship' | 'to_let'
 export type Field =
   'software' | 'design' | 'marketing' | 'teaching' | 'finance' | 'research' | 'admin' | 'other'
@@ -122,7 +123,7 @@ export function filterListings(list: Listing[], f: Filters): Listing[] {
 
 // "৳6,500 / month" for rooms, the pay label (or Unpaid) for work
 export function priceLine(l: Listing) {
-  if (l.kind === 'to_let') return l.rent != null ? `৳${l.rent.toLocaleString('en-IN')} / month` : ''
+  if (l.kind === 'to_let') return l.rent != null ? `৳${l.rent.toLocaleString(moneyLocale())} / ${t('month')}` : ''
   return l.pay_label || (l.paid ? 'Paid' : 'Unpaid')
 }
 

@@ -16,7 +16,7 @@ import { areaName, currentPosition, searchPlace } from '../lib/geo'
 import { usePlaces } from '../lib/places'
 import { bookingLinks, reviewLinks, fetchHotels, rankHotels, tierOf, type Bounds, type Hotel, type Stay as StayDates } from '../lib/hotels'
 import type { Prices } from '../lib/hotelPrices'
-import { t as tr } from '../lib/i18n'
+import { moneyLocale, t as tr } from '../lib/i18n'
 
 const StayMap = lazy(() => import('../components/stay/StayMap').then((m) => ({ default: m.StayMap })))
 
@@ -163,7 +163,7 @@ export default function Stay() {
             {error && (
               <div role="alert" className="glass-strong pointer-events-auto w-full rounded-[14px] p-3 text-sm text-urgent">
                 {error}
-                <Button kind="secondary" className="mt-2 h-10! w-full text-sm!" onClick={() => void search(place)}>{tr('Try again')}</Button>
+                <Button kind="secondary" className="mt-2 h-11! w-full text-sm!" onClick={() => void search(place)}>{tr('Try again')}</Button>
               </div>
             )}
           </div>
@@ -222,7 +222,7 @@ function Ask({ fromTour, onGo, onPin, onBack }: { fromTour: { name: string; lat:
         <ArrowLeft size={20} />
       </button>
       <h1 className="mt-6 text-[28px] font-semibold leading-9 tracking-tight text-ink-950">{tr('Where do you want to book a hotel?')}</h1>
-      <p className="mt-2 text-[15px] leading-6 text-ink-700">{tr('Type a town, a beach or a hotel name. You can also use your location or drop a pin.')}</p>
+      <p className="mt-2 text-base leading-6 text-ink-700">{tr('Type a town, a beach or a hotel name. You can also use your location or drop a pin.')}</p>
 
       <div className="relative mt-5">
         <label htmlFor="stay-q" className="sr-only">{tr('Place')}</label>
@@ -375,8 +375,8 @@ function Picks({ place, list, all, unrated, found, kind, setKind, tab, setTab, o
         </p>
         {/* shown with a mouse only; on a phone you swipe */}
         <span className={`${empty ? "hidden!" : "hidden"} gap-1.5 pointer-fine:flex lg:hidden!`}>
-          <button type="button" aria-label={tr('Previous hotels')} onClick={() => slide(-1)} className="btn-glass h-9 w-9 shrink-0 px-0!"><ChevronLeft size={18} aria-hidden /></button>
-          <button type="button" aria-label={tr('Next hotels')} onClick={() => slide(1)} className="btn-glass h-9 w-9 shrink-0 px-0!"><ChevronRight size={18} aria-hidden /></button>
+          <button type="button" aria-label={tr('Previous hotels')} onClick={() => slide(-1)} className="btn-glass h-11 w-9 shrink-0 px-0!"><ChevronLeft size={18} aria-hidden /></button>
+          <button type="button" aria-label={tr('Next hotels')} onClick={() => slide(1)} className="btn-glass h-11 w-9 shrink-0 px-0!"><ChevronRight size={18} aria-hidden /></button>
         </span>
       </div>
       {list.length === 0 ? (
@@ -450,7 +450,7 @@ function MapSearch({ onGo, onClose }: { onGo: (p: { name: string; lat: number; l
           placeholder={tr('Search a town or place')}
           className="stay-bare h-full min-w-0 flex-1 bg-transparent px-1 text-[16px] text-ink-950 placeholder:text-ink-700"
         />
-        <button type="button" aria-label={tr('Close search')} onClick={onClose} className="grid size-9 shrink-0 place-items-center rounded-[10px] text-ink-700">
+        <button type="button" aria-label={tr('Close search')} onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded-[10px] text-ink-700">
           <X size={18} />
         </button>
       </div>
@@ -501,7 +501,7 @@ function LivePrices({ h, dates }: { h: Hotel; dates: StayDates }) {
                 <span className="min-w-0 truncate">{o.site}</span>
                 <span className="shrink-0 font-mono tabular-nums">
                   ${Math.round(o.usd)}
-                  {data.bdt ? <span className="text-ink-700"> {tr('· about ৳')}{Math.round(o.usd * data.bdt).toLocaleString('en-IN')}</span> : null}
+                  {data.bdt ? <span className="text-ink-700"> {tr('· about ৳')}{Math.round(o.usd * data.bdt).toLocaleString(moneyLocale())}</span> : null}
                 </span>
               </li>
             ))}

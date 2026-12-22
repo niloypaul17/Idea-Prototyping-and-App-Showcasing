@@ -77,11 +77,11 @@ export function Notices() {
                 {n.from === 'app' ? t('From Haatmilao') : t('{v1} admins', { v1: circle?.name ?? 'Your community' })} ·{' '}
                 {timeAgo(n.created_at)}
               </p>
-              <p className="text-[15px] leading-6 text-ink-950">{n.body}</p>
+              <p className="text-base leading-6 text-ink-950">{n.body}</p>
             </div>
             <button
               onClick={() => close(n.id)}
-              className="flex size-9 shrink-0 items-center justify-center rounded-[10px] text-ink-500 transition-colors hover:bg-ink-100"
+              className="flex size-11 shrink-0 items-center justify-center rounded-[10px] text-ink-500 transition-colors hover:bg-ink-100"
               aria-label={t('Close')}
             >
               <X size={16} strokeWidth={1.75} />

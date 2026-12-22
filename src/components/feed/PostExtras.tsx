@@ -41,12 +41,12 @@ export function PostExtras({ post, extras, social, me }: { post: string; extras?
   const action = 'btn-glass h-11 shrink-0 gap-1.5 px-3 text-sm'
   return (
     <div className="mt-2 space-y-2">
-      {extras?.location && <p className="flex items-center gap-1.5 text-[13px] text-ink-700"><MapPin size={14} aria-hidden /> {extras.location}</p>}
+      {extras?.location && <p className="flex items-center gap-1.5 text-sm text-ink-700"><MapPin size={14} aria-hidden /> {extras.location}</p>}
       {s && s.mentions.length > 0 && (
-        <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-ink-700">
+        <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-ink-700">
           <Users size={14} aria-hidden /> {t('with')}
           {s.mentions.map((m, i) => <Link key={m.id} to={`/u/${m.id}`} className="font-medium text-ink-950">{m.name}{i < s.mentions.length - 1 ? ',' : ''}</Link>)}
-          {s.mentions.some((m) => m.id === me) && <button type="button" className="min-h-8 underline" onClick={() => void run('remove_my_tag', () => ({ ...s, mentions: s.mentions.filter((m) => m.id !== me) }))}>{t('Remove my tag')}</button>}
+          {s.mentions.some((m) => m.id === me) && <button type="button" className="min-h-11 underline" onClick={() => void run('remove_my_tag', () => ({ ...s, mentions: s.mentions.filter((m) => m.id !== me) }))}>{t('Remove my tag')}</button>}
         </p>
       )}
       {ev && (

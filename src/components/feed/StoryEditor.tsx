@@ -100,7 +100,7 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
   }
 
   const bar = (id: Tool, label: string, Icon: typeof Type, onClick?: () => void) => (
-    <button type="button" aria-pressed={tool === id} onClick={onClick ?? (() => setTool(tool === id ? '' : id))} className={`flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-[10px] text-[11px] ${tool === id ? 'bg-white/20' : ''}`}>
+    <button type="button" aria-pressed={tool === id} onClick={onClick ?? (() => setTool(tool === id ? '' : id))} className={`flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-[10px] text-xs ${tool === id ? 'bg-white/20' : ''}`}>
       <Icon size={18} aria-hidden /> {label}
     </button>
   )
@@ -117,7 +117,7 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
 
       {done || !cur ? (
         <div className="grid flex-1 place-content-center gap-4 text-center">
-          <p role="status" className="text-[15px] leading-6">{tr(note)}</p>
+          <p role="status" className="text-base leading-6">{tr(note)}</p>
           <Button onClick={onClose}>{tr('Done')}</Button>
         </div>
       ) : (

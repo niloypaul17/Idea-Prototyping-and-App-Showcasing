@@ -16,7 +16,7 @@ import { SpotShare } from '../components/SpotShare'
 import { GiveKudos } from '../components/KudosParts'
 import { Translate } from '../components/Translate'
 import type { LatLng, Message, Post, PublicProfile, Suggestion } from '../types'
-import { t as tr } from '../lib/i18n'
+import { num, t as tr } from '../lib/i18n'
 
 // One request from start to finish: open -> matched (chat + QR handshake) -> done (rating).
 export default function PostDetail() {
@@ -160,15 +160,15 @@ export default function PostDetail() {
               </p>
             </div>
           </div>
-          {post.body && <p className="mt-3 text-[15px] leading-6 text-ink-700">{post.body}</p>}
+          {post.body && <p className="mt-3 text-base leading-6 text-ink-700">{post.body}</p>}
           <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
             {[
-              ['Shabash points', `+${post.credits}`],
-              ['Minutes', post.minutes],
+              ['Shabash points', `+${num(post.credits)}`],
+              ['Minutes', num(post.minutes)],
               ['Status', statusLabel(post.status)],
             ].map(([k, v]) => (
               <div key={k as string} className="rounded-2xl bg-surface/70 px-2 py-2.5">
-                <dt className="text-xs text-ink-500">{k}</dt>
+                <dt className="text-xs text-ink-500">{tr(k)}</dt>
                 <dd className="mt-0.5 text-[15px] font-medium tabular-nums text-ink-950">
                   {v}
                 </dd>
@@ -333,7 +333,7 @@ export default function PostDetail() {
 }
 
 function statusLabel(s: Post['status']) {
-  return { open: 'Open', matched: 'Matched', done: 'Done', cancelled: 'Closed' }[s]
+  return tr({ open: 'Still open', matched: 'Matched', done: 'Done', cancelled: 'Closed' }[s])
 }
 
 // Ranked helpers from the on-the-way matching function in the database.
@@ -377,7 +377,7 @@ function Suggestions({ postId }: { postId: string }) {
                     </span>
                   )}
                 </p>
-                <p className="mt-0.5 text-[13px] leading-5 text-ink-500">{s.reason}</p>
+                <p className="mt-0.5 text-sm leading-5 text-ink-500">{s.reason}</p>
                 <div className="mt-1">
                   <RouteLine
                     minutes={s.eta_min}
@@ -593,7 +593,7 @@ function Chat({
                 {m.body}
                 {!mine && m.body && <Translate text={m.body} />}
                 <p
-                  className={`tabular-nums mt-0.5 text-right text-[12px] ${mine ? 'text-white/70' : 'text-ink-500'}`}
+                  className={`tabular-nums mt-0.5 text-right text-xs ${mine ? 'text-white/90' : 'text-ink-500'}`}
                 >
                   {clock(m.created_at)}
                 </p>

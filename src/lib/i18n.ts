@@ -22,6 +22,8 @@ export function savedLang(): Lang {
   return typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('bn') ? 'bn' : 'en'
 }
 
+export const getLang = () => lang
+
 /** Change the language of the whole app at once. `keep` = remember it (not for the guess at the first visit). */
 export async function setLang(next: Lang, keep = true) {
   if (next === 'bn' && !Object.keys(words).length) words = (await import('./bn.ts')).default
@@ -49,6 +51,8 @@ export function t(en: string, values?: Record<string, string | number>): string 
   })
 }
 
+/** Money: 1,20,000 in both languages. */
+export const moneyLocale = () => (lang === 'bn' ? 'bn-BD' : 'en-IN')
 /** The language now, for dates and voices: new Date().toLocaleDateString(locale()) */
 export const locale = () => (lang === 'bn' ? 'bn-BD' : 'en-GB')
 

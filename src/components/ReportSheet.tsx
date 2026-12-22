@@ -46,7 +46,7 @@ export function ReportButton({
         type="button"
         onClick={() => setOpen(true)}
         className={`${LOOKS[look]} ${className}`}
-        aria-label={t('Report this {v1}', { v1: kindLabel(kind) })}
+        aria-label={t('Report this {v1}', { v1: t(kindLabel(kind)) })}
       >
         <Flag size={look === 'bar' ? 18 : look === 'icon' ? 12 : 14} strokeWidth={look === 'bar' ? 1.5 : 1.75} />
         {look === 'text' && t('Report')}
@@ -66,7 +66,7 @@ export function ReportButton({
 }
 
 const LOOKS = {
-  text: 'inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2 text-[13px] font-medium text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900',
+  text: 'inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2 text-sm font-medium text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900',
   bar: 'flex size-11 items-center justify-center rounded-[10px] text-ink-700 transition-colors hover:bg-ink-100',
   icon: 'inline-flex size-6 items-center justify-center rounded-md text-ink-500 transition-colors hover:text-ink-900',
 }
@@ -130,7 +130,7 @@ function ReportSheet({
     return (
       <Sheet title={t('Thanks for telling us')} onClose={done}>
         <div className="rise-in space-y-4">
-          <p className="text-[15px] leading-6 text-ink-700">
+          <p className="text-base leading-6 text-ink-700">
             {kind === 'user' || kind === 'tour' || kind === 'listing'
               ? t('Haatmilao\'s admins will look at it.')
               : t('The community\'s admins will look at it.')}{' '}
@@ -147,13 +147,13 @@ function ReportSheet({
 
   return (
     <Sheet
-      title={t('Report this {v1}', { v1: kindLabel(kind) })}
+      title={t('Report this {v1}', { v1: t(kindLabel(kind)) })}
       subtitle={t('Admins see what you reported, not who sent it or your chats.')}
       onClose={onClose}
     >
       <div className="space-y-4">
         <fieldset>
-          <legend className="mb-1.5 text-[13px] font-medium text-ink-700">{t('What\'s wrong?')}</legend>
+          <legend className="mb-1.5 text-sm font-medium text-ink-700">{t('What\'s wrong?')}</legend>
           <div className="space-y-1.5">
             {REPORT_REASONS.map((r) => {
               const on = reason === r.value
@@ -174,7 +174,7 @@ function ReportSheet({
         </fieldset>
 
         <label className="block">
-          <span className="mb-1.5 block text-[13px] font-medium text-ink-700">
+          <span className="mb-1.5 block text-sm font-medium text-ink-700">
             {t('Anything to add?')} <span className="font-normal text-ink-500">{t('(optional)')}</span>
           </span>
           <textarea

@@ -113,7 +113,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
           </p>
         </div>
         <div className="relative">
-          <button type="button" aria-label={t('More for this post')} aria-expanded={menu} onClick={() => setMenu((m) => !m)} className="grid size-10 place-items-center rounded-[10px] text-ink-700 hover:bg-ink-100">
+          <button type="button" aria-label={t('More for this post')} aria-expanded={menu} onClick={() => setMenu((m) => !m)} className="grid size-11 place-items-center rounded-[10px] text-ink-700 hover:bg-ink-100">
             <MoreHorizontal size={20} aria-hidden />
           </button>
           {menu && (
@@ -137,7 +137,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
           {row.status === 'pending' && (
             <span className="flex items-center justify-between gap-2">
               <span>{t('Haatmilao AI is checking this post. Only you can see it until it is checked.')}</span>
-              <button type="button" onClick={() => void recheck()} disabled={rechecking} aria-label={t('Check again')} className="grid size-9 shrink-0 place-items-center rounded-[10px] hover:bg-ink-100">
+              <button type="button" onClick={() => void recheck()} disabled={rechecking} aria-label={t('Check again')} className="grid size-11 shrink-0 place-items-center rounded-[10px] hover:bg-ink-100">
                 <RotateCw size={16} className={rechecking ? 'animate-spin' : ''} aria-hidden />
               </button>
             </span>
@@ -172,12 +172,12 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
       {row.status === 'published' && (
         <>
           {(total > 0 || row.comment_count > 0) && (
-            <p className="mt-2.5 flex items-center justify-between text-[13px] text-ink-700">
+            <p className="mt-2.5 flex items-center justify-between text-sm text-ink-700">
               <span className="flex items-center gap-1.5">
                 <span className="flex -space-x-1">{topKinds.map((r) => <ReactionFace key={r.kind} kind={r.kind} size={20} label={t(r.label)} />)}</span>
                 {total > 0 && <span className="text-[14px]">{num(total)}</span>}
               </span>
-              {row.comment_count > 0 && <button type="button" onClick={() => setComments(true)} className="min-h-8 text-[14px] hover:underline">{row.comment_count === 1 ? t('1 comment') : t('{n} comments', { n: row.comment_count })}</button>}
+              {row.comment_count > 0 && <button type="button" onClick={() => setComments(true)} className="min-h-11 text-[14px] hover:underline">{row.comment_count === 1 ? t('1 comment') : t('{n} comments', { n: row.comment_count })}</button>}
             </p>
           )}
           <div className="relative mt-2 grid grid-cols-3 gap-1.5 border-t border-ink-300/50 pt-2">
@@ -197,13 +197,13 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
                 </span>
                 {t(mineReaction?.label ?? 'Like')}
               </button>
-              <button type="button" aria-label={t('Choose a reaction')} aria-expanded={picker} onClick={() => setPicker((p) => !p)} className="absolute right-0 top-1 grid h-9 w-6 place-items-center rounded-[8px] text-xs text-ink-500">
+              <button type="button" aria-label={t('Choose a reaction')} aria-expanded={picker} onClick={() => setPicker((p) => !p)} className="absolute right-0 top-1 grid h-11 w-6 place-items-center rounded-[8px] text-xs text-ink-500">
                 <ChevronDown size={14} aria-hidden />
               </button>
               {picker && (
                 <div role="group" aria-label={t('Reactions')} style={{ background: 'var(--color-surface)' }} className="glass-strong absolute bottom-full left-0 z-10 mb-1 flex rounded-[18px] p-1.5">
                   {REACTIONS.map((r, i) => (
-                    <button key={r.kind} type="button" aria-pressed={row.my_reaction === r.kind} onClick={() => void pick(r.kind)} style={{ animationDelay: `${i * 35}ms` }} className={`like-choice flex h-[60px] w-[clamp(41px,11.6vw,54px)] flex-col items-center justify-center gap-1 rounded-[12px] text-[12px] font-medium hover:bg-ink-100 ${row.my_reaction === r.kind ? 'bg-accent-tint text-accent-strong' : 'text-ink-900'}`}>
+                    <button key={r.kind} type="button" aria-pressed={row.my_reaction === r.kind} onClick={() => void pick(r.kind)} style={{ animationDelay: `${i * 35}ms` }} className={`like-choice flex h-[60px] w-[clamp(41px,11.6vw,54px)] flex-col items-center justify-center gap-1 rounded-[12px] text-xs font-medium hover:bg-ink-100 ${row.my_reaction === r.kind ? 'bg-accent-tint text-accent-strong' : 'text-ink-900'}`}>
                       <ReactionFace kind={r.kind} size={30} />
                       {t(r.label)}
                     </button>

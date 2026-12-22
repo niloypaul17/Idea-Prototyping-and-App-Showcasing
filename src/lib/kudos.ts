@@ -1,6 +1,7 @@
 // Shabash points and trust levels: the names, the sticker list and the plain-words "what next".
 // The rules themselves live in the database (trust_level, give_kudos); this only explains them.
 import { Handshake, Heart, HandHeart, Lightbulb, LifeBuoy, Zap, type LucideIcon } from 'lucide-react'
+import { t } from './i18n.ts'
 
 export type Sticker = 'thanks' | 'lifesaver' | 'speedy' | 'kind' | 'genius' | 'teamwork'
 
@@ -36,17 +37,18 @@ export type TrustProgress = {
 
 /** One plain sentence about the next step. */
 export function nextStep(p: TrustProgress): string {
-  if (p.struck) return 'Your trust is paused while the admins look at a report. Write to us from Contact if you need help.'
-  if (p.level >= 3) return 'You are a Guardian. Thank you for keeping this community safe.'
-  if (p.level >= 2) return 'You can carry items in Relay Chain. Keep helping and being kind.'
-  if (p.level < 1) return 'Help someone once, or sign up with a university email, to become Known.'
+  if (p.struck) return t('Your trust is paused while the admins look at a report. Write to us from Contact if you need help.')
+  if (p.level >= 3) return t('You are a Guardian. Thank you for keeping this community safe.')
+  if (p.level >= 2) return t('You can carry items in Relay Chain. Keep helping and being kind.')
+  if (p.level < 1) return t('Help someone once, or sign up with a university email, to become Known.')
   const todo: string[] = []
-  if (p.helps < 5) todo.push(`${5 - p.helps} more ${5 - p.helps === 1 ? 'help' : 'helps'}`)
-  if (p.people_helped < 3) todo.push(`help ${3 - p.people_helped} more different ${3 - p.people_helped === 1 ? 'person' : 'people'}`)
-  if (p.raters < 3) todo.push(`${3 - p.raters} more ${3 - p.raters === 1 ? 'rating' : 'ratings'} from different people`)
-  else if (p.avg_rating < 4) todo.push('an average rating of 4 or more')
-  if (p.days_here < 14) todo.push(`${14 - p.days_here} more days here`)
-  return todo.length ? `To become Trusted: ${todo.join(', ')}.` : 'You meet every step. Trusted is applied on your next help.'
+  const add = (n: number, one: string, many: string) => n > 0 && todo.push(n === 1 ? t(one) : t(many, { n }))
+  add(5 - p.helps, '1 more help', '{n} more helps')
+  add(3 - p.people_helped, 'help 1 more different person', 'help {n} more different people')
+  add(3 - p.raters, '1 more rating from different people', '{n} more ratings from different people')
+  if (p.raters >= 3 && p.avg_rating < 4) todo.push(t('an average rating of 4 or more'))
+  if (p.days_here < 14) todo.push(t('{n} more days here', { n: 14 - p.days_here }))
+  return todo.length ? t('To become Trusted: {todo}.', { todo: todo.join(', ') }) : t('You meet every step. Trusted is applied on your next help.')
 }
 
 export type BadgeInput = { helps: number; kudos: number; level: number; bestStreak: number }

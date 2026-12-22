@@ -23,7 +23,7 @@ export function PostTo({ value, onChange }: { value: string; onChange: (id: stri
 export function CommunityChips({ value, onChange }: { value: string; onChange: (id: string) => void }) {
   const { circles } = useSession()
   if (circles.length === 0) return null
-  const chips = [{ id: '', name: 'All' }, ...circles.map((c) => ({ id: c.id, name: `Made in ${c.name}` }))]
+  const chips = [{ id: '', name: t('All') }, ...circles.map((c) => ({ id: c.id, name: t('Made in {name}', { name: c.name }) }))]
   return (
     <div className="no-scrollbar flex gap-1.5 overflow-x-auto" role="group" aria-label={t('Community')}>
       {chips.map((c) => (
@@ -32,8 +32,8 @@ export function CommunityChips({ value, onChange }: { value: string; onChange: (
           type="button"
           aria-pressed={value === c.id}
           onClick={() => onChange(c.id)}
-          className={`h-9 shrink-0 rounded-[10px] px-3 text-[13px] font-medium transition-colors ${
-            value === c.id ? 'bg-ink-950 text-paper' : 'glass-lite text-ink-700 hover:text-ink-950'
+          className={`h-11 shrink-0 rounded-[10px] px-3 text-sm font-medium transition-colors ${
+            value === c.id ? 'bg-ink-900 text-paper' : 'glass-lite text-ink-700 hover:text-ink-950'
           }`}
         >
           {c.name}

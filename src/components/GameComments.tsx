@@ -123,12 +123,12 @@ export function GameComments({ gameId, live, isOwner, me, mineStars, onRate, rat
                 ) : null}
                 <span className="ml-auto text-xs opacity-70">{timeAgo(c.created_at)}</span>
                 {(c.user_id === me || isOwner) && (
-                  <button type="button" aria-label={t('Delete this comment')} className="grid size-9 place-items-center" onClick={() => void remove(c.id)}>
+                  <button type="button" aria-label={t('Delete this comment')} className="grid size-11 place-items-center" onClick={() => void remove(c.id)}>
                     <Trash2 size={15} aria-hidden />
                   </button>
                 )}
               </div>
-              <p className="mt-1 whitespace-pre-line break-words text-[15px] leading-6">{c.body}</p>
+              <p className="mt-1 whitespace-pre-line break-words text-base leading-6">{c.body}</p>
             </li>
           ))}
         </ul>

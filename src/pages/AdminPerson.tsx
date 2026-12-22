@@ -93,7 +93,7 @@ export default function AdminPerson() {
               </p>
             </div>
           </div>
-          {p.bio && <p className="mt-3 text-[15px] leading-6 text-ink-700">{p.bio}</p>}
+          {p.bio && <p className="mt-3 text-base leading-6 text-ink-700">{p.bio}</p>}
           {p.skills.length > 0 && (
             <p className="mt-3 flex flex-wrap gap-1.5">
               {p.skills.map((s) => (
@@ -141,9 +141,9 @@ export default function AdminPerson() {
             page.reports.map((r, i) => (
               <div key={i} className="px-4 py-3">
                 <p className="text-xs text-ink-500">
-                  {kindLabel(r.kind)} · {reasonLabel(r.reason)} · {timeAgo(r.created_at)} · {r.status}
+                  {t(kindLabel(r.kind))} · {t(reasonLabel(r.reason))} · {timeAgo(r.created_at)} · {r.status}
                 </p>
-                <p className="mt-1 whitespace-pre-line text-[15px] leading-6 text-ink-900">{r.snapshot}</p>
+                <p className="mt-1 whitespace-pre-line text-base leading-6 text-ink-900">{r.snapshot}</p>
                 {r.note && <p className="text-sm text-ink-700">“{t(r.note)}”</p>}
               </div>
             ))
@@ -212,13 +212,13 @@ export default function AdminPerson() {
         >
           {ask === 'remove' && (
             <label className="block">
-              <span className="mb-1.5 block text-[13px] font-medium text-ink-700">{t('Type REMOVE to confirm')}</span>
+              <span className="mb-1.5 block text-sm font-medium text-ink-700">{t('Type REMOVE to confirm')}</span>
               <input value={reason} onChange={(e) => setReason(e.target.value)} autoCapitalize="characters" autoComplete="off" className={inputClass} />
             </label>
           )}
           {ask === 'ban' && (
             <label className="block">
-              <span className="mb-1.5 block text-[13px] font-medium text-ink-700">
+              <span className="mb-1.5 block text-sm font-medium text-ink-700">
                 {t('Reason (they will see it)')}
               </span>
               <input
@@ -239,7 +239,7 @@ export default function AdminPerson() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-2 px-1 text-[13px] font-medium text-ink-500">{title}</h2>
+      <h2 className="mb-2 px-1 text-sm font-medium text-ink-500">{title}</h2>
       <Card className="divide-y divide-ink-900/8">{children}</Card>
     </section>
   )
@@ -278,8 +278,8 @@ function TrustAdmin({ userId }: { userId: string }) {
   return (
     <Card className="space-y-3 p-4">
       <p className="text-[15px] font-medium text-ink-950">
-        {t('Trust level:')} {TRUST_NAMES[info.level]}
-        {info.vouched ? t(' (vouched: {v1})', { v1: TRUST_NAMES[info.vouched] }) : ''}
+        {t('Trust level:')} {t(TRUST_NAMES[info.level])}
+        {info.vouched ? t(' (vouched: {v1})', { v1: t(TRUST_NAMES[info.vouched]) }) : ''}
       </p>
       <div className="grid grid-cols-3 gap-2">
         <Button kind="secondary" busy={busy} onClick={() => void vouch(2)}>

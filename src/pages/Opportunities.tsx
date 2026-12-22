@@ -33,12 +33,12 @@ import {
 } from '../lib/opportunities'
 import { EmptyState, Notice, PageHeader, Spinner } from '../components/ui'
 import './opportunities.css'
-import { t } from '../lib/i18n'
+import { moneyLocale, t } from '../lib/i18n'
 
 const KIND_ICON = { job: BriefcaseBusiness, internship: GraduationCap, to_let: HomeIcon }
 const RENTS = [5000, 8000, 10000, 15000, 25000]
 const selectClass =
-  'hairline h-9 shrink-0 rounded-[10px] bg-surface/80 px-3 text-[13px] text-ink-900 focus:border-accent-strong focus:outline-none'
+  'hairline h-9 shrink-0 rounded-[10px] bg-surface/80 px-3 text-sm text-ink-900 focus:border-accent-strong focus:outline-none'
 
 // fixedKind="to_let" = the To-let page: only rooms, no kind tabs. Without it: Jobs and internships.
 export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }) {
@@ -96,7 +96,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
         title={toLet ? t('To-let') : t('Jobs')}
         subtitle={toLet ? t('Rooms and flats to let · free') : t('Jobs and internships · free')}
         action={
-          <Link to={toLet ? '/opportunities/new?kind=to_let' : '/opportunities/new'} className="btn-glass h-10! px-3! text-sm!">
+          <Link to={toLet ? '/opportunities/new?kind=to_let' : '/opportunities/new'} className="btn-primary">
             <Plus size={16} strokeWidth={1.75} /> {t('Post')}
           </Link>
         }
@@ -115,7 +115,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
             onValueChange={(k) => setParams({ kind: k }, { replace: true })}
             options={tabs.map((k) => {
               const Icon = KIND_ICON[k.id]
-              return { value: k.id, label: k.label, icon: <Icon size={15} strokeWidth={1.75} aria-hidden /> }
+              return { value: k.id, label: t(k.label), icon: <Icon size={15} strokeWidth={1.75} aria-hidden /> }
             })}
             className="!grid w-full grid-cols-2 !rounded-[14px] md:max-w-[420px]"
             highlightClassName="!rounded-[10px] bg-white dark:bg-white/15"
@@ -173,7 +173,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
                 <option value="">{t('Any rent')}</option>
                 {RENTS.map((r) => (
                   <option key={r} value={r}>
-                    {t('Up to ৳')}{r.toLocaleString('en-IN')}
+                    {t('Up to ৳')}{r.toLocaleString(moneyLocale())}
                   </option>
                 ))}
               </select>
@@ -204,7 +204,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
                 <option value="">{t('All fields')}</option>
                 {Object.entries(FIELDS).map(([k, v]) => (
                   <option key={k} value={k}>
-                    {v}
+                    {t(v)}
                   </option>
                 ))}
               </select>
@@ -217,14 +217,14 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
                 <option value="">{t('On-site or remote')}</option>
                 {Object.entries(WORK_MODES).map(([k, v]) => (
                   <option key={k} value={k}>
-                    {v}
+                    {t(v)}
                   </option>
                 ))}
               </select>
               <button
                 onClick={() => setPaidOnly(!paidOnly)}
                 aria-pressed={paidOnly}
-                className={`h-9 shrink-0 rounded-[10px] px-3.5 text-[13px] font-medium transition-colors ${
+                className={`h-11 shrink-0 rounded-[10px] px-3.5 text-sm font-medium transition-colors ${
                   paidOnly ? 'bg-accent text-on-accent' : 'hairline bg-surface/80 text-ink-900'
                 }`}
               >
@@ -260,8 +260,8 @@ function ListingRow({ l }: { l: Listing }) {
   const Icon = KIND_ICON[l.kind]
   const details =
     l.kind === 'to_let'
-      ? [l.for_whom && `For ${FOR_WHOM[l.for_whom].toLowerCase()}`]
-      : [l.work_mode && WORK_MODES[l.work_mode], l.field && FIELDS[l.field]]
+      ? [l.for_whom && t(`For ${FOR_WHOM[l.for_whom].toLowerCase()}`)]
+      : [l.work_mode && t(WORK_MODES[l.work_mode]), l.field && t(FIELDS[l.field])]
   return (
     <Link
       to={listingPath(l)}
@@ -292,7 +292,7 @@ function ListingRow({ l }: { l: Listing }) {
         <span className="mt-1 block truncate text-xs text-ink-500">
           {[l.area, ...details].filter(Boolean).join(' · ')}
         </span>
-        <span className="mt-1.5 block text-[13px] font-semibold text-accent-strong">
+        <span className="mt-1.5 block text-sm font-semibold text-accent-strong">
           {priceLine(l)}
         </span>
       </span>

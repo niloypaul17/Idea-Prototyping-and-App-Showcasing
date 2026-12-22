@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Users } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { afterLoginPath } from '../lib/afterLogin'
 import { currentPosition } from '../lib/geo'
@@ -57,6 +57,7 @@ export default function Join() {
     <div className="mx-auto min-h-dvh w-full max-w-[480px] pb-10 md:pt-12">
       <Backdrop live={false} />
       <PageHeader
+        icon={Users}
         title={circles.length ? t('Communities') : t('Join a community')}
         subtitle={t('Your campus, area or group')}
         action={
@@ -68,7 +69,7 @@ export default function Join() {
           )
         }
       />
-      <div className="rise-in space-y-4 px-4">
+      <div className="rise-in space-y-4 px-4 md:px-6">
         {error && <Notice>{error}</Notice>}
         <Card className="p-4">
           <form onSubmit={join} className="space-y-3">

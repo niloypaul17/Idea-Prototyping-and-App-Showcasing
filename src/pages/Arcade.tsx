@@ -27,7 +27,7 @@ export function GameCard({ g }: { g: HubGame }) {
       <div className="space-y-1 p-3">
         <CommunityTag id={g.circle_id} />
         <p className="truncate text-[15px] font-semibold text-ink-950">{g.title}</p>
-        {g.tagline && <p className="line-clamp-2 text-[13px] leading-5 text-ink-700">{g.tagline}</p>}
+        {g.tagline && <p className="line-clamp-2 text-sm leading-5 text-ink-700">{g.tagline}</p>}
         <p className="flex items-center gap-2 pt-1 text-xs text-ink-500">
           <span className="truncate">{g.platforms.map(platformLabel).join(' · ')}</span>
           <span className="ml-auto flex shrink-0 items-center gap-0.5" aria-label={r ? t('{r} out of 5 stars from {rating_count} ratings', { r, rating_count: g.rating_count }) : t('No ratings yet')}>
@@ -69,24 +69,20 @@ export default function Arcade() {
 
   return (
     <div className="page-wide pb-8">
-      <PageHeader title={t('Games')} subtitle={t('Made by people in Haatmilao. Play in your browser or download.')} />
-      <div className="space-y-4 px-4">
-        <div className="flex items-center gap-2">
-          <Link to="/games/new" className="btn-primary flex h-10 items-center gap-1.5 px-4 text-sm">
-            <Plus size={16} aria-hidden /> {t('Upload your game')}
-          </Link>
-        </div>
-
+      <PageHeader title={t('Games')} subtitle={t('Made by people in Haatmilao. Play in your browser or download.')} action={
+        <Link to="/games/new" className="btn-primary"><Plus size={18} aria-hidden /> {t('Add')}</Link>
+      } />
+      <div className="space-y-4 px-4 md:px-6">
         <CommunityChips value={communityId} onChange={setCommunityId} />
 
         {mine.length > 0 && (
           <section className="space-y-2">
-            <p className="text-[13px] font-medium text-ink-700">{t('Your games')}</p>
+            <p className="text-sm font-medium text-ink-700">{t('Your games')}</p>
             {mine.map((g) => (
               <Link key={g.id} to={`/games/g/${g.id}`} className="flex items-center justify-between rounded-[12px] bg-ink-100/60 px-3 py-2 text-sm">
                 <span className="truncate">{g.title}</span>
                 <span className="shrink-0 text-xs text-ink-500">
-                  {{ pending: 'Waiting for review', approved: 'Live', rejected: 'Not accepted', removed: 'Removed' }[g.status]}
+                  {t({ pending: 'Waiting for review', approved: 'Live', rejected: 'Not accepted', removed: 'Removed' }[g.status])}
                 </span>
               </Link>
             ))}
@@ -106,7 +102,7 @@ export default function Arcade() {
               type="button"
               aria-pressed={platform === p.id}
               onClick={() => setPlatform(p.id)}
-              className={`shrink-0 rounded-[10px] px-3 py-1.5 text-[13px] ${platform === p.id ? 'bg-ink-950 text-paper' : 'bg-ink-100/70 text-ink-700'}`}
+              className={`shrink-0 rounded-[10px] px-3 py-1.5 text-sm ${platform === p.id ? 'bg-ink-900 text-paper' : 'bg-ink-100/70 text-ink-700'}`}
             >
               {t(p.label)}
             </button>

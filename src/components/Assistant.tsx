@@ -51,7 +51,7 @@ export function AiLauncher({ compact = false }: { compact?: boolean }) {
   return (
     <button
       onClick={openAssistant}
-      className={`ai-launch ${compact ? 'h-8 px-2.5 text-[13px]' : 'h-12 w-full px-4 text-[15px]'}`}
+      className={`ai-launch ${compact ? 'h-9 px-2.5 text-[14px]' : 'h-12 w-full px-4 text-[15px]'}`}
       aria-label={tr('Open Haatmilao AI')}
     >
       <AiGlyph size={compact ? 16 : 19} />
@@ -300,7 +300,7 @@ export function Assistant() {
                           )}
                       {i !== typing && t.action?.type === 'draft_request' && (
                         <div className="ai-bubble ai-bubble-ai mt-1.5">
-                          <p className="text-[12px] font-medium text-ink-500">{tr('Draft request')}</p>
+                          <p className="text-xs font-medium text-ink-500">{tr('Draft request')}</p>
                           <p className="mt-0.5">{t.action.text}</p>
                           <button
                             onClick={() =>
@@ -316,10 +316,10 @@ export function Assistant() {
                       )}
                       {i !== typing && t.action?.type === 'post_tour' && (
                         <div className="ai-bubble ai-bubble-ai mt-1.5">
-                          <p className="text-[12px] font-medium text-ink-500">{tr('For your tour group')}</p>
+                          <p className="text-xs font-medium text-ink-500">{tr('For your tour group')}</p>
                           <p className="mt-0.5 whitespace-pre-line">{t.action.text}</p>
                           {t.posted ? (
-                            <p className="mt-1.5 flex items-center gap-1 text-[13px] font-medium text-accent-strong">
+                            <p className="mt-1.5 flex items-center gap-1 text-sm font-medium text-accent-strong">
                               <Check size={15} strokeWidth={2.2} /> {tr('Sent to the group')}
                             </p>
                           ) : (

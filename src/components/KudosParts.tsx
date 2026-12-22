@@ -49,11 +49,11 @@ export function TrustCard({ progress }: { progress: TrustProgress | null }) {
       <p className="flex items-center gap-2 text-sm text-ink-500">
         <ShieldCheck size={16} strokeWidth={1.75} aria-hidden /> {tr('Trust level')}
       </p>
-      <p className="mt-1 text-[28px] font-medium leading-none text-ink-950">{TRUST_NAMES[progress.level]}</p>
+      <p className="mt-1 text-[28px] font-medium leading-none text-ink-950">{tr(TRUST_NAMES[progress.level])}</p>
       <ul className="mt-3 space-y-1 text-sm leading-5 text-ink-700">
         {TRUST_UNLOCKS.slice(0, progress.level + 1).map((t) => (
           <li key={t} className="flex gap-2">
-            <Check size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-accent-strong" aria-hidden /> {t}
+            <Check size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-accent-strong" aria-hidden /> {tr(t)}
           </li>
         ))}
       </ul>
