@@ -186,8 +186,8 @@ export const KB_CHUNKS = [
     "id": "tours-stay",
     "source": "features.md",
     "title": "Book a stay (hotel map)",
-    "body": "In a tour chat, the \"+\" tray has \"Book a stay\" (/stay). It asks where you want to book, with suggestions as you type, \"Use my location\" and \"Drop a pin\". After a short loading screen it shows a map with a coloured pin on every hotel, guest house, hostel or cabin OpenStreetMap knows about. Zoomed out the map is flat; zoom in and it tilts into a 3D view with standing buildings, and a notice tells you. Tap a pin to fly to the hotel and see its details and links to compare prices on Booking.com, Agoda, Trip.com and Google Hotels, with your dates filled in. Haatmilao shows no prices or deals itself because no free service gives live ones; the booking sites show them. \"Haatmilao picks\" ranks places for saving money or for comfort.",
-    "hash": "63f66499b2097f77"
+    "body": "In a tour chat, the \"+\" tray has \"Book a stay\" (/stay). It asks where you want to book, with suggestions as you type, \"Use my location\" and \"Drop a pin\". After a short loading screen it shows a map with a coloured pin on every hotel, guest house, hostel or cabin OpenStreetMap knows about. Zoomed out the map is flat; zoom in and it tilts into a 3D view with standing buildings, and a notice tells you. Tap a pin to fly to the hotel and see its details and links to compare prices on Booking.com, Agoda, Trip.com and Google Hotels, with your dates filled in. For many hotels in Dhaka, Cox's Bazar, Sylhet, Chattogram and Sreemangal the details also show live prices per night in US dollars with an approximate taka amount; taxes may be extra. Other places show no price, only the booking links. \"Haatmilao picks\" ranks places for saving money or for comfort.",
+    "hash": "6db898f84e8e5baa"
   },
   {
     "id": "tours-part2",

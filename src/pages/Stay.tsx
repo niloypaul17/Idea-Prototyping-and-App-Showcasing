@@ -15,6 +15,7 @@ import { Button } from '../components/ui'
 import { areaName, currentPosition, searchPlace } from '../lib/geo'
 import { usePlaces } from '../lib/places'
 import { bookingLinks, reviewLinks, fetchHotels, rankHotels, tierOf, type Bounds, type Hotel, type Stay as StayDates } from '../lib/hotels'
+import type { Prices } from '../lib/hotelPrices'
 
 const StayMap = lazy(() => import('../components/stay/StayMap').then((m) => ({ default: m.StayMap })))
 
@@ -275,7 +276,7 @@ function Ask({ fromTour, onGo, onPin, onBack }: { fromTour: { name: string; lat:
         </Button>
       </div>
       {msg && <p role="alert" className="mt-3 text-sm text-urgent">{msg}</p>}
-      <p className="mt-auto pt-6 text-xs leading-5 text-ink-500">Hotels and map data from OpenStreetMap contributors. We show real places, not prices: booking sites show the price for your dates.</p>
+      <p className="mt-auto pt-6 text-xs leading-5 text-ink-500">Hotels and map data from OpenStreetMap contributors. Tap a place to see live prices where we can find them.</p>
     </div>
   )
 }
@@ -468,6 +469,52 @@ function MapSearch({ onGo, onClose }: { onGo: (p: { name: string; lat: number; l
   )
 }
 
+// Live nightly prices for this hotel and these dates (api/prices.ts). No answer or no sure match: say so, show nothing.
+function LivePrices({ h, dates }: { h: Hotel; dates: StayDates }) {
+  const query = new URLSearchParams({ name: h.name, lat: String(h.lat), lng: String(h.lng), checkin: dates.checkin, checkout: dates.checkout, guests: String(dates.guests) }).toString()
+  const [got, setGot] = useState<{ query: string; data: Prices | null } | null>(null)
+  useEffect(() => {
+    const stop = new AbortController()
+    const t = setTimeout(() => {
+      fetch(`/api/prices?${query}`, { signal: stop.signal })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error())))
+        .then((data: Prices) => setGot({ query, data: Array.isArray(data.offers) ? data : null }))
+        .catch(() => stop.signal.aborted || setGot({ query, data: null }))
+    }, 400) // the date boxes change one digit at a time
+    return () => (clearTimeout(t), stop.abort())
+  }, [query])
+
+  const data = got?.query === query ? got.data : undefined
+  return (
+    <div className="mt-4" aria-live="polite">
+      <h3 className="text-sm font-semibold text-ink-950">Price per night</h3>
+      {data === undefined ? (
+        <p className="mt-1 text-sm text-ink-700">Checking prices…</p>
+      ) : !data?.offers.length ? (
+        <p className="mt-1 text-sm text-ink-700">{data ? 'No live price found for this place.' : 'Live prices are not available right now.'} The booking sites below may have it.</p>
+      ) : (
+        <>
+          <ul className="mt-1.5 divide-y divide-ink-100">
+            {data.offers.slice(0, 5).map((o) => (
+              <li key={o.site} className="flex items-baseline justify-between gap-3 py-1.5 text-sm text-ink-900">
+                <span className="min-w-0 truncate">{o.site}</span>
+                <span className="shrink-0 font-mono tabular-nums">
+                  ${Math.round(o.usd)}
+                  {data.bdt ? <span className="text-ink-700"> · about ৳{Math.round(o.usd * data.bdt).toLocaleString('en-IN')}</span> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-xs leading-5 text-ink-700">
+            For “{data.matched}”, your dates, one room. Taxes and fees may be extra, so check the final price before you pay. Prices from TripAdvisor data through Xotelo.
+            {data.bdt ? <> Taka is a conversion (<a className="underline" href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates by Exchange Rate API</a>).</> : null}
+          </p>
+        </>
+      )}
+    </div>
+  )
+}
+
 // ---------- one hotel ----------
 function Details({ h, place, tourId, dates, setDates, onClose }: { h: Hotel; place: string; tourId: string | null; dates: StayDates; setDates: (d: StayDates) => void; onClose: () => void }) {
   const navigate = useNavigate()
@@ -542,7 +589,7 @@ function Details({ h, place, tourId, dates, setDates, onClose }: { h: Hotel; pla
       </ul>
 
       <h3 className="mt-4 text-sm font-semibold text-ink-950">Your dates</h3>
-      <p className="text-xs text-ink-700">Used only to fill in the booking sites' search for you. We do not save them or send them to Haatmilao.</p>
+      <p className="text-xs text-ink-700">Used to look up prices and to fill in the booking sites' search. We do not save them.</p>
       <div className="mt-4 grid grid-cols-1 gap-2">
         <div className="min-w-0 text-xs text-ink-700">Check in
           <DateBoxes label="Check in" className={field} min={today()} value={dates.checkin} onChange={(v) => v && setDates({ ...dates, checkin: v, checkout: v >= dates.checkout ? plusDays(v, 1) : dates.checkout })} />
@@ -554,6 +601,8 @@ function Details({ h, place, tourId, dates, setDates, onClose }: { h: Hotel; pla
           <input type="number" inputMode="numeric" min={1} max={10} className={field} value={dates.guests} onChange={(e) => setDates({ ...dates, guests: Math.min(10, Math.max(1, Number(e.target.value) || 1)) })} />
         </label>
       </div>
+
+      <LivePrices h={h} dates={dates} />
 
       <h3 className="mt-4 text-sm font-semibold text-ink-950">Compare prices on</h3>
       <p className="text-xs text-ink-700">These open the booking sites in a new tab. Prices and deals change, so check each one.</p>
