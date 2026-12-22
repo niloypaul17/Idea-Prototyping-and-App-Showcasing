@@ -1,16 +1,27 @@
-/* The welcome and sign-in pages on phones: PhoneWelcome.tsx, RibbonScene.tsx and the phone part of Auth.tsx.
+/* The phone page for welcome, sign in and sign up: PhoneAuth.tsx and RibbonScene.tsx.
    Plays even with "reduce motion" on, like the rest of the welcome page (owner's choice, welcome.css). */
+@property --scene {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0a423e;
+}
 .pw {
-  --scene: #0a423e; /* deep green behind the ribbons */
-  --scene-soft: #0f4d48; /* one small step lighter: the soft shapes */
+  --scene: #0a423e; /* deep green behind the waves */
+  --hand-dark: #f2b53a; /* the second hand in the corner logo */
   position: relative;
   min-height: 100dvh;
   overflow-x: clip;
   background: linear-gradient(var(--scene) 100svh, var(--color-paper) 100svh);
+  transition: --scene 0.9s ease;
+}
+.pw-signup {
+  --scene: #0d5a53; /* a brighter green for joining */
 }
 html[data-theme='dark'] .pw {
-  --scene: #14254a; /* indigo, a step above the dark page */
-  --scene-soft: #1a2e58;
+  --scene: #122243; /* indigo, a step above the dark page */
+}
+html[data-theme='dark'] .pw-signup {
+  --scene: #1b3160;
 }
 .ribbon-scene {
   position: absolute;
@@ -19,40 +30,117 @@ html[data-theme='dark'] .pw {
   height: 100svh;
   pointer-events: none;
 }
-.ribbon-soft {
-  stroke: var(--scene-soft);
+.wave-teal-a {
+  stop-color: #12665e;
 }
-.ribbon-green {
-  stroke: #a9cdbe;
+.wave-teal-b {
+  stop-color: #2c9c8c;
 }
-.ribbon-gold {
-  stroke: #f2b53a;
+.wave-mint-a {
+  stop-color: #5dbba6;
+}
+.wave-mint-b {
+  stop-color: #b9e6d5;
+}
+.wave-gold-a {
+  stop-color: #f7cf74;
+}
+.wave-gold-b {
+  stop-color: #eda32a;
 }
 .ribbon-page {
   fill: var(--color-paper);
 }
-.pw-top {
-  position: absolute;
-  z-index: 2;
-  inset: 0 0 auto;
+/* the coloured part: the logo in the corner, the title at the bottom */
+.pw-head {
+  position: relative;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: space-between;
-  padding: max(12px, env(safe-area-inset-top)) 20px 0;
+  height: clamp(222px, 38svh, 340px);
+  padding: max(16px, env(safe-area-inset-top)) 20px 22px;
   color: #fff;
 }
-.pw-mark {
-  display: block;
-  transform-origin: center;
+.pw-signup .pw-head {
+  height: clamp(200px, 30svh, 260px);
+}
+.pw-corner {
+  --color-accent: #b9e6d5; /* the first hand */
+}
+.pw-corner :is(.logo-click, span) {
+  color: #fff;
+}
+.pw-title {
+  max-width: 230px;
+  text-shadow: 0 1px 10px rgb(4 33 30 / 0.5); /* readable even if a wave sways under it */
 }
 .pw-sheet {
   position: relative;
-  margin-top: clamp(200px, 36svh, 330px);
-  padding: 26px 20px 0;
+  padding: 26px 20px max(16px, env(safe-area-inset-bottom));
+}
+
+/* ---------- The form: lines instead of boxes ---------- */
+.pw-form .form-field > label {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+}
+.pw-form .form-field :is(input, select, .phone-wrap) {
+  height: 38px;
+  border: 0;
+  border-bottom: 1.5px solid var(--color-ink-500);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.pw-form .form-field :is(input, .city-list) {
+  padding-left: 0;
+}
+.pw-form .form-field .phone-wrap input {
+  border: 0;
+  padding-left: 10px;
+}
+.pw-form .form-field .phone-prefix {
+  padding: 0 10px 0 0;
+  background: none;
+}
+.pw-form .form-field :is(input:focus, .phone-wrap:focus-within) {
+  outline: none; /* the line under the field turns thick and coloured instead */
+  border-bottom-color: var(--color-accent-strong);
+  box-shadow: 0 1.5px 0 var(--color-accent-strong);
+}
+.pw-form .form-field.is-invalid :is(input, .phone-wrap) {
+  border-bottom-color: var(--color-urgent);
+}
+/* the password rules show while you write the password */
+.pw-form .form-field:not(:focus-within) .rule {
+  display: none;
+}
+.pw-form .auth-btn {
+  height: 48px;
+  font-size: 15px;
+}
+.pw-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 12px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-ink-700);
+}
+.pw-or::before,
+.pw-or::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid color-mix(in srgb, var(--color-ink-500) 30%, transparent);
 }
 
 /* ---------- The opening ---------- */
-.pw-opening .pw-top,
+body:has(.pw-opening) {
+  overflow: hidden;
+}
+.pw-opening .pw-head,
 .pw-opening .pw-sheet {
   visibility: hidden;
 }
@@ -138,60 +226,13 @@ html[data-theme='dark'] .pw {
   }
 }
 
-/* ---------- After the opening, and leaving for Sign in / Sign up ---------- */
-.pw-sheet > *,
-.pw-in {
-  animation: pw-rise 560ms var(--ease-out) var(--wait, 120ms) backwards;
+/* ---------- Coming in, and changing between the forms ---------- */
+.pw-title,
+.pw-form,
+.pw-played .pw-corner span {
+  animation: pw-rise 560ms var(--ease-out) 260ms backwards;
 }
-.pw-played .pw-in {
-  --wait: 620ms;
-}
-.pw-played .pw-sheet > * {
-  --wait: 520ms;
-}
-.pw-sheet > :nth-child(2) {
-  animation-delay: calc(var(--wait, 120ms) + 70ms);
-}
-.pw-sheet > :nth-child(3) {
-  animation-delay: calc(var(--wait, 120ms) + 140ms);
-}
-.pw-sheet > :nth-child(n + 4) {
-  animation-delay: calc(var(--wait, 120ms) + 210ms);
-}
-.pw .pw-top,
-.pw .pw-sheet {
-  transition: opacity 180ms ease;
-}
-.pw-leaving .pw-top,
-.pw-leaving .pw-sheet {
-  opacity: 0;
-}
-
-/* ---------- Sign in / sign up on phones (Auth.tsx) ---------- */
-.pw-auth-title {
-  align-self: flex-end;
-  max-width: 210px;
-  padding-bottom: 26px;
-  color: #fff;
-  /* sits on the ribbons' background; the shadow keeps it readable if a ribbon sways under it */
-  text-shadow: 0 1px 10px rgb(4 33 30 / 0.55);
-}
-/* Back and Sign in / Sign up lie on the ribbons: dark clear glass with white text reads on every ribbon colour */
-.pw > header .btn-glass {
-  color: #fff;
-  background: rgb(4 33 30 / 0.62);
-  border-color: rgb(255 255 255 / 0.35);
-}
-/* the email form is clear glass: calm what is behind it, so its text stays readable */
-.auth-sheet-up.pw {
-  background: var(--color-paper);
-}
-.ribbon-scene {
-  transition: opacity 0.3s ease;
-}
-.auth-sheet-up .ribbon-scene {
-  opacity: 0.12;
-}
-.auth-sheet-up .pw-auth-title {
-  visibility: hidden;
+/* after the opening: once the waves have passed */
+.pw-played :is(.pw-corner span, .pw-title, .pw-form) {
+  animation-delay: 640ms;
 }

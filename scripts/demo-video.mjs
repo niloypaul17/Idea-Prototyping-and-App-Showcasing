@@ -237,7 +237,7 @@ async function signIn(page, who, slow) {
     .getByRole('button', { name: 'I understand' })
     .click({ timeout: 3000 })
     .catch(() => {})
-  await page.getByRole('button', { name: /with email/ }).click()
+  await page.locator('button:has-text("with email"), input[type=email]').first().click() // laptop: a button opens the form
   await page
     .locator('input[type=email]')
     .pressSequentially(`${who}.demo@haatmilao.test`, { delay: slow ? 22 : 0 })

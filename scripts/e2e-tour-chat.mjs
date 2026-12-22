@@ -53,7 +53,7 @@ async function openAs(who) {
   page.on('pageerror', (e) => console.log(`  [${who} page error] ${e.stack?.split('\n').slice(0, 4).join(' | ')}`))
   await page.goto(`${base}/login`)
   await page.getByRole('button', { name: 'I understand' }).click({ timeout: 4000 }).catch(() => {})
-  await page.getByRole('button', { name: /with email/ }).click()
+  await page.locator('button:has-text("with email"), input[type=email]').first().click() // laptop: a button opens the form
   await page.fill('input[type=email]', `${who}.demo@haatmilao.test`)
   await page.fill('input[type=password]', env.DEMO_PASSWORD)
   await page.click('button[type=submit]')

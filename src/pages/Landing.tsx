@@ -7,9 +7,9 @@ import { ARRIVE_HOLD_MS, FeatureRing } from '../components/FeatureRing'
 import { Footer } from '../components/Footer'
 import { TestingNotice } from '../components/TestingNotice'
 import { usePhone } from '../hooks/usePhone'
-import { PhoneWelcome } from './PhoneWelcome'
+import { PhoneAuth } from './PhoneAuth'
 
-// First screen for visitors. Phones get their own page (PhoneWelcome.tsx); the rest of this file is for wider screens.
+// First screen for visitors. Phones get one page for welcome, sign in and sign up (PhoneAuth.tsx); the rest of this file is for wider screens.
 // Sign in / Sign up sit at the top so they are one tap away.
 // Below: the logo builds itself, the headline, a turning ring of cards (one per part of the community), and three steps,
 // over a moving background that reacts to tilt. Laptop: text on the left, the ring on the right.
@@ -34,7 +34,7 @@ function logoToRing() {
   return { mark, transform: `translate(${dx}px, ${dy}px) scale(1.3)` }
 }
 export default function Landing() {
-  return usePhone() ? <PhoneWelcome steps={<Steps className="grid" />} /> : <WideWelcome />
+  return usePhone() ? <PhoneAuth /> : <WideWelcome />
 }
 
 function WideWelcome() {

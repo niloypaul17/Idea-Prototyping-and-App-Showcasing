@@ -38,6 +38,15 @@ export interface RegistrationValues {
   termsVersion: string
 }
 
+// Phones show the form in two short parts: the account, then the person (PhoneAuth.tsx). The page holds these,
+// because its Google button needs the ticked box too.
+export type Pager = {
+  part: 1 | 2
+  setPart: (p: 1 | 2) => void
+  agreed: boolean
+  setAgreed: (v: boolean) => void
+}
+
 type Key = 'name' | 'email' | 'password' | 'confirm' | 'birth' | 'phone' | 'city' | 'terms'
 
 export function RegistrationForm({
@@ -45,6 +54,7 @@ export function RegistrationForm({
   initialName = '',
   lockedEmail,
   submitLabel,
+  pager,
   onSubmit,
 }: {
   /** email sign-up: email + password fields too */
@@ -53,6 +63,7 @@ export function RegistrationForm({
   /** shown read-only (the Google account's email) */
   lockedEmail?: string
   submitLabel: string
+  pager?: Pager
   /** returns '' on success, otherwise a message to show */
   onSubmit: (v: RegistrationValues) => Promise<string>
 }) {
@@ -64,7 +75,9 @@ export function RegistrationForm({
   const [birth, setBirth] = useState('')
   const [phone, setPhone] = useState('')
   const [city, setCity] = useState('')
-  const [terms, setTerms] = useState(false)
+  const [ownTerms, setOwnTerms] = useState(false)
+  const terms = pager?.agreed ?? ownTerms
+  const setTerms = pager?.setAgreed ?? setOwnTerms
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const { touched, touch } = useTouched<Key>()
@@ -79,11 +92,20 @@ export function RegistrationForm({
     city: !city.trim() ? '' : cities.length ? checkCity(city, cities) : 'Loading the city list...',
     terms: terms ? '' : 'Tick the box to accept the Terms and Conditions and the Privacy Policy.',
   }
-  const ready = Object.values(errors).every((e) => !e)
+  const first = pager?.part !== 2 // the account fields show
+  const second = pager?.part !== 1 // the personal fields show
+  const half = pager?.part === 1
+  const ready = half
+    ? !(errors.name || errors.email || errors.password || errors.confirm || errors.terms)
+    : Object.values(errors).every((e) => !e)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (!ready || busy) return
+    if (half) {
+      pager?.setPart(2)
+      return window.scrollTo(0, 0)
+    }
     setBusy(true)
     setError('')
     const err = await onSubmit({
@@ -101,95 +123,113 @@ export function RegistrationForm({
 
   return (
     <form className="space-y-4" onSubmit={submit} noValidate>
-      <FormField label="Full name" error={errors.name} show={Boolean(touched.name)}>
-        {({ id, describedBy, invalid }) => (
-          <input
-            id={id}
-            aria-describedby={describedBy}
-            aria-invalid={invalid || undefined}
-            className={fieldInput}
-            autoComplete="name"
-            maxLength={60}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onBlur={() => touch('name')}
-          />
-        )}
-      </FormField>
+      {first && (
+        <>
+          <FormField label="Full name" error={errors.name} show={Boolean(touched.name)}>
+            {({ id, describedBy, invalid }) => (
+              <input
+                id={id}
+                aria-describedby={describedBy}
+                aria-invalid={invalid || undefined}
+                className={fieldInput}
+                autoComplete="name"
+                maxLength={60}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onBlur={() => touch('name')}
+              />
+            )}
+          </FormField>
 
-      {lockedEmail && (
-        <div>
-          <span className="mb-1.5 block text-[13px] font-medium text-ink-700">Email</span>
-          <div className={`${fieldInput} flex items-center text-ink-500`}>{lockedEmail}</div>
-        </div>
-      )}
-
-      {withEmail && (
-        <FormField label="Email" error={errors.email} show={Boolean(touched.email)}>
-          {({ id, describedBy, invalid }) => (
-            <input
-              id={id}
-              aria-describedby={describedBy}
-              aria-invalid={invalid || undefined}
-              className={fieldInput}
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              autoCapitalize="none"
-              spellCheck={false}
-              maxLength={254}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onBlur={() => touch('email')}
-            />
+          {lockedEmail && (
+            <div>
+              <span className="mb-1.5 block text-[13px] font-medium text-ink-700">Email</span>
+              <div className={`${fieldInput} flex items-center text-ink-500`}>{lockedEmail}</div>
+            </div>
           )}
-        </FormField>
+
+          {withEmail && (
+            <FormField label="Email" error={errors.email} show={Boolean(touched.email)}>
+              {({ id, describedBy, invalid }) => (
+                <input
+                  id={id}
+                  aria-describedby={describedBy}
+                  aria-invalid={invalid || undefined}
+                  className={fieldInput}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  maxLength={254}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  onBlur={() => touch('email')}
+                />
+              )}
+            </FormField>
+          )}
+        </>
       )}
 
-      <FormField
-        label="Date of birth"
-        error={errors.birth}
-        show={Boolean(touched.birth)}
-        hint={`You must be ${MIN_AGE} or older.`}
-      >
-        {({ id, describedBy, invalid }) => (
-          <DateBoxes id={id} describedBy={describedBy} invalid={invalid} label="Date of birth" birthday className={fieldInput} value={birth} onChange={setBirth} onBlur={() => touch('birth')} />
-        )}
-      </FormField>
+      {second && (
+        <>
+          <FormField
+            label="Date of birth"
+            error={errors.birth}
+            show={Boolean(touched.birth)}
+            hint={`You must be ${MIN_AGE} or older.`}
+          >
+            {({ id, describedBy, invalid }) => (
+              <DateBoxes
+                id={id}
+                describedBy={describedBy}
+                invalid={invalid}
+                label="Date of birth"
+                birthday
+                className={fieldInput}
+                value={birth}
+                onChange={setBirth}
+                onBlur={() => touch('birth')}
+              />
+            )}
+          </FormField>
 
-      <FormField
-        label="Mobile number"
-        error={errors.phone}
-        show={Boolean(touched.phone)}
-        hint="Bangladeshi mobile: 13 to 19 then 8 digits."
-      >
-        {({ id, describedBy, invalid }) => (
-          <PhoneInput
-            id={id}
-            aria-describedby={describedBy}
-            invalid={invalid}
-            digits={phone}
-            onDigits={setPhone}
-            onBlur={() => touch('phone')}
-          />
-        )}
-      </FormField>
+          <FormField
+            label="Mobile number"
+            error={errors.phone}
+            show={Boolean(touched.phone)}
+            hint="Bangladeshi mobile: 13 to 19 then 8 digits."
+          >
+            {({ id, describedBy, invalid }) => (
+              <PhoneInput
+                id={id}
+                aria-describedby={describedBy}
+                invalid={invalid}
+                digits={phone}
+                onDigits={setPhone}
+                onBlur={() => touch('phone')}
+              />
+            )}
+          </FormField>
 
-      <FormField label="City (optional)" error={errors.city} show={Boolean(touched.city)}>
-        {({ id, describedBy, invalid }) => (
-          <CityInput
-            id={id}
-            describedBy={describedBy}
-            invalid={invalid}
-            value={city}
-            onChange={setCity}
-            options={cities}
-            onBlur={() => touch('city')}
-          />
-        )}
-      </FormField>
+          <FormField label="City (optional)" error={errors.city} show={Boolean(touched.city)}>
+            {({ id, describedBy, invalid }) => (
+              <CityInput
+                id={id}
+                describedBy={describedBy}
+                invalid={invalid}
+                value={city}
+                onChange={setCity}
+                options={cities}
+                onBlur={() => touch('city')}
+              />
+            )}
+          </FormField>
+        </>
+      )}
 
-      {withEmail && (
+      {withEmail && first && (
         <>
           <FormField
             label="Password"
@@ -210,7 +250,11 @@ export function RegistrationForm({
               />
             )}
           </FormField>
-          <FormField label="Confirm password" error={errors.confirm} show={Boolean(touched.confirm)}>
+          <FormField
+            label="Confirm password"
+            error={errors.confirm}
+            show={Boolean(touched.confirm)}
+          >
             {({ id, describedBy, invalid }) => (
               <PasswordInput
                 id={id}
@@ -227,19 +271,21 @@ export function RegistrationForm({
         </>
       )}
 
-      <TermsCheck
-        checked={terms}
-        onChange={(v) => {
-          setTerms(v)
-          touch('terms')
-        }}
-        error={errors.terms}
-        show={Boolean(touched.terms)}
-      />
+      {first && (
+        <TermsCheck
+          checked={terms}
+          onChange={(v) => {
+            setTerms(v)
+            touch('terms')
+          }}
+          error={errors.terms}
+          show={Boolean(touched.terms)}
+        />
+      )}
 
       {error && <Notice>{error}</Notice>}
       <Button type="submit" className="h-12 w-full rounded-[10px]" busy={busy} disabled={!ready}>
-        {submitLabel}
+        {half ? 'Continue' : submitLabel}
       </Button>
       {!ready && (
         <p className="text-center text-xs text-ink-500">Fill in every field to continue.</p>

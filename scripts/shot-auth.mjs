@@ -1,10 +1,11 @@
 // Screenshots of the signed-out screens: sign-up form (empty, with errors, filled), sign-in,
 // forgot password, contact and 404. Reports sideways scroll and browser errors.
+// Laptop layout only (phones have one page: scripts/shot-welcome.mjs).
 // Run: node scripts/shot-auth.mjs <base url> <out folder> [width]
 import { existsSync, mkdirSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 
-const [base = 'https://haatmilao.vercel.app', out = 'shots', w = '375'] = process.argv.slice(2)
+const [base = 'https://haatmilao.vercel.app', out = 'shots', w = '1280'] = process.argv.slice(2)
 const width = Number(w)
 mkdirSync(out, { recursive: true })
 const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe']

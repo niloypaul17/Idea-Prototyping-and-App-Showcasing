@@ -12,7 +12,7 @@ import Landing from './pages/Landing'
 import Auth from './pages/Auth'
 import Home from './pages/Home'
 import Dashboard from './pages/Dashboard'
-import { AUTH_HOLD } from './pages/Auth'
+import { AUTH_HOLD } from './components/AuthForms'
 import NotFound from './pages/NotFound'
 
 // Screens other than the first ones load on demand, so the app opens fast on mobile data.
@@ -95,7 +95,9 @@ export default function App() {
       <Routes>
         <Route
           path="/welcome"
-          element={!loading && session ? <Navigate to="/" replace /> : <Landing />}
+          element={
+            !loading && session && !sessionStorage.getItem(AUTH_HOLD) ? <Navigate to="/" replace /> : <Landing />
+          }
         />
         <Route
           path="/login"

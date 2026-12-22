@@ -14,7 +14,7 @@ const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, by
 const page = await ctx.newPage()
 await page.goto(`${base}/login`)
 await page.getByRole('button', { name: 'I understand' }).click({ timeout: 4000 }).catch(() => {})
-await page.getByRole('button', { name: /with email/ }).click()
+await page.locator('button:has-text("with email"), input[type=email]').first().click() // laptop: a button opens the form
 await page.fill('input[type=email]', 'mitu.demo@haatmilao.test')
 await page.fill('input[type=password]', env.DEMO_PASSWORD)
 await page.click('button[type=submit]')

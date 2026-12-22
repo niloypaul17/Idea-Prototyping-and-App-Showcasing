@@ -26,7 +26,7 @@ for (const width of [375, 1440]) {
     await ctx.addInitScript((t) => localStorage.setItem('hm-theme', t), process.env.THEME)
   const page = await ctx.newPage()
   await page.goto(`${base}/login`)
-  await page.getByRole('button', { name: /with email/ }).click() // the form is in a sheet
+  await page.locator('button:has-text("with email"), input[type=email]').first().click() // laptop: a button opens the form
   await page.fill('input[type=email]', 'mitu.demo@haatmilao.test')
   await page.fill('input[type=password]', env.DEMO_PASSWORD)
   await page.click('button[type=submit]')
