@@ -12,12 +12,20 @@ mkdirSync(out, { recursive: true })
 const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' })
 
 async function signIn(page, who) {
+  await page.addInitScript(() => ['welcome', 'signin'].forEach((p) => sessionStorage.setItem('haatmilao.testing-notice.' + p, '1')))
   await page.goto(`${base}/login`)
   await page.locator('button:has-text("with email"), input[type=email]').first().click() // laptop: a button opens the form
   await page.fill('input[type=email]', `${who}.demo@haatmilao.test`)
   await page.fill('input[type=password]', env.DEMO_PASSWORD)
   await page.click('button[type=submit]')
   await page.waitForURL(`${base}/`)
+  // skip the one-time permissions sheet
+  await page.evaluate(() => {
+    for (const k of Object.keys(localStorage)) {
+      const id = k.startsWith('sb-') && JSON.parse(localStorage[k])?.user?.id
+      if (id) localStorage.setItem('hm-permissions-asked:' + id, '1')
+    }
+  })
 }
 
 const tomorrow = new Date(Date.now() + 30 * 3600e3).toISOString().slice(0, 10)
