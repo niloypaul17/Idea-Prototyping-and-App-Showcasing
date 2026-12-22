@@ -1,3 +1,5 @@
+// OUTDATED since 31 Dec 2026: the tour chat is no longer end-to-end encrypted (see src/lib/tourLock.ts), so the
+// checks below for locked text, locked files and key sharing fail. Rewrite for the plain chat before using it.
 // End-to-end encryption of tour chats, checked on the live site with two real browsers.
 //   Mitu and Rafi each open the tour chat in their own browser (each makes its own device key).
 //   Mitu writes; Rafi's browser shows the words. The database holds only "e2e1:..." locked text.

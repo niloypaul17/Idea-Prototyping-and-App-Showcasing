@@ -1,17 +1,17 @@
-// Group voice and video calls for a tour, end-to-end encrypted and free.
+// Group voice and video calls for a tour, free. Sound and video are encrypted between the phones (WebRTC).
 //
 // How it works:
 //   - Every phone in the call connects straight to every other one (WebRTC "mesh", up to 6 people).
 //     Sound and video travel only between the phones, encrypted by WebRTC itself (DTLS-SRTP); no
 //     server receives them.
 //   - To find each other, phones exchange small setup messages (offer, answer, network candidates) over
-//     a Supabase Realtime channel. Each one is locked with the tour's chat key (src/lib/e2ee.ts) before
+//     a Supabase Realtime channel. Each one is wrapped by tourLock.ts (a plain tour-members-only message) before
 //     it is sent, so the server can't read them and nobody outside the tour can join or swap the
 //     encryption fingerprints in them.
 //   - Network help: free public STUN servers; a TURN relay (still encrypted end to end) only when the
 //     owner adds free Cloudflare keys to the `turn-credentials` Edge Function.
 import { supabase } from './supabase'
-import type { TourLock } from './e2ee'
+import type { TourLock } from './tourLock'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 
 export type CallKind = 'audio' | 'video'

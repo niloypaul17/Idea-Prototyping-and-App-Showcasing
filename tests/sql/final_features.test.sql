@@ -13,7 +13,7 @@ declare
   today date := (now() at time zone 'Asia/Dhaka')::date;
   newbie uuid := gen_random_uuid();
   t1 uuid; code text; m uuid; cp uuid; failed boolean;
-  enc text := 'e2e1:1:AAAAAAAAAAAAAAAA:' || repeat('Z', 40); -- chats are end-to-end encrypted (tour_e2ee)
+  enc text := 'p1:{"t":"hello"}'; -- plain tour chat (tour_plain_chat)
 begin
   assert mitu is not null and rafi is not null and nusrat is not null and arif is not null, 'demo users missing';
 

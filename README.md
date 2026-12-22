@@ -28,7 +28,7 @@ can't pay. Small help matters most: a forgotten charger, a fair CNG fare, someon
 ## What Haatmilao does
 
 A community app with five parts: **Help** (ask, find requests on your way, spare minutes, relays), **Games** (play and
-upload community games, plus six daily games), **Tours** (group trips with an encrypted chat and map), **Jobs** and
+upload community games, plus six daily games), **Tours** (group trips with a group chat and map), **Jobs** and
 **To-let** (listings posted by members). Help is detailed below, from the first version.
 
 **Ask in your own words.** Type or speak in Bangla, English or Banglish ("amar charger ta Kuril e, library te lagbe").
@@ -52,7 +52,7 @@ scan; urgent requests (such as blood) first on the map; Tours with friends; Oppo
 private CV sharing); six daily minigames about the app's ideas; Haatmilao AI, an assistant that knows the app;
 report, block and community moderation; an admin panel; light and dark mode; Privacy policy and Terms pages.
 
-**Tours** have an end-to-end encrypted group chat (messages, photos, files and tickets are locked on the phone),
+**Tours** have a members-only group chat (new members read the whole history; not end-to-end encrypted),
 voice and video calls phone to phone (a call ends by itself when nobody is left and shows how long it lasted), a
 shared map, plan, checklist and costs, and "My tickets" to open or download a ticket full screen. **Profile photos**,
 a chat background photo that stays on your own phone, and **Your week** on My way (km walked, by rickshaw or cycle,

@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { plainLock } from './tourLock'
 
 // What the ai-assistant Edge Function may do. The app checks it again here:
 //   navigate      opens a page at once (a fixed list, or one of my tours)
@@ -87,17 +88,15 @@ export async function askAssistant(text: string, history: ChatTurn[]) {
 }
 
 /** Send the message the assistant wrote into my tour group (I tapped Send). Like every chat
- *  message it is locked on this phone first (end-to-end encrypted, see lib/e2ee.ts). */
+ *  message it is wrapped by lib/tourLock.ts first. */
 export async function postToTour(tourId: string, text: string) {
   try {
     const { data } = await supabase.auth.getUser()
     if (!data.user) return 'Please sign in again.'
-    const { openTour } = await import('./e2ee')
-    const lock = await openTour(tourId, data.user.id)
     const { error } = await supabase.rpc('send_tour_message', {
       p_tour: tourId,
       p_kind: 'text',
-      p_body: await lock.encrypt({ t: text }),
+      p_body: await plainLock.encrypt({ t: text }),
     })
     return error?.message ?? ''
   } catch (e) {

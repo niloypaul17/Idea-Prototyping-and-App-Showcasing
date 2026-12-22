@@ -574,7 +574,7 @@ function Details({ h, place, tourId, dates, setDates, onClose }: { h: Hotel; pla
           className={`btn-glass h-11 px-4 text-sm ${copied ? 'pulse-confirm' : ''}`}
           onClick={() => {
             // Opened from a tour: go back to that tour's chat with the place typed in the message box (the chat is
-            // end-to-end encrypted, so you press send there). Otherwise the phone's share sheet, else copy.
+            // so you press send there). Otherwise the phone's share sheet, else copy.
             const text = `${h.name}${h.address ? `, ${h.address}` : ''} (${place}). Map: https://www.openstreetmap.org/?mlat=${h.lat}&mlon=${h.lng}#map=18/${h.lat}/${h.lng}`
             setShareErr('')
             if (tourId) return navigate(`/tours/${tourId}?share=${encodeURIComponent(text)}`)

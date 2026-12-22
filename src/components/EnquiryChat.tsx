@@ -1,7 +1,7 @@
 // The private chat of one to-let enquiry: one person asking about one ad, and the person who posted it.
 // The first bubble is the note sent with the enquiry; messages after it arrive live (Supabase Realtime).
-// Plain text kept in the database behind row rules, so only the two of them can read it. It is not
-// end-to-end locked like the tour chat, and the text below says so. Rules: supabase/migrations/20261227091000_to_let_chat_phone.sql
+// Plain text kept in the database behind row rules, so only the two of them can read it. It is
+// not end-to-end locked (same as the tour chat now), and the text below says so. Rules: supabase/migrations/20261227091000_to_let_chat_phone.sql
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Send } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'

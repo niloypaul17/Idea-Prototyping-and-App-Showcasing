@@ -10,11 +10,16 @@ import { useSession } from '../hooks/useSession'
 import { useSyncExternalStore } from 'react'
 import { Feed } from '../components/feed/Feed'
 import { FinishDetails } from '../components/FinishDetails'
+import { StreakCard } from '../components/StreakCard'
 
 // the big ring is for tablets and laptops; drawn only there, so phones do not run its animation
 const wide = window.matchMedia('(min-width: 768px)')
 const useWide = () =>
   useSyncExternalStore((change) => (wide.addEventListener('change', change), () => wide.removeEventListener('change', change)), () => wide.matches)
+// big PC windows: a side column beside the feed, so the screen is not mostly empty margin
+const huge = window.matchMedia('(min-width: 1280px)')
+const useHuge = () =>
+  useSyncExternalStore((change) => (huge.addEventListener('change', change), () => huge.removeEventListener('change', change)), () => huge.matches)
 
 // quick buttons cover the whole community: make something in each part, or look around
 const QUICK = [
@@ -43,9 +48,11 @@ export default function Dashboard() {
   const { profile, circle } = useSession()
   const firstName = profile?.full_name?.split(' ')[0] ?? ''
   const big = useWide()
+  const side = useHuge()
 
   return (
-    <div className="mx-auto max-w-[720px] md:min-h-[calc(100dvh+340px)] px-4 pt-3 pb-8 md:px-6 md:pt-6">
+    <div className={`mx-auto px-4 pt-3 pb-8 md:px-6 md:pt-6 ${side ? 'max-w-[1120px] grid grid-cols-[minmax(0,1fr)_340px] items-start gap-6' : 'max-w-[720px] md:min-h-[calc(100dvh+340px)]'}`}>
+      <div className={`min-w-0 ${side ? 'md:min-h-[calc(100dvh+340px)]' : ''}`}>
       <header className="mb-1 flex items-center justify-between gap-3">
         <div className="min-w-0">
         <p className="text-[13px] text-ink-500">
@@ -69,14 +76,16 @@ export default function Dashboard() {
         // every part of the community on one turning ring (same ring as the sign-in page), then a button for each
         <RingDock>
           <HomeRing />
-          <div className="mb-4 grid grid-cols-4 gap-2">
-            {QUICK.map(({ to, label, icon: Icon }) => (
-              <Link key={to} to={to} data-fold="button" className="glass-lite flex h-11 flex-col items-center justify-center gap-0.5 rounded-[12px] text-[11px] leading-3 font-medium text-ink-950 active:scale-[0.97]">
-                <Icon size={14} strokeWidth={1.7} className="text-accent-strong" />
-                {label}
-              </Link>
-            ))}
-          </div>
+          {!side && (
+            <div className="mb-4 grid grid-cols-4 gap-2">
+              {QUICK.map(({ to, label, icon: Icon }) => (
+                <Link key={to} to={to} data-fold="button" className="glass-lite flex h-11 flex-col items-center justify-center gap-0.5 rounded-[12px] text-[11px] leading-3 font-medium text-ink-950 active:scale-[0.97]">
+                  <Icon size={14} strokeWidth={1.7} className="text-accent-strong" />
+                  {label}
+                </Link>
+              ))}
+            </div>
+          )}
         </RingDock>
       ) : (
         // phones: two rows of small round icons, so stories and posts start high on the screen
@@ -94,6 +103,22 @@ export default function Dashboard() {
 
       {/* the community feed (the streak now lives under Points; help, games and jobs are one tap away in the bottom bar) */}
       <Feed />
+      </div>
+
+      {/* big PC windows: quick buttons and the streak stay in view beside the feed */}
+      {side && (
+        <aside aria-label="Shortcuts" className="sticky top-6 space-y-4">
+          <nav aria-label="Quick actions" className="grid grid-cols-2 gap-2">
+            {QUICK.map(({ to, label, icon: Icon }) => (
+              <Link key={to} to={to} className="glass-lite flex h-12 items-center gap-2.5 rounded-[12px] px-3 text-[13px] font-medium text-ink-950 active:scale-[0.97]">
+                <Icon size={16} strokeWidth={1.7} className="shrink-0 text-accent-strong" aria-hidden />
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <StreakCard />
+        </aside>
+      )}
     </div>
   )
 }

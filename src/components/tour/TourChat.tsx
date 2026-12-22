@@ -1,13 +1,12 @@
-// The tour's group chat, laid out like Messenger and end-to-end encrypted (src/lib/e2ee.ts): messages,
-// photos, voice notes, files and reply quotes are locked on this phone before they leave it; only
-// members' devices can open them.
+// The tour's group chat, laid out like Messenger. Not end-to-end encrypted (src/lib/tourLock.ts): only tour
+// members can read it (database rules), and a new member sees the whole history at once, like WhatsApp groups.
 //   Thread   bubbles grouped by person, newest at the bottom; older messages load when you scroll up.
 //            Hold a message (right-click on a computer) to Reply, Copy, Pin or Delete it.
 //   Pinned   a bar under the header with the latest pin; tap it for the list.
 //   Composer at the bottom: "+" (the tray: invite code, share, costs, map, plan, games, files...),
 //            camera, photo, voice note, the message box with emoji, and the tour's one-tap emoji.
 //   @name mentions a member, @everyone tells all, @haatmilaoai asks Haatmilao AI (that one message is
-//   sent to the AI; its answers are marked "not encrypted"). Mentions send a notification without text.
+//   sent to the AI). Mentions send a notification without the message text.
 // Live through Supabase Realtime.
 import { FileViewer, type OpenedFile } from './FileViewer'
 import { PollCard, PollMaker, type Tally } from './Poll'
@@ -43,7 +42,7 @@ import {
   X,
 } from 'lucide-react'
 import { supabase, errorText } from '../../lib/supabase'
-import { openTour, type ChatPayload, type TourLock } from '../../lib/e2ee'
+import { plainLock, type ChatPayload, type TourLock } from '../../lib/tourLock'
 import type { CallKind } from '../../lib/call'
 import { sendPendingPushes } from '../../lib/push'
 import { pickMime } from '../../lib/voice'
@@ -479,7 +478,7 @@ export function TourChat({
     words: string,
     opts: { file?: { path: string; size: number; mime: string }; all?: boolean; tag?: 'call' } = {},
   ) {
-    if (!lock) throw new Error('The chat is still locked on this device.')
+    if (!lock) throw new Error('The chat is not ready. Reopen it and try again.')
     const found = findMentions(words, handles)
     const { error } = await supabase.rpc('send_tour_message', {
       p_tour: tour.id,
@@ -790,8 +789,8 @@ export function TourChat({
           <div className="chat-intro">
             <p className="text-[15px] font-semibold">{tour.title}</p>
             <p className="mt-1 text-xs leading-5 opacity-75">
-              Messages, photos, voice notes, files and calls here are end-to-end encrypted. Only people in this
-              tour can open them. Messages to @haatmilaoai go to the AI to answer.
+              Only people in this tour can read the chat, and everyone who joins sees the whole history. Messages
+              are not end-to-end encrypted. Messages to @haatmilaoai go to the AI to answer.
             </p>
           </div>
           {more && <p className="py-2 text-center text-xs opacity-60">Scroll up for older messages</p>}
@@ -812,7 +811,7 @@ export function TourChat({
                   {sep}
                   <div className={`chat-ai ${flash === m.id ? 'is-flash' : ''}`} {...hold(m.id)}>
                     <p className="chat-ai-who">
-                      <Bot size={13} strokeWidth={2} aria-hidden /> Haatmilao AI · not encrypted
+                      <Bot size={13} strokeWidth={2} aria-hidden /> Haatmilao AI
                       {pinned && <Pin size={12} className="ml-auto" aria-label="Pinned" />}
                     </p>
                     <p className="whitespace-pre-line">{ai.text}</p>
@@ -914,7 +913,7 @@ export function TourChat({
                         </button>
                       )}
                       {o === null ? (
-                        <p className="text-sm italic opacity-70">Waiting for a member's phone to unlock this older message. It opens by itself.</p>
+                        <p className="text-sm italic opacity-70">Older locked message. It was sent before the chat became a normal group chat, so it can no longer be opened.</p>
                       ) : o?.poll ? (
                         <PollCard id={m.id} question={o.t} options={o.poll.o} tally={tally} me={me} canVote={canSend} onVote={(p, i) => void vote(p, i)} />
                       ) : o?.t ? (
@@ -955,11 +954,9 @@ export function TourChat({
             <ArrowDown size={18} strokeWidth={2} />
           </button>
         )}
-        {(lockError || error || (!lock && !lockError) || (lock && lock.version === null)) && (
+        {(lockError || error) && (
           <p className={`chat-note ${error || lockError ? 'is-error' : ''}`} role={error || lockError ? 'alert' : undefined}>
-            {lockError ||
-              error ||
-              (!lock ? 'Unlocking the chat…' : 'Setting up your private key. This takes a few seconds.')}
+            {lockError || error}
             {error && (
               <button type="button" aria-label="Close" onClick={() => setError('')}>
                 <X size={14} />
@@ -1182,32 +1179,8 @@ export function TourChat({
   )
 }
 
-/** Open the tour's lock (keys) once per tour screen; shares keys with new devices every 10 s while open. */
+/** The chat needs no keys any more: the same plain format for everyone, ready at once. */
 // eslint-disable-next-line react-refresh/only-export-components
-export function useTourLock(tourId: string, me: string, memberCount: number) {
-  const [lock, setLock] = useState<TourLock | null>(null)
-  const [error, setError] = useState('')
-  const [tick, setTick] = useState(0)
-  useEffect(() => {
-    if (!tourId || !me) return
-    let live = true
-    openTour(tourId, me)
-      .then(async (l) => {
-        // one key check first: if someone left, the new key is made before anything is sent
-        await l.sync().catch(() => {})
-        if (live) setLock(l)
-      })
-      .catch(() => live && setError('This browser cannot lock messages (private mode?). Try another browser.'))
-    return () => {
-      live = false
-    }
-  }, [tourId, me])
-  // someone joined or left, or the key is still missing: sync again
-  useEffect(() => {
-    if (!lock) return
-    void lock.sync().then(() => setTick((t) => t + 1))
-    const t = window.setInterval(() => void lock.sync().then(() => setTick((x) => x + 1)), lock.version ? 10_000 : 3_000)
-    return () => window.clearInterval(t)
-  }, [lock, memberCount, lock?.version])
-  return { lock, error, tick }
+export function useTourLock(_tourId: string, _me: string, _memberCount: number) {
+  return { lock: plainLock as TourLock | null, error: '', tick: 0 }
 }

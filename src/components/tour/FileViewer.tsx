@@ -1,5 +1,5 @@
 // Full-screen view of a photo, ticket or file from the tour chat, with Download and Share.
-// The file was unlocked on this phone (end-to-end encrypted), so `url` is a local blob: link and
+// The file was downloaded on this phone, so `url` is a local blob: link and
 // downloading or sharing it never sends it through our server.
 import { useEffect, useState } from 'react'
 import { Download, FileText, Share2, Ticket, X } from 'lucide-react'
