@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { t } from './i18n'
+import { dbText } from './dbText'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -32,8 +33,7 @@ export const PUBLIC_PROFILE =
 // Supabase errors carry a readable message (our SQL functions raise friendly ones).
 export function errorText(error: unknown): string {
   if (!error) return ''
-  if (typeof error === 'string') return t(error)
-  // database messages still say "circle"; the app calls it a community
-  if (typeof error === 'object' && 'message' in error) return t(String(error.message).replace(/\bcircles\b/gi, (m) => (m[0] === 'C' ? 'Communities' : 'communities')).replace(/\bcircle\b/gi, (m) => (m[0] === 'C' ? 'Community' : 'community')))
+  if (typeof error === 'string') return dbText(error)
+  if (typeof error === 'object' && 'message' in error) return dbText(String(error.message))
   return t('Something went wrong. Try again.')
 }

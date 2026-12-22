@@ -33,14 +33,14 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
     <div>
       <div className="grid grid-cols-2 gap-2">
         <div className="glass-lite rounded-[14px] px-3 py-2">
-          <p className="text-[12px] text-ink-500">{tr('Minutes left')}</p>
+          <p className="text-[13px] text-ink-500">{tr('Minutes left')}</p>
           <p className={`text-[22px] font-medium tabular-nums ${left <= 2 ? 'text-urgent' : 'text-ink-950'}`}>
             {left}
             <span className="text-[14px] text-ink-500">/{puzzle.minutes}</span>
           </p>
         </div>
         <div className="glass-lite rounded-[14px] px-3 py-2">
-          <p className="text-[12px] text-ink-500">{tr('Help done')}</p>
+          <p className="text-[13px] text-ink-500">{tr('Help done')}</p>
           <p className="flex items-center gap-1 text-[22px] font-medium tabular-nums text-ink-950">
             {help} <Heart size={16} strokeWidth={2} style={{ color }} />
           </p>
@@ -80,7 +80,7 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
               type="button"
               onClick={() => tap(t.id)}
               aria-label={tr('{title}: {minutes} minutes, help {value}{v4}', { title: t.title, minutes: t.minutes, value: t.value, v4: k >= 0 ? tr(', stop {v1}', { v1: k + 1 }) : '' })}
-              className={`absolute flex size-[calc(min(36px,9.5vw))] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-[8px] border-2 text-[12px] font-semibold leading-[12px] shadow-sm transition-transform active:scale-95 ${
+              className={`absolute flex size-[calc(min(36px,9.5vw))] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-[8px] border-2 text-[13px] font-semibold leading-[12px] shadow-sm transition-transform active:scale-95 ${
                 k >= 0 ? 'text-white' : fits ? 'bg-surface text-ink-950' : 'bg-surface/60 text-ink-300'
               }`}
               style={{
@@ -103,7 +103,7 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
           return (
             <li key={t.id} className="flex items-center gap-2 text-[13px] leading-5 text-ink-700">
               <span
-                className="flex size-6 shrink-0 items-center justify-center rounded-[8px] text-[12px] font-semibold"
+                className="flex size-6 shrink-0 items-center justify-center rounded-[8px] text-[13px] font-semibold"
                 style={k >= 0 ? { background: color, color: '#fff' } : { background: 'rgb(27 26 23 / 0.06)' }}
               >
                 {k >= 0 ? k + 1 : ''}

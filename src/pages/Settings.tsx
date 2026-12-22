@@ -278,7 +278,7 @@ function PhotoPicker() {
       await job()
       await refresh()
     } catch (e) {
-      setError(e instanceof Error ? e.message : errorText(e as { message: string }))
+      setError(errorText(e))
     } finally {
       setBusy(false)
     }
@@ -481,7 +481,7 @@ function DownloadMyData() {
       setOpen(false)
       setPassword('')
     } catch (e) {
-      setError(e instanceof Error ? e.message : tr('Could not make the file.'))
+      setError(errorText(e))
     }
     setBusy(false)
   }
@@ -535,7 +535,7 @@ function DeleteAccount() {
         await supabase.auth.signOut()
       })
     } catch (e) {
-      setError(e instanceof Error ? e.message : tr('Could not delete the account.'))
+      setError(errorText(e))
       setBusy(false)
     }
   }

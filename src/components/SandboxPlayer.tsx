@@ -5,6 +5,7 @@ import { Maximize2 } from 'lucide-react'
 import { loadHtml } from '../lib/gameHubApi'
 import { Notice, Spinner } from './ui'
 import type { HubGame } from '../lib/gameHub'
+import { errorText } from '../lib/supabase'
 import { t } from '../lib/i18n'
 
 export function SandboxPlayer({ game }: { game: Pick<HubGame, 'web_file'> }) {
@@ -16,7 +17,7 @@ export function SandboxPlayer({ game }: { game: Pick<HubGame, 'web_file'> }) {
     let live = true
     loadHtml(game)
       .then((h) => live && setHtml(h))
-      .catch((e) => live && setError(e instanceof Error ? e.message : t('Could not load the game')))
+      .catch((e) => live && setError(errorText(e)))
     return () => {
       live = false
     }

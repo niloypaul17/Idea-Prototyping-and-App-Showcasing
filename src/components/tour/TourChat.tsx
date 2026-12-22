@@ -82,6 +82,7 @@ import type { Tour, TourMember } from '../../types'
 import './chat.css'
 import { clock } from '../../lib/format'
 import { foldAway } from '../Motion'
+import { dbText } from '../../lib/dbText'
 import { locale, num, t as tr } from '../../lib/i18n'
 
 export interface TourMessage {
@@ -555,7 +556,7 @@ export function TourChat({
         .then(async ({ error: e }) => {
           if (!e) return
           const b = await (e as { context?: Response }).context?.json().catch(() => null)
-          setError(b?.error ?? tr('Haatmilao AI could not answer. Try again.'))
+          setError(dbText(b?.error ?? 'Haatmilao AI could not answer. Try again.'))
         })
     }
   }

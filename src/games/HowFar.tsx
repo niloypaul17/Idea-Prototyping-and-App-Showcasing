@@ -6,6 +6,7 @@ import 'leaflet/dist/leaflet.css'
 import { Button } from '../components/ui'
 import type { HowFarPuzzle } from '../../supabase/functions/_shared/games/how-far.ts'
 import type { ScreenProps } from './types'
+import { errorText } from '../lib/supabase'
 import { t } from '../lib/i18n'
 
 export default function HowFar({ puzzle, onDone, color, busy, reveal }: ScreenProps<HowFarPuzzle, number[]>) {
@@ -30,7 +31,7 @@ export default function HowFar({ puzzle, onDone, color, busy, reveal }: ScreenPr
       try {
         await reveal(guesses.length, g)
       } catch (e) {
-        setSaveError(e instanceof Error ? e.message : 'Could not save your guess. Try again.')
+        setSaveError(errorText(e))
         return
       } finally {
         setSaving(false)

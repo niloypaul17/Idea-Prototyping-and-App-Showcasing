@@ -1,6 +1,7 @@
 // The Bangla list: values must keep the same {places}, really be Bangla, and cover the screens everybody sees first.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readdirSync } from 'node:fs'
 import bn from '../src/lib/bn.ts'
 import { num, setLang, t } from '../src/lib/i18n.ts'
 import { textsIn } from '../scripts/bn-missing.mjs'
@@ -16,8 +17,8 @@ test('every translation keeps its places and is written in Bangla', () => {
   }
 })
 
-test('the first screens have no English left', () => {
-  const files = ['pages/WelcomeAuth.tsx', 'pages/Dashboard.tsx', 'pages/Settings.tsx', 'components/AppShell.tsx', 'components/SideDrawer.tsx', 'components/navItems.ts', 'components/HomeHead.tsx', 'components/SearchGlass.tsx', 'components/AuthForms.tsx', 'components/RegistrationForm.tsx', 'components/feed/Feed.tsx', 'components/feed/PostCard.tsx', 'components/feed/Composer.tsx', 'lib/feed.ts', 'lib/auth.ts']
+test('no screen has English left', () => {
+  const files = readdirSync('src', { recursive: true }).map((f) => String(f).replaceAll('\\', '/')).filter((f) => /\.tsx?$/.test(f) && !/liquid-glass|bn\.ts/.test(f))
   for (const f of files) assert.deepEqual(textsIn('src/' + f).filter((k: string) => !bn[k]), [], f)
 })
 

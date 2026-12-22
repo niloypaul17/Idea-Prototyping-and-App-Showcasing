@@ -7,6 +7,7 @@ import { Hand } from 'lucide-react'
 import { Button } from '../components/ui'
 import { GOOD_MS, PERFECT_MS, type BeatPuzzle } from '../../supabase/functions/_shared/games/handshake-beat.ts'
 import type { ScreenProps } from './types'
+import { errorText } from '../lib/supabase'
 import { t as tr } from '../lib/i18n'
 
 const MAX_TAPS = 40
@@ -95,7 +96,7 @@ export default function HandshakeBeat({ puzzle, onDone, color, busy, onStart }: 
       try {
         await onStart()
       } catch (e) {
-        setStartError(e instanceof Error ? e.message : 'Could not start. Try again.')
+        setStartError(errorText(e))
         return
       } finally {
         setStarting(false)

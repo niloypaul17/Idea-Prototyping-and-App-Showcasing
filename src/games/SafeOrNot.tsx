@@ -11,6 +11,7 @@ import type {
   SafeReveal,
 } from '../../supabase/functions/_shared/games/safe-or-not-rules.ts'
 import type { ScreenProps } from './types'
+import { errorText } from '../lib/supabase'
 import { t as tr } from '../lib/i18n'
 
 export default function SafeOrNot({ puzzle, onDone, color, busy, reveal }: ScreenProps<PublicSafePuzzle, SafeAnswer>) {
@@ -33,7 +34,7 @@ export default function SafeOrNot({ puzzle, onDone, color, busy, reveal }: Scree
       setAnswers((a) => [...a, safe])
       setShown(true)
     } catch (e) {
-      setAskError(e instanceof Error ? e.message : 'Could not check your answer. Try again.')
+      setAskError(errorText(e))
     } finally {
       setAsking(false)
     }

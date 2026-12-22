@@ -1,4 +1,5 @@
-import { supabase } from './supabase'
+import { dbText } from './dbText'
+import { errorText, supabase } from './supabase'
 
 // What the ai-assistant Edge Function may do. The app checks it again here:
 //   navigate      opens a page at once (a fixed list, or one of my tours)
@@ -71,7 +72,7 @@ export async function askAssistant(text: string, history: ChatTurn[]) {
     let message = 'The assistant is busy right now. Please try again in a minute.'
     try {
       const body = await (error as { context?: Response }).context?.json()
-      if (body?.error) message = body.error
+      if (body?.error) message = dbText(String(body.error))
     } catch {
       /* keep the default */
     }
@@ -103,7 +104,7 @@ export async function postToTour(tourId: string, text: string) {
     })
     return error?.message ?? ''
   } catch (e) {
-    return e instanceof Error ? e.message : 'Could not send. Open the chat and try again.'
+    return errorText(e)
   }
 }
 

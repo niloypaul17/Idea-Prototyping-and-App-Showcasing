@@ -370,7 +370,7 @@ html.ai-bounce .ai-bounce-me:not(:has(.fixed)) {
   margin-right: 0.3rem;
   padding: 0 0.6rem;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-on-accent);
   background: linear-gradient(135deg, var(--brand-lo), var(--color-brand) 70%, var(--brand-hi));
@@ -411,7 +411,7 @@ html.ai-bounce .ai-bounce-me:not(:has(.fixed)) {
   height: 30px;
   padding: 0 0.8rem;
   border-radius: 10px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--color-ink-900);
   background: color-mix(in srgb, var(--color-surface) 70%, transparent);
   border: 1px solid color-mix(in srgb, var(--color-accent-strong) 35%, transparent);
@@ -441,7 +441,7 @@ html.ai-bounce .ai-bounce-me:not(:has(.fixed)) {
   flex-shrink: 0;
   padding: 4px 0 7px;
   text-align: center;
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 13px;
   color: var(--color-ink-500);
 }

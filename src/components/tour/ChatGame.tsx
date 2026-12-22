@@ -21,7 +21,7 @@ export function GameCard({ id, kind, starter, moves, me, nameOf, canPlay, onMove
   const myTurn = canPlay && !g.over && (g.turn ? g.turn === me : me !== starter)
   const who = (p: string | null) => (p === starter ? t('red') : t('yellow'))
   const status = g.winner
-    ? g.winner === me ? t('You won!') : t('{name} won', { name: nameOf(g.winner) })
+    ? g.winner === me ? t('You won') : t('{name} won', { name: nameOf(g.winner) })
     : g.over ? t('Nobody won this time') : myTurn ? t('Your turn') : g.turn ? t('{name} plays next', { name: nameOf(g.turn) }) : t('Waiting for someone to play')
   return (
     <div className="chat-game">

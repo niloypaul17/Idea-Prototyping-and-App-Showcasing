@@ -13,6 +13,7 @@ import { CLIENT_GAMES, SERVER_PUZZLE } from '../games/registry'
 import { dailySeed, type GameId, type GameResult } from '../../supabase/functions/_shared/games/core.ts'
 import type { ScreenProps } from '../games/types'
 import '../games/games.css'
+import { errorText } from '../lib/supabase'
 import { t } from '../lib/i18n'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -55,7 +56,7 @@ export default function GamePlay() {
     let live = true
     loadSafePuzzle(practice)
       .then((r) => live && setRemote({ key: remoteKey, seed: r.seed, puzzle: r.puzzle }))
-      .catch((e) => live && setRemoteError(e instanceof Error ? e.message : 'Could not load the cards.'))
+      .catch((e) => live && setRemoteError(errorText(e)))
     return () => {
       live = false
     }
@@ -101,7 +102,7 @@ export default function GamePlay() {
       reload()
     } catch (e) {
       finished.current = false // let them send it again
-      setSendError(e instanceof Error ? e.message : 'Could not save your play.')
+      setSendError(errorText(e))
       if (e instanceof GameError && e.status === 409) {
         reload() // midnight passed: load the new day's puzzle (nothing was stored)
         setRound((n) => n + 1)

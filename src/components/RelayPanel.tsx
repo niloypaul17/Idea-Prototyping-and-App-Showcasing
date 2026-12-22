@@ -13,6 +13,7 @@ import { QrShow, handshakePayload } from './Qr'
 import { GiveKudos } from './KudosParts'
 import { ItemForm, ItemSummary, ReceiveWithProof, ReportTheft } from './RelayProof'
 import type { Post, RelayHop } from '../types'
+import { dbText } from '../lib/dbText'
 import { t } from '../lib/i18n'
 
 type PlannedHop = {
@@ -33,7 +34,7 @@ async function planRelay(postId: string, confirm: boolean) {
     let message = 'Planning is not available right now. Try again.'
     try {
       const body = await (error as { context?: Response }).context?.json()
-      if (body?.error) message = body.error
+      if (body?.error) message = dbText(String(body.error))
     } catch {
       /* keep the default */
     }
@@ -107,7 +108,7 @@ export function RelayPanel({
     try {
       await job()
     } catch (e) {
-      setError(e instanceof Error ? e.message : errorText(e))
+      setError(errorText(e))
     }
     setBusy(false)
   }

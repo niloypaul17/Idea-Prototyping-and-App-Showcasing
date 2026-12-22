@@ -9,6 +9,7 @@ import { timeAgo } from '../lib/format'
 import { useActive } from '../hooks/useActive'
 import { EmptyState, PageHeader, Spinner } from '../components/ui'
 import { PushToggle } from '../components/PushToggle'
+import { noteText } from '../lib/dbText'
 import { SwipeRow } from '../components/SwipeRow'
 import { foldAway } from '../components/Motion'
 import { t as tr } from '../lib/i18n'
@@ -99,14 +100,14 @@ export default function Notifications() {
             const Icon = ICON[n.kind] ?? Bell
             return (
               <li key={n.id}>
-                <SwipeRow label={tr(n.title)} actions={[{ label: tr('Delete'), icon: Trash2, danger: true, run: (r) => void foldAway(r).then(() => remove(n.id)) }]}>
+                <SwipeRow label={noteText(n.title)} actions={[{ label: tr('Delete'), icon: Trash2, danger: true, run: (r) => void foldAway(r).then(() => remove(n.id)) }]}>
                 <Link to={n.link} className={`flex gap-3 p-3.5 pr-1 ${n.read_at ? '' : 'border-l-4 border-accent-strong'}`}>
                   <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-tint text-accent-strong">
                     <Icon size={17} strokeWidth={1.8} aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-medium leading-5 text-ink-950">{tr(n.title)}</span>
-                    {n.body && <span className="mt-0.5 line-clamp-2 block text-sm leading-5 text-ink-700">{n.body}</span>}
+                    <span className="block text-[15px] font-medium leading-5 text-ink-950">{noteText(n.title)}</span>
+                    {n.body && <span className="mt-0.5 line-clamp-2 block text-sm leading-5 text-ink-700">{n.kind === 'feed_comment' || n.kind === 'enquiry' ? n.body : noteText(n.body)}</span>}
                     <span className="mt-1 block text-[13px] text-ink-700">{timeAgo(n.created_at)}</span>
                   </span>
                 </Link>

@@ -1,3 +1,4 @@
+import { dbText } from './dbText'
 import { supabase } from './supabase'
 import type { AiCard } from '../types'
 
@@ -16,7 +17,7 @@ export async function writeRequest(text: string): Promise<AiResult> {
     let message = 'The AI is busy right now. Fill the form by hand.'
     try {
       const body = await (error as { context?: Response }).context?.json()
-      if (body?.error) message = body.error
+      if (body?.error) message = dbText(String(body.error))
     } catch {
       /* keep the default message */
     }

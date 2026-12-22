@@ -55,7 +55,7 @@ function WallpaperPicker({ tourId, lock }: { tourId: string; lock: TourLock | nu
           setError('')
           const job = lock ? setWallpaper(tourId, lock, f) : Promise.reject(new Error('The chat is still setting up. Try again in a moment.'))
           job
-            .catch((err: Error) => setError(err.message))
+            .catch((err: Error) => setError(errorText(err)))
             .finally(() => setBusy(false))
         }}
       />

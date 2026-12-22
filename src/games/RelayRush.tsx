@@ -68,7 +68,7 @@ export default function RelayRush({ puzzle, onDone, busy }: ScreenProps<RushPuzz
                 {p.id === puzzle.from && <Package size={14} strokeWidth={2} />}
                 {p.id === puzzle.to && <MapPin size={14} strokeWidth={2} />}
               </span>
-              <span className="mt-0.5 whitespace-nowrap rounded bg-white/85 px-1 text-[12px] font-medium leading-4 text-ink-900">
+              <span className="mt-0.5 whitespace-nowrap rounded bg-white/85 px-1 text-[13px] font-medium leading-4 text-ink-900">
                 {p.name}
               </span>
             </span>
@@ -100,7 +100,7 @@ export default function RelayRush({ puzzle, onDone, busy }: ScreenProps<RushPuzz
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] font-semibold leading-5 text-ink-950">{r.name}</span>
-                  <span className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[12px] leading-5 text-ink-700">
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[13px] leading-5 text-ink-700">
                     {r.path.map((p, i) => (
                       <span key={i} className="whitespace-nowrap">
                         {i > 0 && <span className="text-ink-300">→ </span>}

@@ -139,7 +139,7 @@ try {
     await g(p === pm ? pr : pm).getByRole('button', { name: new RegExp(`^Square ${sq}, `) }).waitFor({ timeout: 20000 })
   }
   await g(pr).getByText(/won/).waitFor()
-  await g(pm).getByText('You won!').waitFor()
+  await g(pm).getByText('You won').waitFor()
   await pm.waitForTimeout(400)
   await pm.screenshot({ path: `${shots}/private-chat-game.png` })
   ok(true, 'a whole game of three in a row, move by move on both phones')

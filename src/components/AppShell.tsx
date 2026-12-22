@@ -110,7 +110,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
           {photo ? (
             <img src={photo} alt="" className="size-8 rounded-full object-cover" />
           ) : (
-            <span className="flex size-8 items-center justify-center rounded-full bg-accent-tint text-[12px] font-semibold text-accent-strong">
+            <span className="flex size-8 items-center justify-center rounded-full bg-accent-tint text-[13px] font-semibold text-accent-strong">
               {initials(profile?.full_name ?? '') || <Menu size={16} />}
             </span>
           )}
@@ -247,7 +247,7 @@ function SideNav() {
         {groups.map((group, i) => (
           <div key={i} className="mt-3">
             {'title' in group && group.title && (
-              <p className="mb-1 px-2.5 text-[12px] font-semibold text-ink-500">{t(group.title)}</p>
+              <p className="mb-1 px-2.5 text-[13px] font-semibold text-ink-500">{t(group.title)}</p>
             )}
             <ul className="space-y-0.5">
               {group.rows.map(({ to, label, icon: Icon, sec }: NavRow) => (

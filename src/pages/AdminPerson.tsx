@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { BadgeCheck, ShieldCheck } from 'lucide-react'
-import { supabase } from '../lib/supabase'
+import { errorText, supabase } from '../lib/supabase'
 import { accountAction } from '../lib/adminApi'
 import { useSession } from '../hooks/useSession'
 import { timeAgo } from '../lib/format'
@@ -51,7 +51,7 @@ export default function AdminPerson() {
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.rpc('admin_user', { p_user: id })
-    if (error) setError(error.message)
+    if (error) setError(errorText(error))
     setPage(data as PersonPage | null)
   }, [id])
   useEffect(() => {
@@ -263,7 +263,7 @@ function TrustAdmin({ userId }: { userId: string }) {
     setBusy(true)
     setError('')
     const { error: e } = await supabase.rpc('vouch_user', { p_user: userId, p_level: level })
-    if (e) setError(e.message)
+    if (e) setError(errorText(e))
     setBusy(false)
     await load()
   }

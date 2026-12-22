@@ -85,7 +85,7 @@ export default function TwinTrails({ puzzle, onDone, color, busy }: ScreenProps<
                   }`}
                 >
                   <Mode size={14} strokeWidth={1.75} className="text-ink-500" />
-                  <span className="text-[12px] font-semibold leading-3 text-ink-950">
+                  <span className="text-[13px] font-semibold leading-3 text-ink-950">
                     {c.from}
                     <span className="block font-normal text-ink-500">{tr('to')} {c.to}</span>
                   </span>

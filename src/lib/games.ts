@@ -1,6 +1,7 @@
 // Talking to the server about games. The browser sends only answers; the `games` Edge Function scores
 // them (supabase/functions/games). Points, badges, the streak and the leaderboard come from the database
 // (migration 20261208090000_games.sql).
+import { dbText } from './dbText'
 import { supabase } from './supabase'
 import type { GameId, GameResult } from '../../supabase/functions/_shared/games/core.ts'
 import type { PublicSafePuzzle } from '../../supabase/functions/_shared/games/safe-or-not-rules.ts'
@@ -45,7 +46,7 @@ export class GameError extends Error {
 async function messageOf(error: unknown, fallback: string) {
   try {
     const body = await (error as { context?: Response }).context?.json()
-    if (body?.error) return String(body.error)
+    if (body?.error) return dbText(String(body.error))
   } catch {
     /* keep the fallback */
   }

@@ -24,6 +24,7 @@ import { canRecord, useVoice } from '../hooks/useVoice'
 import { typedLength } from '../lib/voice'
 import { RINGS, WAVE_MS, ringAt, waveCenter } from '../lib/wave'
 import './assistant.css'
+import { errorText } from '../lib/supabase'
 import { t as tr } from '../lib/i18n'
 
 const STORE = 'hm-assistant-chat'
@@ -175,7 +176,7 @@ export function Assistant() {
       const a = res.action
       if (a?.type === 'navigate') window.setTimeout(() => go(a.to), 1100)
     } catch (e) {
-      setError(e instanceof Error ? e.message : tr('Something went wrong.'))
+      setError(errorText(e))
     }
     setBusy(false)
   }

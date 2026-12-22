@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { Megaphone, Trash2 } from 'lucide-react'
-import { supabase } from '../lib/supabase'
+import { errorText, supabase } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { timeAgo } from '../lib/format'
 import { Avatar, Button, Card, EmptyState, Notice, Spinner, inputClass } from '../components/ui'
@@ -106,7 +106,7 @@ function Reports({ circleId, onChange }: { circleId: string; onChange: () => voi
   const [error, setError] = useState('')
   const load = useCallback(async () => {
     const { data, error } = await supabase.rpc('admin_reports', { p_circle: circleId })
-    if (error) setError(error.message)
+    if (error) setError(errorText(error))
     setRows((data as AdminReport[]) ?? [])
   }, [circleId])
   useEffect(() => {
@@ -252,7 +252,7 @@ function MemberSheet({
             p_role: toAdmin ? 'admin' : 'member',
           })
     setBusy(null)
-    if (error) return setError(error.message)
+    if (error) return setError(errorText(error))
     setFinished(true)
   }
 
@@ -321,7 +321,7 @@ function Announce({ circleId }: { circleId: string }) {
     setError('')
     const { error } = await supabase.rpc('post_announcement', { p_circle: circleId, p_body: text })
     setBusy(false)
-    if (error) return setError(error.message)
+    if (error) return setError(errorText(error))
     setText('')
     void load()
   }

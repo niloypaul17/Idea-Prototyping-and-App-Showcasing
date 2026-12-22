@@ -5,7 +5,7 @@
 // While listening, `level` (0 to 1) says how loud you are, for the moving waves.
 // When to stop is decided in src/lib/voice.ts (unit-tested).
 import { useEffect, useRef, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { errorText, supabase } from '../lib/supabase'
 import { listenStep, pickMime, startListen, type ListenState } from '../lib/voice'
 
 export type VoiceStatus = 'idle' | 'listening' | 'working'
@@ -135,7 +135,7 @@ export function useVoice({
         if (text) cb.current.onText(text)
         else cb.current.onError('I couldn’t make out any words. Try again a little closer.')
       } catch (e) {
-        cb.current.onError(e instanceof Error ? e.message : 'Voice typing failed. Please type.')
+        cb.current.onError(errorText(e))
       }
       setStatus('idle')
     }

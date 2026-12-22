@@ -1,5 +1,6 @@
 // Main admin calls that need the server: deactivate, reactivate and remove go through the admin-ban
 // Edge Function (it needs the Supabase server key, which never reaches the browser).
+import { dbText } from './dbText'
 import { supabase } from './supabase'
 
 export type AccountAction = 'deactivate' | 'reactivate' | 'remove'
@@ -16,7 +17,7 @@ export async function accountAction(
   if (!error) return { error: null }
   const res = (error as { context?: Response }).context
   const body = res && typeof res.json === 'function' ? await res.json().catch(() => null) : null
-  return { error: (body as { error?: string } | null)?.error ?? 'Could not update the account. Try again.' }
+  return { error: dbText((body as { error?: string } | null)?.error ?? 'Could not update the account. Try again.') }
 }
 
 /** Kept for older screens: ban = deactivate, unban = reactivate. */
