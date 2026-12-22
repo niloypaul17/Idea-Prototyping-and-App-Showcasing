@@ -99,8 +99,9 @@
   height: 100%;
 }
 
-/* the app bounces a little as the wave hits it (class added for 0.9 s by Assistant.tsx) */
-html.ai-bounce .ai-bounce-me {
+/* the app bounces a little as the wave hits it (class added for 0.9 s by Assistant.tsx). Not a part that holds a
+   screen-pinned view (the hotel map): a transform would pin that view to the part instead and squash it. */
+html.ai-bounce .ai-bounce-me:not(:has(.fixed)) {
   animation: ai-bounce 0.85s cubic-bezier(0.3, 0.6, 0.35, 1) both;
 }
 @keyframes ai-bounce {
