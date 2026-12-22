@@ -235,8 +235,8 @@ export const KB_CHUNKS = [
     "id": "tour-polls",
     "source": "games-hub.md",
     "title": "Polls in tour chat",
-    "body": "In a tour chat tap the plus button and choose Poll. Write a question and 2 to 6 options. Everyone in the tour can vote and change their vote. Polls are end-to-end encrypted like all tour messages.",
-    "hash": "a665c80b64a936ef"
+    "body": "In a tour chat tap the plus button and choose Poll. Write a question and 2 to 6 options. Everyone in the tour can vote and change their vote. Polls are seen only by people in the tour, like all tour messages.",
+    "hash": "5ae0c0433eeb352a"
   },
   {
     "id": "tour-hd",

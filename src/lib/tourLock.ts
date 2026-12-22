@@ -1,4 +1,4 @@
-// Tour chat storage format. Since 31 Dec the chat is NOT end-to-end encrypted (owner's choice: like a
+// Tour chat storage format. Since 22 Dec the chat is NOT end-to-end encrypted (owner's choice: like a
 // normal group chat, no keys, no waiting, a new member reads the whole history at once).
 // Who can read it is decided by the database (row level security: tour members only) plus HTTPS.
 // The server, and anyone with database access, CAN read messages. Haatmilao says so in the app and Privacy page.

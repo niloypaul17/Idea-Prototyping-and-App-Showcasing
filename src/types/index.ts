@@ -196,7 +196,7 @@ export interface Tour {
   /** the chosen destination on the map (from bd_places) */
   dest_lat?: number | null
   dest_lng?: number | null
-  /** unused since the chat became plain (31 Dec); kept so old rows still type-check */
+  /** unused since the chat became plain (22 Dec); kept so old rows still type-check */
   key_version?: number
   /** the chat's background and one-tap emoji, shared by everyone in the tour */
   chat_bg?: string

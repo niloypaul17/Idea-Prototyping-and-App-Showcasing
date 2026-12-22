@@ -95,7 +95,8 @@ export class TourCall {
     }
     this.ice = await iceServers()
     if (this.closed) return ''
-    this.channel = supabase.channel(`tour-call:${this.tourId}`, { config: { broadcast: { self: false } } })
+    // private: the database lets only tour members join (migration 20261231090000), since messages are no longer locked with a key
+    this.channel = supabase.channel(`tour-call:${this.tourId}`, { config: { private: true, broadcast: { self: false } } })
     this.channel
       .on('broadcast', { event: 'sig' }, ({ payload }) => void this.receive(payload?.c))
       .subscribe((status) => {

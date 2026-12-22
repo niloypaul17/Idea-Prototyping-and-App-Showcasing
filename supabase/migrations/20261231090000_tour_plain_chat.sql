@@ -1,4 +1,4 @@
--- Tour chat like a normal group chat (owner, 31 Dec): no end-to-end keys, no waiting. A new member reads the
+-- Tour chat like a normal group chat (owner, 22 Dec): no end-to-end keys, no waiting. A new member reads the
 -- whole history at once; a removed or leaving member can read nothing (row level security + storage policy
 -- already check membership). The server CAN read messages now; the app and Privacy page say so.
 -- Also: leave for everyone (the admin hands the group over, or the group ends when nobody is left) and
@@ -27,7 +27,7 @@ begin
   select * into v_tour from public.tours where id = p_tour;
   if v_tour.status = 'cancelled' then raise exception 'This tour was cancelled'; end if;
   if p_kind not in ('text', 'image', 'voice', 'file') then raise exception 'Unknown message type'; end if;
-  -- plain chat (31 Dec): the message is "p1:" + JSON. Old "e2e1:" locked messages can no longer be sent.
+  -- plain chat (22 Dec): the message is "p1:" + JSON. Old "e2e1:" locked messages can no longer be sent.
   if v_body !~ '^p1:\{' or char_length(v_body) not between 8 and 16000 then
     raise exception 'Message not recognised. Update the app and try again.';
   end if;
@@ -120,3 +120,16 @@ end;
 $$;
 revoke execute on function public.delete_tour(uuid) from public, anon;
 grant execute on function public.delete_tour(uuid) to authenticated;
+
+-- 5. call signalling used to be authenticated by the chat key. Now the call channel is private and the
+--    database lets only members of that tour send or receive on it (Realtime Authorization, free).
+create policy "Tour members use their call channel" on realtime.messages
+  for select to authenticated using (
+    extension = 'broadcast'
+    and case when realtime.topic() ~ '^tour-call:[0-9a-f-]{36}$'
+             then public.is_tour_member(substring(realtime.topic() from 11)::uuid) else false end);
+create policy "Tour members send on their call channel" on realtime.messages
+  for insert to authenticated with check (
+    extension = 'broadcast'
+    and case when realtime.topic() ~ '^tour-call:[0-9a-f-]{36}$'
+             then public.is_tour_member(substring(realtime.topic() from 11)::uuid) else false end);

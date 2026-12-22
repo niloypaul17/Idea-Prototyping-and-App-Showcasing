@@ -33,7 +33,7 @@ export default function Privacy() {
       <Part title="Who can read a tour chat">
         <li>Access is decided by the database: a message, photo, voice note or file can be opened only by someone who is a member of that tour at that moment.</li>
         <li>Everything travels over HTTPS and is stored by Supabase, which encrypts it at rest. It is not end-to-end encrypted, so there is no key to wait for: a new member reads the old messages at once.</li>
-        <li>Anyone who was in the chat can still keep what they already saw, for example in a screenshot. Messages from before 31 December 2026 were locked with the old end-to-end system and can no longer be opened.</li>
+        <li>Anyone who was in the chat can still keep what they already saw, for example in a screenshot. Messages from before 22 December 2026 were locked with the old end-to-end system and can no longer be opened.</li>
       </Part>
 
       <Part title="Outside services">
