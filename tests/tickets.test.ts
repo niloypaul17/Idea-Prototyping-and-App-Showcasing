@@ -13,7 +13,7 @@ test('one way has one link each way of travel, round trip adds the swapped retur
   const both = ticketLinks(city('Dhaka'), city('Sylhet'), '2027-01-05', '2027-01-08')
   assert.deepEqual(both.train.map((l) => l.label), ['Going: Bangladesh Railway', 'Return: Bangladesh Railway'])
   assert.match(both.train[1].url, /fromcity=Sylhet&tocity=Dhaka&doj=08-Jan-2027/)
-  assert.match(both.flight[0].url, /Round\+trip\+flights\+from\+DAC\+to\+ZYL\+2027-01-05\+to\+2027-01-08/)
+  assert.match(both.flight[0].url, /Round\+trip\+flights\+from\+Dhaka\+to\+Sylhet\+2027-01-05\+to\+2027-01-08/)
 })
 
 test('no train or flight is offered where there is none', () => {

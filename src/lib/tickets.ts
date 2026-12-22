@@ -52,7 +52,7 @@ export function ticketLinks(from: City, to: City, go: string, back: string) {
     { label: 'Shohoz', url: 'https://www.shohoz.com/bus-tickets' },
   ]
   const trip = back
-    ? `Round trip flights from ${from.air} to ${to.air} ${go} to ${back}`
+    ? `Round trip flights from ${from.name} to ${to.name} ${go} to ${back}` // with airport codes Google left the cities empty
     : `One way flights from ${from.air} to ${to.air} on ${go}`
   const flight: TicketLink[] =
     from.air && to.air ? [{ label: 'Google Flights', url: `https://www.google.com/travel/flights?${new URLSearchParams({ q: trip })}` }] : []
