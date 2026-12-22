@@ -2,6 +2,7 @@
 // Tabs pick the kind; filters narrow the list (filterListings in src/lib/opportunities.ts).
 // Featured listings sit in a swipeable cover-flow row at the top.
 // Demo listings use made-up organisations and carry a "Demo" badge.
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { CommunityChips } from '../components/CommunityPick'
 import { CommunityTag } from '../components/CommunityTag'
 import { useEffect, useMemo, useState } from 'react'
@@ -105,25 +106,20 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
       </div>
 
       {!toLet && (
-      <div className="grid grid-cols-2 gap-1 px-4 md:px-6" role="tablist" aria-label="Kind">
-        {tabs.map((k) => {
-          const Icon = KIND_ICON[k.id]
-          return (
-            <button
-              key={k.id}
-              role="tab"
-              aria-selected={kind === k.id}
-              onClick={() => setParams({ kind: k.id }, { replace: true })}
-              className={`flex h-10 items-center justify-center gap-1.5 rounded-[10px] text-[13px] font-medium transition-colors ${
-                kind === k.id ? 'bg-ink-900 text-paper' : 'text-ink-700 hover:bg-ink-100'
-              }`}
-            >
-              <Icon size={15} strokeWidth={1.75} aria-hidden />
-              {k.label}
-            </button>
-          )
-        })}
-      </div>
+        <div className="px-4 md:px-6">
+          <GlassTabs
+            aria-label="Kind"
+            size="lg"
+            value={kind}
+            onValueChange={(k) => setParams({ kind: k }, { replace: true })}
+            options={tabs.map((k) => {
+              const Icon = KIND_ICON[k.id]
+              return { value: k.id, label: k.label, icon: <Icon size={15} strokeWidth={1.75} aria-hidden /> }
+            })}
+            className="!grid w-full grid-cols-2 !rounded-[14px] md:max-w-[420px]"
+            highlightClassName="!rounded-[10px] bg-white dark:bg-white/15"
+          />
+        </div>
       )}
 
       {featured.length > 0 && (

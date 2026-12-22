@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
 // The live site's security headers come from vercel.json. `npm run preview` sends the same ones, so a local
 // OWASP ZAP scan (npm run security) checks what production really sends. Only change: no
@@ -38,6 +39,8 @@ const preloadFont: Plugin = {
 
 // https://vite.dev/config/
 export default defineConfig({
+  // "@/..." means src/ (the liquid glass component files use it)
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   preview: { headers: Object.fromEntries(vercelHeaders) },
   plugins: [
     preloadFont,
