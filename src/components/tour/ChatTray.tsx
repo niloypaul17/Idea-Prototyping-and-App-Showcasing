@@ -14,7 +14,7 @@ import {
   Map as MapIcon,
   Pin,
   Share2,
-  Ticket,
+  Ticket, TrainFront,
   TicketPlus,
   Users,
   Wallet,
@@ -38,6 +38,7 @@ export type TrayAction =
   | 'photo'
   | 'hd'
   | 'stay'
+  | 'travel'
 
 const TILES: { id: TrayAction; label: string; icon: typeof MapIcon }[] = [
   { id: 'code', label: 'Invite code', icon: KeyRound },
@@ -45,6 +46,7 @@ const TILES: { id: TrayAction; label: string; icon: typeof MapIcon }[] = [
   { id: 'costs', label: 'Costs', icon: Wallet },
   { id: 'map', label: 'Map', icon: MapIcon },
   { id: 'stay', label: 'Book a stay', icon: BedDouble },
+  { id: 'travel', label: 'Book tickets', icon: TrainFront },
   { id: 'plan', label: 'Plan', icon: CalendarDays },
   { id: 'check', label: 'Checklist', icon: CheckSquare },
   { id: 'games', label: 'Mini games', icon: Gamepad2 },

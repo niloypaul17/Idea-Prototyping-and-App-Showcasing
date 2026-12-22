@@ -80,6 +80,10 @@ export default function Tours() {
       />
 
       <div className="space-y-5 px-4 md:px-6">
+        <Link to="/tickets" className="btn-glass h-11 w-full justify-between px-4 text-sm md:w-auto">
+          Book tickets: train, bus or flight
+          <ChevronRight size={16} strokeWidth={1.75} aria-hidden />
+        </Link>
         <Card className="p-4">
           <p className="text-[15px] font-medium text-ink-950">Have an invite code?</p>
           <form onSubmit={join} className="mt-2.5 flex gap-2">

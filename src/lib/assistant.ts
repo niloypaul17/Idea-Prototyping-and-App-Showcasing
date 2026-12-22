@@ -31,6 +31,7 @@ const PAGES: Record<string, string> = {
   '/spare': 'Spare minutes',
   '/tours': 'Tours',
   '/stay': 'Book a stay',
+  '/tickets': 'Book tickets',
   '/settings': 'Settings',
   '/active': 'Active now',
   '/scan': 'Quick scan',

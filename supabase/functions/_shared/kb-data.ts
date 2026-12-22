@@ -211,6 +211,13 @@ export const KB_CHUNKS = [
     "hash": "32e37a4d663abb5d"
   },
   {
+    "id": "book-tickets",
+    "source": "features.md",
+    "title": "Book tickets",
+    "body": "Open Tours and tap Book tickets, or use Book tickets in a tour chat. Choose one way or round trip, the cities and dates. Buttons open Bangladesh Railway, bdtickets, Shohoz or Google Flights; you buy on their site. Haatmilao shows no ticket fares, sells nothing and takes no money. After buying, send the ticket to your tour chat.",
+    "hash": "7565914f174a2dfa"
+  },
+  {
     "id": "games-hub",
     "source": "games-hub.md",
     "title": "Community games",

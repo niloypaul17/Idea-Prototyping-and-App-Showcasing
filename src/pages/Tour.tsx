@@ -190,12 +190,12 @@ export default function Tour() {
   const canEdit = isOwner || mine?.role === 'moderator'
   const canCall = Boolean(lock?.version) && tour.status !== 'cancelled'
 
-  async function tray(a: 'code' | 'share' | 'games' | 'tickets' | 'stay') {
-    if (a === 'stay') {
-      // the hotel map opens on the tour's place and dates
+  async function tray(a: 'code' | 'share' | 'games' | 'tickets' | 'stay' | 'travel') {
+    if (a === 'stay' || a === 'travel') {
+      // the hotel map and the ticket page open on the tour's place and dates
       const q = new URLSearchParams({ from: tour!.start_date, to: tour!.end_date, n: String(members.length), tour: tour!.id })
       if (tour!.dest_lat != null && tour!.dest_lng != null) (q.set('lat', String(tour!.dest_lat)), q.set('lng', String(tour!.dest_lng)), q.set('name', tour!.destination))
-      return navigate(`/stay?${q}`)
+      return navigate(`/${a === 'stay' ? 'stay' : 'tickets'}?${q}`)
     }
     if (a === 'tickets') return setParams({ tab: 'files', show: 'ticket' })
     if (a === 'games') return navigate('/games/daily')
