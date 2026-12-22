@@ -1,5 +1,5 @@
-// Polls in the tour chat, like Messenger. A poll is a normal chat message ({ t: question, poll: { o: options } });
-// a vote is a hidden chat message ({ vote: { p: poll message id, i: option number } }). Each phone counts the
+// Polls in the tour chat, like Messenger. A poll is a normal encrypted chat message ({ t: question, poll: { o: options } });
+// a vote is a hidden encrypted message ({ vote: { p: poll message id, i: option number } }). Each phone counts the
 // latest vote of every person, so the server never sees the question, the options or who voted for what.
 import { useState } from 'react'
 import { Plus, X } from 'lucide-react'

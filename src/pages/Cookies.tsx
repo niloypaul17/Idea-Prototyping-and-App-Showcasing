@@ -14,6 +14,7 @@ export default function Cookies() {
       <Part title="What we keep, and why">
         <li>Sign-in: your session (Supabase) so you stay signed in. Without it the app cannot know who you are.</li>
         <li>Your choices: light or dark mode, colour, chosen community, closed notices, photo quality (HD or SD) in tour chats.</li>
+        <li>Chat key: a lock key made on your phone for tour chats. It never leaves the device, and the server only gets its public half.</li>
         <li>Short-lived notes for this visit only (cleared when you close the tab): where to go after sign-in, that a sign-in code was sent, that the app reloaded once for an update.</li>
         <li>Hotel search: the hotels found for an area on the Stay map are kept for 24 hours on your phone so the same search is not asked twice.</li>
         <li>Offline copy: the app files and map pictures, so the app opens fast and works with a weak connection.</li>
@@ -26,7 +27,7 @@ export default function Cookies() {
       </Part>
 
       <Part title="Your control">
-        <li>You can clear all of this in your browser settings (site data). You will be signed out.</li>
+        <li>You can clear all of this in your browser settings (site data). You will be signed out, and tour chats on that phone need another member to open the tour so the chat key can be shared again.</li>
         <li>Signing out removes your session. Deleting your account (Settings) removes your data from our servers.</li>
       </Part>
     </LegalPage>

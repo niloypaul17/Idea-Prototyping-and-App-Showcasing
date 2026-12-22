@@ -1,10 +1,10 @@
 // Files tab: every photo, voice note and file sent in the tour chat, newest first. Tap one to see it
 // full screen and download or share it (tickets too; "My tickets" in the + menu opens the Tickets filter). They are stored
-// stored privately for the tour members. Deleting the chat deletes them too.
+// locked (end-to-end encrypted) and opened on this phone. Deleting the chat deletes them too.
 import { useEffect, useState } from 'react'
 import { FileText, ImageIcon, Mic, Ticket } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
-import type { TourLock } from '../../lib/tourLock'
+import type { TourLock } from '../../lib/e2ee'
 import { timeAgo } from '../../lib/format'
 import { EmptyState } from '../ui'
 import { openChatFile, type TourMessage } from './TourChat'

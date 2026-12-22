@@ -348,7 +348,8 @@ REPLY LANGUAGE FOR THIS MESSAGE: ${replyLanguage(input.text)}.`
       supabase.from('tour_items').select('kind, day, at_time, text, done').eq('tour_id', tourId).order('day').limit(60),
       supabase.from('tour_costs').select('amount').eq('tour_id', tourId),
       supabase.from('tour_checkpoints').select('name').eq('tour_id', tourId).order('position'),
-      // the AI sees only its own earlier answers in this group (and the one question it was sent), not members' chat
+      // members' messages are end-to-end encrypted: the server can't read them, so the AI sees only
+      // its own earlier answers in this group (and the one question it was sent)
       supabase
         .from('tour_messages')
         .select('body')
@@ -377,7 +378,7 @@ Members: ${(members.data ?? []).map((m) => `${first(m.profiles)}${m.role === 'ow
 Plan: ${plan.length ? plan.map((i) => `${i.day} ${i.at_time?.slice(0, 5) ?? ''} ${i.text}`).join('; ') : 'empty'}.
 Checklist: ${check.length ? check.map((i) => `${i.text}${i.done ? ' (done)' : ''}`).join('; ') : 'empty'}.
 Spent so far: ${spent} taka. Checkpoints: ${(cps.data ?? []).map((c) => c.name).join(', ') || 'none'}.
-YOUR EARLIER ANSWERS IN THIS GROUP (members' own messages are not shown to you):
+YOUR EARLIER ANSWERS IN THIS GROUP (members' own messages are end-to-end encrypted and private):
 ${chat || '(none)'}
 REPLY LANGUAGE FOR THIS MESSAGE: ${replyLanguage(input.text)}.`
 

@@ -10,7 +10,7 @@ Tap "Upload your game" on the Games page. Anyone signed in can upload. Add a tit
 Browser games run in a locked sandbox with no internet, so they cannot see your Haatmilao account or send anything out. Downloads are zip or apk only, scanned with VirusTotal when the scanner is on, and a flagged file cannot be downloaded. Links in game text may only go to well-known sites. Report a game with the Report button; three different reports send it back for review. Never type a password into a game, and only run downloaded files from people you trust.
 
 ## tour-polls: Polls in tour chat
-In a tour chat tap the plus button and choose Poll. Write a question and 2 to 6 options. Everyone in the tour can vote and change their vote. Polls are seen only by people in the tour, like all tour messages.
+In a tour chat tap the plus button and choose Poll. Write a question and 2 to 6 options. Everyone in the tour can vote and change their vote. Polls are end-to-end encrypted like all tour messages.
 
 ## tour-hd: Full quality photos in tour chat
 Photos in a tour chat are sent in full quality (HD) by default, up to 9.5 MB. Tap the HD/SD button next to the photo button to send smaller photos and save data. Hidden data such as the place a photo was taken is removed.

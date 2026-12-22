@@ -26,14 +26,15 @@ export default function Privacy() {
         <li>A CV you send is seen only by you and the person who posted that listing.</li>
         <li>A to-let chat is seen only by the person who asked and the person who posted the ad. It is kept by Haatmilao and is not end-to-end locked. A poster can choose to show a Call button: their saved mobile number is then given to a signed-in member only when that member taps it (20 times an hour at most), and the number is never written in the ad.</li>
         <li>Comments and star ratings on a community game are visible to signed-in members, with your name. You can delete your own comment.</li>
-        <li>Tour chats work like a normal group chat: only the people in that tour can read them (and people who leave or are removed lose access), and someone who joins sees the whole history. They are kept by Haatmilao and are not end-to-end encrypted, so Haatmilao admins with database access could read them; do not send passwords or bank details. Notifications say only that there is a new message. A message you send to @haatmilaoai also goes to the AI to be answered. A tour's map and plan are seen only by the people in that tour. Voice and video calls are encrypted between the phones.</li>
+        <li>Tour chats are end-to-end encrypted: messages, photos, voice notes and files are locked on your phone before they are sent, and only the phones of people in that tour can open them. We store only the locked copy and cannot read it, and notifications say only that there is a new message. A message you send to @haatmilaoai is the exception: it goes to the AI to be answered, and the AI's answers are not encrypted. A tour's map and plan are seen only by the people in that tour.</li>
         <li>People who report stay anonymous.</li>
       </Part>
 
-      <Part title="Who can read a tour chat">
-        <li>Access is decided by the database: a message, photo, voice note or file can be opened only by someone who is a member of that tour at that moment.</li>
-        <li>Everything travels over HTTPS and is stored by Supabase, which encrypts it at rest. It is not end-to-end encrypted, so there is no key to wait for: a new member reads the old messages at once.</li>
-        <li>Anyone who was in the chat can still keep what they already saw, for example in a screenshot. Messages from before 22 December 2026 were locked with the old end-to-end system and can no longer be opened.</li>
+      <Part title="How tour chat is locked">
+        <li>A tour has a chat key (AES-256). Your phone locks each message, photo, voice note and file with it before sending, and the server keeps only the locked copy.</li>
+        <li>The key itself is locked separately for each member's phone, so the server cannot open it. If you join with the invite link, the link carries a secret after the "#" (browsers never send that part to any server) that opens the old messages on your phone at once. Share the link only with people you want in the chat.</li>
+        <li>When someone leaves, the old link stops working and a new key is made. Anyone who was in the chat can still read what they already received.</li>
+        <li>We do not use the Signal app or its protocol. This is our own use of standard browser cryptography, and it has not had an outside security audit.</li>
       </Part>
 
       <Part title="Outside services">

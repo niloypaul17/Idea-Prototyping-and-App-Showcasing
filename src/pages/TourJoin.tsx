@@ -6,6 +6,8 @@ import { CalendarDays, MapPin, UsersRound } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { datesLabel } from '../lib/tours'
 import { AFTER_LOGIN } from '../lib/afterLogin'
+import { inviteStoreKey } from '../lib/e2ee'
+import { secretFromHash } from '../lib/inviteKey'
 import { Button, Card, EmptyState, Notice, PageHeader } from '../components/ui'
 
 type Preview = {
@@ -40,6 +42,9 @@ export default function TourJoin() {
     const { data, error } = await supabase.rpc('join_tour', { p_code: code })
     setBusy(false)
     if (error) return setError(errorText(error))
+    // the link's secret (after the #) opens the old chat keys on this phone as soon as the tour opens
+    const secret = secretFromHash(window.location.hash)
+    if (secret) sessionStorage.setItem(inviteStoreKey(String(data)), secret)
     navigate(`/tours/${data}`, { replace: true })
   }
 

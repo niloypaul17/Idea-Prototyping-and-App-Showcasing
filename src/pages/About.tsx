@@ -115,7 +115,7 @@ export default function About() {
             <li><span className="font-medium text-ink-950">Communities.</span> Join your campus, office or area with a code. Posts are seen inside it.</li>
             <li><span className="font-medium text-ink-950">Help.</span> Ask, find requests on your way, spend spare minutes, send small things by relay.</li>
             <li><span className="font-medium text-ink-950">Games.</span> Play games made by members, upload your own after an admin checks it, and win the daily games.</li>
-            <li><span className="font-medium text-ink-950">Tours.</span> Plan a trip with a group chat, plan, costs and map, and find a hotel or guest house on a 3D map (book on the hotel's own site or on booking sites).</li>
+            <li><span className="font-medium text-ink-950">Tours.</span> Plan a trip with an end-to-end encrypted chat, plan, costs and map, and find a hotel or guest house on a 3D map (book on the hotel's own site or on booking sites).</li>
             <li><span className="font-medium text-ink-950">Jobs and To-let.</span> Jobs, internships, rooms and flats posted by members.</li>
           </ul>
         </section>

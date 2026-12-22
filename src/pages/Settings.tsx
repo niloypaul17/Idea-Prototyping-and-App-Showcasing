@@ -466,7 +466,7 @@ function DownloadMyData() {
         ...(feed.data ?? []).map((c) => ({ text: `${new Date(c.created_at).toLocaleDateString()} (${c.audience}, ${c.status}): ${c.body || '(photo or video)'}` })),
         { text: `My feed comments (${feedComments.data?.length ?? 0})`, style: 'head' as const },
         ...(feedComments.data ?? []).map((c) => ({ text: `${new Date(c.created_at).toLocaleDateString()}: ${c.body}` })),
-        { text: 'Not included: tour chats and other people\'s details.' },
+        { text: 'Not included: tour chats (they are locked, and only your phone can read them) and other people\'s details.' },
       ]
       const blob = await makePdf(lines)
       const url = URL.createObjectURL(blob)

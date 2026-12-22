@@ -5,9 +5,9 @@
 //   settings  the tour, invite code, every section, chat theme and one-tap emoji
 //   plan      day-by-day items with times          check   who brings what
 //   costs     who paid what, "who pays whom"        map     destination, checkpoints, check-ins
-//   files     photos, voice notes, tickets, files   people  roles, leave, cancel, delete
+//   files     photos, voice notes, tickets, files   people  roles, safety codes, leave, cancel, delete
 //   pinned    pinned messages                       look    chat background and one-tap emoji
-// The chat (components/tour/TourChat.tsx) is a plain members-only group chat, with no keys (lib/tourLock.ts).
+// The chat is end-to-end encrypted (components/tour/TourChat.tsx), so are calls (lib/call.ts).
 // The database decides who may see or change what (RLS) and pays the credits (confirm_tour_done).
 import { JoinRequests } from '../components/JoinRequests'
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
@@ -31,6 +31,7 @@ import {
   Pin,
   Plus,
   Share2,
+  ShieldCheck,
   Trash2,
   Users,
   Video,
@@ -44,7 +45,7 @@ import { TourFiles } from '../components/tour/TourFiles'
 import { TourMap } from '../components/tour/TourMap'
 import { QUICK_EMOJI } from '../components/tour/EmojiPicker'
 import { Sheet } from '../components/Sheet'
-import type { TourLock } from '../lib/tourLock'
+import { safetyCode, type TourLock } from '../lib/e2ee'
 import type { CallKind } from '../lib/call'
 import { CHAT_BACKGROUNDS, TOUR_TABS, type TourTabId } from '../lib/tourChat'
 import { supabase, errorText } from '../lib/supabase'
@@ -71,8 +72,9 @@ const TITLES: Record<Exclude<Panel, 'chat' | 'pinned'>, string> = {
 const taka = (n: number) => `৳${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
 
 /** Share the invite link (the phone's share sheet), or copy it on a computer. Returns a short note. */
-async function shareInvite(tour: TourT): Promise<string> {
-  const link = inviteLink(window.location.origin, tour.invite_code)
+async function shareInvite(tour: TourT, lock: TourLock | null): Promise<string> {
+  const secret = (await lock?.inviteSecret().catch(() => '')) ?? ''
+  const link = inviteLink(window.location.origin, tour.invite_code, secret)
   if (typeof navigator.share === 'function') {
     await navigator
       .share({ title: tour.title, text: `Join my tour “${tour.title}” on Haatmilao (code ${tour.invite_code}): ${link}`, url: link })
@@ -148,7 +150,7 @@ export default function Tour() {
 
   // the chat's keys: opened once, shared with new members' phones while this screen is open
   const { lock, error: lockError, tick: keysTick } = useTourLock(id, me, members.length)
-  const groupPic = useWallpaper(id ?? '', lock, keysTick, 'g') // the group's round picture
+  const groupPic = useWallpaper(id ?? '', lock, keysTick, 'g') // the group's round picture (locked like the messages)
 
   // first names by id, for "Rafi brings…" and "Mitu paid…"
   const names = useMemo(
@@ -197,7 +199,7 @@ export default function Tour() {
     if (a === 'tickets') return setParams({ tab: 'files', show: 'ticket' })
     if (a === 'games') return navigate('/games/daily')
     if (a === 'code') return setCodeOpen(true)
-    const note = await shareInvite(tour!)
+    const note = await shareInvite(tour!, lock)
     if (note) setToast(note)
   }
 
@@ -288,7 +290,7 @@ export default function Tour() {
                 open={open}
                 finish={<Finish tour={tour} members={members} me={me} onDone={load} />}
                 onShare={async () => {
-                  const note = await shareInvite(tour)
+                  const note = await shareInvite(tour, lock)
                   if (note) setToast(note)
                 }}
                 onCode={() => setCodeOpen(true)}
@@ -334,7 +336,7 @@ export default function Tour() {
             <Button
               className="h-11! text-sm!"
               onClick={async () => {
-                const note = await shareInvite(tour)
+                const note = await shareInvite(tour, lock)
                 if (note) setToast(note)
                 setCodeOpen(false)
               }}
@@ -467,7 +469,7 @@ function SettingsPanel({
 }
 
 // The group's picture, like a WhatsApp group icon: tap it to choose a photo, everyone in the tour sees it.
-// It sits in the private tour-files bucket, so only tour members can open it.
+// It is locked with the tour key like the messages, so the server only holds scrambled bytes.
 function GroupPicture({ tourId, title, lock, pic }: { tourId: string; title: string; lock: TourLock | null; pic: string | null }) {
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
@@ -521,7 +523,7 @@ function WallpaperPicker({ tourId, lock }: { tourId: string; lock: TourLock | nu
   return (
     <section>
       <h3 className="mb-1 text-sm font-semibold text-ink-950">Chat photo</h3>
-      <p className="mb-2 text-xs text-ink-500">Put a photo behind this chat. Everyone in the tour sees the same one, on every device.</p>
+      <p className="mb-2 text-xs text-ink-500">Put a photo behind this chat. Everyone in the tour sees the same one, on every device. It is locked like the messages.</p>
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -1058,6 +1060,25 @@ function PeopleTab({
   act: Act
 }) {
   const [sure, setSure] = useState<'' | 'leave' | 'delete' | 'cancel' | 'clear'>('')
+  const [codes, setCodes] = useState<Record<string, string>>({})
+
+  // safety codes: the same code on two phones = the chat key went to the right person
+  useEffect(() => {
+    let live = true
+    void supabase
+      .from('device_keys')
+      .select('user_id, public_key, created_at')
+      .in('user_id', members.map((m) => m.user_id))
+      .order('created_at', { ascending: false })
+      .then(async ({ data }) => {
+        const out: Record<string, string> = {}
+        for (const d of data ?? []) if (!out[d.user_id]) out[d.user_id] = await safetyCode(d.public_key)
+        if (live) setCodes(out)
+      })
+    return () => {
+      live = false
+    }
+  }, [members])
 
   async function confirm() {
     const what = sure
@@ -1081,7 +1102,7 @@ function PeopleTab({
   }
 
   const ASK = {
-    leave: 'Leave this tour? You can join again with the code while it is still planned, but you will not see new messages. If you are the admin, the role passes to someone else, or the tour ends if you are the last one.',
+    leave: 'Leave this tour? You can join again with the code while it is still planned. The chat gets a new key, so you will not see new messages. If you are the admin, the role passes to someone else, or the tour ends if you are the last one.',
     delete: 'Delete this tour for everyone? The plan, checklist, costs, chat and all its files go too.',
     cancel: 'Cancel this tour? Everyone is told. The chat and plan stay, read-only.',
     clear: 'Delete the whole chat for everyone, with every photo, voice note and file?',
@@ -1103,6 +1124,11 @@ function PeopleTab({
                   {m.user_id === me ? 'You' : (m.profiles?.full_name ?? 'Someone')}
                   {ROLE_LABEL[m.role] && <span className="ml-1.5 text-xs text-ink-500">· {ROLE_LABEL[m.role]}</span>}
                 </span>
+                {codes[m.user_id] && (
+                  <span className="flex items-center gap-1 text-[12px] text-ink-500 tabular-nums">
+                    <ShieldCheck size={12} strokeWidth={1.9} aria-hidden /> Safety code {codes[m.user_id]}
+                  </span>
+                )}
               </span>
               {m.confirmed_done && (
                 <span className="flex shrink-0 items-center gap-1 text-[12px] font-medium text-accent-strong">
@@ -1144,8 +1170,8 @@ function PeopleTab({
         })}
       </Card>
       <p className="px-1 text-xs leading-5 text-ink-500">
-        Everyone in this tour can read the whole chat, including what was written before they joined. People who leave
-        or are removed can read nothing more.
+        Meeting in person? Compare safety codes. If a friend's code on your phone matches the one on theirs, your chat
+        is locked to the right people.
       </p>
 
       {sure ? (

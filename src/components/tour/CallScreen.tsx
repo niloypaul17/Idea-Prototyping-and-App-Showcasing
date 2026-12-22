@@ -1,6 +1,6 @@
 // A tour call, full screen: everyone's video (or their initials for a voice call), your own picture in
 // the corner, and the buttons at the bottom: mute, camera on/off, flip camera, hang up.
-// The call itself is src/lib/call.ts (sound and video encrypted phone to phone).
+// The call itself is src/lib/call.ts (end-to-end encrypted, phone to phone).
 // A call ends when nobody is left in it: the last person who hangs up ends it, it ends by itself when
 // nobody joins within a minute or when everyone else has left, and someone who taps Join on a call
 // that is already empty ends it too. Ended calls show their length in the chat and can't be joined.
@@ -8,7 +8,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { Lock, Mic, MicOff, PhoneOff, SwitchCamera, Video, VideoOff } from 'lucide-react'
 import { TourCall, type CallKind, type CallPeer } from '../../lib/call'
 import { supabase } from '../../lib/supabase'
-import type { TourLock } from '../../lib/tourLock'
+import type { TourLock } from '../../lib/e2ee'
 import { Avatar } from '../ui'
 
 function Tile({ peer, name }: { peer: CallPeer; name: string }) {
@@ -127,7 +127,7 @@ export function CallScreen({
       <header className="call-head">
         <p className="text-[17px] font-semibold">{title}</p>
         <p className="mt-0.5 flex items-center justify-center gap-1.5 text-xs opacity-80">
-          <Lock size={12} aria-hidden /> Encrypted between phones ·{' '}
+          <Lock size={12} aria-hidden /> End-to-end encrypted ·{' '}
           {peers.length ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : 'Calling the group…'}
         </p>
       </header>

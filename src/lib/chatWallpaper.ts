@@ -1,11 +1,11 @@
 // A photo as the tour chat's background, shared with everyone in the tour and kept the same on every
-// device. It is saved in the private
+// device. It is locked with the tour key (end-to-end, like every chat file) and saved in the private
 // tour-files bucket as <tour id>/<uuid>.w<key version>. The newest such file is the background; each
 // phone downloads it, opens it with its tour key and shows it. The server never sees the photo.
 import { useCallback, useEffect, useState } from 'react'
 import imageCompression from 'browser-image-compression'
 import { supabase } from './supabase'
-import { PLAIN_VERSION, type TourLock } from './tourLock'
+import type { TourLock } from './e2ee'
 
 // Two kinds of locked picture live beside the messages: the chat background (".w<version>") and the group's
 // round picture (".g<version>"). Same lock, same bucket, same code; only the tag and the size differ.
@@ -26,7 +26,7 @@ export async function loadWallpaper(tourId: string, lock: TourLock, slot: Slot =
   const version = Number(EXT.exec(file.name)![1])
   const { data: blob } = await supabase.storage.from('tour-files').download(`${tourId}/${file.name}`)
   if (!blob) return null
-  const plain = await lock.decryptFile(blob, version >= PLAIN_VERSION ? 'p1:' : `e2e1:${version}:`)
+  const plain = await lock.decryptFile(blob, `e2e1:${version}:`)
   return plain ? URL.createObjectURL(new Blob([plain], { type: 'image/jpeg' })) : null
 }
 
