@@ -36,7 +36,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
     } catch {
       return // closed the share sheet
     }
-    void supabase.rpc('share_post', { p_post: row.id })
+    void supabase.rpc('share_post', { p_post: row.id }).then() // without .then() supabase sends nothing
   }
   const hold = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const mine = row.author_id === me

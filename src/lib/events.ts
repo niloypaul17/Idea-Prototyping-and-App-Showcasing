@@ -11,8 +11,8 @@ export const EVENT_TYPES: { id: Exclude<EventType, 'direct'>; label: string; hin
 ]
 
 // Everything a group can open: panels and tiles in the chat's "+" tray. "share" and "people" are not in a private chat.
-const GROUP = ['code', 'share', 'costs', 'check', 'people']
-const CHAT = ['games', 'files', 'pinned', 'document', 'photo', 'hd', 'poll', 'look']
+const GROUP = ['code', 'share', 'costs', 'check', 'people', 'games']
+const CHAT = ['play', 'search', 'files', 'pinned', 'document', 'photo', 'hd', 'poll', 'look']
 const OWN: Record<EventType, string[]> = {
   tour: [...GROUP, 'map', 'plan', 'stay', 'travel', 'tickets', 'ticket'],
   party: [...GROUP, 'guests', 'food', 'map'],

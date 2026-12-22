@@ -84,3 +84,68 @@
     transition: none;
   }
 }
+
+/* A row that slides left to show its buttons (SwipeRow.tsx) */
+.swipe {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-ink-100);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+.swipe-front {
+  display: flex;
+  align-items: center;
+  background: var(--color-surface);
+  touch-action: pan-y; /* up and down still scrolls the page */
+  transition: transform 0.22s ease-out;
+}
+.swipe-more {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  margin-right: 4px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--color-ink-700);
+}
+.swipe-more:hover {
+  background: var(--color-ink-100);
+}
+.swipe-actions {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  overflow: hidden;
+  transition: width 0.22s ease-out;
+}
+.swipe-actions button {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: var(--color-accent-tint);
+  color: var(--color-accent-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+.swipe-actions button + button {
+  background: var(--color-ink-100);
+  color: var(--color-ink-950);
+}
+.swipe-actions button.is-danger {
+  background: #b3261e;
+  color: #fff;
+}
+.swipe.is-dragging > * {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipe-front,
+  .swipe-actions {
+    transition: none;
+  }
+}

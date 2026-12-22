@@ -17,7 +17,7 @@ export function clock(iso: string): string {
     const part = h < 4 ? 'রাত' : h < 6 ? 'ভোর' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকাল' : h < 20 ? 'সন্ধ্যা' : 'রাত'
     return `${part} ${num(`${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`)}`
   }
-  return d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
+  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) // 2:05 PM, as people here say it
 }
 
 /** Monday to Sunday as one letter each: M T W ... or সো ম বু ... (1 Jan 2024 was a Monday) */

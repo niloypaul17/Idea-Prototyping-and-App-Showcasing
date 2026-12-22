@@ -22,7 +22,7 @@ export function PushToggle() {
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-[15px] font-medium text-ink-950">{t('Notifications on this device')}</p>
-        <p className="text-xs leading-4 text-ink-500">{note || t('Mentions and @everyone in your tour chats.')}</p>
+        <p className="text-xs leading-4 text-ink-500">{note || t('Messages, calls, mentions and news from your events.')}</p>
       </div>
       <button
         type="button"

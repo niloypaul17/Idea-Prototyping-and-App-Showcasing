@@ -12,7 +12,9 @@ import {
   KeyRound,
   BedDouble,
   Map as MapIcon,
+  Grid3x3,
   Pin,
+  Search,
   Share2,
   Ticket, TrainFront,
   TicketPlus,
@@ -35,6 +37,8 @@ export type TrayAction =
   | 'costs'
   | 'map'
   | 'games'
+  | 'play'
+  | 'search'
   | 'files'
   | 'pinned'
   | 'people'
@@ -65,6 +69,8 @@ const TILES: { id: TrayAction; label: string; icon: typeof MapIcon }[] = [
   { id: 'plan', label: 'Plan', icon: CalendarDays },
   { id: 'check', label: 'Checklist', icon: CheckSquare },
   { id: 'games', label: 'Mini games', icon: Gamepad2 },
+  { id: 'play', label: 'Play here', icon: Grid3x3 },
+  { id: 'search', label: 'Search', icon: Search },
   { id: 'files', label: 'Files', icon: FolderOpen },
   { id: 'pinned', label: 'Pinned', icon: Pin },
   { id: 'people', label: 'People', icon: Users },

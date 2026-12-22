@@ -39,6 +39,9 @@ export function CallScreen({
   kind,
   names,
   joining,
+  direct = false,
+  photo,
+  ended = false,
   onEnd,
 }: {
   tourId: string
@@ -49,6 +52,11 @@ export function CallScreen({
   names: Record<string, string>
   /** true when joining a call someone else started */
   joining: boolean
+  /** a private chat: two people, other words */
+  direct?: boolean
+  photo?: string | null
+  /** the call was ended from outside while nobody was in it with me: the other person declined */
+  ended?: boolean
   /** closes the screen; `note` says how the call ended, for a short message */
   onEnd: (note?: string) => void
 }) {
@@ -120,24 +128,29 @@ export function CallScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [empty, joining, error, c?.full])
 
+  useEffect(() => {
+    if (ended && empty && !hadPeers.current && !joining) void finish(tr('No answer this time.'))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ended, empty, joining])
+
   const secs = Math.floor((now - started) / 1000)
   const hasCam = Boolean(c?.local?.getVideoTracks().length)
 
   return (
-    <div className="call-screen" role="dialog" aria-label={tr('Call in {title}', { title })}>
+    <div className="call-screen" role="dialog" aria-label={direct ? tr('Call with {name}', { name: title }) : tr('Call in {title}', { title })}>
       <header className="call-head">
         <p className="text-[17px] font-semibold">{title}</p>
         <p className="mt-0.5 flex items-center justify-center gap-1.5 text-xs opacity-80">
           <Lock size={12} aria-hidden /> {tr('End-to-end encrypted ·')}{' '}
-          {peers.length ? num(`${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`) : tr('Calling the group…')}
+          {peers.length ? num(`${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`) : direct ? tr('Calling…') : tr('Calling the group…')}
         </p>
       </header>
 
       <div className={`call-grid n-${Math.min(peers.length, 5)}`}>
         {peers.length === 0 && (
           <div className="call-wait">
-            <Avatar name={title} size={88} />
-            <p className="mt-4 text-sm opacity-80">{tr('Waiting for others to join. Everyone got a notification.')}</p>
+            <Avatar name={title} photo={photo} size={88} />
+            <p className="mt-4 text-[15px] opacity-85">{direct ? tr('Waiting for {name} to answer.', { name: title.split(' ')[0] }) : tr('Waiting for others to join. Everyone got a notification.')}</p>
           </div>
         )}
         {peers.map((p) => (

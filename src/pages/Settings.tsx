@@ -15,6 +15,7 @@ import { Avatar, Button, Card, Field, Notice, PageHeader, inputClass } from '../
 import { removeAvatar, setAvatar } from '../lib/avatars'
 import { AppearancePicker } from '../components/AppearancePicker'
 import { PushToggle } from '../components/PushToggle'
+import { RecoveryCard } from '../components/RecoveryCard'
 import { PermissionsSettings } from '../components/PermissionsSheet'
 import {
   ChangeEmail,
@@ -122,6 +123,10 @@ export default function Settings() {
             </Card>
           </Group>
         )}
+
+        <Group title={tr('Messages')}>
+          <RecoveryCard />
+        </Group>
 
         <Group title={tr('Private account')}>
           <PrivateAccount />

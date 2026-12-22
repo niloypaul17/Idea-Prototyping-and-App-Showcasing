@@ -116,7 +116,7 @@ try {
   ok(true, 'Rafi pinned a message; Mitu sees it in the pinned bar')
 
   // a poll reaches the other phone, and so does a vote on it
-  await pm.getByRole('button', { name: /^More/ }).click()
+  await pm.getByRole('button', { name: /^More:/ }).click()
   await pm.getByRole('menuitem', { name: 'Poll' }).click()
   await pm.getByPlaceholder('Ask the group something').fill('Which day?')
   await pm.getByPlaceholder('Option 1').fill('Friday')
@@ -136,7 +136,7 @@ try {
   ok(true, 'two files chosen together both arrive')
 
   // the "+" tray, the one-tap emoji, the theme
-  await pm.getByRole('button', { name: /^More/ }).click()
+  await pm.getByRole('button', { name: /^More:/ }).click()
   await pm.getByRole('menuitem', { name: 'Costs' }).waitFor()
   await pm.waitForTimeout(700) // the tiles pop in one after another
   await pm.screenshot({ path: `${shots}/tour-chat-tray.png` })
@@ -244,7 +244,7 @@ try {
   ok(!head.equals(png.subarray(0, 8)) && files[0].file_path.endsWith('.bin'), 'the stored photo is locked bytes, not a PNG')
 
   // a ticket: Mitu sends a PDF marked as a ticket; Rafi opens it full screen and downloads it
-  await pm.getByRole('button', { name: /^More/ }).click()
+  await pm.getByRole('button', { name: /^More:/ }).click()
   const [chooser] = await Promise.all([pm.waitForEvent('filechooser'), pm.getByRole('menuitem', { name: 'Send a ticket' }).click()])
   await chooser.setFiles({ name: 'bus-ticket.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 test ticket %%EOF') })
   await pr.locator('.chat-bubble', { hasText: 'bus-ticket.pdf' }).locator('.chat-tag').waitFor({ timeout: 60000 })
@@ -255,7 +255,7 @@ try {
   const [dl] = await Promise.all([pr.waitForEvent('download'), pr.getByRole('button', { name: 'Download' }).click()])
   ok(dl.suggestedFilename() === 'bus-ticket.pdf', 'Rafi sees the ticket full screen and downloads it (bus-ticket.pdf)')
   await pr.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
-  await pr.getByRole('button', { name: /^More/ }).click()
+  await pr.getByRole('button', { name: /^More:/ }).click()
   await pr.getByRole('menuitem', { name: 'My tickets' }).click()
   await pr.getByRole('button', { name: 'Tickets', pressed: true }).waitFor({ timeout: 20000 })
   await pr.locator('.tour-file-tile', { hasText: 'Ticket' }).first().click()

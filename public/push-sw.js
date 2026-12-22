@@ -8,13 +8,20 @@ self.addEventListener('push', (event) => {
     data = { title: 'Haatmilao', body: event.data ? event.data.text() : '' }
   }
   const link = typeof data.link === 'string' && data.link.startsWith('/') ? data.link : '/notifications'
-  event.waitUntil(
+  const show = () =>
     self.registration.showNotification(data.title || 'Haatmilao', {
       body: data.body || '',
       icon: '/icons/icon-192-v3.png',
       badge: '/icons/icon-192-v3.png',
       tag: data.tag || undefined,
+      renotify: Boolean(data.tag), // the next message of the same chat rings again
       data: { link },
+    })
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      // that private chat is open in front of the person: they see the message already
+      if (link.startsWith('/messages/') && list.some((c) => c.focused && new URL(c.url).pathname === link)) return
+      return show()
     }),
   )
 })

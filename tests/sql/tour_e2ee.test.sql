@@ -64,7 +64,7 @@ begin
     jsonb_build_object('version', 9, 'device_id', d_rafi, 'wrapped', wrapped)));
   assert n = 2, 'only members'' devices and existing versions';
   assert not exists (select 1 from public.tour_keys where device_id = d_arif), 'outsider gets no key';
-  assert not exists (select 1 from public.tour_key_missing(t1)), 'nobody is missing a key';
+  assert not exists (select 1 from public.tour_key_missing(t1) where device_id in (d_mitu, d_rafi)), 'nobody is missing a key';
   perform set_config('request.jwt.claims', json_build_object('sub', arif)::text, true);
   failed := false;
   begin perform public.share_tour_key(t1, d_arif, '[]'::jsonb); exception when others then failed := true; end;

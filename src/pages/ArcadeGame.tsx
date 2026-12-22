@@ -56,7 +56,7 @@ export default function ArcadeGame() {
 
   async function play() {
     setPlaying(true)
-    if (live) void supabase.rpc('count_play', { p_id: id })
+    if (live) void supabase.rpc('count_play', { p_id: id }).then()
   }
   async function download() {
     setError('')

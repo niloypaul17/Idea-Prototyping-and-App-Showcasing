@@ -8,6 +8,8 @@ import { StreakChip } from './StreakCard'
 import { Backdrop } from './Backdrop'
 import { AiLauncher, Assistant } from './Assistant'
 import { BellLink } from './BellLink'
+import { ChatLink } from './ChatLink'
+import { ChatWatch } from './ChatWatch'
 import { CommunitySwitcher, POP_BLUR } from './CommunitySwitcher'
 import { CreateMenu } from './CreateMenu'
 import { LangSwitch, ThemeButton } from './LangSwitch'
@@ -37,7 +39,7 @@ export function AppShell() {
   // keyboard-aware screen height for every page (see the hook)
   useViewportHeight()
   // an open tour chat fills the phone screen like Messenger: no top or bottom bar
-  const inChat = /^\/events\/[0-9a-f-]{36}$/.test(useLocation().pathname)
+  const inChat = /^\/(events|messages)\/[0-9a-f-]{36}$/.test(useLocation().pathname)
   // the phone's slide-in side bar (opened by the profile photo up top or "More" at the bottom)
   const [menu, setMenu] = useState(false)
   useEffect(() => {
@@ -70,6 +72,7 @@ export function AppShell() {
         {!inChat && <BottomNav />}
         {menu && <SideDrawer onClose={() => setMenu(false)} />}
         <Assistant />
+        <ChatWatch />
         {/* once after sign-in: notifications, location, microphone, camera */}
         <PermissionsSheet />
       </div>
@@ -84,6 +87,7 @@ function DeskBar() {
       <SearchBox className="min-w-0 max-w-[340px] flex-1" />
       <LangSwitch />
       <ThemeButton />
+      <ChatLink />
       <BellLink />
     </div>
   )
@@ -114,6 +118,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
         <CommunitySwitcher className="flex-1" />
         <div className="flex shrink-0 items-center gap-0.5">
           <SearchButton />
+          <ChatLink />
           <BellLink />
           <AiLauncher compact />
         </div>

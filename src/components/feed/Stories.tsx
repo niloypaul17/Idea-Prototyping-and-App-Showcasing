@@ -155,7 +155,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
     const m = s.media[0]
     if (!m) return
     void signedUrls([m.path]).then((u) => setUrl(u[m.path] ?? ''))
-    if (!mine) void supabase.rpc('record_story_view', { p_id: s.id })
+    if (!mine) void supabase.rpc('record_story_view', { p_id: s.id }).then()
     else void supabase.rpc('story_viewers', { p_id: s.id }).then(({ data }) => setViewers((data ?? []) as Viewer[]))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s?.id])

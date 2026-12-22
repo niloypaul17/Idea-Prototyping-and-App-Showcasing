@@ -60,7 +60,7 @@ begin
   assert failed, 'a party cannot earn points';
 
   -- a private chat cannot be opened with a code
-  update public.tours set event_type = 'direct', start_date = null, end_date = null where id = study returning invite_code into code;
+  update public.tours set event_type = 'direct', direct_key = 'test', start_date = null, end_date = null where id = study returning invite_code into code;
   assert not exists (select 1 from public.tour_preview(code)), 'no preview of a private chat';
   failed := false; begin perform public.join_tour(code); exception when others then failed := true; end;
   assert failed, 'no joining a private chat';

@@ -16,6 +16,7 @@ import {
   House,
   Info,
   CalendarHeart,
+  MessageCircle,
   PenLine,
   ScanLine,
   Settings as SettingsIcon,
@@ -67,6 +68,7 @@ export const MORE_GROUPS: NavGroup[] = [
   {
     title: 'You',
     rows: [
+      { to: '/messages', label: 'Messages', icon: MessageCircle },
       { to: '/notifications', label: 'Notifications', icon: Bell },
       { to: '/me', label: 'Profile', icon: User },
       { to: '/wallet', label: 'Points', icon: Wallet },

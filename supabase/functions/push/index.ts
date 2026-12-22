@@ -36,7 +36,7 @@ Deno.serve(withCors(async (req) => {
   const since = new Date(Date.now() - 15 * 60 * 1000).toISOString()
   const { data: notes, error } = await admin
     .from('notifications')
-    .select('id, user_id, title, body, link')
+    .select('id, user_id, kind, title, body, link')
     .is('pushed_at', null)
     .gte('created_at', since)
     .order('created_at')
@@ -65,9 +65,10 @@ Deno.serve(withCors(async (req) => {
         .filter((s) => s.user_id === n.user_id)
         .map(async (s) => {
           try {
+            // private messages: one notification per chat, a newer one takes its place (tag)
             await webpush.sendNotification(
               { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-              JSON.stringify({ title: n.title, body: n.body, link: n.link, tag: n.id }),
+              JSON.stringify({ title: n.title, body: n.body, link: n.link, tag: n.kind === 'message' ? n.link : n.id }),
               { TTL: 3600 },
             )
             sent++

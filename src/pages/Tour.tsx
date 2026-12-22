@@ -11,7 +11,7 @@
 // The database decides who may see or change what (RLS) and pays the credits (confirm_tour_done).
 import { JoinRequests } from '../components/JoinRequests'
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import {
   ArrowLeft,
   CalendarDays,
@@ -33,6 +33,7 @@ import {
   Utensils,
   Phone,
   Pin,
+  Search,
   Share2,
   ShieldCheck,
   Trash2,
@@ -46,11 +47,14 @@ import { TourChat, useTourLock } from '../components/tour/TourChat'
 import { CallScreen } from '../components/tour/CallScreen'
 import { TourFiles } from '../components/tour/TourFiles'
 import { TourMap } from '../components/tour/TourMap'
-import { QUICK_EMOJI } from '../components/tour/EmojiPicker'
+import { LookPanel } from '../components/tour/LookPanel'
+import { Decode } from '../components/Decode'
+import { MuteRow } from '../components/tour/MuteRow'
 import { Sheet } from '../components/Sheet'
-import { safetyCode, type TourLock } from '../lib/e2ee'
+import type { TourLock } from '../lib/e2ee'
+import { useSafetyCodes } from '../components/tour/useSafetyCodes'
 import type { CallKind } from '../lib/call'
-import { CHAT_BACKGROUNDS, TOUR_TABS, type TourTabId } from '../lib/tourChat'
+import { TOUR_TABS, type TourTabId } from '../lib/tourChat'
 import { supabase, errorText } from '../lib/supabase'
 import { ReportButton } from '../components/ReportSheet'
 import { useSession } from '../hooks/useSession'
@@ -65,9 +69,9 @@ import type { Tour as TourT, TourCost, TourItem, TourMember } from '../types'
 import { TourStatus } from './Tours'
 import { locale, moneyLocale, num, t as tr } from '../lib/i18n'
 
-type Panel = TourTabId | 'pinned' | 'settings' | 'look'
-const PANELS: readonly string[] = [...TOUR_TABS, 'pinned', 'settings', 'look']
-const TITLES: Record<Exclude<Panel, 'chat' | 'pinned'>, string> = {
+type Panel = TourTabId | 'pinned' | 'settings' | 'look' | 'search'
+const PANELS: readonly string[] = [...TOUR_TABS, 'pinned', 'settings', 'look', 'search']
+const TITLES: Record<Exclude<Panel, 'chat' | 'pinned' | 'search'>, string> = {
   settings: 'Chat settings',
   plan: 'Plan',
   check: 'Checklist',
@@ -207,6 +211,8 @@ export default function Tour() {
       </div>
     )
 
+  if (tour.event_type === 'direct') return <Navigate to={`/messages/${id}`} replace />
+
   const mine = members.find((m) => m.user_id === me)
   const isOwner = mine?.role === 'owner'
   const canEdit = isOwner || mine?.role === 'moderator'
@@ -279,6 +285,7 @@ export default function Tour() {
           lockError={lockError}
           keysTick={keysTick}
           pinnedOpen={panel === 'pinned'}
+          searchOpen={panel === 'search'}
           onOpen={(p) => open(p)}
           onTray={(a) => void tray(a)}
           onCall={(kind, joining) => setCall({ kind, joining })}
@@ -287,7 +294,7 @@ export default function Tour() {
         />
       </div>
 
-      {panel !== 'chat' && panel !== 'pinned' && (
+      {panel !== 'chat' && panel !== 'pinned' && panel !== 'search' && (
         <aside className="chat-panel" aria-label={tr(TITLES[panel])}>
           <header className="chat-panel-head">
             <button
@@ -353,7 +360,7 @@ export default function Tour() {
 
       {codeOpen && (
         <Sheet title={tr('Invite code')} subtitle={tr('Friends type this code in Events, or open the link.')} onClose={() => setCodeOpen(false)}>
-          <p className="chat-code">{tour.invite_code}</p>
+          <p className="chat-code"><Decode text={tour.invite_code} /></p>
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Button
               kind="quiet"
@@ -445,6 +452,7 @@ function SettingsPanel({
     { id: 'costs', label: tr('Costs'), icon: Wallet },
     { id: 'map', label: tr('Map'), icon: MapIcon },
     { id: 'files', label: tr('Files, photos and voice notes'), icon: FolderOpen },
+    { id: 'search', label: tr('Search in this chat'), icon: Search },
     { id: 'pinned', label: tr('Pinned messages'), icon: Pin },
     { id: 'look', label: tr('Theme and one-tap emoji'), icon: Palette },
   ] as { id: Panel; label: string; icon: typeof MapIcon }[]).filter((r) => hasTool(type, r.id))
@@ -502,6 +510,7 @@ function SettingsPanel({
         </div>
       )}
 
+      <MuteRow id={tour.id} />
       <ul className="chat-setting-list">
         {rows.map(({ id, label, icon: Icon }) => (
           <li key={id}>
@@ -564,119 +573,6 @@ function GroupPicture({ tourId, title, lock, pic }: { tourId: string; title: str
         }}
       />
     </>
-  )
-}
-
-// My own photo behind this chat. Kept only on this phone, so nobody else sees it and nothing is uploaded.
-function WallpaperPicker({ tourId, lock }: { tourId: string; lock: TourLock | null }) {
-  const wall = useWallpaper(tourId, lock)
-  const input = useRef<HTMLInputElement>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  return (
-    <section>
-      <h3 className="mb-1 text-sm font-semibold text-ink-950">{tr('Chat photo')}</h3>
-      <p className="mb-2 text-xs text-ink-500">{tr('Put a photo behind this chat. Everyone here sees the same one, on every device. It is locked like the messages.')}</p>
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => input.current?.click()}
-          className="chat-bg-preview grid w-20! shrink-0 place-items-center overflow-hidden text-ink-500"
-          style={wall ? { background: `url("${wall}") center / cover` } : undefined}
-          aria-label={wall ? tr('Change the chat photo') : tr('Choose a chat photo')}
-        >
-          {!wall && (busy ? <LoaderCircle size={18} className="animate-spin" /> : <ImagePlus size={20} strokeWidth={1.6} />)}
-        </button>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          <button type="button" className="font-medium text-accent-strong" disabled={busy} onClick={() => input.current?.click()}>
-            {wall ? tr('Change photo') : tr('Choose a photo')}
-          </button>
-          {wall && (
-            <button type="button" className="text-ink-500 hover:text-urgent" onClick={() => void clearWallpaper(tourId)}>
-              {tr('Remove')}
-            </button>
-          )}
-        </div>
-      </div>
-      {error && <p className="mt-1 text-xs text-urgent">{error}</p>}
-      <input
-        ref={input}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={(e) => {
-          const f = e.target.files?.[0]
-          e.target.value = ''
-          if (!f) return
-          setBusy(true)
-          setError('')
-          const job = lock ? setWallpaper(tourId, lock, f) : Promise.reject(new Error('The chat is still setting up. Try again in a moment.'))
-          job
-            .catch((err: Error) => setError(err.message))
-            .finally(() => setBusy(false))
-        }}
-      />
-    </section>
-  )
-}
-
-// The chat's background and one-tap emoji, shared by everyone in the tour.
-function LookPanel({ tour, lock, onSaved }: { tour: TourT; lock: TourLock | null; onSaved: (t: Partial<TourT>) => void }) {
-  const [error, setError] = useState('')
-  async function save(bg: string | null, emoji: string | null) {
-    setError('')
-    const { error } = await supabase.rpc('set_tour_chat_look', { p_tour: tour.id, p_bg: bg, p_emoji: emoji })
-    if (error) return setError(errorText(error))
-    onSaved({ ...(bg ? { chat_bg: bg } : {}), ...(emoji ? { chat_emoji: emoji } : {}) })
-  }
-  return (
-    <div className="space-y-5">
-      <p className="text-sm text-ink-500">{tr('Everyone here sees the same theme and emoji. Anyone can change them.')}</p>
-      <section>
-        <h3 className="mb-2 text-sm font-semibold text-ink-950">{tr('Background')}</h3>
-        <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label={tr('Chat background')}>
-          {CHAT_BACKGROUNDS.map((b) => {
-            const on = (tour.chat_bg ?? 'plain') === b.id
-            return (
-              <button
-                key={b.id}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                className={`chat-bg-swatch ${on ? 'is-on' : ''}`}
-                onClick={() => void save(b.id, null)}
-              >
-                <span className="chat-bg-preview" style={{ background: b.css === 'transparent' ? 'var(--color-paper)' : b.css }}>
-                  <span className={`chat-bg-dot ${b.dark ? 'is-dark' : ''}`} />
-                  <span className="chat-bg-dot is-mine" />
-                </span>
-                <span className="text-xs text-ink-700">{tr(b.label)}</span>
-              </button>
-            )
-          })}
-        </div>
-      </section>
-      <WallpaperPicker tourId={tour.id} lock={lock} />
-      <section>
-        <h3 className="mb-2 text-sm font-semibold text-ink-950">{tr('One-tap emoji')}</h3>
-        <p className="mb-2 text-xs text-ink-500">{tr('The button next to the message box sends it with one tap.')}</p>
-        <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label={tr('One-tap emoji')}>
-          {QUICK_EMOJI.map((e) => (
-            <button
-              key={e}
-              type="button"
-              role="radio"
-              aria-checked={(tour.chat_emoji ?? '👍') === e}
-              className={`chat-emoji-choice ${(tour.chat_emoji ?? '👍') === e ? 'is-on' : ''}`}
-              onClick={() => void save(null, e)}
-            >
-              {e}
-            </button>
-          ))}
-        </div>
-      </section>
-      {error && <Notice>{error}</Notice>}
-    </div>
   )
 }
 
@@ -1062,25 +958,7 @@ function PeopleTab({
   onLeft: () => void
   act: Act
 }) {
-  const [codes, setCodes] = useState<Record<string, string>>({})
-
-  // safety codes: the same code on two phones = the chat key went to the right person
-  useEffect(() => {
-    let live = true
-    void supabase
-      .from('device_keys')
-      .select('user_id, public_key, created_at')
-      .in('user_id', members.map((m) => m.user_id))
-      .order('created_at', { ascending: false })
-      .then(async ({ data }) => {
-        const out: Record<string, string> = {}
-        for (const d of data ?? []) if (!out[d.user_id]) out[d.user_id] = await safetyCode(d.public_key)
-        if (live) setCodes(out)
-      })
-    return () => {
-      live = false
-    }
-  }, [members])
+  const codes = useSafetyCodes(members.map((m) => m.user_id))
 
   return (
     <div className="space-y-4">

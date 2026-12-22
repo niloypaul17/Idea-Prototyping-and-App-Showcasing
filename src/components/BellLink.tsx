@@ -14,6 +14,7 @@ export function BellLink() {
       .from('notifications')
       .select('id', { count: 'exact', head: true })
       .is('read_at', null)
+      .neq('kind', 'message') // private messages have their own button (ChatLink)
       .then(({ count }) => setUnread(where === '/notifications' ? 0 : (count ?? 0)))
   }, [where])
   return (

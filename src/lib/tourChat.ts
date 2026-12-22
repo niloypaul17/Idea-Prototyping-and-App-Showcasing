@@ -4,6 +4,8 @@
 //   AI messages  "[[show:map]]" at the end of a Haatmilao AI message becomes a button
 
 import type { ChatPayload } from './e2ee.ts'
+import type { GameKind, Move } from './chatGames.ts'
+import type { ReactionKind } from './feed.ts'
 
 export type Person = { id: string; name: string }
 export type MentionOption = { id: string | null; handle: string; label: string; kind: 'person' | 'everyone' | 'ai' }
@@ -102,6 +104,8 @@ export function readAiMessage(body: string): { text: string; show: TourTabId | n
 }
 
 // ---------- what is inside a locked message ----------
+export const CHAT_REACTIONS: readonly ReactionKind[] = ['like', 'love', 'haha', 'wow', 'sad', 'care', 'angry']
+
 /** Check an opened message before using it: it came from another phone, so nothing in it is trusted. */
 export function readPayload(o: unknown): ChatPayload | null {
   const x = o as Record<string, unknown> | null
@@ -109,6 +113,9 @@ export function readPayload(o: unknown): ChatPayload | null {
   const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : undefined)
   const options = (x.poll as { o?: unknown } | undefined)?.o
   const vote = x.vote as { p?: unknown; i?: unknown } | undefined
+  const re = x.re as { m?: unknown; k?: unknown } | undefined
+  const ed = x.ed as { m?: unknown; t?: unknown } | undefined
+  const mv = x.mv as { m?: unknown; c?: unknown } | undefined
   return {
     t: x.t,
     n: str(x.n, 120),
@@ -124,8 +131,44 @@ export function readPayload(o: unknown): ChatPayload | null {
       typeof vote?.p === 'string' && Number.isInteger(vote.i) && (vote.i as number) >= 0 && (vote.i as number) < 10
         ? { p: vote.p.slice(0, 40), i: vote.i as number }
         : undefined,
+    re: typeof re?.m === 'string' && (re.k === '' || CHAT_REACTIONS.includes(re.k as ReactionKind)) ? { m: re.m.slice(0, 40), k: re.k as ReactionKind | '' } : undefined,
+    ed: typeof ed?.m === 'string' && typeof ed.t === 'string' ? { m: ed.m.slice(0, 40), t: ed.t.slice(0, 1500) } : undefined,
+    game: x.game === 'three' || x.game === 'four' ? x.game : undefined,
+    mv: typeof mv?.m === 'string' && Number.isInteger(mv.c) && (mv.c as number) >= 0 && (mv.c as number) < 9 ? { m: mv.m.slice(0, 40), c: mv.c as number } : undefined,
+    fw: x.fw === true || undefined,
   }
 }
+
+/** A hidden message: it changes another one (a vote, a reaction, an edit, a game move) and is never shown itself. */
+export const isControl = (p: ChatPayload | null | undefined) => Boolean(p?.vote || p?.re || p?.ed || p?.mv)
+
+export type Controls = {
+  votes: Record<string, Record<string, number>> // poll -> person -> option
+  reactions: Record<string, Record<string, ReactionKind>> // message -> person -> reaction
+  edits: Record<string, string> // message -> its new words
+  moves: Record<string, Move[]> // game -> moves in order
+}
+
+/** What the hidden messages say, oldest first. An edit counts only when it comes from the message's own author. */
+export function foldControls(messages: { id: string; author_id: string | null; p: ChatPayload | null | undefined }[]): Controls {
+  const none = <T>() => Object.create(null) as Record<string, T> // ids come from other phones: no "__proto__" tricks
+  const c: Controls = { votes: none(), reactions: none(), edits: none(), moves: none() }
+  const author = new Map(messages.map((m) => [m.id, m.author_id]))
+  for (const { author_id: by, p } of messages) {
+    if (!by || !p) continue
+    if (p.vote) (c.votes[p.vote.p] ??= none())[by] = p.vote.i
+    else if (p.re) {
+      const on = (c.reactions[p.re.m] ??= none())
+      if (p.re.k) on[by] = p.re.k
+      else delete on[by]
+    } else if (p.ed) {
+      if (author.get(p.ed.m) === by) c.edits[p.ed.m] = p.ed.t
+    } else if (p.mv) (c.moves[p.mv.m] ??= []).push({ by, c: p.mv.c })
+  }
+  return c
+}
+
+export type { GameKind }
 
 // ---------- Messenger-style chat ----------
 

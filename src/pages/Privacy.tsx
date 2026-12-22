@@ -35,6 +35,8 @@ export default function Privacy() {
         <li>{t('A tour has a chat key (AES-256). Your phone locks each message, photo, voice note and file with it before sending, and the server keeps only the locked copy.')}</li>
         <li>{t('The key itself is locked separately for each member\'s phone, so the server cannot open it. If you join with the invite link, the link carries a secret after the "#" (browsers never send that part to any server) that opens the old messages on your phone at once. Share the link only with people you want in the chat.')}</li>
         <li>{t('When someone leaves, the old link stops working and a new key is made. Anyone who was in the chat can still read what they already received.')}</li>
+        <li>{t('Private chats between two people who shook hands are locked the same way. We can see who talked to whom and when, because the server has to deliver the messages, but not what was said. Haatmilao AI has no access to them.')}</li>
+        <li>{t('Your recovery code is made on your phone and we never receive it. We keep a copy of your backup key that only that code can open. Without the code and without your old phone, nobody can open your old messages.')}</li>
         <li>{t('We do not use the Signal app or its protocol. This is our own use of standard browser cryptography, and it has not had an outside security audit.')}</li>
       </Part>
 

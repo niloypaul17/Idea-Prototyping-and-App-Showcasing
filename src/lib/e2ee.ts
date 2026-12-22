@@ -9,6 +9,9 @@
 //   file         the file bytes locked with the same tour key: <iv (12 bytes)><locked bytes>
 import { supabase } from './supabase'
 import { readPayload } from './tourChat'
+import type { GameKind } from './chatGames'
+import type { ReactionKind } from './feed'
+import { cleanCode, makeBackup, newCode, openBackup } from './recovery'
 import { lockSecretWithKey, lockWithSecret, newInviteSecret, unlockSecretWithKey, unlockWithSecret } from './inviteKey'
 
 /** Where the join page leaves the invite secret for this tour until the chat has used it (this tab only). */
@@ -72,7 +75,7 @@ export function myDevice(userId: string): Promise<Device> {
 }
 
 // the key two devices share: my private half + their public half
-async function pairKey(mine: CryptoKeyPair, theirPublic: string) {
+async function pairKey(mine: Pick<CryptoKeyPair, 'privateKey'>, theirPublic: string) {
   const pub = await subtle().importKey('raw', unb64(theirPublic), { name: 'ECDH', namedCurve: 'P-256' }, false, [])
   return subtle().deriveKey({ name: 'ECDH', public: pub }, mine.privateKey, { name: 'AES-GCM', length: 256 }, false, [
     'wrapKey',
@@ -89,12 +92,12 @@ async function wrapFor(device: Device, theirPublic: string, tourKey: CryptoKey) 
   return b64(out)
 }
 
-async function unwrapFrom(device: Device, senderPublic: string, wrapped: string) {
+async function unwrapFrom(mine: Pick<CryptoKeyPair, 'privateKey'>, senderPublic: string, wrapped: string) {
   const bytes = unb64(wrapped)
   return subtle().unwrapKey(
     'raw',
     bytes.subarray(12),
-    await pairKey(device.keys, senderPublic),
+    await pairKey(mine, senderPublic),
     { name: 'AES-GCM', iv: bytes.subarray(0, 12) },
     { name: 'AES-GCM', length: 256 },
     true, // so this device can lock it for new members too
@@ -114,7 +117,17 @@ export async function safetyCode(publicKey: string) {
 /** What a locked chat message holds. Everything here is encrypted, so the server never sees a reply's
  *  quote or who it answers. t: text, n: file name, r/rq/rw: the message replied to (id, short quote,
  *  author), call: this message starts a call. */
-export type ChatPayload = { t: string; poll?: { o: string[] }; vote?: { p: string; i: number }; n?: string; r?: string; rq?: string; rw?: string; call?: 'audio' | 'video' }
+export type ChatPayload = {
+  t: string; n?: string; r?: string; rq?: string; rw?: string; call?: 'audio' | 'video'
+  poll?: { o: string[] }
+  game?: GameKind
+  fw?: true // forwarded from another chat
+  // hidden messages about another one (lib/tourChat.ts foldControls): a vote, a reaction ('' = taken back), an edit, a game move
+  vote?: { p: string; i: number }
+  re?: { m: string; k: ReactionKind | '' }
+  ed?: { m: string; t: string }
+  mv?: { m: string; c: number }
+}
 
 export type TourLock = {
   /** the version new messages use; null while waiting for a member to share the key */
@@ -137,24 +150,19 @@ export async function openTour(tourId: string, userId: string): Promise<TourLock
   const device = await myDevice(userId)
   const keys = new Map<number, CryptoKey>()
   let current: number | null = null
+  let loading: Promise<void> | null = null
   let stuckSince = 0 // when this phone first found it had no key for the current version
 
   async function loadMine() {
     const { data } = await supabase
       .from('tour_keys')
-      .select('version, wrapped, wrapped_by')
+      .select('version, wrapped, sender_key')
       .eq('tour_id', tourId)
       .eq('device_id', device.id)
-    const rows = (data ?? []).filter((r) => !keys.has(r.version))
-    if (!rows.length) return
-    const senders = [...new Set(rows.map((r) => r.wrapped_by).filter(Boolean))] as string[]
-    const { data: pubs } = await supabase.from('device_keys').select('id, public_key').in('id', senders)
-    const pubOf = new Map((pubs ?? []).map((p) => [p.id as string, p.public_key as string]))
-    for (const r of rows) {
-      const pub = r.wrapped_by ? pubOf.get(r.wrapped_by) : null
-      if (!pub) continue
+    for (const r of data ?? []) {
+      if (keys.has(r.version) || !r.sender_key) continue
       try {
-        keys.set(r.version, await unwrapFrom(device, pub, r.wrapped))
+        keys.set(r.version, await unwrapFrom(device.keys, r.sender_key, r.wrapped))
       } catch {
         /* locked for an older key of this device: another member will share it again */
       }
@@ -289,7 +297,7 @@ export async function openTour(tourId: string, userId: string): Promise<TourLock
       if (!m) return null
       let k = keys.get(Number(m[1]))
       if (!k) {
-        await loadMine()
+        await (loading ??= loadMine().finally(() => (loading = null))) // many messages at once ask only once
         k = keys.get(Number(m[1]))
       }
       if (!k) return null
@@ -319,4 +327,49 @@ export async function openTour(tourId: string, userId: string): Promise<TourLock
     },
   }
   return lock
+}
+
+// ---------- recovery code (lib/recovery.ts explains it) ----------
+const allChats = async () => ((await supabase.rpc('my_chats')).data ?? []) as { id: string }[]
+
+/** A new code for all my chats; an older one stops working. Show it once: nobody can look it up later. */
+export async function newRecoveryCode(userId: string): Promise<string> {
+  await myDevice(userId)
+  const code = newCode()
+  const b = await makeBackup(code)
+  const { error } = await supabase.rpc('save_key_backup', { p_id: crypto.randomUUID(), p_public_key: b.publicKey, p_salt: b.salt, p_locked: b.locked })
+  if (error) throw error
+  // lock every key this phone holds for the backup now, not only when each chat is opened next
+  for (const c of await allChats()) await openTour(c.id, userId).catch(() => {})
+  return code
+}
+
+/** Is there a code, and does it open more than this phone can read? */
+export async function recoveryState(userId: string): Promise<{ hasCode: boolean; missing: boolean }> {
+  const { data: b } = await supabase.from('key_backups').select('device_id').maybeSingle()
+  if (!b) return { hasCode: false, missing: false }
+  const device = await myDevice(userId)
+  const { data } = await supabase.from('tour_keys').select('tour_id, version, device_id').in('device_id', [b.device_id, device.id])
+  const mine = new Set((data ?? []).filter((k) => k.device_id === device.id).map((k) => k.tour_id + k.version))
+  return { hasCode: true, missing: (data ?? []).some((k) => k.device_id === b.device_id && !mine.has(k.tour_id + k.version)) }
+}
+
+/** Open all chats on this phone with the code. Returns how many keys it brought, or null when the code is wrong. */
+export async function openWithCode(userId: string, typed: string): Promise<number | null> {
+  const { data: b, error } = await supabase.from('key_backups').select('device_id, salt, locked').maybeSingle()
+  if (error) throw error
+  if (!b || !cleanCode(typed)) return null
+  const privateKey = await openBackup(typed, b.salt, b.locked)
+  if (!privateKey) return null
+  const device = await myDevice(userId)
+  const { data } = await supabase.from('tour_keys').select('tour_id, version, wrapped, sender_key').eq('device_id', b.device_id)
+  const rows: Record<string, { version: number; device_id: string; wrapped: string }[]> = {}
+  for (const r of data ?? []) {
+    if (!r.sender_key) continue
+    const key = await unwrapFrom({ privateKey }, r.sender_key, r.wrapped).catch(() => null)
+    if (key) (rows[r.tour_id] ??= []).push({ version: r.version, device_id: device.id, wrapped: await wrapFor(device, device.publicKey, key) })
+  }
+  let n = 0
+  for (const [tour, list] of Object.entries(rows)) n += Number((await supabase.rpc('share_tour_key', { p_tour: tour, p_by: device.id, p_rows: list })).data ?? 0)
+  return n
 }

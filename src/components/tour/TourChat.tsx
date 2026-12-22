@@ -2,7 +2,9 @@
 // photos, voice notes, files and reply quotes are locked on this phone before they leave it; only
 // members' devices can open them.
 //   Thread   bubbles grouped by person, newest at the bottom; older messages load when you scroll up.
-//            Hold a message (right-click on a computer) to Reply, Copy, Pin or Delete it.
+//            Hold a message (on a computer: right-click, or its "…" button) to react, Reply, Edit, Forward, Pin...
+//   Hidden   reactions, edits, votes and game moves are locked messages too, never shown (lib/tourChat.ts).
+//   Private  the same chat between two people who shook hands (event_type 'direct'): no AI, no mentions.
 //   Pinned   a bar under the header with the latest pin; tap it for the list.
 //   Composer at the bottom: "+" (the tray: invite code, share, costs, map, plan, games, files...),
 //            camera, photo, voice note, the message box with emoji, and the tour's one-tap emoji.
@@ -10,7 +12,12 @@
 //   sent to the AI; its answers are marked "not encrypted"). Mentions send a notification without text.
 // Live through Supabase Realtime.
 import { FileViewer, type OpenedFile } from './FileViewer'
-import { PollCard, PollMaker, type Tally } from './Poll'
+import { PollCard, PollMaker } from './Poll'
+import { GAME_NAME, GameCard, GamePicker } from './ChatGame'
+import { ForwardSheet } from './ForwardSheet'
+import { ChatSearch, type Found } from './ChatSearch'
+import { useChatLive } from './useChatLive'
+import { ReactionFace } from '../feed/ReactionFace'
 import { useWallpaper } from '../../lib/chatWallpaper'
 import {
   useCallback,
@@ -27,9 +34,13 @@ import {
   ArrowDown,
   Bot,
   Camera,
+  Check,
   ChevronRight,
   FileText,
+  Forward,
   Mic,
+  MoreHorizontal,
+  Pencil,
   Phone,
   Pin,
   Plus,
@@ -52,7 +63,9 @@ import {
   applyMention,
   bubbleGroup,
   findMentions,
+  foldControls,
   handlesFor,
+  isControl,
   mentionQuery,
   quoteOf,
   readAiMessage,
@@ -67,7 +80,9 @@ import { EmojiPicker } from './EmojiPicker'
 import { MessageMenu, type MenuAction } from './MessageMenu'
 import type { Tour, TourMember } from '../../types'
 import './chat.css'
-import { getLang, locale, t as tr } from '../../lib/i18n'
+import { clock } from '../../lib/format'
+import { foldAway } from '../Motion'
+import { locale, num, t as tr } from '../../lib/i18n'
 
 export interface TourMessage {
   id: string
@@ -80,6 +95,8 @@ export interface TourMessage {
   mime: string | null
   tag: 'ticket' | 'call' | null
   created_at: string
+  /** a hidden message about another one (reaction, edit, vote, move) */
+  silent?: boolean
   pinned_at?: string | null
   /** a call message: when the call ended (nobody left in it) and how long it was */
   call_ended_at?: string | null
@@ -88,7 +105,7 @@ export interface TourMessage {
 
 type Opened = ChatPayload | null | undefined // undefined = not opened yet, null = can't
 
-const COLS = 'id, tour_id, author_id, kind, body, file_path, file_size, mime, tag, created_at, pinned_at, call_ended_at, call_seconds'
+const COLS = 'id, tour_id, author_id, kind, body, file_path, file_size, mime, tag, created_at, pinned_at, call_ended_at, call_seconds, silent'
 const PAGE = 60
 const MAX_FILE = 9.5 * 1024 * 1024
 const FILE_TYPES =
@@ -118,7 +135,7 @@ export function callLength(s: number) {
 function stamp(iso: string) {
   const d = new Date(iso)
   const day = (x: Date) => x.toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' })
-  const time = d.toLocaleTimeString(getLang() === 'bn' ? 'bn-BD' : 'en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dhaka' })
+  const time = clock(iso)
   const today = new Date()
   const yesterday = new Date(Date.now() - 86_400_000)
   if (day(d) === day(today)) return tr('Today {time}', { time })
@@ -181,6 +198,9 @@ export function TourChat({
   onCall,
   callRef,
   draft,
+  canWrite = true,
+  searchOpen = false,
+  onCallEnded,
 }: {
   tour: Tour
   members: TourMember[]
@@ -192,7 +212,7 @@ export function TourChat({
   keysTick: number
   /** the pinned list is open (Tour.tsx keeps it in the address, ?tab=pinned) */
   pinnedOpen: boolean
-  onOpen: (t: TourTabId | 'pinned' | null) => void
+  onOpen: (t: TourTabId | 'pinned' | 'search' | null) => void
   /** tray tiles that are not about sending: invite code, share, games */
   onTray: (a: 'code' | 'share' | 'games' | 'tickets' | 'stay' | 'travel') => void
   /** open the call screen; `joining` = joining a call that someone else started */
@@ -201,7 +221,15 @@ export function TourChat({
   callRef: { current: ((kind: CallKind) => void) | null }
   /** text to put in the message box, not sent (a place shared from the hotel map) */
   draft?: string
+  /** private chats: false after the handshake was removed (reading stays) */
+  canWrite?: boolean
+  /** the search sheet is open (kept in the address, ?tab=search) */
+  searchOpen?: boolean
+  /** a call in this chat ended, also when the other person declined it */
+  onCallEnded?: () => void
 }) {
+  const direct = tour.event_type === 'direct'
+  const hdKey = direct ? 'directPhotoHd' : 'tourPhotoHd'
   const [messages, setMessages] = useState<TourMessage[]>([])
   const [more, setMore] = useState(false)
   const [opened, setOpened] = useState<Record<string, Opened>>({})
@@ -230,14 +258,21 @@ export function TourChat({
   const photoRef = useRef<HTMLInputElement>(null)
   const [makingPoll, setMakingPoll] = useState(false)
   // HD: send photos at full size (default). Off = smaller photos to save mobile data. Kept on this phone.
-  const [hd, setHd] = useState(() => localStorage.getItem('tourPhotoHd') !== '0')
+  // Private chats start with smaller photos: everyone shares the same free storage.
+  const [hd, setHd] = useState(() => (localStorage.getItem(hdKey) ?? (direct ? '0' : '1')) !== '0')
+  const [picking, setPicking] = useState(false) // choosing a game
+  const [editing, setEditing] = useState<TourMessage | null>(null)
+  const [forwarding, setForwarding] = useState<TourMessage | null>(null)
+  const [note, setNote] = useState('')
+  const [hidden, setHidden] = useState<Set<string>>(new Set()) // "Delete for me"
   const cameraRef = useRef<HTMLInputElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const stick = useRef(true) // reading the newest messages: keep following them
   const keepFrom = useRef<number | null>(null) // scrollHeight before older messages were added
+  const oldest = useRef<string | undefined>(undefined) // the first message of the page loaded last
   const cancelled = tour.status === 'cancelled'
-  const canSend = Boolean(lock?.version) && !cancelled
+  const canSend = Boolean(lock?.version) && !cancelled && canWrite
   const bg = CHAT_BACKGROUNDS.find((b) => b.id === tour.chat_bg) ?? CHAT_BACKGROUNDS[0]
   // the tour's shared photo background (same on every device) wins over the shared theme; a soft shade keeps text readable
   const wall = useWallpaper(tour.id, lock, keysTick)
@@ -255,6 +290,13 @@ export function TourChat({
   const handles = useMemo(() => handlesFor(people), [people])
   const nameOf = (id: string | null) =>
     id === null ? tr('Haatmilao AI') : id === me ? tr('You') : (people.find((p) => p.id === id)?.name ?? tr('Someone who left'))
+  /** a deleted account leaves its messages without an author: that is not the AI */
+  const whoOf = (m: TourMessage) => (m.author_id === null && m.kind !== 'ai' ? tr('Someone who left') : nameOf(m.author_id))
+
+  const ended = useRef(onCallEnded)
+  useEffect(() => {
+    ended.current = onCallEnded
+  })
 
   // ---------- load, then live ----------
   const load = useCallback(
@@ -263,6 +305,7 @@ export function TourChat({
       if (before) q = q.lt('created_at', before)
       const { data } = await q
       const rows = ((data ?? []) as TourMessage[]).reverse()
+      oldest.current = rows[0]?.created_at
       setMore(rows.length === PAGE)
       if (before) keepFrom.current = scroller.current?.scrollHeight ?? null
       setMessages((m) => (before ? [...rows, ...m] : rows))
@@ -284,6 +327,8 @@ export function TourChat({
   useEffect(() => {
     void load()
     void loadPins()
+    void supabase.from('hidden_messages').select('message_id, tour_messages!inner(tour_id)').eq('tour_messages.tour_id', tour.id)
+      .then(({ data }) => setHidden(new Set((data ?? []).map((h) => h.message_id as string))))
     const ch = supabase
       .channel(`tour-chat:${tour.id}`)
       .on(
@@ -299,6 +344,7 @@ export function TourChat({
           setMessages((m) =>
             m.map((x) => (x.id === row.id ? { ...x, pinned_at: row.pinned_at, call_ended_at: row.call_ended_at, call_seconds: row.call_seconds } : x)),
           )
+          if (row.call_ended_at) ended.current?.()
           void loadPins()
         },
       )
@@ -320,23 +366,20 @@ export function TourChat({
       (m, i, all) => m.kind !== 'ai' && m.kind !== 'system' && opened[m.id] === undefined && all.findIndex((x) => x.id === m.id) === i,
     )
     if (!todo.length) return
-    let live = true
-    void (async () => {
-      const out: Record<string, Opened> = {}
-      for (const m of todo) out[m.id] = await lock.decrypt(m.body)
-      if (live) setOpened((o) => ({ ...o, ...out }))
-    })()
-    return () => {
-      live = false
-    }
+    // all together and never thrown away: a new message must not wait behind old ones that can't be opened yet
+    void Promise.all(todo.map(async (m) => [m.id, await lock.decrypt(m.body)] as const)).then((l) => setOpened((o) => ({ ...o, ...Object.fromEntries(l) })))
   }, [messages, pins, lock, opened])
 
   // a key arrived from another member's phone: try again what could not be opened
   useEffect(() => {
-    const drop = <T,>(o: Record<string, T>, bad: T) =>
-      Object.values(o).includes(bad) ? Object.fromEntries(Object.entries(o).filter(([, v]) => v !== bad)) : o
-    setOpened((o) => drop(o, null as Opened))
-    setMedia((x) => drop(x, '' as string | null))
+    if (!lock) return
+    const shut = [...messages, ...pins].filter((m) => opened[m.id] === null)
+    void Promise.all(shut.map(async (m) => [m.id, await lock.decrypt(m.body)] as const)).then((l) => {
+      const now = l.filter(([, o]) => o)
+      if (now.length) setOpened((o) => ({ ...o, ...Object.fromEntries(now) }))
+    })
+    setMedia((x) => (Object.values(x).includes('') ? Object.fromEntries(Object.entries(x).filter(([, v]) => v !== '')) : x))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keysTick])
 
   // photos and voice notes are opened as they appear
@@ -354,6 +397,11 @@ export function TourChat({
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' })
   }, [])
   const lastId = messages[messages.length - 1]?.id
+  const live = useChatLive(tour.id, me, lock, lastId)
+  const isTyping = live.typing.length > 0
+  useLayoutEffect(() => {
+    if (isTyping && stick.current) toEnd(true)
+  }, [isTyping, toEnd])
   useLayoutEffect(() => {
     const el = scroller.current
     if (!el) return
@@ -422,7 +470,7 @@ export function TourChat({
 
   // ---------- mentions ----------
   const query = mentionQuery(text, caret)
-  const options = query === null ? [] : suggestMentions(query, people, me)
+  const options = query === null || direct ? [] : suggestMentions(query, people, me)
   function choose(handle: string) {
     const r = applyMention(text, caret, handle)
     setText(r.text)
@@ -473,7 +521,7 @@ export function TourChat({
     const o = opened[replyTo.id]
     const what =
       replyTo.kind === 'image' ? 'Photo' : replyTo.kind === 'voice' ? 'Voice note' : replyTo.kind === 'file' ? (o?.n ?? 'File') : ''
-    const words = replyTo.kind === 'ai' ? readAiMessage(replyTo.body).text : (o?.t ?? '')
+    const words = replyTo.kind === 'ai' ? readAiMessage(replyTo.body).text : wordsOf(replyTo)
     return { r: replyTo.id, rq: quoteOf(words || what, 110), rw: replyTo.author_id === null ? 'Haatmilao AI' : nameOf(replyTo.author_id) }
   }
 
@@ -481,10 +529,10 @@ export function TourChat({
     kind: TourMessage['kind'],
     payload: ChatPayload,
     words: string,
-    opts: { file?: { path: string; size: number; mime: string }; all?: boolean; tag?: 'call' } = {},
+    opts: { file?: { path: string; size: number; mime: string }; all?: boolean; tag?: 'call'; silent?: boolean } = {},
   ) {
     if (!lock) throw new Error('The chat is still locked on this device.')
-    const found = findMentions(words, handles)
+    const found = findMentions(direct ? '' : words, handles)
     const { error } = await supabase.rpc('send_tour_message', {
       p_tour: tour.id,
       p_kind: kind,
@@ -495,9 +543,11 @@ export function TourChat({
       p_tag: opts.tag ?? (ticket && kind !== 'text' ? 'ticket' : null),
       p_mentions: found.ids,
       p_all: found.all || Boolean(opts.all),
+      p_silent: Boolean(opts.silent),
     })
     if (error) throw error
-    if (found.ids.length || found.all || opts.all) sendPendingPushes()
+    if (!opts.silent) live.iSent()
+    if (found.ids.length || found.all || opts.all || (direct && !opts.silent)) sendPendingPushes()
     if (found.ai) {
       // only this message goes to the AI, sent by me, to be answered in the group
       void supabase.functions
@@ -510,8 +560,29 @@ export function TourChat({
     }
   }
 
+  /** A hidden message about another one: a vote, a reaction, an edit or a move. */
+  async function control(p: Omit<ChatPayload, 't'>) {
+    if (!canSend) return
+    setError('')
+    try {
+      await post('text', { t: '', ...p }, '', { silent: true })
+    } catch (e) {
+      setError(errorText(e))
+    }
+  }
+
+  function stopEditing() {
+    setEditing(null)
+    setText('')
+    setCaret(0)
+  }
+
   async function sendText(words = text.trim()) {
     if (!words || !canSend || busy) return
+    if (editing && words === text.trim()) {
+      if (words !== wordsOf(editing)) await control({ ed: { m: editing.id, t: words } })
+      return stopEditing()
+    }
     setBusy('text')
     setError('')
     try {
@@ -681,12 +752,25 @@ export function TourChat({
     setMenuFor(null)
     if (!m) return
     setError('')
-    const o = opened[m.id]
     if (a === 'reply') {
+      if (editing) stopEditing()
       setReplyTo(m)
       requestAnimationFrame(() => box.current?.focus())
     } else if (a === 'copy') {
-      await navigator.clipboard.writeText(m.kind === 'ai' ? readAiMessage(m.body).text : (o?.t ?? '')).catch(() => {})
+      await navigator.clipboard.writeText(m.kind === 'ai' ? readAiMessage(m.body).text : wordsOf(m)).catch(() => {})
+    } else if (a === 'edit') {
+      setReplyTo(null)
+      setEditing(m)
+      setText(wordsOf(m))
+      setCaret(wordsOf(m).length)
+      requestAnimationFrame(() => box.current?.focus())
+    } else if (a === 'forward') {
+      setForwarding(m)
+    } else if (a === 'hide') {
+      const { error } = await supabase.from('hidden_messages').insert({ message_id: m.id })
+      if (error) return setError(errorText(error))
+      await foldAway(document.getElementById(`m-${m.id}`))
+      setHidden((h) => new Set(h).add(m.id))
     } else if (a === 'pin' || a === 'unpin') {
       const { error } = await supabase.rpc('pin_tour_message', { p_id: m.id, p_pin: a === 'pin' })
       if (error) setError(errorText(error))
@@ -701,6 +785,7 @@ export function TourChat({
       const { data, error } = await supabase.rpc('delete_tour_message', { p_id: m.id })
       if (error) return setError(errorText(error))
       if (data) await supabase.storage.from('tour-files').remove([data as string])
+      await foldAway(document.getElementById(`m-${m.id}`))
       setMessages((all) => all.filter((x) => x.id !== m.id))
       setPins((all) => all.filter((x) => x.id !== m.id))
     }
@@ -715,16 +800,37 @@ export function TourChat({
     setViewing({ url, name: opened[m.id]?.n ?? 'file', mime: m.mime ?? 'application/octet-stream', ticket: m.tag === 'ticket', fresh: true })
   }
 
-  // ---------- polls: votes are hidden messages; each phone counts the latest vote of each person ----------
-  const tally = useMemo<Tally>(() => {
-    const t: Tally = {}
-    for (const m of messages) {
-      const v = opened[m.id]?.vote
-      if (v && m.author_id) (t[v.p] ??= {})[m.author_id] = v.i
+  // ---------- votes, reactions, edits and game moves are hidden messages; each phone adds them up itself ----------
+  const extra = useMemo(() => foldControls(messages.map((m) => ({ id: m.id, author_id: m.author_id, p: opened[m.id] }))), [messages, opened])
+  const shown = useMemo(
+    () =>
+      messages
+        .filter((m) => !m.silent && !isControl(opened[m.id]) && !hidden.has(m.id))
+        // a new phone without the key: one "waiting" line for a whole row of locked messages
+        .filter((m, i, all) => !(opened[m.id] === null && i > 0 && opened[all[i - 1].id] === null)),
+    [messages, opened, hidden],
+  )
+  const pinsShown = pins.filter((p) => !hidden.has(p.id))
+  /** the words of a message as they are now (after an edit) */
+  const wordsOf = (m: TourMessage) => extra.edits[m.id] ?? opened[m.id]?.t ?? ''
+
+  // "Seen": who has looked since my newest message
+  const myLast = shown.findLast((m) => m.author_id === me && m.kind !== 'system')
+  const seenBy = myLast ? people.filter((p) => p.id !== me && Date.parse(live.reads[p.id] ?? '') >= Date.parse(myLast.created_at)) : []
+
+  // the search looks at what is opened here; "older messages" loads the rest, page by page
+  const find = (q: string): Found[] =>
+    shown
+      .filter((m) => m.kind !== 'system' && `${m.kind === 'ai' ? readAiMessage(m.body).text : wordsOf(m)} ${opened[m.id]?.n ?? ''}`.toLowerCase().includes(q))
+      .map((m) => ({ id: m.id, who: whoOf(m), photo: people.find((p) => p.id === m.author_id)?.photo, when: stamp(m.created_at), text: preview(m) }))
+      .reverse()
+  async function loadOlder() {
+    let from: string | undefined = messages[0]?.created_at
+    for (let i = 0; i < 10 && from; i++) {
+      if ((await load(from)) < PAGE) return
+      from = oldest.current
     }
-    return t
-  }, [messages, opened])
-  const shown = useMemo(() => messages.filter((m) => !opened[m.id]?.vote), [messages, opened])
+  }
 
   async function sendPoll(q: string, options: string[]) {
     try {
@@ -735,9 +841,11 @@ export function TourChat({
       setError(errorText(e))
     }
   }
-  async function vote(pollId: string, i: number) {
+  async function startGame(kind: 'three' | 'four') {
+    setPicking(false)
     try {
-      await post('text', { t: '', vote: { p: pollId, i } }, '')
+      await post('text', { t: GAME_NAME[kind], game: kind }, '')
+      stick.current = true
     } catch (e) {
       setError(errorText(e))
     }
@@ -746,13 +854,14 @@ export function TourChat({
   function tray(a: TrayAction) {
     setPanel('')
     if (a === 'poll') return setMakingPoll(true)
+    if (a === 'play') return setPicking(true)
     if (a === 'photo') return photoRef.current?.click()
     if (a === 'hd') {
-      localStorage.setItem('tourPhotoHd', hd ? '0' : '1')
+      localStorage.setItem(hdKey, hd ? '0' : '1')
       return setHd(!hd)
     }
     if (a === 'code' || a === 'share' || a === 'games' || a === 'tickets' || a === 'stay' || a === 'travel') return onTray(a)
-    if (a === 'pinned') return onOpen('pinned')
+    if (a === 'pinned' || a === 'search') return onOpen(a)
     if (a === 'ticket') {
       setTicket(true)
       return fileRef.current?.click()
@@ -765,12 +874,18 @@ export function TourChat({
   function preview(m: TourMessage) {
     if (m.kind === 'ai') return quoteOf(readAiMessage(m.body).text)
     const o = opened[m.id]
-    if (o?.t) return quoteOf(o.t)
+    if (o?.game) return tr(GAME_NAME[o.game])
+    if (wordsOf(m)) return quoteOf(wordsOf(m))
     return m.kind === 'image' ? tr('Photo') : m.kind === 'voice' ? tr('Voice note') : m.kind === 'file' ? (o?.n ?? tr('File')) : tr('Message')
   }
 
   const typing = text.trim().length > 0
-  const latestPin = pins[0]
+  const latestPin = pinsShown[0]
+  useEffect(() => {
+    if (!note) return
+    const t = window.setTimeout(() => setNote(''), 2500)
+    return () => window.clearTimeout(t)
+  }, [note])
   const freshCall = (m: TourMessage) => Date.now() - Date.parse(m.created_at) < CALL_FRESH_MS
   // a call can be joined while it has not ended (calls from before 14 Dec have no end, so the 2-hour rule)
   const callOpen = (m: TourMessage) => m.tag === 'call' && !m.call_ended_at && freshCall(m)
@@ -800,7 +915,7 @@ export function TourChat({
             <span className="font-medium text-ink-950">{nameOf(latestPin.author_id)}: </span>
             {preview(latestPin)}
           </span>
-          {pins.length > 1 && <span className="shrink-0 text-xs text-ink-500">{tr('{n} pinned', { n: pins.length })}</span>}
+          {pinsShown.length > 1 && <span className="shrink-0 text-xs text-ink-700">{tr('{n} pinned', { n: pinsShown.length })}</span>}
           <ChevronRight size={16} className="shrink-0 text-ink-500" aria-hidden />
         </button>
       )}
@@ -814,14 +929,15 @@ export function TourChat({
       >
         <div className="chat-thread-inner">
           <div className="chat-intro">
-            <p className="text-[15px] font-semibold">{tour.title}</p>
-            <p className="mt-1 text-xs leading-5 opacity-85">
-              {tr('Messages, photos, voice notes, files and calls here are end-to-end encrypted. Only people here can open them. Messages to @haatmilaoai go to the AI to answer.')}
+            <p className="text-[15px] font-semibold">{direct ? nameOf(people.find((p) => p.id !== me)?.id ?? '') : tour.title}</p>
+            <p className="mt-1 text-[13px] leading-5 opacity-85">
+              {direct ? tr('Only you two can open the messages, photos, files and calls here (end-to-end encryption). Haatmilao can see that you talked, not what you said.') : tr('Messages, photos, voice notes, files and calls here are end-to-end encrypted. Only people here can open them. Messages to @haatmilaoai go to the AI to answer.')}
             </p>
+            <p className="mt-1 text-[13px] leading-5 opacity-85">{tr('Hold a message to react, reply, edit, forward or delete it.')}</p>
           </div>
           {more && <p className="py-2 text-center text-xs opacity-85">{tr('Scroll up for older messages')}</p>}
-          {messages.length === 0 && (
-            <p className="py-6 text-center text-sm opacity-85">{tr('No messages yet. Say hello, or ask @haatmilaoai.')}</p>
+          {shown.length === 0 && (
+            <p className="py-6 text-center text-sm opacity-85">{direct ? tr('No messages yet. Say hello.') : tr('No messages yet. Say hello, or ask @haatmilaoai.')}</p>
           )}
           {shown.map((m, i) => {
             const prev = shown[i - 1]
@@ -857,7 +973,10 @@ export function TourChat({
             const lastOf = group === 'single' || group === 'last'
             const o = opened[m.id]
             const isMedia = m.kind === 'image'
-            const onlyEmoji = m.kind === 'text' && o?.t && !o.r && /^\p{Extended_Pictographic}(?:\p{Extended_Pictographic}|\u200d|\ufe0f|\s){0,7}$/u.test(o.t)
+            const words = wordsOf(m)
+            const edited = m.id in extra.edits
+            const onlyEmoji = m.kind === 'text' && words && !o?.r && /^\p{Extended_Pictographic}(?:\p{Extended_Pictographic}|\u200d|\ufe0f|\s){0,7}$/u.test(words)
+            const faces = Object.values(extra.reactions[m.id] ?? {})
 
             // a call message
             if (o?.call) {
@@ -873,7 +992,7 @@ export function TourChat({
                       </span>
                     ) : (
                       <span>
-                        {mine ? (o.call === 'video' ? tr('You started a video call') : tr('You started a voice call')) : tr(o.call === 'video' ? '{name} started a video call' : '{name} started a voice call', { name: nameOf(m.author_id).split(' ')[0] })}
+                        {mine ? (o.call === 'video' ? tr('You started a video call') : tr('You started a voice call')) : tr(o.call === 'video' ? '{name} started a video call' : '{name} started a voice call', { name: whoOf(m).split(' ')[0] })}
                       </span>
                     )}
                     {(m.tag === 'call' ? callOpen(m) : freshCall(m)) && !cancelled && (
@@ -887,12 +1006,13 @@ export function TourChat({
             }
 
             return (
-              <div key={m.id} id={`m-${m.id}`}>
+              <div key={m.id} id={`m-${m.id}`} data-row>
                 {sep}
                 <div className={`chat-row ${mine ? 'is-mine' : ''} ${lastOf ? 'is-last' : ''}`}>
-                  {!mine && (lastOf ? <Avatar name={nameOf(m.author_id)} photo={people.find((p) => p.id === m.author_id)?.photo} size={28} /> : <span className="w-7 shrink-0" />)}
+                  {!mine && (lastOf ? <Avatar name={whoOf(m)} photo={people.find((p) => p.id === m.author_id)?.photo} size={28} /> : <span className="w-7 shrink-0" />)}
                   <div className="chat-col">
-                    {!mine && firstOf && <p className="chat-who">{nameOf(m.author_id).split(' ')[0]}</p>}
+                    {!mine && firstOf && !direct && <p className="chat-who">{whoOf(m).split(' ')[0]}</p>}
+                    {o?.fw && <p className="chat-who flex items-center gap-1"><Forward size={12} aria-hidden /> {tr('Forwarded')}</p>}
                     {o?.r && (
                       <button type="button" className="chat-quote" onClick={() => void jumpTo(o.r!)}>
                         <span className="chat-quote-who">
@@ -939,12 +1059,14 @@ export function TourChat({
                         </button>
                       )}
                       {o === null ? (
-                        <p className="text-sm italic opacity-85">{tr('Waiting for a member\'s phone to unlock this older message. It opens by itself.')}</p>
+                        <p className="text-sm italic opacity-85">{tr('Older messages are still locked on this phone. They open by themselves when another member is online, or with your recovery code (Settings).')}</p>
                       ) : o?.poll ? (
-                        <PollCard id={m.id} question={o.t} options={o.poll.o} tally={tally} me={me} canVote={canSend} onVote={(p, i) => void vote(p, i)} />
-                      ) : o?.t ? (
+                        <PollCard id={m.id} question={o.t} options={o.poll.o} tally={extra.votes} me={me} canVote={canSend} onVote={(p, i) => void control({ vote: { p, i } })} />
+                      ) : o?.game && m.author_id ? (
+                        <GameCard id={m.id} kind={o.game} starter={m.author_id} moves={extra.moves[m.id] ?? []} me={me} nameOf={(id) => nameOf(id).split(' ')[0]} canPlay={canSend} onMove={(g, c) => void control({ mv: { m: g, c } })} onAgain={(k) => void startGame(k)} />
+                      ) : words ? (
                         <p className={`whitespace-pre-line break-words ${isMedia ? 'px-3 pb-2 pt-1.5' : ''}`}>
-                          {splitMentions(o.t, handles).map((p, j) =>
+                          {splitMentions(words, direct ? new Map() : handles).map((p, j) =>
                             p.mention ? (
                               <span key={j} className="chat-mention">
                                 {p.text}
@@ -958,17 +1080,34 @@ export function TourChat({
                         <p className="text-sm opacity-85">{tr('Opening…')}</p>
                       ) : null}
                     </div>
-                    {(lastOf || pinned) && (
+                    {faces.length > 0 && (
+                      <button type="button" className="chat-faces" aria-label={tr('{n} reactions', { n: faces.length })} onClick={() => setMenuFor(m.id)}>
+                        {[...new Set(faces)].slice(0, 3).map((k) => <ReactionFace key={k} kind={k} size={17} />)}
+                        {faces.length > 1 && <span>{num(faces.length)}</span>}
+                      </button>
+                    )}
+                    {(lastOf || pinned || edited || m.id === myLast?.id) && (
                       <p className="chat-meta">
+                        {edited && <span>{tr('Edited')}</span>}
                         {pinned && <Pin size={11} aria-label={tr('Pinned')} />}
-                        {lastOf && new Date(m.created_at).toLocaleTimeString(getLang() === 'bn' ? 'bn-BD' : 'en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dhaka' })}
+                        {lastOf && clock(m.created_at)}
+                        {m.id === myLast?.id && <span className="font-medium">{seenBy.length === 0 ? tr('Sent') : direct ? tr('Seen') : tr('Seen by {n}', { n: seenBy.length })}</span>}
                       </p>
                     )}
                   </div>
+                  <button type="button" className="chat-more" aria-label={tr('More for this message')} onClick={() => setMenuFor(m.id)}>
+                    <MoreHorizontal size={18} aria-hidden />
+                  </button>
                 </div>
               </div>
             )
           })}
+          {isTyping && (
+            <p className="chat-typing" role="status">
+              <span aria-hidden><i /><i /><i /></span>
+              {live.typing.length > 1 ? tr('{n} people are typing', { n: live.typing.length }) : tr('{name} is typing', { name: nameOf(live.typing[0]).split(' ')[0] })}
+            </p>
+          )}
         </div>
       </div>
 
@@ -980,7 +1119,7 @@ export function TourChat({
             <ArrowDown size={18} strokeWidth={2} />
           </button>
         )}
-        {(lockError || error || (!lock && !lockError) || (lock && lock.version === null)) && (
+        {(lockError || error || (!lock && !lockError) || (lock && lock.version === null && canWrite)) && (
           <p className={`chat-note ${error || lockError ? 'is-error' : ''}`} role={error || lockError ? 'alert' : undefined}>
             {lockError ||
               error ||
@@ -993,8 +1132,9 @@ export function TourChat({
           </p>
         )}
 
-        {cancelled ? (
-          <p className="py-3 text-center text-sm text-ink-500">{tr('This event was cancelled. The chat is read-only.')}</p>
+        {note && <p className="chat-note" role="status"><Check size={14} aria-hidden /> {note}</p>}
+        {cancelled || !canWrite ? (
+          <p className="py-3 text-center text-sm text-ink-700">{cancelled ? tr('This event was cancelled. The chat is read-only.') : tr('You can read this chat, but not write in it: you are no longer connected. Shake hands again to write.')}</p>
         ) : (
           <>
             {options.length > 0 && (
@@ -1040,6 +1180,18 @@ export function TourChat({
                 </button>
               </div>
             )}
+            {editing && (
+              <div className="chat-replying">
+                <Pencil size={16} className="shrink-0 text-accent-strong" aria-hidden />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-medium text-ink-950">{tr('Editing your message')}</span>
+                  <span className="block truncate text-[13px] text-ink-700">{preview(editing)}</span>
+                </span>
+                <button type="button" aria-label={tr('Cancel the edit')} onClick={stopEditing}>
+                  <X size={16} />
+                </button>
+              </div>
+            )}
             {ticket && (
               <p className="chat-note">
                 <Ticket size={14} aria-hidden /> {tr('The next photo or file is marked as a ticket.')}
@@ -1050,7 +1202,8 @@ export function TourChat({
             )}
             {busy && busy !== 'text' && <p className="chat-note">{tr('Locking and sending…')}</p>}
 
-            {panel === 'tray' && <ChatTray type={tour.event_type} onPick={tray} pinnedCount={pins.length} canSend={canSend} hd={hd} />}
+            {panel === 'tray' && <ChatTray type={tour.event_type} onPick={tray} pinnedCount={pinsShown.length} canSend={canSend} hd={hd} />}
+            {picking && <GamePicker onPick={(k) => void startGame(k)} onClose={() => setPicking(false)} />}
             {makingPoll && <PollMaker onCreate={sendPoll} onClose={() => setMakingPoll(false)} />}
             {panel === 'emoji' && <EmojiPicker onPick={typeIn} />}
 
@@ -1078,7 +1231,7 @@ export function TourChat({
                 <button
                   type="button"
                   className={`chat-tool chat-plus ${panel === 'tray' ? 'is-open' : ''}`}
-                  aria-label={panel === 'tray' ? tr('Close more') : tr('More: invite, costs, map, files…')}
+                  aria-label={panel === 'tray' ? tr('Close more') : tr(direct ? 'More: games, files, photos…' : 'More: invite, costs, map, files…')}
                   aria-expanded={panel === 'tray'}
                   onClick={() => setPanel((p) => (p === 'tray' ? '' : 'tray'))}
                 >
@@ -1101,6 +1254,7 @@ export function TourChat({
                     value={text}
                     onChange={(e) => {
                       setText(e.target.value.slice(0, 1500))
+                      if (e.target.value.trim()) live.iType()
                       setCaret(e.target.selectionStart)
                       setPick(0)
                     }}
@@ -1173,18 +1327,35 @@ export function TourChat({
           canCopy={menuMsg.kind === 'ai' || Boolean(opened[menuMsg.id]?.t)}
           canSave={Boolean(menuMsg.file_path)}
           canDelete={menuMsg.kind !== 'ai' && canDelete(menuMsg)}
+          canEdit={canSend && menuMsg.author_id === me && menuMsg.kind === 'text' && Boolean(wordsOf(menuMsg)) && !opened[menuMsg.id]?.poll && !opened[menuMsg.id]?.game && !opened[menuMsg.id]?.call}
+          canForward={Boolean(opened[menuMsg.id]) && !opened[menuMsg.id]?.poll && !opened[menuMsg.id]?.game && !opened[menuMsg.id]?.call}
+          canReact={canSend}
+          mine={extra.reactions[menuMsg.id]?.[me]}
+          reacted={Object.entries(extra.reactions[menuMsg.id] ?? {}).map(([id, kind]) => ({ name: nameOf(id), kind }))}
+          onReact={(k) => {
+            setMenuFor(null)
+            void control({ re: { m: menuMsg.id, k } })
+          }}
           onAction={(a) => void menuAction(a)}
           onClose={() => setMenuFor(null)}
         />
       )}
 
+      {forwarding && opened[forwarding.id] && lock && (
+        <ForwardSheet message={forwarding} payload={{ ...opened[forwarding.id]!, t: wordsOf(forwarding) }} lock={lock} me={me} onClose={(to) => {
+          setForwarding(null)
+          if (to) setNote(tr('Sent to {name}', { name: to }))
+        }} />
+      )}
+      {searchOpen && <ChatSearch find={find} more={more} onMore={() => void loadOlder()} onPick={(id) => void jumpTo(id)} onClose={() => onOpen(null)} />}
+
       {pinnedOpen && (
         <Sheet title={tr('Pinned messages')} subtitle={tr('Anyone here can pin or unpin. Hold a message to pin it.')} onClose={() => onOpen(null)}>
-          {pins.length === 0 ? (
+          {pinsShown.length === 0 ? (
             <p className="py-4 text-center text-sm text-ink-500">{tr('Nothing pinned yet.')}</p>
           ) : (
             <ul className="space-y-2">
-              {pins.map((p) => (
+              {pinsShown.map((p) => (
                 <li key={p.id}>
                   <button type="button" className="chat-pin-item" onClick={() => void jumpTo(p.id)}>
                     <Avatar name={nameOf(p.author_id)} photo={people.find((x) => x.id === p.author_id)?.photo} size={30} />

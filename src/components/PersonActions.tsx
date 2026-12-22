@@ -1,11 +1,14 @@
 // The buttons beside a person: Follow / Following / Requested, and Handshake (only when you share a community).
 import { useState } from 'react'
-import { Check, HeartHandshake, UserPlus } from 'lucide-react'
+import { useNavigate } from 'react-router'
+import { Check, HeartHandshake, MessageCircle, UserPlus } from 'lucide-react'
+import { openDirect } from '../lib/chats'
 import { errorText } from '../lib/supabase'
 import { follow, removeShake, shake, unfollow, answerShake, type Relation } from '../lib/people'
 import { t } from '../lib/i18n'
 
 export function PersonActions({ id, relation, sameCommunity, onChange }: { id: string; relation: Relation; sameCommunity: boolean; onChange: (r: Relation) => void }) {
+  const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   async function run(f: () => Promise<Relation | void>, next: Relation) {
@@ -24,6 +27,11 @@ export function PersonActions({ id, relation, sameCommunity, onChange }: { id: s
   const following = relation === 'following' || relation === 'handshake'
   return (
     <div className="flex flex-wrap items-center gap-2">
+      {relation === 'handshake' && (
+        <button type="button" disabled={busy} onClick={() => void run(async () => void navigate(`/messages/${await openDirect(id)}`), 'handshake')} className={`${btn} btn-primary`}>
+          <MessageCircle size={16} aria-hidden /> {t('Message')}
+        </button>
+      )}
       {relation === 'handshake' ? (
         <button type="button" disabled={busy} onClick={() => window.confirm(t('Remove this handshake?')) && void run(() => removeShake(id).then(() => unfollow(id)), 'none')} className={`${btn} btn-glass`}>
           <Check size={16} aria-hidden /> {t('Handshake')}

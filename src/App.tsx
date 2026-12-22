@@ -56,6 +56,8 @@ const AdminPerson = lazy(() => import('./pages/AdminPerson'))
 const Games = lazy(() => import('./pages/Games'))
 const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 const Notifications = lazy(() => import('./pages/Notifications'))
+const Messages = lazy(() => import('./pages/Messages'))
+const Chat = lazy(() => import('./pages/Chat'))
 const Contact = lazy(() => import('./pages/Contact'))
 const GamePlay = lazy(() => import('./pages/GamePlay'))
 
@@ -184,6 +186,8 @@ export default function App() {
           <Route path="games/daily" element={<Games />} />
           <Route path="games/:id" element={<GamePlay />} />
           <Route path="notifications" element={<Notifications />} />
+          <Route path="messages" element={<Messages />} />
+          <Route path="messages/:id" element={<Chat />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

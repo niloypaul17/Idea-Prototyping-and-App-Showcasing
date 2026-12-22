@@ -3,12 +3,14 @@
 // them as push notifications (the switch at the bottom).
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { AtSign, Bell, Megaphone, MessageCircle, Share2, ThumbsUp, UserPlus, Users } from 'lucide-react'
+import { AtSign, Bell, Megaphone, MessageCircle, Share2, ThumbsUp, Trash2, UserPlus, Users } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { timeAgo } from '../lib/format'
 import { useActive } from '../hooks/useActive'
 import { EmptyState, PageHeader, Spinner } from '../components/ui'
 import { PushToggle } from '../components/PushToggle'
+import { SwipeRow } from '../components/SwipeRow'
+import { foldAway } from '../components/Motion'
 import { t as tr } from '../lib/i18n'
 
 interface Note {
@@ -43,13 +45,19 @@ export default function Notifications() {
     void supabase
       .from('notifications')
       .select('id, kind, title, body, link, read_at, created_at')
+      .neq('kind', 'message') // private messages are on the Messages page
       .order('created_at', { ascending: false })
       .limit(60)
       .then(({ data }) => {
         setNotes((data as Note[]) ?? [])
-        void supabase.rpc('mark_notifications_read')
+        void supabase.rpc('mark_notifications_read').then()
       })
   }, [])
+
+  function remove(id: string) {
+    setNotes((l) => (l ?? []).filter((x) => x.id !== id))
+    void supabase.from('notifications').delete().eq('id', id).then(({ error }) => error && setNotes(notes)) // not deleted: show it again
+  }
 
   const shown = (notes ?? []).filter((n) => tab === 'All' || tabOf(n) === tab)
   const active = tab === 'Chats' ? (items ?? []) : []
@@ -61,7 +69,7 @@ export default function Notifications() {
       <div role="tablist" aria-label={tr('Kind of notification')} className="flex gap-1 overflow-x-auto">
         {TABS.map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-11 shrink-0 rounded-[10px] px-3 text-sm ${tab === t ? 'bg-accent-tint font-semibold text-accent-strong' : 'glass-lite text-ink-700'}`}>
-            {t}
+            {tr(t)}
           </button>
         ))}
       </div>
@@ -91,16 +99,18 @@ export default function Notifications() {
             const Icon = ICON[n.kind] ?? Bell
             return (
               <li key={n.id}>
-                <Link to={n.link} className={`${row} ${n.read_at ? '' : 'ring-1 ring-accent-strong/40'}`}>
+                <SwipeRow label={tr(n.title)} actions={[{ label: tr('Delete'), icon: Trash2, danger: true, run: (r) => void foldAway(r).then(() => remove(n.id)) }]}>
+                <Link to={n.link} className={`flex gap-3 p-3.5 pr-1 ${n.read_at ? '' : 'border-l-4 border-accent-strong'}`}>
                   <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-tint text-accent-strong">
                     <Icon size={17} strokeWidth={1.8} aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-medium leading-5 text-ink-950">{n.title}</span>
+                    <span className="block text-[15px] font-medium leading-5 text-ink-950">{tr(n.title)}</span>
                     {n.body && <span className="mt-0.5 line-clamp-2 block text-sm leading-5 text-ink-700">{n.body}</span>}
-                    <span className="mt-1 block text-xs text-ink-500">{timeAgo(n.created_at)}</span>
+                    <span className="mt-1 block text-[13px] text-ink-700">{timeAgo(n.created_at)}</span>
                   </span>
                 </Link>
+                </SwipeRow>
               </li>
             )
           })}
