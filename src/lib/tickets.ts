@@ -1,7 +1,8 @@
 // Ticket links for the Book tickets page. We sell nothing: each button opens the seller's own site with the cities and
-// dates filled in. Only sites that really fill them in are listed (checked in Chrome at phone size, 22 Dec 2026).
-// The railway site asks you to sign in, then goes back to the filled-in search by itself. bdtickets was dropped: it
-// ignores the cities in a link. No free source gives Bangladesh fares, so none are shown.
+// dates in the link. Shohoz, Google Flights and GoZayaan fill them in (seen in Chrome, 22 Dec 2026). bdtickets takes only
+// the date and the railway site wants a sign-in first, so there people may have to choose the trip themselves (owner:
+// fine). Do not test the railway site, or any site that blocks or checks visitors, with a script: it could ban us.
+// No free source gives Bangladesh fares, so none are shown.
 import { kmBetween } from './hotelPrices.ts'
 
 export type City = { name: string; lat: number; lng: number; rail?: boolean; air?: string }
@@ -50,6 +51,10 @@ export function ticketLinks(from: City, to: City, go: string, back: string) {
       label: 'Shohoz',
       url: `https://www.shohoz.com/bus-tickets/booking/bus/search?${new URLSearchParams({ fromcity: from.name, tocity: to.name, doj: sellerDate(go), dor: back && sellerDate(back) })}`,
     },
+    ...legs.map((l) => ({
+      label: name(l.way, 'bdtickets'),
+      url: `https://bdtickets.com/bus/search?${new URLSearchParams({ from: l.from.name, to: l.to.name, journeyDate: l.day })}`,
+    })),
   ]
   const trip = back
     ? `Round trip flights from ${from.name} to ${to.name} ${go} to ${back}` // with airport codes Google left the cities empty

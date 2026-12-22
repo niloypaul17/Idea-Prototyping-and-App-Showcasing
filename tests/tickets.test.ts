@@ -17,6 +17,7 @@ test('one way has one link each way of travel, round trip adds the swapped retur
   assert.deepEqual(both.train.map((l) => l.label), ['Going: Bangladesh Railway', 'Return: Bangladesh Railway'])
   assert.match(both.train[1].url, /fromcity=Sylhet&tocity=Dhaka&doj=08-Jan-2027/)
   assert.match(both.bus[0].url, /doj=05-Jan-2027&dor=08-Jan-2027$/)
+  assert.deepEqual(both.bus.map((l) => l.label), ['Shohoz', 'Going: bdtickets', 'Return: bdtickets'])
   assert.match(both.flight[1].url, /trips=DAC%2CZYL%2C2027-01-05%2CZYL%2CDAC%2C2027-01-08$/)
   assert.match(both.flight[0].url, /Round\+trip\+flights\+from\+Dhaka\+to\+Sylhet\+2027-01-05\+to\+2027-01-08/)
 })

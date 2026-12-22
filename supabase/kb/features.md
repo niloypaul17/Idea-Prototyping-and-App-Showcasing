@@ -74,4 +74,4 @@ A profile has a cover photo, the profile picture on its left, bio, work or study
 
 ## book-tickets: Book tickets
 
-Open Tours and tap Book tickets, or use Book tickets in a tour chat. Choose one way or round trip, the cities and dates. Buttons open Bangladesh Railway, Shohoz (bus), Google Flights or GoZayaan with your cities and dates filled in; you buy on their site. The railway site asks you to sign in first, then shows your trip. Haatmilao shows no ticket fares, sells nothing and takes no money. After buying, send the ticket to your tour chat.
+Open Tours and tap Book tickets, or use Book tickets in a tour chat. Choose one way or round trip, the cities and dates. Buttons open Bangladesh Railway, Shohoz, bdtickets, Google Flights or GoZayaan; you buy on their site. Shohoz, Google Flights and GoZayaan open with your cities and dates filled in. bdtickets fills in only the date. The railway site asks you to sign in first, and you may need to choose the trip there yourself. Haatmilao shows no ticket fares, sells nothing and takes no money. After buying, send the ticket to your tour chat.

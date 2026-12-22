@@ -78,9 +78,9 @@ export default function Tickets() {
           ) : (
             <>
               <Sellers title="Train" links={links.train} none="No train between these two cities."
-                note="The railway site asks you to sign in first, then opens your trip with the cities and date filled in. Seats open about 10 days before the journey (7 days from 1 January 2027)." />
+                note="The railway site asks you to sign in first, and you may need to choose the trip there yourself. Seats open about 10 days before the journey (7 days from 1 January 2027)." />
               <Sellers title="Bus" links={links.bus}
-                note="Opens with your cities and dates filled in." />
+                note="Shohoz opens with your cities and dates filled in. bdtickets fills in only the date: choose your cities there." />
               <Sellers title="Flight" links={links.flight} none="No domestic airport for one of these cities."
                 note="Both open with your cities and dates filled in, for one traveller." />
               <p className="text-xs leading-5 text-ink-700">
