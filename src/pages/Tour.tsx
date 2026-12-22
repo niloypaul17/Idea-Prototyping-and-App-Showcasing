@@ -23,6 +23,7 @@ import {
   ImagePlus,
   Info,
   LoaderCircle,
+  LogOut,
   Map as MapIcon,
   MapPin,
   Palette,
@@ -65,7 +66,7 @@ const TITLES: Record<Exclude<Panel, 'chat' | 'pinned'>, string> = {
   costs: 'Costs',
   map: 'Map',
   files: 'Files',
-  people: 'People',
+  people: 'Members',
   look: 'Theme and emoji',
 }
 
@@ -221,6 +222,15 @@ export default function Tour() {
               </span>
             </span>
           </button>
+          <button
+            type="button"
+            className={`chat-head-btn hidden! md:flex! ${panel === 'people' ? 'is-on' : ''}`}
+            aria-label="Members"
+            title="Members, leave and delete"
+            onClick={() => open(panel === 'people' ? null : 'people')}
+          >
+            <Users size={21} strokeWidth={1.9} />
+          </button>
           <button type="button" className="chat-head-btn" aria-label="Voice call" disabled={!canCall || Boolean(call)} onClick={() => callRef.current?.('audio')}>
             <Phone size={21} strokeWidth={1.9} />
           </button>
@@ -294,6 +304,7 @@ export default function Tour() {
                   if (note) setToast(note)
                 }}
                 onCode={() => setCodeOpen(true)}
+                danger={<LeaveActions tour={tour} members={members.length} isOwner={isOwner} onLeft={() => navigate('/tours', { replace: true })} act={act} />}
               />
             )}
             {panel === 'look' && <LookPanel tour={tour} lock={lock} onSaved={(t) => setTour((x) => (x ? { ...x, ...t } : x))} />}
@@ -378,6 +389,7 @@ function SettingsPanel({
   finish,
   onShare,
   onCode,
+  danger,
 }: {
   tour: TourT
   members: number
@@ -387,19 +399,20 @@ function SettingsPanel({
   finish: ReactNode
   onShare: () => void
   onCode: () => void
+  danger: ReactNode
 }) {
   const osm =
     tour.meet_lat != null && tour.meet_lng != null
       ? `https://www.openstreetmap.org/?mlat=${tour.meet_lat}&mlon=${tour.meet_lng}#map=17/${tour.meet_lat}/${tour.meet_lng}`
       : null
   const rows: { id: Panel; label: string; icon: typeof MapIcon }[] = [
+    { id: 'people', label: `Members (${members})`, icon: Users },
     { id: 'plan', label: 'Plan', icon: CalendarDays },
     { id: 'check', label: 'Checklist', icon: CheckSquare },
     { id: 'costs', label: 'Costs', icon: Wallet },
     { id: 'map', label: 'Map', icon: MapIcon },
     { id: 'files', label: 'Files, photos and voice notes', icon: FolderOpen },
     { id: 'pinned', label: 'Pinned messages', icon: Pin },
-    { id: 'people', label: `People (${members})`, icon: Users },
     { id: 'look', label: 'Theme and one-tap emoji', icon: Palette },
   ]
   return (
@@ -464,6 +477,8 @@ function SettingsPanel({
           </li>
         ))}
       </ul>
+
+      {danger}
     </div>
   )
 }
@@ -1059,7 +1074,6 @@ function PeopleTab({
   onLeft: () => void
   act: Act
 }) {
-  const [sure, setSure] = useState<'' | 'leave' | 'delete' | 'cancel' | 'clear'>('')
   const [codes, setCodes] = useState<Record<string, string>>({})
 
   // safety codes: the same code on two phones = the chat key went to the right person
@@ -1079,35 +1093,6 @@ function PeopleTab({
       live = false
     }
   }, [members])
-
-  async function confirm() {
-    const what = sure
-    setSure('')
-    if (what === 'leave') {
-      // the last person out ends the group, so its files go first
-      if (isOwner && members.length === 1) await removeTourFiles(tour.id)
-      const { error } = await supabase.rpc('leave_tour', { p_tour: tour.id })
-      return error ? act(async () => ({ error })) : onLeft()
-    }
-    if (what === 'delete') {
-      await removeTourFiles(tour.id)
-      const { error } = await supabase.rpc('delete_tour', { p_tour: tour.id })
-      return error ? act(async () => ({ error })) : onLeft()
-    }
-    if (what === 'clear') {
-      await removeTourFiles(tour.id)
-      return act(() => supabase.rpc('clear_tour_chat', { p_tour: tour.id }))
-    }
-    if (what === 'cancel') return act(() => supabase.rpc('cancel_tour', { p_tour: tour.id }))
-  }
-
-  const ASK = {
-    leave: 'Leave this tour? You can join again with the code while it is still planned. The chat gets a new key, so you will not see new messages. If you are the admin, the role passes to someone else, or the tour ends if you are the last one.',
-    delete: 'Delete this tour for everyone? The plan, checklist, costs, chat and all its files go too.',
-    cancel: 'Cancel this tour? Everyone is told. The chat and plan stay, read-only.',
-    clear: 'Delete the whole chat for everyone, with every photo, voice note and file?',
-  }
-  const BUTTON = { leave: 'Leave', delete: 'Delete tour', cancel: 'Cancel tour', clear: 'Delete chat' }
 
   return (
     <div className="space-y-4">
@@ -1174,39 +1159,78 @@ function PeopleTab({
         is locked to the right people.
       </p>
 
-      {sure ? (
-        <Card className="p-4">
-          <p className="text-sm text-ink-900">{ASK[sure]}</p>
-          <div className="mt-3 flex gap-2">
-            <Button kind="danger" className="h-10! px-4! text-sm!" onClick={() => void confirm()}>
-              {BUTTON[sure]}
-            </Button>
-            <Button kind="quiet" className="h-10! px-4! text-sm!" onClick={() => setSure('')}>
-              Keep it
-            </Button>
-          </div>
-        </Card>
-      ) : (
-        <div className="flex flex-wrap gap-x-5 gap-y-2 px-1">
-          <button onClick={() => setSure('leave')} className="flex items-center gap-2 text-sm text-ink-500 hover:text-urgent">
-            <X size={15} strokeWidth={1.7} /> Leave tour
-          </button>
-          {isOwner && tour.status === 'planning' && (
-            <button onClick={() => setSure('cancel')} className="flex items-center gap-2 text-sm text-ink-500 hover:text-urgent">
-              <X size={15} strokeWidth={1.7} /> Cancel tour
-            </button>
-          )}
-          {isOwner && (
-            <button onClick={() => setSure('clear')} className="flex items-center gap-2 text-sm text-ink-500 hover:text-urgent">
-              <Trash2 size={15} strokeWidth={1.7} /> Delete chat
-            </button>
-          )}
-          {isOwner && (
-            <button onClick={() => setSure('delete')} className="flex items-center gap-2 text-sm text-ink-500 hover:text-urgent">
-              <Trash2 size={15} strokeWidth={1.7} /> Delete tour
-            </button>
-          )}
+      <LeaveActions tour={tour} members={members.length} isOwner={isOwner} onLeft={onLeft} act={act} />
+    </div>
+  )
+}
+
+// leave (anyone); cancel, delete chat and delete tour (admin). Each asks first.
+function LeaveActions({ tour, members, isOwner, onLeft, act }: { tour: TourT; members: number; isOwner: boolean; onLeft: () => void; act: Act }) {
+  const [sure, setSure] = useState<'' | 'leave' | 'delete' | 'cancel' | 'clear'>('')
+
+  async function confirm() {
+    const what = sure
+    setSure('')
+    if (what === 'leave') {
+      // the last person out ends the group, so its files go first
+      if (isOwner && members === 1) await removeTourFiles(tour.id)
+      const { error } = await supabase.rpc('leave_tour', { p_tour: tour.id })
+      return error ? act(async () => ({ error })) : onLeft()
+    }
+    if (what === 'delete') {
+      await removeTourFiles(tour.id)
+      const { error } = await supabase.rpc('delete_tour', { p_tour: tour.id })
+      return error ? act(async () => ({ error })) : onLeft()
+    }
+    if (what === 'clear') {
+      await removeTourFiles(tour.id)
+      return act(() => supabase.rpc('clear_tour_chat', { p_tour: tour.id }))
+    }
+    if (what === 'cancel') return act(() => supabase.rpc('cancel_tour', { p_tour: tour.id }))
+  }
+
+  const ASK = {
+    leave: 'Leave this tour? You can join again with the code while it is still planned. The chat gets a new key, so you will not see new messages. If you are the admin, the role passes to someone else, or the tour ends if you are the last one.',
+    delete: 'Delete this tour for everyone? The plan, checklist, costs, chat and all its files go too.',
+    cancel: 'Cancel this tour? Everyone is told. The chat and plan stay, read-only.',
+    clear: 'Delete the whole chat for everyone, with every photo, voice note and file?',
+  }
+  const BUTTON = { leave: 'Leave', delete: 'Delete tour', cancel: 'Cancel tour', clear: 'Delete chat' }
+
+  if (sure)
+    return (
+      <Card className="p-4">
+        <p className="text-sm text-ink-900">{ASK[sure]}</p>
+        <div className="mt-3 flex gap-2">
+          <Button kind="danger" className="h-10! px-4! text-sm!" onClick={() => void confirm()}>
+            {BUTTON[sure]}
+          </Button>
+          <Button kind="quiet" className="h-10! px-4! text-sm!" onClick={() => setSure('')}>
+            Keep it
+          </Button>
         </div>
+      </Card>
+    )
+  const row = 'btn-glass h-11 gap-2 text-sm text-urgent'
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <button type="button" onClick={() => setSure('leave')} className={row}>
+        <LogOut size={15} strokeWidth={1.7} aria-hidden /> Leave tour
+      </button>
+      {isOwner && tour.status === 'planning' && (
+        <button type="button" onClick={() => setSure('cancel')} className={row}>
+          <X size={15} strokeWidth={1.7} aria-hidden /> Cancel tour
+        </button>
+      )}
+      {isOwner && (
+        <button type="button" onClick={() => setSure('clear')} className={row}>
+          <Trash2 size={15} strokeWidth={1.7} aria-hidden /> Delete chat
+        </button>
+      )}
+      {isOwner && (
+        <button type="button" onClick={() => setSure('delete')} className={row}>
+          <Trash2 size={15} strokeWidth={1.7} aria-hidden /> Delete tour
+        </button>
       )}
     </div>
   )

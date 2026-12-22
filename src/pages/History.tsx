@@ -92,7 +92,7 @@ export default function History() {
   const count = (k: HistoryKind) => (items ?? []).filter((i) => i.kind === k).length
 
   return (
-    <div className="mx-auto max-w-[760px] pb-6 lg:max-w-[1000px]">
+    <div className="page-wide pb-6">
       <PageHeader title="History" subtitle="Everything you asked, gave and applied for" />
 
       {items && items.length > 0 && (
@@ -137,7 +137,7 @@ export default function History() {
             When you ask, help, carry a relay or apply, it shows up here.
           </EmptyState>
         ) : (
-          <ol className="glass-lite divide-y divide-ink-900/8 overflow-hidden rounded-2xl">
+          <ol className="glass-lite divide-y divide-ink-900/8 overflow-hidden rounded-2xl lg:grid lg:grid-cols-2 2xl:grid-cols-3">
             {shown.map((i) => {
               const { icon: Icon, label } = KIND[i.kind]
               return (

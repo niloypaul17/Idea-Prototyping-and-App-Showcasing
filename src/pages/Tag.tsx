@@ -22,7 +22,7 @@ export default function Tag() {
     })
   }, [tag])
   return (
-    <div className="mx-auto max-w-[640px] space-y-3 px-4 pb-10 pt-4">
+    <div className="page space-y-3 px-4 pb-10 pt-4">
       <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 text-sm text-ink-700"><ArrowLeft size={16} aria-hidden /> Home</Link>
       <h1 className="text-[22px] font-semibold text-ink-950">#{tag}</h1>
       {error && <Notice>{error}</Notice>}

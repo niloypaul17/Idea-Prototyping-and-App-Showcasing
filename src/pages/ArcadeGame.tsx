@@ -85,7 +85,7 @@ export default function ArcadeGame() {
 
   return (
     <div className="min-h-full pb-10" style={style}>
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-4xl lg:max-w-[1200px]">
         <div className="relative">
           {g.cover_path ? (
             <img src={mediaUrl(g.cover_path)} alt="" className="max-h-[360px] w-full object-cover" />

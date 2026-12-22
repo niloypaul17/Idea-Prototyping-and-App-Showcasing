@@ -57,7 +57,7 @@ export default function TourNew() {
   }
 
   return (
-    <div className="mx-auto max-w-[620px] pb-8">
+    <div className="page pb-8">
       <PageHeader title="Plan a tour" subtitle="Then send the invite link to your friends" />
       <form onSubmit={submit} className="px-4 md:px-6">
         <Card className="space-y-4 p-4">

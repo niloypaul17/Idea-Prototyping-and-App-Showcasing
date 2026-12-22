@@ -54,7 +54,7 @@ export default function Notifications() {
   const active = tab === 'Chats' ? (items ?? []) : []
 
   return (
-    <div className="pb-8">
+    <div className="page-wide pb-8">
       <PageHeader title="Notifications" />
       <div className="space-y-4 px-4 md:px-6">
       <div role="tablist" aria-label="Kind of notification" className="flex gap-1 overflow-x-auto">
@@ -85,7 +85,7 @@ export default function Notifications() {
       ) : shown.length === 0 && active.length === 0 ? (
         <EmptyState title="Nothing here yet">Reactions, requests, chats and news show up here.</EmptyState>
       ) : (
-        <ul className="space-y-2">
+        <ul className="grid gap-2 lg:grid-cols-2 2xl:grid-cols-3">
           {shown.map((n) => {
             const Icon = ICON[n.kind] ?? Bell
             return (

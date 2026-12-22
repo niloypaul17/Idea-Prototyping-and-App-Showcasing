@@ -19,7 +19,9 @@ export function TourStatus({ tour }: { tour: Pick<Tour, 'start_date' | 'end_date
     (Date.parse(`${tour.start_date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000,
   )
   const [text, strong] =
-    tour.status === 'done'
+    tour.status === 'cancelled'
+      ? ['Cancelled', false]
+      : tour.status === 'done'
       ? ['Completed', true]
       : phase === 'on'
         ? ['On now', true]

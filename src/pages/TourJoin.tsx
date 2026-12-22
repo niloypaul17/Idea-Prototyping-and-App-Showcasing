@@ -49,7 +49,7 @@ export default function TourJoin() {
   }
 
   return (
-    <div className="mx-auto max-w-[620px] pb-8">
+    <div className="page pb-8">
       <PageHeader title="Join a tour" />
       <div className="space-y-3 px-4 md:px-6">
         {tour === undefined ? (

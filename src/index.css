@@ -92,6 +92,9 @@
   margin-inline: auto;
   width: 100%;
   max-width: 720px;
+  @media (min-width: 64rem) {
+    max-width: 1100px;
+  }
 }
 
 /* Pages of cards and lists: use the whole screen on iPads in landscape and laptops (2-3 columns) */
@@ -100,10 +103,7 @@
   width: 100%;
   max-width: 720px;
   @media (min-width: 64rem) {
-    max-width: 1180px;
-  }
-  @media (min-width: 96rem) {
-    max-width: 1400px;
+    max-width: 1760px;
   }
 }
 

@@ -74,7 +74,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
   const heading = 'mb-2 text-[15px] font-semibold text-ink-950'
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:items-start lg:gap-6 lg:space-y-0">
       <div>
         {/* only the cover is shifted right, to leave room for the photo half outside it; the rest stays full width */}
         <div className="relative ml-8">
@@ -135,6 +135,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
       </div>
       </div>
 
+      <div className="min-w-0 space-y-4">
       {!p.can_view ? (
         <EmptyState title="This account is private">Follow {first} or shake hands to see their posts.</EmptyState>
       ) : (
@@ -173,6 +174,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
       )}
       {footer}
       {error && <p role="alert" className="text-sm text-urgent">{error}</p>}
+      </div>
       {editing && <ProfileEdit p={p} onClose={() => setEditing(false)} onSaved={() => (setEditing(false), void who())} />}
       {composing && circle && <Composer circle={circle.id} circleName={circle.name} me={me} onClose={() => setComposing(false)} onPosted={() => void load()} />}
     </div>

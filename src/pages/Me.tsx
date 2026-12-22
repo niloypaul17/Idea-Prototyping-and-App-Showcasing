@@ -53,7 +53,7 @@ export default function Me() {
   const minutes = helps.reduce((sum, p) => sum + p.minutes, 0)
 
   return (
-    <div className="page md:pt-4">
+    <div className="page-wide md:pt-4">
       <PageHeader
         title="Profile"
         action={

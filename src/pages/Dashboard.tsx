@@ -51,7 +51,7 @@ export default function Dashboard() {
   const side = useHuge()
 
   return (
-    <div className={`mx-auto px-4 pt-3 pb-8 md:px-6 md:pt-6 ${side ? 'max-w-[1120px] grid grid-cols-[minmax(0,1fr)_340px] items-start gap-6' : 'max-w-[720px] md:min-h-[calc(100dvh+340px)]'}`}>
+    <div className={`mx-auto px-4 pt-3 pb-8 md:px-6 md:pt-6 ${side ? 'max-w-[1760px] grid grid-cols-[minmax(0,1fr)_clamp(340px,26vw,480px)] items-start gap-6' : 'max-w-[720px] lg:max-w-[1100px] md:min-h-[calc(100dvh+340px)]'}`}>
       <div className={`min-w-0 ${side ? 'md:min-h-[calc(100dvh+340px)]' : ''}`}>
       <header className="mb-1 flex items-center justify-between gap-3">
         <div className="min-w-0">

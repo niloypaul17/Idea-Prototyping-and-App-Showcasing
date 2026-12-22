@@ -111,7 +111,7 @@ export default function Opportunity() {
   ].filter(Boolean)
 
   return (
-    <div className="mx-auto max-w-[720px] px-4 pt-4 pb-8 md:px-6">
+    <div className="page px-4 pt-4 pb-8 md:px-6">
       <div className="mb-3 flex items-center justify-between">
         <button
           onClick={() => navigate(-1)}

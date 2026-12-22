@@ -89,7 +89,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
   if (!fixedKind && params.get('kind') === 'to_let') return <Navigate to="/to-let" replace />
 
   return (
-    <div className="pb-6">
+    <div className="page-wide pb-6">
       <PageHeader
         title={toLet ? 'To-let' : 'Jobs'}
         subtitle={toLet ? 'Rooms and flats to let · free' : 'Jobs and internships · free'}
@@ -238,7 +238,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
         </div>
       </div>
 
-      <div className="mt-3 space-y-2.5 px-4 md:px-6">
+      <div className="mt-3 grid grid-cols-[minmax(0,1fr)] content-start gap-2.5 px-4 md:px-6 lg:grid-cols-2 2xl:grid-cols-3 [&>:not(a)]:col-span-full">
         {error && <Notice>{error}</Notice>}
         {hasDemo && (
           <p className="text-xs leading-5 text-ink-500">

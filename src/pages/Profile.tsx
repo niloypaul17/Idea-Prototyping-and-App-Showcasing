@@ -8,7 +8,7 @@ export default function Profile() {
   const me = useSession().session?.user.id ?? ''
   if (id === me) return <Navigate to="/me" replace />
   return (
-    <div className="mx-auto max-w-[640px] px-4 pb-10 pt-4 md:pt-6">
+    <div className="page-wide px-4 pb-10 pt-4 md:px-6 md:pt-6">
       <ProfileBody id={id} me={me} />
     </div>
   )
