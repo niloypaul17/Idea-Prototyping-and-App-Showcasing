@@ -2,6 +2,7 @@
    Plays even with "reduce motion" on, like the rest of the welcome page (owner's choice, welcome.css). */
 .pw {
   --scene: #0a423e; /* deep green behind the ribbons */
+  --scene-soft: #0f4d48; /* one small step lighter: the soft shapes */
   position: relative;
   min-height: 100dvh;
   overflow-x: clip;
@@ -9,6 +10,7 @@
 }
 html[data-theme='dark'] .pw {
   --scene: #14254a; /* indigo, a step above the dark page */
+  --scene-soft: #1a2e58;
 }
 .ribbon-scene {
   position: absolute;
@@ -16,6 +18,15 @@ html[data-theme='dark'] .pw {
   width: 100%;
   height: 100svh;
   pointer-events: none;
+}
+.ribbon-soft {
+  stroke: var(--scene-soft);
+}
+.ribbon-green {
+  stroke: #a9cdbe;
+}
+.ribbon-gold {
+  stroke: #f2b53a;
 }
 .ribbon-page {
   fill: var(--color-paper);
@@ -36,7 +47,7 @@ html[data-theme='dark'] .pw {
 }
 .pw-sheet {
   position: relative;
-  margin-top: clamp(230px, 43svh, 400px);
+  margin-top: clamp(200px, 36svh, 330px);
   padding: 26px 20px 0;
 }
 

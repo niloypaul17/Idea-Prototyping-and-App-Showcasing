@@ -93,11 +93,11 @@ export function PhoneWelcome({ steps }: { steps: ReactNode }) {
             Sign in
           </Link>
         </nav>
-        <p className="mt-4 text-[13px] leading-5 text-ink-700">For a campus, an office, a neighbourhood or a tour group.</p>
-        <section className="-mx-5 mt-5" aria-label="Features">
+        <div className="mt-6">{steps}</div>
+        {/* below the first screen on purpose: the moving cards made it too busy (owner, 22 Dec) */}
+        <section className="-mx-5 pb-6 pt-12" aria-label="Features">
           <FeatureRing />
         </section>
-        <div className="pb-6 pt-5">{steps}</div>
       </main>
 
       {opening ? (

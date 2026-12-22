@@ -1,8 +1,9 @@
 // The moving ribbons at the top of the welcome and sign-in pages on phones. "Haat milao" = join hands, so there are two
-// bundles of three ribbons, one per person (green from the left, warm from the right):
+// slim ribbons, one per person (green from the left, gold from the right), over one wide soft shape in the background's
+// own colour. Kept to that on purpose: six bright stripes were too much (owner, 22 Dec).
 //   away    off screen, behind the opening
-//   welcome they meet and cross like clasped hands
-//   signin  woven together, side by side
+//   welcome they meet and cross once, like a handshake
+//   signin  side by side
 //   signup  opening upwards
 // The page below is drawn here too, as one shape with a curved top edge, so it bends while it rises.
 // One loop works out the curves and writes them straight to the SVG, so React never re-renders. The last shape is
@@ -12,30 +13,38 @@ import './phone-welcome.css'
 
 export type Pose = 'away' | 'welcome' | 'signin' | 'signup'
 
-const PER_SIDE = 3
-const COUNT = PER_SIDE * 2
+const COUNT = 3 // the soft shape behind, the green ribbon, the gold ribbon
 const MOVE_MS = 1050
 const STAGGER_MS = 65
-const COLOURS = ['#2b8a80', '#e8583b', '#6fb7a6', '#f2b53a', '#c4e4d8', '#f9cfa6'] // green, warm, green, warm...
 
 // One ribbon = a curve: x0 y0, two handles, x1 y1 (x in screen widths, y in heights of the coloured part), then its width
-// in screen widths. Ribbon k is on side k % 2, so the two sides are drawn in turn and weave over and under each other.
+// in screen widths. Gold comes from the right. Which end is the start is chosen so that each end takes the short way to
+// its next place; otherwise a ribbon folds into a stub on the way.
+const turned = ([x0, y0, a, b, c, d, x1, y1, w]: number[]) => [x1, y1, c, d, a, b, x0, y0, w]
 function shape(pose: Pose, k: number): number[] {
-  const side = k % 2
-  const i = Math.floor(k / 2)
+  const side = k === 2 ? 1 : 0
+  const soft = k === 0
   const flip = (x: number) => (side ? 1 - x : x)
   switch (pose) {
     case 'away':
-      return [flip(-1.7), 2.3 - i * 0.3, flip(-1.2), 1.9 - i * 0.3, flip(-0.8), 1.2 - i * 0.3, flip(-0.5), 0.8 - i * 0.3, 0.34]
+      return [flip(-1.7), 1.9, flip(-1.2), 1.6, flip(-0.8), 1.1, flip(-0.5), 0.8, soft ? 0.4 : 0.06]
     case 'welcome':
-      return [flip(-0.15), 1.08 - i * 0.15, flip(0.36), 1.06 - i * 0.14, flip(0.5), 0.16 + i * 0.15, flip(1.15), 0.24 + i * 0.15, 0.1]
-    case 'signin':
-      return [-0.15, 0.2 + k * 0.085, 0.3, 0.02 + k * 0.085, 0.62, 0.42 + k * 0.075, 1.15, 0.1 + k * 0.085, 0.085]
-    case 'signup':
-      return [0.74 + k * 0.1, 1.25, 0.84 + k * 0.08, 0.62, 0.42 + k * 0.1, 0.42, 0.34 + k * 0.13, -0.2, 0.1]
+      return soft
+        ? [flip(-0.3), 1.05, flip(0.3), 1.1, flip(0.55), 0.35, flip(1.3), 0.3, 0.34]
+        : [flip(-0.15), 0.86, flip(0.38), 0.9, flip(0.58), 0.34, flip(1.15), 0.42, 0.042]
+    case 'signin': {
+      if (soft) return [-0.3, 0.5, 0.3, 0.2, 0.65, 0.8, 1.3, 0.38, 0.4]
+      const line = [-0.15, 0.4 + side * 0.085, 0.3, 0.2 + side * 0.085, 0.62, 0.62 + side * 0.085, 1.15, 0.32 + side * 0.085, 0.042]
+      return side ? turned(line) : line
+    }
+    case 'signup': {
+      if (soft) return [0.68, -0.3, 0.62, 0.42, 1.05, 0.62, 0.95, 1.3, 0.42]
+      const line = [0.86 + side * 0.09, 1.25, 0.98 + side * 0.09, 0.62, 0.52 + side * 0.09, 0.45, 0.62 + side * 0.09, -0.2, 0.042]
+      return side ? line : turned(line)
+    }
   }
 }
-const BEND: Record<Pose, number> = { away: 70, welcome: 16, signin: -14, signup: 14 } // px, the page's top edge
+const BEND: Record<Pose, number> = { away: 40, welcome: 10, signin: -10, signup: 10 } // px, the page's top edge
 
 const ease = (t: number) => 1 - (1 - t) ** 3 * (1 + 1.2 * t) // quick start, soft landing
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
@@ -53,7 +62,6 @@ export function RibbonScene({ pose, sheet }: { pose: Pose; sheet: RefObject<HTML
     const target = sheet.current
     if (!el || !target) return
     const bands = [...el.querySelectorAll<SVGPathElement>('[data-band]')]
-    const shades = [...el.querySelectorAll<SVGPathElement>('[data-shade]')]
     const page = el.querySelector<SVGPathElement>('[data-page]')!
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches // the moves still play (owner), the sway does not
 
@@ -82,21 +90,18 @@ export function RibbonScene({ pose, sheet }: { pose: Pose; sheet: RefObject<HTML
       const p = at(t)
       const edge = mix(from.edge, pose === 'away' ? h * 1.12 : top, p)
       // while it moves, the edge also bows, as if pulled up by the ribbons
-      const bend = mix(from.bend, BEND[pose], p) + Math.sin(Math.PI * p) * 26
+      const bend = mix(from.bend, BEND[pose], p) + Math.sin(Math.PI * p) * 14
       const ribbons = goal.map((g, k) => g.map((v, n) => mix(from.ribbons[k][n], v, at(t, k * STAGGER_MS))))
       now = { ribbons, edge, bend }
 
       const tall = Math.max(200, top) // the ribbons' own height unit: steady while the page rises
       ribbons.forEach((r, k) => {
-        const sway = calm ? 0 : Math.sin(t / 1900 + k * 0.7) * 0.022
+        const sway = calm ? 0 : Math.sin(t / 2600 + k * 0.7) * 0.014
         const x = (n: number) => (r[n] * w).toFixed(1)
         const y = (n: number, s = 0) => ((r[n] + s) * tall).toFixed(1)
         const d = `M${x(0)} ${y(1)}C${x(2)} ${y(3, sway)} ${x(4)} ${y(5, -sway)} ${x(6)} ${y(7)}`
-        const wide = r[8] * w
         bands[k].setAttribute('d', d)
-        bands[k].setAttribute('stroke-width', wide.toFixed(1))
-        shades[k].setAttribute('d', d)
-        shades[k].setAttribute('stroke-width', (wide + 9).toFixed(1))
+        bands[k].setAttribute('stroke-width', (r[8] * w).toFixed(1))
       })
       page.setAttribute('d', `M0 ${edge.toFixed(1)}C${w * 0.3} ${(edge - bend).toFixed(1)} ${w * 0.7} ${(edge + bend * 0.6).toFixed(1)} ${w} ${(edge - bend * 0.4).toFixed(1)}V${h + 2}H0Z`)
     }
@@ -109,11 +114,8 @@ export function RibbonScene({ pose, sheet }: { pose: Pose; sheet: RefObject<HTML
 
   return (
     <svg ref={svg} className="ribbon-scene" aria-hidden>
-      {COLOURS.map((c) => (
-        <g key={c} fill="none">
-          <path data-shade="" stroke="#04211e" strokeOpacity="0.28" />
-          <path data-band="" stroke={c} />
-        </g>
+      {['soft', 'green', 'gold'].map((c) => (
+        <path key={c} data-band="" className={`ribbon-${c}`} fill="none" />
       ))}
       <path data-page="" className="ribbon-page" />
     </svg>
