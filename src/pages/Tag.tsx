@@ -26,7 +26,7 @@ export default function Tag() {
       <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 text-sm text-ink-700"><ArrowLeft size={16} aria-hidden /> Home</Link>
       <h1 className="text-[22px] font-semibold text-ink-950">#{tag}</h1>
       {error && <Notice>{error}</Notice>}
-      {rows === null ? <Spinner label="Loading posts" rows={2} /> : rows.length === 0 && !error ? <EmptyState title="No posts yet">Nothing with this hashtag that you can see.</EmptyState> : rows.map((r) => <PostCard key={r.id} post={r} me={session?.user.id ?? ''} onGone={(x) => setRows((l) => (l ?? []).filter((y) => y.id !== x))} />)}
+      {rows === null ? <Spinner label="Loading posts" rows={2} /> : rows.length === 0 && !error ? <EmptyState title="No posts yet">Nothing with this hashtag that you can see.</EmptyState> : <div className="pc-cols space-y-3">{rows.map((r) => <PostCard key={r.id} post={r} me={session?.user.id ?? ''} onGone={(x) => setRows((l) => (l ?? []).filter((y) => y.id !== x))} />)}</div>}
     </div>
   )
 }

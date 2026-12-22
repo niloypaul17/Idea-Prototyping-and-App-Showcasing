@@ -85,7 +85,7 @@ export default function Notifications() {
       ) : shown.length === 0 && active.length === 0 ? (
         <EmptyState title="Nothing here yet">Reactions, requests, chats and news show up here.</EmptyState>
       ) : (
-        <ul className="grid gap-2 lg:grid-cols-2 2xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2 2xl:grid-cols-3">
           {shown.map((n) => {
             const Icon = ICON[n.kind] ?? Bell
             return (

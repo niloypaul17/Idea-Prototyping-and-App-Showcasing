@@ -135,7 +135,7 @@ export default function PostDetail() {
         </span>
       </header>
 
-      <div className="rise-in space-y-4 px-4 pt-1">
+      <div className="rise-in pc-cols space-y-4 px-4 pt-1">
         {post.hidden_at && (
           <Notice tone="caution">
             An admin hid this request after a report. Only you and your partner can still see it.

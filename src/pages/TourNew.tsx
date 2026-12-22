@@ -60,7 +60,7 @@ export default function TourNew() {
     <div className="page pb-8">
       <PageHeader title="Plan a tour" subtitle="Then send the invite link to your friends" />
       <form onSubmit={submit} className="px-4 md:px-6">
-        <Card className="space-y-4 p-4">
+        <Card className="pc-cols space-y-4 p-4">
           <Field label="Name">
             <input
               value={title}

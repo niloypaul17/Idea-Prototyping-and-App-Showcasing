@@ -127,7 +127,7 @@ export default function PostOpportunity() {
           ))}
         </div>
 
-        <Card className="space-y-4 p-4">
+        <Card className="pc-cols space-y-4 p-4">
           <PostTo value={communityId} onChange={setCommunityId} />
           <Field label="Title">
             <input

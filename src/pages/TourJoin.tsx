@@ -51,7 +51,7 @@ export default function TourJoin() {
   return (
     <div className="page pb-8">
       <PageHeader title="Join a tour" />
-      <div className="space-y-3 px-4 md:px-6">
+      <div className="pc-cols space-y-3 px-4 md:px-6">
         {tour === undefined ? (
           <div className="h-24" />
         ) : tour === null ? (

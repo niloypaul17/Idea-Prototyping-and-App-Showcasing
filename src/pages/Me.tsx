@@ -66,7 +66,7 @@ export default function Me() {
           </Link>
         }
       />
-      <div className="rise-in space-y-4 px-4 pb-8">
+      <div className="rise-in space-y-4 px-4 pb-8 md:px-6">
         <ProfileBody id={profile.id} me={profile.id} proof={
         <section>
           <div className="mb-2 flex items-center justify-between">

@@ -93,7 +93,7 @@
   width: 100%;
   max-width: 720px;
   @media (min-width: 64rem) {
-    max-width: 1100px;
+    max-width: 1760px;
   }
 }
 
@@ -104,6 +104,19 @@
   max-width: 720px;
   @media (min-width: 64rem) {
     max-width: 1760px;
+  }
+}
+
+/* PCs: stacked cards sit side by side; a lone card still fills the row */
+@utility pc-cols {
+  @media (min-width: 64rem) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+    align-items: start;
+    gap: 1rem;
+    & > * {
+      margin-block: 0 !important;
+    }
   }
 }
 

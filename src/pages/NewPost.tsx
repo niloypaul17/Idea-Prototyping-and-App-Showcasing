@@ -179,7 +179,7 @@ export default function NewPost() {
         subtitle={`In ${circle?.name ?? 'your community'} · asking is always free`}
       />
 
-      <div className="rise-in space-y-4 px-4 pb-8">
+      <div className="rise-in pc-cols space-y-4 px-4 pb-8">
         {/* Quick scan moved here from the top bar (owner, 6 Dec): the other side of asking is helping */}
         <Link
           to="/scan"
@@ -258,7 +258,7 @@ export default function NewPost() {
 
         {/* Step 2: check and edit the card */}
         {card && (
-          <Card className="space-y-4 p-4">
+          <Card className="pc-cols space-y-4 p-4">
             <div className="flex items-center justify-between">
               <p className="text-[15px] font-medium text-ink-950">Check your request</p>
               {aiNote && <span className="tabular-nums text-[12px] text-ink-500">{aiNote}</span>}

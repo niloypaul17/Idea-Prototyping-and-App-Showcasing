@@ -107,7 +107,7 @@ export default function Dashboard() {
 
       {/* big PC windows: quick buttons and the streak stay in view beside the feed */}
       {side && (
-        <aside aria-label="Shortcuts" className="sticky top-6 space-y-4">
+        <aside aria-label="Shortcuts" className="sticky top-20 space-y-4">
           <nav aria-label="Quick actions" className="grid grid-cols-2 gap-2">
             {QUICK.map(({ to, label, icon: Icon }) => (
               <Link key={to} to={to} className="glass-lite flex h-12 items-center gap-2.5 rounded-[12px] px-3 text-[13px] font-medium text-ink-950 active:scale-[0.97]">

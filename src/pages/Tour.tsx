@@ -224,7 +224,7 @@ export default function Tour() {
           </button>
           <button
             type="button"
-            className={`chat-head-btn hidden! md:flex! ${panel === 'people' ? 'is-on' : ''}`}
+            className={`chat-head-btn max-md:hidden! ${panel === 'people' ? 'is-on' : ''}`}
             aria-label="Members"
             title="Members, leave and delete"
             onClick={() => open(panel === 'people' ? null : 'people')}

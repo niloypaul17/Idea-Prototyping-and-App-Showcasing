@@ -46,7 +46,7 @@ export default function People() {
       {error && <p role="alert" className="mt-2 text-sm text-urgent">{error}</p>}
 
       {found !== null && (
-        <ul className="mt-4 grid gap-2 lg:grid-cols-2 2xl:grid-cols-3 [&>:only-child]:col-span-full" aria-label="Search results">
+        <ul className="mt-4 grid grid-cols-1 gap-2 lg:grid-cols-2 2xl:grid-cols-3 [&>:only-child]:col-span-full" aria-label="Search results">
           {found.length === 0 && <li><EmptyState title="Nobody found">Try the start of a first or last name.</EmptyState></li>}
           {found.map((p) => (
             <li key={p.id}>
@@ -68,7 +68,7 @@ export default function People() {
       {reqs.length > 0 && (
         <section className="mt-6" aria-label="Requests">
           <h2 className="text-[17px] font-semibold text-ink-950">Requests</h2>
-          <ul className="mt-2 grid gap-2 lg:grid-cols-2 2xl:grid-cols-3">
+          <ul className="mt-2 grid grid-cols-1 gap-2 lg:grid-cols-2 2xl:grid-cols-3">
             {reqs.map((r) => (
               <li key={r.kind + r.user_id}>
                 <Card className="flex items-center gap-3 p-3">
