@@ -73,7 +73,10 @@ begin
   -- what each person may read (row level security)
   perform set_config('request.jwt.claims', json_build_object('sub', rafi)::text, true);
   perform set_config('role', 'authenticated', true);
-  assert (select count(*) from public.tour_keys) = 1, 'Rafi sees only his own locked key';
+  -- (the demo account also has real chats, so: one key here, and never a key of someone else's device)
+  assert (select count(*) from public.tour_keys where tour_id = t1) = 1, 'Rafi sees one locked key of this tour';
+  assert not exists (select 1 from public.tour_keys k where not exists
+    (select 1 from public.device_keys d where d.id = k.device_id and d.user_id = rafi)), 'Rafi sees only keys locked for Rafi''s own devices';
   assert (select count(*) from public.device_keys where id in (d_mitu, d_rafi, d_arif)) = 2,
     'Rafi sees device keys of tour mates, not of strangers';
   perform set_config('role', 'postgres', true);
