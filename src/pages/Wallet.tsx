@@ -8,6 +8,7 @@ import { Card, EmptyState, PageHeader, Spinner } from '../components/ui'
 import { StreakCard, StreakHistoryCard } from '../components/StreakCard'
 import { BadgeRow, KudosBoard, KudosCards, TrustCard, useKudos, useTrust } from '../components/KudosParts'
 import type { LedgerRow } from '../types'
+import { t } from '../lib/i18n'
 
 const KIND_LABEL: Record<LedgerRow['kind'], string> = {
   welcome: 'Welcome',
@@ -40,20 +41,20 @@ export default function Wallet() {
 
   return (
     <div className="page-wide md:pt-4">
-      <PageHeader title="Shabash points" subtitle="Thanks, trust and streaks. Never money." />
+      <PageHeader title={t('Shabash points')} subtitle={t('Thanks, trust and streaks. Never money.')} />
       <div className="rise-in space-y-4 px-4 pb-8">
         <Card className="p-5">
-          <p className="text-sm text-ink-500">Your Shabash points</p>
+          <p className="text-sm text-ink-500">{t('Your Shabash points')}</p>
           <p className="mt-1 text-[44px] font-medium leading-none tabular-nums text-ink-950">{profile?.credits ?? 0}</p>
           <p className="mt-3 text-sm leading-5 text-ink-500">
-            You earn them by helping, and nothing is ever spent. Asking is always free.
+            {t('You earn them by helping, and nothing is ever spent. Asking is always free.')}
           </p>
         </Card>
 
         <TrustCard progress={trust} />
 
         <Card className="space-y-3 p-4">
-          <p className="text-[15px] font-medium text-ink-950">Thank-you cards</p>
+          <p className="text-[15px] font-medium text-ink-950">{t('Thank-you cards')}</p>
           <KudosCards data={kudos} />
           <BadgeRow
             helps={profile?.helps_given ?? 0}
@@ -64,7 +65,7 @@ export default function Wallet() {
         </Card>
 
         <Card className="space-y-2 p-4">
-          <p className="text-[15px] font-medium text-ink-950">Most thanked this week{circle ? ` in ${circle.name}` : ''}</p>
+          <p className="text-[15px] font-medium text-ink-950">{t('Most thanked this week')}{circle ? t(' in {name}', { name: circle.name }) : ''}</p>
           <KudosBoard circleId={circle?.id} />
         </Card>
 
@@ -72,11 +73,11 @@ export default function Wallet() {
         <StreakHistoryCard />
 
         <section>
-          <p className="mb-2 text-[13px] font-medium text-ink-700">What you earned</p>
+          <p className="mb-2 text-[13px] font-medium text-ink-700">{t('What you earned')}</p>
           {rows === null ? (
             <Spinner />
           ) : rows.length === 0 ? (
-            <EmptyState title="Nothing yet" />
+            <EmptyState title={t('Nothing yet')} />
           ) : (
             <Card className="divide-y divide-ink-900/8">
               {rows.map((r) => (
@@ -86,10 +87,10 @@ export default function Wallet() {
                     <p className="truncate text-xs text-ink-500">
                       {r.post_id ? (
                         <Link to={`/post/${r.post_id}`} className="hover:underline">
-                          {r.note}
+                          {t(r.note)}
                         </Link>
                       ) : (
-                        r.note
+                        t(r.note)
                       )}{' '}
                       · {timeAgo(r.created_at)}
                     </p>

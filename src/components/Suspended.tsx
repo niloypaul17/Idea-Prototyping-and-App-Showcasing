@@ -11,6 +11,7 @@ import { LogoAssemble } from './LogoAssemble'
 import { Backdrop } from './Backdrop'
 import { Button, Card, Notice } from './ui'
 import { fieldInput } from './form'
+import { t } from '../lib/i18n'
 
 interface Appeal {
   id: string
@@ -61,21 +62,21 @@ export function Suspended() {
           <LogoAssemble size={56} bare />
         </div>
         <h1 className="mt-4 text-center text-[22px] font-semibold leading-7 tracking-tight text-ink-950">
-          Your account is deactivated
+          {t('Your account is deactivated')}
         </h1>
         <p className="mt-2 text-center text-[15px] leading-6 text-ink-700">
-          Haatmilao's admins paused it to keep the people in your communities safe.
+          {t('Haatmilao\'s admins paused it to keep the people in your communities safe.')}
         </p>
         {reason && (
-          <p className="mt-3 rounded-[12px] bg-ink-100/60 px-3 py-2.5 text-sm leading-5 text-ink-900">Reason: {reason}</p>
+          <p className="mt-3 rounded-[12px] bg-ink-100/60 px-3 py-2.5 text-sm leading-5 text-ink-900">{t('Reason:')} {reason}</p>
         )}
 
         <label className="mt-5 block">
-          <span className="mb-1.5 block text-[13px] font-medium text-ink-700">Write to the admins</span>
+          <span className="mb-1.5 block text-[13px] font-medium text-ink-700">{t('Write to the admins')}</span>
           <textarea
             className={`${fieldInput} h-28 resize-none py-2.5`}
             maxLength={500}
-            placeholder="Explain what happened. Be short and polite."
+            placeholder={t('Explain what happened. Be short and polite.')}
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
@@ -83,7 +84,7 @@ export function Suspended() {
         </label>
         {error && <Notice>{error}</Notice>}
         <Button className="mt-2 w-full" busy={busy} disabled={text.trim().length < 1} onClick={() => void send()}>
-          <Send size={16} strokeWidth={1.8} /> Send message
+          <Send size={16} strokeWidth={1.8} /> {t('Send message')}
         </Button>
 
         {appeals.length > 0 && (
@@ -93,7 +94,7 @@ export function Suspended() {
                 <p className="text-sm leading-5 text-ink-900">{a.message}</p>
                 <p className="mt-1 flex items-center gap-1 text-xs text-ink-500">
                   {a.status === 'read' && <CheckCircle2 size={12} strokeWidth={2} className="text-accent-strong" aria-hidden />}
-                  {a.status === 'read' ? 'Read by an admin' : 'Sent'} · {timeAgo(a.created_at)}
+                  {a.status === 'read' ? t('Read by an admin') : t('Sent')} · {timeAgo(a.created_at)}
                 </p>
               </li>
             ))}
@@ -101,7 +102,7 @@ export function Suspended() {
         )}
 
         <p className="mt-4 text-center text-xs leading-4 text-ink-500">
-          You can also email <a className="underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+          {t('You can also email')} <a className="underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
         </p>
         <Button
           kind="secondary"
@@ -112,7 +113,7 @@ export function Suspended() {
             })
           }
         >
-          <LogOut size={17} strokeWidth={1.75} /> Sign out
+          <LogOut size={17} strokeWidth={1.75} /> {t('Sign out')}
         </Button>
       </Card>
     </div>

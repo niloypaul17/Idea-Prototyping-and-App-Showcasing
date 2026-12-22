@@ -21,6 +21,7 @@ import {
 } from '../lib/gameHub'
 import { FileDrop } from '../components/FileDrop'
 import { Button, Card, Field, Notice, PageHeader, Spinner, inputClass } from '../components/ui'
+import { t as tr } from '../lib/i18n'
 
 const ctype = (f: File, fallback: string) => f.type || fallback
 
@@ -136,42 +137,41 @@ export default function ArcadeUpload() {
   if (!ready) return <Spinner />
   return (
     <div className="page pb-10">
-      <PageHeader title={old ? 'Edit your game' : 'Upload a game'} subtitle="Free for everyone. An admin checks it before it goes live." />
+      <PageHeader title={old ? tr('Edit your game') : tr('Upload a game')} subtitle={tr('Free for everyone. An admin checks it before it goes live.')} />
       <form onSubmit={submit} className="pc-cols space-y-4 px-4">
         <Notice tone="info">
-          Only upload games you made. Browser games are one .html file and run in a locked sandbox. Downloads are .zip or .apk up to
-          45 MB, or a link to itch.io, GitHub or Google Drive. Viruses or hacking tools mean a permanent ban.
+          {tr('Only upload games you made. Browser games are one .html file and run in a locked sandbox. Downloads are .zip or .apk up to 45 MB, or a link to itch.io, GitHub or Google Drive. Viruses or hacking tools mean a permanent ban.')}
         </Notice>
         <Card className="space-y-3 p-4">
-          <Field label="Title"><input className={inputClass} required minLength={3} maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
-          <Field label="One line about it"><input className={inputClass} maxLength={120} value={tagline} onChange={(e) => setTagline(e.target.value)} /></Field>
-          <Field label="Description" hint="Plain text. Links only to well-known sites."><textarea className={inputClass} rows={6} maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
+          <Field label={tr('Title')}><input className={inputClass} required minLength={3} maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
+          <Field label={tr('One line about it')}><input className={inputClass} maxLength={120} value={tagline} onChange={(e) => setTagline(e.target.value)} /></Field>
+          <Field label={tr('Description')} hint={tr('Plain text. Links only to well-known sites.')}><textarea className={inputClass} rows={6} maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
           <PostTo value={communityId} onChange={setCommunityId} />
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Type">
+            <Field label={tr('Type')}>
               <select className={inputClass} value={genre} onChange={(e) => setGenre(e.target.value)}>
                 {GENRES.map((x) => <option key={x} value={x}>{x}</option>)}
               </select>
             </Field>
-            <Field label="Version"><input className={inputClass} maxLength={20} value={version} onChange={(e) => setVersion(e.target.value)} /></Field>
+            <Field label={tr('Version')}><input className={inputClass} maxLength={20} value={version} onChange={(e) => setVersion(e.target.value)} /></Field>
           </div>
-          <Field label="Tags" hint="Up to 5, separated by commas"><input className={inputClass} value={tags} onChange={(e) => setTags(e.target.value)} /></Field>
+          <Field label={tr('Tags')} hint={tr('Up to 5, separated by commas')}><input className={inputClass} value={tags} onChange={(e) => setTags(e.target.value)} /></Field>
         </Card>
 
         <Card className="space-y-3 p-4">
-          <p className="text-[15px] font-medium text-ink-950">Where can people play it?</p>
+          <p className="text-[15px] font-medium text-ink-950">{tr('Where can people play it?')}</p>
           <div className="grid grid-cols-2 gap-2">
             {PLATFORMS.map((p) => (
               <label key={p.id} className="flex items-center gap-2 rounded-[10px] bg-ink-100/60 px-3 py-2 text-sm">
-                <input type="checkbox" checked={platforms.includes(p.id)} onChange={() => toggle(p.id)} /> {p.label}
+                <input type="checkbox" checked={platforms.includes(p.id)} onChange={() => toggle(p.id)} /> {tr(p.label)}
               </label>
             ))}
           </div>
           {wantsWeb && (
             <FileDrop
               kind="html"
-              label="Your browser game"
-              hint="One .html file, up to 6 MB (put pictures and sounds inside it)"
+              label={tr('Your browser game')}
+              hint={tr('One .html file, up to 6 MB (put pictures and sounds inside it)')}
               accept=".html,.htm,text/html"
               files={html ? [html] : []}
               onChange={(f) => setHtml(f[0] ?? null)}
@@ -182,26 +182,26 @@ export default function ArcadeUpload() {
             <>
               <FileDrop
                 kind="archive"
-                label="Your download"
-                hint=".zip or .apk, up to 45 MB"
+                label={tr('Your download')}
+                hint={tr('.zip or .apk, up to 45 MB')}
                 accept=".zip,.apk"
                 files={dl ? [dl] : []}
                 onChange={(f) => setDl(f[0] ?? null)}
                 existing={old?.dl_name ?? (old?.dl_file ? 'download' : undefined)}
               />
-              <Field label="Or a download link" hint="itch.io, GitHub, Google Drive, an app store, Dropbox, MediaFire or Game Jolt">
-                <input className={inputClass} type="url" placeholder="https://" value={external} onChange={(e) => setExternal(e.target.value)} />
+              <Field label={tr('Or a download link')} hint={tr('itch.io, GitHub, Google Drive, an app store, Dropbox, MediaFire or Game Jolt')}>
+                <input className={inputClass} type="url" placeholder={tr('https://')} value={external} onChange={(e) => setExternal(e.target.value)} />
               </Field>
             </>
           )}
         </Card>
 
         <Card className="space-y-3 p-4">
-          <p className="text-[15px] font-medium text-ink-950">Your game page</p>
+          <p className="text-[15px] font-medium text-ink-950">{tr('Your game page')}</p>
           <FileDrop
             kind="image"
-            label="Cover picture"
-            hint="A wide JPG, PNG or WebP, up to 2 MB. It's the banner on your page."
+            label={tr('Cover picture')}
+            hint={tr('A wide JPG, PNG or WebP, up to 2 MB. It\'s the banner on your page.')}
             accept="image/jpeg,image/png,image/webp"
             files={cover ? [cover] : []}
             onChange={(f) => setCover(f[0] ?? null)}
@@ -209,8 +209,8 @@ export default function ArcadeUpload() {
           />
           <FileDrop
             kind="image"
-            label="Screenshots"
-            hint="Up to 6 pictures, 2 MB each"
+            label={tr('Screenshots')}
+            hint={tr('Up to 6 pictures, 2 MB each')}
             accept="image/jpeg,image/png,image/webp"
             multiple
             max={6}
@@ -219,20 +219,20 @@ export default function ArcadeUpload() {
             existing={old?.shots.length ? `${old.shots.length} screenshots` : undefined}
           />
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Page colour"><input type="color" className="h-11 w-full" value={bg} onChange={(e) => setBg(e.target.value)} /></Field>
-            <Field label="Button colour"><input type="color" className="h-11 w-full" value={accent} onChange={(e) => setAccent(e.target.value)} /></Field>
+            <Field label={tr('Page colour')}><input type="color" className="h-11 w-full" value={bg} onChange={(e) => setBg(e.target.value)} /></Field>
+            <Field label={tr('Button colour')}><input type="color" className="h-11 w-full" value={accent} onChange={(e) => setAccent(e.target.value)} /></Field>
           </div>
           <div className="rounded-[12px] p-4" style={{ background: th.bg, color: th.fg }}>
-            <p className="font-bold">{title || 'Your game'}</p>
-            <p className="mb-3 text-sm opacity-80">{tagline || 'How your page will look'}</p>
-            <span className="inline-block rounded-[10px] px-4 py-2 text-sm font-semibold" style={{ background: th.accent, color: th.onAccent }}>Play</span>
+            <p className="font-bold">{title || tr('Your game')}</p>
+            <p className="mb-3 text-sm opacity-80">{tagline || tr('How your page will look')}</p>
+            <span className="inline-block rounded-[10px] px-4 py-2 text-sm font-semibold" style={{ background: th.accent, color: th.onAccent }}>{tr('Play')}</span>
           </div>
         </Card>
 
         {error && <Notice tone="caution">{error}</Notice>}
         <div className="flex gap-3">
-          <Button type="submit" busy={busy} className="flex-1">{old ? 'Save and send for review' : 'Send for review'}</Button>
-          <Link to="/games" className="flex h-11 items-center px-4 text-sm underline">Cancel</Link>
+          <Button type="submit" busy={busy} className="flex-1">{old ? tr('Save and send for review') : tr('Send for review')}</Button>
+          <Link to="/games" className="flex h-11 items-center px-4 text-sm underline">{tr('Cancel')}</Link>
         </div>
       </form>
     </div>

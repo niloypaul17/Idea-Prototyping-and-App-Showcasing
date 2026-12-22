@@ -33,6 +33,7 @@ import {
 } from '../lib/opportunities'
 import { EmptyState, Notice, PageHeader, Spinner } from '../components/ui'
 import './opportunities.css'
+import { t } from '../lib/i18n'
 
 const KIND_ICON = { job: BriefcaseBusiness, internship: GraduationCap, to_let: HomeIcon }
 const RENTS = [5000, 8000, 10000, 15000, 25000]
@@ -92,11 +93,11 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
   return (
     <div className="page-wide pb-6">
       <PageHeader
-        title={toLet ? 'To-let' : 'Jobs'}
-        subtitle={toLet ? 'Rooms and flats to let · free' : 'Jobs and internships · free'}
+        title={toLet ? t('To-let') : t('Jobs')}
+        subtitle={toLet ? t('Rooms and flats to let · free') : t('Jobs and internships · free')}
         action={
           <Link to={toLet ? '/opportunities/new?kind=to_let' : '/opportunities/new'} className="btn-glass h-10! px-3! text-sm!">
-            <Plus size={16} strokeWidth={1.75} /> Post
+            <Plus size={16} strokeWidth={1.75} /> {t('Post')}
           </Link>
         }
       />
@@ -108,7 +109,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
       {!toLet && (
         <div className="px-4 md:px-6">
           <GlassTabs
-            aria-label="Kind"
+            aria-label={t('Kind')}
             size="lg"
             value={kind}
             onValueChange={(k) => setParams({ kind: k }, { replace: true })}
@@ -123,13 +124,13 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
       )}
 
       {featured.length > 0 && (
-        <section aria-label="Featured" className="mt-4">
+        <section aria-label={t('Featured')} className="mt-4">
           <div className="opp-flow px-4 md:px-6">
             {featured.map((l) => (
               <Link key={l.id} to={listingPath(l)} className="opp-feature">
                 <span className="flex items-center gap-1.5 text-xs font-medium text-white/85">
-                  <Pin size={13} strokeWidth={2} aria-hidden /> Featured
-                  {l.is_demo && <span className="opp-demo-dark">Demo</span>}
+                  <Pin size={13} strokeWidth={2} aria-hidden /> {t('Featured')}
+                  {l.is_demo && <span className="opp-demo-dark">{t('Demo')}</span>}
                 </span>
                 <span className="mt-auto block text-lg leading-6 font-semibold text-white">
                   {l.title}
@@ -154,9 +155,9 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
-              kind === 'to_let' ? 'Search area or title' : 'Search title, organisation or area'
+              kind === 'to_let' ? t('Search area or title') : t('Search title, organisation or area')
             }
-            aria-label="Search"
+            aria-label={t('Search')}
             className="min-w-0 flex-1 bg-transparent text-[15px] text-ink-950 placeholder:text-ink-500 focus:outline-none"
           />
         </label>
@@ -167,12 +168,12 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
                 value={maxRent}
                 onChange={(e) => setMaxRent(e.target.value ? Number(e.target.value) : '')}
                 className={selectClass}
-                aria-label="Highest rent"
+                aria-label={t('Highest rent')}
               >
-                <option value="">Any rent</option>
+                <option value="">{t('Any rent')}</option>
                 {RENTS.map((r) => (
                   <option key={r} value={r}>
-                    Up to ৳{r.toLocaleString('en-IN')}
+                    {t('Up to ৳')}{r.toLocaleString('en-IN')}
                   </option>
                 ))}
               </select>
@@ -180,14 +181,14 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
                 value={forWhom}
                 onChange={(e) => setForWhom(e.target.value as ForWhom | '')}
                 className={selectClass}
-                aria-label="For whom"
+                aria-label={t('For whom')}
               >
-                <option value="">For anyone</option>
+                <option value="">{t('For anyone')}</option>
                 {Object.entries(FOR_WHOM)
                   .filter(([k]) => k !== 'anyone')
                   .map(([k, v]) => (
                     <option key={k} value={k}>
-                      For {v.toLowerCase()}
+                      {t('For')} {v.toLowerCase()}
                     </option>
                   ))}
               </select>
@@ -198,9 +199,9 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
                 value={field}
                 onChange={(e) => setField(e.target.value as Field | '')}
                 className={selectClass}
-                aria-label="Field"
+                aria-label={t('Field')}
               >
-                <option value="">All fields</option>
+                <option value="">{t('All fields')}</option>
                 {Object.entries(FIELDS).map(([k, v]) => (
                   <option key={k} value={k}>
                     {v}
@@ -211,9 +212,9 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
                 value={workMode}
                 onChange={(e) => setWorkMode(e.target.value as WorkMode | '')}
                 className={selectClass}
-                aria-label="Where you work"
+                aria-label={t('Where you work')}
               >
-                <option value="">On-site or remote</option>
+                <option value="">{t('On-site or remote')}</option>
                 {Object.entries(WORK_MODES).map(([k, v]) => (
                   <option key={k} value={k}>
                     {v}
@@ -227,7 +228,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
                   paidOnly ? 'bg-accent text-on-accent' : 'hairline bg-surface/80 text-ink-900'
                 }`}
               >
-                Paid only
+                {t('Paid only')}
               </button>
             </>
           )}
@@ -238,15 +239,14 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
         {error && <Notice>{error}</Notice>}
         {hasDemo && (
           <p className="text-xs leading-5 text-ink-500">
-            Listings marked <span className="opp-demo">Demo</span> are examples with made-up
-            organisations, to show how it works. Real ones appear as members post them.
+            {t('Listings marked')} <span className="opp-demo">{t('Demo')}</span> {t('are examples with made-up organisations, to show how it works. Real ones appear as members post them.')}
           </p>
         )}
         {all === null ? (
           <Spinner />
         ) : list.length === 0 ? (
-          <EmptyState title="Nothing matches yet">
-            Try fewer filters, or post one yourself. It’s free.
+          <EmptyState title={t('Nothing matches yet')}>
+            {t('Try fewer filters, or post one yourself. It’s free.')}
           </EmptyState>
         ) : (
           list.map((l) => <ListingRow key={l.id} l={l} />)
@@ -283,7 +283,7 @@ function ListingRow({ l }: { l: Listing }) {
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2 text-xs text-ink-500">
           <span className="truncate">{l.org}</span>
-          {l.is_demo && <span className="opp-demo">Demo</span>}
+          {l.is_demo && <span className="opp-demo">{t('Demo')}</span>}
           <CommunityTag id={l.circle_id} />
         </span>
         <span className="mt-0.5 block text-[15px] leading-5 font-medium text-ink-950">

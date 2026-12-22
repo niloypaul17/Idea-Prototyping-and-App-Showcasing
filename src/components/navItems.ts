@@ -1,4 +1,5 @@
 import {
+  Bot,
   Building2,
   BriefcaseBusiness,
   Gamepad2,
@@ -8,14 +9,15 @@ import {
   House,
   Info,
   Mountain,
-  Search,
+  PenLine,
+  ScanLine,
   Settings as SettingsIcon,
   ShieldCheck,
   User,
   Wallet,
 } from 'lucide-react'
 
-export type NavRow = { to: string; label: string; icon: typeof House }
+export type NavRow = { to: string; label: string; icon: typeof House; sec?: string } // sec: the section's colour class (index.css)
 export type NavGroup = { title?: string; rows: NavRow[] }
 
 // One list for the laptop sidebar and the phone's slide-in side bar, so they never drift apart.
@@ -24,22 +26,40 @@ export type NavGroup = { title?: string; rows: NavRow[] }
 export const TO_LET = '/to-let'
 
 export const MAIN_ROWS: NavRow[] = [
-  { to: '/', label: 'Home', icon: House },
-  { to: '/nearby', label: 'Help', icon: HeartHandshake },
-  { to: '/games', label: 'Games', icon: Gamepad2 },
-  { to: '/tours', label: 'Tours', icon: Mountain },
-  { to: '/opportunities', label: 'Jobs', icon: BriefcaseBusiness },
+  { to: '/', label: 'Home', icon: House, sec: 'sec-home' },
+  { to: '/nearby', label: 'Help', icon: HeartHandshake, sec: 'sec-help' },
+  { to: '/games', label: 'Games', icon: Gamepad2, sec: 'sec-games' },
+  { to: '/tours', label: 'Tours', icon: Mountain, sec: 'sec-events' },
+  { to: '/opportunities', label: 'Jobs', icon: BriefcaseBusiness, sec: 'sec-jobs' },
 ]
 
 // not in the phone's bottom bar (it lives in More); the laptop sidebar lists it after Jobs
-export const TO_LET_ROW: NavRow = { to: TO_LET, label: 'To-let', icon: Building2 }
+export const TO_LET_ROW: NavRow = { to: TO_LET, label: 'To-let', icon: Building2, sec: 'sec-tolet' }
+
+// The parts of the app, shown as marigold badges on the welcome page and on Home. The AI opens a panel, not a page.
+export const PARTS: NavRow[] = [
+  ...MAIN_ROWS.slice(1),
+  TO_LET_ROW,
+  { to: '#ai', label: 'AI', icon: Bot, sec: 'sec-ai' },
+  { to: '/wallet', label: 'Points', icon: Wallet, sec: 'sec-points' },
+]
+
+// Things to make or do, in one list for the Create menu (left bar, phone side bar), Home and the search box
+export const ACTIONS: NavRow[] = [
+  { to: '/new', label: 'Ask for help', icon: HeartHandshake, sec: 'sec-help' },
+  { to: '/?post=1', label: 'New post', icon: PenLine, sec: 'sec-home' },
+  { to: '/tours/new', label: 'Plan a tour', icon: Mountain, sec: 'sec-events' },
+  { to: '/games/new', label: 'Add a game', icon: Gamepad2, sec: 'sec-games' },
+  { to: '/opportunities/new', label: 'Post a job', icon: BriefcaseBusiness, sec: 'sec-jobs' },
+  { to: '/opportunities/new?kind=to_let', label: 'Post a to-let', icon: Building2, sec: 'sec-tolet' },
+  { to: '/scan', label: 'Scan a code', icon: ScanLine, sec: 'sec-ai' },
+]
 
 export const MORE_GROUPS: NavGroup[] = [
   {
     title: 'You',
     rows: [
       { to: '/notifications', label: 'Notifications', icon: Bell },
-      { to: '/people', label: 'People', icon: Search },
       { to: '/me', label: 'Profile', icon: User },
       { to: '/wallet', label: 'Points', icon: Wallet },
       { to: '/history', label: 'History', icon: History },

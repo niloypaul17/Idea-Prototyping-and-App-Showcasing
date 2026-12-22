@@ -20,6 +20,7 @@ import { MyRelays } from '../components/MyRelays'
 import { RouteTwins } from '../components/RouteTwins'
 import { WayStats } from '../components/WayStats'
 import type { LatLng, Post, Trip } from '../types'
+import { t as tr } from '../lib/i18n'
 
 const MODES = [
   { key: 'walk', label: 'Walk', icon: Footprints },
@@ -87,17 +88,17 @@ export default function MyWay() {
   return (
     <div className="page-wide md:pt-4">
       <PageHeader
-        title="My way"
+        title={tr('My way')}
         subtitle={
           trip
-            ? `To ${trip.to_label || 'your stop'} · leaves ${clock(trip.leaves_at)}`
-            : 'Help on the trip you are already making'
+            ? tr('To {v1} · leaves {v2}', { v1: trip.to_label || 'your stop', v2: clock(trip.leaves_at) })
+            : tr('Help on the trip you are already making')
         }
         action={
           trip && (
             <Button kind="quiet" className="h-10 px-3 text-sm" onClick={endTrip}>
               <X size={16} strokeWidth={1.5} />
-              End
+              {tr('End')}
             </Button>
           )
         }
@@ -130,13 +131,13 @@ export default function MyWay() {
           </section>
           <section className="space-y-2 px-4 pt-4">
             <p className="text-[13px] font-medium text-ink-700">
-              Requests within 600 m of your route
+              {tr('Requests within 600 m of your route')}
             </p>
             {along === null ? (
-              <Spinner label="Checking your route" />
+              <Spinner label={tr('Checking your route')} />
             ) : along.length === 0 ? (
-              <EmptyState title="Nothing on your way yet">
-                New requests along this route will show up here.
+              <EmptyState title={tr('Nothing on your way yet')}>
+                {tr('New requests along this route will show up here.')}
               </EmptyState>
             ) : (
               along.map(({ post, eta }) => (
@@ -176,9 +177,9 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
     try {
       const r = await searchPlace(query)
       setResults(r)
-      if (!r.length) setError('No place found. Tap the map instead.')
+      if (!r.length) setError(tr('No place found. Tap the map instead.'))
     } catch {
-      setError('Search is unavailable. Tap the map instead.')
+      setError(tr('Search is unavailable. Tap the map instead.'))
     }
   }
 
@@ -206,17 +207,17 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
     <div className="rise-in space-y-4 px-4 pb-8">
       <Card className="space-y-4 p-4">
         <p className="text-sm text-ink-700">
-          From <span className="font-medium text-ink-950">{from?.label ?? 'finding you…'}</span>
+          {tr('From')} <span className="font-medium text-ink-950">{from?.label ?? tr('finding you…')}</span>
         </p>
         <form onSubmit={search} className="flex gap-2">
           <input
             className={inputClass}
-            placeholder="Where are you going? e.g. Banani 11"
+            placeholder={tr('Where are you going? e.g. Banani 11')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="Destination"
+            aria-label={tr('Destination')}
           />
-          <Button kind="secondary" type="submit" className="w-12 shrink-0 px-0" aria-label="Search">
+          <Button kind="secondary" type="submit" className="w-12 shrink-0 px-0" aria-label={tr('Search')}>
             <Search size={18} strokeWidth={1.5} />
           </Button>
         </form>
@@ -231,7 +232,7 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
                     setResults([])
                   }}
                 >
-                  {r.label}
+                  {tr(r.label)}
                 </button>
               </li>
             ))}
@@ -254,11 +255,11 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
         )}
         {to && (
           <p className="text-sm text-ink-700">
-            To <span className="font-medium text-ink-950">{to.label}</span>
+            {tr('To')} <span className="font-medium text-ink-950">{tr(to.label)}</span>
           </p>
         )}
 
-        <Field label="How">
+        <Field label={tr('How')}>
           <div className="grid grid-cols-4 gap-1 rounded-[10px] bg-ink-100 p-1">
             {MODES.map(({ key, label, icon: Icon }) => (
               <button
@@ -268,12 +269,12 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
                 className={`flex h-14 flex-col items-center justify-center gap-1 rounded-[6px] text-[12px] font-medium ${mode === key ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
               >
                 <Icon size={18} strokeWidth={1.5} />
-                {label}
+                {tr(label)}
               </button>
             ))}
           </div>
         </Field>
-        <Field label="Leaving">
+        <Field label={tr('Leaving')}>
           <div className="grid grid-cols-4 gap-1 rounded-[10px] bg-ink-100 p-1">
             {LEAVES.map((m) => (
               <button
@@ -282,16 +283,16 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
                 onClick={() => setLeaves(m)}
                 className={`h-9 rounded-[6px] text-[13px] font-medium ${leaves === m ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
               >
-                {m === 0 ? 'Now' : `${m} min`}
+                {m === 0 ? tr('Now') : tr('{m} min', { m })}
               </button>
             ))}
           </div>
         </Field>
         <label className="flex items-center justify-between gap-3 text-sm text-ink-700">
           <span>
-            I take this route every day
+            {tr('I take this route every day')}
             <span className="block text-xs text-ink-500">
-              Saved as a regular route for Route Twins
+              {tr('Saved as a regular route for Route Twins')}
             </span>
           </span>
           <input
@@ -303,11 +304,11 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
         </label>
         {error && <Notice tone="caution">{error}</Notice>}
         <Button className="w-full" disabled={!to || !from} busy={busy} onClick={save}>
-          Show requests on my way
+          {tr('Show requests on my way')}
         </Button>
       </Card>
       <p className="px-1 text-xs leading-5 text-ink-500">
-        Your route is private. Others only see that someone will pass, and when.
+        {tr('Your route is private. Others only see that someone will pass, and when.')}
       </p>
     </div>
   )

@@ -23,6 +23,7 @@ import {
   Tabs,
   type AdminReport,
 } from '../components/adminParts'
+import { t as tr } from '../lib/i18n'
 
 type Tab = 'overview' | 'inbox' | 'people' | 'communities' | 'reports' | 'games' | 'uploads'
 const TABS: Tab[] = ['overview', 'inbox', 'people', 'communities', 'reports', 'games', 'uploads']
@@ -59,10 +60,10 @@ export default function Admin() {
 
   return (
     <div className="page-wide pb-8 md:pt-4">
-      <AdminHeader title="Admin panel" subtitle="All of Haatmilao, without anyone's private details" back="/" />
+      <AdminHeader title={tr('Admin panel')} subtitle={tr('All of Haatmilao, without anyone\'s private details')} back="/" />
       <div className="rise-in space-y-4 px-4">
         <Tabs
-          label="Admin sections"
+          label={tr('Admin sections')}
           value={tab}
           onChange={(t) => setParams({ tab: t }, { replace: true })}
           tabs={[
@@ -92,14 +93,14 @@ function OverviewTab({ overview }: { overview: Overview | null }) {
   return (
     <>
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <NumberTile value={overview.people} label="People" />
-        <NumberTile value={overview.circles} label="Communities" />
-        <NumberTile value={overview.open_posts} label="Open requests" />
-        <NumberTile value={overview.helps_done} label="Helps done" />
-        <NumberTile value={overview.credits_moved} label="Shabash points earned" />
-        <NumberTile value={overview.open_reports} label="Open reports" />
-        <NumberTile value={overview.ai_today} label="AI calls today" />
-        <NumberTile value={overview.banned} label="Banned" />
+        <NumberTile value={overview.people} label={tr('People')} />
+        <NumberTile value={overview.circles} label={tr('Communities')} />
+        <NumberTile value={overview.open_posts} label={tr('Open requests')} />
+        <NumberTile value={overview.helps_done} label={tr('Helps done')} />
+        <NumberTile value={overview.credits_moved} label={tr('Shabash points earned')} />
+        <NumberTile value={overview.open_reports} label={tr('Open reports')} />
+        <NumberTile value={overview.ai_today} label={tr('AI calls today')} />
+        <NumberTile value={overview.banned} label={tr('Banned')} />
       </div>
       <NoticeEditor />
     </>
@@ -138,12 +139,12 @@ function NoticeEditor() {
   return (
     <Card className="space-y-3 p-4">
       <div>
-        <h2 className="text-[15px] font-medium text-ink-950">Notice for everyone</h2>
-        <p className="text-sm leading-5 text-ink-500">Shown at the top of Home, for example before maintenance</p>
+        <h2 className="text-[15px] font-medium text-ink-950">{tr('Notice for everyone')}</h2>
+        <p className="text-sm leading-5 text-ink-500">{tr('Shown at the top of Home, for example before maintenance')}</p>
       </div>
       {current && (
         <div className="rounded-[12px] bg-accent-tint px-3 py-2.5 text-sm leading-5 text-accent-strong">
-          <span className="font-medium">Showing now ({timeAgo(current.created_at)}): </span>
+          <span className="font-medium">{tr('Showing now (')}{timeAgo(current.created_at)}): </span>
           {current.body}
         </div>
       )}
@@ -153,7 +154,7 @@ function NoticeEditor() {
         rows={2}
         maxLength={280}
         className={`${inputClass} h-auto py-2.5`}
-        placeholder="For example: the app is down for 10 minutes at 11 pm"
+        placeholder={tr('For example: the app is down for 10 minutes at 11 pm')}
       />
       {error && <Notice>{error}</Notice>}
       <div className="flex gap-2">
@@ -163,11 +164,11 @@ function NoticeEditor() {
           disabled={text.trim().length < 2}
           onClick={() => save(text, 'post')}
         >
-          {current ? 'Replace notice' : 'Post notice'}
+          {current ? tr('Replace notice') : tr('Post notice')}
         </Button>
         {current && (
           <Button kind="secondary" className="flex-1" busy={busy === 'clear'} onClick={() => save('', 'clear')}>
-            Clear
+            {tr('Clear')}
           </Button>
         )}
       </div>
@@ -205,7 +206,7 @@ function People() {
   return (
     <div className="space-y-3">
       <label className="relative block">
-        <span className="sr-only">Search people by name</span>
+        <span className="sr-only">{tr('Search people by name')}</span>
         <Search
           size={17}
           strokeWidth={1.75}
@@ -215,7 +216,7 @@ function People() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           className={`${inputClass} pl-10`}
-          placeholder="Search by name"
+          placeholder={tr('Search by name')}
           type="search"
         />
       </label>
@@ -223,7 +224,7 @@ function People() {
         <Spinner />
       ) : rows.length === 0 ? (
         <Card>
-          <EmptyState title="Nobody by that name" />
+          <EmptyState title={tr('Nobody by that name')} />
         </Card>
       ) : (
         <Card className="divide-y divide-ink-900/8">
@@ -236,25 +237,25 @@ function People() {
               <Avatar name={p.full_name} size={36} />
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5 text-[15px] text-ink-950">
-                  <span className="truncate">{p.full_name || 'No name'}</span>
+                  <span className="truncate">{p.full_name || tr('No name')}</span>
                   {p.verified && (
-                    <BadgeCheck size={15} strokeWidth={1.6} className="shrink-0 text-accent-strong" aria-label="Verified" />
+                    <BadgeCheck size={15} strokeWidth={1.6} className="shrink-0 text-accent-strong" aria-label={tr('Verified')} />
                   )}
                   {p.is_admin && (
-                    <ShieldCheck size={15} strokeWidth={1.6} className="shrink-0 text-ink-500" aria-label="Main admin" />
+                    <ShieldCheck size={15} strokeWidth={1.6} className="shrink-0 text-ink-500" aria-label={tr('Main admin')} />
                   )}
                 </p>
                 <p className="truncate text-xs text-ink-500">
-                  {plural(p.circles, 'community')} · {plural(p.posts, 'post')} · helped {p.helps_given}
-                  {p.rating != null && ` · rated ${p.rating}`}
+                  {plural(p.circles, 'community')} · {plural(p.posts, 'post')} {tr('· helped')} {p.helps_given}
+                  {p.rating != null && tr(' · rated {rating}', { rating: p.rating })}
                 </p>
               </div>
               {p.banned ? (
-                <span className="shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 text-xs text-urgent">Banned</span>
+                <span className="shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 text-xs text-urgent">{tr('Banned')}</span>
               ) : (
                 p.open_reports > 0 && (
                   <span className="tabular-nums shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 text-xs text-urgent">
-                    {p.open_reports} {p.open_reports === 1 ? 'report' : 'reports'}
+                    {p.open_reports} {p.open_reports === 1 ? tr('report') : tr('reports')}
                   </span>
                 )
               )}
@@ -301,22 +302,22 @@ function Circles({ onChange }: { onChange: () => void }) {
               <div className="min-w-0">
                 <p className="truncate text-[15px] font-medium text-ink-950">{c.name}</p>
                 <p className="text-xs text-ink-500">
-                  {c.kind} · {plural(c.members, 'member')} · {plural(c.posts, 'post')} · started{' '}
+                  {c.kind} · {plural(c.members, 'member')} · {plural(c.posts, 'post')} {tr('· started')}{' '}
                   {timeAgo(c.created_at)}
                 </p>
               </div>
               {c.open_reports > 0 && (
                 <span className="tabular-nums shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 text-xs text-urgent">
-                  {c.open_reports} open
+                  {c.open_reports} {tr('open')}
                 </span>
               )}
             </div>
             <p className="mt-2 text-sm text-ink-700">
-              Admins: {c.admins.length ? c.admins.join(', ') : <span className="text-ink-500">none yet</span>}
+              {tr('Admins:')} {c.admins.length ? c.admins.join(', ') : <span className="text-ink-500">{tr('none yet')}</span>}
             </p>
             <div className="mt-3 flex gap-2">
               <Link to={`/circle-admin/${c.id}`} className="btn-glass h-10 flex-1 px-3 text-sm">
-                Manage
+                {tr('Manage')}
               </Link>
               <Button
                 kind="danger"
@@ -326,7 +327,7 @@ function Circles({ onChange }: { onChange: () => void }) {
                   setRemove(c)
                 }}
               >
-                Delete
+                {tr('Delete')}
               </Button>
             </div>
           </Card>
@@ -334,8 +335,8 @@ function Circles({ onChange }: { onChange: () => void }) {
       </div>
       {remove && (
         <ConfirmSheet
-          title={`Delete ${remove.name}?`}
-          body="The community, its members list, requests and reports are deleted for good. Refused while someone is in the middle of a help there."
+          title={tr('Delete {name}?', { name: remove.name })}
+          body={tr('The community, its members list, requests and reports are deleted for good. Refused while someone is in the middle of a help there.')}
           action="Delete community"
           danger
           ready={typed.trim() === remove.name}
@@ -350,7 +351,7 @@ function Circles({ onChange }: { onChange: () => void }) {
         >
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-medium text-ink-700">
-              Type <span className="tabular-nums">{remove.name}</span> to confirm
+              {tr('Type')} <span className="tabular-nums">{remove.name}</span> {tr('to confirm')}
             </span>
             <input value={typed} onChange={(e) => setTyped(e.target.value)} className={inputClass} />
           </label>
@@ -374,7 +375,7 @@ function Reports({ onChange }: { onChange: () => void }) {
   if (rows.length === 0)
     return (
       <Card>
-        <EmptyState title="No open reports">Reports from every community show up here.</EmptyState>
+        <EmptyState title={tr('No open reports')}>{tr('Reports from every community show up here.')}</EmptyState>
       </Card>
     )
   return (
@@ -391,7 +392,7 @@ function Reports({ onChange }: { onChange: () => void }) {
           extra={
             r.target_user && (
               <Link to={`/admin/user/${r.target_user}`} className="btn-glass h-10 flex-1 px-3 text-sm">
-                Open person
+                {tr('Open person')}
               </Link>
             )
           }
@@ -419,11 +420,11 @@ function GamesWatch() {
   return (
     <div className="space-y-3">
       <p className="px-1 text-[13px] leading-5 text-ink-500">
-        Full marks in every game, 5 or more days in a row. Could be a script; could be a very good player.
+        {tr('Full marks in every game, 5 or more days in a row. Could be a script; could be a very good player.')}
       </p>
       {rows.length === 0 ? (
         <Card>
-          <EmptyState title="Nobody to check">No one has a run of perfect days.</EmptyState>
+          <EmptyState title={tr('Nobody to check')}>{tr('No one has a run of perfect days.')}</EmptyState>
         </Card>
       ) : (
         <Card className="divide-y divide-ink-900/8">
@@ -435,9 +436,9 @@ function GamesWatch() {
             >
               <Avatar name={w.full_name} size={36} />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] text-ink-950">{w.full_name || 'No name'}</p>
+                <p className="truncate text-[15px] text-ink-950">{w.full_name || tr('No name')}</p>
                 <p className="truncate text-xs text-ink-500">
-                  {w.days} perfect days in a row, last on {w.last_day}
+                  {w.days} {tr('perfect days in a row, last on')} {w.last_day}
                 </p>
               </div>
               <ChevronRight size={18} strokeWidth={1.5} className="shrink-0 text-ink-300" />

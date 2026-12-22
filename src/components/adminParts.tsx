@@ -9,6 +9,7 @@ import { kindLabel, reasonLabel, type ReportKind } from '../lib/moderation'
 import { timeAgo } from '../lib/format'
 import { Sheet } from './Sheet'
 import { Button, Card, Notice } from './ui'
+import { t as tr } from '../lib/i18n'
 
 // one row of admin_reports(): one reported thing, never who reported it
 export interface AdminReport {
@@ -35,13 +36,13 @@ export function AdminHeader({ title, subtitle, back }: { title: string; subtitle
         <button
           onClick={() => (back ? navigate(back) : navigate(-1))}
           className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
-          aria-label="Back"
+          aria-label={tr('Back')}
         >
           <ArrowLeft size={20} strokeWidth={1.5} />
         </button>
       </div>
       <header className="px-4 pb-3">
-        <h1 className="text-[22px] font-semibold leading-7 tracking-tight text-ink-950">{title}</h1>
+        <h1 className="text-[22px] font-semibold leading-7 tracking-tight text-ink-950">{tr(title)}</h1>
         {subtitle && <p className="mt-0.5 text-sm text-ink-500">{subtitle}</p>}
       </header>
     </>
@@ -77,7 +78,7 @@ export function Tabs<T extends string>({
             value === t.id ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500 hover:text-ink-900'
           }`}
         >
-          {t.label}
+          {tr(t.label)}
           {t.count ? <span className="tabular-nums ml-1 text-[12px] text-urgent">{t.count}</span> : null}
         </button>
       ))}
@@ -90,7 +91,7 @@ export function NumberTile({ value, label }: { value: number | string; label: st
   return (
     <Card className="rounded-2xl px-3 py-2.5">
       <p className="text-[20px] font-semibold leading-7 tabular-nums text-ink-950">{value}</p>
-      <p className="text-xs leading-4 text-ink-500">{label}</p>
+      <p className="text-xs leading-4 text-ink-500">{tr(label)}</p>
     </Card>
   )
 }
@@ -135,7 +136,7 @@ export function ConfirmSheet({
         {error && <Notice>{error}</Notice>}
         <div className="grid grid-cols-2 gap-2">
           <Button kind="secondary" onClick={() => setCancelled(true)} disabled={busy}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button kind={danger ? 'danger' : 'primary'} busy={busy} disabled={!ready} onClick={go}>
             {action}
@@ -166,10 +167,10 @@ export function ReportCard({
     <Card className="p-4">
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-500">
         <span className="rounded-md bg-ink-100 px-2 py-0.5 font-medium text-ink-700">{what}</span>
-        {r.target_name ?? 'Someone'}
+        {r.target_name ?? tr('Someone')}
         {showCircle && r.circle_name && ` · ${r.circle_name}`}
         <span className="ml-auto">
-          {r.reports === 1 ? 'Reported once' : `Reported by ${r.reports}`} · {timeAgo(r.first_at)}
+          {r.reports === 1 ? tr('Reported once') : tr('Reported by {reports}', { reports: r.reports })} · {timeAgo(r.first_at)}
         </span>
       </p>
       <blockquote className="mt-2.5 whitespace-pre-line rounded-[12px] bg-ink-100/60 px-3 py-2.5 text-[15px] leading-6 text-ink-900">
@@ -193,22 +194,22 @@ export function ReportCard({
         <div className="mt-3 flex flex-wrap gap-2">
           {canHide && (
             <Button kind="danger" className="h-10! flex-1 px-3! text-sm!" onClick={() => setConfirm('hide')}>
-              Hide {what}
+              {tr('Hide')} {what}
             </Button>
           )}
           <Button kind="secondary" className="h-10! flex-1 px-3! text-sm!" onClick={() => setConfirm('dismiss')}>
-            Dismiss
+            {tr('Dismiss')}
           </Button>
           {extra}
         </div>
       )}
       {confirm && (
         <ConfirmSheet
-          title={confirm === 'hide' ? `Hide this ${what}?` : 'Dismiss the report?'}
+          title={confirm === 'hide' ? tr('Hide this {what}?', { what }) : tr('Dismiss the report?')}
           body={
             confirm === 'hide'
-              ? `Nobody else in the community will see it. ${r.kind === 'post' ? 'An open request is closed too. ' : ''}Its author still sees it, marked as hidden.`
-              : 'It stays as it is, and the report is closed.'
+              ? tr('Nobody else in the community will see it. {v1}Its author still sees it, marked as hidden.', { v1: r.kind === 'post' ? tr('An open request is closed too. ') : '' })
+              : tr('It stays as it is, and the report is closed.')
           }
           action={confirm === 'hide' ? 'Hide' : 'Dismiss'}
           danger={confirm === 'hide'}

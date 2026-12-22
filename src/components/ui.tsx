@@ -3,6 +3,7 @@ import { avatarUrl } from '../lib/avatars'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { LoaderCircle, TriangleAlert } from 'lucide-react'
 import { initials } from '../lib/format'
+import { t } from '../lib/i18n'
 
 type ButtonKind = 'primary' | 'secondary' | 'quiet' | 'danger'
 
@@ -71,7 +72,8 @@ export function Notice({
       role={tone === 'error' ? 'alert' : 'status'}
     >
       {tone !== 'info' && <TriangleAlert size={18} strokeWidth={1.5} className="mt-px shrink-0" />}
-      <div>{children}</div>
+      {/* problems from the database or the sign-in come as plain English sentences: shown in the chosen language */}
+      <div>{typeof children === 'string' ? t(children) : children}</div>
     </div>
   )
 }

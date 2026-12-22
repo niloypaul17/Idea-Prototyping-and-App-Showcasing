@@ -15,6 +15,7 @@ import {
 } from '../lib/moderation'
 import { Sheet } from './Sheet'
 import { Button, Notice, inputClass } from './ui'
+import { t } from '../lib/i18n'
 
 export function ReportButton({
   kind,
@@ -45,10 +46,10 @@ export function ReportButton({
         type="button"
         onClick={() => setOpen(true)}
         className={`${LOOKS[look]} ${className}`}
-        aria-label={`Report this ${kindLabel(kind)}`}
+        aria-label={t('Report this {v1}', { v1: kindLabel(kind) })}
       >
         <Flag size={look === 'bar' ? 18 : look === 'icon' ? 12 : 14} strokeWidth={look === 'bar' ? 1.5 : 1.75} />
-        {look === 'text' && 'Report'}
+        {look === 'text' && t('Report')}
       </button>
       {open && (
         <ReportSheet
@@ -95,7 +96,7 @@ function ReportSheet({
   const tooLong = noteError(note)
 
   async function send() {
-    if (!reason) return setError('Pick a reason')
+    if (!reason) return setError(t('Pick a reason'))
     if (tooLong) return setError(tooLong)
     setBusy(true)
     setError('')
@@ -127,17 +128,17 @@ function ReportSheet({
 
   if (sent) {
     return (
-      <Sheet title="Thanks for telling us" onClose={done}>
+      <Sheet title={t('Thanks for telling us')} onClose={done}>
         <div className="rise-in space-y-4">
           <p className="text-[15px] leading-6 text-ink-700">
             {kind === 'user' || kind === 'tour' || kind === 'listing'
-              ? "Haatmilao's admins will look at it."
-              : "The community's admins will look at it."}{' '}
-            They see only what you reported, never your chats.
-            {block && ` You won't see ${first}'s posts any more.`}
+              ? t('Haatmilao\'s admins will look at it.')
+              : t('The community\'s admins will look at it.')}{' '}
+            {t('They see only what you reported, never your chats.')}
+            {block && t(' You won\'t see {first}\'s posts any more.', { first })}
           </p>
           <Button className="w-full" onClick={done}>
-            Done
+            {t('Done')}
           </Button>
         </div>
       </Sheet>
@@ -146,13 +147,13 @@ function ReportSheet({
 
   return (
     <Sheet
-      title={`Report this ${kindLabel(kind)}`}
-      subtitle="Admins see what you reported, not who sent it or your chats."
+      title={t('Report this {v1}', { v1: kindLabel(kind) })}
+      subtitle={t('Admins see what you reported, not who sent it or your chats.')}
       onClose={onClose}
     >
       <div className="space-y-4">
         <fieldset>
-          <legend className="mb-1.5 text-[13px] font-medium text-ink-700">What's wrong?</legend>
+          <legend className="mb-1.5 text-[13px] font-medium text-ink-700">{t('What\'s wrong?')}</legend>
           <div className="space-y-1.5">
             {REPORT_REASONS.map((r) => {
               const on = reason === r.value
@@ -164,7 +165,7 @@ function ReportSheet({
                   aria-pressed={on}
                   className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-[12px] px-3 py-2 text-left text-[15px] leading-5 transition-colors ${on ? 'bg-accent-tint text-accent-strong' : 'glass-lite text-ink-900'}`}
                 >
-                  {r.label}
+                  {t(r.label)}
                   {on && <Check size={16} strokeWidth={2} className="shrink-0" />}
                 </button>
               )
@@ -174,14 +175,14 @@ function ReportSheet({
 
         <label className="block">
           <span className="mb-1.5 block text-[13px] font-medium text-ink-700">
-            Anything to add? <span className="font-normal text-ink-500">(optional)</span>
+            {t('Anything to add?')} <span className="font-normal text-ink-500">{t('(optional)')}</span>
           </span>
           <textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
             rows={3}
             className={`${inputClass} h-auto py-2.5`}
-            placeholder="What happened"
+            placeholder={t('What happened')}
           />
           <span className={`tabular-nums mt-1 block text-right text-xs ${tooLong ? 'text-urgent' : 'text-ink-500'}`}>
             {note.length}/{NOTE_MAX}
@@ -196,13 +197,13 @@ function ReportSheet({
               onChange={(e) => setBlock(e.target.checked)}
               className="size-5 accent-[var(--color-accent-strong)]"
             />
-            Also block {first}
+            {t('Also block')} {first}
           </label>
         )}
 
         {error && <Notice>{error}</Notice>}
         <Button className="w-full" busy={busy} onClick={send}>
-          Send report
+          {t('Send report')}
         </Button>
       </div>
     </Sheet>

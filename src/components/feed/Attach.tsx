@@ -8,6 +8,7 @@ import { errorText, supabase } from '../../lib/supabase'
 import type { EventKind, Extras, Tagged } from '../../lib/extras'
 import { inputClass } from '../ui'
 import { DateBoxes } from '../DateBoxes'
+import { t as tr } from '../../lib/i18n'
 
 export type Attached = { extras: Extras; tagged: Tagged[] }
 type Panel = '' | 'place' | 'tag' | 'event'
@@ -31,9 +32,9 @@ export function Attach({ value, onChange }: { value: Attached; onChange: (v: Att
       </div>
       {(extras.location || extras.event || tagged.length > 0) && (
         <div className="flex flex-wrap gap-1.5">
-          {extras.location && <button type="button" className={chip} onClick={() => set({ location: undefined })} aria-label={`Remove place ${extras.location}`}><MapPin size={13} aria-hidden /> {extras.location} <X size={13} aria-hidden /></button>}
-          {extras.event && <button type="button" className={chip} onClick={() => set({ event: undefined })} aria-label={`Remove event ${extras.event.title}`}><CalendarDays size={13} aria-hidden /> {extras.event.title} <X size={13} aria-hidden /></button>}
-          {tagged.map((t) => <button key={t.id} type="button" className={chip} onClick={() => onChange({ extras, tagged: tagged.filter((x) => x.id !== t.id) })} aria-label={`Remove tag ${t.name}`}><Tag size={13} aria-hidden /> {t.name} <X size={13} aria-hidden /></button>)}
+          {extras.location && <button type="button" className={chip} onClick={() => set({ location: undefined })} aria-label={tr('Remove place {location}', { location: extras.location })}><MapPin size={13} aria-hidden /> {extras.location} <X size={13} aria-hidden /></button>}
+          {extras.event && <button type="button" className={chip} onClick={() => set({ event: undefined })} aria-label={tr('Remove event {title}', { title: extras.event.title })}><CalendarDays size={13} aria-hidden /> {extras.event.title} <X size={13} aria-hidden /></button>}
+          {tagged.map((t) => <button key={t.id} type="button" className={chip} onClick={() => onChange({ extras, tagged: tagged.filter((x) => x.id !== t.id) })} aria-label={tr('Remove tag {name}', { name: t.name })}><Tag size={13} aria-hidden /> {t.name} <X size={13} aria-hidden /></button>)}
         </div>
       )}
       {panel === 'place' && <PlacePanel onPick={(location) => (set({ location }), setPanel(''))} />}
@@ -58,12 +59,12 @@ function PlacePanel({ onPick }: { onPick: (name: string) => void }) {
   return (
     <div className="space-y-1.5">
       <div className="flex gap-2">
-        <input className={inputClass} value={q} maxLength={80} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), void search())} placeholder="Where are you?" aria-label="Place" />
-        <button type="button" onClick={() => void search()} disabled={busy} className="btn-glass h-12 shrink-0 px-3 text-sm">{busy ? 'Searching…' : 'Search'}</button>
+        <input className={inputClass} value={q} maxLength={80} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), void search())} placeholder={tr('Where are you?')} aria-label={tr('Place')} />
+        <button type="button" onClick={() => void search()} disabled={busy} className="btn-glass h-12 shrink-0 px-3 text-sm">{busy ? tr('Searching…') : tr('Search')}</button>
       </div>
-      {q.trim() && <button type="button" className={row} onClick={() => onPick(q.trim())}>Use &quot;{q.trim()}&quot;</button>}
+      {q.trim() && <button type="button" className={row} onClick={() => onPick(q.trim())}>{tr('Use "')}{q.trim()}&quot;</button>}
       {found?.map((f) => <button key={f} type="button" className={row} onClick={() => onPick(f)}><MapPin size={16} aria-hidden /> {f}</button>)}
-      <p className="text-[12px] text-ink-500">Search by OpenStreetMap Nominatim</p>
+      <p className="text-[12px] text-ink-500">{tr('Search by OpenStreetMap Nominatim')}</p>
     </div>
   )
 }
@@ -80,10 +81,10 @@ function TagPanel({ taken, onPick }: { taken: string[]; onPick: (t: Tagged) => v
   const list = q.trim().length < 2 ? [] : people.filter((p) => !taken.includes(p.id) && (p.same_community || p.relation === 'following' || p.relation === 'handshake')).slice(0, 6)
   return (
     <div className="space-y-1.5">
-      <input className={inputClass} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Type a name" aria-label="Tag someone" />
+      <input className={inputClass} value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('Type a name')} aria-label={tr('Tag someone')} />
       {list.map((p) => <button key={p.id} type="button" className={row} onClick={() => onPick({ id: p.id, name: p.full_name })}><UserPlus size={16} aria-hidden /> {p.full_name}</button>)}
       {error && <p role="alert" className="text-sm text-urgent">{error}</p>}
-      <p className="text-xs text-ink-700">You can tag people from your communities, and people you follow or shook hands with.</p>
+      <p className="text-xs text-ink-700">{tr('You can tag people from your communities, and people you follow or shook hands with.')}</p>
     </div>
   )
 }
@@ -103,7 +104,7 @@ function EventPanel({ onPick }: { onPick: (e: NonNullable<Extras['event']>) => v
   const kinds: [EventKind, string, typeof MapPin][] = [['date', 'Date', CalendarDays], ['tour', 'Tour', Mountain], ['game', 'Game', Gamepad2]]
   return (
     <div className="space-y-1.5">
-      <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Kind of event">
+      <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={tr('Kind of event')}>
         {kinds.map(([k, label, Icon]) => (
           <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={`flex h-10 items-center justify-center gap-1.5 rounded-[10px] text-sm ${kind === k ? 'bg-accent-tint font-medium text-accent-strong' : 'text-ink-700'}`}>
             <Icon size={15} aria-hidden /> {label}
@@ -112,15 +113,15 @@ function EventPanel({ onPick }: { onPick: (e: NonNullable<Extras['event']>) => v
       </div>
       {kind === 'date' ? (
         <>
-          <input className={inputClass} value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder="Name of the event" aria-label="Event name" />
-          <DateBoxes label="Event date" time value={at} onChange={setAt} />
-          <input className={inputClass} value={place} maxLength={80} onChange={(e) => setPlace(e.target.value)} placeholder="Where (optional)" aria-label="Event place" />
-          <button type="button" className="btn-glass h-11 w-full text-sm" disabled={title.trim().length < 3 || !at} onClick={() => onPick({ kind, title: title.trim(), at: at.slice(0, 16), place: place.trim() || undefined })}>Add this event</button>
+          <input className={inputClass} value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder={tr('Name of the event')} aria-label={tr('Event name')} />
+          <DateBoxes label={tr('Event date')} time value={at} onChange={setAt} />
+          <input className={inputClass} value={place} maxLength={80} onChange={(e) => setPlace(e.target.value)} placeholder={tr('Where (optional)')} aria-label={tr('Event place')} />
+          <button type="button" className="btn-glass h-11 w-full text-sm" disabled={title.trim().length < 3 || !at} onClick={() => onPick({ kind, title: title.trim(), at: at.slice(0, 16), place: place.trim() || undefined })}>{tr('Add this event')}</button>
         </>
       ) : (
         <div className="max-h-52 space-y-1.5 overflow-y-auto">
           {(kind === 'tour' ? tours : games).map((x) => <button key={x.id} type="button" className={row} onClick={() => onPick({ kind, ref: x.id, title: x.title })}>{x.title}</button>)}
-          {kind === 'tour' && tours.length === 0 && <p className="text-sm text-ink-700">You have no upcoming tour. Plan one under Tours first.</p>}
+          {kind === 'tour' && tours.length === 0 && <p className="text-sm text-ink-700">{tr('You have no upcoming tour. Plan one under Tours first.')}</p>}
         </div>
       )}
     </div>

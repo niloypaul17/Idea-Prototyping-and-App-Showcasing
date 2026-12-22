@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent, type React
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import './sheet.css'
+import { t } from '../lib/i18n'
 
 const CLOSE_MS = 280 // matches app-sheet-out in sheet.css
 
@@ -104,7 +105,7 @@ export function Sheet({
               type="button"
               onClick={close}
               className="btn-glass size-9 shrink-0 rounded-full p-0 text-ink-700"
-              aria-label="Close"
+              aria-label={t('Close')}
             >
               <X size={16} strokeWidth={1.75} />
             </button>

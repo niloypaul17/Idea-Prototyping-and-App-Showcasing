@@ -6,6 +6,7 @@ import { ScanGlyph } from '../components/NowGlyphs'
 import { useActive } from '../hooks/useActive'
 import type { ActiveKind } from '../lib/active'
 import { Card, PageHeader, Spinner } from '../components/ui'
+import { t } from '../lib/i18n'
 
 const KIND_ICON: Record<ActiveKind, typeof HandHeart> = {
   help: HandHeart,
@@ -19,13 +20,13 @@ export default function Active() {
   return (
     <div className="page-wide md:pt-4">
       <PageHeader
-        title="Active now"
+        title={t('Active now')}
         subtitle={
           items === null
             ? ' '
             : count === 0
-              ? 'Nothing going on right now'
-              : `${count} going on · what needs you comes first`
+              ? t('Nothing going on right now')
+              : t('{count} going on · what needs you comes first', { count })
         }
       />
       <div className="rise-in space-y-4 px-4 pb-8">
@@ -33,18 +34,18 @@ export default function Active() {
           <Spinner />
         ) : items.length === 0 ? (
           <Card className="p-5 text-center">
-            <p className="text-[15px] font-medium text-ink-950">All quiet</p>
+            <p className="text-[15px] font-medium text-ink-950">{t('All quiet')}</p>
             <p className="mt-1 text-sm leading-5 text-ink-500">
-              Helps in progress, relay legs you carry and your tours show up here.
+              {t('Helps in progress, relay legs you carry and your tours show up here.')}
             </p>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <Link to="/scan" className="btn-glass h-11 text-sm">
                 <ScanGlyph size={18} />
-                Quick scan
+                {t('Quick scan')}
               </Link>
               <Link to="/tours" className="btn-glass h-11 text-sm">
                 <Mountain size={17} strokeWidth={1.7} />
-                Tours
+                {t('Tours')}
               </Link>
             </div>
           </Card>
@@ -72,7 +73,7 @@ export default function Active() {
                     <span
                       className={`block text-xs ${now ? 'font-medium text-accent-strong' : 'text-ink-500'}`}
                     >
-                      {item.label}
+                      {t(item.label)}
                     </span>
                   </span>
                   <ChevronRight size={18} strokeWidth={1.5} className="shrink-0 text-ink-300" />

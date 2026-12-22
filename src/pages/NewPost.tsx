@@ -11,6 +11,7 @@ import { MapView } from '../components/MapView'
 import { Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
 import { PlaceSearch, type Place } from '../components/PlaceSearch'
 import type { AiCard, Category, LatLng } from '../types'
+import { t as tr } from '../lib/i18n'
 
 const EMPTY: AiCard = {
   type: 'ask',
@@ -175,8 +176,8 @@ export default function NewPost() {
   return (
     <div className="page md:pt-4">
       <PageHeader
-        title="Ask for help"
-        subtitle={`In ${circle?.name ?? 'your community'} · asking is always free`}
+        title={tr('Ask for help')}
+        subtitle={tr('In {v1} · asking is always free', { v1: circle?.name ?? 'your community' })}
       />
 
       <div className="rise-in pc-cols space-y-4 px-4 pb-8">
@@ -189,8 +190,8 @@ export default function NewPost() {
             <ScanGlyph size={18} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-medium text-ink-950">Quick scan</span>
-            <span className="block text-[13px] text-ink-500">Help someone nearby instead</span>
+            <span className="block text-[15px] font-medium text-ink-950">{tr('Quick scan')}</span>
+            <span className="block text-[13px] text-ink-500">{tr('Help someone nearby instead')}</span>
           </span>
           <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
         </Link>
@@ -198,12 +199,12 @@ export default function NewPost() {
         {/* Step 1: free text or voice */}
         <Card className="p-4">
           <label htmlFor="need" className="text-[13px] font-medium text-ink-700">
-            What do you need? Bangla, English or Banglish
+            {tr('What do you need? Bangla, English or Banglish')}
           </label>
           <textarea
             id="need"
             className="hairline mt-1.5 min-h-28 w-full resize-none rounded-[12px] bg-surface/80 p-3 text-base leading-6 placeholder:text-ink-300 focus:border-accent-strong focus:outline-none"
-            placeholder="charger ta hall e rekhe aschi, keu library te ante parbe?"
+            placeholder={tr('charger ta hall e rekhe aschi, keu library te ante parbe?')}
             maxLength={500}
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -216,7 +217,7 @@ export default function NewPost() {
                   type="button"
                   onClick={toggleMic}
                   className="rounded-r-none px-3"
-                  aria-label={listening ? 'Stop listening' : 'Speak'}
+                  aria-label={listening ? tr('Stop listening') : tr('Speak')}
                 >
                   {listening ? (
                     <MicOff size={18} strokeWidth={1.5} />
@@ -228,9 +229,9 @@ export default function NewPost() {
                   type="button"
                   className="tabular-nums hairline h-12 rounded-r-[10px] border-l-0 bg-surface/80 px-2 text-xs text-ink-700"
                   onClick={() => setLang(lang === 'bn-BD' ? 'en-US' : 'bn-BD')}
-                  aria-label="Speech language"
+                  aria-label={tr('Speech language')}
                 >
-                  {lang === 'bn-BD' ? 'বাং' : 'EN'}
+                  {lang === 'bn-BD' ? 'বাং' : tr('EN')}
                 </button>
               </div>
             ) : null}
@@ -241,7 +242,7 @@ export default function NewPost() {
               disabled={text.trim().length < 3}
             >
               <AiGlyph size={18} />
-              Write the request
+              {tr('Write the request')}
             </Button>
           </div>
           {!card && (
@@ -249,7 +250,7 @@ export default function NewPost() {
               className="mt-3 text-sm text-ink-500 hover:text-ink-900"
               onClick={() => setCard({ ...EMPTY, description: text })}
             >
-              Fill the form by hand
+              {tr('Fill the form by hand')}
             </button>
           )}
         </Card>
@@ -260,14 +261,14 @@ export default function NewPost() {
         {card && (
           <Card className="pc-cols space-y-4 p-4">
             <div className="flex items-center justify-between">
-              <p className="text-[15px] font-medium text-ink-950">Check your request</p>
+              <p className="text-[15px] font-medium text-ink-950">{tr('Check your request')}</p>
               {aiNote && <span className="tabular-nums text-[12px] text-ink-500">{aiNote}</span>}
             </div>
 
             {card.safety !== 'ok' && (
               <Notice tone={blocked ? 'error' : 'caution'}>
-                {blocked ? 'This can’t be posted. ' : 'Be careful: '}
-                {card.safety_reason || 'Meet in a public place.'}
+                {blocked ? tr('This can’t be posted. ') : tr('Be careful: ')}
+                {card.safety_reason || tr('Meet in a public place.')}
               </Notice>
             )}
 
@@ -279,12 +280,12 @@ export default function NewPost() {
                   onClick={() => set('type', t)}
                   className={`h-9 rounded-[6px] text-[13px] font-medium ${card.type === t ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
                 >
-                  {t === 'ask' ? 'I need help' : 'I can help'}
+                  {t === 'ask' ? tr('I need help') : tr('I can help')}
                 </button>
               ))}
             </div>
 
-            <Field label="Category">
+            <Field label={tr('Category')}>
               <select
                 className={inputClass}
                 value={card.category}
@@ -292,29 +293,29 @@ export default function NewPost() {
               >
                 {CATEGORY_KEYS.map((k) => (
                   <option key={k} value={k}>
-                    {CATEGORIES[k].label}
+                    {tr(CATEGORIES[k].label)}
                   </option>
                 ))}
               </select>
             </Field>
             {card.category === 'relay' && (
               <Field
-                label="Deliver to"
-                hint="Where the item must go. People already heading that way carry it."
+                label={tr('Deliver to')}
+                hint={tr('Where the item must go. People already heading that way carry it.')}
               >
                 <PlaceSearch value={dest} onChange={setDest} />
               </Field>
             )}
-            <Field label="Title">
+            <Field label={tr('Title')}>
               <input
                 className={inputClass}
                 maxLength={80}
                 value={card.title}
                 onChange={(e) => set('title', e.target.value)}
-                placeholder={CATEGORIES[card.category].hint}
+                placeholder={tr(CATEGORIES[card.category].hint)}
               />
             </Field>
-            <Field label="Details">
+            <Field label={tr('Details')}>
               <textarea
                 className="hairline min-h-20 w-full resize-none rounded-[12px] bg-surface/80 p-3 text-base leading-6 focus:border-accent-strong focus:outline-none"
                 maxLength={600}
@@ -323,8 +324,8 @@ export default function NewPost() {
               />
             </Field>
             <Field
-              label="Skills or topics"
-              hint="Separate with commas. Helpers with these skills rank higher."
+              label={tr('Skills or topics')}
+              hint={tr('Separate with commas. Helpers with these skills rank higher.')}
             >
               <input
                 className={inputClass}
@@ -343,7 +344,7 @@ export default function NewPost() {
             </Field>
 
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Minutes">
+              <Field label={tr('Minutes')}>
                 <input
                   className={`${inputClass} tabular-nums`}
                   type="number"
@@ -359,12 +360,12 @@ export default function NewPost() {
                   }}
                 />
               </Field>
-              <Field label="Shabash points for the helper" hint="Set by Haatmilao AI from the minutes">
+              <Field label={tr('Shabash points for the helper')} hint={tr('Set by Haatmilao AI from the minutes')}>
                 <p className="flex h-11 items-center tabular-nums text-[15px] text-ink-950">+{card.credits}</p>
               </Field>
             </div>
 
-            <Field label="Urgency">
+            <Field label={tr('Urgency')}>
               <div className="grid grid-cols-3 gap-1 rounded-[10px] bg-ink-100 p-1">
                 {(['low', 'normal', 'high'] as const).map((u) => (
                   <button
@@ -373,7 +374,7 @@ export default function NewPost() {
                     onClick={() => set('urgency', u)}
                     className={`h-9 rounded-[6px] text-[13px] font-medium capitalize ${card.urgency === u ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
                   >
-                    {u === 'high' ? 'Urgent' : u}
+                    {u === 'high' ? tr('Urgent') : u}
                   </button>
                 ))}
               </div>
@@ -389,11 +390,10 @@ export default function NewPost() {
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-ink-950">
-                  Also show to people nearby outside my community
+                  {tr('Also show to people nearby outside my community')}
                 </span>
                 <span className="block text-xs leading-4 text-ink-500">
-                  They find it with Quick scan. Your exact spot stays hidden; you choose if and when
-                  to share it.
+                  {tr('They find it with Quick scan. Your exact spot stays hidden; you choose if and when to share it.')}
                 </span>
               </span>
               <span
@@ -407,27 +407,26 @@ export default function NewPost() {
 
             {card.study_hint && (
               <div className="rounded-[10px] bg-accent-tint p-3 text-sm leading-5 text-accent-strong">
-                <span className="font-medium">Hint while you wait: </span>
+                <span className="font-medium">{tr('Hint while you wait:')} </span>
                 {card.study_hint}
               </div>
             )}
 
             <Field
-              label="Where"
-              hint="Tap to move the pin. Others only ever see a ~200 m area, never your exact spot unless you share it."
+              label={tr('Where')}
+              hint={tr('Tap to move the pin. Others only ever see a ~200 m area, never your exact spot unless you share it.')}
             >
               <input
                 className={inputClass}
                 maxLength={80}
                 value={card.place}
                 onChange={(e) => set('place', e.target.value)}
-                placeholder="AIUB library, 2nd floor"
+                placeholder={tr('AIUB library, 2nd floor')}
               />
             </Field>
             {looksLikeAddress(card.place) && (
               <Notice tone="caution">
-                That looks like a full address. Everyone in the community can read this line. Use a
-                landmark instead (for example “near the AIUB gate”).
+                {tr('That looks like a full address. Everyone in the community can read this line. Use a landmark instead (for example “near the AIUB gate”).')}
               </Notice>
             )}
             {spot && (
@@ -437,8 +436,8 @@ export default function NewPost() {
             )}
             {card.category !== 'relay' && (
               <Field
-                label="Public meeting point (safer)"
-                hint="A gate, library or shop. Your helper can meet you there without ever seeing your home."
+                label={tr('Public meeting point (safer)')}
+                hint={tr('A gate, library or shop. Your helper can meet you there without ever seeing your home.')}
               >
                 <PlaceSearch value={meet} onChange={setMeet} />
               </Field>
@@ -446,8 +445,8 @@ export default function NewPost() {
             <SwitchRow
               on={womenOnly}
               onClick={() => setWomenOnly(!womenOnly)}
-              title="Women helpers only"
-              hint="Only women can accept this request. It is a filter, so still meet in a public place."
+              title={tr('Women helpers only')}
+              hint={tr('Only women can accept this request. It is a filter, so still meet in a public place.')}
             />
 
             <Button
@@ -461,7 +460,7 @@ export default function NewPost() {
                 (card.category === 'relay' && !dest)
               }
             >
-              Post to {circle?.name ?? 'community'}
+              {tr('Post to')} {circle?.name ?? tr('community')}
             </Button>
           </Card>
         )}
@@ -495,8 +494,8 @@ function SwitchRow({
       className="flex w-full items-center gap-3 rounded-[12px] bg-ink-100/60 p-3 text-left"
     >
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium text-ink-950">{title}</span>
-        <span className="block text-xs leading-4 text-ink-500">{hint}</span>
+        <span className="block text-sm font-medium text-ink-950">{tr(title)}</span>
+        <span className="block text-xs leading-4 text-ink-500">{tr(hint)}</span>
       </span>
       <span
         className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-accent ring-1 ring-ink-950/60' : 'bg-ink-300/60'}`}

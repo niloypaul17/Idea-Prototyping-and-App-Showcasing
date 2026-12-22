@@ -8,6 +8,7 @@ import { supabase } from '../lib/supabase'
 import { timeAgo } from '../lib/format'
 import { accountAction } from '../lib/adminApi'
 import { Button, Card, EmptyState, Spinner } from './ui'
+import { t } from '../lib/i18n'
 
 interface Appeal { id: string; user_id: string; full_name: string; message: string; status: string; created_at: string; still_deactivated: boolean }
 interface Flag { id: string; user_id: string | null; full_name: string | null; kind: string; excerpt: string; status: string; created_at: string; flags_this_week: number }
@@ -58,10 +59,10 @@ export function AdminInbox() {
     <div className="space-y-6">
       <section>
         <h2 className="mb-2 flex items-center gap-2 px-1 text-[13px] font-medium text-ink-500">
-          <PackageX size={15} strokeWidth={1.8} aria-hidden /> Relay disputes
+          <PackageX size={15} strokeWidth={1.8} aria-hidden /> {t('Relay disputes')}
         </h2>
         {disputes.length === 0 ? (
-          <EmptyState title="No disputes" />
+          <EmptyState title={t('No disputes')} />
         ) : (
           <div className="space-y-2">
             {disputes.map((d) => (
@@ -70,16 +71,16 @@ export function AdminInbox() {
                   <Link to={`/post/${d.post_id}`} className="font-medium text-ink-950 hover:underline">{d.title}</Link>
                   <span className="text-xs text-ink-500">{timeAgo(d.created_at)}</span>
                 </div>
-                <p className="text-xs text-ink-500">Item: {d.item_note} · reported by {d.reporter_name ?? 'someone'}{d.suspect_name ? ` · holder: ${d.suspect_name}` : ''}</p>
-                {d.note && <p className="mt-1.5 whitespace-pre-line text-[15px] leading-6 text-ink-900">{d.note}</p>}
+                <p className="text-xs text-ink-500">{t('Item:')} {d.item_note} {t('· reported by')} {d.reporter_name ?? t('someone')}{d.suspect_name ? t(' · holder: {suspect_name}', { suspect_name: d.suspect_name }) : ''}</p>
+                {d.note && <p className="mt-1.5 whitespace-pre-line text-[15px] leading-6 text-ink-900">{t(d.note)}</p>}
                 {d.item_photo && <DisputePhoto path={d.item_photo} />}
                 {d.status === 'open' ? (
                   <div className="mt-3 grid grid-cols-2 gap-2">
-                    <Button kind="secondary" busy={busy === d.id} onClick={() => act(d.id, () => Promise.resolve(supabase.rpc('admin_resolve_dispute', { p_id: d.id, p_action: 'dismiss' })))}>Dismiss</Button>
-                    <Button kind="danger" busy={busy === d.id} onClick={() => act(d.id, () => Promise.resolve(supabase.rpc('admin_resolve_dispute', { p_id: d.id, p_action: 'confirm' })))}>Confirm and cancel</Button>
+                    <Button kind="secondary" busy={busy === d.id} onClick={() => act(d.id, () => Promise.resolve(supabase.rpc('admin_resolve_dispute', { p_id: d.id, p_action: 'dismiss' })))}>{t('Dismiss')}</Button>
+                    <Button kind="danger" busy={busy === d.id} onClick={() => act(d.id, () => Promise.resolve(supabase.rpc('admin_resolve_dispute', { p_id: d.id, p_action: 'confirm' })))}>{t('Confirm and cancel')}</Button>
                   </div>
                 ) : (
-                  <p className="mt-2 text-sm text-ink-500">{d.status === 'confirmed' ? 'Confirmed' : 'Dismissed'}</p>
+                  <p className="mt-2 text-sm text-ink-500">{d.status === 'confirmed' ? t('Confirmed') : t('Dismissed')}</p>
                 )}
               </Card>
             ))}
@@ -89,10 +90,10 @@ export function AdminInbox() {
 
       <section>
         <h2 className="mb-2 flex items-center gap-2 px-1 text-[13px] font-medium text-ink-500">
-          <MessageSquareWarning size={15} strokeWidth={1.8} aria-hidden /> Messages from deactivated people
+          <MessageSquareWarning size={15} strokeWidth={1.8} aria-hidden /> {t('Messages from deactivated people')}
         </h2>
         {appeals.length === 0 ? (
-          <EmptyState title="No messages" />
+          <EmptyState title={t('No messages')} />
         ) : (
           <div className="space-y-2">
             {appeals.map((a) => (
@@ -107,13 +108,13 @@ export function AdminInbox() {
                     <Button busy={busy === a.id} onClick={() => act(a.id, async () => {
                       await accountAction(a.user_id, 'reactivate')
                       await supabase.rpc('admin_mark_appeal', { p_id: a.id })
-                    })}>Reactivate</Button>
+                    })}>{t('Reactivate')}</Button>
                   ) : (
-                    <span className="self-center text-sm text-accent-strong">Active again</span>
+                    <span className="self-center text-sm text-accent-strong">{t('Active again')}</span>
                   )}
                   {a.status === 'open' && (
                     <Button kind="secondary" disabled={busy === a.id} onClick={() => act(a.id, () => Promise.resolve(supabase.rpc('admin_mark_appeal', { p_id: a.id })))}>
-                      Mark read
+                      {t('Mark read')}
                     </Button>
                   )}
                 </div>
@@ -125,10 +126,10 @@ export function AdminInbox() {
 
       <section>
         <h2 className="mb-2 flex items-center gap-2 px-1 text-[13px] font-medium text-ink-500">
-          <Bot size={15} strokeWidth={1.8} aria-hidden /> Haatmilao AI misuse
+          <Bot size={15} strokeWidth={1.8} aria-hidden /> {t('Haatmilao AI misuse')}
         </h2>
         {flags.length === 0 ? (
-          <EmptyState title="Nothing flagged" />
+          <EmptyState title={t('Nothing flagged')} />
         ) : (
           <div className="space-y-2">
             {flags.map((f) => (
@@ -136,22 +137,22 @@ export function AdminInbox() {
                 <div className="flex items-baseline justify-between gap-2">
                   {f.user_id ? (
                     <Link to={`/admin/user/${f.user_id}`} className="font-medium text-ink-950 hover:underline">{f.full_name}</Link>
-                  ) : <span className="text-ink-500">Deleted account</span>}
+                  ) : <span className="text-ink-500">{t('Deleted account')}</span>}
                   <span className="text-xs text-ink-500">{timeAgo(f.created_at)}</span>
                 </div>
                 <p className="mt-1 text-sm font-medium text-urgent">{FLAG_LABEL[f.kind] ?? f.kind}</p>
                 {f.excerpt && <p className="mt-1 rounded-[10px] bg-ink-100/60 px-3 py-2 font-mono text-[13px] leading-5 text-ink-900">{f.excerpt}</p>}
-                <p className="mt-1 text-xs text-ink-500">{f.flags_this_week} flag{f.flags_this_week === 1 ? '' : 's'} in the last 7 days</p>
+                <p className="mt-1 text-xs text-ink-500">{f.flags_this_week} {t('flag')}{f.flags_this_week === 1 ? '' : 's'} {t('in the last 7 days')}</p>
                 {f.status === 'open' && (
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <Button kind="secondary" disabled={busy === f.id} onClick={() => act(f.id, () => Promise.resolve(supabase.rpc('admin_handle_ai_flag', { p_id: f.id, p_status: 'dismissed' })))}>
-                      Dismiss
+                      {t('Dismiss')}
                     </Button>
                     {f.user_id && (
                       <Button kind="danger" busy={busy === f.id} onClick={() => act(f.id, async () => {
                         await accountAction(f.user_id!, 'deactivate', 'Misused Haatmilao AI')
                         await supabase.rpc('admin_handle_ai_flag', { p_id: f.id, p_status: 'actioned' })
-                      })}>Deactivate</Button>
+                      })}>{t('Deactivate')}</Button>
                     )}
                   </div>
                 )}
@@ -163,10 +164,10 @@ export function AdminInbox() {
 
       <section>
         <h2 className="mb-2 flex items-center gap-2 px-1 text-[13px] font-medium text-ink-500">
-          <Mail size={15} strokeWidth={1.8} aria-hidden /> Contact form
+          <Mail size={15} strokeWidth={1.8} aria-hidden /> {t('Contact form')}
         </h2>
         {contact.length === 0 ? (
-          <EmptyState title="No messages" />
+          <EmptyState title={t('No messages')} />
         ) : (
           <div className="space-y-2">
             {contact.map((c) => (
@@ -178,10 +179,10 @@ export function AdminInbox() {
                 <p className="text-xs text-ink-500">{c.topic} · {c.email}</p>
                 <p className="mt-1.5 whitespace-pre-line text-[15px] leading-6 text-ink-900">{c.message}</p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  <a className="btn-glass h-11 rounded-[12px] text-sm" href={`mailto:${c.email}?subject=${encodeURIComponent('Re: your message to Haatmilao')}`}>Reply by email</a>
+                  <a className="btn-glass h-11 rounded-[12px] text-sm" href={`mailto:${c.email}?subject=${encodeURIComponent('Re: your message to Haatmilao')}`}>{t('Reply by email')}</a>
                   {c.status === 'open' && (
                     <Button kind="secondary" disabled={busy === c.id} onClick={() => act(c.id, () => Promise.resolve(supabase.rpc('admin_contact_done', { p_id: c.id })))}>
-                      Done
+                      {t('Done')}
                     </Button>
                   )}
                 </div>
@@ -204,5 +205,5 @@ function DisputePhoto({ path }: { path: string }) {
       live = false
     }
   }, [path])
-  return url ? <img src={url} alt="The item" className="mt-2 h-28 rounded-[10px] object-cover" /> : null
+  return url ? <img src={url} alt={t('The item')} className="mt-2 h-28 rounded-[10px] object-cover" /> : null
 }

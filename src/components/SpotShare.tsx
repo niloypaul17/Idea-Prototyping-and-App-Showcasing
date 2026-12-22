@@ -3,6 +3,7 @@ import { LockKeyhole, MapPinned } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { Button, Card, Notice } from './ui'
 import type { Post } from '../types'
+import { t } from '../lib/i18n'
 
 type Person = { id: string; name: string }
 
@@ -67,13 +68,13 @@ export function SpotShare({ post, me, onChanged }: { post: Post; me: string; onC
   return (
     <Card className="p-4">
       <p className="flex items-center gap-2 text-sm font-medium text-ink-950">
-        <LockKeyhole size={16} strokeWidth={1.75} /> Your exact spot is hidden
+        <LockKeyhole size={16} strokeWidth={1.75} /> {t('Your exact spot is hidden')}
       </p>
       <p className="mt-1 text-sm leading-5 text-ink-500">
         {post.meet_label
-          ? `They can see the area and your meeting point (${post.meet_label}). `
-          : 'They can see the area only. '}
-        Share the exact spot only when you feel comfortable. It hides itself after 6 hours.
+          ? t('They can see the area and your meeting point ({meet_label}). ', { meet_label: post.meet_label })
+          : t('They can see the area only. ')}
+        {t('Share the exact spot only when you feel comfortable. It hides itself after 6 hours.')}
       </p>
       <ul className="mt-3 space-y-2">
         {people.map((p) => (
@@ -86,7 +87,7 @@ export function SpotShare({ post, me, onChanged }: { post: Post; me: string; onC
               busy={busy === p.id}
               onClick={() => void toggle(p)}
             >
-              {shared.has(p.id) ? 'Hide again' : 'Share exact spot'}
+              {shared.has(p.id) ? t('Hide again') : t('Share exact spot')}
             </Button>
           </li>
         ))}

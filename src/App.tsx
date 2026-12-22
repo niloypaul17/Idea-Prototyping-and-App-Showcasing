@@ -3,17 +3,19 @@ import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { useSession } from './hooks/useSession'
 import { isSupabaseConfigured } from './lib/supabase'
 import { rememberPath } from './lib/afterLogin'
+import { useLang } from './lib/i18n'
 import { AppShell } from './components/AppShell'
 import { LeaveOverlay } from './components/LeaveOverlay'
 import { Suspended } from './components/Suspended'
 import { EmailCodeGate } from './components/EmailCodeGate'
 import { Notice, Spinner } from './components/ui'
-import Landing from './pages/Landing'
-import Auth from './pages/Auth'
+import WelcomeAuth from './pages/WelcomeAuth'
 import Home from './pages/Home'
 import Dashboard from './pages/Dashboard'
 import { AUTH_HOLD } from './components/AuthForms'
 import NotFound from './pages/NotFound'
+import { t } from './lib/i18n'
+import { prepareGlass } from './lib/prepareGlass'
 
 // Screens other than the first ones load on demand, so the app opens fast on mobile data.
 const FeedPost = lazy(() => import('./pages/FeedPost'))
@@ -37,8 +39,9 @@ const Terms = lazy(() => import('./pages/Terms'))
 const Privacy = lazy(() => import('./pages/Privacy'))
 const Cookies = lazy(() => import('./pages/Cookies'))
 const Stay = lazy(() => import('./pages/Stay'))
-const Tickets = lazy(() => import('./pages/Tickets'))
-const Opportunities = lazy(() => import('./pages/Opportunities'))
+// these two have glass tabs (see lib/prepareGlass.ts)
+const Tickets = lazy(() => prepareGlass().then(() => import('./pages/Tickets')))
+const Opportunities = lazy(() => prepareGlass().then(() => import('./pages/Opportunities')))
 const Opportunity = lazy(() => import('./pages/Opportunity'))
 const PostOpportunity = lazy(() => import('./pages/PostOpportunity'))
 const History = lazy(() => import('./pages/History'))
@@ -79,11 +82,12 @@ function Protected({
 
 export default function App() {
   const { session, loading } = useSession()
+  useLang() // a new language draws every screen again
 
   if (!isSupabaseConfigured) {
     return (
       <div className="mx-auto max-w-[480px] p-4">
-        <Notice>Supabase is not set up: add your keys to .env.local and restart the app.</Notice>
+        <Notice>{t('Supabase is not set up: add your keys to .env.local and restart the app.')}</Notice>
       </div>
     )
   }
@@ -96,13 +100,13 @@ export default function App() {
         <Route
           path="/welcome"
           element={
-            !loading && session && !sessionStorage.getItem(AUTH_HOLD) ? <Navigate to="/" replace /> : <Landing />
+            !loading && session && !sessionStorage.getItem(AUTH_HOLD) ? <Navigate to="/" replace /> : <WelcomeAuth />
           }
         />
         <Route
           path="/login"
           element={
-            !loading && session && !sessionStorage.getItem(AUTH_HOLD) ? <Navigate to="/" replace /> : <Auth />
+            !loading && session && !sessionStorage.getItem(AUTH_HOLD) ? <Navigate to="/" replace /> : <WelcomeAuth />
           }
         />
         <Route path="/about" element={<About />} />

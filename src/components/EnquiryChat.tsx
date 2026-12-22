@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Send } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { timeAgo } from '../lib/format'
+import { t } from '../lib/i18n'
 
 type Msg = { id: string; sender_id: string; body: string; created_at: string }
 
@@ -61,8 +62,8 @@ export function EnquiryChat({ applicationId, me, applicantId, firstNote, firstAt
   ]
   return (
     <div>
-      <div className="max-h-[320px] space-y-2 overflow-y-auto rounded-[12px] bg-ink-100/60 p-3" role="log" aria-label={`Chat with ${otherName}`}>
-        {bubbles.length === 0 && <p className="text-sm text-ink-500">No messages yet.</p>}
+      <div className="max-h-[320px] space-y-2 overflow-y-auto rounded-[12px] bg-ink-100/60 p-3" role="log" aria-label={t('Chat with {otherName}', { otherName })}>
+        {bubbles.length === 0 && <p className="text-sm text-ink-500">{t('No messages yet.')}</p>}
         {bubbles.map((m) => {
           const mine = m.sender_id === me
           return (
@@ -84,7 +85,7 @@ export function EnquiryChat({ applicationId, me, applicantId, firstNote, firstAt
             void send()
           }}
         >
-          <label className="sr-only" htmlFor={`enq-${applicationId}`}>Message to {otherName}</label>
+          <label className="sr-only" htmlFor={`enq-${applicationId}`}>{t('Message to')} {otherName}</label>
           <textarea
             id={`enq-${applicationId}`}
             value={text}
@@ -97,18 +98,18 @@ export function EnquiryChat({ applicationId, me, applicantId, firstNote, firstAt
                 void send()
               }
             }}
-            placeholder="Write a message"
+            placeholder={t('Write a message')}
             className="min-h-11 flex-1 resize-none rounded-[12px] border border-ink-300 bg-surface px-3 py-2.5 text-[15px] text-ink-950"
           />
-          <button type="submit" disabled={busy || !text.trim()} aria-label="Send" className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-accent text-on-accent disabled:opacity-40">
+          <button type="submit" disabled={busy || !text.trim()} aria-label={t('Send')} className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-accent text-on-accent disabled:opacity-40">
             <Send size={18} aria-hidden />
           </button>
         </form>
       ) : (
-        <p className="mt-2 text-xs text-ink-500">This ad is closed, so the chat is read only.</p>
+        <p className="mt-2 text-xs text-ink-500">{t('This ad is closed, so the chat is read only.')}</p>
       )}
       {error && <p role="alert" className="mt-1 text-xs text-urgent">{error}</p>}
-      <p className="mt-2 text-xs text-ink-500">Only you and {otherName} can read this chat. It is kept by Haatmilao and is not end-to-end locked, so do not send passwords or bank details.</p>
+      <p className="mt-2 text-xs text-ink-500">{t('Only you and')} {otherName} {t('can read this chat. It is kept by Haatmilao and is not end-to-end locked, so do not send passwords or bank details.')}</p>
     </div>
   )
 }

@@ -13,6 +13,7 @@ import { kindLabel, reasonLabel, type ReportKind } from '../lib/moderation'
 import { Avatar, Button, Card, Notice, Spinner, inputClass } from '../components/ui'
 import { AdminHeader, ConfirmSheet } from '../components/adminParts'
 import { TRUST_NAMES } from '../lib/kudos'
+import { t } from '../lib/i18n'
 
 interface PersonPage {
   profile: {
@@ -67,7 +68,7 @@ export default function AdminPerson() {
 
   return (
     <div className="page pb-8 md:pt-4">
-      <AdminHeader title={p.full_name || 'No name'} subtitle={`Joined ${timeAgo(p.joined_at)}`} back="/admin?tab=people" />
+      <AdminHeader title={p.full_name || t('No name')} subtitle={t('Joined {v1}', { v1: timeAgo(p.joined_at) })} back="/admin?tab=people" />
       <div className="rise-in space-y-4 px-4">
         <TrustAdmin userId={p.id} />
         <Card className="p-4">
@@ -77,18 +78,18 @@ export default function AdminPerson() {
               <p className="flex flex-wrap items-center gap-1.5 text-sm text-ink-700">
                 {p.verified && (
                   <span className="inline-flex items-center gap-1">
-                    <BadgeCheck size={15} strokeWidth={1.6} className="text-accent-strong" /> Verified
+                    <BadgeCheck size={15} strokeWidth={1.6} className="text-accent-strong" /> {t('Verified')}
                   </span>
                 )}
                 {p.is_admin && (
                   <span className="inline-flex items-center gap-1">
-                    <ShieldCheck size={15} strokeWidth={1.6} className="text-ink-500" /> Main admin
+                    <ShieldCheck size={15} strokeWidth={1.6} className="text-ink-500" /> {t('Main admin')}
                   </span>
                 )}
               </p>
               <p className="text-sm text-ink-500">
-                Helped {p.helps_given} {p.helps_given === 1 ? 'time' : 'times'}
-                {p.rating != null && ` · rated ${p.rating}`}
+                {t('Helped')} {p.helps_given} {p.helps_given === 1 ? t('time') : t('times')}
+                {p.rating != null && t(' · rated {rating}', { rating: p.rating })}
               </p>
             </div>
           </div>
@@ -108,34 +109,34 @@ export default function AdminPerson() {
         {page.ban ? (
           <Card className="space-y-3 p-4">
             <Notice tone="caution">
-              Deactivated {timeAgo(page.ban.banned_at)}
+              {t('Deactivated')} {timeAgo(page.ban.banned_at)}
               {page.ban.reason && `: ${page.ban.reason}`}
             </Notice>
             <Button kind="secondary" className="w-full" onClick={() => setAsk('unban')}>
-              Reactivate
+              {t('Reactivate')}
             </Button>
             <Button kind="danger" className="w-full" onClick={() => setAsk('remove')}>
-              Remove account
+              {t('Remove account')}
             </Button>
           </Card>
         ) : canBan ? (
           <div className="grid grid-cols-2 gap-2">
             <Button kind="danger" onClick={() => setAsk('ban')}>
-              Deactivate
+              {t('Deactivate')}
             </Button>
             <Button kind="danger" onClick={() => setAsk('remove')}>
-              Remove account
+              {t('Remove account')}
             </Button>
           </div>
         ) : (
           <p className="px-1 text-sm text-ink-500">
-            {isMe ? 'This is you' : "Main admins can't be deactivated"}
+            {isMe ? t('This is you') : t('Main admins can\'t be deactivated')}
           </p>
         )}
 
-        <Section title={`Reports about them (${page.reports.length})`}>
+        <Section title={t('Reports about them ({length})', { length: page.reports.length })}>
           {page.reports.length === 0 ? (
-            <p className="px-4 py-3.5 text-sm text-ink-500">None</p>
+            <p className="px-4 py-3.5 text-sm text-ink-500">{t('None')}</p>
           ) : (
             page.reports.map((r, i) => (
               <div key={i} className="px-4 py-3">
@@ -143,15 +144,15 @@ export default function AdminPerson() {
                   {kindLabel(r.kind)} · {reasonLabel(r.reason)} · {timeAgo(r.created_at)} · {r.status}
                 </p>
                 <p className="mt-1 whitespace-pre-line text-[15px] leading-6 text-ink-900">{r.snapshot}</p>
-                {r.note && <p className="text-sm text-ink-700">“{r.note}”</p>}
+                {r.note && <p className="text-sm text-ink-700">“{t(r.note)}”</p>}
               </div>
             ))
           )}
         </Section>
 
-        <Section title="Communities">
+        <Section title={t('Communities')}>
           {page.circles.length === 0 ? (
-            <p className="px-4 py-3.5 text-sm text-ink-500">Not in any community</p>
+            <p className="px-4 py-3.5 text-sm text-ink-500">{t('Not in any community')}</p>
           ) : (
             page.circles.map((c) => (
               <Link
@@ -160,21 +161,21 @@ export default function AdminPerson() {
                 className="flex items-center justify-between px-4 py-3 text-[15px] text-ink-950 hover:bg-ink-100/40"
               >
                 {c.name}
-                <span className="text-xs text-ink-500">{c.role === 'admin' ? 'Admin' : 'Member'}</span>
+                <span className="text-xs text-ink-500">{c.role === 'admin' ? t('Admin') : t('Member')}</span>
               </Link>
             ))
           )}
         </Section>
 
-        <Section title="Recent requests">
+        <Section title={t('Recent requests')}>
           {page.posts.length === 0 ? (
-            <p className="px-4 py-3.5 text-sm text-ink-500">None</p>
+            <p className="px-4 py-3.5 text-sm text-ink-500">{t('None')}</p>
           ) : (
             page.posts.map((x) => (
               <div key={x.id} className="flex items-center gap-3 px-4 py-3">
                 <p className="min-w-0 flex-1 truncate text-[15px] text-ink-950">{x.title}</p>
                 {x.hidden && (
-                  <span className="shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 text-xs text-urgent">Hidden</span>
+                  <span className="shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 text-xs text-urgent">{t('Hidden')}</span>
                 )}
                 <span className="shrink-0 text-xs text-ink-500">{STATUS[x.status] ?? x.status}</span>
               </div>
@@ -186,14 +187,14 @@ export default function AdminPerson() {
       {ask && (
         <ConfirmSheet
           title={
-            ask === 'ban' ? `Deactivate ${p.full_name}?` : ask === 'remove' ? `Remove ${p.full_name}?` : `Reactivate ${p.full_name}?`
+            ask === 'ban' ? t('Deactivate {full_name}?', { full_name: p.full_name }) : ask === 'remove' ? t('Remove {full_name}?', { full_name: p.full_name }) : t('Reactivate {full_name}?', { full_name: p.full_name })
           }
           body={
             ask === 'ban'
-              ? 'They can still sign in, but only see that the account is deactivated, the reason, and a box to write to you. Their open requests close. Their community and tour roles stay. You can reactivate them later.'
+              ? t('They can still sign in, but only see that the account is deactivated, the reason, and a box to write to you. Their open requests close. Their community and tour roles stay. You can reactivate them later.')
               : ask === 'remove'
-                ? 'Their account, profile, posts, chats and files are deleted for good. This can\'t be undone.'
-                : 'They can use Haatmilao again. Their closed requests stay closed.'
+                ? t('Their account, profile, posts, chats and files are deleted for good. This can\'t be undone.')
+                : t('They can use Haatmilao again. Their closed requests stay closed.')
           }
           action={ask === 'ban' ? 'Deactivate' : ask === 'remove' ? 'Remove for good' : 'Reactivate'}
           danger={ask !== 'unban'}
@@ -211,21 +212,21 @@ export default function AdminPerson() {
         >
           {ask === 'remove' && (
             <label className="block">
-              <span className="mb-1.5 block text-[13px] font-medium text-ink-700">Type REMOVE to confirm</span>
+              <span className="mb-1.5 block text-[13px] font-medium text-ink-700">{t('Type REMOVE to confirm')}</span>
               <input value={reason} onChange={(e) => setReason(e.target.value)} autoCapitalize="characters" autoComplete="off" className={inputClass} />
             </label>
           )}
           {ask === 'ban' && (
             <label className="block">
               <span className="mb-1.5 block text-[13px] font-medium text-ink-700">
-                Reason (they will see it)
+                {t('Reason (they will see it)')}
               </span>
               <input
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 maxLength={200}
                 className={inputClass}
-                placeholder="For example: asked people for money"
+                placeholder={t('For example: asked people for money')}
               />
             </label>
           )}
@@ -277,25 +278,25 @@ function TrustAdmin({ userId }: { userId: string }) {
   return (
     <Card className="space-y-3 p-4">
       <p className="text-[15px] font-medium text-ink-950">
-        Trust level: {TRUST_NAMES[info.level]}
-        {info.vouched ? ` (vouched: ${TRUST_NAMES[info.vouched]})` : ''}
+        {t('Trust level:')} {TRUST_NAMES[info.level]}
+        {info.vouched ? t(' (vouched: {v1})', { v1: TRUST_NAMES[info.vouched] }) : ''}
       </p>
       <div className="grid grid-cols-3 gap-2">
         <Button kind="secondary" busy={busy} onClick={() => void vouch(2)}>
-          Vouch Trusted
+          {t('Vouch Trusted')}
         </Button>
         <Button kind="secondary" busy={busy} onClick={() => void vouch(3)}>
-          Vouch Guardian
+          {t('Vouch Guardian')}
         </Button>
         <Button kind="quiet" busy={busy} disabled={!info.vouched} onClick={() => void vouch(0)}>
-          Remove vouch
+          {t('Remove vouch')}
         </Button>
       </div>
       {info.strikes > 0 && (
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-ink-700">{info.strikes} open strike(s): held at New.</p>
+          <p className="text-sm text-ink-700">{info.strikes} {t('open strike(s): held at New.')}</p>
           <Button kind="secondary" busy={busy} onClick={() => void clear()}>
-            Clear strikes
+            {t('Clear strikes')}
           </Button>
         </div>
       )}

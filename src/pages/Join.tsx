@@ -8,6 +8,7 @@ import { checkOptional } from '../lib/feed'
 import { useSession } from '../hooks/useSession'
 import { Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
 import { Backdrop } from '../components/Backdrop'
+import { t } from '../lib/i18n'
 
 // Circles are the groups help happens in: a campus, office, neighbourhood or trip.
 // Join one with its code, or start a new one and share the code.
@@ -56,13 +57,13 @@ export default function Join() {
     <div className="mx-auto min-h-dvh w-full max-w-[480px] pb-10 md:pt-12">
       <Backdrop live={false} />
       <PageHeader
-        title={circles.length ? 'Communities' : 'Join a community'}
-        subtitle="Your campus, area or group"
+        title={circles.length ? t('Communities') : t('Join a community')}
+        subtitle={t('Your campus, area or group')}
         action={
           // a first-time member has nowhere to go back to: they need a community first
           circles.length > 0 && (
             <Button kind="secondary" className="h-11! shrink-0 px-3! text-sm!" onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))}>
-              <ArrowLeft size={16} aria-hidden /> Back
+              <ArrowLeft size={16} aria-hidden /> {t('Back')}
             </Button>
           )
         }
@@ -71,26 +72,26 @@ export default function Join() {
         {error && <Notice>{error}</Notice>}
         <Card className="p-4">
           <form onSubmit={join} className="space-y-3">
-            <Field label="Community code" hint="AIUB students: use AIUB26">
+            <Field label={t('Community code')} hint={t('AIUB students: use AIUB26')}>
               <input
                 className={`${inputClass} font-mono uppercase tracking-widest`}
                 required
                 maxLength={12}
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="AIUB26"
+                placeholder={t('AIUB26')}
               />
             </Field>
             <Button type="submit" className="w-full" busy={busy === 'join'}>
-              Join community
+              {t('Join community')}
             </Button>
           </form>
         </Card>
 
         <Card className="p-4">
           <form onSubmit={create} className="space-y-3">
-            <p className="text-[15px] font-medium text-ink-950">Start a new community</p>
-            <Field label="Name">
+            <p className="text-[15px] font-medium text-ink-950">{t('Start a new community')}</p>
+            <Field label={t('Name')}>
               <input
                 className={inputClass}
                 required
@@ -98,22 +99,22 @@ export default function Join() {
                 maxLength={60}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Hall 2 residents"
+                placeholder={t('Hall 2 residents')}
               />
             </Field>
-            <Field label="Type">
+            <Field label={t('Type')}>
               <select className={inputClass} value={kind} onChange={(e) => setKind(e.target.value)}>
-                <option value="campus">Campus</option>
-                <option value="office">Office</option>
-                <option value="neighbourhood">Neighbourhood</option>
-                <option value="club">Club</option>
-                {games && <option value="game">Game community</option>}
-                <option value="trip">Trip group</option>
-                <option value="other">Other</option>
+                <option value="campus">{t('Campus')}</option>
+                <option value="office">{t('Office')}</option>
+                <option value="neighbourhood">{t('Neighbourhood')}</option>
+                <option value="club">{t('Club')}</option>
+                {games && <option value="game">{t('Game community')}</option>}
+                <option value="trip">{t('Trip group')}</option>
+                <option value="other">{t('Other')}</option>
               </select>
             </Field>
             <Button type="submit" kind="secondary" className="w-full" busy={busy === 'create'}>
-              Create and get a code
+              {t('Create and get a code')}
             </Button>
           </form>
         </Card>

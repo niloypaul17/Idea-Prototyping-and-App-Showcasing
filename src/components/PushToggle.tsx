@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { BellRing } from 'lucide-react'
 import { pushIsOn, pushSupported, turnPushOff, turnPushOn } from '../lib/push'
+import { t } from '../lib/i18n'
 
 export function PushToggle() {
   const [on, setOn] = useState(false)
@@ -20,14 +21,14 @@ export function PushToggle() {
         <BellRing size={17} strokeWidth={1.8} aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[15px] font-medium text-ink-950">Notifications on this device</p>
-        <p className="text-xs leading-4 text-ink-500">{note || 'Mentions and @everyone in your tour chats.'}</p>
+        <p className="text-[15px] font-medium text-ink-950">{t('Notifications on this device')}</p>
+        <p className="text-xs leading-4 text-ink-500">{note || t('Mentions and @everyone in your tour chats.')}</p>
       </div>
       <button
         type="button"
         role="switch"
         aria-checked={on}
-        aria-label="Notifications on this device"
+        aria-label={t('Notifications on this device')}
         disabled={busy}
         className={`switch ${on ? 'is-on' : ''}`}
         onClick={async () => {

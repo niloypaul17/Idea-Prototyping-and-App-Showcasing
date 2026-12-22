@@ -17,6 +17,7 @@ import { timeAgo } from '../lib/format'
 import { PostCard } from '../components/PostCard'
 import { Button, Card, EmptyState, Field, Notice, PageHeader, inputClass } from '../components/ui'
 import type { LatLng } from '../types'
+import { t as tr } from '../lib/i18n'
 
 type Question = {
   id: string
@@ -97,14 +98,14 @@ export default function Spare() {
 
   return (
     <div className="page-wide pb-8">
-      <PageHeader title="Spare minutes" subtitle="Turn waiting time into help nearby" />
+      <PageHeader title={tr('Spare minutes')} subtitle={tr('Turn waiting time into help nearby')} />
 
       <div className="px-4 md:px-6">
         <Card className="p-4">
           <p className="flex items-center gap-2 text-[15px] font-medium text-ink-950">
-            <Timer size={18} strokeWidth={1.75} className="text-accent-strong" /> I have…
+            <Timer size={18} strokeWidth={1.75} className="text-accent-strong" /> {tr('I have…')}
           </p>
-          <div className="mt-3 grid grid-cols-4 gap-2" role="radiogroup" aria-label="Spare minutes">
+          <div className="mt-3 grid grid-cols-4 gap-2" role="radiogroup" aria-label={tr('Spare minutes')}>
             {SPARE_CHOICES.map((m) => (
               <button
                 key={m}
@@ -115,7 +116,7 @@ export default function Spare() {
                   spare === m ? 'bg-accent text-on-accent' : 'hairline bg-surface/70 text-ink-900'
                 }`}
               >
-                {m} min
+                {m} {tr('min')}
               </button>
             ))}
           </div>
@@ -130,12 +131,12 @@ export default function Spare() {
 
       <section className="mt-5 px-4 md:px-6">
         <h2 className="mb-2 px-1 text-[15px] font-semibold text-ink-950">
-          Fits your {spare} minutes{' '}
+          {tr('Fits your')} {spare} {tr('minutes')}{' '}
           <span className="font-normal text-ink-500">· {fits.length}</span>
         </h2>
         {fits.length === 0 ? (
           <Card className="p-4 text-sm leading-5 text-ink-500">
-            Nothing fits {spare} minutes right now. Try a longer time or answer a question below.
+            {tr('Nothing fits')} {spare} {tr('minutes right now. Try a longer time or answer a question below.')}
           </Card>
         ) : (
           <div className="space-y-2.5">
@@ -147,10 +148,10 @@ export default function Spare() {
       </section>
 
       <section className="mt-6 px-4 md:px-6">
-        <h2 className="mb-2 px-1 text-[15px] font-semibold text-ink-950">Quick questions nearby</h2>
+        <h2 className="mb-2 px-1 text-[15px] font-semibold text-ink-950">{tr('Quick questions nearby')}</h2>
         {nearbyQuestions.length === 0 ? (
-          <EmptyState title="No questions right now">
-            Ask one below, like “Is the library full?”
+          <EmptyState title={tr('No questions right now')}>
+            {tr('Ask one below, like “Is the library full?”')}
           </EmptyState>
         ) : (
           <div className="space-y-2.5">
@@ -246,10 +247,10 @@ function QuestionCard({
 
       {mine ? (
         <button onClick={remove} className="mt-2.5 text-xs text-ink-500 hover:text-urgent">
-          Close my question
+          {tr('Close my question')}
         </button>
       ) : answered ? (
-        <p className="mt-2.5 text-xs text-ink-500">You answered. Thank you.</p>
+        <p className="mt-2.5 text-xs text-ink-500">{tr('You answered. Thank you.')}</p>
       ) : (
         <div className="mt-3">
           <div className="flex flex-wrap gap-1.5">
@@ -275,14 +276,14 @@ function QuestionCard({
               value={text}
               onChange={(e) => setText(e.target.value)}
               maxLength={140}
-              placeholder="Or write a short answer"
-              aria-label="Your answer"
+              placeholder={tr('Or write a short answer')}
+              aria-label={tr('Your answer')}
               className={`${inputClass} h-10!`}
             />
             <button
               type="submit"
               disabled={busy || !text.trim()}
-              aria-label="Send answer"
+              aria-label={tr('Send answer')}
               className="btn-primary h-10! w-11! shrink-0 px-0!"
             >
               <Send size={16} strokeWidth={1.75} />
@@ -315,8 +316,8 @@ function AskQuestion({
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (place.trim().length < 2) return setError('Which place? For example “AIUB library”.')
-    if (question.trim().length < 5) return setError('Please write the question.')
+    if (place.trim().length < 2) return setError(tr('Which place? For example “AIUB library”.'))
+    if (question.trim().length < 5) return setError(tr('Please write the question.'))
     setBusy(true)
     setError('')
     const { error } = await supabase.from('place_questions').insert({
@@ -330,7 +331,7 @@ function AskQuestion({
     if (error)
       return setError(
         error.message.includes('row-level security')
-          ? 'You already have 5 open questions. Close one first.'
+          ? tr('You already have 5 open questions. Close one first.')
           : errorText(error),
       )
     setQuestion('')
@@ -339,26 +340,26 @@ function AskQuestion({
 
   return (
     <Card className="p-4">
-      <h2 className="text-[15px] font-semibold text-ink-950">Ask about a place</h2>
+      <h2 className="text-[15px] font-semibold text-ink-950">{tr('Ask about a place')}</h2>
       <p className="mt-0.5 text-xs text-ink-500">
-        People nearby answer in a line. Closes by itself after 3 hours.
+        {tr('People nearby answer in a line. Closes by itself after 3 hours.')}
       </p>
       <form onSubmit={submit} className="mt-3 space-y-3">
-        <Field label="Place">
+        <Field label={tr('Place')}>
           <input
             value={place}
             onChange={(e) => setPlace(e.target.value)}
             maxLength={60}
-            placeholder="AIUB library"
+            placeholder={tr('AIUB library')}
             className={inputClass}
           />
         </Field>
-        <Field label="Question">
+        <Field label={tr('Question')}>
           <input
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             maxLength={120}
-            placeholder="Is it crowded?"
+            placeholder={tr('Is it crowded?')}
             className={inputClass}
           />
         </Field>
@@ -376,7 +377,7 @@ function AskQuestion({
         </div>
         {error && <Notice>{error}</Notice>}
         <Button type="submit" busy={busy} className="w-full">
-          Ask nearby
+          {tr('Ask nearby')}
         </Button>
       </form>
     </Card>

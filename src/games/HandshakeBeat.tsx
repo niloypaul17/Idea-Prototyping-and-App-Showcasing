@@ -7,6 +7,7 @@ import { Hand } from 'lucide-react'
 import { Button } from '../components/ui'
 import { GOOD_MS, PERFECT_MS, type BeatPuzzle } from '../../supabase/functions/_shared/games/handshake-beat.ts'
 import type { ScreenProps } from './types'
+import { t as tr } from '../lib/i18n'
 
 const MAX_TAPS = 40
 type Mark = { text: string; tone: 'perfect' | 'good' | 'miss'; n: number }
@@ -113,10 +114,10 @@ export default function HandshakeBeat({ puzzle, onDone, color, busy, onStart }: 
     <div>
       <div className="flex items-center justify-between text-[15px] text-ink-700">
         <span>
-          Hits <span className="tabular-nums font-medium text-ink-950">{hits}</span>
+          {tr('Hits')} <span className="tabular-nums font-medium text-ink-950">{hits}</span>
           <span className="text-ink-500">/{puzzle.beats.length}</span>
         </span>
-        <span className="text-[13px] text-ink-500">14 hits to win</span>
+        <span className="text-[13px] text-ink-500">{tr('14 hits to win')}</span>
       </div>
 
       <button
@@ -127,7 +128,7 @@ export default function HandshakeBeat({ puzzle, onDone, color, busy, onStart }: 
           tap()
         }}
         disabled={phase !== 'playing'}
-        aria-label="Tap when the hands meet"
+        aria-label={tr('Tap when the hands meet')}
         data-scope="light" // a light stage in both modes, so its hint text keeps its contrast
         className="relative mt-3 flex h-[44dvh] min-h-64 w-full touch-manipulation select-none items-center justify-center overflow-hidden rounded-[24px] disabled:cursor-default"
         style={{ background: `radial-gradient(circle at 50% 50%, ${color}22, transparent 65%), #f7f1f4` }}
@@ -149,7 +150,7 @@ export default function HandshakeBeat({ puzzle, onDone, color, busy, onStart }: 
           </span>
         )}
         {phase === 'ready' && (
-          <span className="absolute bottom-5 text-[15px] text-ink-700">Tap anywhere here when the hands meet</span>
+          <span className="absolute bottom-5 text-[15px] text-ink-700">{tr('Tap anywhere here when the hands meet')}</span>
         )}
       </button>
 
@@ -157,17 +158,17 @@ export default function HandshakeBeat({ puzzle, onDone, color, busy, onStart }: 
         <>
           {startError && <p className="mt-3 text-[15px] text-urgent" role="alert">{startError}</p>}
           <Button className="mt-4 w-full" onClick={() => void begin()} busy={starting}>
-            Start
+            {tr('Start')}
           </Button>
         </>
       )}
       {phase === 'over' && (
         <Button className="mt-4 w-full" onClick={() => onDone([...taps.current])} busy={busy}>
-          See my score
+          {tr('See my score')}
         </Button>
       )}
       <p className="mt-2 text-[13px] leading-5 text-ink-500">
-        Within {PERFECT_MS} ms is perfect, within {GOOD_MS} ms is good. Sound off is fine: watch the hands.
+        {tr('Within')} {PERFECT_MS} {tr('ms is perfect, within')} {GOOD_MS} {tr('ms is good. Sound off is fine: watch the hands.')}
       </p>
     </div>
   )

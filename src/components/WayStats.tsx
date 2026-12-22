@@ -8,6 +8,7 @@ import { supabase } from '../lib/supabase'
 import { summarize, tripKm, MODE_GROUP, type ModeGroup } from '../lib/tripStats'
 import { Card } from './ui'
 import type { Trip } from '../types'
+import { locale, t as tr } from '../lib/i18n'
 
 const GROUPS: { id: ModeGroup; label: string; icon: typeof Bus }[] = [
   { id: 'walk', label: 'Walked', icon: Footprints },
@@ -68,42 +69,42 @@ export function WayStats() {
   const most = Math.max(...Object.values(s.km), 0.1)
   const today = new Date()
   const dayLetter = (i: number) =>
-    new Date(today.getTime() - (6 - i) * 86_400_000).toLocaleDateString('en-GB', { weekday: 'narrow', timeZone: 'Asia/Dhaka' })
+    new Date(today.getTime() - (6 - i) * 86_400_000).toLocaleDateString(locale(), { weekday: 'narrow', timeZone: 'Asia/Dhaka' })
 
   return (
     <section className="px-4 pt-4" aria-labelledby="way-week">
       <Card className="p-4">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="way-week" className="text-[15px] font-semibold text-ink-950">
-            Your week
+            {tr('Your week')}
           </h2>
-          <span className="text-xs text-ink-500">Last 7 days</span>
+          <span className="text-xs text-ink-500">{tr('Last 7 days')}</span>
         </div>
 
         {s.trips === 0 ? (
           <p className="mt-2 text-sm leading-5 text-ink-500">
-            No trips in the last 7 days. Plan your next trip below and it counts here: walking, rickshaw, bus or car.
+            {tr('No trips in the last 7 days. Plan your next trip below and it counts here: walking, rickshaw, bus or car.')}
           </p>
         ) : (
           <>
             <p className="mt-2 flex items-baseline gap-1.5 text-ink-950">
-              <span className="text-sm text-ink-500">about</span>
+              <span className="text-sm text-ink-500">{tr('about')}</span>
               <Km value={s.totalKm} className="text-[34px] font-semibold leading-none tracking-tight" />
-              <span className="text-sm text-ink-700">km</span>
+              <span className="text-sm text-ink-700">{tr('km')}</span>
             </p>
             <p className="mt-1 text-xs text-ink-500">
-              {s.trips} {s.trips === 1 ? 'trip' : 'trips'}
+              {s.trips} {s.trips === 1 ? tr('trip') : tr('trips')}
               {s.co2SavedKg > 0 && (
                 <>
                   {' · '}
-                  <Leaf size={12} strokeWidth={2} className="inline align-[-1px] text-accent-strong" aria-hidden /> about{' '}
-                  <span className="tabular-nums">{s.co2SavedKg}</span> kg CO2 saved next to going by car
+                  <Leaf size={12} strokeWidth={2} className="inline align-[-1px] text-accent-strong" aria-hidden /> {tr('about')}{' '}
+                  <span className="tabular-nums">{s.co2SavedKg}</span> {tr('kg CO2 saved next to going by car')}
                 </>
               )}
             </p>
 
             {/* km per day */}
-            <div className="mt-4 grid h-24 grid-cols-7 items-end gap-1.5" role="img" aria-label={`Km per day: ${s.perDay.join(', ')}`}>
+            <div className="mt-4 grid h-24 grid-cols-7 items-end gap-1.5" role="img" aria-label={tr('Km per day: {v1}', { v1: s.perDay.join(', ') })}>
               {s.perDay.map((d, i) => (
                 <div key={i} className="flex h-full flex-col items-center justify-end gap-1">
                   <div
@@ -126,9 +127,9 @@ export function WayStats() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between text-sm">
-                      <span className="text-ink-900">{label}</span>
+                      <span className="text-ink-900">{tr(label)}</span>
                       <span className="text-ink-700">
-                        <Km value={s.km[id]} /> km
+                        <Km value={s.km[id]} /> {tr('km')}
                       </span>
                     </div>
                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-900/8">
@@ -146,7 +147,7 @@ export function WayStats() {
 
         {trips.length > 0 && (
           <>
-            <h3 className="mt-5 text-[13px] font-medium text-ink-700">Latest trips</h3>
+            <h3 className="mt-5 text-[13px] font-medium text-ink-700">{tr('Latest trips')}</h3>
             <ul className="mt-1.5 divide-y divide-ink-900/8">
               {trips.slice(0, 4).map((t) => {
                 const Icon = ICON[MODE_GROUP[t.mode] ?? 'walk']
@@ -154,9 +155,9 @@ export function WayStats() {
                   <li key={t.id} className="flex items-center gap-3 py-2">
                     <Icon size={16} strokeWidth={1.8} className="shrink-0 text-ink-500" aria-hidden />
                     <span className="min-w-0 flex-1 truncate text-sm text-ink-900">
-                      {t.from_label || 'Start'} to {t.to_label || 'your stop'}
+                      {t.from_label || tr('Start')} {tr('to')} {t.to_label || tr('your stop')}
                     </span>
-                    <span className="shrink-0 font-mono text-xs tabular-nums text-ink-500">{tripKm(t)} km</span>
+                    <span className="shrink-0 font-mono text-xs tabular-nums text-ink-500">{tripKm(t)} {tr('km')}</span>
                   </li>
                 )
               })}

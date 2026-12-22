@@ -11,6 +11,7 @@ import type {
   SafeReveal,
 } from '../../supabase/functions/_shared/games/safe-or-not-rules.ts'
 import type { ScreenProps } from './types'
+import { t as tr } from '../lib/i18n'
 
 export default function SafeOrNot({ puzzle, onDone, color, busy, reveal }: ScreenProps<PublicSafePuzzle, SafeAnswer>) {
   const [answers, setAnswers] = useState<boolean[]>([])
@@ -46,7 +47,7 @@ export default function SafeOrNot({ puzzle, onDone, color, busy, reveal }: Scree
   const right = picked !== null && picked === card.safe
   return (
     <div>
-      <ol className="flex gap-1.5" aria-label="Progress">
+      <ol className="flex gap-1.5" aria-label={tr('Progress')}>
         {puzzle.cards.map((_, k) => (
           <li
             key={k}
@@ -67,7 +68,7 @@ export default function SafeOrNot({ puzzle, onDone, color, busy, reveal }: Scree
 
       <article key={i} className="game-result-pop glass-strong mt-4 rounded-2xl p-5">
         <p className="text-[13px] font-medium text-ink-500">
-          Situation {i + 1} of {puzzle.cards.length}
+          {tr('Situation')} {i + 1} {tr('of')} {puzzle.cards.length}
         </p>
         <p className="mt-2 text-[19px] font-medium leading-7 text-ink-950">{card.text}</p>
         {shown && (
@@ -79,8 +80,8 @@ export default function SafeOrNot({ puzzle, onDone, color, busy, reveal }: Scree
           >
             {right ? <Check size={18} strokeWidth={2} className="mt-px shrink-0" /> : <X size={18} strokeWidth={2} className="mt-px shrink-0" />}
             <span>
-              <span className="font-semibold">{right ? 'Right. ' : `Not quite: this is ${card.safe ? 'safe' : 'not safe'}. `}</span>
-              {card.tip}
+              <span className="font-semibold">{right ? tr('Right. ') : tr('Not quite: this is {v1}. ', { v1: card.safe ? tr('safe') : tr('not safe') })}</span>
+              {tr(card.tip)}
             </span>
           </div>
         )}
@@ -96,7 +97,7 @@ export default function SafeOrNot({ puzzle, onDone, color, busy, reveal }: Scree
               disabled={asking}
               className="flex h-16 items-center justify-center gap-2 rounded-[18px] bg-accent text-[17px] font-semibold text-on-accent active:scale-[0.98]"
             >
-              <ShieldCheck size={22} strokeWidth={1.75} /> Safe
+              <ShieldCheck size={22} strokeWidth={1.75} /> {tr('Safe')}
             </button>
             <button
               type="button"
@@ -104,12 +105,12 @@ export default function SafeOrNot({ puzzle, onDone, color, busy, reveal }: Scree
               disabled={asking}
               className="flex h-16 items-center justify-center gap-2 rounded-[18px] bg-urgent text-[17px] font-semibold text-white active:scale-[0.98]"
             >
-              <ShieldAlert size={22} strokeWidth={1.75} /> Not safe
+              <ShieldAlert size={22} strokeWidth={1.75} /> {tr('Not safe')}
             </button>
           </>
         ) : (
           <Button className="col-span-2" onClick={next} busy={busy}>
-            {last ? 'See my score' : 'Next situation'}
+            {last ? tr('See my score') : tr('Next situation')}
           </Button>
         )}
       </div>

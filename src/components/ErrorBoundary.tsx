@@ -5,6 +5,7 @@
 // so that error reloads the page by itself (at most once a minute, so it can never loop).
 import { Component, type ReactNode } from 'react'
 import { RefreshCw, Home } from 'lucide-react'
+import { t } from '../lib/i18n'
 
 const RELOAD_KEY = 'hm-reloaded-for-update'
 
@@ -35,16 +36,16 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     if (!this.state.failed) return this.props.children
     return (
       <main className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col items-center justify-center px-6 text-center">
-        <h1 className="text-[24px] font-semibold leading-8 tracking-tight text-ink-950">Something went wrong on this screen</h1>
+        <h1 className="text-[24px] font-semibold leading-8 tracking-tight text-ink-950">{t('Something went wrong on this screen')}</h1>
         <p className="mt-2 max-w-[34ch] text-[15px] leading-6 text-ink-700">
-          Your account and data are safe. Reload to try again, or go back to Home.
+          {t('Your account and data are safe. Reload to try again, or go back to Home.')}
         </p>
         <div className="mt-6 flex gap-3">
           <button type="button" className="btn-primary h-12 rounded-[12px] px-5" onClick={() => location.reload()}>
-            <RefreshCw size={18} strokeWidth={1.8} /> Reload
+            <RefreshCw size={18} strokeWidth={1.8} /> {t('Reload')}
           </button>
           <a href="/" className="btn-glass h-12 rounded-[12px] px-5">
-            <Home size={18} strokeWidth={1.8} /> Home
+            <Home size={18} strokeWidth={1.8} /> {t('Home')}
           </a>
         </div>
       </main>

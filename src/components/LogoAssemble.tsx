@@ -2,17 +2,8 @@
 // one 9 s loop that starts as the page opens:
 //   lines draw two hands (green and graphite = two people) -> they shake -> the lines become the logo
 //   -> the logo rests -> it turns back into lines and the hands return. The name fades in once.
-import { LOGO_PATHS, LOGO_VIEWBOX } from './Logo'
+import { HAND_DARK, HAND_GREEN, LOGO_PATHS, LOGO_VIEWBOX } from './Logo'
 import './welcome.css'
-
-// Line-drawn handshake from the Lucide icon set (ISC licence, the same icons the app uses),
-// split into the two hands so each can have its own colour.
-const HAND_GREEN = ['M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3', 'M3 4h8']
-const HAND_DARK = [
-  'm11 17 2 2a1 1 0 1 0 3-3',
-  'm14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4',
-  'm21 3 1 11h-2',
-]
 
 // inline = small logo + name side by side, for the app's top bar and side bar (the name stays still).
 // bare = the mark only, no name (the sign-in ring's middle).

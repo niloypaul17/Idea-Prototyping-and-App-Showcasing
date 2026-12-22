@@ -1,5 +1,6 @@
 import { NavLink, useLocation } from 'react-router'
 import { SECTION_TABS, tabFor } from './navItems'
+import { t as tr } from '../lib/i18n'
 
 // A scrollable row of sub-tabs at the top of a section: Help = Nearby, Ask, My way, Spare minutes,
 // Quick scan, Active now; Games = Games, Daily games. Shown only on the section's own screens,
@@ -9,7 +10,7 @@ export function SectionTabs() {
   const tabs = SECTION_TABS[tabFor(path) ?? '']
   if (!tabs?.some((t) => t.to === path)) return null
   return (
-    <nav aria-label="Section" className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 pb-1 pt-3 md:px-6">
+    <nav aria-label={tr('Section')} className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 pb-1 pt-3 md:px-6">
       {tabs.map((t) => (
         <NavLink
           key={t.to}
@@ -23,7 +24,7 @@ export function SectionTabs() {
             }`
           }
         >
-          {t.label}
+          {tr(t.label)}
         </NavLink>
       ))}
     </nav>

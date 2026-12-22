@@ -15,7 +15,7 @@ const pin = L.divIcon({
   className: '',
   iconSize: [22, 22],
   iconAnchor: [11, 11],
-  html: '<span style="display:block;width:22px;height:22px;border-radius:999px;background:#e8583b;border:3px solid #08090b;box-shadow:0 1px 4px rgba(0,0,0,.3)"></span>',
+  html: '<span style="display:block;width:22px;height:22px;border-radius:999px;background:#d63c28;border:3px solid #08090b;box-shadow:0 1px 4px rgba(0,0,0,.3)"></span>',
 })
 
 // inside Bangladesh only (the database checks the same box)

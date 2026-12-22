@@ -16,6 +16,7 @@
     "kb": "node scripts/build-kb.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/anek-bangla": "^5.3.1",
     "@fontsource-variable/inter-tight": "^5.3.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@supabase/supabase-js": "^2.120.0",

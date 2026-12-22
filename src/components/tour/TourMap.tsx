@@ -193,7 +193,7 @@ export function TourMap({
             <>
               {/* a soft white band under the dashes, so the trail reads on any map colour */}
               <Polyline positions={route} pathOptions={{ color: '#ffffff', weight: 7, opacity: 0.85 }} />
-              <Polyline positions={route} pathOptions={{ color: '#0f5e58', weight: 3, dashArray: '2 8', lineCap: 'round' }} />
+              <Polyline positions={route} pathOptions={{ color: '#0b6b66', weight: 3, dashArray: '2 8', lineCap: 'round' }} />
             </>
           )}
           {dest && (
@@ -207,7 +207,7 @@ export function TourMap({
             </Marker>
           ))}
           {checkins.slice(0, 20).map((c) => (
-            <CircleMarker key={c.id} center={[c.lat, c.lng]} radius={6} pathOptions={{ color: '#0f5e58', weight: 2, fillOpacity: 0.5 }}>
+            <CircleMarker key={c.id} center={[c.lat, c.lng]} radius={6} pathOptions={{ color: '#0b6b66', weight: 2, fillOpacity: 0.5 }}>
               <Tooltip>{names[c.user_id] ?? 'Someone'} was here</Tooltip>
             </CircleMarker>
           ))}

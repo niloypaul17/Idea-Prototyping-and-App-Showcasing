@@ -1,8 +1,8 @@
 // The feed on Home: "What's on your mind?", a menu to switch the feed (a community, people I follow, public),
 // and the posts, newest first, ten at a time.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
-import { Clapperboard, PenLine, Play, Trophy, Users } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router'
+import { Clapperboard, PenLine, Play, RotateCw, Trophy, Users } from 'lucide-react'
 import { useSession } from '../../hooks/useSession'
 import { loadFeed, type FeedRow, type Scope } from '../../lib/feed'
 import { errorText } from '../../lib/supabase'
@@ -10,6 +10,8 @@ import { Avatar, EmptyState, Notice, Spinner } from '../ui'
 import { Composer } from './Composer'
 import { PostCard } from './PostCard'
 import { Stories } from './Stories'
+import { PullRefresh, refreshHome } from '../PullRefresh'
+import { t } from '../../lib/i18n'
 
 const GAME_STARTS = [
   ['Find players', 'Looking for players. Game: \nWhen: \n#teamup', Users],
@@ -28,6 +30,15 @@ export function Feed() {
   const [error, setError] = useState('')
   const [composing, setComposing] = useState<string | null>(null) // null: closed, else the words to start with
   const end = useRef<HTMLDivElement>(null)
+  const [round, setRound] = useState(0) // how often it was loaded again: tells the stories to do the same
+  // /?post=1 (Create > New post) opens the writing box
+  const [params, setParams] = useSearchParams()
+  const wantsPost = params.has('post')
+  useEffect(() => {
+    if (!wantsPost || !circle) return
+    setComposing('')
+    setParams({}, { replace: true })
+  }, [wantsPost, circle, setParams])
 
   const current = view || (circle ? `c:${circle.id}` : 'public')
   const scope: Scope = current.startsWith('c:') ? 'community' : (current as Scope)
@@ -76,37 +87,48 @@ export function Feed() {
   }, [more, next])
 
   return (
-    <section aria-label="Community feed" className="mt-5">
-      <Stories />
+    <section aria-label={t('Community feed')} className="mt-4">
+      <PullRefresh
+        onRefresh={() => {
+          setRound((n) => n + 1)
+          return first()
+        }}
+      />
+      <Stories round={round} />
       <div className="glass-strong flex items-center gap-2 rounded-[14px] p-1.5">
-        <Avatar name={profile?.full_name ?? ''} photo={profile?.avatar} size={30} />
-        <button type="button" onClick={() => circle && setComposing('')} disabled={!circle} className="glass-lite flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[10px] px-2.5 text-left text-[13px] text-ink-700">
-          <PenLine size={14} aria-hidden className="shrink-0" /> <span className="truncate">{gaming ? 'Share a score, a clip or find teammates' : "What's on your mind?"}</span>
+        <Avatar name={profile?.full_name ?? ''} photo={profile?.avatar} size={36} />
+        <button type="button" onClick={() => circle && setComposing('')} disabled={!circle} className="glass-lite flex h-11 min-w-0 flex-1 items-center gap-2 rounded-[10px] px-3 text-left text-[15px] text-ink-700">
+          <PenLine size={17} aria-hidden className="shrink-0" /> <span className="truncate">{gaming ? t('Share a score, a clip or find teammates') : t('What\'s on your mind?')}</span>
         </button>
       </div>
 
       {gaming && (
         // game communities: one tap to start the usual posts
-        <div className="mt-2 flex gap-1.5 overflow-x-auto" aria-label="Start a gaming post">
+        <div className="mt-2 flex gap-1.5 overflow-x-auto" aria-label={t('Start a gaming post')}>
           {GAME_STARTS.map(([label, text, Icon]) => (
             <button key={label} type="button" onClick={() => setComposing(text)} className="glass-lite flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium text-ink-950">
               <Icon size={14} aria-hidden className="text-accent-strong" /> {label}
             </button>
           ))}
           <Link to="/games/daily" className="glass-lite flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium text-ink-950">
-            <Play size={14} aria-hidden className="text-accent-strong" /> Play
+            <Play size={14} aria-hidden className="text-accent-strong" /> {t('Play')}
           </Link>
         </div>
       )}
 
       <div className="mt-3 flex items-center justify-between gap-3">
-        <h2 className="text-[17px] font-semibold text-ink-950">Feed</h2>
+        <h2 className="flex items-center gap-1 text-[19px] font-semibold text-ink-950">
+          {t('Feed')}
+          <button type="button" onClick={refreshHome} aria-label={t('Refresh the feed')} title={t('Refresh the feed')} className="grid size-11 place-items-center rounded-[12px] text-ink-700 hover:bg-ink-100">
+            <RotateCw key={round} size={18} className={round ? 'spin-once' : ''} aria-hidden />
+          </button>
+        </h2>
         <label className="min-w-0">
-          <span className="sr-only">Which feed</span>
-          <select value={current} onChange={(e) => setView(e.target.value)} className="h-10 max-w-[230px] truncate rounded-[10px] border border-ink-300 bg-surface px-2 text-sm font-medium text-ink-950">
+          <span className="sr-only">{t('Which feed')}</span>
+          <select value={current} onChange={(e) => setView(e.target.value)} className="h-11 max-w-[210px] truncate rounded-[10px] border border-ink-300 bg-surface px-2 text-sm font-medium text-ink-950">
             {circles.map((c) => <option key={c.id} value={`c:${c.id}`}>{c.name}</option>)}
-            <option value="following">Handshakes and following</option>
-            <option value="public">Public</option>
+            <option value="following">{t('Handshakes and following')}</option>
+            <option value="public">{t('Public')}</option>
           </select>
         </label>
       </div>
@@ -114,13 +136,13 @@ export function Feed() {
       <div className="mt-3 space-y-3">
         {error && <Notice>{error}</Notice>}
         {rows === null ? (
-          <Spinner label="Loading the feed" rows={2} />
+          <Spinner label={t('Loading the feed')} rows={2} />
         ) : rows.length === 0 && !error ? (
-          <EmptyState title="No posts yet">
+          <EmptyState title={t('No posts yet')}>
             {scope === 'following' ? (
-              <>People you follow or shake hands with will show up here. Find people with the search button at the top.</>
+              <>{t('People you follow or shake hands with will show up here. Find people with the search button at the top.')}</>
             ) : (
-              <>Be the first to post something for {scope === 'public' ? 'everyone' : circleName}.</>
+              <>{t('Be the first to post something for')} {scope === 'public' ? t('everyone') : circleName}.</>
             )}
           </EmptyState>
         ) : (
@@ -129,13 +151,13 @@ export function Feed() {
         {more && (
           <div ref={end} className="py-2 text-center">
             <button type="button" onClick={() => void next()} disabled={loadingMore} className="btn-glass h-11 px-5 text-sm">
-              {loadingMore ? 'Loading…' : 'Show more'}
+              {loadingMore ? t('Loading…') : t('Show more')}
             </button>
           </div>
         )}
-        <p className="px-1 text-center text-xs text-ink-700">
-          A tick shows Haatmilao AI checked a post. See something wrong? Use the ⋯ menu to report it.{' '}
-          <Link to="/terms" className="underline">Rules</Link>
+        <p className="px-1 text-center text-[13px] leading-5 text-ink-700">
+          {t('A tick shows Haatmilao AI checked a post. See something wrong? Use the ⋯ menu to report it.')}{' '}
+          <Link to="/terms" className="underline">{t('Rules')}</Link>
         </p>
       </div>
 

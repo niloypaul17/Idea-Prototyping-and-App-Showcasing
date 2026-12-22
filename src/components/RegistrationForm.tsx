@@ -27,6 +27,7 @@ import {
   fieldInput,
   useTouched,
 } from './form'
+import { t } from '../lib/i18n'
 
 export interface RegistrationValues {
   fullName: string
@@ -125,7 +126,7 @@ export function RegistrationForm({
     <form className="space-y-4" onSubmit={submit} noValidate>
       {first && (
         <>
-          <FormField label="Full name" error={errors.name} show={Boolean(touched.name)}>
+          <FormField label={t('Full name')} error={errors.name} show={Boolean(touched.name)}>
             {({ id, describedBy, invalid }) => (
               <input
                 id={id}
@@ -143,13 +144,13 @@ export function RegistrationForm({
 
           {lockedEmail && (
             <div>
-              <span className="mb-1.5 block text-[13px] font-medium text-ink-700">Email</span>
+              <span className="mb-1.5 block text-[13px] font-medium text-ink-700">{t('Email')}</span>
               <div className={`${fieldInput} flex items-center text-ink-500`}>{lockedEmail}</div>
             </div>
           )}
 
           {withEmail && (
-            <FormField label="Email" error={errors.email} show={Boolean(touched.email)}>
+            <FormField label={t('Email')} error={errors.email} show={Boolean(touched.email)}>
               {({ id, describedBy, invalid }) => (
                 <input
                   id={id}
@@ -175,17 +176,17 @@ export function RegistrationForm({
       {second && (
         <>
           <FormField
-            label="Date of birth"
+            label={t('Date of birth')}
             error={errors.birth}
             show={Boolean(touched.birth)}
-            hint={`You must be ${MIN_AGE} or older.`}
+            hint={t('You must be {MIN_AGE} or older.', { MIN_AGE })}
           >
             {({ id, describedBy, invalid }) => (
               <DateBoxes
                 id={id}
                 describedBy={describedBy}
                 invalid={invalid}
-                label="Date of birth"
+                label={t('Date of birth')}
                 birthday
                 className={fieldInput}
                 value={birth}
@@ -196,10 +197,10 @@ export function RegistrationForm({
           </FormField>
 
           <FormField
-            label="Mobile number"
+            label={t('Mobile number')}
             error={errors.phone}
             show={Boolean(touched.phone)}
-            hint="Bangladeshi mobile: 13 to 19 then 8 digits."
+            hint={t('Bangladeshi mobile: 13 to 19 then 8 digits.')}
           >
             {({ id, describedBy, invalid }) => (
               <PhoneInput
@@ -213,7 +214,7 @@ export function RegistrationForm({
             )}
           </FormField>
 
-          <FormField label="City (optional)" error={errors.city} show={Boolean(touched.city)}>
+          <FormField label={t('City (optional)')} error={errors.city} show={Boolean(touched.city)}>
             {({ id, describedBy, invalid }) => (
               <CityInput
                 id={id}
@@ -232,7 +233,7 @@ export function RegistrationForm({
       {withEmail && first && (
         <>
           <FormField
-            label="Password"
+            label={t('Password')}
             error={errors.password}
             show={Boolean(touched.password)}
             hint={<StrengthMeter password={password} />}
@@ -251,7 +252,7 @@ export function RegistrationForm({
             )}
           </FormField>
           <FormField
-            label="Confirm password"
+            label={t('Confirm password')}
             error={errors.confirm}
             show={Boolean(touched.confirm)}
           >
@@ -285,10 +286,10 @@ export function RegistrationForm({
 
       {error && <Notice>{error}</Notice>}
       <Button type="submit" className="h-12 w-full rounded-[10px]" busy={busy} disabled={!ready}>
-        {half ? 'Continue' : submitLabel}
+        {half ? t('Continue') : submitLabel}
       </Button>
       {!ready && (
-        <p className="text-center text-xs text-ink-500">Fill in every field to continue.</p>
+        <p className="text-center text-xs text-ink-500">{t('Fill in every field to continue.')}</p>
       )}
     </form>
   )

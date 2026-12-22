@@ -11,6 +11,7 @@ import { formatSize, pageTheme, platformLabel, rating, type HubGame } from '../l
 import { SandboxPlayer } from '../components/SandboxPlayer'
 import { Notice, Spinner } from '../components/ui'
 import { GameComments } from '../components/GameComments'
+import { t as tr } from '../lib/i18n'
 
 export default function ArcadeGame() {
   const { id = '' } = useParams()
@@ -40,8 +41,8 @@ export default function ArcadeGame() {
   if (!g)
     return (
       <div className="page p-6 text-center">
-        <p className="text-ink-700">This game isn’t available.</p>
-        <Link to="/games" className="mt-3 inline-block underline">Back to games</Link>
+        <p className="text-ink-700">{tr('This game isn’t available.')}</p>
+        <Link to="/games" className="mt-3 inline-block underline">{tr('Back to games')}</Link>
       </div>
     )
 
@@ -75,10 +76,10 @@ export default function ArcadeGame() {
     const reason = window.prompt('What is wrong with this game? (a few words)')
     if (!reason || reason.trim().length < 3) return
     const { error: e } = await supabase.rpc('report_game', { p_id: id, p_reason: reason })
-    setMsg(e ? errorText(e) : 'Thank you. The admins will look at it.')
+    setMsg(e ? errorText(e) : tr('Thank you. The admins will look at it.'))
   }
   async function remove() {
-    if (!window.confirm('Delete this game?')) return
+    if (!window.confirm(tr('Delete this game?'))) return
     await supabase.rpc('delete_game', { p_id: id })
     navigate('/games')
   }
@@ -92,7 +93,7 @@ export default function ArcadeGame() {
           ) : (
             <div className="h-28" style={{ background: t.accent }} />
           )}
-          <Link to="/games" aria-label="Back to games" className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white">
+          <Link to="/games" aria-label={tr('Back to games')} className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white">
             <ArrowLeft size={18} />
           </Link>
         </div>
@@ -100,30 +101,30 @@ export default function ArcadeGame() {
         <div className="space-y-4 px-4 pt-4">
           {g.status !== 'approved' && (isOwner || !live) && (
             <Notice tone={g.status === 'rejected' ? 'caution' : 'info'}>
-              {g.status === 'pending' && 'Waiting for review. A main admin checks every game before other people can see it.'}
-              {g.status === 'rejected' && `Not accepted${g.reject_reason ? `: ${g.reject_reason}` : ''}. You can edit it and send it again.`}
-              {g.status === 'removed' && 'This game was removed.'}
+              {g.status === 'pending' && tr('Waiting for review. A main admin checks every game before other people can see it.')}
+              {g.status === 'rejected' && tr('Not accepted{v1}. You can edit it and send it again.', { v1: g.reject_reason ? `: ${g.reject_reason}` : '' })}
+              {g.status === 'removed' && tr('This game was removed.')}
             </Notice>
           )}
           <div>
             <h1 className="text-[26px] font-bold leading-tight">{g.title}</h1>
             {g.tagline && <p className="mt-1 opacity-80">{g.tagline}</p>}
             <p className="mt-2 text-sm opacity-80">
-              {downloadable.length > 0 && `A downloadable game for ${downloadable.map(platformLabel).join(', ')}`}
+              {downloadable.length > 0 && tr('A downloadable game for {v1}', { v1: downloadable.map(platformLabel).join(', ') })}
               {downloadable.length > 0 && g.platforms.includes('web') && ' · '}
-              {g.platforms.includes('web') && 'Play in your browser'}
+              {g.platforms.includes('web') && tr('Play in your browser')}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {g.web_file && (
               <button type="button" className={btn} style={{ background: t.accent, color: t.onAccent }} onClick={() => void play()}>
-                <Play size={18} aria-hidden /> Play in browser
+                <Play size={18} aria-hidden /> {tr('Play in browser')}
               </button>
             )}
             {g.dl_file && (
               <button type="button" className={btn} style={{ background: t.accent, color: t.onAccent }} disabled={g.scan_status === 'flagged'} onClick={() => void download()}>
-                <Download size={18} aria-hidden /> Download {g.dl_size ? `(${formatSize(g.dl_size)})` : ''}
+                <Download size={18} aria-hidden /> {tr('Download')} {g.dl_size ? `(${formatSize(g.dl_size)})` : ''}
               </button>
             )}
             {g.external_url && (
@@ -133,9 +134,9 @@ export default function ArcadeGame() {
                 rel="noopener noreferrer nofollow"
                 className={btn}
                 style={{ background: g.dl_file || g.web_file ? 'transparent' : t.accent, color: g.dl_file || g.web_file ? t.fg : t.onAccent, border: `1.5px solid ${t.accent}` }}
-                onClick={(e) => !window.confirm('You are leaving Haatmilao. Only download from people you trust. Continue?') && e.preventDefault()}
+                onClick={(e) => !window.confirm(tr('You are leaving Haatmilao. Only download from people you trust. Continue?')) && e.preventDefault()}
               >
-                <ExternalLink size={18} aria-hidden /> Get it (outside link)
+                <ExternalLink size={18} aria-hidden /> {tr('Get it (outside link)')}
               </a>
             )}
           </div>
@@ -143,10 +144,10 @@ export default function ArcadeGame() {
           {g.dl_file && (
             <p className="flex items-start gap-2 text-[13px] opacity-90">
               {g.scan_status === 'clean' ? <ShieldCheck size={16} className="mt-0.5 shrink-0" aria-hidden /> : <ShieldAlert size={16} className="mt-0.5 shrink-0" aria-hidden />}
-              {g.scan_status === 'clean' && 'Scanned: no threats found. Still, only run files from people you trust.'}
-              {g.scan_status === 'none' && 'Not virus-scanned. Only run files from people you trust, and keep your antivirus on.'}
-              {g.scan_status === 'error' && 'The scan could not finish. Only run files from people you trust.'}
-              {g.scan_status === 'flagged' && `Flagged by the scanner (${g.scan_note || 'possible threat'}). The download is switched off.`}
+              {g.scan_status === 'clean' && tr('Scanned: no threats found. Still, only run files from people you trust.')}
+              {g.scan_status === 'none' && tr('Not virus-scanned. Only run files from people you trust, and keep your antivirus on.')}
+              {g.scan_status === 'error' && tr('The scan could not finish. Only run files from people you trust.')}
+              {g.scan_status === 'flagged' && tr('Flagged by the scanner ({v1}). The download is switched off.', { v1: g.scan_note || 'possible threat' })}
             </p>
           )}
 
@@ -156,29 +157,29 @@ export default function ArcadeGame() {
 
           <div className="grid gap-5 md:grid-cols-[1fr_260px]">
             <div className="space-y-4">
-              {g.description && <p className="whitespace-pre-line break-words text-[15px] leading-6">{g.description}</p>}
+              {g.description && <p className="whitespace-pre-line break-words text-[15px] leading-6">{tr(g.description)}</p>}
               {g.shots.length > 0 && (
                 <div className="grid grid-cols-2 gap-2">
                   {g.shots.map((s) => (
-                    <img key={s} src={mediaUrl(s)} alt="Screenshot" loading="lazy" className="w-full rounded-[10px] object-cover" />
+                    <img key={s} src={mediaUrl(s)} alt={tr('Screenshot')} loading="lazy" className="w-full rounded-[10px] object-cover" />
                   ))}
                 </div>
               )}
             </div>
             <aside className="space-y-3 rounded-[12px] p-3 text-[13px]" style={{ background: 'rgba(127,127,127,0.12)' }}>
-              <p>By <span className="font-semibold">{owner}</span></p>
-              <p>Version {g.version} · {g.genre}</p>
-              <p>{g.plays} {g.plays === 1 ? 'player' : 'players'}{r ? ` · ${r} of 5 (${g.rating_count})` : ''}</p>
+              <p>{tr('By')} <span className="font-semibold">{owner}</span></p>
+              <p>{tr('Version')} {g.version} · {g.genre}</p>
+              <p>{g.plays} {g.plays === 1 ? tr('player') : tr('players')}{r ? tr(' · {r} of 5 ({rating_count})', { r, rating_count: g.rating_count }) : ''}</p>
               {g.tags.length > 0 && <p className="opacity-80">{g.tags.map((x) => `#${x}`).join(' ')}</p>}
               <div className="flex flex-wrap gap-3 pt-1">
                 {isOwner && (
                   <>
-                    <Link to={`/games/g/${g.id}/edit`} className="flex items-center gap-1 underline"><Pencil size={14} aria-hidden /> Edit</Link>
-                    <button type="button" className="flex items-center gap-1 underline" onClick={() => void remove()}><Trash2 size={14} aria-hidden /> Delete</button>
+                    <Link to={`/games/g/${g.id}/edit`} className="flex items-center gap-1 underline"><Pencil size={14} aria-hidden /> {tr('Edit')}</Link>
+                    <button type="button" className="flex items-center gap-1 underline" onClick={() => void remove()}><Trash2 size={14} aria-hidden /> {tr('Delete')}</button>
                   </>
                 )}
                 {live && !isOwner && (
-                  <button type="button" className="flex items-center gap-1 underline" onClick={() => void report()}><Flag size={14} aria-hidden /> Report</button>
+                  <button type="button" className="flex items-center gap-1 underline" onClick={() => void report()}><Flag size={14} aria-hidden /> {tr('Report')}</button>
                 )}
               </div>
             </aside>

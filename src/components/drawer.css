@@ -14,7 +14,7 @@
   bottom: calc(10px + env(safe-area-inset-bottom));
   left: 10px;
   z-index: 1260;
-  width: min(86vw, 320px);
+  width: min(70vw, 272px); /* narrower (owner, 23 Dec); Bangla words fit too */
   display: flex;
   flex-direction: column;
   overflow-y: auto;

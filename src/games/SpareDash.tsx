@@ -6,6 +6,7 @@ import { Bus, Heart, Undo2 } from 'lucide-react'
 import { Button } from '../components/ui'
 import { planMinutes, type SparePuzzle } from '../../supabase/functions/_shared/games/spare-dash.ts'
 import type { ScreenProps } from './types'
+import { t as tr } from '../lib/i18n'
 
 const R = 4 // the grid runs from -4 to 4 blocks
 const cell = (v: number) => ((v + R) / (2 * R)) * 84 + 8 // block -> % of the board, with a margin
@@ -32,14 +33,14 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
     <div>
       <div className="grid grid-cols-2 gap-2">
         <div className="glass-lite rounded-[14px] px-3 py-2">
-          <p className="text-[12px] text-ink-500">Minutes left</p>
+          <p className="text-[12px] text-ink-500">{tr('Minutes left')}</p>
           <p className={`text-[22px] font-medium tabular-nums ${left <= 2 ? 'text-urgent' : 'text-ink-950'}`}>
             {left}
             <span className="text-[14px] text-ink-500">/{puzzle.minutes}</span>
           </p>
         </div>
         <div className="glass-lite rounded-[14px] px-3 py-2">
-          <p className="text-[12px] text-ink-500">Help done</p>
+          <p className="text-[12px] text-ink-500">{tr('Help done')}</p>
           <p className="flex items-center gap-1 text-[22px] font-medium tabular-nums text-ink-950">
             {help} <Heart size={16} strokeWidth={2} style={{ color }} />
           </p>
@@ -66,7 +67,7 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
         <span
           className="absolute flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-ink-950 text-paper shadow-md"
           style={{ left: `${cell(0)}%`, top: `${cell(0)}%` }}
-          aria-label="Bus stop, you start and end here"
+          aria-label={tr('Bus stop, you start and end here')}
         >
           <Bus size={16} strokeWidth={1.75} />
         </span>
@@ -78,7 +79,7 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
               key={t.id}
               type="button"
               onClick={() => tap(t.id)}
-              aria-label={`${t.title}: ${t.minutes} minutes, help ${t.value}${k >= 0 ? `, stop ${k + 1}` : ''}`}
+              aria-label={tr('{title}: {minutes} minutes, help {value}{v4}', { title: t.title, minutes: t.minutes, value: t.value, v4: k >= 0 ? tr(', stop {v1}', { v1: k + 1 }) : '' })}
               className={`absolute flex size-[calc(min(36px,9.5vw))] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-[8px] border-2 text-[12px] font-semibold leading-[12px] shadow-sm transition-transform active:scale-95 ${
                 k >= 0 ? 'text-white' : fits ? 'bg-surface text-ink-950' : 'bg-surface/60 text-ink-300'
               }`}
@@ -117,16 +118,15 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
       </ul>
 
       <div className="mt-4 grid grid-cols-[auto_1fr] gap-2">
-        <Button kind="secondary" onClick={() => setOrder(order.slice(0, -1))} disabled={!order.length || busy} aria-label="Undo the last task">
+        <Button kind="secondary" onClick={() => setOrder(order.slice(0, -1))} disabled={!order.length || busy} aria-label={tr('Undo the last task')}>
           <Undo2 size={18} strokeWidth={1.75} />
         </Button>
         <Button onClick={() => onDone(order)} disabled={!order.length} busy={busy}>
-          Done: {help} help in {used} min
+          {tr('Done:')} {help} {tr('help in')} {used} {tr('min')}
         </Button>
       </div>
       <p className="mt-2 text-[13px] leading-5 text-ink-500">
-        The number on a task is its help; the small number its minutes. Walking 1 block takes 1 minute, and you
-        must be back at the stop in time.
+        {tr('The number on a task is its help; the small number its minutes. Walking 1 block takes 1 minute, and you must be back at the stop in time.')}
       </p>
     </div>
   )

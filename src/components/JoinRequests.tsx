@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { errorText, supabase } from '../lib/supabase'
 import { Avatar, Button, Card } from './ui'
+import { t } from '../lib/i18n'
 
 type Ask = { user_id: string; full_name: string; avatar: string | null }
 
@@ -22,13 +23,13 @@ export function JoinRequests({ tour, onAdded }: { tour: string; onAdded: () => v
   if (!list.length) return null
   return (
     <Card className="space-y-2 p-4">
-      <p className="text-sm font-semibold text-ink-950">Asking to join</p>
+      <p className="text-sm font-semibold text-ink-950">{t('Asking to join')}</p>
       {list.map((a) => (
         <div key={a.user_id} className="flex items-center gap-3">
           <Avatar name={a.full_name} photo={a.avatar} size={34} />
           <span className="min-w-0 flex-1 truncate text-sm text-ink-900">{a.full_name}</span>
-          <Button className="h-10! px-3! text-sm!" onClick={() => void answer(a.user_id, true)}>Add</Button>
-          <Button kind="secondary" className="h-10! px-3! text-sm!" onClick={() => void answer(a.user_id, false)}>No</Button>
+          <Button className="h-10! px-3! text-sm!" onClick={() => void answer(a.user_id, true)}>{t('Add')}</Button>
+          <Button kind="secondary" className="h-10! px-3! text-sm!" onClick={() => void answer(a.user_id, false)}>{t('No')}</Button>
         </div>
       ))}
       {error && <p role="alert" className="text-sm text-urgent">{error}</p>}

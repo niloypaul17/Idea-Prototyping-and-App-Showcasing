@@ -13,6 +13,7 @@ import { QrShow, handshakePayload } from './Qr'
 import { GiveKudos } from './KudosParts'
 import { ItemForm, ItemSummary, ReceiveWithProof, ReportTheft } from './RelayProof'
 import type { Post, RelayHop } from '../types'
+import { t } from '../lib/i18n'
 
 type PlannedHop = {
   carrier_id: string
@@ -126,12 +127,11 @@ export function RelayPanel({
       <Card className="p-4">
         <p className="flex items-center gap-2 text-[15px] font-medium text-ink-950">
           <RouteIcon size={18} strokeWidth={1.75} className="text-accent-strong" />
-          Relay Chain
+          {t('Relay Chain')}
         </p>
         <p className="mt-1 text-sm leading-5 text-ink-700">
-          From <b className="font-medium text-ink-950">{post.place_label || 'the pickup'}</b> to{' '}
-          <b className="font-medium text-ink-950">{post.dest_label || 'the drop-off'}</b>, carried
-          by people already going part of the way. Every hand-over is a QR handshake.
+          {t('From')} <b className="font-medium text-ink-950">{post.place_label || t('the pickup')}</b> {t('to')}{' '}
+          <b className="font-medium text-ink-950">{post.dest_label || t('the drop-off')}</b>{t(', carried by people already going part of the way. Every hand-over is a QR handshake.')}
         </p>
 
         <ItemSummary post={post} />
@@ -168,7 +168,7 @@ export function RelayPanel({
 
       {post.relay_frozen && post.status === 'matched' && (
         <Notice tone="caution">
-          This relay is frozen. The admins are looking at it, and nobody is paid until they decide.
+          {t('This relay is frozen. The admins are looking at it, and nobody is paid until they decide.')}
         </Notice>
       )}
 
@@ -182,14 +182,14 @@ export function RelayPanel({
         <Card className="p-4">
           {!post.has_dest ? (
             <Notice tone="caution">
-              This relay has no drop-off. Post it again with “Deliver to”.
+              {t('This relay has no drop-off. Post it again with “Deliver to”.')}
             </Notice>
           ) : preview ? (
             <>
               <p className="text-sm text-ink-700">
-                Arrives around{' '}
-                <b className="font-medium text-ink-950">{clock(preview.arrive_at)}</b> with{' '}
-                {plural(preview.hops.length, 'carrier')}. Each carrier earns Shabash points at their hand-over.
+                {t('Arrives around')}{' '}
+                <b className="font-medium text-ink-950">{clock(preview.arrive_at)}</b> {t('with')}{' '}
+                {plural(preview.hops.length, 'carrier')}{t('. Each carrier earns Shabash points at their hand-over.')}
               </p>
               <Button
                 className="mt-3 w-full"
@@ -203,7 +203,7 @@ export function RelayPanel({
                   })
                 }
               >
-                Ask these carriers
+                {t('Ask these carriers')}
               </Button>
             </>
           ) : (
@@ -218,7 +218,7 @@ export function RelayPanel({
                 })
               }
             >
-              Plan the relay
+              {t('Plan the relay')}
             </Button>
           )}
         </Card>
@@ -228,9 +228,9 @@ export function RelayPanel({
       {post.status === 'matched' && myHop?.status === 'asked' && (
         <Card className="p-4">
           <p className="text-sm text-ink-700">
-            Carry it from <b className="font-medium text-ink-950">{myHop.pickup_label}</b> to{' '}
-            <b className="font-medium text-ink-950">{myHop.drop_label}</b> around{' '}
-            {clock(myHop.pickup_at)}. You earn {myHop.credits} Shabash points at the hand-over.
+            {t('Carry it from')} <b className="font-medium text-ink-950">{myHop.pickup_label}</b> {t('to')}{' '}
+            <b className="font-medium text-ink-950">{myHop.drop_label}</b> {t('around')}{' '}
+            {clock(myHop.pickup_at)}{t('. You earn')} {myHop.credits} {t('Shabash points at the hand-over.')}
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Button
@@ -238,10 +238,10 @@ export function RelayPanel({
               busy={busy}
               onClick={() => rpc('decline_relay_hop', { p_hop: myHop.id })}
             >
-              <X size={16} strokeWidth={1.75} /> Not this time
+              <X size={16} strokeWidth={1.75} /> {t('Not this time')}
             </Button>
             <Button busy={busy} onClick={() => rpc('accept_relay_hop', { p_hop: myHop.id })}>
-              <Check size={16} strokeWidth={1.75} /> I'll carry it
+              <Check size={16} strokeWidth={1.75} /> {t('I\'ll carry it')}
             </Button>
           </div>
         </Card>
@@ -252,20 +252,20 @@ export function RelayPanel({
         hops.some((h) => h.status === 'asked') &&
         myHop?.status !== 'asked' && (
           <Notice tone="info">
-            Waiting for every carrier to say yes. You'll see it here live.
+            {t('Waiting for every carrier to say yes. You\'ll see it here live.')}
           </Notice>
         )}
 
       {/* hand-over: holder shows a code, receiver scans */}
       {post.status === 'matched' && !post.relay_frozen && turn.giver === me && (
         <Card className="p-4">
-          <p className="text-[15px] font-medium text-ink-950">Hand it over</p>
+          <p className="text-[15px] font-medium text-ink-950">{t('Hand it over')}</p>
           <p className="mt-1 text-sm text-ink-700">
-            Show this to{' '}
+            {t('Show this to')}{' '}
             {turn.receiver === post.author_id
-              ? 'the requester'
-              : (names[turn.receiver ?? ''] ?? 'the next carrier')}{' '}
-            when you meet.
+              ? t('the requester')
+              : (names[turn.receiver ?? ''] ?? t('the next carrier'))}{' '}
+            {t('when you meet.')}
           </p>
           {code ? (
             <div className="mt-3">
@@ -285,7 +285,7 @@ export function RelayPanel({
                 })
               }
             >
-              Show hand-over code
+              {t('Show hand-over code')}
             </Button>
           )}
         </Card>
@@ -294,10 +294,10 @@ export function RelayPanel({
         <Card className="p-4">
           <p className="flex items-center gap-2 text-[15px] font-medium text-ink-950">
             <Package size={18} strokeWidth={1.75} className="text-accent-strong" />
-            Receive it
+            {t('Receive it')}
           </p>
           <p className="mt-1 mb-3 text-sm text-ink-700">
-            Scan the code on their phone when you have the item, then photograph it.
+            {t('Scan the code on their phone when you have the item, then photograph it.')}
           </p>
           <ReceiveWithProof
             post={post}
@@ -315,8 +315,7 @@ export function RelayPanel({
 
       {post.status === 'done' && (
         <Notice tone="info">
-          Delivered with {plural(hops.length + 1, 'QR hand-over')}. Each carrier earned Shabash points when they
-          handed it on.
+          {t('Delivered with')} {plural(hops.length + 1, 'QR hand-over')}{t('. Each carrier earned Shabash points when they handed it on.')}
         </Notice>
       )}
       {post.status === 'done' &&
@@ -381,10 +380,10 @@ function ChainView({
           />
           <p className="text-sm text-ink-950">
             <span className="font-medium">{s.name}</span>
-            {s.mine && <span className="text-accent-strong"> (you)</span>} · {s.from} → {s.to}
+            {s.mine && <span className="text-accent-strong"> {t('(you)')}</span>} · {s.from} → {s.to}
           </p>
           <p className="text-xs text-ink-500">
-            around {clock(s.at)} · {label[s.status]}
+            {t('around')} {clock(s.at)} · {label[s.status]}
           </p>
         </li>
       ))}

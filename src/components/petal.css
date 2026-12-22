@@ -1,0 +1,38 @@
+/* The marigold badge (PetalBadge.tsx) */
+.petal-badge {
+  overflow: visible;
+}
+.petal-outer {
+  fill: #f08a1d;
+}
+.petal-inner {
+  fill: #ffc23d;
+}
+.petal-face {
+  fill: var(--sec, var(--color-accent));
+  stroke: #fff6e3;
+  stroke-width: 2;
+}
+.petal-shine {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.45);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.petal-icon {
+  color: var(--on-sec, #fff);
+}
+/* the flower turns slowly behind the still icon */
+.petal-spin {
+  animation: petal-spin 26s linear infinite;
+}
+@keyframes petal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .petal-spin {
+    animation: none;
+  }
+}

@@ -6,6 +6,7 @@ import { useId, useMemo, useRef, useState, type InputHTMLAttributes, type ReactN
 import { AlertCircle, Check } from 'lucide-react'
 import { passwordRules, passwordStrength } from '../lib/validate'
 import './form.css'
+import { t as tr } from '../lib/i18n'
 
 export const fieldInput =
   'hairline h-12 w-full rounded-[12px] bg-surface/80 px-3 text-base text-ink-900 shadow-[inset_0_1px_2px_rgb(27_26_23/0.06)] transition-[border-color,background-color,box-shadow] placeholder:text-ink-300 focus:border-accent-strong focus:bg-surface focus:outline-none'
@@ -54,7 +55,7 @@ export function FormField({
         {visible && (
           <p id={errId} className="form-error">
             <AlertCircle size={14} strokeWidth={2} aria-hidden className="mt-px shrink-0" />
-            <span>{error}</span>
+            <span>{tr(error)}</span>
           </p>
         )}
       </div>
@@ -69,7 +70,7 @@ export function EyeToggle({ shown, onToggle }: { shown: boolean; onToggle: () =>
       type="button"
       className={`eye-btn ${shown ? 'is-shown' : ''}`}
       onClick={onToggle}
-      aria-label={shown ? 'Hide password' : 'Show password'}
+      aria-label={shown ? tr('Hide password') : tr('Show password')}
       aria-pressed={shown}
     >
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
@@ -128,7 +129,7 @@ export function StrengthMeter({ password }: { password: string }) {
           <span style={{ transform: `scaleX(${Math.max(0.04, s.score)})` }} />
         </div>
         <span className={`strength-label is-${s.level}`} aria-live="polite">
-          {label}
+          {tr(label)}
         </span>
       </div>
       <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
@@ -138,7 +139,7 @@ export function StrengthMeter({ password }: { password: string }) {
               <Check size={10} strokeWidth={3} />
             </span>
             {text}
-            <span className="sr-only">{ok ? ' (done)' : ' (missing)'}</span>
+            <span className="sr-only">{ok ? tr(' (done)') : tr(' (missing)')}</span>
           </li>
         ))}
       </ul>
@@ -163,7 +164,7 @@ export function PhoneInput({
         type="tel"
         inputMode="numeric"
         autoComplete="tel-national"
-        placeholder="17XXXXXXXX"
+        placeholder={tr('17XXXXXXXX')}
         aria-invalid={invalid || undefined}
         className="phone-input"
         value={digits}
@@ -227,7 +228,7 @@ export function CityInput({
         aria-describedby={describedBy}
         aria-invalid={invalid || undefined}
         autoComplete="off"
-        placeholder={placeholder}
+        placeholder={tr(placeholder)}
         className={fieldInput}
         value={value}
         onFocus={() => setOpen(true)}
@@ -261,7 +262,7 @@ export function CityInput({
         }}
       />
       {open && matches.length > 0 && (
-        <ul id={listId} role="listbox" className="city-list glass-strong" aria-label="Cities">
+        <ul id={listId} role="listbox" className="city-list glass-strong" aria-label={tr('Cities')}>
           {matches.map((m, i) => (
             <li
               key={m}
@@ -283,7 +284,7 @@ export function CityInput({
       )}
       {open && matches.length === 0 && (
         <div className="city-list glass-strong px-3 py-2.5 text-sm text-ink-500">
-          No city with that name. Check the spelling.
+          {tr('No city with that name. Check the spelling.')}
         </div>
       )}
     </div>
@@ -319,13 +320,13 @@ export function TermsCheck({
           <Check size={13} strokeWidth={3} />
         </span>
         <span className="text-sm leading-5 text-ink-700">
-          I am 13 or older and I accept the{' '}
+          {tr('I am 13 or older and I accept the')}{' '}
           <a href="/terms" target="_blank" rel="noopener" className="font-medium text-accent-strong underline">
-            Terms and Conditions
+            {tr('Terms and Conditions')}
           </a>{' '}
-          and the{' '}
+          {tr('and the')}{' '}
           <a href="/privacy" target="_blank" rel="noopener" className="font-medium text-accent-strong underline">
-            Privacy Policy
+            {tr('Privacy Policy')}
           </a>
           .
         </span>
@@ -333,7 +334,7 @@ export function TermsCheck({
       {visible && (
         <p id={`${id}-err`} className="form-error">
           <AlertCircle size={14} strokeWidth={2} aria-hidden className="mt-px shrink-0" />
-          <span>{error}</span>
+          <span>{tr(error)}</span>
         </p>
       )}
     </div>

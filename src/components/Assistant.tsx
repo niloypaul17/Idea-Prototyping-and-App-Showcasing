@@ -24,6 +24,7 @@ import { canRecord, useVoice } from '../hooks/useVoice'
 import { typedLength } from '../lib/voice'
 import { RINGS, WAVE_MS, ringAt, waveCenter } from '../lib/wave'
 import './assistant.css'
+import { t as tr } from '../lib/i18n'
 
 const STORE = 'hm-assistant-chat'
 const OPEN_EVENT = 'hm-open-assistant'
@@ -51,10 +52,10 @@ export function AiLauncher({ compact = false }: { compact?: boolean }) {
     <button
       onClick={openAssistant}
       className={`ai-launch ${compact ? 'h-8 px-2.5 text-[13px]' : 'h-12 w-full px-4 text-[15px]'}`}
-      aria-label="Open Haatmilao AI"
+      aria-label={tr('Open Haatmilao AI')}
     >
       <AiGlyph size={compact ? 16 : 19} />
-      {compact ? 'AI' : 'Haatmilao AI'}
+      {compact ? tr('AI') : tr('Haatmilao AI')}
     </button>
   )
 }
@@ -174,7 +175,7 @@ export function Assistant() {
       const a = res.action
       if (a?.type === 'navigate') window.setTimeout(() => go(a.to), 1100)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong.')
+      setError(e instanceof Error ? e.message : tr('Something went wrong.'))
     }
     setBusy(false)
   }
@@ -204,10 +205,10 @@ export function Assistant() {
       style={{ '--ai-level': voice.level } as CSSProperties}
       role="dialog"
       aria-modal="true"
-      aria-label="Haatmilao AI"
+      aria-label={tr('Haatmilao AI')}
     >
       {/* invisible: tapping anywhere outside the panel closes it */}
-      <button className="ai-catch" onClick={close} aria-label="Close Haatmilao AI" tabIndex={-1} />
+      <button className="ai-catch" onClick={close} aria-label={tr('Close Haatmilao AI')} tabIndex={-1} />
 
       {/* the opening wave (rings spreading across the screen); the panel comes up while it runs */}
       {burst && (
@@ -243,11 +244,10 @@ export function Assistant() {
             {turns.length === 0 ? (
               <div className="space-y-2">
                 <p className="ai-hello">
-                  <span className="ai-name">Haatmilao AI</span> Ask about help, Shabash points, your streak
-                  or Relay Chain.
+                  <span className="ai-name">{tr('Haatmilao AI')}</span> {tr('Ask about help, Shabash points, your streak or Relay Chain.')}
                   <span className="hidden sm:inline">
                     {' '}
-                    Type, or tap the mic and talk in Bangla, English or Banglish.
+                    {tr('Type, or tap the mic and talk in Bangla, English or Banglish.')}
                   </span>
                 </p>
                 <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3">
@@ -280,8 +280,8 @@ export function Assistant() {
                             type="button"
                             onClick={() => speak(t.text)}
                             className="ai-speak"
-                            aria-label="Read aloud"
-                            title="Read aloud"
+                            aria-label={tr('Read aloud')}
+                            title={tr('Read aloud')}
                           >
                             <Volume2 size={15} strokeWidth={1.8} />
                           </button>
@@ -294,13 +294,13 @@ export function Assistant() {
                               onClick={() => go(t.action!.type === 'navigate' ? t.action!.to : '/')}
                               className="ai-chip ai-chip-strong mt-1.5"
                             >
-                              Open {pageName(t.action.to)}
+                              {tr('Open')} {pageName(t.action.to)}
                               <ArrowRight size={15} strokeWidth={1.75} />
                             </button>
                           )}
                       {i !== typing && t.action?.type === 'draft_request' && (
                         <div className="ai-bubble ai-bubble-ai mt-1.5">
-                          <p className="text-[12px] font-medium text-ink-500">Draft request</p>
+                          <p className="text-[12px] font-medium text-ink-500">{tr('Draft request')}</p>
                           <p className="mt-0.5">{t.action.text}</p>
                           <button
                             onClick={() =>
@@ -310,28 +310,28 @@ export function Assistant() {
                             className="ai-chip ai-chip-strong mt-1.5"
                           >
                             <PenLine size={15} strokeWidth={1.75} />
-                            Use this draft
+                            {tr('Use this draft')}
                           </button>
                         </div>
                       )}
                       {i !== typing && t.action?.type === 'post_tour' && (
                         <div className="ai-bubble ai-bubble-ai mt-1.5">
-                          <p className="text-[12px] font-medium text-ink-500">For your tour group</p>
+                          <p className="text-[12px] font-medium text-ink-500">{tr('For your tour group')}</p>
                           <p className="mt-0.5 whitespace-pre-line">{t.action.text}</p>
                           {t.posted ? (
                             <p className="mt-1.5 flex items-center gap-1 text-[13px] font-medium text-accent-strong">
-                              <Check size={15} strokeWidth={2.2} /> Sent to the group
+                              <Check size={15} strokeWidth={2.2} /> {tr('Sent to the group')}
                             </p>
                           ) : (
                             <div className="mt-1.5 flex flex-wrap gap-1.5">
                               <button onClick={() => void postIt(i)} className="ai-chip ai-chip-strong">
-                                <Send size={15} strokeWidth={1.75} /> Send to the group
+                                <Send size={15} strokeWidth={1.75} /> {tr('Send to the group')}
                               </button>
                               <button
                                 onClick={() => t.action?.type === 'post_tour' && go(`/tours/${t.action.tour_id}?tab=chat`)}
                                 className="ai-chip"
                               >
-                                Open the chat
+                                {tr('Open the chat')}
                               </button>
                             </div>
                           )}
@@ -352,7 +352,7 @@ export function Assistant() {
                 {busy && (
                   <p
                     className="ai-bubble ai-bubble-ai flex w-fit gap-1.5 py-2.5"
-                    aria-label="Thinking"
+                    aria-label={tr('Thinking')}
                   >
                     {[0, 1, 2].map((d) => (
                       <span
@@ -386,12 +386,12 @@ export function Assistant() {
               onChange={(e) => setText(e.target.value)}
               placeholder={
                 listening
-                  ? 'Listening…'
+                  ? tr('Listening…')
                   : voice.status === 'working'
-                    ? 'Writing what you said…'
-                    : 'Ask anything…'
+                    ? tr('Writing what you said…')
+                    : tr('Ask anything…')
               }
-              aria-label="Your question"
+              aria-label={tr('Your question')}
               className="h-10 min-w-0 flex-1 bg-transparent px-1 text-base text-ink-950 placeholder:text-ink-500 focus:outline-none"
             />
             {canRecord && (
@@ -410,7 +410,7 @@ export function Assistant() {
                     : undefined
                 }
                 aria-label={
-                  listening ? 'Stop and send' : voice.status === 'working' ? 'Writing' : 'Speak'
+                  listening ? tr('Stop and send') : voice.status === 'working' ? tr('Writing') : tr('Speak')
                 }
                 aria-pressed={listening}
               >
@@ -427,21 +427,21 @@ export function Assistant() {
               type="submit"
               disabled={busy || text.trim().length < 2}
               className="ai-send"
-              aria-label="Send"
+              aria-label={tr('Send')}
             >
               <ArrowUp size={18} strokeWidth={2.2} />
             </button>
-            <button type="button" onClick={close} className="ai-icon-btn" aria-label="Close">
+            <button type="button" onClick={close} className="ai-icon-btn" aria-label={tr('Close')}>
               <X size={18} strokeWidth={1.9} />
             </button>
           </form>
           <p className="ai-note">
-            Only about Haatmilao · can make mistakes
+            {tr('Only about Haatmilao · can make mistakes')}
             {turns.length > 0 && (
               <>
                 {' · '}
                 <button onClick={() => setTurns([])} className="underline-offset-2 hover:underline">
-                  Clear chat
+                  {tr('Clear chat')}
                 </button>
               </>
             )}

@@ -1,13 +1,14 @@
 import { useSession } from '../hooks/useSession'
 import { Field, inputClass } from './ui'
+import { t } from '../lib/i18n'
 
 // "Post to": which community a game or listing goes under (or Everyone). Used by the upload forms.
 export function PostTo({ value, onChange }: { value: string; onChange: (id: string) => void }) {
   const { circles } = useSession()
   return (
-    <Field label="Post to" hint="Everyone can still see it. Your community's members find it under their community.">
+    <Field label={t('Post to')} hint={t('Everyone can still see it. Your community\'s members find it under their community.')}>
       <select className={inputClass} value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">Everyone (no community)</option>
+        <option value="">{t('Everyone (no community)')}</option>
         {circles.map((c) => (
           <option key={c.id} value={c.id}>
             {c.name}
@@ -24,7 +25,7 @@ export function CommunityChips({ value, onChange }: { value: string; onChange: (
   if (circles.length === 0) return null
   const chips = [{ id: '', name: 'All' }, ...circles.map((c) => ({ id: c.id, name: `Made in ${c.name}` }))]
   return (
-    <div className="no-scrollbar flex gap-1.5 overflow-x-auto" role="group" aria-label="Community">
+    <div className="no-scrollbar flex gap-1.5 overflow-x-auto" role="group" aria-label={t('Community')}>
       {chips.map((c) => (
         <button
           key={c.id}

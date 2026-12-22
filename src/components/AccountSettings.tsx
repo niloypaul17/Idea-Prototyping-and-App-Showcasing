@@ -20,6 +20,7 @@ import { NewPasswordForm } from '../pages/ResetPassword'
 import { Button, Card, Notice } from './ui'
 import { CodeEntry } from './CodeEntry'
 import { CityInput, FormField, PasswordInput, PhoneInput, fieldInput, useTouched } from './form'
+import { t } from '../lib/i18n'
 
 /** Birth date, mobile and city: private, editable, checked like at sign-up. */
 export function PrivateDetails() {
@@ -63,25 +64,25 @@ export function PrivateDetails() {
   return (
     <Card className="scroll-mt-24 p-4">
       <form id="private" className="space-y-4" onSubmit={save} noValidate>
-        <p className="text-xs leading-4 text-ink-500">Only you can see these. Your mobile helps the people you meet reach you.</p>
-        <FormField label="Date of birth" error={errors.birth} show={Boolean(touched.birth)}>
+        <p className="text-xs leading-4 text-ink-500">{t('Only you can see these. Your mobile helps the people you meet reach you.')}</p>
+        <FormField label={t('Date of birth')} error={errors.birth} show={Boolean(touched.birth)}>
           {({ id, describedBy, invalid }) => (
-            <DateBoxes id={id} describedBy={describedBy} invalid={invalid} label="Date of birth" birthday className={fieldInput} value={birth} onChange={setBirth} onBlur={() => touch('birth')} />
+            <DateBoxes id={id} describedBy={describedBy} invalid={invalid} label={t('Date of birth')} birthday className={fieldInput} value={birth} onChange={setBirth} onBlur={() => touch('birth')} />
           )}
         </FormField>
-        <FormField label="Mobile number" error={errors.phone} show={Boolean(touched.phone)}>
+        <FormField label={t('Mobile number')} error={errors.phone} show={Boolean(touched.phone)}>
           {({ id, describedBy, invalid }) => (
             <PhoneInput id={id} aria-describedby={describedBy} invalid={invalid} digits={phone} onDigits={setPhone} onBlur={() => touch('phone')} />
           )}
         </FormField>
-        <FormField label="City (optional)" error={errors.city} show={Boolean(touched.city)}>
+        <FormField label={t('City (optional)')} error={errors.city} show={Boolean(touched.city)}>
           {({ id, describedBy, invalid }) => (
             <CityInput id={id} describedBy={describedBy} invalid={invalid} value={city} onChange={setCity} options={cities} onBlur={() => touch('city')} />
           )}
         </FormField>
         {msg && <Notice tone={msg.ok ? 'info' : 'error'}>{msg.text}</Notice>}
         <Button type="submit" className="w-full" busy={busy} disabled={!ready}>
-          Save details
+          {t('Save details')}
         </Button>
       </form>
     </Card>
@@ -100,7 +101,7 @@ export function ChangePassword() {
   if (step === 'closed')
     return (
       <Button kind="secondary" className="w-full" onClick={() => setStep(hasPassword ? 'current' : 'new')}>
-        {hasPassword ? 'Change password' : 'Set a password'}
+        {hasPassword ? t('Change password') : t('Set a password')}
       </Button>
     )
 
@@ -115,19 +116,19 @@ export function ChangePassword() {
             setError('')
             const r = await signInWithEmail(session?.user.email ?? '', current)
             setBusy(false)
-            if (r.error) return setError('That is not your current password. Try again.')
+            if (r.error) return setError(t('That is not your current password. Try again.'))
             setStep('new')
           }}
         >
-          <FormField label="Current password" error="" show={false}>
+          <FormField label={t('Current password')} error="" show={false}>
             {({ id }) => (
               <PasswordInput id={id} autoComplete="current-password" autoFocus value={current} onChange={setCurrent} />
             )}
           </FormField>
           {error && <Notice>{error}</Notice>}
           <div className="grid grid-cols-2 gap-2">
-            <Button kind="secondary" type="button" onClick={() => setStep('closed')}>Cancel</Button>
-            <Button type="submit" busy={busy} disabled={!current}>Next</Button>
+            <Button kind="secondary" type="button" onClick={() => setStep('closed')}>{t('Cancel')}</Button>
+            <Button type="submit" busy={busy} disabled={!current}>{t('Next')}</Button>
           </div>
         </form>
       ) : (
@@ -157,7 +158,7 @@ export function ChangeEmail() {
   if (!open)
     return (
       <Button kind="secondary" className="w-full" onClick={() => setOpen(true)}>
-        Change email
+        {t('Change email')}
       </Button>
     )
 
@@ -166,7 +167,7 @@ export function ChangeEmail() {
     return (
       <CodeEntry
         key={sent}
-        title={sent === 'new' ? 'Code from your new email' : 'Code from your current email'}
+        title={sent === 'new' ? t('Code from your new email') : t('Code from your current email')}
         email={target}
         verify={async (code) => {
           const { error } = await supabase.auth.verifyOtp({ email: target, token: code, type: 'email_change' })
@@ -201,7 +202,7 @@ export function ChangeEmail() {
           setSent('new')
         }}
       >
-        <FormField label="New email" error={err} show={Boolean(touched.email)}>
+        <FormField label={t('New email')} error={err} show={Boolean(touched.email)}>
           {({ id, describedBy, invalid }) => (
             <input id={id} aria-describedby={describedBy} aria-invalid={invalid || undefined} className={fieldInput}
               type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoFocus
@@ -210,8 +211,8 @@ export function ChangeEmail() {
         </FormField>
         {error && <Notice>{error}</Notice>}
         <div className="grid grid-cols-2 gap-2">
-          <Button kind="secondary" type="button" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button type="submit" busy={busy} disabled={Boolean(err)}>Send code</Button>
+          <Button kind="secondary" type="button" onClick={() => setOpen(false)}>{t('Cancel')}</Button>
+          <Button type="submit" busy={busy} disabled={Boolean(err)}>{t('Send code')}</Button>
         </div>
       </form>
     </Card>
@@ -229,11 +230,11 @@ export function MyCv() {
 
   async function upload(file: File) {
     setError('')
-    if (file.type !== 'application/pdf') return setError('The CV must be a PDF file.')
-    if (file.size > 2 * 1024 * 1024) return setError('The CV is larger than 2 MB. Save a smaller PDF.')
+    if (file.type !== 'application/pdf') return setError(t('The CV must be a PDF file.'))
+    if (file.size > 2 * 1024 * 1024) return setError(t('The CV is larger than 2 MB. Save a smaller PDF.'))
     // a real PDF starts with %PDF
     const head = new TextDecoder().decode(await file.slice(0, 5).arrayBuffer())
-    if (head !== '%PDF-') return setError('This file is not a real PDF.')
+    if (head !== '%PDF-') return setError(t('This file is not a real PDF.'))
     setBusy(true)
     const { error } = await supabase.storage.from('cvs').upload(path, file, { upsert: true, contentType: 'application/pdf' })
     if (error) {
@@ -272,8 +273,8 @@ export function MyCv() {
           <FileText size={19} strokeWidth={1.7} aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-ink-900">{has ? 'Your CV is saved' : 'Add your CV'}</p>
-          <p className="text-xs leading-4 text-ink-500">PDF, up to 2 MB. Apply for jobs with one tap. Only people you apply to see it.</p>
+          <p className="text-sm font-medium text-ink-900">{has ? t('Your CV is saved') : t('Add your CV')}</p>
+          <p className="text-xs leading-4 text-ink-500">{t('PDF, up to 2 MB. Apply for jobs with one tap. Only people you apply to see it.')}</p>
         </div>
       </div>
       <input ref={input} type="file" accept="application/pdf" hidden onChange={(e) => {
@@ -283,13 +284,13 @@ export function MyCv() {
       }} />
       {error && <div className="mt-3"><Notice>{error}</Notice></div>}
       <div className={`mt-3 grid gap-2 ${has ? 'grid-cols-3' : 'grid-cols-1'}`}>
-        {has && <Button kind="secondary" onClick={() => void open()}>Open</Button>}
+        {has && <Button kind="secondary" onClick={() => void open()}>{t('Open')}</Button>}
         <Button kind={has ? 'secondary' : 'primary'} busy={busy} onClick={() => input.current?.click()}>
-          <Upload size={16} strokeWidth={1.8} /> {has ? 'Replace' : 'Upload PDF'}
+          <Upload size={16} strokeWidth={1.8} /> {has ? t('Replace') : t('Upload PDF')}
         </Button>
         {has && (
-          <Button kind="danger" disabled={busy} onClick={() => void remove()} aria-label="Remove CV">
-            <Trash2 size={16} strokeWidth={1.8} /> Remove
+          <Button kind="danger" disabled={busy} onClick={() => void remove()} aria-label={t('Remove CV')}>
+            <Trash2 size={16} strokeWidth={1.8} /> {t('Remove')}
           </Button>
         )}
       </div>
@@ -304,14 +305,14 @@ export function EmailUpdates() {
   return (
     <Card className="flex items-center gap-3 p-4" >
       <div id="emails" className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-ink-900">Email updates</p>
-        <p className="text-xs leading-4 text-ink-500">Important account news. Sign-in codes always arrive.</p>
+        <p className="text-sm font-medium text-ink-900">{t('Email updates')}</p>
+        <p className="text-xs leading-4 text-ink-500">{t('Important account news. Sign-in codes always arrive.')}</p>
       </div>
       <button
         type="button"
         role="switch"
         aria-checked={on}
-        aria-label="Email updates"
+        aria-label={t('Email updates')}
         className={`switch ${on ? 'is-on' : ''}`}
         onClick={async () => {
           setOn(!on)

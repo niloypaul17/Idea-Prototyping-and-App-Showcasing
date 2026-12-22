@@ -18,14 +18,16 @@ import {
   nextMilestone,
 } from '../lib/gameStreak'
 import '../games/games.css'
+import { dayLetters } from '../lib/format'
+import { t } from '../lib/i18n'
 
 export default function Games() {
   const { summary, error } = useGames()
   return (
     <div className="page-wide pb-8">
       <PageHeader
-        title="Games"
-        subtitle="A new puzzle every day. One streak for games and helping."
+        title={t('Games')}
+        subtitle={t('A new puzzle every day. One streak for games and helping.')}
       />
       <div className="space-y-4 px-4">
         {error && <Notice>{error}</Notice>}
@@ -51,7 +53,7 @@ function StreakHero({ s }: { s: GameSummary }) {
   const wonToday = s.won_days.includes(s.today)
   const keptToday = streakDays.includes(s.today)
   const toCredit = daysToCredit(s.streak)
-  const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+  const days = dayLetters()
   return (
     <section className="games-hero rounded-[24px] p-4 text-white">
       <div className="flex items-center gap-3">
@@ -60,20 +62,20 @@ function StreakHero({ s }: { s: GameSummary }) {
         </span>
         <div className="min-w-0">
           <p className="text-[28px] font-semibold leading-8 tabular-nums">
-            {s.streak} {s.streak === 1 ? 'day' : 'days'}
+            {s.streak} {s.streak === 1 ? t('day') : t('days')}
           </p>
           <p className="text-[13px] leading-5 text-white/85">
             {wonToday
-              ? 'Won today. See you tomorrow.'
+              ? t('Won today. See you tomorrow.')
               : keptToday
-                ? 'Streak kept today by helping'
+                ? t('Streak kept today by helping')
                 : s.streak
-                  ? 'Win a game or help someone today to keep it'
-                  : 'Win a game or help someone to start your streak'}
+                  ? t('Win a game or help someone today to keep it')
+                  : t('Win a game or help someone to start your streak')}
           </p>
         </div>
       </div>
-      <ol className="mt-4 grid grid-cols-7 gap-1.5" aria-label="This week">
+      <ol className="mt-4 grid grid-cols-7 gap-1.5" aria-label={t('This week')}>
         {week.map((d, i) => (
           <li key={d.date} className="flex flex-col items-center gap-1">
             <span
@@ -87,14 +89,14 @@ function StreakHero({ s }: { s: GameSummary }) {
         ))}
       </ol>
       <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-        <Stat label="Points today" value={s.points_today} />
-        <Stat label="This week" value={s.points_week} />
-        <Stat label="To +1 Shabash point" value={`${toCredit} ${toCredit === 1 ? 'day' : 'days'}`} />
+        <Stat label={t('Points today')} value={s.points_today} />
+        <Stat label={t('This week')} value={s.points_week} />
+        <Stat label={t('To +1 Shabash point')} value={`${toCredit} ${toCredit === 1 ? 'day' : 'days'}`} />
       </div>
       {next && (
         <p className="mt-3 text-[13px] leading-5 text-white/85">
-          {next.days - s.streak} more {next.days - s.streak === 1 ? 'day' : 'days'} to the{' '}
-          {next.days}-day badge and +{next.points} points.
+          {next.days - s.streak} {t('more')} {next.days - s.streak === 1 ? t('day') : t('days')} {t('to the')}{' '}
+          {next.days}{t('-day badge and +')}{next.points} {t('points.')}
         </p>
       )}
     </section>
@@ -105,15 +107,15 @@ function Stat({ label, value }: { label: string; value: number | string }) {
   return (
     <div className="rounded-[14px] bg-white/14 px-2 py-2">
       <p className="text-[17px] font-semibold tabular-nums">{value}</p>
-      <p className="text-[12px] leading-4 text-white/80">{label}</p>
+      <p className="text-[12px] leading-4 text-white/80">{t(label)}</p>
     </div>
   )
 }
 
 function GameGrid({ s }: { s: GameSummary }) {
   return (
-    <section aria-label="Today's games">
-      <h2 className="mb-2 text-[15px] font-semibold text-ink-950">Today's games</h2>
+    <section aria-label={t('Today\'s games')}>
+      <h2 className="mb-2 text-[15px] font-semibold text-ink-950">{t('Today\'s games')}</h2>
       <ul className="grid grid-cols-2 gap-2.5 xl:grid-cols-3">
         {GAME_LIST.map((g) => {
           const play = s.plays_today.find((p) => p.game === g.id)
@@ -129,7 +131,7 @@ function GameGrid({ s }: { s: GameSummary }) {
                   <Icon size={20} strokeWidth={1.75} />
                 </span>
                 <span className="mt-2 text-[15px] font-semibold leading-5 text-ink-950">
-                  {g.title}
+                  {t(g.title)}
                 </span>
                 <span className="mt-0.5 flex-1 text-[12px] leading-4 text-ink-500">{g.rule}</span>
                 <span
@@ -148,7 +150,7 @@ function GameGrid({ s }: { s: GameSummary }) {
                     </>
                   ) : (
                     <>
-                      Play <ChevronRight size={13} strokeWidth={2.5} />
+                      {t('Play')} <ChevronRight size={13} strokeWidth={2.5} />
                     </>
                   )}
                 </span>
@@ -178,16 +180,16 @@ function Leaderboard() {
   }, [circleId])
 
   return (
-    <section className="glass rounded-2xl p-4" aria-label="Leaderboard">
+    <section className="glass rounded-2xl p-4" aria-label={t('Leaderboard')}>
       <div className="flex items-center gap-2">
         <Trophy size={18} strokeWidth={1.5} className="text-caution" />
-        <h2 className="text-[15px] font-semibold text-ink-950">This week</h2>
+        <h2 className="text-[15px] font-semibold text-ink-950">{t('This week')}</h2>
         {circles.length > 1 ? (
           <select
             value={circleId}
             onChange={(e) => setCircleId(e.target.value)}
             className="ml-auto h-8 max-w-[160px] rounded-[8px] bg-surface/70 px-2 text-[13px] text-ink-700"
-            aria-label="Community"
+            aria-label={t('Community')}
           >
             {circles.map((c) => (
               <option key={c.id} value={c.id}>
@@ -199,9 +201,9 @@ function Leaderboard() {
           <span className="ml-auto truncate text-[13px] text-ink-500">{circle?.name}</span>
         )}
       </div>
-      {failed && <p className="mt-3 text-sm text-ink-500">Could not load the leaderboard.</p>}
+      {failed && <p className="mt-3 text-sm text-ink-500">{t('Could not load the leaderboard.')}</p>}
       {rows && rows.length === 0 && (
-        <p className="mt-3 text-sm text-ink-500">Nobody has points this week yet. Be the first.</p>
+        <p className="mt-3 text-sm text-ink-500">{t('Nobody has points this week yet. Be the first.')}</p>
       )}
       {rows && rows.length > 0 && (
         <ol className="mt-3 space-y-1">
@@ -224,8 +226,8 @@ function Leaderboard() {
                   {r.place === 1 ? <Crown size={14} strokeWidth={2} /> : r.place}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-[15px] text-ink-900">
-                  {r.first_name || 'Someone'}
-                  {mine && <span className="text-ink-500"> (you)</span>}
+                  {r.first_name || t('Someone')}
+                  {mine && <span className="text-ink-500"> {t('(you)')}</span>}
                 </span>
                 <span className="text-[14px] tabular-nums text-ink-700">{r.points}</span>
               </li>
@@ -240,11 +242,11 @@ function Leaderboard() {
 function Badges({ s }: { s: GameSummary }) {
   const earned = new Set(s.badges.map((b) => b.badge))
   return (
-    <section aria-label="Badges">
+    <section aria-label={t('Badges')}>
       <h2 className="mb-2 text-[15px] font-semibold text-ink-950">
-        Badges{' '}
+        {t('Badges')}{' '}
         <span className="font-normal text-ink-500">
-          · {earned.size} of {ALL_BADGES.length}
+          · {earned.size} {t('of')} {ALL_BADGES.length}
         </span>
       </h2>
       <ul className="grid grid-cols-3 gap-2">

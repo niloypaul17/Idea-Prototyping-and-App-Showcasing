@@ -9,6 +9,7 @@ import { supabase } from '../lib/supabase'
 import { mediaUrl } from '../lib/gameHubApi'
 import { PLATFORMS, platformLabel, rating, type HubGame } from '../lib/gameHub'
 import { EmptyState, PageHeader, Spinner } from '../components/ui'
+import { t } from '../lib/i18n'
 
 export function GameCard({ g }: { g: HubGame }) {
   const r = rating(g)
@@ -29,8 +30,8 @@ export function GameCard({ g }: { g: HubGame }) {
         {g.tagline && <p className="line-clamp-2 text-[13px] leading-5 text-ink-700">{g.tagline}</p>}
         <p className="flex items-center gap-2 pt-1 text-xs text-ink-500">
           <span className="truncate">{g.platforms.map(platformLabel).join(' · ')}</span>
-          <span className="ml-auto flex shrink-0 items-center gap-0.5" aria-label={r ? `${r} out of 5 stars from ${g.rating_count} ratings` : 'No ratings yet'}>
-            <Star size={12} strokeWidth={1.8} className="text-coral" fill={r ? "currentColor" : "none"} aria-hidden /> {r ? `${r} (${g.rating_count})` : 'No ratings'}
+          <span className="ml-auto flex shrink-0 items-center gap-0.5" aria-label={r ? t('{r} out of 5 stars from {rating_count} ratings', { r, rating_count: g.rating_count }) : t('No ratings yet')}>
+            <Star size={12} strokeWidth={1.8} className="text-coral" fill={r ? "currentColor" : "none"} aria-hidden /> {r ? `${r} (${g.rating_count})` : t('No ratings')}
           </span>
         </p>
       </div>
@@ -68,11 +69,11 @@ export default function Arcade() {
 
   return (
     <div className="page-wide pb-8">
-      <PageHeader title="Games" subtitle="Made by people in Haatmilao. Play in your browser or download." />
+      <PageHeader title={t('Games')} subtitle={t('Made by people in Haatmilao. Play in your browser or download.')} />
       <div className="space-y-4 px-4">
         <div className="flex items-center gap-2">
           <Link to="/games/new" className="btn-primary flex h-10 items-center gap-1.5 px-4 text-sm">
-            <Plus size={16} aria-hidden /> Upload your game
+            <Plus size={16} aria-hidden /> {t('Upload your game')}
           </Link>
         </div>
 
@@ -80,7 +81,7 @@ export default function Arcade() {
 
         {mine.length > 0 && (
           <section className="space-y-2">
-            <p className="text-[13px] font-medium text-ink-700">Your games</p>
+            <p className="text-[13px] font-medium text-ink-700">{t('Your games')}</p>
             {mine.map((g) => (
               <Link key={g.id} to={`/games/g/${g.id}`} className="flex items-center justify-between rounded-[12px] bg-ink-100/60 px-3 py-2 text-sm">
                 <span className="truncate">{g.title}</span>
@@ -94,7 +95,7 @@ export default function Arcade() {
 
         <input
           className="w-full rounded-[12px] border border-ink-900/15 bg-surface/70 px-3 py-2.5 text-[15px] text-ink-950 placeholder:text-ink-500"
-          placeholder="Search games"
+          placeholder={t('Search games')}
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
@@ -107,7 +108,7 @@ export default function Arcade() {
               onClick={() => setPlatform(p.id)}
               className={`shrink-0 rounded-[10px] px-3 py-1.5 text-[13px] ${platform === p.id ? 'bg-ink-950 text-paper' : 'bg-ink-100/70 text-ink-700'}`}
             >
-              {p.label}
+              {t(p.label)}
             </button>
           ))}
         </div>
@@ -115,8 +116,8 @@ export default function Arcade() {
         {games === null ? (
           <Spinner />
         ) : list.length === 0 ? (
-          <EmptyState title={games.length ? 'No games match' : 'No games yet'}>
-            {games.length ? 'Try another platform or search.' : 'Be the first: upload a game you made.'}
+          <EmptyState title={games.length ? t('No games match') : t('No games yet')}>
+            {games.length ? t('Try another platform or search.') : t('Be the first: upload a game you made.')}
           </EmptyState>
         ) : (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">

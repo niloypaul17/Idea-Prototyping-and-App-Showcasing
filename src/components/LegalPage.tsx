@@ -7,6 +7,7 @@ import { ArrowLeft } from 'lucide-react'
 import { Backdrop } from './Backdrop'
 import { Footer } from './Footer'
 import { LEGAL_UPDATED, SUPPORT_EMAIL } from '../lib/site'
+import { t } from '../lib/i18n'
 
 type Props = { title: string; intro: ReactNode; other: { to: string; label: string }; children: ReactNode }
 
@@ -19,7 +20,7 @@ export function LegalPage({ title, intro, other, children }: Props) {
         <button
           onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/welcome'))}
           className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
-          aria-label="Back"
+          aria-label={t('Back')}
         >
           <ArrowLeft size={20} strokeWidth={1.5} />
         </button>
@@ -27,14 +28,14 @@ export function LegalPage({ title, intro, other, children }: Props) {
       <main className="rise-in space-y-7 px-4">
         <section>
           <h1 className="text-[26px] font-semibold leading-8 tracking-tight text-ink-950">{title}</h1>
-          <p className="mt-1 text-sm text-ink-500">Last updated {LEGAL_UPDATED}</p>
+          <p className="mt-1 text-sm text-ink-500">{t('Last updated')} {LEGAL_UPDATED}</p>
           <p className="mt-3 text-[15px] leading-6 text-ink-700">{intro}</p>
         </section>
         {children}
         <p className="text-[15px] text-ink-700">
-          See also:{' '}
+          {t('See also:')}{' '}
           <Link to={other.to} replace className="font-medium text-accent-strong hover:underline">
-            {other.label}
+            {t(other.label)}
           </Link>
         </p>
       </main>

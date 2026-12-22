@@ -2,7 +2,7 @@
 // All writing goes through database functions (supabase/migrations/20261228090000_feed.sql); every new post is
 // "pending" until the feed-scan function has checked it. Files are private: links are signed and short-lived.
 import imageCompression from 'browser-image-compression'
-import { Frown, Globe, HandHeart, Heart, HeartHandshake, Laugh, Lock, PartyPopper, ThumbsUp, Users } from 'lucide-react'
+import { Globe, HeartHandshake, Lock, Users } from 'lucide-react'
 import { supabase } from './supabase'
 import { hasExtras, type Extras, type Social, type Tagged } from './extras'
 
@@ -56,14 +56,17 @@ export const AUDIENCES = [
   { id: 'private', label: 'Only me', note: 'Saved for you, nobody else sees it', icon: Lock },
 ] as const
 
+// drawn in src/components/feed/ReactionFace.tsx; the database keeps the same list (react_feed)
 export const REACTIONS = [
-  { kind: 'like', label: 'Like', icon: ThumbsUp },
-  { kind: 'love', label: 'Love', icon: Heart },
-  { kind: 'haha', label: 'Haha', icon: Laugh },
-  { kind: 'wow', label: 'Wow', icon: PartyPopper },
-  { kind: 'sad', label: 'Sad', icon: Frown },
-  { kind: 'care', label: 'Care', icon: HandHeart },
+  { kind: 'like', label: 'Like' },
+  { kind: 'love', label: 'Love' },
+  { kind: 'haha', label: 'Haha' },
+  { kind: 'wow', label: 'Wow' },
+  { kind: 'sad', label: 'Sad' },
+  { kind: 'care', label: 'Care' },
+  { kind: 'angry', label: 'Angry' },
 ] as const
+export type ReactionKind = (typeof REACTIONS)[number]['kind']
 
 export const MAX_FILES = 4 // 4 photos, or 3 photos and a video
 export const MAX_VIDEO_BYTES = 10 * 1024 * 1024

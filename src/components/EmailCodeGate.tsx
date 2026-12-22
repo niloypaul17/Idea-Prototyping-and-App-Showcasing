@@ -13,6 +13,7 @@ import { LogoAssemble } from './LogoAssemble'
 import { Backdrop } from './Backdrop'
 import { CodeEntry } from './CodeEntry'
 import { Button, Card, Notice } from './ui'
+import { t } from '../lib/i18n'
 
 const SENT_KEY = 'hm-email-code-sent'
 
@@ -45,8 +46,8 @@ export function EmailCodeGate() {
         <button
           type="button"
           onClick={cancel}
-          aria-label="Cancel and sign out"
-          title="Cancel and sign out"
+          aria-label={t('Cancel and sign out')}
+          title={t('Cancel and sign out')}
           className="absolute top-3 right-3 grid size-9 place-items-center rounded-full text-ink-500 transition-colors hover:bg-ink-900/6 hover:text-ink-950"
         >
           <X size={20} strokeWidth={1.8} />
@@ -55,16 +56,16 @@ export function EmailCodeGate() {
           <LogoAssemble size={56} bare />
         </div>
         <h1 className="mt-4 text-center text-[22px] font-semibold leading-7 tracking-tight text-ink-950">
-          Confirm your email
+          {t('Confirm your email')}
         </h1>
         <p className="mt-2 text-center text-[15px] leading-6 text-ink-700">
-          We sent a 6-digit code to <span className="font-medium text-ink-950">{email}</span>. It works for 5 minutes.
+          {t('We sent a 6-digit code to')} <span className="font-medium text-ink-950">{email}</span>{t('. It works for 5 minutes.')}
         </p>
         {error && <Notice>{error}</Notice>}
         <div className="mt-4">
           <CodeEntry
             email={email}
-            title="Enter the code"
+            title={t('Enter the code')}
             verify={(code) => confirmEmailCode(email, code)}
             resend={() => {
               sessionStorage.setItem(SENT_KEY, String(Date.now()))
@@ -77,14 +78,14 @@ export function EmailCodeGate() {
           />
         </div>
         <p className="mt-4 text-center text-xs leading-4 text-ink-500">
-          No email? Look in Spam or Promotions, or send it again after a minute.
+          {t('No email? Look in Spam or Promotions, or send it again after a minute.')}
         </p>
         <Button
           kind="secondary"
           className="mt-4 w-full"
           onClick={cancel}
         >
-          <LogOut size={17} strokeWidth={1.75} /> Use another account
+          <LogOut size={17} strokeWidth={1.75} /> {t('Use another account')}
         </Button>
       </Card>
     </div>

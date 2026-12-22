@@ -16,6 +16,7 @@ import { SpotShare } from '../components/SpotShare'
 import { GiveKudos } from '../components/KudosParts'
 import { Translate } from '../components/Translate'
 import type { LatLng, Message, Post, PublicProfile, Suggestion } from '../types'
+import { t as tr } from '../lib/i18n'
 
 // One request from start to finish: open -> matched (chat + QR handshake) -> done (rating).
 export default function PostDetail() {
@@ -34,7 +35,7 @@ export default function PostDetail() {
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('posts').select('*').eq('id', id).single()
     if (error || !data) {
-      setError('This request is not available. It may be in a community you have not joined.')
+      setError(tr('This request is not available. It may be in a community you have not joined.'))
       setLoading(false)
       return
     }
@@ -109,16 +110,16 @@ export default function PostDetail() {
         <button
           onClick={() => navigate(-1)}
           className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
-          aria-label="Back"
+          aria-label={tr('Back')}
         >
           <ArrowLeft size={20} strokeWidth={1.5} />
         </button>
-        <span className="text-sm text-ink-500">{cat.label}</span>
+        <span className="text-sm text-ink-500">{tr(cat.label)}</span>
         <span className="ml-auto flex items-center">
           {post.status === 'open' && (
             <button
               className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
-              aria-label="Share"
+              aria-label={tr('Share')}
               onClick={() => navigator.share?.({ title: post.title, url: window.location.href })}
             >
               <Share2 size={18} strokeWidth={1.5} />
@@ -138,7 +139,7 @@ export default function PostDetail() {
       <div className="rise-in pc-cols space-y-4 px-4 pt-1">
         {post.hidden_at && (
           <Notice tone="caution">
-            An admin hid this request after a report. Only you and your partner can still see it.
+            {tr('An admin hid this request after a report. Only you and your partner can still see it.')}
           </Notice>
         )}
         <section>
@@ -153,7 +154,7 @@ export default function PostDetail() {
                 {post.title}
               </h1>
               <p className="mt-1 text-sm text-ink-500">
-                {post.type === 'offer' ? 'Offered' : 'Asked'} by {author?.full_name ?? 'someone'} ·{' '}
+                {post.type === 'offer' ? tr('Offered') : tr('Asked')} {tr('by')} {author?.full_name ?? tr('someone')} ·{' '}
                 {timeAgo(post.created_at)}
                 {post.place_label && ` · ${post.place_label}`}
               </p>
@@ -190,7 +191,7 @@ export default function PostDetail() {
 
         {post.study_hint && isRequester && post.status !== 'done' && (
           <div className="rounded-2xl bg-accent-tint p-4 text-sm leading-5 text-accent-strong">
-            <span className="font-medium">Hint while you wait: </span>
+            <span className="font-medium">{tr('Hint while you wait:')} </span>
             {post.study_hint}
           </div>
         )}
@@ -206,10 +207,10 @@ export default function PostDetail() {
         </div>
         {!exact && (
           <p className="-mt-2 text-xs text-ink-500">
-            {post.meet_label ? `Meeting point: ${post.meet_label}. ` : ''}
+            {post.meet_label ? tr('Meeting point: {meet_label}. ', { meet_label: post.meet_label }) : ''}
             {isAuthor
-              ? 'Your exact spot is hidden from everyone.'
-              : 'The exact spot stays private until the person who posted shares it with you.'}
+              ? tr('Your exact spot is hidden from everyone.')
+              : tr('The exact spot stays private until the person who posted shares it with you.')}
           </p>
         )}
         {isAuthor && me && <SpotShare post={post} me={me} onChanged={load} />}
@@ -224,7 +225,7 @@ export default function PostDetail() {
             busy={busy}
             onClick={() => call('cancel_post', { p_post: post.id })}
           >
-            Cancel request
+            {tr('Cancel request')}
           </Button>
         )}
 
@@ -238,7 +239,7 @@ export default function PostDetail() {
               busy={busy}
               onClick={() => call('cancel_post', { p_post: post.id })}
             >
-              Cancel request
+              {tr('Cancel request')}
             </Button>
           </>
         )}
@@ -246,8 +247,8 @@ export default function PostDetail() {
           <Card className="p-4">
             <p className="text-sm leading-5 text-ink-700">
               {post.type === 'ask'
-                ? `You earn +${post.credits} Shabash points after the QR handshake.`
-                : `${author?.full_name ?? 'They'} earns +${post.credits} Shabash points after the QR handshake.`}
+                ? tr('You earn +{credits} Shabash points after the QR handshake.', { credits: post.credits })
+                : tr('{v1} earns +{credits} Shabash points after the QR handshake.', { v1: author?.full_name ?? 'They', credits: post.credits })}
             </p>
             <Button
               className="mt-3 w-full"
@@ -256,7 +257,7 @@ export default function PostDetail() {
                 call('accept_post', { p_post: post.id, p_via: params.get('via') ?? 'browse' })
               }
             >
-              {post.type === 'ask' ? 'I can help' : 'Yes, I need this'}
+              {post.type === 'ask' ? tr('I can help') : tr('Yes, I need this')}
             </Button>
           </Card>
         )}
@@ -274,12 +275,12 @@ export default function PostDetail() {
                       size={16}
                       strokeWidth={1.5}
                       className="text-accent-strong"
-                      aria-label="Verified"
+                      aria-label={tr('Verified')}
                     />
                   )}
                 </p>
                 <p className="text-xs text-ink-500">
-                  {isHelper ? 'You are helping' : 'Is helping you'} · matched{' '}
+                  {isHelper ? tr('You are helping') : tr('Is helping you')} {tr('· matched')}{' '}
                   {post.matched_at ? clock(post.matched_at) : ''}
                 </p>
               </div>
@@ -298,7 +299,7 @@ export default function PostDetail() {
               busy={busy}
               onClick={() => call('cancel_post', { p_post: post.id })}
             >
-              {isAuthor ? 'Cancel this help' : 'Step back'}
+              {isAuthor ? tr('Cancel this help') : tr('Step back')}
             </Button>
           </>
         )}
@@ -309,10 +310,10 @@ export default function PostDetail() {
             <Card className="flex items-start gap-3 p-4">
               <CircleCheck size={20} strokeWidth={1.5} className="mt-0.5 text-accent-strong" />
               <div className="text-sm leading-5 text-ink-700">
-                <p className="text-[15px] font-medium text-ink-950">Done with a QR handshake</p>
-                {post.done_at && `Confirmed at ${clock(post.done_at)}. `}
-                +{post.credits} Shabash points for{' '}
-                {people[post.helper_id ?? '']?.full_name ?? 'the helper'}.
+                <p className="text-[15px] font-medium text-ink-950">{tr('Done with a QR handshake')}</p>
+                {post.done_at && tr('Confirmed at {v1}. ', { v1: clock(post.done_at) })}
+                +{post.credits} {tr('Shabash points for')}{' '}
+                {people[post.helper_id ?? '']?.full_name ?? tr('the helper')}.
               </div>
             </Card>
             {isRequester && partner && (
@@ -325,7 +326,7 @@ export default function PostDetail() {
           </>
         )}
 
-        {post.status === 'cancelled' && <Notice tone="info">This request was cancelled.</Notice>}
+        {post.status === 'cancelled' && <Notice tone="info">{tr('This request was cancelled.')}</Notice>}
       </div>
     </div>
   )
@@ -344,15 +345,15 @@ function Suggestions({ postId }: { postId: string }) {
 
   return (
     <Card className="p-4">
-      <p className="text-[15px] font-medium text-ink-950">People who can reach you</p>
+      <p className="text-[15px] font-medium text-ink-950">{tr('People who can reach you')}</p>
       <p className="mt-0.5 text-xs text-ink-500">
-        Ranked by time to reach you, detour, skills, rating and verification
+        {tr('Ranked by time to reach you, detour, skills, rating and verification')}
       </p>
       {rows === null ? (
-        <Spinner label="Matching" />
+        <Spinner label={tr('Matching')} />
       ) : rows.length === 0 ? (
         <p className="mt-3 text-sm leading-5 text-ink-500">
-          No one on the way yet. Your request is live for your community and for people passing by.
+          {tr('No one on the way yet. Your request is live for your community and for people passing by.')}
         </p>
       ) : (
         <ul className="mt-3 space-y-3">
@@ -367,12 +368,12 @@ function Suggestions({ postId }: { postId: string }) {
                       size={15}
                       strokeWidth={1.5}
                       className="text-accent-strong"
-                      aria-label="Verified"
+                      aria-label={tr('Verified')}
                     />
                   )}
                   {s.rating && (
                     <span className="ml-1 inline-flex items-center gap-0.5 text-xs font-normal tabular-nums text-ink-500">
-                      <Star size={12} strokeWidth={1.5} aria-label="rating" /> {s.rating}
+                      <Star size={12} strokeWidth={1.5} aria-label={tr('rating')} /> {s.rating}
                     </span>
                   )}
                 </p>
@@ -380,7 +381,7 @@ function Suggestions({ postId }: { postId: string }) {
                 <div className="mt-1">
                   <RouteLine
                     minutes={s.eta_min}
-                    label={s.via === 'on_the_way' ? 'on their way' : 'nearby'}
+                    label={s.via === 'on_the_way' ? tr('on their way') : tr('nearby')}
                   />
                 </div>
               </div>
@@ -419,25 +420,25 @@ function Handshake({
 
   return (
     <Card className="p-4">
-      <p className="text-[15px] font-medium text-ink-950">QR handshake</p>
+      <p className="text-[15px] font-medium text-ink-950">{tr('QR handshake')}</p>
       <p className="mt-0.5 text-sm leading-5 text-ink-500">
         {isHelper
-          ? 'When you meet, show this code. Their scan confirms the help and earns you Shabash points.'
-          : 'When you meet, scan your helper’s code. That confirms the help and earns them Shabash points.'}
+          ? tr('When you meet, show this code. Their scan confirms the help and earns you Shabash points.')
+          : tr('When you meet, scan your helper’s code. That confirms the help and earns them Shabash points.')}
       </p>
       <div className="mt-4">
         {isHelper ? (
           code ? (
             <div className="space-y-3">
               <QrShow payload={handshakePayload(post.id, code)} code={code} />
-              <p className="text-center text-xs text-ink-500">Valid for 10 minutes</p>
+              <p className="text-center text-xs text-ink-500">{tr('Valid for 10 minutes')}</p>
               <Button kind="secondary" className="w-full" onClick={show}>
-                New code
+                {tr('New code')}
               </Button>
             </div>
           ) : (
             <Button className="w-full" onClick={show}>
-              Show my code
+              {tr('Show my code')}
             </Button>
           )
         ) : (
@@ -555,10 +556,10 @@ function Chat({
 
   return (
     <Card className="p-4">
-      <p className="text-[15px] font-medium text-ink-950">Chat</p>
+      <p className="text-[15px] font-medium text-ink-950">{tr('Chat')}</p>
       <div className="mt-3 max-h-72 space-y-2 overflow-y-auto">
         {messages.length === 0 && (
-          <p className="text-sm text-ink-500">Say where you are, or send a photo of the spot.</p>
+          <p className="text-sm text-ink-500">{tr('Say where you are, or send a photo of the spot.')}</p>
         )}
         {messages.map((m) => {
           const mine = m.sender_id === me
@@ -583,7 +584,7 @@ function Chat({
                   (photos[m.image_path] ? (
                     <img
                       src={photos[m.image_path]}
-                      alt="Photo in chat"
+                      alt={tr('Photo in chat')}
                       className="mb-1 max-h-56 rounded-lg"
                     />
                   ) : (
@@ -618,18 +619,18 @@ function Chat({
             type="button"
             className="w-12 shrink-0 px-0"
             onClick={() => fileRef.current?.click()}
-            aria-label="Send a photo"
+            aria-label={tr('Send a photo')}
           >
             <ImagePlus size={18} strokeWidth={1.5} />
           </Button>
           <input
             className="hairline h-12 min-w-0 flex-1 rounded-[12px] bg-surface/80 px-3 text-base focus:border-accent-strong focus:outline-none"
-            placeholder="Message"
+            placeholder={tr('Message')}
             maxLength={1000}
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
-          <Button type="submit" className="w-12 shrink-0 px-0" busy={sending} aria-label="Send">
+          <Button type="submit" className="w-12 shrink-0 px-0" busy={sending} aria-label={tr('Send')}>
             {!sending && <Send size={18} strokeWidth={1.5} />}
           </Button>
         </form>
@@ -655,18 +656,18 @@ function Rating({ postId, partnerName }: { postId: string; partnerName: string }
   }, [postId, session])
 
   if (state === 'done')
-    return <p className="text-center text-sm text-ink-500">Thanks for rating {partnerName}.</p>
+    return <p className="text-center text-sm text-ink-500">{tr('Thanks for rating')} {partnerName}.</p>
 
   return (
     <Card className="p-4">
-      <p className="text-[15px] font-medium text-ink-950">Rate {partnerName}</p>
-      <div className="mt-2 flex gap-1" role="radiogroup" aria-label="Stars">
+      <p className="text-[15px] font-medium text-ink-950">{tr('Rate')} {partnerName}</p>
+      <div className="mt-2 flex gap-1" role="radiogroup" aria-label={tr('Stars')}>
         {[1, 2, 3, 4, 5].map((n) => (
           <button
             key={n}
             role="radio"
             aria-checked={stars === n}
-            aria-label={`${n} stars`}
+            aria-label={tr('{n} stars', { n })}
             onClick={() => setStars(n)}
             className="flex size-11 items-center justify-center rounded-[10px] hover:bg-ink-100"
           >
@@ -680,7 +681,7 @@ function Rating({ postId, partnerName }: { postId: string; partnerName: string }
       </div>
       <input
         className="hairline mt-2 h-12 w-full rounded-[12px] bg-surface/80 px-3 text-base focus:border-accent-strong focus:outline-none"
-        placeholder="A word about the help (optional)"
+        placeholder={tr('A word about the help (optional)')}
         maxLength={280}
         value={comment}
         onChange={(e) => setComment(e.target.value)}
@@ -703,7 +704,7 @@ function Rating({ postId, partnerName }: { postId: string; partnerName: string }
           } else setState('done')
         }}
       >
-        Send rating
+        {tr('Send rating')}
       </Button>
     </Card>
   )

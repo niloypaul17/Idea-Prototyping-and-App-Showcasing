@@ -13,6 +13,7 @@ import { CLIENT_GAMES, SERVER_PUZZLE } from '../games/registry'
 import { dailySeed, type GameId, type GameResult } from '../../supabase/functions/_shared/games/core.ts'
 import type { ScreenProps } from '../games/types'
 import '../games/games.css'
+import { t } from '../lib/i18n'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyScreen = ComponentType<ScreenProps<any, any>>
@@ -126,7 +127,7 @@ export default function GamePlay() {
         <Link
           to="/games/daily"
           className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
-          aria-label="Back to games"
+          aria-label={t('Back to games')}
         >
           <ArrowLeft size={20} strokeWidth={1.5} />
         </Link>
@@ -142,7 +143,7 @@ export default function GamePlay() {
         </div>
         {practice && !(outcome && !outcome.practice) && (
           <span className="ml-auto shrink-0 rounded-md bg-ink-100 px-2.5 py-1 text-[12px] font-medium text-ink-700">
-            Practice
+            {t('Practice')}
           </span>
         )}
       </header>
@@ -152,7 +153,7 @@ export default function GamePlay() {
         {remoteError && <Notice>{remoteError}</Notice>}
         {practice && !outcome && playedToday && practiceSeed === null && (
           <div className="mb-3">
-            <Notice tone="info">You played today's puzzle. This one is for practice: it is not counted.</Notice>
+            <Notice tone="info">{t('You played today\'s puzzle. This one is for practice: it is not counted.')}</Notice>
           </div>
         )}
         {sendError && (
@@ -191,13 +192,13 @@ function ResultSheet({ outcome, onPractice }: { outcome: Outcome; onPractice: ()
       ? { ...outcome.server.play, detail: 'Your first play today is the one that counts' }
       : outcome.server.result
   return (
-    <div className="fixed inset-0 z-[1200] flex items-end justify-center bg-ink-950/30 p-3 md:items-center" role="dialog" aria-modal="true" aria-label="Result">
+    <div className="fixed inset-0 z-[1200] flex items-end justify-center bg-ink-950/30 p-3 md:items-center" role="dialog" aria-modal="true" aria-label={t('Result')}>
       <div className="game-result-pop glass-strong w-full max-w-[440px] rounded-[20px] p-5 pb-[calc(20px+env(safe-area-inset-bottom))]">
         <p className="text-[13px] font-medium text-ink-500">
-          {outcome.practice ? 'Practice, not counted' : server?.repeat ? 'Already played today' : "Today's puzzle"}
+          {outcome.practice ? t('Practice, not counted') : server?.repeat ? t('Already played today') : t('Today\'s puzzle')}
         </p>
         <h2 className="mt-1 text-[26px] font-semibold leading-8 text-ink-950">
-          {result.won ? 'You won' : 'Not this time'}
+          {result.won ? t('You won') : t('Not this time')}
         </h2>
         <p className="mt-1 text-[15px] leading-6 text-ink-700">{result.detail}</p>
         <p className="mt-3 text-[32px] font-medium tabular-nums text-ink-950">
@@ -208,22 +209,22 @@ function ResultSheet({ outcome, onPractice }: { outcome: Outcome; onPractice: ()
         {server && !server.repeat && (
           <ul className="mt-3 space-y-2 text-[15px] text-ink-900">
             <li className="flex items-center gap-2">
-              <CirclePlus size={18} strokeWidth={1.5} className="text-accent-strong" /> +{server.points} points
+              <CirclePlus size={18} strokeWidth={1.5} className="text-accent-strong" /> +{server.points} {t('points')}
             </li>
             {result.won && (
               <li className="flex items-center gap-2">
                 <Flame size={18} strokeWidth={1.5} className="text-[#ff6a3d]" /> {server.streak}{' '}
-                {server.streak === 1 ? 'day' : 'days'} in a row
+                {server.streak === 1 ? t('day') : t('days')} {t('in a row')}
               </li>
             )}
             {server.credit > 0 && (
               <li className="flex items-center gap-2 font-semibold text-accent-strong">
-                <Wallet size={18} strokeWidth={1.5} /> +1 Shabash point for your 7-day streak
+                <Wallet size={18} strokeWidth={1.5} /> {t('+1 Shabash point for your 7-day streak')}
               </li>
             )}
             {server.new_badges.map((b) => (
               <li key={b} className="flex items-center gap-2">
-                <Award size={18} strokeWidth={1.5} className="text-[#e08a1e]" /> New badge: {badgeLabel(b)}
+                <Award size={18} strokeWidth={1.5} className="text-[#e08a1e]" /> {t('New badge:')} {badgeLabel(b)}
               </li>
             ))}
           </ul>
@@ -231,10 +232,10 @@ function ResultSheet({ outcome, onPractice }: { outcome: Outcome; onPractice: ()
 
         <div className="mt-5 grid grid-cols-2 gap-2">
           <Button kind="secondary" onClick={onPractice}>
-            <RotateCcw size={16} strokeWidth={1.75} /> Practice
+            <RotateCcw size={16} strokeWidth={1.75} /> {t('Practice')}
           </Button>
           <Link to="/games/daily" className="btn-primary">
-            All games
+            {t('All games')}
           </Link>
         </div>
       </div>

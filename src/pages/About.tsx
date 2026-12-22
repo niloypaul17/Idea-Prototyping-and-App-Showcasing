@@ -6,6 +6,7 @@ import { Card } from '../components/ui'
 import { Backdrop } from '../components/Backdrop'
 import { SdgWheel } from '../components/SdgWheel'
 import { Footer } from '../components/Footer'
+import { t } from '../lib/i18n'
 
 interface Impact {
   helps_done: number
@@ -55,7 +56,7 @@ export default function About() {
         <button
           onClick={() => navigate(-1)}
           className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
-          aria-label="Back"
+          aria-label={t('Back')}
         >
           <ArrowLeft size={20} strokeWidth={1.5} />
         </button>
@@ -63,17 +64,15 @@ export default function About() {
       <main className="rise-in space-y-8 px-4">
         <section>
           <h1 className="text-[26px] font-semibold leading-8 tracking-tight text-ink-950">
-            A community app, built on handshakes
+            {t('A community app, built on handshakes')}
           </h1>
           <p className="mt-2 text-[15px] leading-6 text-ink-700">
-            Haatmilao (হাত মেলাও, “shake hands”) brings the people of a campus, office or area
-            together in one place: help each other, play and share games, plan tours, and find jobs,
-            internships and rooms. Help is one part, and every help starts with a handshake.
+            {t('Haatmilao (হাত মেলাও, “shake hands”) brings the people of a campus, office or area together in one place: help each other, play and share games, plan tours, and find jobs, internships and rooms. Help is one part, and every help starts with a handshake.')}
           </p>
         </section>
 
-        <section aria-label="Live impact">
-          <p className="mb-2 text-[13px] font-medium text-ink-700">Help so far, live</p>
+        <section aria-label={t('Live impact')}>
+          <p className="mb-2 text-[13px] font-medium text-ink-700">{t('Help so far, live')}</p>
           <div className="grid grid-cols-2 gap-2">
             {[
               ['Helps confirmed by QR', impact?.helps_done],
@@ -92,67 +91,55 @@ export default function About() {
             ))}
           </div>
           <p className="mt-2 text-xs leading-5 text-ink-500">
-            Money saved assumes ৳{TUTOR_BDT_PER_HOUR}/hour for paid help. CO₂ assumes each
-            on-the-way help avoids a {TRIP_KM_AVOIDED} km CNG trip at {CO2_KG_PER_KM} kg/km.
+            {t('Money saved assumes ৳')}{TUTOR_BDT_PER_HOUR}{t('/hour for paid help. CO₂ assumes each on-the-way help avoids a')} {TRIP_KM_AVOIDED} {t('km CNG trip at')} {CO2_KG_PER_KM} {t('kg/km.')}
           </p>
         </section>
 
         <section>
-          <h2 className="text-[17px] font-semibold text-ink-950">The problem</h2>
+          <h2 className="text-[17px] font-semibold text-ink-950">{t('The problem')}</h2>
           <ul className="mt-2 space-y-2 text-[15px] leading-6 text-ink-700">
             <li>
-              People who live, study or work near each other still use scattered Facebook groups and
-              chats for help, games, trips, jobs and rooms.
+              {t('People who live, study or work near each other still use scattered Facebook groups and chats for help, games, trips, jobs and rooms.')}
             </li>
-            <li>There is no matching by place or trust, and good posts get lost in the noise.</li>
-            <li>Paid help shuts out students who can't pay, and meeting strangers feels unsafe.</li>
+            <li>{t('There is no matching by place or trust, and good posts get lost in the noise.')}</li>
+            <li>{t('Paid help shuts out students who can\'t pay, and meeting strangers feels unsafe.')}</li>
           </ul>
         </section>
 
         <section>
-          <h2 className="text-[17px] font-semibold text-ink-950">What is inside</h2>
+          <h2 className="text-[17px] font-semibold text-ink-950">{t('What is inside')}</h2>
           <ul className="mt-2 space-y-2 text-[15px] leading-6 text-ink-700">
-            <li><span className="font-medium text-ink-950">Communities.</span> Join your campus, office or area with a code. Posts are seen inside it.</li>
-            <li><span className="font-medium text-ink-950">Help.</span> Ask, find requests on your way, spend spare minutes, send small things by relay.</li>
-            <li><span className="font-medium text-ink-950">Games.</span> Play games made by members, upload your own after an admin checks it, and win the daily games.</li>
-            <li><span className="font-medium text-ink-950">Tours.</span> Plan a trip with an end-to-end encrypted chat, plan, costs and map, and find a hotel or guest house on a 3D map (book on the hotel's own site or on booking sites).</li>
-            <li><span className="font-medium text-ink-950">Jobs and To-let.</span> Jobs, internships, rooms and flats posted by members.</li>
+            <li><span className="font-medium text-ink-950">{t('Communities.')}</span> {t('Join your campus, office or area with a code. Posts are seen inside it.')}</li>
+            <li><span className="font-medium text-ink-950">{t('Help.')}</span> {t('Ask, find requests on your way, spend spare minutes, send small things by relay.')}</li>
+            <li><span className="font-medium text-ink-950">{t('Games.')}</span> {t('Play games made by members, upload your own after an admin checks it, and win the daily games.')}</li>
+            <li><span className="font-medium text-ink-950">{t('Tours.')}</span> {t('Plan a trip with an end-to-end encrypted chat, plan, costs and map, and find a hotel or guest house on a 3D map (book on the hotel\'s own site or on booking sites).')}</li>
+            <li><span className="font-medium text-ink-950">{t('Jobs and To-let.')}</span> {t('Jobs, internships, rooms and flats posted by members.')}</li>
           </ul>
         </section>
 
         <section>
-          <h2 className="text-[17px] font-semibold text-ink-950">How help works</h2>
+          <h2 className="text-[17px] font-semibold text-ink-950">{t('How help works')}</h2>
           <ol className="mt-2 space-y-3 text-[15px] leading-6 text-ink-700">
             <li>
-              <span className="font-medium text-ink-950">AI request writer.</span> Type or speak in
-              Bangla, English or Banglish. Gemini (with Groq as a fallback) returns the category,
-              skills, urgency, a Shabash points estimate and a safety check.
+              <span className="font-medium text-ink-950">{t('AI request writer.')}</span> {t('Type or speak in Bangla, English or Banglish. Gemini (with Groq as a fallback) returns the category, skills, urgency, a Shabash points estimate and a safety check.')}
             </li>
             <li>
-              <span className="font-medium text-ink-950">On-the-way matching.</span> The database
-              checks whose route passes within 600 m of the request and ranks them by arrival time,
-              detour, skills, rating and verification, with a plain reason for each match.
+              <span className="font-medium text-ink-950">{t('On-the-way matching.')}</span> {t('The database checks whose route passes within 600 m of the request and ranks them by arrival time, detour, skills, rating and verification, with a plain reason for each match.')}
             </li>
             <li>
-              <span className="font-medium text-ink-950">Privacy by default.</span> Requests show
-              only a ~200 m area; the exact spot is shared only with the matched partner. Routes are
-              never shown to others.
+              <span className="font-medium text-ink-950">{t('Privacy by default.')}</span> {t('Requests show only a ~200 m area; the exact spot is shared only with the matched partner. Routes are never shown to others.')}
             </li>
             <li>
-              <span className="font-medium text-ink-950">QR handshake.</span> The helper shows a
-              one-time code, the requester scans it. It only works face to face, so help can't be
-              faked.
+              <span className="font-medium text-ink-950">{t('QR handshake.')}</span> {t('The helper shows a one-time code, the requester scans it. It only works face to face, so help can\'t be faked.')}
             </li>
             <li>
-              <span className="font-medium text-ink-950">Shabash points.</span> Helping earns Shabash points, and
-              the person you helped can send you a thank-you card. Nothing is spent, so you can ask
-              any time. Trust levels unlock the sensitive things, like carrying items.
+              <span className="font-medium text-ink-950">{t('Shabash points.')}</span> {t('Helping earns Shabash points, and the person you helped can send you a thank-you card. Nothing is spent, so you can ask any time. Trust levels unlock the sensitive things, like carrying items.')}
             </li>
           </ol>
         </section>
 
         <section>
-          <h2 className="text-[17px] font-semibold text-ink-950">Sustainable Development Goals</h2>
+          <h2 className="text-[17px] font-semibold text-ink-950">{t('Sustainable Development Goals')}</h2>
           <div className="mt-4">
             <SdgWheel />
           </div>
@@ -171,14 +158,13 @@ export default function About() {
         </section>
 
         <p className="text-xs leading-5 text-ink-500">
-          Built in Bangladesh with free, open tools: React, Supabase, Gemini, OpenStreetMap. Map data ©
-          OpenStreetMap contributors.{' '}
+          {t('Built in Bangladesh with free, open tools: React, Supabase, Gemini, OpenStreetMap. Map data © OpenStreetMap contributors.')}{' '}
           <Link to="/terms" className="font-medium text-accent-strong hover:underline">
-            Terms
+            {t('Terms')}
           </Link>{' '}
-          and{' '}
+          {t('and')}{' '}
           <Link to="/privacy" className="font-medium text-accent-strong hover:underline">
-            Privacy
+            {t('Privacy')}
           </Link>
         </p>
       </main>

@@ -9,6 +9,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import './stay.css'
 import { pinSvg } from './pins'
 import { tierOf, type Bounds, type Hotel } from '../../lib/hotels'
+import { t as tr } from '../../lib/i18n'
 
 maplibregl.setWorkerUrl(workerUrl)
 
@@ -163,7 +164,7 @@ export function StayMap(p: StayMapProps) {
       className={`stay-map ${p.dark ? 'stay-dark' : ''}`}
       style={{ cursor: p.dropping ? 'crosshair' : undefined }}
       role="application"
-      aria-label="Hotel map. Pins mark hotels. Zoom in for a 3D view."
+      aria-label={tr('Hotel map. Pins mark hotels. Zoom in for a 3D view.')}
     />
   )
 }

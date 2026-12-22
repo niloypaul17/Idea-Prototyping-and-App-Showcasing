@@ -2,6 +2,8 @@
 // otherwise one plain sentence that says what is wrong and how to fix it (shown under the field).
 // The database repeats the same rules (save_private_profile), so a changed app can't skip them.
 
+import { t } from './i18n.ts'
+
 export const TERMS_VERSION = '2026-12-07'
 
 export function checkName(v: string): string {
@@ -52,7 +54,7 @@ export function checkBirthDate(v: string, today = todayIso()): string {
   if (Number.isNaN(d.getTime()) || todayIso(d) !== v) return 'This date does not exist. Check the day and month.'
   if (v > today) return 'This date is in the future. Pick the day you were born.'
   if (v < '1900-01-01') return 'This date is too far back. Check the year.'
-  if (ageOn(v, today) < MIN_AGE) return `You must be at least ${MIN_AGE} years old to use Haatmilao.`
+  if (ageOn(v, today) < MIN_AGE) return t('You must be at least {MIN_AGE} years old to use Haatmilao.', { MIN_AGE })
   return ''
 }
 
@@ -81,8 +83,8 @@ export function checkPhone(digits: string): string {
   if (/\D/.test(digits)) return 'Use digits only.'
   if (digits[0] !== '1') return 'Bangladeshi mobile numbers start with 1 after +880, like 17XXXXXXXX.'
   if (digits.length > 1 && !OPERATORS[digits[1]])
-    return `1${digits[1]} is not a mobile operator. Use 13, 14, 15, 16, 17, 18 or 19.`
-  if (digits.length < 10) return `Add ${10 - digits.length} more digit${10 - digits.length === 1 ? '' : 's'}: the number has 10 digits after +880.`
+    return t('{start} is not a mobile operator. Use 13, 14, 15, 16, 17, 18 or 19.', { start: `1${digits[1]}` })
+  if (digits.length < 10) return digits.length === 9 ? t('Add 1 more digit: the number has 10 digits after +880.') : t('Add {n} more digits: the number has 10 digits after +880.', { n: 10 - digits.length })
   return ''
 }
 
@@ -120,13 +122,13 @@ export function checkPassword(p: string): string {
   if (!p) return 'Choose a password.'
   const r = passwordRules(p)
   const missing: string[] = []
-  if (!r.length) missing.push(`${8 - p.length} more character${8 - p.length === 1 ? '' : 's'}`)
-  if (!r.upper) missing.push('a capital letter')
-  if (!r.lower) missing.push('a small letter')
-  if (!r.number) missing.push('a number')
-  if (!r.symbol) missing.push('a symbol like ! @ # or ?')
+  if (!r.length) missing.push(p.length === 7 ? t('1 more character') : t('{n} more characters', { n: 8 - p.length }))
+  if (!r.upper) missing.push(t('a capital letter'))
+  if (!r.lower) missing.push(t('a small letter'))
+  if (!r.number) missing.push(t('a number'))
+  if (!r.symbol) missing.push(t('a symbol like ! @ # or ?'))
   if (missing.length === 0) return ''
-  return 'Add ' + missing.join(', ').replace(/, ([^,]*)$/, ' and $1') + '.'
+  return t('Add {what}.', { what: missing.join(', ').replace(/, ([^,]*)$/, ` ${t('and')} $1`) })
 }
 
 export function checkConfirm(p: string, c: string): string {

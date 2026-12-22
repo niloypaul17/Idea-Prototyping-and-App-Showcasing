@@ -23,6 +23,7 @@ import {
   MyCv,
   PrivateDetails,
 } from '../components/AccountSettings'
+import { t as tr } from '../lib/i18n'
 
 export default function Settings() {
   const { profile, circles, circle, session, adminCircleIds, isAppAdmin } = useSession()
@@ -38,59 +39,59 @@ export default function Settings() {
 
   return (
     <div className="page-wide md:pt-4">
-      <PageHeader title="Settings" />
+      <PageHeader title={tr('Settings')} />
       {/* two columns of groups on laptops */}
       <div className="rise-in px-4 pb-8 md:px-6 lg:columns-2 lg:gap-6">
-        <Group title="Your information">
+        <Group title={tr('Your information')}>
           <ProfileForm />
         </Group>
 
-        <Group title="Private details">
+        <Group title={tr('Private details')}>
           <PrivateDetails />
         </Group>
 
-        <Group title="Your CV">
+        <Group title={tr('Your CV')}>
           <MyCv />
         </Group>
 
-        <Group title="Look">
+        <Group title={tr('Look')}>
           <div className="space-y-3">
             <AppearancePicker />
           </div>
         </Group>
 
-        <Group title="Notifications">
+        <Group title={tr('Notifications')}>
           <div className="space-y-3">
             <PushToggle />
             <EmailUpdates />
           </div>
         </Group>
 
-        <Group title="Permissions">
+        <Group title={tr('Permissions')}>
           <PermissionsSettings />
         </Group>
 
-        <Group title="Sign-in">
+        <Group title={tr('Sign-in')}>
           <div className="space-y-2.5">
             <ChangeEmail />
             <ChangePassword />
           </div>
         </Group>
 
-        <Group title="Account">
+        <Group title={tr('Account')}>
           <Card className="divide-y divide-ink-900/8">
             <div className="px-4 py-3.5">
-              <p className="text-sm text-ink-900">Email</p>
+              <p className="text-sm text-ink-900">{tr('Email')}</p>
               <p className="truncate text-xs text-ink-500">{session?.user.email}</p>
             </div>
-            <Row to="/join" icon={Users} label="Communities">
-              {circles.length} joined{circle && ' · invite code '}
+            <Row to="/join" icon={Users} label={tr('Communities')}>
+              {circles.length} {tr('joined')}{circle && tr(' · invite code ')}
               {circle && <span className="font-mono">{circle.code}</span>}
             </Row>
-            <Row to="/about" icon={Info} label="About and impact" />
-            <Row to="/privacy" icon={Lock} label="Privacy policy" />
-            <Row to="/terms" icon={FileText} label="Terms and conditions" />
-            <Row to="/contact" icon={Mail} label="Contact us" />
+            <Row to="/about" icon={Info} label={tr('About and impact')} />
+            <Row to="/privacy" icon={Lock} label={tr('Privacy policy')} />
+            <Row to="/terms" icon={FileText} label={tr('Terms and conditions')} />
+            <Row to="/contact" icon={Mail} label={tr('Contact us')} />
             <button
               onClick={() =>
                 void leaveApp('logout', async () => {
@@ -100,42 +101,42 @@ export default function Settings() {
               className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-ink-100/40"
             >
               <LogOut size={18} strokeWidth={1.5} className="text-ink-500" />
-              <span className="flex-1 text-sm text-ink-900">Sign out</span>
+              <span className="flex-1 text-sm text-ink-900">{tr('Sign out')}</span>
             </button>
           </Card>
         </Group>
 
         {(managed.length > 0 || isAppAdmin) && (
-          <Group title="Admin">
+          <Group title={tr('Admin')}>
             <Card className="divide-y divide-ink-900/8">
               {isAppAdmin && (
-                <Row to="/admin" icon={ShieldCheck} label="Admin panel">
-                  People, communities, reports and bans across Haatmilao
+                <Row to="/admin" icon={ShieldCheck} label={tr('Admin panel')}>
+                  {tr('People, communities, reports and bans across Haatmilao')}
                 </Row>
               )}
               {managed.map((c) => (
-                <Row key={c.id} to={`/circle-admin/${c.id}`} icon={ShieldCheck} label={`Manage ${c.name}`}>
-                  Reports, members and announcements
+                <Row key={c.id} to={`/circle-admin/${c.id}`} icon={ShieldCheck} label={tr('Manage {name}', { name: c.name })}>
+                  {tr('Reports, members and announcements')}
                 </Row>
               ))}
             </Card>
           </Group>
         )}
 
-        <Group title="Private account">
+        <Group title={tr('Private account')}>
           <PrivateAccount />
         </Group>
 
-        <Group title="Blocked people">
+        <Group title={tr('Blocked people')}>
           <BlockedPeople />
         </Group>
 
         {/* far from Sign out, behind its own confirm step, so nobody deletes by mistake */}
         <section className="mt-12 rounded-[18px] border border-urgent/25 p-4">
           <h2 className="flex items-center gap-2 text-[13px] font-semibold text-urgent">
-            <TriangleAlert size={15} strokeWidth={2} aria-hidden /> Danger zone
+            <TriangleAlert size={15} strokeWidth={2} aria-hidden /> {tr('Danger zone')}
           </h2>
-          <p className="mt-1 text-xs leading-4 text-ink-700">Deleting your account removes everything and can't be undone. You can download a copy of your data first.</p>
+          <p className="mt-1 text-xs leading-4 text-ink-700">{tr('Deleting your account removes everything and can\'t be undone. You can download a copy of your data first.')}</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
             <DownloadMyData />
             <DeleteAccount />
@@ -150,7 +151,7 @@ export default function Settings() {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mb-6 break-inside-avoid">
-      <h2 className="mb-2 px-1 text-[13px] font-medium text-ink-500">{title}</h2>
+      <h2 className="mb-2 px-1 text-[13px] font-medium text-ink-500">{tr(title)}</h2>
       {children}
     </section>
   )
@@ -171,7 +172,7 @@ function Row({
     <Link to={to} className="flex items-center gap-3 px-4 py-3.5 hover:bg-ink-100/40">
       <Icon size={18} strokeWidth={1.5} className="text-ink-500" />
       <span className="flex-1 text-sm text-ink-900">
-        {label}
+        {tr(label)}
         {children && <span className="block text-xs text-ink-500">{children}</span>}
       </span>
       <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
@@ -204,8 +205,8 @@ function PrivateAccount() {
       <label className="flex items-start gap-3">
         <input type="checkbox" checked={Boolean(on)} disabled={on === null} onChange={() => void flip()} className="mt-1 size-5 shrink-0 accent-[var(--color-accent-strong)]" />
         <span className="text-sm text-ink-900">
-          <span className="block font-medium">Make my account private</span>
-          <span className="mt-0.5 block text-xs leading-5 text-ink-700">Only people you shook hands with, and followers you approve, see your posts and stories. Your name and photo can still be found in search so people can ask.</span>
+          <span className="block font-medium">{tr('Make my account private')}</span>
+          <span className="mt-0.5 block text-xs leading-5 text-ink-700">{tr('Only people you shook hands with, and followers you approve, see your posts and stories. Your name and photo can still be found in search so people can ask.')}</span>
         </span>
       </label>
       {error && <p role="alert" className="mt-2 text-sm text-urgent">{error}</p>}
@@ -239,7 +240,7 @@ function BlockedPeople() {
   if (people.length === 0)
     return (
       <Card className="px-4 py-3.5 text-sm text-ink-500">
-        Nobody. Blocking someone hides their posts from you and yours from them.
+        {tr('Nobody. Blocking someone hides their posts from you and yours from them.')}
       </Card>
     )
   return (
@@ -249,7 +250,7 @@ function BlockedPeople() {
           <Avatar name={p.full_name} size={32} />
           <span className="min-w-0 flex-1 truncate text-sm text-ink-900">{p.full_name}</span>
           <Button kind="secondary" className="h-9! px-3! text-sm!" busy={busy === p.id} onClick={() => unblock(p.id)}>
-            Unblock
+            {tr('Unblock')}
           </Button>
         </div>
       ))}
@@ -283,7 +284,7 @@ function PhotoPicker() {
       <button
         type="button"
         className="relative rounded-full"
-        aria-label={profile.avatar ? 'Change profile photo' : 'Add a profile photo'}
+        aria-label={profile.avatar ? tr('Change profile photo') : tr('Add a profile photo')}
         onClick={() => input.current?.click()}
         disabled={busy}
       >
@@ -293,11 +294,11 @@ function PhotoPicker() {
         </span>
       </button>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-ink-950">Profile photo</p>
-        <p className="text-xs leading-4 text-ink-500">Shown next to your name. Resized on your phone before it is uploaded.</p>
+        <p className="text-sm font-medium text-ink-950">{tr('Profile photo')}</p>
+        <p className="text-xs leading-4 text-ink-500">{tr('Shown next to your name. Resized on your phone before it is uploaded.')}</p>
         <div className="mt-1 flex gap-3 text-sm">
           <button type="button" className="font-medium text-accent-strong" disabled={busy} onClick={() => input.current?.click()}>
-            {profile.avatar ? 'Change' : 'Add photo'}
+            {profile.avatar ? tr('Change') : tr('Add photo')}
           </button>
           {profile.avatar && (
             <button
@@ -306,7 +307,7 @@ function PhotoPicker() {
               disabled={busy}
               onClick={() => void run(() => removeAvatar(profile.id, profile.avatar))}
             >
-              Remove
+              {tr('Remove')}
             </button>
           )}
         </div>
@@ -378,7 +379,7 @@ function ProfileForm() {
   return (
     <Card className="space-y-3 p-4">
       <PhotoPicker />
-      <Field label="Name">
+      <Field label={tr('Name')}>
         <input
           className={inputClass}
           maxLength={60}
@@ -386,31 +387,31 @@ function ProfileForm() {
           onChange={(e) => setName(e.target.value)}
         />
       </Field>
-      <Field label="Skills" hint="Comma separated. Requests with these topics rank you higher.">
+      <Field label={tr('Skills')} hint={tr('Comma separated. Requests with these topics rank you higher.')}>
         <input
           className={inputClass}
           value={skills}
           onChange={(e) => setSkills(e.target.value)}
-          placeholder="recursion, figma, guitar"
+          placeholder={tr('recursion, figma, guitar')}
         />
       </Field>
       {ready ? (
-        <p className="text-sm text-ink-700">Bio, cover photo and links are edited on <Link to="/me" className="text-accent-strong underline">your profile</Link>.</p>
+        <p className="text-sm text-ink-700">{tr('Bio, cover photo and links are edited on')} <Link to="/me" className="text-accent-strong underline">{tr('your profile')}</Link>.</p>
       ) : (
-      <Field label="About you">
+      <Field label={tr('About you')}>
         <input
           className={inputClass}
           maxLength={280}
           value={bio}
           onChange={(e) => setBio(e.target.value)}
-          placeholder="CSE, 3rd year. Usually at the library after 2"
+          placeholder={tr('CSE, 3rd year. Usually at the library after 2')}
         />
       </Field>
       )}
       {error && <Notice>{error}</Notice>}
-      {saved && !changed && <p className="text-sm text-accent-strong">Saved.</p>}
+      {saved && !changed && <p className="text-sm text-accent-strong">{tr('Saved.')}</p>}
       <Button className="w-full" busy={busy} disabled={!changed || !name.trim()} onClick={save}>
-        Save changes
+        {tr('Save changes')}
       </Button>
     </Card>
   )
@@ -475,16 +476,16 @@ function DownloadMyData() {
       setOpen(false)
       setPassword('')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not make the file.')
+      setError(e instanceof Error ? e.message : tr('Could not make the file.'))
     }
     setBusy(false)
   }
   if (!hasPassword)
-    return <p className="text-sm text-ink-700">To download your data, first set a password under Sign-in. We ask for it so nobody else can take your data.</p>
+    return <p className="text-sm text-ink-700">{tr('To download your data, first set a password under Sign-in. We ask for it so nobody else can take your data.')}</p>
   if (!open)
     return (
       <button onClick={() => setOpen(true)} className="text-sm font-medium text-ink-900 underline underline-offset-4">
-        Download my data as a PDF
+        {tr('Download my data as a PDF')}
       </button>
     )
   return (
@@ -495,11 +496,11 @@ function DownloadMyData() {
         void download()
       }}
     >
-      <label className="block text-sm font-medium text-ink-900" htmlFor="data-pw">Enter your password to download</label>
+      <label className="block text-sm font-medium text-ink-900" htmlFor="data-pw">{tr('Enter your password to download')}</label>
       <input id="data-pw" type="password" autoComplete="current-password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
       <div className="flex gap-2">
-        <Button type="submit" busy={busy} disabled={!password}>Download PDF</Button>
-        <Button type="button" kind="quiet" onClick={() => { setOpen(false); setPassword(''); setError('') }}>Cancel</Button>
+        <Button type="submit" busy={busy} disabled={!password}>{tr('Download PDF')}</Button>
+        <Button type="button" kind="quiet" onClick={() => { setOpen(false); setPassword(''); setError('') }}>{tr('Cancel')}</Button>
       </div>
       {error && <p role="alert" className="text-xs text-urgent">{error}</p>}
     </form>
@@ -529,7 +530,7 @@ function DeleteAccount() {
         await supabase.auth.signOut()
       })
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not delete the account.')
+      setError(e instanceof Error ? e.message : tr('Could not delete the account.'))
       setBusy(false)
     }
   }
@@ -541,19 +542,17 @@ function DeleteAccount() {
         onClick={() => setOpen(true)}
         className="text-sm font-medium text-urgent underline decoration-urgent/40 underline-offset-4 hover:decoration-urgent"
       >
-        Delete my account...
+        {tr('Delete my account...')}
       </button>
     )
 
   return (
     <Card className="space-y-3 p-4">
-      <p className="text-[15px] font-semibold text-urgent">Delete my account</p>
+      <p className="text-[15px] font-semibold text-urgent">{tr('Delete my account')}</p>
       <p className="text-sm leading-5 text-ink-700">
-        This deletes your profile, Shabash points, requests, chats, trips, listings, applications and CVs
-        for good. It can’t be undone. Requests you helped with stay in the other person’s history
-        without your name.
+        {tr('This deletes your profile, Shabash points, requests, chats, trips, listings, applications and CVs for good. It can’t be undone. Requests you helped with stay in the other person’s history without your name.')}
       </p>
-      <Field label="Type DELETE to confirm">
+      <Field label={tr('Type DELETE to confirm')}>
         <input
           value={typed}
           onChange={(e) => setTyped(e.target.value)}
@@ -565,7 +564,7 @@ function DeleteAccount() {
       {error && <Notice>{error}</Notice>}
       <div className="grid grid-cols-2 gap-2">
         <Button kind="secondary" onClick={() => setOpen(false)} disabled={busy}>
-          Keep it
+          {tr('Keep it')}
         </Button>
         {/* solid red (owner): the one action here that can't be undone */}
         <Button
@@ -575,7 +574,7 @@ function DeleteAccount() {
           onClick={remove}
           className="border-transparent! text-white! [background:var(--color-urgent)]! hover:brightness-110"
         >
-          Delete forever
+          {tr('Delete forever')}
         </Button>
       </div>
     </Card>

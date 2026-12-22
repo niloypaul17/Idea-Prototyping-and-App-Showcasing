@@ -17,6 +17,7 @@ import { averageRating, clock } from '../lib/format'
 import { Card, PageHeader } from '../components/ui'
 import { ProfileBody } from '../components/ProfileBody'
 import type { Post } from '../types'
+import { locale, t } from '../lib/i18n'
 
 // The rest of the app, for phones (the laptop sidebar lists these too)
 const MORE = [
@@ -55,11 +56,11 @@ export default function Me() {
   return (
     <div className="page-wide md:pt-4">
       <PageHeader
-        title="Profile"
+        title={t('Profile')}
         action={
           <Link
             to="/settings"
-            aria-label="Settings"
+            aria-label={t('Settings')}
             className="btn-glass mt-0.5 size-10 rounded-full p-0"
           >
             <SettingsIcon size={18} strokeWidth={1.6} />
@@ -70,7 +71,7 @@ export default function Me() {
         <ProfileBody id={profile.id} me={profile.id} proof={
         <section>
           <div className="mb-2 flex items-center justify-between">
-            <p className="text-[13px] font-medium text-ink-700">Proof of Help{rating ? ` · rated ${rating} of 5` : ''}{minutes ? ` · ${minutes} min` : ''}</p>
+            <p className="text-[13px] font-medium text-ink-700">{t('Proof of Help')}{rating ? t(' · rated {rating} of 5', { rating }) : ''}{minutes ? t(' · {minutes} min', { minutes }) : ''}</p>
             {helps.length > 0 && (
               <button
                 className="flex items-center gap-1 text-xs font-medium text-accent-strong"
@@ -82,13 +83,13 @@ export default function Me() {
                 }
               >
                 <Share2 size={14} strokeWidth={1.5} />
-                Share
+                {t('Share')}
               </button>
             )}
           </div>
           {helps.length === 0 ? (
             <Card className="p-4 text-sm leading-5 text-ink-500">
-              Each help you give is confirmed by QR and listed here. Add it to your CV.
+              {t('Each help you give is confirmed by QR and listed here. Add it to your CV.')}
             </Card>
           ) : (
             <>
@@ -100,7 +101,7 @@ export default function Me() {
                     <Link to={`/post/${p.id}`} className="block min-h-11">
                       <p className="truncate text-sm font-medium text-ink-950">{p.title}</p>
                       <p className="font-mono text-xs text-ink-700">
-                        {p.minutes} min{p.done_at ? ` · ${new Date(p.done_at).toLocaleDateString('en-GB')} ${clock(p.done_at)}` : ''}
+                        {p.minutes} {t('min')}{p.done_at ? ` · ${new Date(p.done_at).toLocaleDateString(locale())} ${clock(p.done_at)}` : ''}
                       </p>
                     </Link>
                   </li>
@@ -108,7 +109,7 @@ export default function Me() {
               </ol>
               {helps.length > 3 && (
                 <button type="button" onClick={() => setAll(!all)} className="btn-glass mt-2 h-11 w-full text-sm">
-                  {all ? 'Show fewer' : `Show ${helps.length} helps`}
+                  {all ? t('Show fewer') : t('Show {length} helps', { length: helps.length })}
                 </button>
               )}
             </>
@@ -117,7 +118,7 @@ export default function Me() {
 
         } footer={
         <section>
-          <p className="mb-2 text-[13px] font-medium text-ink-700">More</p>
+          <p className="mb-2 text-[13px] font-medium text-ink-700">{t('More')}</p>
           <Card className="divide-y divide-ink-900/8">
             {MORE.map(({ to, label, icon: Icon }) => (
               <Link
@@ -126,7 +127,7 @@ export default function Me() {
                 className="flex items-center gap-3 px-4 py-3.5 hover:bg-ink-100/40"
               >
                 <Icon size={18} strokeWidth={1.5} className="text-ink-500" />
-                <span className="flex-1 text-sm text-ink-900">{label}</span>
+                <span className="flex-1 text-sm text-ink-900">{t(label)}</span>
                 <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
               </Link>
             ))}

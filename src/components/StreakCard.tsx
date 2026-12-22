@@ -5,10 +5,10 @@
 //   day you help; 5 helping days in a week -> +2. Game rewards: see the Games page.
 import { Link } from 'react-router'
 import { Flame } from 'lucide-react'
+import { dayLetters } from '../lib/format'
 import { useStreak } from '../hooks/useStreak'
 import { DAILY_FROM, WEEKLY_DAYS, streakHistory } from '../lib/streak'
-
-const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+import { locale, num, t } from '../lib/i18n'
 
 export function StreakCard() {
   const s = useStreak()
@@ -16,24 +16,26 @@ export function StreakCard() {
 
   const toBonus = DAILY_FROM - s.streak
   const daily = s.dailyBonusNow
-    ? '+1 streak bonus earned today.'
+    ? t('+1 streak bonus earned today.')
     : s.activeToday
       ? s.streak >= DAILY_FROM
-        ? 'Streak kept today. Help someone to earn +1.'
-        : `Streak kept today. ${toBonus} more ${toBonus === 1 ? 'day' : 'days'}, then each day you help earns +1.`
+        ? t('Streak kept today. Help someone to earn +1.')
+        : t('Streak kept today. Days until each day you help earns +1: {n}.', { n: toBonus })
       : s.streak > 0
-        ? `Help someone or win a game today to keep your ${s.streak}-day streak.`
-        : 'Help someone or win a daily game to start your streak.'
+        ? t('Help someone or win a game today to keep your {n}-day streak.', { n: s.streak })
+        : t('Help someone or win a daily game to start your streak.')
   const weekly =
     s.daysToWeekly === 0
-      ? 'Weekly +2 bonus earned.'
-      : `${s.daysToWeekly} more helping ${s.daysToWeekly === 1 ? 'day' : 'days'} this week = +2 bonus.`
+      ? t('Weekly +2 bonus earned.')
+      : s.daysToWeekly === 1
+        ? t('1 more helping day this week = +2 bonus.')
+        : t('{n} more helping days this week = +2 bonus.', { n: s.daysToWeekly })
 
   return (
     <Link
       to="/wallet"
       className="glass-lite flex items-center gap-4 rounded-2xl p-4 transition-transform active:scale-[0.99]"
-      aria-label={`Streak: ${s.streak} days. ${daily} ${weekly}`}
+      aria-label={t('Streak: {streak} days. {daily} {weekly}', { streak: s.streak, daily, weekly })}
     >
       <WeekRing count={s.weekCount} />
       <div className="min-w-0 flex-1">
@@ -44,7 +46,7 @@ export function StreakCard() {
             className={s.streak > 0 ? 'text-urgent' : 'text-ink-300'}
             aria-hidden
           />
-          {s.streak > 0 ? `${s.streak}-day streak` : "No streak yet"}
+          {s.streak > 0 ? t('{streak}-day streak', { streak: s.streak }) : t('No streak yet')}
         </p>
         <ol className="mt-2 flex gap-1.5" aria-hidden>
           {s.week.map((d, i) => (
@@ -58,7 +60,7 @@ export function StreakCard() {
                     : 'bg-ink-100 text-ink-500'
               }`}
             >
-              {DAY_LETTERS[i]}
+              {dayLetters()[i]}
             </li>
           ))}
         </ol>
@@ -92,9 +94,9 @@ function WeekRing({ count }: { count: number }) {
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center leading-none">
         <span className="text-[17px] font-semibold tabular-nums text-ink-950">
-          {Math.min(count, WEEKLY_DAYS)}/{WEEKLY_DAYS}
+          {num(`${Math.min(count, WEEKLY_DAYS)}/${WEEKLY_DAYS}`)}
         </span>
-        <span className="mt-0.5 text-[12px] text-ink-500">this week</span>
+        <span className="mt-0.5 text-[12px] text-ink-500">{t('this week')}</span>
       </span>
     </div>
   )
@@ -108,7 +110,7 @@ export function StreakChip({ className = '' }: { className?: string }) {
     <Link
       to="/wallet"
       className={`flex h-8 items-center gap-1 rounded-[10px] bg-ink-100/70 px-2.5 text-[13px] font-semibold tabular-nums text-ink-950 ${className}`}
-      aria-label={`Streak: ${s.streak} days in a row`}
+      aria-label={t('Streak: {streak} days in a row', { streak: s.streak })}
     >
       <Flame
         size={15}
@@ -141,9 +143,9 @@ export function StreakHistoryCard() {
             className={s.streak > 0 ? 'text-urgent' : 'text-ink-300'}
             aria-hidden
           />
-          Streak
+          {t('Streak')}
         </h2>
-        <span className="text-xs text-ink-500">Last 12 weeks</span>
+        <span className="text-xs text-ink-500">{t('Last 12 weeks')}</span>
       </div>
 
       <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
@@ -163,10 +165,10 @@ export function StreakHistoryCard() {
       <div
         className="mt-4 flex justify-center gap-1.5"
         role="img"
-        aria-label={`${h.total} streak days in the last 12 weeks. Best run ${h.best} days in a row.`}
+        aria-label={t('{total} streak days in the last 12 weeks. Best run {best} days in a row.', { total: h.total, best: h.best })}
       >
         <div className="grid grid-rows-7 gap-1" aria-hidden>
-          {DAY_LETTERS.map((d, i) => (
+          {dayLetters().map((d, i) => (
             <span
               key={i}
               className="flex h-4 w-3 items-center text-[12px] font-medium leading-none text-ink-500"
@@ -179,7 +181,7 @@ export function StreakHistoryCard() {
           {h.weeks.flat().map((d) => (
             <span
               key={d.date}
-              title={`${new Date(`${d.date}T00:00:00`).toLocaleDateString('en-GB', {
+              title={`${new Date(`${d.date}T00:00:00`).toLocaleDateString(locale(), {
                 day: 'numeric',
                 month: 'short',
               })}${d.helped ? ': helped or played' : ''}`}
@@ -199,16 +201,16 @@ export function StreakHistoryCard() {
 
       <div className="mt-3 flex items-center justify-center gap-3 text-[12px] text-ink-500">
         <span className="flex items-center gap-1">
-          <span className="size-2.5 rounded-[3px] bg-accent ring-1 ring-ink-950/60" /> Helped or won a game
+          <span className="size-2.5 rounded-[3px] bg-accent ring-1 ring-ink-950/60" /> {t('Helped or won a game')}
         </span>
         <span className="flex items-center gap-1">
-          <span className="size-2.5 rounded-[3px] border border-accent-strong" /> Today
+          <span className="size-2.5 rounded-[3px] border border-accent-strong" /> {t('Today')}
         </span>
       </div>
 
       <p className="mt-3 text-xs leading-5 text-ink-500">
-        One streak for helping and games: help someone or win a daily game each day. From day{' '}
-        {DAILY_FROM}, every day you help earns +1 Shabash point. {WEEKLY_DAYS} helping days in a week = +2.
+        {t('One streak for helping and games: help someone or win a daily game each day. From day')}{' '}
+        {DAILY_FROM}{t(', every day you help earns +1 Shabash point.')} {WEEKLY_DAYS} {t('helping days in a week = +2.')}
       </p>
     </section>
   )

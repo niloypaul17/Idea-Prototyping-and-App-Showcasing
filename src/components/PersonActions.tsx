@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Check, HeartHandshake, UserPlus } from 'lucide-react'
 import { errorText } from '../lib/supabase'
 import { follow, removeShake, shake, unfollow, answerShake, type Relation } from '../lib/people'
+import { t } from '../lib/i18n'
 
 export function PersonActions({ id, relation, sameCommunity, onChange }: { id: string; relation: Relation; sameCommunity: boolean; onChange: (r: Relation) => void }) {
   const [busy, setBusy] = useState(false)
@@ -24,28 +25,28 @@ export function PersonActions({ id, relation, sameCommunity, onChange }: { id: s
   return (
     <div className="flex flex-wrap items-center gap-2">
       {relation === 'handshake' ? (
-        <button type="button" disabled={busy} onClick={() => window.confirm('Remove this handshake?') && void run(() => removeShake(id).then(() => unfollow(id)), 'none')} className={`${btn} btn-glass`}>
-          <Check size={16} aria-hidden /> Handshake
+        <button type="button" disabled={busy} onClick={() => window.confirm(t('Remove this handshake?')) && void run(() => removeShake(id).then(() => unfollow(id)), 'none')} className={`${btn} btn-glass`}>
+          <Check size={16} aria-hidden /> {t('Handshake')}
         </button>
       ) : relation === 'handshake_incoming' ? (
         <button type="button" disabled={busy} onClick={() => void run(() => answerShake(id, true), 'handshake')} className={`${btn} btn-primary`}>
-          <HeartHandshake size={16} aria-hidden /> Accept handshake
+          <HeartHandshake size={16} aria-hidden /> {t('Accept handshake')}
         </button>
       ) : relation === 'handshake_sent' ? (
-        <span className={`${btn} text-ink-700`}>Handshake requested</span>
+        <span className={`${btn} text-ink-700`}>{t('Handshake requested')}</span>
       ) : sameCommunity ? (
         <button type="button" disabled={busy} onClick={() => void run(() => shake(id) as Promise<Relation>, 'handshake_sent')} className={`${btn} btn-primary`}>
-          <HeartHandshake size={16} aria-hidden /> Handshake
+          <HeartHandshake size={16} aria-hidden /> {t('Handshake')}
         </button>
       ) : null}
       {relation !== 'handshake' &&
         (following ? (
-          <button type="button" disabled={busy} onClick={() => void run(() => unfollow(id), 'none')} className={`${btn} btn-glass`}>Following</button>
+          <button type="button" disabled={busy} onClick={() => void run(() => unfollow(id), 'none')} className={`${btn} btn-glass`}>{t('Following')}</button>
         ) : relation === 'follow_sent' ? (
-          <button type="button" disabled={busy} onClick={() => void run(() => unfollow(id), 'none')} className={`${btn} btn-glass`}>Requested</button>
+          <button type="button" disabled={busy} onClick={() => void run(() => unfollow(id), 'none')} className={`${btn} btn-glass`}>{t('Requested')}</button>
         ) : (
           <button type="button" disabled={busy} onClick={() => void run(async () => ((await follow(id)) === 'pending' ? 'follow_sent' : 'following'), 'following')} className={`${btn} btn-glass`}>
-            <UserPlus size={16} aria-hidden /> Follow
+            <UserPlus size={16} aria-hidden /> {t('Follow')}
           </button>
         ))}
       {error && <span role="alert" className="w-full text-xs text-urgent">{error}</span>}

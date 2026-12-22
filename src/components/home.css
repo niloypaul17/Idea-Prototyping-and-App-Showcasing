@@ -1,0 +1,145 @@
+/* The top of Home (HomeHead.tsx) */
+.home-head {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  padding: 16px 16px 12px;
+  color: #fff;
+  background: radial-gradient(120% 130% at 100% 0%, #11857b, #07433f 62%);
+  box-shadow: 0 16px 30px -20px rgb(7 67 63 / 0.9);
+}
+html[data-theme='dark'] .home-head {
+  background: radial-gradient(120% 130% at 100% 0%, #24469a, #13265a 62%);
+  box-shadow: none;
+}
+.home-parts {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 14px -12px 0;
+  padding-bottom: 6px;
+}
+.home-waves {
+  position: absolute;
+  inset: -36px -4% auto;
+  width: 108%;
+  height: 120px;
+  overflow: visible;
+}
+.home-waves path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.home-wave-one {
+  stroke: #35b3a5;
+  stroke-width: 30px;
+  transform: translateY(-13px);
+}
+.home-wave-two {
+  stroke: #ef5b41;
+  stroke-width: 22px;
+  transform: translateY(6px);
+}
+.home-wave-three {
+  stroke: #ffb52e;
+  stroke-width: 9px;
+  transform: translateY(20px);
+}
+.home-wave-thread {
+  stroke: #fff0c9;
+  stroke-width: 2px;
+  stroke-dasharray: 1 7;
+  stroke-linecap: round;
+}
+.home-part {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.home-part .petal-badge {
+  width: 48px;
+  height: 48px;
+  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.28));
+  transition: transform 160ms var(--ease-out);
+  animation: home-bob 4.6s ease-in-out calc(var(--i) * -0.7s) infinite alternate;
+}
+.home-part:hover .petal-badge {
+  transform: scale(1.1);
+}
+.home-part:active .petal-badge {
+  transform: scale(0.92);
+}
+@keyframes home-bob {
+  from {
+    translate: 0 -1.5px;
+  }
+  to {
+    translate: 0 1.5px;
+  }
+}
+@media (max-width: 389px) {
+  .home-part {
+    font-size: 12.5px;
+    letter-spacing: -0.01em;
+  }
+}
+@media (min-width: 768px) {
+  .home-head {
+    padding: 24px 28px 18px;
+  }
+  .home-parts {
+    margin-top: 26px;
+  }
+  .home-waves {
+    top: -26px;
+  }
+  .home-wave-one {
+    stroke-width: 44px;
+  }
+  .home-wave-two {
+    stroke-width: 30px;
+    transform: translateY(12px);
+  }
+  .home-wave-three {
+    stroke-width: 13px;
+    transform: translateY(32px);
+  }
+  .home-part {
+    gap: 10px;
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .home-part .petal-badge {
+    width: 72px;
+    height: 72px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-part .petal-badge {
+    animation: none;
+  }
+}
+/* the four quick buttons under it */
+.quick {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 10px;
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 19px;
+  font-weight: 600;
+  color: var(--color-ink-950);
+}
+.quick:active {
+  transform: scale(0.98);
+}

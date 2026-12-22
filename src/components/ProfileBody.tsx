@@ -16,6 +16,7 @@ import { getProfile, type ProfileView } from '../lib/people'
 import { avatarUrl } from '../lib/avatars'
 import { CATEGORIES } from '../lib/categories'
 import { errorText, supabase } from '../lib/supabase'
+import { locale, t } from '../lib/i18n'
 
 type Help = { category: keyof typeof CATEGORIES; minutes: number; done_at: string | null }
 const chip = 'inline-flex min-h-8 items-center gap-1.5 rounded-[10px] bg-surface/70 px-2.5 text-[13px] text-ink-900'
@@ -63,8 +64,8 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows])
 
-  if (p === undefined) return <Spinner label="Loading the profile" rows={2} />
-  if (p === null) return <EmptyState title="Person not found">They may have left, or you may not be able to see them.</EmptyState>
+  if (p === undefined) return <Spinner label={t('Loading the profile')} rows={2} />
+  if (p === null) return <EmptyState title={t('Person not found')}>{t('They may have left, or you may not be able to see them.')}</EmptyState>
 
   const cover = avatarUrl(p.cover)
   const first = p.full_name.split(' ')[0]
@@ -89,37 +90,37 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
           {own && (
             <div className="mt-3 flex justify-end">
               {ready ? (
-                <button type="button" onClick={() => setEditing(true)} className="btn-glass h-10 gap-1.5 px-3 text-sm"><PenLine size={15} aria-hidden /> Edit profile</button>
+                <button type="button" onClick={() => setEditing(true)} className="btn-glass h-10 gap-1.5 px-3 text-sm"><PenLine size={15} aria-hidden /> {t('Edit profile')}</button>
               ) : (
-                <Link to="/settings" className="btn-glass h-10 gap-1.5 px-3 text-sm"><SettingsIcon size={15} aria-hidden /> Edit profile</Link>
+                <Link to="/settings" className="btn-glass h-10 gap-1.5 px-3 text-sm"><SettingsIcon size={15} aria-hidden /> {t('Edit profile')}</Link>
               )}
             </div>
           )}
           <h1 className="mt-2.5 flex items-center gap-1.5 text-[22px] font-semibold leading-7 text-ink-950">
             <span className="truncate">{p.full_name}</span>
-            {p.verified && <BadgeCheck size={18} className="shrink-0 text-accent-strong" aria-label="Verified institution email" />}
-            {p.is_private && <Lock size={15} className="shrink-0 text-ink-700" aria-label="Private account" />}
+            {p.verified && <BadgeCheck size={18} className="shrink-0 text-accent-strong" aria-label={t('Verified institution email')} />}
+            {p.is_private && <Lock size={15} className="shrink-0 text-ink-700" aria-label={t('Private account')} />}
           </h1>
           {p.can_view && p.bio && <p className="mt-1 whitespace-pre-wrap text-[15px] leading-6 text-ink-900">{p.bio}</p>}
           {(p.work || p.town || p.joined) && (
             <p className="mt-2.5 flex flex-wrap gap-1.5">
               {p.work && <span className={chip}><Briefcase size={14} aria-hidden /> {p.work}</span>}
               {p.town && <span className={chip}><MapPin size={14} aria-hidden /> {p.town}</span>}
-              {p.joined && <span className={chip}><CalendarDays size={14} aria-hidden /> Joined {new Date(p.joined).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</span>}
+              {p.joined && <span className={chip}><CalendarDays size={14} aria-hidden /> {t('Joined')} {new Date(p.joined).toLocaleDateString(locale(), { month: 'short', year: 'numeric' })}</span>}
             </p>
           )}
           {p.links && p.links.length > 0 && (
             <ul className="mt-2 flex flex-wrap gap-1.5">
               {p.links.filter((l) => l.url.startsWith('https://')).map((l) => (
-                <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer nofollow ugc" className="btn-glass h-10 gap-1.5 px-3 text-sm"><LinkIcon size={14} aria-hidden /> {l.label}</a></li>
+                <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer nofollow ugc" className="btn-glass h-10 gap-1.5 px-3 text-sm"><LinkIcon size={14} aria-hidden /> {t(l.label)}</a></li>
               ))}
             </ul>
           )}
           {!own && <div className="mt-3"><PersonActions id={p.id} relation={p.relation} sameCommunity={p.same_community} onChange={(relation) => setP({ ...p, relation })} /></div>}
           {own && circle && (
             <div className="mt-3 flex gap-2">
-              <AddStory label="Add to your story" className="btn-glass h-11 flex-1 gap-1.5 text-sm"><Plus size={16} aria-hidden /> Add story</AddStory>
-              <button type="button" onClick={() => setComposing(true)} className="btn-glass h-11 flex-1 gap-1.5 text-sm"><PenLine size={16} aria-hidden /> New post</button>
+              <AddStory label={t('Add to your story')} className="btn-glass h-11 flex-1 gap-1.5 text-sm"><Plus size={16} aria-hidden /> {t('Add story')}</AddStory>
+              <button type="button" onClick={() => setComposing(true)} className="btn-glass h-11 flex-1 gap-1.5 text-sm"><PenLine size={16} aria-hidden /> {t('New post')}</button>
             </div>
           )}
         </div>
@@ -130,26 +131,26 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
               <div key={k}><dd className="font-mono text-[20px] font-medium tabular-nums text-ink-950">{v}</dd><dt className="text-xs text-ink-700">{k}</dt></div>
             ))}
           </dl>
-          <p className="mt-2 text-center text-xs text-ink-700">{p.followers} follower{p.followers === 1 ? '' : 's'}</p>
+          <p className="mt-2 text-center text-xs text-ink-700">{p.followers} {t('follower')}{p.followers === 1 ? '' : 's'}</p>
         </div>
       </div>
       </div>
 
       <div className="min-w-0 space-y-4">
       {!p.can_view ? (
-        <EmptyState title="This account is private">Follow {first} or shake hands to see their posts.</EmptyState>
+        <EmptyState title={t('This account is private')}>{t('Follow')} {first} {t('or shake hands to see their posts.')}</EmptyState>
       ) : (
         <>
           {proof}
           {!own && helps.length > 0 && (
             <section>
-              <h2 className={heading}>Proof of Help</h2>
+              <h2 className={heading}>{t('Proof of Help')}</h2>
               <ol className="ml-2 space-y-3 border-l-2 border-dashed border-accent-strong/60 pl-4">
                 {helps.map((h, i) => (
                   <li key={i} className="relative">
                     <span className="absolute -left-[22px] top-1.5 size-2.5 rounded-full bg-accent-strong" aria-hidden />
-                    <p className="text-sm font-medium text-ink-950">{CATEGORIES[h.category]?.label ?? 'Help'}</p>
-                    <p className="font-mono text-xs text-ink-700">{h.minutes} min{h.done_at ? ` · ${new Date(h.done_at).toLocaleDateString('en-GB')}` : ''}</p>
+                    <p className="text-sm font-medium text-ink-950">{CATEGORIES[h.category]?.label ?? t('Help')}</p>
+                    <p className="font-mono text-xs text-ink-700">{h.minutes} {t('min')}{h.done_at ? ` · ${new Date(h.done_at).toLocaleDateString(locale())}` : ''}</p>
                   </li>
                 ))}
               </ol>
@@ -157,17 +158,17 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
           )}
           {photos.length > 0 && (
             <section>
-              <h2 className={heading}>Photos</h2>
+              <h2 className={heading}>{t('Photos')}</h2>
               <ul className="flex gap-2 overflow-x-auto pb-1">
-                {photos.map((path) => <li key={path} className="h-28 w-24 shrink-0 overflow-hidden rounded-[12px] bg-ink-100">{pics[path] && <img src={pics[path]} alt="Photo from a post" loading="lazy" className="size-full object-cover" />}</li>)}
+                {photos.map((path) => <li key={path} className="h-28 w-24 shrink-0 overflow-hidden rounded-[12px] bg-ink-100">{pics[path] && <img src={pics[path]} alt={t('Photo from a post')} loading="lazy" className="size-full object-cover" />}</li>)}
               </ul>
             </section>
           )}
           <section>
-            <h2 className={heading}>Posts</h2>
+            <h2 className={heading}>{t('Posts')}</h2>
             <div className="space-y-3">
-              {rows === null ? <Spinner label="Loading posts" rows={2} /> : rows.length === 0 ? <EmptyState title="No posts yet">{own ? 'Share something with the button above.' : 'Nothing posted yet.'}</EmptyState> : rows.map((r) => <PostCard key={r.id} post={r} me={me} onGone={(x) => setRows((l) => (l ?? []).filter((y) => y.id !== x))} />)}
-              {more && rows && <button type="button" onClick={() => void load(rows[rows.length - 1].created_at)} className="btn-glass mx-auto h-11 px-5 text-sm">Show more</button>}
+              {rows === null ? <Spinner label={t('Loading posts')} rows={2} /> : rows.length === 0 ? <EmptyState title={t('No posts yet')}>{own ? t('Share something with the button above.') : t('Nothing posted yet.')}</EmptyState> : rows.map((r) => <PostCard key={r.id} post={r} me={me} onGone={(x) => setRows((l) => (l ?? []).filter((y) => y.id !== x))} />)}
+              {more && rows && <button type="button" onClick={() => void load(rows[rows.length - 1].created_at)} className="btn-glass mx-auto h-11 px-5 text-sm">{t('Show more')}</button>}
             </div>
           </section>
         </>

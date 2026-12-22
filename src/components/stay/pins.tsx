@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { BedDouble, Building2, Backpack, CarFront, House, Palmtree, Tent, type LucideIcon } from 'lucide-react'
 
 export const KIND_STYLE: Record<string, { color: string; Icon: LucideIcon; plural: string }> = {
-  Hotel: { color: '#0f5e58', Icon: BedDouble, plural: 'Hotels' },
+  Hotel: { color: '#0b6b66', Icon: BedDouble, plural: 'Hotels' },
   'Guest house': { color: '#1d6fd8', Icon: House, plural: 'Guest houses' },
   Resort: { color: '#2e8b3d', Icon: Palmtree, plural: 'Resorts' },
   Hostel: { color: '#d6336c', Icon: Backpack, plural: 'Hostels' },

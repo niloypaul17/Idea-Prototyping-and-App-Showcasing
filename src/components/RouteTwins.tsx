@@ -8,6 +8,7 @@ import { ShieldCheck, UsersRound } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import type { Trip } from '../types'
 import { Avatar, Button, Card, Notice } from './ui'
+import { t as tr } from '../lib/i18n'
 
 type Twin = {
   link_id: string | null
@@ -102,8 +103,7 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
   if (!trip.repeat_daily)
     return (
       <Card className="p-4 text-sm leading-5 text-ink-500">
-        <span className="font-medium text-ink-900">Route Twins</span> find people who make this trip
-        with you every day. Save your trip as “every day” to use it.
+        <span className="font-medium text-ink-900">{tr('Route Twins')}</span> {tr('find people who make this trip with you every day. Save your trip as “every day” to use it.')}
       </Card>
     )
 
@@ -114,13 +114,13 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
           <UsersRound size={18} strokeWidth={1.6} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-medium text-ink-950">Route Twins</p>
+          <p className="text-[15px] font-medium text-ink-950">{tr('Route Twins')}</p>
           <p className="text-xs leading-5 text-ink-500">
-            People who make this trip at the same time, every day
+            {tr('People who make this trip at the same time, every day')}
           </p>
         </div>
         <Switch
-          label="Find Route Twins"
+          label={tr('Find Route Twins')}
           on={trip.twins}
           onChange={(on) => void setFlags({ twins: on })}
         />
@@ -129,27 +129,26 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
       {trip.twins && (
         <>
           <div className="mt-3 flex items-center justify-between gap-3 rounded-[12px] bg-ink-100/60 px-3 py-2.5">
-            <span className="text-sm text-ink-900">Women only</span>
+            <span className="text-sm text-ink-900">{tr('Women only')}</span>
             <Switch
-              label="Women only"
+              label={tr('Women only')}
               on={trip.twins_women_only}
               onChange={(on) => void womenOnly(on)}
             />
           </div>
           {confirmWoman && (
             <div className="mt-2 rounded-[12px] bg-accent-tint p-3 text-sm leading-5 text-ink-900">
-              Women-only matches you only with women, and men never see your trip. Are you a woman?
-              This stays private and is used only for this.
+              {tr('Women-only matches you only with women, and men never see your trip. Are you a woman? This stays private and is used only for this.')}
               <div className="mt-2 flex gap-2">
                 <Button className="h-9! px-3! text-sm!" onClick={iAmAWoman}>
-                  Yes, I’m a woman
+                  {tr('Yes, I’m a woman')}
                 </Button>
                 <Button
                   kind="quiet"
                   className="h-9! px-3! text-sm!"
                   onClick={() => setConfirmWoman(false)}
                 >
-                  Not now
+                  {tr('Not now')}
                 </Button>
               </div>
             </div>
@@ -158,8 +157,7 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
           <div className="mt-3 space-y-2.5">
             {twins === null ? null : twins.length === 0 ? (
               <p className="text-sm leading-5 text-ink-500">
-                No twins yet. When someone in your community makes the same trip within 20 minutes of
-                you, they show up here.
+                {tr('No twins yet. When someone in your community makes the same trip within 20 minutes of you, they show up here.')}
               </p>
             ) : (
               twins.map((t) => (
@@ -171,7 +169,7 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
                         {t.full_name ?? t.first_name}
                         {t.link_status === 'accepted' && (
                           <span className="ml-2 rounded-md bg-accent-tint px-2 py-0.5 text-[12px] font-semibold text-accent-strong">
-                            Route Twin
+                            {tr('Route Twin')}
                           </span>
                         )}
                       </p>
@@ -180,8 +178,7 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
                       </p>
                       <p className="text-xs text-ink-500">
                         {clockOf(t.leaves_min)} · {MODE[t.mode] ?? t.mode} ·{' '}
-                        {t.minutes_apart === 0 ? 'same time' : `${t.minutes_apart} min apart`} ·
-                        starts {t.start_m} m from you
+                        {t.minutes_apart === 0 ? tr('same time') : tr('{minutes_apart} min apart', { minutes_apart: t.minutes_apart })} {tr('· starts')} {t.start_m} {tr('m from you')}
                       </p>
                     </div>
                   </div>
@@ -192,25 +189,25 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
                         className="h-9! w-full text-sm!"
                         onClick={() => ask(t)}
                       >
-                        Go together?
+                        {tr('Go together?')}
                       </Button>
                     )}
                     {t.link_status === 'asked' && t.i_asked && (
                       <p className="text-center text-xs text-ink-500">
-                        Asked. Waiting for an answer.
+                        {tr('Asked. Waiting for an answer.')}
                       </p>
                     )}
                     {t.link_status === 'asked' && !t.i_asked && (
                       <div className="grid grid-cols-2 gap-2">
                         <Button className="h-9! text-sm!" onClick={() => answer(t, true)}>
-                          Yes, let’s go
+                          {tr('Yes, let’s go')}
                         </Button>
                         <Button
                           kind="quiet"
                           className="h-9! text-sm!"
                           onClick={() => answer(t, false)}
                         >
-                          No, thanks
+                          {tr('No, thanks')}
                         </Button>
                       </div>
                     )}
@@ -221,8 +218,7 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
           </div>
           <p className="mt-3 flex gap-1.5 text-xs leading-5 text-ink-500">
             <ShieldCheck size={15} strokeWidth={1.6} className="mt-0.5 shrink-0" />
-            Only first names, place names and times are shared until you both say yes. Meet at a
-            busy public spot the first time.
+            {tr('Only first names, place names and times are shared until you both say yes. Meet at a busy public spot the first time.')}
           </p>
         </>
       )}

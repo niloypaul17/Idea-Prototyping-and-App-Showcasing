@@ -9,6 +9,7 @@ import { errorText } from '../../lib/supabase'
 import { Button } from '../ui'
 import { Attach, type Attached } from './Attach'
 import { STICKER_ART, StoryStage } from './StoryStage'
+import { t as tr } from '../../lib/i18n'
 
 type Item = Attached & { file: File; url: string; caption: string }
 const item = (file: File): Item => ({ file, url: URL.createObjectURL(file), caption: '', extras: { overlays: [] }, tagged: [] })
@@ -43,7 +44,7 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
   const overlays = cur?.extras.overlays ?? []
   const setOverlays = (next: Overlay[]) => patch((i) => ({ ...i, extras: { ...i.extras, overlays: next } }))
   const add = (o: Overlay) => {
-    if (overlays.length >= 12) return setNote('That is enough for one story.')
+    if (overlays.length >= 12) return setNote(tr('That is enough for one story.'))
     setOverlays([...overlays, o])
     setSelected(overlays.length)
   }
@@ -90,7 +91,7 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
         setAt(0)
         onDone()
       }
-      setNote(rejected ? `${rejected} Only you can see that one.` : pending ? 'Haatmilao AI is busy. Only you see it until it is checked.' : 'Your story is live for 24 hours.')
+      setNote(rejected ? tr('{rejected} Only you can see that one.', { rejected }) : pending ? tr('Haatmilao AI is busy. Only you see it until it is checked.') : tr('Your story is live for 24 hours.'))
       setDone(true)
     } catch (e) {
       setNote(errorText(e)) // what is left stays in the editor, so you can try again
@@ -106,18 +107,18 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
   const small = 'grid size-11 shrink-0 place-items-center rounded-[10px] bg-white/15'
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="New story" className="fixed inset-0 z-[2000] flex flex-col gap-2 bg-black px-3 pt-[calc(8px+env(safe-area-inset-top))] pb-[calc(10px+env(safe-area-inset-bottom))] text-white">
+    <div role="dialog" aria-modal="true" aria-label={tr('New story')} className="fixed inset-0 z-[2000] flex flex-col gap-2 bg-black px-3 pt-[calc(8px+env(safe-area-inset-top))] pb-[calc(10px+env(safe-area-inset-bottom))] text-white">
       <div className="flex items-center justify-between gap-2">
-        <button type="button" onClick={onClose} aria-label="Close without sharing" className={small}><X size={20} aria-hidden /></button>
-        <p className="text-sm font-semibold">{done ? 'Story' : `New story${items.length > 1 ? ` (${at + 1} of ${items.length})` : ''}`}</p>
+        <button type="button" onClick={onClose} aria-label={tr('Close without sharing')} className={small}><X size={20} aria-hidden /></button>
+        <p className="text-sm font-semibold">{done ? tr('Story') : tr('New story{v1}', { v1: items.length > 1 ? tr(' ({v1} of {length})', { v1: at + 1, length: items.length }) : '' })}</p>
         <input ref={camera} type="file" accept="image/*,video/mp4,video/webm" capture="environment" hidden onChange={(e) => void more(e.target.files)} />
-        <button type="button" onClick={() => camera.current?.click()} aria-label="Take another with the camera" className={small}><Camera size={20} aria-hidden /></button>
+        <button type="button" onClick={() => camera.current?.click()} aria-label={tr('Take another with the camera')} className={small}><Camera size={20} aria-hidden /></button>
       </div>
 
       {done || !cur ? (
         <div className="grid flex-1 place-content-center gap-4 text-center">
-          <p role="status" className="text-[15px] leading-6">{note}</p>
-          <Button onClick={onClose}>Done</Button>
+          <p role="status" className="text-[15px] leading-6">{tr(note)}</p>
+          <Button onClick={onClose}>{tr('Done')}</Button>
         </div>
       ) : (
         <>
@@ -128,7 +129,7 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
           {items.length > 1 && (
             <div className="flex gap-2 overflow-x-auto">
               {items.map((i, n) => (
-                <button key={i.url} type="button" aria-label={`Story ${n + 1}`} aria-pressed={n === at} onClick={() => (setAt(n), setSelected(-1))} className={`size-11 shrink-0 overflow-hidden rounded-[8px] border-2 ${n === at ? 'border-white' : 'border-transparent'}`}>
+                <button key={i.url} type="button" aria-label={tr('Story {v1}', { v1: n + 1 })} aria-pressed={n === at} onClick={() => (setAt(n), setSelected(-1))} className={`size-11 shrink-0 overflow-hidden rounded-[8px] border-2 ${n === at ? 'border-white' : 'border-transparent'}`}>
                   {i.file.type.startsWith('video/') ? <video src={i.url} muted className="size-full object-cover" /> : <img src={i.url} alt="" className="size-full object-cover" />}
                 </button>
               ))}
@@ -137,17 +138,17 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
 
           {sel && (
             <div className="flex items-center gap-2">
-              <button type="button" className={small} aria-label="Smaller" onClick={() => change(selected, { s: sel.s - 0.2 })}><Minus size={18} aria-hidden /></button>
-              <button type="button" className={small} aria-label="Bigger" onClick={() => change(selected, { s: sel.s + 0.2 })}><Plus size={18} aria-hidden /></button>
+              <button type="button" className={small} aria-label={tr('Smaller')} onClick={() => change(selected, { s: sel.s - 0.2 })}><Minus size={18} aria-hidden /></button>
+              <button type="button" className={small} aria-label={tr('Bigger')} onClick={() => change(selected, { s: sel.s + 0.2 })}><Plus size={18} aria-hidden /></button>
               {sel.t === 'text' && (
                 <>
-                  <input value={sel.v ?? ''} maxLength={100} autoFocus onChange={(e) => change(selected, { v: e.target.value })} placeholder="Type here" aria-label="Words" className="h-11 min-w-0 flex-1 rounded-[10px] bg-white/15 px-3 text-[16px] text-white placeholder:text-white/60" />
-                  <button type="button" className={small} aria-label="Change colour" onClick={() => { const c = Object.keys(TEXT_COLOURS); change(selected, { c: c[(c.indexOf(sel.c ?? 'white') + 1) % c.length] }) }}>
+                  <input value={sel.v ?? ''} maxLength={100} autoFocus onChange={(e) => change(selected, { v: e.target.value })} placeholder={tr('Type here')} aria-label={tr('Words')} className="h-11 min-w-0 flex-1 rounded-[10px] bg-white/15 px-3 text-[16px] text-white placeholder:text-white/60" />
+                  <button type="button" className={small} aria-label={tr('Change colour')} onClick={() => { const c = Object.keys(TEXT_COLOURS); change(selected, { c: c[(c.indexOf(sel.c ?? 'white') + 1) % c.length] }) }}>
                     <span className="size-5 rounded-full border border-white" style={{ background: TEXT_COLOURS[sel.c ?? 'white'] }} />
                   </button>
                 </>
               )}
-              {(sel.t === 'text' || sel.t === 'sticker') && <button type="button" className={`${small} ml-auto`} aria-label="Remove" onClick={() => (setOverlays(overlays.filter((_, n) => n !== selected)), setSelected(-1))}><Trash2 size={18} aria-hidden /></button>}
+              {(sel.t === 'text' || sel.t === 'sticker') && <button type="button" className={`${small} ml-auto`} aria-label={tr('Remove')} onClick={() => (setOverlays(overlays.filter((_, n) => n !== selected)), setSelected(-1))}><Trash2 size={18} aria-hidden /></button>}
             </div>
           )}
 
@@ -161,7 +162,7 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
           )}
           {tool === 'filter' && (
             <div className="flex gap-2 overflow-x-auto">
-              {FILTERS.map((f) => <button key={f.id} type="button" aria-pressed={(cur.extras.filter ?? '') === f.id} onClick={() => patch((i) => ({ ...i, extras: { ...i.extras, filter: f.id || undefined } }))} className={`h-11 shrink-0 rounded-[10px] px-3 text-sm ${(cur.extras.filter ?? '') === f.id ? 'bg-white text-black' : 'bg-white/15'}`}>{f.label}</button>)}
+              {FILTERS.map((f) => <button key={f.id} type="button" aria-pressed={(cur.extras.filter ?? '') === f.id} onClick={() => patch((i) => ({ ...i, extras: { ...i.extras, filter: f.id || undefined } }))} className={`h-11 shrink-0 rounded-[10px] px-3 text-sm ${(cur.extras.filter ?? '') === f.id ? 'bg-white text-black' : 'bg-white/15'}`}>{tr(f.label)}</button>)}
             </div>
           )}
           {tool === 'more' && (
@@ -178,19 +179,19 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
               {bar('more', 'Place, tag', Plus)}
             </div>
           ) : (
-            <input value={cur.caption} maxLength={200} onChange={(e) => patch((i) => ({ ...i, caption: e.target.value }))} placeholder="Add a few words (optional)" aria-label="Words on your story" className="h-11 rounded-[10px] bg-white/15 px-3 text-[16px] text-white placeholder:text-white/60" />
+            <input value={cur.caption} maxLength={200} onChange={(e) => patch((i) => ({ ...i, caption: e.target.value }))} placeholder={tr('Add a few words (optional)')} aria-label={tr('Words on your story')} className="h-11 rounded-[10px] bg-white/15 px-3 text-[16px] text-white placeholder:text-white/60" />
           )}
 
           <div className="flex gap-2">
             <label className="min-w-0 flex-1">
-              <span className="sr-only">Who can see it</span>
+              <span className="sr-only">{tr('Who can see it')}</span>
               <select value={audience} onChange={(e) => setAudience(e.target.value as Audience)} className="h-12 w-full rounded-[12px] bg-white/15 px-3 text-sm text-white [&>option]:text-black">
-                {AUDIENCES.filter((a) => a.id !== 'private').map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+                {AUDIENCES.filter((a) => a.id !== 'private').map((a) => <option key={a.id} value={a.id}>{tr(a.label)}</option>)}
               </select>
             </label>
-            <Button className="shrink-0 px-6!" busy={busy} onClick={() => void share()}>Share</Button>
+            <Button className="shrink-0 px-6!" busy={busy} onClick={() => void share()}>{tr('Share')}</Button>
           </div>
-          <p role="status" className="text-center text-xs text-white/70">{note || 'Haatmilao AI checks stories before others see them.'}</p>
+          <p role="status" className="text-center text-xs text-white/70">{note || tr('Haatmilao AI checks stories before others see them.')}</p>
         </>
       )}
     </div>,

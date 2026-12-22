@@ -9,6 +9,7 @@ import { timeAgo } from '../lib/format'
 import { useActive } from '../hooks/useActive'
 import { EmptyState, PageHeader, Spinner } from '../components/ui'
 import { PushToggle } from '../components/PushToggle'
+import { t as tr } from '../lib/i18n'
 
 interface Note {
   id: string
@@ -55,25 +56,25 @@ export default function Notifications() {
 
   return (
     <div className="page-wide pb-8">
-      <PageHeader title="Notifications" />
+      <PageHeader title={tr('Notifications')} />
       <div className="space-y-4 px-4 md:px-6">
-      <div role="tablist" aria-label="Kind of notification" className="flex gap-1 overflow-x-auto">
+      <div role="tablist" aria-label={tr('Kind of notification')} className="flex gap-1 overflow-x-auto">
         {TABS.map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-10 shrink-0 rounded-[10px] px-3 text-sm ${tab === t ? 'bg-accent-tint font-semibold text-accent-strong' : 'glass-lite text-ink-700'}`}>
             {t}
           </button>
         ))}
       </div>
-      {tab === 'People' && <Link to="/people" className="btn-glass flex h-11 w-full gap-2 text-sm"><UserPlus size={16} aria-hidden /> Answer follow and handshake requests</Link>}
+      {tab === 'People' && <Link to="/people" className="btn-glass flex h-11 w-full gap-2 text-sm"><UserPlus size={16} aria-hidden /> {tr('Answer follow and handshake requests')}</Link>}
       {active.length > 0 && (
         <section>
-          <h2 className="mb-2 text-[13px] font-medium text-ink-700">Going on now</h2>
+          <h2 className="mb-2 text-[13px] font-medium text-ink-700">{tr('Going on now')}</h2>
           <ul className="space-y-2">
             {active.map((a) => (
               <li key={a.id}>
                 <Link to={a.to} className={`${row} flex-col gap-0.5`}>
                   <span className="block truncate text-[15px] font-medium text-ink-950">{a.title}</span>
-                  <span className="block text-sm text-ink-700">{a.label}</span>
+                  <span className="block text-sm text-ink-700">{tr(a.label)}</span>
                 </Link>
               </li>
             ))}
@@ -83,7 +84,7 @@ export default function Notifications() {
       {notes === null ? (
         <Spinner />
       ) : shown.length === 0 && active.length === 0 ? (
-        <EmptyState title="Nothing here yet">Reactions, requests, chats and news show up here.</EmptyState>
+        <EmptyState title={tr('Nothing here yet')}>{tr('Reactions, requests, chats and news show up here.')}</EmptyState>
       ) : (
         <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2 2xl:grid-cols-3">
           {shown.map((n) => {

@@ -12,6 +12,7 @@ import { useSession } from '../hooks/useSession'
 import { pushSupported, turnPushOn } from '../lib/push'
 import { Sheet } from './Sheet'
 import { Button } from './ui'
+import { t as tr } from '../lib/i18n'
 
 type Key = 'notifications' | 'geolocation' | 'microphone' | 'camera'
 type State = 'granted' | 'denied' | 'prompt' | 'unsupported'
@@ -88,15 +89,15 @@ export function PermissionsSheet() {
   }
 
   return (
-    <Sheet title="Allow access" subtitle="So Haatmilao can work fully. You can change these any time." onClose={() => setOpen(false)} dismiss={done}>
+    <Sheet title={tr('Allow access')} subtitle={tr('So Haatmilao can work fully. You can change these any time.')} onClose={() => setOpen(false)} dismiss={done}>
       <PermissionsList states={states} setStates={setStates} setMsg={setMsg} />
       {msg && <p className="mt-2 text-xs text-urgent">{msg}</p>}
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Button kind="quiet" className="h-11! text-sm!" onClick={close}>
-          Not now
+          {tr('Not now')}
         </Button>
         <Button className="h-11! text-sm!" onClick={close}>
-          Done
+          {tr('Done')}
         </Button>
       </div>
     </Sheet>
@@ -126,18 +127,18 @@ export function PermissionsList({
               <Icon size={19} strokeWidth={1.8} aria-hidden />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium text-ink-950">{title}</span>
-              <span className="block text-xs leading-4 text-ink-500">{why}</span>
+              <span className="block text-sm font-medium text-ink-950">{tr(title)}</span>
+              <span className="block text-xs leading-4 text-ink-500">{tr(why)}</span>
             </span>
             {s === 'granted' ? (
               <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-accent-strong">
-                <Check size={14} strokeWidth={2.4} /> Allowed
+                <Check size={14} strokeWidth={2.4} /> {tr('Allowed')}
               </span>
             ) : (
               <button
                 type="button"
                 className="tour-quick shrink-0"
-                aria-label={s === 'denied' ? `${title} is blocked. Try again` : `Allow ${title.toLowerCase()}`}
+                aria-label={s === 'denied' ? tr('{title} is blocked. Try again', { title }) : tr('Allow {v1}', { v1: tr(title) })}
                 onClick={async () => {
                   setMsg('')
                   const err = await ask(key)
@@ -145,7 +146,7 @@ export function PermissionsList({
                   setStates((x) => ({ ...x, [key]: err ? 'denied' : 'granted' }))
                 }}
               >
-                {s === 'denied' ? 'Try again' : 'Allow'}
+                {s === 'denied' ? tr('Try again') : tr('Allow')}
               </button>
             )}
           </li>
@@ -175,8 +176,7 @@ export function PermissionsSettings() {
       {msg && <p className="mt-2 text-xs text-urgent">{msg}</p>}
       {blocked && (
         <p className="mt-2 text-xs leading-4 text-ink-500">
-          Blocked earlier? Phones don't ask twice. Tap the lock or "i" next to the address (or open the app's
-          site settings), allow it there, then come back and tap Try again.
+          {tr('Blocked earlier? Phones don\'t ask twice. Tap the lock or "i" next to the address (or open the app\'s site settings), allow it there, then come back and tap Try again.')}
         </p>
       )}
     </div>

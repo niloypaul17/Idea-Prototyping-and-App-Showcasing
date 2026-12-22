@@ -11,6 +11,7 @@ import { errorText, supabase } from '../../lib/supabase'
 import { Avatar } from '../ui'
 import { StoryStage } from './StoryStage'
 import { PostExtras } from './PostExtras'
+import { t } from '../../lib/i18n'
 
 const StoryEditor = lazy(() => import('./StoryEditor').then((m) => ({ default: m.StoryEditor })))
 
@@ -60,7 +61,8 @@ export function AddStory({ className, label, children, onDone }: { className: st
   )
 }
 
-export function Stories() {
+/** `round` goes up when the feed is loaded again, and the stories with it */
+export function Stories({ round = 0 }: { round?: number }) {
   const { session, profile } = useSession()
   const me = session?.user.id ?? ''
   const [list, setList] = useState<Story[]>([])
@@ -81,7 +83,7 @@ export function Stories() {
     })
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load()
-  }, [load])
+  }, [load, round])
 
   const byAuthor = new Map<string, Story[]>()
   for (const s of [...list].sort((a, b) => a.created_at.localeCompare(b.created_at))) byAuthor.set(s.author_id, [...(byAuthor.get(s.author_id) ?? []), s])
@@ -98,33 +100,33 @@ export function Stories() {
         </span>
         <span className="st-face">
           <span className="truncate text-[13px] font-semibold text-ink-950">{line}</span>
-          <span className="truncate text-[11px] text-ink-700">{last ? timeAgo(last.created_at) : '24 hours'}</span>
+          <span className="truncate text-[11px] text-ink-700">{last ? timeAgo(last.created_at) : t('24 hours')}</span>
         </span>
       </>
     )
   }
 
   return (
-    <section aria-label="Stories" className="mt-4">
+    <section aria-label={t('Stories')} className="mt-4">
       <ul className="flex items-center gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
         {mine && (
           <li className="shrink-0">
-            <button type="button" onClick={() => setOpen(me)} aria-label="Watch your story" className="st-ticket glass-lite">{ticket(profile?.full_name ?? '', profile?.avatar ?? null, mine, 'Your story')}</button>
+            <button type="button" onClick={() => setOpen(me)} aria-label={t('Watch your story')} className="st-ticket glass-lite">{ticket(profile?.full_name ?? '', profile?.avatar ?? null, mine, 'Your story')}</button>
           </li>
         )}
         <li className="shrink-0">
-          <AddStory label="Add to your story" onDone={() => void load()} className={mine ? 'grid h-16 w-12 place-items-center rounded-[12px] bg-accent text-on-accent' : 'st-ticket glass-lite'}>
+          <AddStory label={t('Add to your story')} onDone={() => void load()} className={mine ? 'grid h-16 w-12 place-items-center rounded-[12px] bg-accent text-on-accent' : 'st-ticket glass-lite'}>
             {mine ? <Plus size={20} aria-hidden /> : (
               <>
                 <span className="st-stub bg-ink-100"><Plus size={22} aria-hidden className="text-accent-strong" /></span>
-                <span className="st-face"><span className="text-[13px] font-semibold text-ink-950">My story</span><span className="text-[11px] text-ink-700">Photo or video</span></span>
+                <span className="st-face"><span className="text-[13px] font-semibold text-ink-950">{t('My story')}</span><span className="text-[11px] text-ink-700">{t('Photo or video')}</span></span>
               </>
             )}
           </AddStory>
         </li>
         {people.map(([a, ss]) => (
           <li key={a} className="shrink-0">
-            <button type="button" onClick={() => setOpen(a)} aria-label={`${ss[0].author_name}'s story`} className={`st-ticket glass-lite ${ss.every((s) => s.seen) ? 'st-seen' : ''}`}>
+            <button type="button" onClick={() => setOpen(a)} aria-label={t('{author_name}\'s story', { author_name: ss[0].author_name })} className={`st-ticket glass-lite ${ss.every((s) => s.seen) ? 'st-seen' : ''}`}>
               {ticket(ss[0].author_name, ss[0].author_avatar, ss, ss[0].author_name.split(' ')[0])}
             </button>
           </li>
@@ -169,7 +171,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   }, [next, onClose])
 
   async function del() {
-    if (!window.confirm('Delete this story?')) return
+    if (!window.confirm(t('Delete this story?'))) return
     try {
       await removePost(s.id)
       setGone(new Set(gone).add(s.id))
@@ -179,24 +181,24 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   }
   if (!s) return null
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={`${s.author_name}'s story`} className="fixed inset-0 z-[2000] flex flex-col bg-black text-white">
+    <div role="dialog" aria-modal="true" aria-label={t('{author_name}\'s story', { author_name: s.author_name })} className="fixed inset-0 z-[2000] flex flex-col bg-black text-white">
       <div className="flex gap-1 px-3 pt-[calc(10px+env(safe-area-inset-top))]" aria-hidden>
         {live.map((x, n) => <span key={x.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/30"><span className="block h-full bg-white" style={{ width: n < i ? '100%' : n === i ? '100%' : '0', transition: n === i && s.media[0]?.kind === 'photo' ? `width ${PHOTO_MS}ms linear` : undefined, transform: n === i && s.media[0]?.kind === 'photo' && !url ? 'scaleX(0)' : undefined, transformOrigin: 'left' }} /></span>)}
       </div>
       <div className="flex items-center gap-2 px-3 py-2">
         <Avatar name={s.author_name} photo={s.author_avatar} size={36} />
         <p className="min-w-0 flex-1 truncate text-sm font-semibold">{s.author_name}</p>
-        {mine && <button type="button" onClick={() => void del()} aria-label="Delete this story" className="grid size-10 place-items-center"><Trash2 size={18} aria-hidden /></button>}
-        <button type="button" onClick={onClose} aria-label="Close" className="grid size-10 place-items-center"><X size={22} aria-hidden /></button>
+        {mine && <button type="button" onClick={() => void del()} aria-label={t('Delete this story')} className="grid size-10 place-items-center"><Trash2 size={18} aria-hidden /></button>}
+        <button type="button" onClick={onClose} aria-label={t('Close')} className="grid size-10 place-items-center"><X size={22} aria-hidden /></button>
       </div>
       <div className="relative min-h-0 flex-1">
         {url ? (
           <StoryStage url={url} video={s.media[0]?.kind === 'video'} extras={s.extras} tagged={s.social?.mentions} onVideoEnd={next} />
         ) : (
-          <div className="grid size-full place-items-center text-sm text-white/80">{s.status === 'pending' && mine ? 'Haatmilao AI is checking your story…' : 'Loading…'}</div>
+          <div className="grid size-full place-items-center text-sm text-white/80">{s.status === 'pending' && mine ? t('Haatmilao AI is checking your story…') : t('Loading…')}</div>
         )}
-        <button type="button" aria-label="Previous" onClick={() => setI((x) => Math.max(0, x - 1))} className="absolute inset-y-0 left-0 w-1/3" />
-        <button type="button" aria-label="Next" onClick={next} className="absolute inset-y-0 right-0 w-1/3" />
+        <button type="button" aria-label={t('Previous')} onClick={() => setI((x) => Math.max(0, x - 1))} className="absolute inset-y-0 left-0 w-1/3" />
+        <button type="button" aria-label={t('Next')} onClick={next} className="absolute inset-y-0 right-0 w-1/3" />
         {s.body && <p className="absolute inset-x-4 bottom-6 rounded-[12px] bg-black/55 px-3 py-2 text-center text-[17px] leading-6">{s.body}</p>}
       </div>
       {(s.extras?.event || s.extras?.location || Boolean(s.social?.mentions.length)) && (
@@ -206,7 +208,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
       )}
       {mine && (
         <div className="px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-2 text-sm">
-          <p className="flex items-center gap-1.5"><Eye size={16} aria-hidden /> {viewers === null ? '…' : `${viewers.length} seen`}{s.status === 'pending' ? ' · being checked, only you see it' : s.status === 'rejected' ? ' · not allowed' : ''}</p>
+          <p className="flex items-center gap-1.5"><Eye size={16} aria-hidden /> {viewers === null ? '…' : t('{length} seen', { length: viewers.length })}{s.status === 'pending' ? t(' · being checked, only you see it') : s.status === 'rejected' ? t(' · not allowed') : ''}</p>
           {viewers && viewers.length > 0 && <p className="mt-1 truncate text-white/80">{viewers.slice(0, 6).map((v) => v.full_name).join(', ')}</p>}
         </div>
       )}

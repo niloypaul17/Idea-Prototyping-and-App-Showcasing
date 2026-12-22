@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Star, Trash2 } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { timeAgo } from '../lib/format'
+import { t } from '../lib/i18n'
 
 type Comment = { id: string; user_id: string; body: string; created_at: string }
 
@@ -57,7 +58,7 @@ export function GameComments({ gameId, live, isOwner, me, mineStars, onRate, rat
     void load()
   }
   async function remove(id: string) {
-    if (!window.confirm('Delete this comment?')) return
+    if (!window.confirm(t('Delete this comment?'))) return
     const { error: e } = await supabase.rpc('delete_comment', { p_id: id })
     if (e) setError(errorText(e))
     else void load()
@@ -66,12 +67,12 @@ export function GameComments({ gameId, live, isOwner, me, mineStars, onRate, rat
   const shownStars = hover || mineStars || 0
   return (
     <section aria-labelledby="game-comments" className="space-y-3 border-t border-current/15 pt-4">
-      <h2 id="game-comments" className="text-lg font-semibold">Rating and comments</h2>
+      <h2 id="game-comments" className="text-lg font-semibold">{t('Rating and comments')}</h2>
       {ratingLine && <p className="text-sm opacity-80">{ratingLine}</p>}
 
       {live && !isOwner && (
         <div>
-          <p className="mb-1 text-sm font-medium">{mineStars ? 'Your rating' : 'Rate this game'}</p>
+          <p className="mb-1 text-sm font-medium">{mineStars ? t('Your rating') : t('Rate this game')}</p>
           <div className="flex gap-1" onMouseLeave={() => setHover(0)}>
             {[1, 2, 3, 4, 5].map((n) => (
               <button key={n} type="button" aria-label={`${n} ${n === 1 ? 'star' : 'stars'}`} aria-pressed={mineStars === n} className="grid size-11 place-items-center" onMouseEnter={() => setHover(n)} onClick={() => onRate(n)}>
@@ -81,48 +82,48 @@ export function GameComments({ gameId, live, isOwner, me, mineStars, onRate, rat
           </div>
         </div>
       )}
-      {isOwner && live && <p className="text-sm opacity-80">You can’t rate your own game, but you can answer comments below.</p>}
+      {isOwner && live && <p className="text-sm opacity-80">{t('You can’t rate your own game, but you can answer comments below.')}</p>}
 
       {live ? (
         <div className="space-y-2">
-          <label htmlFor="game-comment" className="sr-only">Write a comment</label>
+          <label htmlFor="game-comment" className="sr-only">{t('Write a comment')}</label>
           <textarea
             id="game-comment"
             value={text}
             maxLength={500}
             rows={3}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Say what you liked, or what could be better"
+            placeholder={t('Say what you liked, or what could be better')}
             className="w-full rounded-[10px] border border-current/25 bg-transparent p-3 text-[15px] placeholder:opacity-60"
           />
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs opacity-70">{text.length} / 500 · no links</span>
+            <span className="text-xs opacity-70">{text.length} {t('/ 500 · no links')}</span>
             <button type="button" disabled={busy || !text.trim()} onClick={() => void send()} className="inline-flex h-11 items-center rounded-[10px] border border-current px-5 text-[15px] font-semibold disabled:opacity-40">
-              {busy ? 'Posting…' : 'Post comment'}
+              {busy ? t('Posting…') : t('Post comment')}
             </button>
           </div>
         </div>
       ) : (
-        <p className="text-sm opacity-80">Comments open when the game is live.</p>
+        <p className="text-sm opacity-80">{t('Comments open when the game is live.')}</p>
       )}
       {error && <p role="alert" className="text-sm font-medium">{error}</p>}
 
       {list === null ? null : list.length === 0 ? (
-        <p className="text-sm opacity-80">No comments yet. Be the first.</p>
+        <p className="text-sm opacity-80">{t('No comments yet. Be the first.')}</p>
       ) : (
         <ul className="space-y-3">
           {list.map((c) => (
             <li key={c.id} className="rounded-[10px] p-3" style={{ background: 'rgba(127,127,127,0.12)' }}>
               <div className="flex items-center gap-2 text-sm">
-                <span className="font-semibold">{names[c.user_id] ?? 'Member'}</span>
+                <span className="font-semibold">{names[c.user_id] ?? t('Member')}</span>
                 {stars[c.user_id] ? (
-                  <span className="inline-flex items-center gap-0.5" aria-label={`${stars[c.user_id]} out of 5 stars`}>
+                  <span className="inline-flex items-center gap-0.5" aria-label={t('{v1} out of 5 stars', { v1: stars[c.user_id] })}>
                     <Star size={13} fill="currentColor" aria-hidden /> {stars[c.user_id]}
                   </span>
                 ) : null}
                 <span className="ml-auto text-xs opacity-70">{timeAgo(c.created_at)}</span>
                 {(c.user_id === me || isOwner) && (
-                  <button type="button" aria-label="Delete this comment" className="grid size-9 place-items-center" onClick={() => void remove(c.id)}>
+                  <button type="button" aria-label={t('Delete this comment')} className="grid size-9 place-items-center" onClick={() => void remove(c.id)}>
                     <Trash2 size={15} aria-hidden />
                   </button>
                 )}

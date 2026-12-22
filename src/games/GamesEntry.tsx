@@ -6,6 +6,7 @@ import { ChevronRight, Flame } from 'lucide-react'
 import { useGames } from '../hooks/useGames'
 import { GAME_LIST } from './meta'
 import './games.css'
+import { t } from '../lib/i18n'
 
 export function GamesEntry() {
   const { summary } = useGames()
@@ -32,11 +33,11 @@ export function GamesEntry() {
     <Link
       to="/games/daily"
       className="games-entry mb-4 flex items-center gap-3 rounded-[24px] p-4 transition-transform active:scale-[0.99]"
-      aria-label={`Games. ${line}`}
+      aria-label={t('Games. {line}', { line })}
     >
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-2 text-[20px] font-semibold leading-6">
-          Daily games
+          {t('Daily games')}
           {streak > 0 && (
             <span className="inline-flex items-center gap-0.5 rounded-md bg-white/20 px-2 py-0.5 text-[13px] tabular-nums">
               <Flame size={13} strokeWidth={2} /> {streak}
@@ -62,7 +63,7 @@ export function GamesEntry() {
         </div>
       </div>
       <span className="games-entry-cta flex h-11 shrink-0 items-center gap-0.5 rounded-[10px] pl-4 pr-3 text-[15px] font-semibold">
-        Play <ChevronRight size={17} strokeWidth={2.25} />
+        {t('Play')} <ChevronRight size={17} strokeWidth={2.25} />
       </span>
     </Link>
   )

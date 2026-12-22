@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, RotateCw } from 'lucide-react'
 import './code.css'
+import { t as tr } from '../lib/i18n'
 
 type Phase = 'typing' | 'checking' | 'wrong' | 'right'
 
@@ -78,10 +79,10 @@ export function CodeEntry({
       <div className="relative">
         <h2 className="text-center text-[20px] font-semibold tracking-tight text-ink-950">{title}</h2>
         <p className="mt-1 text-center text-[13px] text-ink-500">
-          Sent to <span className="font-medium text-ink-700">{email}</span>
+          {tr('Sent to')} <span className="font-medium text-ink-700">{email}</span>
         </p>
 
-        <div className="code-row" role="group" aria-label="6-digit code">
+        <div className="code-row" role="group" aria-label={tr('6-digit code')}>
           {digits.map((d, i) => (
             <input
               key={i}
@@ -94,7 +95,7 @@ export function CodeEntry({
               pattern="[0-9]*"
               maxLength={i === 0 ? 6 : 1}
               autoComplete={i === 0 ? 'one-time-code' : 'off'}
-              aria-label={`Digit ${i + 1}`}
+              aria-label={tr('Digit {v1}', { v1: i + 1 })}
               disabled={locked}
               value={d}
               onFocus={(e) => e.target.select()}
@@ -128,8 +129,8 @@ export function CodeEntry({
         </div>
 
         <p className="code-status" aria-live="polite">
-          {phase === 'checking' && 'Checking...'}
-          {phase === 'right' && 'Code accepted'}
+          {phase === 'checking' && tr('Checking...')}
+          {phase === 'right' && tr('Code accepted')}
           {(phase === 'wrong' || phase === 'typing') && message}
         </p>
 
@@ -143,7 +144,7 @@ export function CodeEntry({
               const err = await resend()
               if (err) setMessage(err)
               else {
-                setMessage('A new code is on its way.')
+                setMessage(tr('A new code is on its way.'))
                 setWait(60)
               }
             }}
@@ -151,15 +152,15 @@ export function CodeEntry({
             <RotateCw size={14} strokeWidth={2} aria-hidden />
             {wait > 0 ? (
               <>
-                Resend in <span className="tabular-nums">0:{String(wait).padStart(2, '0')}</span>
+                {tr('Resend in')} <span className="tabular-nums">0:{String(wait).padStart(2, '0')}</span>
               </>
             ) : (
-              'Resend code'
+              tr('Resend code')
             )}
           </button>
         </div>
         <p className="mt-3 text-center text-xs text-ink-500">
-          The code works for 5 minutes. Check your spam folder if it is not in your inbox.
+          {tr('The code works for 5 minutes. Check your spam folder if it is not in your inbox.')}
         </p>
       </div>
     </div>

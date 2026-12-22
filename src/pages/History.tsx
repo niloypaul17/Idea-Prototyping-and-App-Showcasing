@@ -24,6 +24,7 @@ import {
   type HistoryPost,
 } from '../lib/history'
 import { EmptyState, Notice, PageHeader, Spinner } from '../components/ui'
+import { t } from '../lib/i18n'
 
 const KIND: Record<HistoryKind, { label: string; icon: LucideIcon }> = {
   asked: { label: 'Asked', icon: HandHelping },
@@ -93,7 +94,7 @@ export default function History() {
 
   return (
     <div className="page-wide pb-6">
-      <PageHeader title="History" subtitle="Everything you asked, gave and applied for" />
+      <PageHeader title={t('History')} subtitle={t('Everything you asked, gave and applied for')} />
 
       {items && items.length > 0 && (
         <div className="grid grid-cols-3 gap-2 px-4 md:px-6">
@@ -102,7 +103,7 @@ export default function History() {
               <p className="text-xl font-semibold text-ink-950 tabular-nums">
                 {k === 'helped' ? count('helped') + count('carried') : count(k)}
               </p>
-              <p className="text-xs text-ink-500">{KIND[k].label}</p>
+              <p className="text-xs text-ink-500">{t(KIND[k].label)}</p>
             </div>
           ))}
         </div>
@@ -111,7 +112,7 @@ export default function History() {
       <div
         className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto px-4 md:px-6"
         role="tablist"
-        aria-label="Show"
+        aria-label={t('Show')}
       >
         {FILTERS.map((f) => (
           <button
@@ -123,7 +124,7 @@ export default function History() {
               filter === f.key ? 'bg-ink-900 text-paper' : 'hairline bg-surface/70 text-ink-700'
             }`}
           >
-            {f.label}
+            {t(f.label)}
           </button>
         ))}
       </div>
@@ -133,8 +134,8 @@ export default function History() {
         {items === null ? (
           <Spinner />
         ) : shown.length === 0 ? (
-          <EmptyState title="Nothing here yet">
-            When you ask, help, carry a relay or apply, it shows up here.
+          <EmptyState title={t('Nothing here yet')}>
+            {t('When you ask, help, carry a relay or apply, it shows up here.')}
           </EmptyState>
         ) : (
           <ol className="glass-lite divide-y divide-ink-900/8 overflow-hidden rounded-2xl lg:grid lg:grid-cols-2 2xl:grid-cols-3">

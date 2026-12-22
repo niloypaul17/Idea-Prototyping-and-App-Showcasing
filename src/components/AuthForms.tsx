@@ -15,6 +15,7 @@ import { CodeEntry } from './CodeEntry'
 import { RegistrationForm, type Pager } from './RegistrationForm'
 import { FormField, PasswordInput, fieldInput, useTouched } from './form'
 import { Button, Notice } from './ui'
+import { t } from '../lib/i18n'
 
 // While a code is being checked, the app must not jump away the moment the session appears:
 // the code card first shows its green tick (App reads this flag on /login and /welcome).
@@ -155,7 +156,7 @@ function SignInForm({
 
   return (
     <form className="space-y-4" onSubmit={submit} noValidate>
-      <FormField label="Email" error={errors.email} show={Boolean(touched.email)}>
+      <FormField label={t('Email')} error={errors.email} show={Boolean(touched.email)}>
         {({ id, describedBy, invalid }) => (
           <input
             id={id}
@@ -174,7 +175,7 @@ function SignInForm({
           />
         )}
       </FormField>
-      <FormField label="Password" error={errors.password} show={Boolean(touched.password)}>
+      <FormField label={t('Password')} error={errors.password} show={Boolean(touched.password)}>
         {({ id, describedBy, invalid }) => (
           <PasswordInput
             id={id}
@@ -194,12 +195,12 @@ function SignInForm({
           className="text-sm font-medium text-accent-strong hover:underline"
           onClick={onForgot}
         >
-          Forgot password?
+          {t('Forgot password?')}
         </button>
       </div>
       {error && <Notice>{error}</Notice>}
       <Button type="submit" className="h-12 w-full rounded-[10px]" busy={busy}>
-        Sign in
+        {t('Sign in')}
       </Button>
     </form>
   )
@@ -237,7 +238,7 @@ function ForgotForm({
         onSent()
       }}
     >
-      <FormField label="Your account email" error={emailError} show={Boolean(touched.email)}>
+      <FormField label={t('Your account email')} error={emailError} show={Boolean(touched.email)}>
         {({ id, describedBy, invalid }) => (
           <input
             id={id}
@@ -262,9 +263,9 @@ function ForgotForm({
         busy={busy}
         disabled={Boolean(emailError)}
       >
-        Send the code
+        {t('Send the code')}
       </Button>
-      <BackLink onClick={onBack}>Back to sign in</BackLink>
+      <BackLink onClick={onBack}>{t('Back to sign in')}</BackLink>
     </form>
   )
 }

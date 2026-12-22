@@ -6,6 +6,8 @@ import { AiGlyph } from './NowGlyphs'
 import { openAssistant } from './Assistant'
 import { LogoAssemble } from './LogoAssemble'
 import { CommunitySwitcher } from './CommunitySwitcher'
+import { CreateMenu } from './CreateMenu'
+import { LangSwitch } from './LangSwitch'
 import { StreakChip } from './StreakCard'
 import { ADMIN_GROUP, MORE_GROUPS } from './navItems'
 import { useSession } from '../hooks/useSession'
@@ -13,6 +15,7 @@ import { useTheme, type ThemePref } from '../lib/theme'
 import { avatarUrl } from '../lib/avatars'
 import { initials } from '../lib/format'
 import './drawer.css'
+import { t } from '../lib/i18n'
 
 const CLOSE_MS = 260 // matches drawer-out in drawer.css
 const THEMES: { value: ThemePref; label: string; icon: typeof Sun }[] = [
@@ -71,7 +74,7 @@ export function SideDrawer({ onClose }: { onClose: () => void }) {
         className="drawer glass-strong"
         role="dialog"
         aria-modal="true"
-        aria-label="Menu"
+        aria-label={t('Menu')}
         onPointerDown={down}
         onPointerUp={up}
       >
@@ -81,7 +84,7 @@ export function SideDrawer({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={close}
-            aria-label="Close menu"
+            aria-label={t('Close menu')}
             className="ml-auto flex size-10 items-center justify-center rounded-full text-ink-700 hover:bg-surface/60"
           >
             <X size={20} strokeWidth={1.75} />
@@ -97,14 +100,18 @@ export function SideDrawer({ onClose }: { onClose: () => void }) {
             </span>
           )}
           <span className="min-w-0">
-            <span className="block truncate text-[15px] font-semibold text-ink-950">{name || 'Your profile'}</span>
-            <span className="block text-[13px] text-ink-500">View profile</span>
+            <span className="block truncate text-[15px] font-semibold text-ink-950">{name || t('Your profile')}</span>
+            <span className="block text-[13px] text-ink-500">{t('View profile')}</span>
           </span>
         </NavLink>
 
         <div className="mt-2">
-          <p className="px-2.5 text-[12px] font-semibold text-ink-500">Community</p>
+          <p className="px-2.5 text-[12px] font-semibold text-ink-500">{t('Community')}</p>
           <CommunitySwitcher />
+        </div>
+
+        <div className="mt-2">
+          <CreateMenu />
         </div>
 
         {/* the AI panel sits under the side bar, so close the bar first, then open it */}
@@ -114,16 +121,16 @@ export function SideDrawer({ onClose }: { onClose: () => void }) {
             close()
             window.setTimeout(openAssistant, CLOSE_MS)
           }}
-          className="mt-2 flex h-11 w-full items-center gap-3 rounded-[12px] px-2.5 text-[15px] font-medium text-ink-700 hover:bg-surface/50"
+          className="mt-1 flex h-11 w-full items-center gap-3 rounded-[12px] px-2.5 text-[15px] font-medium text-ink-700 hover:bg-surface/50"
         >
           <span className="flex w-[19px] shrink-0 justify-center text-accent-strong"><AiGlyph size={19} /></span>
-          Haatmilao AI
+          {t('Haatmilao AI')}
         </button>
 
-        <nav className="mt-1 flex-1" aria-label="More">
+        <nav className="mt-1 flex-1" aria-label={t('More')}>
           {groups.map((g) => (
             <div key={g.title} className="mt-3">
-              <p className="mb-1 px-2.5 text-[12px] font-semibold text-ink-500">{g.title}</p>
+              <p className="mb-1 px-2.5 text-[12px] font-semibold text-ink-500">{t(g.title ?? '')}</p>
               <ul className="space-y-0.5">
                 {g.rows.map(({ to, label, icon: Icon }) => (
                   <li key={to}>
@@ -136,7 +143,7 @@ export function SideDrawer({ onClose }: { onClose: () => void }) {
                       }
                     >
                       <Icon size={19} strokeWidth={1.6} className="shrink-0" />
-                      {label}
+                      {t(label)}
                     </NavLink>
                   </li>
                 ))}
@@ -145,20 +152,23 @@ export function SideDrawer({ onClose }: { onClose: () => void }) {
           ))}
         </nav>
 
-        <div role="radiogroup" aria-label="Appearance" className="mt-4 grid grid-cols-3 gap-1 rounded-[12px] bg-ink-100/70 p-1">
+        <div className="mt-4 flex items-center justify-between gap-2 px-2.5 text-[15px] font-medium text-ink-700">
+          {t('Language')} <LangSwitch />
+        </div>
+        <div role="radiogroup" aria-label={t('Appearance')} className="mt-2 grid grid-cols-3 gap-1 rounded-[12px] bg-ink-100/70 p-1">
           {THEMES.map(({ value, label, icon: Icon }) => (
             <button
               key={value}
               type="button"
               role="radio"
               aria-checked={pref === value}
-              onClick={() => setPref(value)}
+              onClick={(e) => setPref(value, e.currentTarget)}
               className={`flex h-9 items-center justify-center gap-1.5 rounded-[8px] text-[13px] font-medium ${
                 pref === value ? 'bg-surface text-ink-950 shadow-[0_1px_3px_rgb(0_0_0/0.15)]' : 'text-ink-500'
               }`}
             >
               <Icon size={15} strokeWidth={1.75} />
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>

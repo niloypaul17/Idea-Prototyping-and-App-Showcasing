@@ -49,11 +49,8 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', rafi)::text, true);
   assert not public.can_see_post(p_priv), 'a private post is seen by nobody else';
 
-  -- 4. the handshake audience is not offered yet; limits
+  -- 4. limits
   perform set_config('request.jwt.claims', json_build_object('sub', mitu)::text, true);
-  failed := false;
-  begin perform public.create_feed_post(circ, 'x', 'handshake'); exception when others then failed := true; end;
-  assert failed, 'the handshake audience is refused until the handshake screens exist';
   perform set_config('request.jwt.claims', json_build_object('sub', nus)::text, true);
   failed := false;
   begin perform public.create_feed_post(circ, 'not a member', 'community'); exception when others then failed := true; end;
@@ -91,7 +88,7 @@ begin
   failed := false;
   begin perform public.comment_feed(p, 'see https://evil.example.com'); exception when others then failed := true; end;
   assert failed, 'links in comments are refused';
-  assert (select count(*) from public.notifications where user_id = mitu and kind = 'feed_comment') = 1, 'the author is told about the comment';
+  assert (select count(*) from public.notifications where user_id = mitu and kind = 'feed_comment' and link = '/feed/' || p::text) = 1, 'the author is told about the comment';
   perform set_config('request.jwt.claims', json_build_object('sub', nus)::text, true);
   failed := false;
   begin perform public.comment_feed(p, 'I am outside'); exception when others then failed := true; end;
@@ -106,12 +103,15 @@ begin
   assert n = 2 and failed, 'the feed page counts reactions and comments';
   perform public.react_feed(p, 'love');
   assert (select my_reaction from public.feed_page('community', circ, null, 10, p)) is null, 'tapping the same reaction takes it back';
+  perform public.react_feed(p, 'angry');
+  assert (select my_reaction from public.feed_page('community', circ, null, 10, p)) = 'angry', 'angry is a reaction too';
+  perform public.react_feed(p, 'angry');
 
   -- 9. the feed page: community scope lists my community's posts newest first; a stranger gets nothing
   assert (select count(*) from public.feed_page('community', circ)) = 2, 'arif sees the community and public post (not the private one)';
   perform set_config('request.jwt.claims', json_build_object('sub', nus)::text, true);
   assert (select count(*) from public.feed_page('community', circ)) = 0, 'a stranger gets nothing for a community feed';
-  assert (select count(*) from public.feed_page('public')) = 1, 'the public feed shows the public post';
+  assert (select count(*) from public.feed_page('public') f where f.id = p_pub) = 1, 'the public feed shows the public post';
 
   -- 10. three people reporting a post hides it; dismissing brings it back
   perform set_config('role', 'postgres', true);

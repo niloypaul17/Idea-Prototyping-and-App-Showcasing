@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Smartphone, X } from 'lucide-react'
 import { useSession } from '../hooks/useSession'
+import { t } from '../lib/i18n'
 
 const SNOOZE = 'hm-details-later'
 
@@ -18,15 +19,15 @@ export function FinishDetails() {
         <Smartphone size={19} strokeWidth={1.8} aria-hidden />
       </span>
       <Link to="/settings#private" className="min-w-0 flex-1">
-        <span className="block text-sm font-medium text-ink-950">Add your {missing}</span>
+        <span className="block text-sm font-medium text-ink-950">{t('Add your')} {missing}</span>
         <span className="block text-xs leading-4 text-ink-500">
-          So the people you help can reach you. Only you see it.
+          {t('So the people you help can reach you. Only you see it.')}
         </span>
       </Link>
       <button
         type="button"
-        aria-label="Later"
-        title="Later"
+        aria-label={t('Later')}
+        title={t('Later')}
         className="grid size-9 shrink-0 place-items-center rounded-full text-ink-500 hover:bg-ink-100/60"
         onClick={() => {
           localStorage.setItem(SNOOZE, String(Date.now() + 7 * 86400e3))

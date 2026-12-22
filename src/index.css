@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter-tight';
 @import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/anek-bangla';
 @import 'leaflet/dist/leaflet.css';
 
 /* Design tokens (see planning/DESIGN_GUIDE.md). Tailwind turns each into utilities,
@@ -9,32 +10,30 @@
   --font-sans: 'Inter Tight Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
-  /* Light palette: Soft Ivory page, Midnight Black ink, Soft Sage accent.
-     Lime is a FILL colour (buttons, selected tabs, switches); it carries midnight-black text (15:1) and is never
-     used as text, icon or line on ivory (1.2:1). Anything that needs a readable accent uses --color-accent-strong,
-     a dark olive (8:1 on ivory). */
-  --color-ink-950: #0f1b1a; /* midnight black */
-  --color-ink-900: #1a2625;
-  --color-ink-700: #46514e;
-  --color-ink-500: #5f6965;
-  --color-ink-300: #cfc8b8;
-  --color-ink-100: #ece5d6;
-  --color-paper: #faf5ec; /* soft ivory */
-  /* card / field surface: white on the ivory page, a step above indigo in dark mode */
-  --color-surface: #fffdf8;
+  /* Light palette, from rickshaw painting (owner, 23 Dec): warm cream page, peacock teal, marigold, coral red, leaf green.
+     Teal is the main colour; the bright ones are fills (badges, waves, section colours below), never body text. */
+  --color-ink-950: #12211f; /* midnight black */
+  --color-ink-900: #1d2b29;
+  --color-ink-700: #43514d;
+  --color-ink-500: #58625c;
+  --color-ink-300: #dcc79c;
+  --color-ink-100: #f8e5c0;
+  --color-paper: #fff3dc; /* soft ivory */
+  /* cards and fields: a step lighter than the page */
+  --color-surface: #fffcf4;
 
-  --color-accent: #0f5e58; /* soft sage green (owner changed from neon lime, 15 Dec): fills only */
-  --color-accent-strong: #0b4f4a; /* dark olive: accent text, icons, links, stars */
-  --color-accent-tint: #dcefe9;
-  --color-brand: #0f5e58;
-  --color-coral: #e8583b;
+  --color-accent: #0b6b66;
+  --color-accent-strong: #07534f;
+  --color-accent-tint: #cfeee6;
+  --color-brand: #0b6b66;
+  --color-coral: #d63c28;
   --color-on-accent: #ffffff;
-  --color-focus: #0b4f4a; /* keyboard focus ring: never lime */
+  --color-focus: #07534f; /* keyboard focus ring: never lime */
 
   --color-urgent: #b3261e;
-  --color-urgent-tint: #fbeceb;
-  --color-caution: #8a5a00;
-  --color-caution-tint: #fbf3e2;
+  --color-urgent-tint: #fde3dd;
+  --color-caution: #7d5000;
+  --color-caution-tint: #ffe9b8;
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -43,11 +42,28 @@
 :root {
   --bd-fill: rgb(255 255 255 / 0.75);
   --bd-dim: 0.3; /* in-app backdrop strength (owner, 6 Dec: calmer shapes inside the app) */
-  --hand-dark: #0f1b1a; /* the hand in the logo animation (light in dark mode) */
-  --brand-lo: #0a423e; /* deeper and lighter steps of the brand colour, for gradients */
-  --brand-hi: #2b8a80;
-  --feature-from: #0f4a45; /* bright banners (Jobs cards, Games) are midnight with a lime glow; white text stays 15:1 */
-  --feature-to: #08201e;
+  --hand-dark: #d63c28; /* the hand in the logo animation (light in dark mode) */
+  --brand-lo: #07504c; /* deeper and lighter steps of the brand colour, for gradients */
+  --brand-hi: #1f9a90;
+  --feature-from: #0b6b66;
+  --feature-to: #063c39;
+}
+
+/* ---------- Section colours ----------
+   Every part of the app has its own colour, the same in the menus, on Home and on its own pages: --sec is the fill,
+   --on-sec the icon or text on it (checked: 4.5:1 or more). Used by .sec-badge and the page headers. */
+.sec-help { --sec: #d63c28; --on-sec: #fff; }
+.sec-games { --sec: #f5a623; --on-sec: #3a2200; }
+.sec-events { --sec: #0b7770; --on-sec: #fff; }
+.sec-jobs { --sec: #2a8047; --on-sec: #fff; }
+.sec-tolet { --sec: #1a76ab; --on-sec: #fff; }
+.sec-points { --sec: #f7c948; --on-sec: #3a2200; }
+.sec-ai { --sec: #b8356b; --on-sec: #fff; }
+.sec-home { --sec: #0b6b66; --on-sec: #fff; }
+
+/* Bangla letters: Anek Bangla (free, SIL OFL), only downloaded when the app is in Bangla */
+html:lang(bn) {
+  --font-sans: 'Inter Tight Variable', 'Anek Bangla Variable', system-ui, sans-serif;
 }
 
 @layer base {
@@ -149,8 +165,8 @@
     inset 0 0 14px rgb(255 255 255 / 0.32),
     inset 0 1px 0 rgb(255 255 255 / 0.95),
     inset 0 -1px 0 rgb(255 255 255 / 0.35),
-    0 0 0 1px rgb(15 27 26 / 0.12),
-    0 10px 30px -16px rgb(15 27 26 / 0.25);
+    0 0 0 1px rgb(92 58 12 / 0.12),
+    0 10px 30px -16px rgb(92 58 12 / 0.25);
 }
 /* a little more solid, for panels with forms and long text */
 @utility glass-strong {
@@ -169,8 +185,8 @@
     inset 0 0 14px rgb(255 255 255 / 0.32),
     inset 0 1px 0 rgb(255 255 255 / 0.95),
     inset 0 -1px 0 rgb(255 255 255 / 0.35),
-    0 0 0 1px rgb(15 27 26 / 0.12),
-    0 10px 28px -14px rgb(15 27 26 / 0.4);
+    0 0 0 1px rgb(92 58 12 / 0.12),
+    0 10px 28px -14px rgb(92 58 12 / 0.4);
 }
 /* glass look without the live blur, for things that repeat down a list (request cards, rows) */
 @utility glass-lite {
@@ -187,8 +203,8 @@
     inset 0 0 14px rgb(255 255 255 / 0.32),
     inset 0 1px 0 rgb(255 255 255 / 0.95),
     inset 0 -1px 0 rgb(255 255 255 / 0.3),
-    0 0 0 1px rgb(15 27 26 / 0.13),
-    0 6px 16px -10px rgb(15 27 26 / 0.4);
+    0 0 0 1px rgb(92 58 12 / 0.13),
+    0 6px 16px -10px rgb(92 58 12 / 0.4);
 }
 /* phones or browsers without blur: plain near-white so text stays readable */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -214,11 +230,11 @@
   font-weight: 500;
   color: var(--color-on-accent);
   background: linear-gradient(180deg, var(--brand-hi) 0%, var(--color-brand) 55%, var(--brand-lo) 100%);
-  border: 1px solid rgb(15 27 26 / 0.85);
+  border: 1px solid rgb(4 48 45 / 0.85);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.45),
     inset 0 -1px 0 rgb(0 0 0 / 0.12),
-    0 1px 2px rgb(15 27 26 / 0.25),
+    0 1px 2px rgb(92 58 12 / 0.25),
     0 8px 20px -10px color-mix(in srgb, var(--color-brand) 80%, transparent);
   transition:
     filter 150ms var(--ease-out),
@@ -254,9 +270,9 @@
     inset 0 1px 0 rgb(255 255 255),
     inset 1.5px 1.5px 1px -1px rgb(255 255 255 / 0.95),
     inset -1.5px -1.5px 1px -1px rgb(255 255 255 / 0.8),
-    0 0 0 1px rgb(15 27 26 / 0.08),
-    0 1px 2px rgb(15 27 26 / 0.08),
-    0 6px 16px -10px rgb(15 27 26 / 0.3);
+    0 0 0 1px rgb(92 58 12 / 0.08),
+    0 1px 2px rgb(92 58 12 / 0.08),
+    0 6px 16px -10px rgb(92 58 12 / 0.3);
   transition:
     background-color 150ms var(--ease-out),
     transform 150ms var(--ease-out);
@@ -348,65 +364,65 @@
    brand green kept for highlights. */
 html[data-theme='dark'],
 [data-scope='dark'] {
-  /* Dark palette: Indigo page, Celadon for readable accents, Gold for fills (buttons, selected states). */
-  --color-ink-950: #f7f9f8;
-  --color-ink-900: #e8efec;
-  --color-ink-700: #bcc9c3;
-  --color-ink-500: #8e9f98; /* secondary text, 6.6:1 on indigo */
-  --color-ink-300: #3a4663;
-  --color-ink-100: #1b2641; /* fills and separators */
-  --color-paper: #0b1325; /* indigo */
-  --color-surface: #131d35; /* cards, fields, selected segment */
-  --color-accent: #f2b53a; /* gold: fills */
-  --color-accent-strong: #a9cdbe; /* celadon: accent text, icons, links */
-  --color-accent-tint: #16283a;
-  --color-brand: #f2b53a;
-  --color-coral: #f2b53a;
-  --color-on-accent: #0b1325; /* indigo on gold: 9:1 */
-  --color-focus: #a9cdbe;
-  --color-urgent: #ff453a; /* Apple dark red */
-  --color-urgent-tint: #3d1a18;
-  --color-caution: #ff9f0a; /* Apple dark orange */
-  --color-caution-tint: #3a2a10;
+  /* Dark palette: night blue page, marigold for fills, peacock mint for readable accents. */
+  --color-ink-950: #fbf7ee;
+  --color-ink-900: #eef1ee;
+  --color-ink-700: #c3d0d4;
+  --color-ink-500: #97a8b0;
+  --color-ink-300: #2f4a72;
+  --color-ink-100: #182c52;
+  --color-paper: #0a1630;
+  --color-surface: #132447;
+  --color-accent: #f7b32b;
+  --color-accent-strong: #7fdccb;
+  --color-accent-tint: #123a4c;
+  --color-brand: #f7b32b;
+  --color-coral: #ff7a5c;
+  --color-on-accent: #0a1630;
+  --color-focus: #7fdccb;
+  --color-urgent: #ff6b5e;
+  --color-urgent-tint: #43201f;
+  --color-caution: #ffb340;
+  --color-caution-tint: #40300f;
   --bd-fill: rgb(255 255 255 / 0.06);
   --bd-dim: 0.4;
-  --hand-dark: #f7f9f8;
-  --brand-lo: #c98f1c;
-  --brand-hi: #f8d07a;
-  --feature-from: #26396a;
-  --feature-to: #101a31;
+  --hand-dark: #ff7a5c;
+  --brand-lo: #d9901a;
+  --brand-hi: #ffd06b;
+  --feature-from: #1f3f78;
+  --feature-to: #0e1f42;
   color-scheme: dark;
 }
 /* A part of the page shown in the other theme (data-scope; no screen uses it since the welcome page's
    lens was removed, kept so the theme rules stay in one shape): data-scope="dark" uses the block above, data-scope="light" puts the light values
    back. The dark rules below skip anything inside data-scope="light". Keep these in step with @theme. */
 [data-scope='light'] {
-  --color-ink-950: #0f1b1a;
-  --color-ink-900: #1a2625;
-  --color-ink-700: #46514e;
-  --color-ink-500: #5f6965;
-  --color-ink-300: #cfc8b8;
-  --color-ink-100: #ece5d6;
-  --color-paper: #faf5ec;
-  --color-surface: #fffdf8;
-  --color-accent: #0f5e58;
-  --color-accent-strong: #0b4f4a;
-  --color-accent-tint: #dcefe9;
-  --color-brand: #0f5e58;
-  --color-coral: #e8583b;
+  --color-ink-950: #12211f;
+  --color-ink-900: #1d2b29;
+  --color-ink-700: #43514d;
+  --color-ink-500: #58625c;
+  --color-ink-300: #dcc79c;
+  --color-ink-100: #f8e5c0;
+  --color-paper: #fff3dc;
+  --color-surface: #fffcf4;
+  --color-accent: #0b6b66;
+  --color-accent-strong: #07534f;
+  --color-accent-tint: #cfeee6;
+  --color-brand: #0b6b66;
+  --color-coral: #d63c28;
   --color-on-accent: #ffffff;
-  --color-focus: #0b4f4a;
+  --color-focus: #07534f;
   --color-urgent: #b3261e;
-  --color-urgent-tint: #fbeceb;
-  --color-caution: #8a5a00;
-  --color-caution-tint: #fbf3e2;
+  --color-urgent-tint: #fde3dd;
+  --color-caution: #7d5000;
+  --color-caution-tint: #ffe9b8;
   --bd-fill: rgb(255 255 255 / 0.75);
   --bd-dim: 0.3;
-  --hand-dark: #0f1b1a;
-  --brand-lo: #0a423e;
-  --brand-hi: #2b8a80;
-  --feature-from: #0f4a45;
-  --feature-to: #08201e;
+  --hand-dark: #d63c28;
+  --brand-lo: #07504c;
+  --brand-hi: #1f9a90;
+  --feature-from: #0b6b66;
+  --feature-to: #063c39;
   color-scheme: light;
 }
 /* dark glass = a see-through dark tint with a white diagonal shine and bright edges
@@ -558,6 +574,12 @@ html.theme-fade *::after {
     border-color 350ms var(--ease-out),
     fill 350ms var(--ease-out),
     stroke 350ms var(--ease-out) !important;
+}
+/* the ink wipe (src/lib/theme.ts): the old page stays put, the new one is cut to the growing shape on top of it */
+html.theme-ink::view-transition-old(root),
+html.theme-ink::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -1244,45 +1266,99 @@ html[data-theme='dark'] .nav-blob > span {
   }
 }
 
-/* The Home ring and buttons folding into the corner (RingDock.tsx) */
-.ring-hero {
-  transition:
-    height 0.42s cubic-bezier(0.4, 0, 0.2, 1),
-    visibility 0s;
+/* A menu row's icon on its section's colour (AppShell.tsx NavIcon) */
+.nav-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  color: var(--on-sec, currentColor);
+  background: var(--sec, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
 }
-.ring-hero [data-fold] {
-  transition:
-    transform 0.42s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.28s ease;
-}
-.ring-hero.is-folded {
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    height 0.42s cubic-bezier(0.4, 0, 0.2, 1),
-    visibility 0s 0.42s;
+.nav-icon[data-plain] {
+  box-shadow: none;
 }
 
-/* The small ring that waits in the corner while the big ring is scrolled out of view (RingDock.tsx) */
-.ring-dock {
-  opacity: 0;
+/* Laptops: search and switches at the top right (AppShell.tsx DeskBar) */
+.desk-bar {
+  display: none;
+}
+@media (min-width: 768px) {
+  .desk-bar {
+    position: sticky;
+    top: 12px;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    height: 48px;
+    margin: 12px 24px 8px;
+    pointer-events: none; /* the page can be used between and beside the controls */
+  }
+  .desk-bar > * {
+    pointer-events: auto;
+  }
+}
+/* phones: the search field over the page (SearchBox.tsx) */
+.search-over {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  padding: calc(12px + env(safe-area-inset-top)) 12px 0;
+  background: color-mix(in srgb, var(--color-paper) 96%, transparent);
+  animation: drawer-fade 0.18s ease;
+}
+
+/* Pull to refresh (PullRefresh.tsx) */
+html.own-pull,
+html.own-pull body {
+  overscroll-behavior-y: contain;
+}
+.pull {
+  position: fixed;
+  left: 50%;
+  top: calc(64px + env(safe-area-inset-top));
+  z-index: 890;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 20px;
+  background: var(--color-surface);
+  box-shadow: 0 8px 22px -8px rgb(60 35 0 / 0.45);
   pointer-events: none;
-  transform: translate3d(0, -10px, 0) scale(0.4);
   transition:
-    opacity 0.25s ease,
-    transform 0.35s cubic-bezier(0.2, 1.2, 0.3, 1);
+    transform 0.32s var(--ease-out),
+    opacity 0.2s ease;
 }
-.ring-dock.is-on {
-  opacity: 1;
-  pointer-events: auto;
-  transform: none;
+.pull[data-held='true'] {
+  transition: none; /* follows the finger */
 }
-.ring-dock-spin {
-  animation: ring-dock-turn 14s linear infinite;
+.pull-hands {
+  transform-origin: center;
 }
-@keyframes ring-dock-turn {
-  to {
-    transform: rotate(360deg);
+.pull[data-busy='true'] .pull-hands {
+  animation: pull-shake 0.5s ease-in-out infinite;
+}
+@keyframes pull-shake {
+  0%,
+  100% {
+    transform: translateY(-1px) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(1px) rotate(5deg);
+  }
+}
+.spin-once {
+  animation: spin-once 0.7s var(--ease-out);
+}
+@keyframes spin-once {
+  from {
+    transform: rotate(-360deg);
   }
 }
 
@@ -1306,9 +1382,22 @@ html[data-theme='dark'] .nav-blob > span {
 .like-haha { animation: like-shake 0.7s ease-in-out; }
 .like-wow { animation: like-pop 0.6s ease-out; }
 .like-sad { animation: like-drop 0.8s ease-in-out; }
+.like-angry { animation: like-rage 0.7s ease-in-out; }
+@keyframes like-rage { 15%, 45%, 75% { transform: translateX(-3px) scale(1.4); } 30%, 60% { transform: translateX(3px) scale(1.4); } }
 @keyframes like-rise { from { opacity: 0; transform: translateY(10px) scale(0.6); } }
 @keyframes like-thumb { 30% { transform: scale(1.7) rotate(-22deg) translateY(-4px); } 60% { transform: scale(0.9) rotate(8deg); } }
 @keyframes like-beat { 20% { transform: scale(1.6); } 40% { transform: scale(0.95); } 60% { transform: scale(1.4); } }
 @keyframes like-shake { 20% { transform: rotate(-20deg) scale(1.35); } 40% { transform: rotate(18deg) scale(1.35); } 60% { transform: rotate(-12deg) scale(1.2); } 80% { transform: rotate(8deg); } }
 @keyframes like-pop { 0% { transform: scale(0.3) rotate(-60deg); } 55% { transform: scale(1.7) rotate(12deg); } }
 @keyframes like-drop { 35% { transform: translateY(5px) scale(1.3); } 70% { transform: translateY(-2px); } }
+
+/* the glass search field shows focus itself (it opens, with the caret in it); no square frame inside the round glass */
+.desk-bar input:focus-visible,
+.search-over input:focus-visible {
+  outline: none;
+}
+/* its hint in a readable grey (the kit's own is paler) */
+.desk-bar [data-glass-host] .whitespace-pre,
+.search-over [data-glass-host] .whitespace-pre {
+  color: var(--color-ink-700);
+}

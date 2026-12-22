@@ -21,6 +21,7 @@ import {
   type WorkMode,
 } from '../lib/opportunities'
 import { Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
+import { t } from '../lib/i18n'
 
 export default function PostOpportunity() {
   const navigate = useNavigate()
@@ -62,9 +63,9 @@ export default function PostOpportunity() {
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (title.trim().length < 3) return setError('Please give it a title.')
-    if (room && !(Number(rent) > 0)) return setError('Please enter the monthly rent.')
-    if (room && photos.length === 0) return setError('Add at least one photo of the room, so people can see the place.')
+    if (title.trim().length < 3) return setError(t('Please give it a title.'))
+    if (room && !(Number(rent) > 0)) return setError(t('Please enter the monthly rent.'))
+    if (room && photos.length === 0) return setError(t('Add at least one photo of the room, so people can see the place.'))
     setBusy(true)
     setError('')
     const { data, error } = await supabase
@@ -99,7 +100,7 @@ export default function PostOpportunity() {
         // a room ad without photos must not stay live: remove it and let the person try again
         await supabase.from('listings').delete().eq('id', data.id)
         setBusy(false)
-        return setError(`The photos did not upload, so the ad was not posted. ${errorText(err)}`)
+        return setError(t('The photos did not upload, so the ad was not posted. {v1}', { v1: errorText(err) }))
       }
     }
     setBusy(false)
@@ -108,9 +109,9 @@ export default function PostOpportunity() {
 
   return (
     <div className="page pb-8">
-      <PageHeader title="Post a job or room" subtitle="Free · people apply inside the app" />
+      <PageHeader title={t('Post a job or room')} subtitle={t('Free · people apply inside the app')} />
       <form onSubmit={submit} className="space-y-4 px-4 md:px-6">
-        <div className="grid grid-cols-3 gap-1" role="radiogroup" aria-label="Kind">
+        <div className="grid grid-cols-3 gap-1" role="radiogroup" aria-label={t('Kind')}>
           {KINDS.map((k) => (
             <button
               type="button"
@@ -122,38 +123,38 @@ export default function PostOpportunity() {
                 kind === k.id ? 'bg-ink-900 text-paper' : 'text-ink-700 hover:bg-ink-100'
               }`}
             >
-              {k.id === 'to_let' ? 'Room to let' : k.label.slice(0, -1)}
+              {k.id === 'to_let' ? t('Room to let') : k.label.slice(0, -1)}
             </button>
           ))}
         </div>
 
         <Card className="pc-cols space-y-4 p-4">
           <PostTo value={communityId} onChange={setCommunityId} />
-          <Field label="Title">
+          <Field label={t('Title')}>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               maxLength={80}
-              placeholder={room ? 'Room for a female student' : 'Junior web developer'}
+              placeholder={room ? t('Room for a female student') : t('Junior web developer')}
               className={inputClass}
             />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={room ? 'Who is letting it' : 'Organisation'}>
+            <Field label={room ? t('Who is letting it') : t('Organisation')}>
               <input
                 value={org}
                 onChange={(e) => setOrg(e.target.value)}
                 maxLength={60}
-                placeholder={room ? 'House owner' : 'Your company or team'}
+                placeholder={room ? t('House owner') : t('Your company or team')}
                 className={inputClass}
               />
             </Field>
-            <Field label="Area">
+            <Field label={t('Area')}>
               <input
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
                 maxLength={60}
-                placeholder="Kuril, Dhaka"
+                placeholder={t('Kuril, Dhaka')}
                 className={inputClass}
               />
             </Field>
@@ -161,7 +162,7 @@ export default function PostOpportunity() {
 
           {room ? (
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Rent per month (৳)">
+              <Field label={t('Rent per month (৳)')}>
                 <input
                   value={rent}
                   onChange={(e) => setRent(e.target.value.replace(/\D/g, '').slice(0, 6))}
@@ -170,7 +171,7 @@ export default function PostOpportunity() {
                   className={inputClass}
                 />
               </Field>
-              <Field label="For">
+              <Field label={t('For')}>
                 <select
                   value={forWhom}
                   onChange={(e) => setForWhom(e.target.value as ForWhom)}
@@ -187,7 +188,7 @@ export default function PostOpportunity() {
           ) : (
             <>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Field">
+                <Field label={t('Field')}>
                   <select
                     value={field}
                     onChange={(e) => setField(e.target.value as FieldId)}
@@ -200,7 +201,7 @@ export default function PostOpportunity() {
                     ))}
                   </select>
                 </Field>
-                <Field label="Where">
+                <Field label={t('Where')}>
                   <select
                     value={workMode}
                     onChange={(e) => setWorkMode(e.target.value as WorkMode)}
@@ -215,22 +216,22 @@ export default function PostOpportunity() {
                 </Field>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Paid?">
+                <Field label={t('Paid?')}>
                   <select
                     value={paid ? 'yes' : 'no'}
                     onChange={(e) => setPaid(e.target.value === 'yes')}
                     className={inputClass}
                   >
-                    <option value="yes">Paid</option>
-                    <option value="no">Unpaid</option>
+                    <option value="yes">{t('Paid')}</option>
+                    <option value="no">{t('Unpaid')}</option>
                   </select>
                 </Field>
-                <Field label={paid ? 'Pay' : 'What they get'}>
+                <Field label={paid ? t('Pay') : t('What they get')}>
                   <input
                     value={payLabel}
                     onChange={(e) => setPayLabel(e.target.value)}
                     maxLength={40}
-                    placeholder={paid ? '৳15,000 / month' : 'Certificate'}
+                    placeholder={paid ? t('৳15,000 / month') : t('Certificate')}
                     className={inputClass}
                   />
                 </Field>
@@ -241,15 +242,15 @@ export default function PostOpportunity() {
           {room && (
             <div>
               <p className="mb-1.5 text-sm font-medium text-ink-900">
-                Photos <span className="font-normal text-ink-500">· at least 1 (3 is better), up to {MAX_PHOTOS}</span>
+                {t('Photos')} <span className="font-normal text-ink-500">{t('· at least 1 (3 is better), up to')} {MAX_PHOTOS}</span>
               </p>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                 {previews.map((src, i) => (
                   <div key={src} className="relative aspect-square overflow-hidden rounded-[12px] bg-ink-100">
-                    <img src={src} alt={`Room photo ${i + 1}`} className="size-full object-cover" />
+                    <img src={src} alt={t('Room photo {v1}', { v1: i + 1 })} className="size-full object-cover" />
                     <button
                       type="button"
-                      aria-label={`Remove photo ${i + 1}`}
+                      aria-label={t('Remove photo {v1}', { v1: i + 1 })}
                       onClick={() => setPhotos((list) => list.filter((_, j) => j !== i))}
                       className="absolute top-1 right-1 grid size-7 place-items-center rounded-full bg-ink-950/60 text-white"
                     >
@@ -260,7 +261,7 @@ export default function PostOpportunity() {
                 {photos.length < MAX_PHOTOS && (
                   <label className="hairline grid aspect-square cursor-pointer place-items-center rounded-[12px] border-dashed bg-surface/60 text-ink-500 hover:bg-surface">
                     <span className="grid justify-items-center gap-1 text-xs">
-                      <ImagePlus size={20} strokeWidth={1.6} /> Add
+                      <ImagePlus size={20} strokeWidth={1.6} /> {t('Add')}
                     </span>
                     <input
                       type="file"
@@ -277,23 +278,23 @@ export default function PostOpportunity() {
                 )}
               </div>
               <p className="mt-1.5 text-xs text-ink-500">
-                Show the room, the bathroom and the building. Photos are made smaller before upload and are deleted when the ad is closed or deleted.
+                {t('Show the room, the bathroom and the building. Photos are made smaller before upload and are deleted when the ad is closed or deleted.')}
               </p>
               <label className={`mt-4 flex items-start gap-3 ${hasPhone ? '' : 'opacity-70'}`}>
                 <input type="checkbox" className="mt-1 size-5 shrink-0" checked={showPhone && hasPhone} disabled={!hasPhone} onChange={(e) => setShowPhone(e.target.checked)} />
                 <span className="text-sm text-ink-900">
-                  Let people call me on my profile number
+                  {t('Let people call me on my profile number')}
                   <span className="block text-xs text-ink-500">
                     {hasPhone
-                      ? 'Off by default. Your number is not written in the ad: a signed-in member taps Call and the app gives it to them (20 requests an hour each).'
-                      : <>You have no mobile number saved. <Link to="/settings" className="underline">Add one in Settings</Link> to turn this on.</>}
+                      ? t('Off by default. Your number is not written in the ad: a signed-in member taps Call and the app gives it to them (20 requests an hour each).')
+                      : <>{t('You have no mobile number saved.')} <Link to="/settings" className="underline">{t('Add one in Settings')}</Link> {t('to turn this on.')}</>}
                   </span>
                 </span>
               </label>
             </div>
           )}
 
-          <Field label="Details" hint="What the work or room is like, and who it suits.">
+          <Field label={t('Details')} hint={t('What the work or room is like, and who it suits.')}>
             <textarea
               value={details}
               onChange={(e) => setDetails(e.target.value)}
@@ -303,18 +304,18 @@ export default function PostOpportunity() {
             />
           </Field>
           {!room && (
-            <Field label="Apply by (optional)">
-              <DateBoxes label="Apply by" value={applyBy} onChange={setApplyBy} />
+            <Field label={t('Apply by (optional)')}>
+              <DateBoxes label={t('Apply by')} value={applyBy} onChange={setApplyBy} />
             </Field>
           )}
         </Card>
 
         <p className="px-1 text-xs leading-5 text-ink-500">
-          No fees. Applications, CVs and chats stay between you and the other person. A room ad can offer a Call button only if you tick the box above.
+          {t('No fees. Applications, CVs and chats stay between you and the other person. A room ad can offer a Call button only if you tick the box above.')}
         </p>
         {error && <Notice>{error}</Notice>}
         <Button type="submit" busy={busy} className="w-full">
-          Post it
+          {t('Post it')}
         </Button>
       </form>
     </div>

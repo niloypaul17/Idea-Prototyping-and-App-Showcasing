@@ -4,6 +4,7 @@
 import { useRef, useState, type FocusEvent } from 'react'
 import { joinDate, splitDate } from '../lib/dateParts'
 import { inputClass } from './ui'
+import { t as tr } from '../lib/i18n'
 
 const BOXES = [
   { name: 'Day', hint: 'DD', len: 2, auto: 'bday-day' },
@@ -70,10 +71,10 @@ export function DateBoxes({ value, onChange, label, id, min, max, time, birthday
             type="text"
             inputMode="numeric"
             autoComplete={birthday ? b.auto : 'off'}
-            aria-label={`${label}: ${b.name.toLowerCase()}`}
+            aria-label={`${label}: ${tr(b.name).toLowerCase()}`}
             aria-describedby={describedBy}
             aria-invalid={invalid || low || high || undefined}
-            placeholder={b.hint}
+            placeholder={tr(b.hint)}
             value={parts[i]}
             onChange={(e) => type(i, e.target.value)}
             onKeyDown={(e) => e.key === 'Backspace' && !parts[i] && i > 0 && (e.preventDefault(), boxes.current[i - 1]?.focus())}
@@ -82,9 +83,9 @@ export function DateBoxes({ value, onChange, label, id, min, max, time, birthday
         ))}
       </div>
       {time && (
-        <input type="time" aria-label={`${label}: time`} value={clock} onChange={(e) => (setClock(e.target.value), send(parts, e.target.value))} className={`${className} mt-2`} />
+        <input type="time" aria-label={tr('{label}: time', { label })} value={clock} onChange={(e) => (setClock(e.target.value), send(parts, e.target.value))} className={`${className} mt-2`} />
       )}
-      {(low || high) && <p role="alert" className="mt-1 text-xs text-urgent">{low ? `Choose ${splitDate(min!).join('/')} or later.` : `Choose ${splitDate(max!).join('/')} or earlier.`}</p>}
+      {(low || high) && <p role="alert" className="mt-1 text-xs text-urgent">{low ? tr('Choose {v1} or later.', { v1: splitDate(min!).join('/') }) : tr('Choose {v1} or earlier.', { v1: splitDate(max!).join('/') })}</p>}
     </div>
   )
 }

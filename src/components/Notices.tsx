@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { timeAgo } from '../lib/format'
 import { Card } from './ui'
+import { t } from '../lib/i18n'
 
 const CLOSED_KEY = 'haatmilao.closed-notices'
 const closedIds = (): string[] => {
@@ -73,7 +74,7 @@ export function Notices() {
             </span>
             <div className="min-w-0 flex-1 py-0.5">
               <p className="text-xs text-ink-500">
-                {n.from === 'app' ? 'From Haatmilao' : `${circle?.name ?? 'Your community'} admins`} ·{' '}
+                {n.from === 'app' ? t('From Haatmilao') : t('{v1} admins', { v1: circle?.name ?? 'Your community' })} ·{' '}
                 {timeAgo(n.created_at)}
               </p>
               <p className="text-[15px] leading-6 text-ink-950">{n.body}</p>
@@ -81,7 +82,7 @@ export function Notices() {
             <button
               onClick={() => close(n.id)}
               className="flex size-9 shrink-0 items-center justify-center rounded-[10px] text-ink-500 transition-colors hover:bg-ink-100"
-              aria-label="Close"
+              aria-label={t('Close')}
             >
               <X size={16} strokeWidth={1.75} />
             </button>

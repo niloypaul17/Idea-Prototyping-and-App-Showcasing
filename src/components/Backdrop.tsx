@@ -1,5 +1,5 @@
-// Moving background behind the welcome and sign-in pages: Dhaka-commute objects (QR squares, map pins,
-// rickshaw wheels, bus tickets, route dots, the logo) in three depth layers.
+// Moving background behind the app: shapes from rickshaw painting (marigolds, wheels, kites, peacock feathers), shaded so
+// they look solid (owner, 23 Dec: colour and 3D shapes instead of a plain white page), in three depth layers.
 // - First load: the objects fly in.
 // - Then they drift and bob slowly on their own, and tilting the phone (or moving the mouse) shifts them;
 //   near layers move more than far ones, which gives depth.
@@ -7,28 +7,23 @@
 // - `live={false}` draws the same objects standing still (used behind the app's own screens).
 // The loop writes transforms straight to the three layers, so React never re-renders.
 import { useEffect, useRef } from 'react'
-import { LOGO_PATHS, LOGO_VIEWBOX } from './Logo'
+import { petals } from './PetalBadge'
 import './welcome.css'
 
-type Kind = 'qr' | 'pin' | 'wheel' | 'ticket' | 'route' | 'link'
+type Kind = 'marigold' | 'wheel' | 'kite' | 'feather'
 type Obj = { kind: Kind; x: number; y: number; size: number; rot: number; layer: 0 | 1 | 2 }
 
 // x / y in % of the screen; layer 0 = far, 2 = near
 const OBJECTS: Obj[] = [
-  { kind: 'qr', x: 14, y: 12, size: 56, rot: -12, layer: 1 },
-  { kind: 'pin', x: 86, y: 9, size: 40, rot: 8, layer: 2 },
-  { kind: 'wheel', x: 92, y: 36, size: 84, rot: 0, layer: 0 },
-  { kind: 'ticket', x: 6, y: 42, size: 70, rot: 18, layer: 2 },
-  { kind: 'route', x: 50, y: 22, size: 130, rot: -6, layer: 0 },
-  { kind: 'link', x: 78, y: 60, size: 52, rot: 14, layer: 1 },
-  { kind: 'pin', x: 22, y: 70, size: 34, rot: -10, layer: 0 },
-  { kind: 'qr', x: 90, y: 84, size: 46, rot: 20, layer: 2 },
-  { kind: 'wheel', x: 10, y: 92, size: 64, rot: 0, layer: 1 },
-  { kind: 'ticket', x: 58, y: 94, size: 60, rot: -14, layer: 0 },
-  { kind: 'route', x: 36, y: 52, size: 110, rot: 160, layer: 1 },
-  { kind: 'link', x: 30, y: 30, size: 30, rot: -20, layer: 0 },
-  { kind: 'pin', x: 66, y: 44, size: 28, rot: 4, layer: 0 },
-  { kind: 'qr', x: 48, y: 76, size: 34, rot: 8, layer: 1 },
+  { kind: 'marigold', x: 6, y: 13, size: 96, rot: -12, layer: 1 },
+  { kind: 'kite', x: 90, y: 14, size: 92, rot: 16, layer: 1 },
+  { kind: 'wheel', x: 97, y: 47, size: 128, rot: 0, layer: 0 },
+  { kind: 'feather', x: 4, y: 50, size: 120, rot: 24, layer: 1 },
+  { kind: 'marigold', x: 70, y: 30, size: 40, rot: 10, layer: 0 },
+  { kind: 'kite', x: 26, y: 33, size: 46, rot: -20, layer: 0 },
+  { kind: 'marigold', x: 93, y: 80, size: 88, rot: 20, layer: 2 },
+  { kind: 'wheel', x: 8, y: 92, size: 104, rot: 0, layer: 1 },
+  { kind: 'feather', x: 64, y: 94, size: 92, rot: -58, layer: 0 },
 ]
 // shooting stars: start x %, y %, seconds per round (the star shows for the first part of it), delay
 const SHOOTING = [
@@ -43,136 +38,92 @@ const LAYER_STYLE = [{ opacity: 0.55 }, { opacity: 0.8 }, { opacity: 1 }]
 const SHIFT = 30 // px a near object moves at full tilt
 const DRIFT = 22 // px of slow drift over time (halved if the computer asks for less motion)
 
-const glassFill = 'var(--bd-fill)' // frosted fill; darker in dark mode (index.css)
-const edge = 'color-mix(in srgb, var(--color-accent-strong) 35%, transparent)'
+const MARIGOLD = [petals(16, 38), petals(14, 29), petals(11, 20), petals(8, 11)]
+const around = (n: number) => Array.from({ length: n }, (_, i) => (i / n) * 360)
+
+// light falls from the top left on every shape
+function Shades() {
+  return (
+    <svg width="0" height="0" className="absolute">
+      <defs>
+        <radialGradient id="bd-petal" cx="0.34" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#ffd766" />
+          <stop offset="0.55" stopColor="#f5a01d" />
+          <stop offset="1" stopColor="#c9600c" />
+        </radialGradient>
+        <linearGradient id="bd-rim" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ff8a68" />
+          <stop offset="0.5" stopColor="#d63c28" />
+          <stop offset="1" stopColor="#8e1f14" />
+        </linearGradient>
+        <linearGradient id="bd-metal" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffe39a" />
+          <stop offset="1" stopColor="#c07a12" />
+        </linearGradient>
+        <linearGradient id="bd-leaf" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#5fc37c" />
+          <stop offset="1" stopColor="#1c6b3a" />
+        </linearGradient>
+        <radialGradient id="bd-eye" cx="0.38" cy="0.32" r="0.8">
+          <stop offset="0" stopColor="#43c9bb" />
+          <stop offset="1" stopColor="#07635d" />
+        </radialGradient>
+      </defs>
+    </svg>
+  )
+}
 
 function Shape({ kind, size }: { kind: Kind; size: number }) {
   const common = { width: size, height: size, 'aria-hidden': true } as const
   switch (kind) {
-    case 'qr':
+    case 'marigold':
       return (
-        <svg viewBox="0 0 48 48" {...common}>
-          <rect
-            x="1"
-            y="1"
-            width="46"
-            height="46"
-            rx="11"
-            style={{ fill: glassFill }}
-            stroke={edge}
-          />
-          {[
-            [9, 9],
-            [27, 9],
-            [9, 27],
-          ].map(([x, y]) => (
-            <rect
-              key={`${x}${y}`}
-              x={x}
-              y={y}
-              width="12"
-              height="12"
-              rx="3.5"
-              fill="none"
-              stroke="var(--color-accent)"
-              strokeOpacity="0.5"
-              strokeWidth="2.5"
-            />
+        <svg viewBox="-48 -48 96 96" {...common}>
+          {MARIGOLD.map((d, i) => (
+            <path key={i} d={d} transform={`rotate(${i * 14})`} fill="url(#bd-petal)" stroke="#b9540a" strokeOpacity="0.35" />
           ))}
-          <rect
-            x="29"
-            y="29"
-            width="8"
-            height="8"
-            rx="2"
-            fill="var(--color-accent)"
-            fillOpacity="0.45"
-          />
-        </svg>
-      )
-    case 'pin':
-      return (
-        <svg viewBox="0 0 40 48" {...common}>
-          <path
-            d="M20 46s16-14.5 16-26A16 16 0 0 0 4 20c0 11.5 16 26 16 26Z"
-            style={{ fill: glassFill }}
-            stroke={edge}
-          />
-          <circle cx="20" cy="20" r="6" fill="var(--color-accent)" fillOpacity="0.5" />
+          <circle r="7" fill="#c9600c" />
+          <circle cx="-2" cy="-2" r="3" fill="#ffc04a" />
         </svg>
       )
     case 'wheel':
       return (
-        <svg viewBox="0 0 80 80" {...common}>
-          <circle
-            cx="40"
-            cy="40"
-            r="37"
-            style={{ fill: glassFill }}
-            stroke="rgb(176 120 32 / 0.4)"
-            strokeWidth="3"
-          />
-          <circle cx="40" cy="40" r="6" fill="rgb(176 120 32 / 0.45)" />
-          {Array.from({ length: 8 }, (_, i) => {
-            const a = (i * Math.PI) / 4
-            return (
-              <line
-                key={i}
-                x1="40"
-                y1="40"
-                x2={40 + 33 * Math.cos(a)}
-                y2={40 + 33 * Math.sin(a)}
-                stroke="rgb(176 120 32 / 0.3)"
-                strokeWidth="1.5"
-              />
-            )
-          })}
+        <svg viewBox="-50 -50 100 100" {...common}>
+          {around(12).map((a) => (
+            <line key={a} y1="-8" y2="-37" transform={`rotate(${a})`} stroke="url(#bd-metal)" strokeWidth="2.4" strokeLinecap="round" />
+          ))}
+          <circle r="42" fill="none" stroke="url(#bd-rim)" strokeWidth="9" />
+          <circle r="36.5" fill="none" stroke="url(#bd-metal)" strokeWidth="2" />
+          {around(12).map((a) => (
+            <circle key={a} cy="-42" r="1.8" fill="#ffe39a" transform={`rotate(${a + 15})`} />
+          ))}
+          <circle r="10" fill="url(#bd-eye)" />
+          <circle cx="-2.5" cy="-2.5" r="3.5" fill="#fff" fillOpacity="0.45" />
         </svg>
       )
-    case 'ticket':
+    case 'kite':
       return (
-        <svg viewBox="0 0 70 40" width={size} height={size * 0.57} aria-hidden>
-          <path
-            d="M6 2h58a4 4 0 0 1 4 4v9a5 5 0 0 0 0 10v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v-9a5 5 0 0 0 0-10V6a4 4 0 0 1 4-4Z"
-            style={{ fill: glassFill }}
-            stroke="rgb(176 120 32 / 0.4)"
-          />
-          <line
-            x1="48"
-            y1="6"
-            x2="48"
-            y2="34"
-            stroke="rgb(176 120 32 / 0.35)"
-            strokeDasharray="3 3"
-          />
-          <rect x="10" y="12" width="28" height="4" rx="2" fill="rgb(176 120 32 / 0.3)" />
-          <rect x="10" y="22" width="18" height="4" rx="2" fill="rgb(176 120 32 / 0.22)" />
+        <svg viewBox="0 0 80 110" width={size} height={size * 1.375} aria-hidden>
+          <path d="M40 74C52 84 28 92 42 106" fill="none" stroke="#d63c28" strokeWidth="2" strokeLinecap="round" />
+          <path d="M34 88l10-5-1 9zM36 101l11-3-3 8z" fill="#f5a623" />
+          {/* four faces, each catching the light its own way */}
+          <path d="M40 3V34H6Z" fill="#f0634b" />
+          <path d="M40 3V34H74Z" fill="#d63c28" />
+          <path d="M6 34H40V75Z" fill="#1d9a8f" />
+          <path d="M74 34H40V75Z" fill="#0a625c" />
+          <circle cx="40" cy="34" r="9" fill="url(#bd-petal)" />
+          <path d="M40 3V75M6 34H74" stroke="#fff3dc" strokeOpacity="0.7" strokeWidth="1.2" />
         </svg>
       )
-    case 'route':
+    case 'feather':
       return (
-        <svg viewBox="0 0 130 60" width={size} height={size * 0.46} aria-hidden>
-          <path
-            d="M6 52 C 40 50, 46 12, 80 14 S 118 8, 124 6"
-            fill="none"
-            stroke="var(--color-accent)"
-            strokeOpacity="0.45"
-            strokeWidth="2.5"
-            strokeDasharray="5 6"
-            strokeLinecap="round"
-          />
-          <circle cx="124" cy="6" r="4" fill="var(--color-accent)" fillOpacity="0.55" />
-          <circle cx="6" cy="52" r="4" style={{ fill: glassFill }} stroke={edge} strokeWidth="2" />
-        </svg>
-      )
-    case 'link':
-      return (
-        <svg viewBox={LOGO_VIEWBOX} {...common}>
-          <g fill="var(--color-accent)" fillOpacity="0.32">
-            {LOGO_PATHS.map((d) => (
-              <path key={d} d={d} />
-            ))}
-          </g>
+        <svg viewBox="0 0 70 120" width={size * 0.58} height={size} aria-hidden>
+          <path d="M35 60C36 84 33 102 26 118" fill="none" stroke="#1c6b3a" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M35 2C62 22 68 52 35 84C2 52 8 22 35 2Z" fill="url(#bd-leaf)" />
+          <path d="M35 17C53 30 57 50 35 71C13 50 17 30 35 17Z" fill="url(#bd-petal)" />
+          <path d="M35 28C48 37 50 50 35 63C20 50 22 37 35 28Z" fill="url(#bd-eye)" />
+          <path d="M35 38C42 43 43 50 35 56C27 50 28 43 35 38Z" fill="#14275c" />
+          <ellipse cx="29" cy="37" rx="4" ry="2.4" transform="rotate(-38 29 37)" fill="#fff" fillOpacity="0.5" />
         </svg>
       )
   }
@@ -247,6 +198,7 @@ export function Backdrop({ live = true }: { live?: boolean }) {
 
   return (
     <div className="backdrop" data-live={live} aria-hidden>
+      <Shades />
       {/* dark mode only (welcome.css): a few shooting stars crossing the night sky */}
       {SHOOTING.map(([x, y, seconds, delay]) => (
         <i key={x} className="bd-shoot" style={{ left: `${x}%`, top: `${y}%`, animationDuration: `${seconds}s`, animationDelay: `${delay}s` }} />
@@ -267,8 +219,8 @@ export function Backdrop({ live = true }: { live?: boolean }) {
           }
         >
           {OBJECTS.map((o, i) =>
-            // inside the app, calmer (owner, 6 Dec): the near layer and the big route lines are left out
-            o.layer === layer && (live || (o.layer < 2 && o.kind !== 'route')) ? (
+            // inside the app, calmer (owner, 6 Dec): the near layer is left out
+            o.layer === layer && (live || o.layer < 2) ? (
               <div
                 key={i}
                 className="bd-obj"

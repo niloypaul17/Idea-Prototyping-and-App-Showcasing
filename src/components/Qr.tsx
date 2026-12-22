@@ -3,6 +3,7 @@ import QRCode from 'qrcode'
 import jsQR from 'jsqr'
 import { Camera } from 'lucide-react'
 import { Button, inputClass } from './ui'
+import { t as tr } from '../lib/i18n'
 
 // QR payload format: haatmilao:<post id>:<6-digit code>
 export const handshakePayload = (postId: string, code: string) => `haatmilao:${postId}:${code}`
@@ -25,12 +26,12 @@ export function QrShow({ payload, code }: { payload: string; code: string }) {
   return (
     <div className="glass-strong mx-auto w-full max-w-[300px] rounded-[20px] p-4 text-center">
       {src ? (
-        <img src={src} alt="Handshake QR code" className="mx-auto aspect-square w-full rounded-[12px]" />
+        <img src={src} alt={tr('Handshake QR code')} className="mx-auto aspect-square w-full rounded-[12px]" />
       ) : (
         <div className="aspect-square w-full animate-pulse rounded-[12px] bg-ink-100" />
       )}
       <div className="mt-4 border-t border-dashed border-ink-300 pt-3">
-        <p className="text-xs text-ink-500">Or type this code</p>
+        <p className="text-xs text-ink-500">{tr('Or type this code')}</p>
         <p className="mt-1 font-mono text-[28px] font-medium tracking-[0.2em] tabular-nums text-ink-950">
           {code}
         </p>
@@ -93,7 +94,7 @@ export function QrScan({
         }
       })
       .catch(() => {
-        setError('Camera is not available. Type the code instead.')
+        setError(tr('Camera is not available. Type the code instead.'))
         setScanning(false)
       })
 
@@ -113,12 +114,12 @@ export function QrScan({
       ) : (
         <Button kind="primary" className="w-full" onClick={() => setScanning(true)} busy={busy}>
           <Camera size={18} strokeWidth={1.5} />
-          Scan the helper's code
+          {tr('Scan the helper\'s code')}
         </Button>
       )}
       {scanning && (
         <Button kind="secondary" className="w-full" onClick={() => setScanning(false)}>
-          Stop camera
+          {tr('Stop camera')}
         </Button>
       )}
       {error && <p className="text-sm text-caution">{error}</p>}
@@ -133,13 +134,13 @@ export function QrScan({
           className={`${inputClass} font-mono tracking-[0.2em]`}
           inputMode="numeric"
           maxLength={6}
-          placeholder="6-digit code"
-          aria-label="Handshake code"
+          placeholder={tr('6-digit code')}
+          aria-label={tr('Handshake code')}
           value={typed}
           onChange={(e) => setTyped(e.target.value.replace(/\D/g, ''))}
         />
         <Button kind="secondary" type="submit" disabled={typed.length !== 6 || busy}>
-          Confirm
+          {tr('Confirm')}
         </Button>
       </form>
     </div>

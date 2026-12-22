@@ -12,6 +12,7 @@ import { distanceM } from '../lib/geo'
 import { PostCard } from '../components/PostCard'
 import { Card, Notice, PageHeader, Spinner } from '../components/ui'
 import type { Post } from '../types'
+import { t } from '../lib/i18n'
 
 const RADII = [500, 1000, 2000, 5000] // metres
 const radiusLabel = (m: number) => (m < 1000 ? `${m} m` : `${m / 1000} km`)
@@ -59,7 +60,7 @@ export default function Scan() {
 
   return (
     <div className="page-wide md:pt-4">
-      <PageHeader title="Quick scan" subtitle="Help or get help right where you are" />
+      <PageHeader title={t('Quick scan')} subtitle={t('Help or get help right where you are')} />
       <div className="rise-in space-y-4 px-4 pb-8">
         {/* how far to look */}
         <div className="grid grid-cols-4 gap-1 rounded-[12px] bg-ink-100/70 p-1" role="radiogroup">
@@ -81,8 +82,7 @@ export default function Scan() {
         {!position ? (
           locError ? (
             <Notice>
-              {locError}. Quick scan needs your location: allow it for this site in your browser,
-              then come back.
+              {locError}{t('. Quick scan needs your location: allow it for this site in your browser, then come back.')}
             </Notice>
           ) : (
             <Card className="flex items-center gap-3 p-4 text-sm text-ink-500">
@@ -91,18 +91,18 @@ export default function Scan() {
                 strokeWidth={1.6}
                 className="animate-pulse text-accent-strong"
               />
-              Finding where you are…
+              {t('Finding where you are…')}
             </Card>
           )
         ) : posts === null ? (
-          <Spinner label="Scanning nearby" />
+          <Spinner label={t('Scanning nearby')} />
         ) : (
           <>
             {error && <Notice>{error}</Notice>}
             <p className="px-1 text-[13px] text-ink-500">
               {rows.length === 0
-                ? `Nothing open within ${radiusLabel(radius)}.`
-                : `${rows.length} open within ${radiusLabel(radius)}, nearest first (urgent on top).`}
+                ? t('Nothing open within {v1}.', { v1: radiusLabel(radius) })
+                : t('{length} open within {v2}, nearest first (urgent on top).', { length: rows.length, v2: radiusLabel(radius) })}
             </p>
             <div className="space-y-2.5">
               {rows.map(({ post, distance }) => (
@@ -119,14 +119,14 @@ export default function Scan() {
 
         <Card className="flex items-center gap-3 p-4">
           <div className="min-w-0 flex-1">
-            <p className="text-[15px] font-medium text-ink-950">Need help here?</p>
+            <p className="text-[15px] font-medium text-ink-950">{t('Need help here?')}</p>
             <p className="text-xs leading-5 text-ink-500">
-              Ask, and switch on “Also show to people nearby” so anyone close can help.
+              {t('Ask, and switch on “Also show to people nearby” so anyone close can help.')}
             </p>
           </div>
           <Link to="/new" className="btn-primary h-10 shrink-0 px-4 text-sm">
             <Plus size={16} strokeWidth={1.75} />
-            Ask
+            {t('Ask')}
           </Link>
         </Card>
       </div>

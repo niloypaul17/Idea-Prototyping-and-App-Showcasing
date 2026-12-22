@@ -10,7 +10,9 @@ import { Avatar } from '../ui'
 import { ReportButton } from '../ReportSheet'
 import { Comments } from './Comments'
 import { Linked, PostExtras } from './PostExtras'
+import { ReactionFace } from './ReactionFace'
 import { filterCss } from '../../lib/extras'
+import { num, t } from '../../lib/i18n'
 
 export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me: string; onGone: (id: string) => void; open?: boolean }) {
   const [row, setRow] = useState(post)
@@ -66,7 +68,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
     }
   }
   async function del() {
-    if (!window.confirm('Delete this post?')) return
+    if (!window.confirm(t('Delete this post?'))) return
     try {
       await removePost(row.id)
       onGone(row.id)
@@ -79,7 +81,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
     const r = await scan(row.id)
     setRechecking(false)
     if (r.status !== 'pending') setRow({ ...row, status: r.status, reject_reason: r.reason })
-    else setError('Still checking. Try again in a minute.')
+    else setError(t('Still checking. Try again in a minute.'))
   }
 
   const total = Object.values(row.reactions).reduce((a, b) => a + b, 0)
@@ -87,7 +89,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
   const topKinds = REACTIONS.filter((r) => (row.reactions[r.kind] ?? 0) > 0).sort((a, b) => (row.reactions[b.kind] ?? 0) - (row.reactions[a.kind] ?? 0)).slice(0, 3)
 
   return (
-    <article className="glass-strong rounded-2xl p-3.5" aria-label={`Post by ${row.author_name}`}>
+    <article className="glass-strong rounded-2xl p-3.5" aria-label={t('Post by {author_name}', { author_name: row.author_name })}>
       <header className="flex items-start gap-2.5">
         <Avatar name={row.author_name} photo={row.author_avatar} size={40} />
         <div className="min-w-0 flex-1">
@@ -97,28 +99,28 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
             {audience && (
               <>
                 <span aria-hidden>·</span>
-                <audience.icon size={12} aria-hidden /> <span>{audience.label}</span>
+                <audience.icon size={12} aria-hidden /> <span>{t(audience.label)}</span>
               </>
             )}
             {row.extras?.checked && (
               <>
                 <span aria-hidden>·</span>
                 <span className="flex items-center gap-1 text-accent-strong">
-                  <BadgeCheck size={12} aria-hidden /> AI checked
+                  <BadgeCheck size={12} aria-hidden /> {t('AI checked')}
                 </span>
               </>
             )}
           </p>
         </div>
         <div className="relative">
-          <button type="button" aria-label="More for this post" aria-expanded={menu} onClick={() => setMenu((m) => !m)} className="grid size-10 place-items-center rounded-[10px] text-ink-700 hover:bg-ink-100">
+          <button type="button" aria-label={t('More for this post')} aria-expanded={menu} onClick={() => setMenu((m) => !m)} className="grid size-10 place-items-center rounded-[10px] text-ink-700 hover:bg-ink-100">
             <MoreHorizontal size={20} aria-hidden />
           </button>
           {menu && (
             <div className="glass-strong absolute right-0 top-full z-10 mt-1 w-44 rounded-[12px] p-1">
               {mine ? (
                 <button type="button" onClick={() => void del()} className="flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 text-left text-[15px] text-urgent">
-                  <Trash2 size={16} aria-hidden /> Delete post
+                  <Trash2 size={16} aria-hidden /> {t('Delete post')}
                 </button>
               ) : (
                 <div className="px-1 py-1">
@@ -134,14 +136,14 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
         <div role="status" className="mt-2.5 rounded-[12px] border border-ink-300 bg-surface/70 px-3 py-2 text-sm text-ink-900">
           {row.status === 'pending' && (
             <span className="flex items-center justify-between gap-2">
-              <span>Haatmilao AI is checking this post. Only you can see it until it is checked.</span>
-              <button type="button" onClick={() => void recheck()} disabled={rechecking} aria-label="Check again" className="grid size-9 shrink-0 place-items-center rounded-[10px] hover:bg-ink-100">
+              <span>{t('Haatmilao AI is checking this post. Only you can see it until it is checked.')}</span>
+              <button type="button" onClick={() => void recheck()} disabled={rechecking} aria-label={t('Check again')} className="grid size-9 shrink-0 place-items-center rounded-[10px] hover:bg-ink-100">
                 <RotateCw size={16} className={rechecking ? 'animate-spin' : ''} aria-hidden />
               </button>
             </span>
           )}
-          {row.status === 'rejected' && <span className="text-urgent">Not shown. {row.reject_reason}</span>}
-          {row.status === 'hidden' && <span>Hidden after reports. An admin will look at it.</span>}
+          {row.status === 'rejected' && <span className="text-urgent">{t('Not shown.')} {row.reject_reason}</span>}
+          {row.status === 'hidden' && <span>{t('Hidden after reports. An admin will look at it.')}</span>}
         </div>
       )}
 
@@ -159,9 +161,9 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
             !urls[m.path] ? (
               <div key={m.path} className="skeleton aspect-[4/3] w-full" aria-hidden />
             ) : m.kind === 'video' ? (
-              <video key={m.path} src={urls[m.path]} controls playsInline preload="metadata" className="max-h-[420px] w-full rounded-[10px] bg-black object-contain" aria-label="Video in the post" style={{ filter: filterCss(row.extras?.filter) }} />
+              <video key={m.path} src={urls[m.path]} controls playsInline preload="metadata" className="max-h-[420px] w-full rounded-[10px] bg-black object-contain" aria-label={t('Video in the post')} style={{ filter: filterCss(row.extras?.filter) }} />
             ) : (
-              <img key={m.path} src={urls[m.path]} alt="Photo in the post" loading="lazy" className="max-h-[420px] w-full rounded-[10px] object-cover" style={{ filter: filterCss(row.extras?.filter) }} />
+              <img key={m.path} src={urls[m.path]} alt={t('Photo in the post')} loading="lazy" className="max-h-[420px] w-full rounded-[10px] object-cover" style={{ filter: filterCss(row.extras?.filter) }} />
             ),
           )}
         </div>
@@ -172,10 +174,10 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
           {(total > 0 || row.comment_count > 0) && (
             <p className="mt-2.5 flex items-center justify-between text-[13px] text-ink-700">
               <span className="flex items-center gap-1.5">
-                {topKinds.map((r) => <r.icon key={r.kind} size={14} className="text-accent-strong" aria-label={r.label} />)}
-                {total > 0 && <span>{total}</span>}
+                <span className="flex -space-x-1">{topKinds.map((r) => <ReactionFace key={r.kind} kind={r.kind} size={20} label={t(r.label)} />)}</span>
+                {total > 0 && <span className="text-[14px]">{num(total)}</span>}
               </span>
-              {row.comment_count > 0 && <button type="button" onClick={() => setComments(true)} className="min-h-8 hover:underline">{row.comment_count} comment{row.comment_count === 1 ? '' : 's'}</button>}
+              {row.comment_count > 0 && <button type="button" onClick={() => setComments(true)} className="min-h-8 text-[14px] hover:underline">{row.comment_count === 1 ? t('1 comment') : t('{n} comments', { n: row.comment_count })}</button>}
             </p>
           )}
           <div className="relative mt-2 grid grid-cols-3 gap-1.5 border-t border-ink-300/50 pt-2">
@@ -191,30 +193,30 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
                 className={`flex h-11 w-full items-center justify-center gap-1.5 rounded-[10px] pr-5 text-sm font-medium hover:bg-ink-100 ${row.my_reaction ? 'text-accent-strong' : 'text-ink-700'}`}
               >
                 <span key={pop} className={`like-icon ${pop ? `like-${pop}` : ''}`} aria-hidden>
-                  {mineReaction ? <mineReaction.icon size={18} /> : <ThumbsUp size={18} />}
+                  {mineReaction ? <ReactionFace kind={mineReaction.kind} size={22} /> : <ThumbsUp size={19} />}
                 </span>
-                {mineReaction?.label ?? 'Like'}
+                {t(mineReaction?.label ?? 'Like')}
               </button>
-              <button type="button" aria-label="Choose a reaction" aria-expanded={picker} onClick={() => setPicker((p) => !p)} className="absolute right-0 top-1 grid h-9 w-6 place-items-center rounded-[8px] text-xs text-ink-500">
+              <button type="button" aria-label={t('Choose a reaction')} aria-expanded={picker} onClick={() => setPicker((p) => !p)} className="absolute right-0 top-1 grid h-9 w-6 place-items-center rounded-[8px] text-xs text-ink-500">
                 <ChevronDown size={14} aria-hidden />
               </button>
               {picker && (
-                <div role="group" aria-label="Reactions" style={{ background: 'var(--color-surface)' }} className="glass-strong absolute bottom-full left-0 z-10 mb-1 flex gap-0.5 rounded-[14px] p-1.5">
+                <div role="group" aria-label={t('Reactions')} style={{ background: 'var(--color-surface)' }} className="glass-strong absolute bottom-full left-0 z-10 mb-1 flex rounded-[18px] p-1.5">
                   {REACTIONS.map((r, i) => (
-                    <button key={r.kind} type="button" aria-pressed={row.my_reaction === r.kind} onClick={() => void pick(r.kind)} style={{ animationDelay: `${i * 35}ms` }} className={`like-choice flex h-14 w-12 flex-col items-center justify-center gap-1 rounded-[10px] text-[11px] font-medium hover:bg-ink-100 ${row.my_reaction === r.kind ? 'bg-accent-tint text-accent-strong' : 'text-ink-900'}`}>
-                      <r.icon size={20} aria-hidden />
-                      {r.label}
+                    <button key={r.kind} type="button" aria-pressed={row.my_reaction === r.kind} onClick={() => void pick(r.kind)} style={{ animationDelay: `${i * 35}ms` }} className={`like-choice flex h-[60px] w-[clamp(41px,11.6vw,54px)] flex-col items-center justify-center gap-1 rounded-[12px] text-[12px] font-medium hover:bg-ink-100 ${row.my_reaction === r.kind ? 'bg-accent-tint text-accent-strong' : 'text-ink-900'}`}>
+                      <ReactionFace kind={r.kind} size={30} />
+                      {t(r.label)}
                     </button>
                   ))}
                 </div>
               )}
             </div>
             <button type="button" aria-expanded={comments} onClick={() => setComments((c) => !c)} className="flex h-11 items-center justify-center gap-1.5 rounded-[10px] text-sm font-medium text-ink-700 hover:bg-ink-100">
-              <MessageCircle size={18} aria-hidden /> Comment
+              <MessageCircle size={18} aria-hidden /> {t('Comment')}
             </button>
             {row.audience !== 'private' && (
               <button type="button" onClick={() => void share()} className="flex h-11 items-center justify-center gap-1.5 rounded-[10px] text-sm font-medium text-ink-700 hover:bg-ink-100">
-                <Share2 size={18} aria-hidden /> {copied ? 'Link copied' : 'Share'}
+                <Share2 size={18} aria-hidden /> {copied ? t('Link copied') : t('Share')}
               </button>
             )}
           </div>

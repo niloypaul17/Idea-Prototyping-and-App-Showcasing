@@ -4,6 +4,7 @@ import { formatDistance } from '../lib/geo'
 import { timeAgo } from '../lib/format'
 import type { Post } from '../types'
 import { RouteLine } from './RouteLine'
+import { t } from '../lib/i18n'
 
 // One request in a list. Shows category, title, place, credits and, when known,
 // how far it is or how soon it lies on the viewer's way.
@@ -33,9 +34,9 @@ export function PostCard({
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2 text-xs text-ink-500">
-          <span className="truncate">{cat.label}</span>
-          {post.type === 'offer' && <span className="text-accent-strong">Offer</span>}
-          {urgent && <span className="text-urgent">Urgent</span>}
+          <span className="truncate">{t(cat.label)}</span>
+          {post.type === 'offer' && <span className="text-accent-strong">{t('Offer')}</span>}
+          {urgent && <span className="text-urgent">{t('Urgent')}</span>}
           {tag && <span className="truncate text-accent-strong">{tag}</span>}
         </span>
         <span className="mt-0.5 block text-[15px] font-medium leading-5 text-ink-950">
@@ -43,7 +44,7 @@ export function PostCard({
         </span>
         <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-500">
           {onTheWay ? (
-            <RouteLine minutes={onTheWay.eta} label="on your way" />
+            <RouteLine minutes={onTheWay.eta} label={t('on your way')} />
           ) : (
             <>
               {post.place_label && <span className="truncate">{post.place_label}</span>}
@@ -60,7 +61,7 @@ export function PostCard({
           +{post.credits}
         </span>
         <span className="block text-[12px] text-ink-500">
-          Shabash points
+          {t('Shabash points')}
         </span>
       </span>
     </Link>

@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { ChevronRight, Package } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { clock } from '../lib/format'
+import { t } from '../lib/i18n'
 
 type MyHop = {
   hop_id: string
@@ -36,8 +37,8 @@ export function MyRelays() {
 
   if (hops.length === 0) return null
   return (
-    <section className="px-4 pb-3" aria-label="Relays for you">
-      <h2 className="mb-2 text-[13px] font-medium text-ink-500">Relays for you</h2>
+    <section className="px-4 pb-3" aria-label={t('Relays for you')}>
+      <h2 className="mb-2 text-[13px] font-medium text-ink-500">{t('Relays for you')}</h2>
       <ul className="space-y-2">
         {hops.map((h) => (
           <li key={h.hop_id}>
@@ -53,11 +54,11 @@ export function MyRelays() {
                   {h.title}
                 </span>
                 <span className="block truncate text-xs text-ink-500">
-                  Hop {h.hop_no} of {h.hops} · {h.pickup_label} → {h.drop_label} ·{' '}
+                  {t('Hop')} {h.hop_no} {t('of')} {h.hops} · {h.pickup_label} → {h.drop_label} ·{' '}
                   {clock(h.pickup_at)}
                 </span>
                 <span className="mt-0.5 block text-xs font-medium text-accent-strong">
-                  {STATUS[h.status]} · {h.credits} Shabash points
+                  {STATUS[h.status]} · {h.credits} {t('Shabash points')}
                 </span>
               </span>
               <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />

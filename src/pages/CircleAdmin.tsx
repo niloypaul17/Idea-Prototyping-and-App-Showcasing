@@ -20,6 +20,7 @@ import {
   Tabs,
   type AdminReport,
 } from '../components/adminParts'
+import { t } from '../lib/i18n'
 
 type Tab = 'reports' | 'members' | 'announce'
 
@@ -58,21 +59,21 @@ export default function CircleAdmin() {
   return (
     <div className="page-wide pb-8 md:pt-4">
       <AdminHeader
-        title={name ? `Manage ${name}` : 'Manage community'}
-        subtitle="You keep this community safe and useful"
+        title={name ? t('Manage {name}', { name }) : t('Manage community')}
+        subtitle={t('You keep this community safe and useful')}
       />
       <div className="rise-in space-y-4 px-4">
         {stats ? (
           <>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              <NumberTile value={stats.members} label="Members" />
-              <NumberTile value={stats.helps_week} label="Helps this week" />
-              <NumberTile value={stats.credits_week} label="Shabash points this week" />
-              <NumberTile value={stats.open_asks} label="Open asks" />
+              <NumberTile value={stats.members} label={t('Members')} />
+              <NumberTile value={stats.helps_week} label={t('Helps this week')} />
+              <NumberTile value={stats.credits_week} label={t('Shabash points this week')} />
+              <NumberTile value={stats.open_asks} label={t('Open asks')} />
             </div>
             {stats.top_categories.length > 0 && (
               <p className="px-1 text-sm text-ink-500">
-                Most asked for this month:{' '}
+                {t('Most asked for this month:')}{' '}
                 <span className="text-ink-900">{stats.top_categories.join(', ')}</span>
               </p>
             )}
@@ -82,7 +83,7 @@ export default function CircleAdmin() {
         )}
 
         <Tabs
-          label="Community admin sections"
+          label={t('Community admin sections')}
           value={tab}
           onChange={setTab}
           tabs={[
@@ -117,8 +118,8 @@ function Reports({ circleId, onChange }: { circleId: string; onChange: () => voi
   if (rows.length === 0)
     return (
       <Card>
-        <EmptyState title="No reports">
-          When someone in this community reports a request, message or question, it shows up here.
+        <EmptyState title={t('No reports')}>
+          {t('When someone in this community reports a request, message or question, it shows up here.')}
         </EmptyState>
       </Card>
     )
@@ -187,10 +188,10 @@ function Members({ circleId, onChange }: { circleId: string; onChange: () => voi
             <div className="min-w-0 flex-1">
               <p className="truncate text-[15px] text-ink-950">
                 {m.name}
-                {m.user_id === me && <span className="text-ink-500"> (you)</span>}
+                {m.user_id === me && <span className="text-ink-500"> {t('(you)')}</span>}
               </p>
               <p className="text-xs text-ink-500">
-                {m.role === 'admin' ? 'Admin' : 'Member'} · joined {timeAgo(m.joined_at)}
+                {m.role === 'admin' ? t('Admin') : t('Member')} {t('· joined')} {timeAgo(m.joined_at)}
               </p>
             </div>
             <Button
@@ -198,7 +199,7 @@ function Members({ circleId, onChange }: { circleId: string; onChange: () => voi
               className="h-9! shrink-0 px-3! text-sm!"
               onClick={() => setOpen(m)}
             >
-              Manage
+              {t('Manage')}
             </Button>
           </div>
         ))}
@@ -257,31 +258,30 @@ function MemberSheet({
 
   return (
     <Sheet
-      title={self ? 'You' : m.name}
-      subtitle={`${m.role === 'admin' ? 'Admin' : 'Member'} · joined ${timeAgo(m.joined_at)}`}
+      title={self ? t('You') : m.name}
+      subtitle={t('{v1} · joined {v2}', { v1: m.role === 'admin' ? t('Admin') : t('Member'), v2: timeAgo(m.joined_at) })}
       dismiss={finished}
       onClose={() => onClose(finished)}
     >
       <div className="space-y-3">
         <div className="text-[15px] leading-6 text-ink-700">
           {toAdmin
-            ? 'An admin handles reports, manages members and posts announcements.'
+            ? t('An admin handles reports, manages members and posts announcements.')
             : self
-              ? 'Stepping down keeps you in the community as a member.'
-              : 'They stay in the community but can no longer manage it.'}
+              ? t('Stepping down keeps you in the community as a member.')
+              : t('They stay in the community but can no longer manage it.')}
         </div>
         {error && <Notice>{error}</Notice>}
         <Button className="w-full" kind="secondary" busy={busy === 'role'} onClick={() => run('role')}>
-          {toAdmin ? 'Make admin' : self ? 'Step down to member' : 'Make member'}
+          {toAdmin ? t('Make admin') : self ? t('Step down to member') : t('Make member')}
         </Button>
         {!self && (
           <>
             <Button className="w-full" kind="danger" busy={busy === 'remove'} onClick={() => run('remove')}>
-              Remove from the community
+              {t('Remove from the community')}
             </Button>
             <p className="text-xs leading-5 text-ink-500">
-              Removed people can join again with the code. For something serious, report the person so
-              Haatmilao's admins can ban them.
+              {t('Removed people can join again with the code. For something serious, report the person so Haatmilao\'s admins can ban them.')}
             </p>
           </>
         )}
@@ -331,7 +331,7 @@ function Announce({ circleId }: { circleId: string }) {
       <Card className="space-y-3 p-4">
         <label className="block">
           <span className="mb-1.5 block text-[13px] font-medium text-ink-700">
-            New announcement
+            {t('New announcement')}
           </span>
           <textarea
             value={text}
@@ -339,13 +339,13 @@ function Announce({ circleId }: { circleId: string }) {
             rows={3}
             maxLength={280}
             className={`${inputClass} h-auto py-2.5`}
-            placeholder="For example: the library closes at 6 today"
+            placeholder={t('For example: the library closes at 6 today')}
           />
           <span className="tabular-nums mt-1 block text-right text-xs text-ink-500">{text.length}/280</span>
         </label>
         {error && <Notice>{error}</Notice>}
         <Button className="w-full" busy={busy} disabled={text.trim().length < 2} onClick={post}>
-          <Megaphone size={17} strokeWidth={1.75} /> Post to members
+          <Megaphone size={17} strokeWidth={1.75} /> {t('Post to members')}
         </Button>
       </Card>
 
@@ -363,7 +363,7 @@ function Announce({ circleId }: { circleId: string }) {
                 <button
                   onClick={() => setRemove(a)}
                   className="flex size-9 shrink-0 items-center justify-center rounded-[10px] text-ink-500 transition-colors hover:bg-ink-100 hover:text-urgent"
-                  aria-label="Delete announcement"
+                  aria-label={t('Delete announcement')}
                 >
                   <Trash2 size={16} strokeWidth={1.75} />
                 </button>
@@ -374,8 +374,8 @@ function Announce({ circleId }: { circleId: string }) {
       )}
       {remove && (
         <ConfirmSheet
-          title="Delete this announcement?"
-          body={`“${remove.body}” disappears from members' Home.`}
+          title={t('Delete this announcement?')}
+          body={t('“{body}” disappears from members\' Home.', { body: remove.body })}
           action="Delete"
           danger
           run={async () => supabase.rpc('delete_announcement', { p_id: remove.id })}

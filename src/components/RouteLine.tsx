@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n'
 // The signature detail: a dashed accent line ending in a dot, followed by a mono ETA.
 // Used only where a match is explained ("8 min · on your way").
 export function RouteLine({ minutes, label }: { minutes: number; label: string }) {
@@ -17,7 +18,7 @@ export function RouteLine({ minutes, label }: { minutes: number; label: string }
         <circle cx="24" cy="4" r="3" fill="currentColor" />
       </svg>
       <span className="font-mono text-[12px] tabular-nums">
-        {minutes} min · {label}
+        {minutes} {t('min ·')} {label}
       </span>
     </span>
   )

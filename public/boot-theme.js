@@ -5,6 +5,6 @@
     var pref = localStorage.getItem('hm-theme') || 'system'
     var dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-    if (dark) document.querySelector('meta[name="theme-color"]').content = '#0b1325'
+    if (dark) document.querySelector('meta[name="theme-color"]').content = '#0a1630'
   } catch (e) {}
 })()

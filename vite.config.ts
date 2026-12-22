@@ -38,12 +38,31 @@ const preloadFont: Plugin = {
 }
 
 // https://vite.dev/config/
+// 'virtual:glass-program': the text of the liquid glass engine's graphics program, taken from the kit's own file, so
+// src/lib/prepareGlass.ts can prepare exactly the same program without a copy that could go out of step
+const glassProgram: Plugin = {
+  name: 'glass-program',
+  resolveId: (id) => (id === 'virtual:glass-program' ? '\0glass-program' : undefined),
+  load(id) {
+    if (id !== '\0glass-program') return
+    const engine = readFileSync(fileURLToPath(new URL('./src/components/liquid-glass/engine.ts', import.meta.url)), 'utf8').replace(/\r\n/g, '\n')
+    return ['VERTEX', 'FRAGMENT']
+      .map((name) => {
+        const text = engine.match(new RegExp(`const ${name} = \`([^\`]*)\``))?.[1]
+        if (!text || /[\\]|\$\{/.test(text)) throw new Error(`glass program ${name} not found as plain text`)
+        return `export const ${name} = ${JSON.stringify(text)}`
+      })
+      .join('\n')
+  },
+}
+
 export default defineConfig({
   // "@/..." means src/ (the liquid glass component files use it)
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   preview: { headers: Object.fromEntries(vercelHeaders) },
   plugins: [
     preloadFont,
+    glassProgram,
     react(),
     tailwindcss(),
     // Installable app (Add to Home screen) with an offline-ready app shell.
@@ -65,8 +84,8 @@ export default defineConfig({
         description:
           'A community app for neighbours and classmates in Bangladesh: help, games, group tours, jobs and to-lets.',
         categories: ['social', 'lifestyle', 'travel'],
-        theme_color: '#faf5ec',
-        background_color: '#faf5ec',
+        theme_color: '#fff3dc',
+        background_color: '#fff3dc',
         display: 'standalone',
         orientation: 'any', // the app works turned sideways too
         start_url: '/',
@@ -83,8 +102,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        // only the Latin font files: Bangla text uses the phone's own font
-        globIgnores: ['**/*cyrillic*', '**/*greek*', '**/*vietnamese*'],
+        // only the Latin font files: the Bangla font is fetched when someone uses Bangla
+        globIgnores: ['**/anek-*', '**/*cyrillic*', '**/*greek*', '**/*vietnamese*'],
         navigateFallback: '/index.html',
         // push notifications (mentions in tour chats): public/push-sw.js
         importScripts: ['/push-sw.js'],

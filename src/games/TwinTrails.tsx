@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Bike, Bus, Car, Footprints, Users } from 'lucide-react'
 import type { TrailsPuzzle } from '../../supabase/functions/_shared/games/twin-trails.ts'
 import type { ScreenProps } from './types'
+import { t as tr } from '../lib/i18n'
 
 const MODE_ICON = { walk: Footprints, bus: Bus, rickshaw: Bike, CNG: Car } as const
 
@@ -51,10 +52,10 @@ export default function TwinTrails({ puzzle, onDone, color, busy }: ScreenProps<
     <div>
       <div className="flex items-center justify-between text-[15px] text-ink-700">
         <span>
-          Pairs <span className="tabular-nums font-medium text-ink-950">{matched.size / 2}/6</span>
+          {tr('Pairs')} <span className="tabular-nums font-medium text-ink-950">{matched.size / 2}/6</span>
         </span>
         <span>
-          Turns <span className="tabular-nums font-medium text-ink-950">{turns}</span>
+          {tr('Turns')} <span className="tabular-nums font-medium text-ink-950">{turns}</span>
         </span>
       </div>
       <ul className="mt-3 grid grid-cols-4 gap-2">
@@ -66,7 +67,7 @@ export default function TwinTrails({ puzzle, onDone, color, busy }: ScreenProps<
               <button
                 type="button"
                 onClick={() => tap(i)}
-                aria-label={up ? `${c.from} to ${c.to}, ${c.time}, ${c.mode}` : `Card ${i + 1}, face down`}
+                aria-label={up ? tr('{from} to {to}, {time}, {mode}', { from: c.from, to: c.to, time: c.time, mode: c.mode }) : tr('Card {v1}, face down', { v1: i + 1 })}
                 className="relative size-full transition-transform duration-300 [transform-style:preserve-3d]"
                 style={{ transform: up ? 'rotateY(180deg)' : 'none' }}
               >
@@ -86,7 +87,7 @@ export default function TwinTrails({ puzzle, onDone, color, busy }: ScreenProps<
                   <Mode size={14} strokeWidth={1.75} className="text-ink-500" />
                   <span className="text-[12px] font-semibold leading-3 text-ink-950">
                     {c.from}
-                    <span className="block font-normal text-ink-500">to {c.to}</span>
+                    <span className="block font-normal text-ink-500">{tr('to')} {c.to}</span>
                   </span>
                   <span className="text-[13px] font-medium tabular-nums text-ink-950">{c.time}</span>
                 </span>
@@ -96,7 +97,7 @@ export default function TwinTrails({ puzzle, onDone, color, busy }: ScreenProps<
         })}
       </ul>
       <p className="mt-3 text-[13px] leading-5 text-ink-500">
-        Twins make the same trip at the same time. Watch out: some trips match the places but not the time.
+        {tr('Twins make the same trip at the same time. Watch out: some trips match the places but not the time.')}
       </p>
     </div>
   )

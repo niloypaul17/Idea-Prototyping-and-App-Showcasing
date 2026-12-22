@@ -5,6 +5,7 @@ import type { PointerEvent, ReactNode } from 'react'
 import { BookOpen, CloudRain, Coffee, Gamepad2, HandHeart, MapPin, PartyPopper, Utensils, Users, CalendarDays, Rocket } from 'lucide-react'
 import { TEXT_COLOURS, filterCss, type Extras, type Overlay, type Tagged } from '../../lib/extras'
 import './stories.css'
+import { t as tr } from '../../lib/i18n'
 
 export const STICKER_ART: Record<string, { icon: typeof Coffee; word: string; move: string }> = {
   'lets-go': { icon: Rocket, word: "Let's go", move: 'st-fly' },
@@ -48,9 +49,9 @@ export function StoryStage({ url, video, extras, tagged, onVideoEnd, onDrag, sel
   return (
     <div className="st-stage">
       {video ? (
-        <video key={url} src={url} autoPlay playsInline muted={Boolean(onDrag)} loop={Boolean(onDrag)} onEnded={onVideoEnd} className="size-full object-contain" style={style} aria-label="Story video" />
+        <video key={url} src={url} autoPlay playsInline muted={Boolean(onDrag)} loop={Boolean(onDrag)} onEnded={onVideoEnd} className="size-full object-contain" style={style} aria-label={tr('Story video')} />
       ) : (
-        <img src={url} alt="Story" className="size-full object-contain" style={style} />
+        <img src={url} alt={tr('Story')} className="size-full object-contain" style={style} />
       )}
       {(extras?.overlays ?? []).map((o, i) => {
         const at = { left: `${o.x * 100}%`, top: `${o.y * 100}%`, fontSize: `${o.s * 5}cqw` }
@@ -58,7 +59,7 @@ export function StoryStage({ url, video, extras, tagged, onVideoEnd, onDrag, sel
           <button
             key={i}
             type="button"
-            aria-label={`Placed ${o.t}. Drag, or use the arrow keys, to move it`}
+            aria-label={tr('Placed {t}. Drag, or use the arrow keys, to move it', { t: o.t })}
             aria-pressed={selected === i}
             className={`st-placed st-movable ${selected === i ? 'is-on' : ''}`}
             style={at}

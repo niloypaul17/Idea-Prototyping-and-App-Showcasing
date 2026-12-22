@@ -9,6 +9,7 @@ import { Backdrop } from '../components/Backdrop'
 import { LogoAssemble } from '../components/LogoAssemble'
 import { Button, Card, Notice } from '../components/ui'
 import { FormField, PasswordInput, StrengthMeter, useTouched } from '../components/form'
+import { t } from '../lib/i18n'
 
 export function NewPasswordForm({ onDone, submitLabel = 'Save new password' }: { onDone: () => void; submitLabel?: string }) {
   const [password, setPassword] = useState('')
@@ -36,14 +37,14 @@ export function NewPasswordForm({ onDone, submitLabel = 'Save new password' }: {
     return (
       <div className="rise-in flex flex-col items-center py-6 text-center" role="status">
         <CheckCircle2 size={44} strokeWidth={1.6} className="text-accent-strong" />
-        <p className="mt-3 text-[15px] font-medium text-ink-900">Your password is changed.</p>
+        <p className="mt-3 text-[15px] font-medium text-ink-900">{t('Your password is changed.')}</p>
       </div>
     )
 
   return (
     <form className="space-y-4" onSubmit={submit} noValidate>
       <FormField
-        label="New password"
+        label={t('New password')}
         error={errors.password}
         show={Boolean(touched.password)}
         hint={<StrengthMeter password={password} />}
@@ -62,7 +63,7 @@ export function NewPasswordForm({ onDone, submitLabel = 'Save new password' }: {
           />
         )}
       </FormField>
-      <FormField label="Confirm new password" error={errors.confirm} show={Boolean(touched.confirm)}>
+      <FormField label={t('Confirm new password')} error={errors.confirm} show={Boolean(touched.confirm)}>
         {({ id, describedBy, invalid }) => (
           <PasswordInput
             id={id}
@@ -93,8 +94,8 @@ export default function ResetPassword() {
         <LogoAssemble size={52} bare />
       </div>
       <Card className="rise-in mt-6 p-5">
-        <h1 className="text-[22px] font-semibold leading-7 tracking-tight text-ink-950">Choose a new password</h1>
-        <p className="mt-1 mb-4 text-sm leading-5 text-ink-500">Use one you don't use anywhere else.</p>
+        <h1 className="text-[22px] font-semibold leading-7 tracking-tight text-ink-950">{t('Choose a new password')}</h1>
+        <p className="mt-1 mb-4 text-sm leading-5 text-ink-500">{t('Use one you don\'t use anywhere else.')}</p>
         <NewPasswordForm onDone={() => navigate('/', { replace: true })} />
       </Card>
     </div>

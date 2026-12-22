@@ -2,6 +2,7 @@
 // sends just that one line, and shows the result right under it.
 import { useState } from 'react'
 import { aiTask } from '../lib/aiTask'
+import { t as tr } from '../lib/i18n'
 
 const hasBangla = (t: string) => /[ঀ-৿]/.test(t)
 
@@ -24,7 +25,7 @@ export function Translate({ text }: { text: string }) {
   return (
     <>
       <button type="button" onClick={() => void go()} disabled={busy} className="mt-1 block text-[12px] underline opacity-70">
-        {busy ? 'Translating…' : 'Translate'}
+        {busy ? tr('Translating…') : tr('Translate')}
       </button>
       {error && <span className="block text-[12px] opacity-70">{error}</span>}
     </>

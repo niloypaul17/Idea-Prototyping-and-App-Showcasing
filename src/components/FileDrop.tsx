@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FileArchive, FileCode2, ImagePlus, UploadCloud, X } from 'lucide-react'
 import { formatSize } from '../lib/gameHub'
+import { t } from '../lib/i18n'
 
 export function FileDrop({
   label,
@@ -64,9 +65,9 @@ export function FileDrop({
         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-accent-strong shadow-sm">
           {files.length ? <UploadCloud size={22} strokeWidth={1.7} aria-hidden /> : <Icon size={22} strokeWidth={1.7} aria-hidden />}
         </span>
-        <span className="text-[15px] font-medium text-ink-950">{files.length && !multiple ? 'Choose a different file' : multiple && files.length ? 'Add more' : 'Tap to choose, or drop here'}</span>
+        <span className="text-[15px] font-medium text-ink-950">{files.length && !multiple ? t('Choose a different file') : multiple && files.length ? t('Add more') : t('Tap to choose, or drop here')}</span>
         <span className="text-xs text-ink-500">{hint}</span>
-        {existing && !files.length && <span className="text-xs text-accent-strong">Already saved: {existing}. Leave empty to keep it.</span>}
+        {existing && !files.length && <span className="text-xs text-accent-strong">{t('Already saved:')} {existing}{t('. Leave empty to keep it.')}</span>}
         <input ref={input} type="file" hidden accept={accept} multiple={multiple} onChange={(e) => { take(e.target.files); e.target.value = '' }} />
       </div>
       {error && <p className="text-xs text-red-700">{error}</p>}
@@ -87,7 +88,7 @@ export function FileDrop({
               )}
               <button
                 type="button"
-                aria-label={`Remove ${f.name}`}
+                aria-label={t('Remove {name}', { name: f.name })}
                 onClick={() => onChange(files.filter((_, j) => j !== i))}
                 className={kind === 'image' ? 'absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white' : 'shrink-0 p-1 text-ink-500'}
               >

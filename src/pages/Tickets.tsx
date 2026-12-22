@@ -5,6 +5,7 @@ import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { DateBoxes } from '../components/DateBoxes'
 import { Card, Field, PageHeader, inputClass } from '../components/ui'
 import { TICKET_CITIES, nearestCity, ticketLinks, type TicketLink } from '../lib/tickets'
+import { t } from '../lib/i18n'
 
 // today in this phone's time zone, as YYYY-MM-DD
 const today = () => new Date().toLocaleDateString('en-CA')
@@ -32,7 +33,7 @@ export default function Tickets() {
   const city = (label: string, value: string, set: (v: string) => void) => (
     <Field label={label}>
       <select value={value} onChange={(e) => set(e.target.value)} className={inputClass}>
-        <option value="">Choose a city</option>
+        <option value="">{t('Choose a city')}</option>
         {TICKET_CITIES.map((c) => (
           <option key={c.name}>{c.name}</option>
         ))}
@@ -42,11 +43,11 @@ export default function Tickets() {
 
   return (
     <div className="page pb-8">
-      <PageHeader title="Book tickets" subtitle="Train, bus or flight, on the seller's own site" />
+      <PageHeader title={t('Book tickets')} subtitle={t('Train, bus or flight, on the seller\'s own site')} />
       <div className="pc-cols px-4 md:px-6">
         <Card className="space-y-4 p-4">
           <GlassTabs
-            aria-label="Trip"
+            aria-label={t('Trip')}
             value={kind}
             onValueChange={setKind}
             options={[
@@ -59,13 +60,13 @@ export default function Tickets() {
           {city('From', from, setFrom)}
           {city('To', to, setTo)}
           <div>
-            <span className="mb-1.5 block text-[13px] font-medium text-ink-700">Going on</span>
-            <DateBoxes label="Going on" min={start} value={go} onChange={setGo} />
+            <span className="mb-1.5 block text-[13px] font-medium text-ink-700">{t('Going on')}</span>
+            <DateBoxes label={t('Going on')} min={start} value={go} onChange={setGo} />
           </div>
           {kind === 'round' && (
             <div>
-              <span className="mb-1.5 block text-[13px] font-medium text-ink-700">Coming back on</span>
-              <DateBoxes label="Coming back on" min={go || start} value={back} onChange={setBack} />
+              <span className="mb-1.5 block text-[13px] font-medium text-ink-700">{t('Coming back on')}</span>
+              <DateBoxes label={t('Coming back on')} min={go || start} value={back} onChange={setBack} />
             </div>
           )}
         </Card>
@@ -73,36 +74,33 @@ export default function Tickets() {
         <Card className="mt-3 space-y-4 p-4">
           {!links ? (
             <p className="text-sm text-ink-700">
-              {a && a === b ? 'Choose two different cities.' : 'Choose the cities and dates to see where to buy.'}
+              {a && a === b ? t('Choose two different cities.') : t('Choose the cities and dates to see where to buy.')}
             </p>
           ) : (
             <>
-              <Sellers title="Train" links={links.train} none="No train between these two cities."
-                note="The railway site asks you to sign in first, and you may need to choose the trip there yourself. Seats open about 10 days before the journey (7 days from 1 January 2027)." />
-              <Sellers title="Bus" links={links.bus}
-                note="Shohoz opens with your cities and dates filled in. bdtickets fills in only the date: choose your cities there." />
-              <Sellers title="Flight" links={links.flight} none="No domestic airport for one of these cities."
-                note="Both open with your cities and dates filled in, for one traveller." />
+              <Sellers title={t('Train')} links={links.train} none="No train between these two cities."
+                note={t('The railway site asks you to sign in first, and you may need to choose the trip there yourself. Seats open about 10 days before the journey (7 days from 1 January 2027).')} />
+              <Sellers title={t('Bus')} links={links.bus}
+                note={t('Shohoz opens with your cities and dates filled in. bdtickets fills in only the date: choose your cities there.')} />
+              <Sellers title={t('Flight')} links={links.flight} none="No domestic airport for one of these cities."
+                note={t('Both open with your cities and dates filled in, for one traveller.')} />
               <p className="text-xs leading-5 text-ink-700">
-                The seller shows the fare and takes the payment. Haatmilao sells nothing and takes no money.
+                {t('The seller shows the fare and takes the payment. Haatmilao sells nothing and takes no money.')}
               </p>
             </>
           )}
           <div className="border-t border-ink-100 pt-3 text-sm text-ink-900">
             {tour ? (
               <p>
-                Bought it? <Link className="font-medium underline" to={`/tours/${tour}`}>Open the tour chat</Link> and tap
-                “Send a ticket”.
+                {t('Bought it?')} <Link className="font-medium underline" to={`/tours/${tour}`}>{t('Open the tour chat')}</Link> {t('and tap “Send a ticket”.')}
               </p>
             ) : (
               <p>
-                Going with friends? <Link className="font-medium underline" to="/tours">Open a tour</Link> and keep the tickets
-                in its chat.
+                {t('Going with friends?')} <Link className="font-medium underline" to="/tours">{t('Open a tour')}</Link> {t('and keep the tickets in its chat.')}
               </p>
             )}
             <p className="mt-1.5">
-              Travelling anyway? <Link className="font-medium underline" to="/route">Add your route</Link> so you can help
-              someone on the way.
+              {t('Travelling anyway?')} <Link className="font-medium underline" to="/route">{t('Add your route')}</Link> {t('so you can help someone on the way.')}
             </p>
           </div>
         </Card>
@@ -114,16 +112,16 @@ export default function Tickets() {
 function Sellers({ title, links, note, none }: { title: string; links: TicketLink[]; note: string; none?: string }) {
   return (
     <section aria-label={title}>
-      <h2 className="text-sm font-semibold text-ink-950">{title}</h2>
+      <h2 className="text-sm font-semibold text-ink-950">{t(title)}</h2>
       {links.length === 0 ? (
         <p className="mt-1 text-sm text-ink-700">{none}</p>
       ) : (
         <>
-          <p className="mt-1 text-xs leading-5 text-ink-700">{note}</p>
+          <p className="mt-1 text-xs leading-5 text-ink-700">{t(note)}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {links.map((l) => (
               <a key={l.label} href={l.url} target="_blank" rel="noopener noreferrer" className="btn-glass h-11 px-4 text-sm">
-                {l.label}
+                {t(l.label)}
                 <ExternalLink size={15} strokeWidth={1.75} aria-hidden />
               </a>
             ))}

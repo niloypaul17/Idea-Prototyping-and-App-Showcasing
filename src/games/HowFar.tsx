@@ -6,6 +6,7 @@ import 'leaflet/dist/leaflet.css'
 import { Button } from '../components/ui'
 import type { HowFarPuzzle } from '../../supabase/functions/_shared/games/how-far.ts'
 import type { ScreenProps } from './types'
+import { t } from '../lib/i18n'
 
 export default function HowFar({ puzzle, onDone, color, busy, reveal }: ScreenProps<HowFarPuzzle, number[]>) {
   const [guesses, setGuesses] = useState<number[]>([])
@@ -49,10 +50,10 @@ export default function HowFar({ puzzle, onDone, color, busy, reveal }: ScreenPr
   return (
     <div>
       <p className="text-[13px] font-medium text-ink-500">
-        Round {i + 1} of {puzzle.rounds.length}
+        {t('Round')} {i + 1} {t('of')} {puzzle.rounds.length}
       </p>
       <p className="mt-1 text-[17px] font-semibold leading-6 text-ink-950">
-        {round.a.name} <span className="font-normal text-ink-500">to</span> {round.b.name}
+        {round.a.name} <span className="font-normal text-ink-500">{t('to')}</span> {round.b.name}
       </p>
 
       <div className="mt-3 overflow-hidden rounded-2xl">
@@ -87,8 +88,8 @@ export default function HowFar({ puzzle, onDone, color, busy, reveal }: ScreenPr
       {!shown ? (
         <div className="mt-4">
           <label className="flex items-baseline justify-between" htmlFor="km">
-            <span className="text-[15px] text-ink-700">Your guess, straight line</span>
-            <span className="text-[24px] font-medium tabular-nums text-ink-950">{guess.toFixed(1)} km</span>
+            <span className="text-[15px] text-ink-700">{t('Your guess, straight line')}</span>
+            <span className="text-[24px] font-medium tabular-nums text-ink-950">{guess.toFixed(1)} {t('km')}</span>
           </label>
           <input
             id="km"
@@ -103,18 +104,18 @@ export default function HowFar({ puzzle, onDone, color, busy, reveal }: ScreenPr
           />
           {saveError && <p className="mt-2 text-[15px] text-urgent" role="alert">{saveError}</p>}
           <Button className="mt-3 w-full" onClick={() => void submit()} busy={saving}>
-            Guess
+            {t('Guess')}
           </Button>
         </div>
       ) : (
         <div className="mt-4">
           <div className="glass-lite rounded-[16px] p-3 text-[15px] leading-6 text-ink-900" role="status">
-            It is <span className="tabular-nums font-medium">{round.km.toFixed(1)} km</span>. You said{' '}
-            <span className="tabular-nums font-medium">{guesses[i].toFixed(1)} km</span>:{' '}
-            {off <= 10 ? 'spot on.' : off <= 25 ? `close, ${off}% off.` : `${off}% off.`}
+            {t('It is')} <span className="tabular-nums font-medium">{round.km.toFixed(1)} {t('km')}</span>{t('. You said')}{' '}
+            <span className="tabular-nums font-medium">{guesses[i].toFixed(1)} {t('km')}</span>:{' '}
+            {off <= 10 ? t('spot on.') : off <= 25 ? t('close, {off}% off.', { off }) : t('{off}% off.', { off })}
           </div>
           <Button className="mt-3 w-full" onClick={next} busy={busy}>
-            {last ? 'See my score' : 'Next round'}
+            {last ? t('See my score') : t('Next round')}
           </Button>
         </div>
       )}

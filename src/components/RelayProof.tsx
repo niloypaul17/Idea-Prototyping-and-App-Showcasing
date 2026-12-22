@@ -9,6 +9,7 @@ import { relayPhotoUrl, uploadRelayPhoto } from '../lib/relayPhoto'
 import { Button, Card, Field, Notice, inputClass } from './ui'
 import { QrScan } from './Qr'
 import type { Post } from '../types'
+import { t } from '../lib/i18n'
 
 // A phone camera or gallery picker that shows what was picked
 function PhotoPick({ file, onFile, label }: { file: File | null; onFile: (f: File | null) => void; label: string }) {
@@ -34,7 +35,7 @@ function PhotoPick({ file, onFile, label }: { file: File | null; onFile: (f: Fil
         <img src={preview} alt="" className="h-36 w-full rounded-[12px] object-cover" />
       ) : null}
       <Button type="button" kind="secondary" className="mt-2 w-full" onClick={() => ref.current?.click()}>
-        <Camera size={16} strokeWidth={1.75} /> {file ? 'Take another photo' : label}
+        <Camera size={16} strokeWidth={1.75} /> {file ? t('Take another photo') : label}
       </Button>
     </div>
   )
@@ -50,7 +51,7 @@ export function ItemForm({ post, onDone }: { post: Post; onDone: () => void }) {
   const problem = itemProblem(note, value === '' ? null : Number(value))
 
   async function save() {
-    if (!file) return setError('Add a photo of the item.')
+    if (!file) return setError(t('Add a photo of the item.'))
     if (problem) return setError(problem)
     setBusy(true)
     setError('')
@@ -72,11 +73,11 @@ export function ItemForm({ post, onDone }: { post: Post; onDone: () => void }) {
 
   return (
     <Card className="space-y-3 p-4">
-      <p className="text-[15px] font-medium text-ink-950">What are you sending?</p>
-      <Field label="The item" hint="For example: a book and a notebook in a bag.">
+      <p className="text-[15px] font-medium text-ink-950">{t('What are you sending?')}</p>
+      <Field label={t('The item')} hint={t('For example: a book and a notebook in a bag.')}>
         <input className={inputClass} maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
       </Field>
-      <Field label="About how much is it worth? (taka)" hint={`Up to ${MAX_ITEM_VALUE.toLocaleString('en-US')}.`}>
+      <Field label={t('About how much is it worth? (taka)')} hint={t('Up to {v1}.', { v1: MAX_ITEM_VALUE.toLocaleString('en-US') })}>
         <input
           className={inputClass}
           inputMode="numeric"
@@ -84,14 +85,13 @@ export function ItemForm({ post, onDone }: { post: Post; onDone: () => void }) {
           onChange={(e) => setValue(e.target.value.replace(/\D/g, '').slice(0, 5))}
         />
       </Field>
-      <PhotoPick file={file} onFile={setFile} label="Take a photo of the item" />
+      <PhotoPick file={file} onFile={setFile} label={t('Take a photo of the item')} />
       <p className="text-xs leading-4 text-ink-500">
-        No cash, phones, documents, medicine or jewellery. Haatmilao can&apos;t give stolen things back, so
-        send only what you can afford to lose.
+        {t('No cash, phones, documents, medicine or jewellery. Haatmilao can\'t give stolen things back, so send only what you can afford to lose.')}
       </p>
       {error && <Notice tone="caution">{error}</Notice>}
       <Button className="w-full" busy={busy} onClick={() => void save()}>
-        Save the item
+        {t('Save the item')}
       </Button>
     </Card>
   )
@@ -113,7 +113,7 @@ export function ItemSummary({ post }: { post: Post }) {
       {url && <img src={url} alt="" className="size-14 shrink-0 rounded-[10px] object-cover" />}
       <p className="min-w-0 text-sm leading-5 text-ink-700">
         <span className="font-medium text-ink-950">{post.item_note}</span>
-        {post.item_value != null && ` · about ${post.item_value} taka`}
+        {post.item_value != null && t(' · about {item_value} taka', { item_value: post.item_value })}
       </p>
     </div>
   )
@@ -127,7 +127,7 @@ export function ReceiveWithProof({ post, onDone }: { post: Post; onDone: (frozen
   const [error, setError] = useState('')
 
   async function confirm(ok: boolean) {
-    if (!file) return setError('Take a photo of the item first.')
+    if (!file) return setError(t('Take a photo of the item first.'))
     setBusy(true)
     setError('')
     try {
@@ -149,14 +149,14 @@ export function ReceiveWithProof({ post, onDone }: { post: Post; onDone: (frozen
   if (!code) return <QrScan busy={busy} onCode={(c) => setCode(c)} />
   return (
     <div className="space-y-3">
-      <Notice tone="info">Code accepted. Check the item against its photo, then take your own photo.</Notice>
-      <PhotoPick file={file} onFile={setFile} label="Take a photo of the item" />
+      <Notice tone="info">{t('Code accepted. Check the item against its photo, then take your own photo.')}</Notice>
+      <PhotoPick file={file} onFile={setFile} label={t('Take a photo of the item')} />
       {error && <Notice tone="caution">{error}</Notice>}
       <Button className="w-full" busy={busy} onClick={() => void confirm(true)}>
-        The item is fine
+        {t('The item is fine')}
       </Button>
       <Button kind="danger" className="w-full" busy={busy} onClick={() => void confirm(false)}>
-        Something is wrong
+        {t('Something is wrong')}
       </Button>
     </div>
   )
@@ -182,27 +182,25 @@ export function ReportTheft({ post, onDone }: { post: Post; onDone: () => void }
   if (!open)
     return (
       <Button kind="quiet" className="w-full" onClick={() => setOpen(true)}>
-        <ShieldAlert size={16} strokeWidth={1.75} /> Something is wrong with this relay
+        <ShieldAlert size={16} strokeWidth={1.75} /> {t('Something is wrong with this relay')}
       </Button>
     )
   return (
     <Card className="space-y-3 p-4">
-      <p className="text-[15px] font-medium text-ink-950">Freeze this relay?</p>
+      <p className="text-[15px] font-medium text-ink-950">{t('Freeze this relay?')}</p>
       <p className="text-sm leading-5 text-ink-700">
-        Nobody is paid and no one can hand it over until the admins decide. The person holding the
-        item loses their Trusted level while they look. Use it only if the item is missing or
-        someone is not answering.
+        {t('Nobody is paid and no one can hand it over until the admins decide. The person holding the item loses their Trusted level while they look. Use it only if the item is missing or someone is not answering.')}
       </p>
-      <Field label="What happened?">
+      <Field label={t('What happened?')}>
         <textarea className={inputClass} rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
       </Field>
       {error && <Notice tone="caution">{error}</Notice>}
       <div className="grid grid-cols-2 gap-2">
         <Button kind="secondary" onClick={() => setOpen(false)}>
-          Not now
+          {t('Not now')}
         </Button>
         <Button kind="danger" busy={busy} onClick={() => void send()}>
-          Freeze it
+          {t('Freeze it')}
         </Button>
       </div>
     </Card>

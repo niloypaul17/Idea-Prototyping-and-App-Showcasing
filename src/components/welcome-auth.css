@@ -1,13 +1,13 @@
-/* The phone page for welcome, sign in and sign up: PhoneAuth.tsx and RibbonScene.tsx.
+/* The page for welcome, sign in and sign up: WelcomeAuth.tsx and RibbonScene.tsx.
    Plays even with "reduce motion" on, like the rest of the welcome page (owner's choice, welcome.css). */
 @property --scene {
   syntax: '<color>';
   inherits: true;
-  initial-value: #0a423e;
+  initial-value: #07433f;
 }
 .pw {
-  --scene: #0a423e; /* deep green behind the waves */
-  --hand-dark: #f2b53a; /* the second hand in the corner logo */
+  --scene: #07433f; /* deep peacock behind the waves */
+  --hand-dark: #f5a623; /* the second hand in the corner logo */
   position: relative;
   min-height: 100dvh;
   overflow-x: clip;
@@ -15,13 +15,13 @@
   transition: --scene 0.9s ease;
 }
 .pw-signup {
-  --scene: #0d5a53; /* a brighter green for joining */
+  --scene: #0a5a55; /* brighter for joining */
 }
 html[data-theme='dark'] .pw {
-  --scene: #122243; /* indigo, a step above the dark page */
+  --scene: #13265a; /* a step above the dark page */
 }
 html[data-theme='dark'] .pw-signup {
-  --scene: #1b3160;
+  --scene: #1b3473;
 }
 .ribbon-scene {
   position: absolute;
@@ -30,23 +30,31 @@ html[data-theme='dark'] .pw-signup {
   height: 100svh;
   pointer-events: none;
 }
-.wave-teal-a {
-  stop-color: #12665e;
+.wave-one-a {
+  stop-color: #0f7d74;
 }
-.wave-teal-b {
-  stop-color: #2c9c8c;
+.wave-one-b {
+  stop-color: #3fc0b0;
 }
-.wave-mint-a {
-  stop-color: #5dbba6;
+.wave-two-a {
+  stop-color: #d63c28;
 }
-.wave-mint-b {
-  stop-color: #b9e6d5;
+.wave-two-b {
+  stop-color: #ff8560;
 }
-.wave-gold-a {
-  stop-color: #f7cf74;
+.wave-three-a {
+  stop-color: #ffd15e;
 }
-.wave-gold-b {
-  stop-color: #eda32a;
+.wave-three-b {
+  stop-color: #f39a14;
+}
+/* the thread of the marigold garland */
+.ribbon-thread {
+  fill: none;
+  stroke: #ffe3a3;
+  stroke-width: 2;
+  stroke-dasharray: 1 7;
+  stroke-linecap: round;
 }
 .ribbon-page {
   fill: var(--color-paper);
@@ -65,10 +73,24 @@ html[data-theme='dark'] .pw-signup {
   height: clamp(200px, 30svh, 260px);
 }
 .pw-corner {
-  --color-accent: #b9e6d5; /* the first hand */
+  --color-accent: #7fdccb; /* the first hand */
 }
 .pw-corner :is(.logo-click, span) {
   color: #fff;
+}
+.pw-switches {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+/* on the coloured part both switches are white; on a wide screen they stand on the page */
+@media (max-width: 767px) {
+  .pw-switches > * {
+    --sw-back: rgb(0 20 18 / 0.6);
+    --sw-text: #fff;
+    --sw-on: #fff;
+    --sw-on-text: #12211f;
+  }
 }
 .pw-title {
   max-width: 230px;
@@ -82,8 +104,8 @@ html[data-theme='dark'] .pw-signup {
 /* ---------- The form: lines instead of boxes ---------- */
 .pw-form .form-field > label {
   margin: 0;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 18px;
 }
 .pw-form .form-field :is(input, select, .phone-wrap) {
   height: 38px;
@@ -216,7 +238,7 @@ body:has(.pw-opening) {
   top: calc(44% + 114px);
   font-size: 16px;
   line-height: 26px;
-  color: #c4e4d8;
+  color: #d5f3ec;
   animation: pw-rise 400ms ease 1450ms both;
 }
 @keyframes pw-rise {
@@ -235,4 +257,61 @@ body:has(.pw-opening) {
 /* after the opening: once the waves have passed */
 .pw-played :is(.pw-corner span, .pw-title, .pw-form) {
   animation-delay: 640ms;
+}
+
+/* ---------- Tablets and laptops: the waves on the left, the form on the right ---------- */
+@media (min-width: 768px) {
+  .pw {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(400px, 1fr);
+    background: linear-gradient(90deg, var(--scene) 50%, var(--color-paper) 50%);
+  }
+  .ribbon-scene {
+    position: fixed;
+    background: var(--scene);
+  }
+  .pw-head,
+  .pw-signup .pw-head {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: 28px 40px 56px;
+  }
+  .pw-title {
+    max-width: 460px;
+  }
+  .pw-switches {
+    position: fixed;
+    z-index: 2;
+    top: 24px;
+    right: 28px;
+  }
+  .pw-sheet {
+    display: grid;
+    align-content: center;
+    min-height: 100svh;
+    padding: 88px 40px 32px;
+  }
+  .pw-form {
+    width: 100%;
+    max-width: 400px;
+    margin-inline: auto;
+  }
+}
+/* a phone turned sideways */
+@media (min-width: 768px) and (max-height: 520px) {
+  .pw-head,
+  .pw-signup .pw-head {
+    padding-bottom: 20px;
+  }
+  .pw-title h1 {
+    font-size: 34px;
+  }
+  .pw-title p {
+    margin-top: 2px;
+    font-size: 16px;
+  }
+}
+html[data-theme='dark'] .pw-form .form-field :is(input, select, .phone-wrap):not(:focus) {
+  border-bottom-color: var(--color-ink-500);
 }

@@ -6,8 +6,9 @@ import { MapPin, Package, Undo2 } from 'lucide-react'
 import { Button } from '../components/ui'
 import type { RushPuzzle } from '../../supabase/functions/_shared/games/relay-rush.ts'
 import type { ScreenProps } from './types'
+import { t } from '../lib/i18n'
 
-const RIDER_COLORS = ['#0f5e58', '#0f766e', '#b3601a', '#0a7bbd', '#c2367a', '#3f4a8a']
+const RIDER_COLORS = ['#0b6b66', '#0f766e', '#b3601a', '#0a7bbd', '#c2367a', '#3f4a8a']
 const MAX = 4
 
 export default function RelayRush({ puzzle, onDone, busy }: ScreenProps<RushPuzzle, number[]>) {
@@ -25,9 +26,8 @@ export default function RelayRush({ puzzle, onDone, busy }: ScreenProps<RushPuzz
   return (
     <div>
       <p className="text-[15px] leading-6 text-ink-700">
-        Get the parcel from <span className="font-semibold text-ink-950">{from.name}</span> to{' '}
-        <span className="font-semibold text-ink-950">{to.name}</span> with as few riders as you can. It is ready at
-        minute 0.
+        {t('Get the parcel from')} <span className="font-semibold text-ink-950">{from.name}</span> {t('to')}{' '}
+        <span className="font-semibold text-ink-950">{to.name}</span> {t('with as few riders as you can. It is ready at minute 0.')}
       </p>
 
       {/* the little map stays light in dark mode too, so the place names keep their contrast */}
@@ -76,7 +76,7 @@ export default function RelayRush({ puzzle, onDone, busy }: ScreenProps<RushPuzz
         })}
       </div>
 
-      <p className="mt-4 text-[13px] font-medium text-ink-500">Riders today, tap in order</p>
+      <p className="mt-4 text-[13px] font-medium text-ink-500">{t('Riders today, tap in order')}</p>
       <ul className="mt-1.5 space-y-2">
         {puzzle.riders.map((r) => {
           const k = chain.indexOf(r.id)
@@ -116,16 +116,15 @@ export default function RelayRush({ puzzle, onDone, busy }: ScreenProps<RushPuzz
       </ul>
 
       <div className="mt-4 grid grid-cols-[auto_1fr] gap-2">
-        <Button kind="secondary" onClick={() => setChain(chain.slice(0, -1))} disabled={!chain.length || busy} aria-label="Remove the last rider">
+        <Button kind="secondary" onClick={() => setChain(chain.slice(0, -1))} disabled={!chain.length || busy} aria-label={t('Remove the last rider')}>
           <Undo2 size={18} strokeWidth={1.75} />
         </Button>
         <Button onClick={() => onDone(chain)} disabled={!chain.length} busy={busy}>
-          Send the parcel{chain.length ? ` (${chain.length} ${chain.length === 1 ? 'rider' : 'riders'})` : ''}
+          {t('Send the parcel')}{chain.length ? ` (${chain.length} ${chain.length === 1 ? 'rider' : 'riders'})` : ''}
         </Button>
       </div>
       <p className="mt-2 text-[13px] leading-5 text-ink-500">
-        The number after a place is the minute the rider is there. The next rider must pass the hand-over place
-        at the same minute or later.
+        {t('The number after a place is the minute the rider is there. The next rider must pass the hand-over place at the same minute or later.')}
       </p>
     </div>
   )

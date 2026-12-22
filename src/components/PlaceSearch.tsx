@@ -5,6 +5,7 @@ import { MapPin, Search, X } from 'lucide-react'
 import { searchPlace } from '../lib/geo'
 import { inputClass } from './ui'
 import type { LatLng } from '../types'
+import { t } from '../lib/i18n'
 
 export type Place = { label: string; point: LatLng }
 
@@ -29,9 +30,9 @@ export function PlaceSearch({
     try {
       const rows = await searchPlace(query)
       setResults(rows)
-      if (rows.length === 0) setNote('No place found. Try a nearby landmark.')
+      if (rows.length === 0) setNote(t('No place found. Try a nearby landmark.'))
     } catch {
-      setNote('Place search is not reachable right now. Try again.')
+      setNote(t('Place search is not reachable right now. Try again.'))
     }
     setBusy(false)
   }
@@ -40,12 +41,12 @@ export function PlaceSearch({
     return (
       <div className="hairline flex h-12 items-center gap-2 rounded-[12px] bg-surface/80 px-3">
         <MapPin size={16} strokeWidth={1.75} className="shrink-0 text-accent-strong" />
-        <span className="min-w-0 flex-1 truncate text-[15px] text-ink-900">{value.label}</span>
+        <span className="min-w-0 flex-1 truncate text-[15px] text-ink-900">{t(value.label)}</span>
         <button
           type="button"
           onClick={() => onChange(null)}
           className="flex size-8 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100"
-          aria-label="Change place"
+          aria-label={t('Change place')}
         >
           <X size={16} strokeWidth={1.75} />
         </button>
@@ -64,14 +65,14 @@ export function PlaceSearch({
             if (e.key === 'Enter') void search(e)
           }}
           placeholder={placeholder}
-          aria-label="Search a place"
+          aria-label={t('Search a place')}
         />
         <button
           type="button"
           onClick={(e) => void search(e)}
           disabled={busy || query.trim().length < 3}
           className="btn-glass size-12 shrink-0 p-0 disabled:opacity-50"
-          aria-label="Search"
+          aria-label={t('Search')}
         >
           <Search size={18} strokeWidth={1.75} />
         </button>
@@ -89,13 +90,13 @@ export function PlaceSearch({
                 }}
                 className="w-full px-3 py-2.5 text-left text-sm text-ink-900 hover:bg-ink-100/50"
               >
-                {r.label}
+                {t(r.label)}
               </button>
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-1 text-[12px] text-ink-500">Search by OpenStreetMap Nominatim</p>
+      <p className="mt-1 text-[12px] text-ink-500">{t('Search by OpenStreetMap Nominatim')}</p>
     </div>
   )
 }
