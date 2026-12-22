@@ -14,6 +14,8 @@ import {
 } from '../lib/auth'
 import { checkEmail } from '../lib/validate'
 import { Button, Notice } from '../components/ui'
+import { RibbonScene } from '../components/RibbonScene'
+import { usePhone } from '../hooks/usePhone'
 import { TestingNotice } from '../components/TestingNotice'
 import { Backdrop } from '../components/Backdrop'
 import { morphTo } from '../lib/morph'
@@ -31,7 +33,8 @@ type Step = 'signin' | 'signup' | 'forgot' | 'code-signup' | 'code-reset'
 
 // Sign in (/login) or sign up (/login?mode=signup).
 // The page: Back, a top button that switches to the other one, the turning ring of feature icons
-// around the logo, then Continue with Google (explains itself until Google is on in Supabase) and email,
+// around the logo (on phones: the ribbons that flow in from the welcome page), then Continue with Google (explains itself
+// until Google is on in Supabase), Apple (a button only: coming later) and email,
 // which opens a glass sheet: sign in, create an account, forgot password, and the 6-digit code.
 export default function Auth() {
   const [params, setParams] = useSearchParams()
@@ -40,6 +43,7 @@ export default function Auth() {
   const [entry] = useState(() => {
     const st = state as { fromWelcome?: boolean; orbitAngle?: number } | null
     return {
+      fromWelcome: Boolean(st?.fromWelcome),
       morphing: Boolean(st?.fromWelcome) && 'startViewTransition' in document,
       angle: st?.orbitAngle ?? 0,
     }
@@ -55,6 +59,8 @@ export default function Auth() {
   const [agreed, setAgreed] = useState(false) // sign-up needs a ticked (never pre-ticked) box
   const needAgree = mode === 'signup' && !agreed
   const angle = useRef(0)
+  const phone = usePhone()
+  const actions = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
   const verb = mode === 'signup' ? 'Sign up' : 'Sign in'
 
@@ -67,11 +73,11 @@ export default function Auth() {
 
   return (
     <div
-      className={`auth-page relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] ${sheet === 'open' ? 'auth-sheet-up' : ''} ${entry.morphing ? 'auth-enter' : ''} ${leaving ? 'auth-leave' : ''}`}
+      className={`auth-page relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col max-md:max-w-none px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] ${sheet === 'open' ? 'auth-sheet-up' : ''} ${entry.morphing || (phone && entry.fromWelcome) ? 'auth-enter' : ''} ${leaving ? 'auth-leave' : ''} ${phone ? 'pw' : ''}`}
     >
       <TestingNotice page="signin" delay={900} />
-      <Backdrop />
-      <header className="flex items-center justify-between">
+      {phone ? <RibbonScene pose={mode} sheet={actions} /> : <Backdrop />}
+      <header className="relative flex items-center justify-between">
         <Link
           to="/welcome"
           onClick={(e) => {
@@ -79,7 +85,10 @@ export default function Auth() {
             if (leaving) return
             setLeaving(true)
             window.setTimeout(
-              () => morphTo(navigate, '/welcome', { fromAuth: true, orbitAngle: angle.current }),
+              () =>
+                phone
+                  ? navigate('/welcome', { state: { fromAuth: true } }) // the ribbons carry on by themselves
+                  : morphTo(navigate, '/welcome', { fromAuth: true, orbitAngle: angle.current }),
               320,
             )
           }}
@@ -95,13 +104,22 @@ export default function Auth() {
         </button>
       </header>
 
-      <h1 className="sr-only">{mode === 'signup' ? 'Create your Haatmilao account' : 'Sign in to Haatmilao'}</h1>
+      {!phone && <h1 className="sr-only">{mode === 'signup' ? 'Create your Haatmilao account' : 'Sign in to Haatmilao'}</h1>}
 
-      <main className="flex flex-1 items-center">
-        <IconOrbit morphing={entry.morphing} startAngle={entry.angle} angleOut={angle} />
+      <main className="relative flex flex-1 items-center">
+        {phone ? (
+          <div key={mode} className="pw-auth-title pw-in">
+            <h1 className="text-[32px] font-semibold leading-9 tracking-tight">{mode === 'signup' ? 'Join hands' : 'Welcome back'}</h1>
+            <p className="mt-1 text-[15px] leading-5">
+              {mode === 'signup' ? 'One account for your campus, office and area.' : 'Your communities are where you left them.'}
+            </p>
+          </div>
+        ) : (
+          <IconOrbit morphing={entry.morphing} startAngle={entry.angle} angleOut={angle} />
+        )}
       </main>
 
-      <div className="auth-actions space-y-2.5">
+      <div ref={actions} className="auth-actions relative space-y-2.5 max-md:pt-6">
         {/* always shown; until Google is switched on in Supabase, a tap explains it instead of failing */}
         <button
           type="button"
@@ -118,6 +136,15 @@ export default function Auth() {
           <GoogleLogo /> {verb} with Google
         </button>
         {googleError && <Notice>{googleError}</Notice>}
+        {/* a button only, for now (owner, 22 Dec): Apple sign-in needs a paid Apple developer account */}
+        <div>
+          <button type="button" className="auth-btn auth-apple cursor-not-allowed opacity-75" disabled aria-describedby="apple-soon">
+            <AppleLogo /> {verb} with Apple
+          </button>
+          <p id="apple-soon" className="mt-1.5 text-center text-xs leading-4 text-ink-700">
+            {verb} with Apple is coming soon.
+          </p>
+        </div>
         <button type="button" className="auth-btn btn-primary disabled:opacity-50" disabled={needAgree} onClick={() => setSheet('open')}>
           <Mail size={19} strokeWidth={1.8} /> {verb} with email
         </button>
@@ -479,6 +506,15 @@ function BackLink({ onClick, children }: { onClick: () => void; children: ReactN
         {children}
       </button>
     </div>
+  )
+}
+
+// Apple's logo, one colour (Simple Icons, CC0)
+function AppleLogo() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
+    </svg>
   )
 }
 

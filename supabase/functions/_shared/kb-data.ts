@@ -186,8 +186,8 @@ export const KB_CHUNKS = [
     "id": "tours-stay",
     "source": "features.md",
     "title": "Book a stay (hotel map)",
-    "body": "In a tour chat, the \"+\" tray has \"Book a stay\" (/stay). It asks where you want to book, with suggestions as you type, \"Use my location\" and \"Drop a pin\". After a short loading screen it shows a map with a coloured pin on every hotel, guest house, hostel or cabin OpenStreetMap knows about. Zoomed out the map is flat; zoom in and it tilts into a 3D view with standing buildings, and a notice tells you. Tap a pin to fly to the hotel and see its details and links to compare prices on Booking.com, Agoda, Trip.com and Google Hotels, with your dates filled in. For many hotels in Dhaka, Cox's Bazar, Sylhet, Chattogram and Sreemangal the details also show live prices per night in US dollars with an approximate taka amount; taxes may be extra. Other places show no price, only the booking links. \"Haatmilao picks\" ranks places for saving money or for comfort.",
-    "hash": "6db898f84e8e5baa"
+    "body": "In a tour chat, the \"+\" tray has \"Book a stay\" (/stay). It asks where you want to book, with suggestions as you type, \"Use my location\" and \"Drop a pin\". After a short loading screen it shows a map with a coloured pin on every hotel, guest house, hostel or cabin OpenStreetMap knows about. Zoomed out the map is flat; zoom in and it tilts into a 3D view with standing buildings, and a notice tells you. Tap a pin to fly to the hotel and see its details and links to compare prices: Google Hotels opens around that hotel with your dates; Booking.com, Agoda and Trip.com open its town with your dates and guests filled in. For many hotels in Dhaka, Cox's Bazar, Sylhet, Chattogram and Sreemangal the details also show live prices per night in US dollars with an approximate taka amount; taxes may be extra. Other places show no price, only the booking links. \"Haatmilao picks\" ranks places for saving money or for comfort.",
+    "hash": "06fe2abb897ef3f7"
   },
   {
     "id": "tours-part2",
@@ -214,8 +214,8 @@ export const KB_CHUNKS = [
     "id": "book-tickets",
     "source": "features.md",
     "title": "Book tickets",
-    "body": "Open Tours and tap Book tickets, or use Book tickets in a tour chat. Choose one way or round trip, the cities and dates. Buttons open Bangladesh Railway, bdtickets, Shohoz or Google Flights; you buy on their site. Haatmilao shows no ticket fares, sells nothing and takes no money. After buying, send the ticket to your tour chat.",
-    "hash": "7565914f174a2dfa"
+    "body": "Open Tours and tap Book tickets, or use Book tickets in a tour chat. Choose one way or round trip, the cities and dates. Buttons open Bangladesh Railway, Shohoz (bus), Google Flights or GoZayaan with your cities and dates filled in; you buy on their site. The railway site asks you to sign in first, then shows your trip. Haatmilao shows no ticket fares, sells nothing and takes no money. After buying, send the ticket to your tour chat.",
+    "hash": "7e842530a4ae1fbf"
   },
   {
     "id": "games-hub",

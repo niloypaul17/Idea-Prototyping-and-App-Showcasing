@@ -1,0 +1,186 @@
+/* The welcome and sign-in pages on phones: PhoneWelcome.tsx, RibbonScene.tsx and the phone part of Auth.tsx.
+   Plays even with "reduce motion" on, like the rest of the welcome page (owner's choice, welcome.css). */
+.pw {
+  --scene: #0a423e; /* deep green behind the ribbons */
+  position: relative;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: linear-gradient(var(--scene) 100svh, var(--color-paper) 100svh);
+}
+html[data-theme='dark'] .pw {
+  --scene: #14254a; /* indigo, a step above the dark page */
+}
+.ribbon-scene {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 100svh;
+  pointer-events: none;
+}
+.ribbon-page {
+  fill: var(--color-paper);
+}
+.pw-top {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(12px, env(safe-area-inset-top)) 20px 0;
+  color: #fff;
+}
+.pw-mark {
+  display: block;
+  transform-origin: center;
+}
+.pw-sheet {
+  position: relative;
+  margin-top: clamp(230px, 43svh, 400px);
+  padding: 26px 20px 0;
+}
+
+/* ---------- The opening ---------- */
+.pw-opening .pw-top,
+.pw-opening .pw-sheet {
+  visibility: hidden;
+}
+.pw-opening-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  color: #fff;
+  background: var(--scene);
+}
+.pw-cords {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  translate: -50% -50%;
+  overflow: visible;
+}
+/* 214 = the length of one bracket. The dash starts far out on the line, long like a cord, and runs in to fit the bracket. */
+.pw-cord {
+  stroke-dasharray: 214 3000;
+  animation: pw-cord 1000ms cubic-bezier(0.25, 0.6, 0.2, 1) both;
+}
+@keyframes pw-cord {
+  from {
+    stroke-dasharray: 620 3000;
+    stroke-dashoffset: -1300;
+  }
+  to {
+    stroke-dasharray: 214 3000;
+    stroke-dashoffset: 0;
+  }
+}
+.pw-square {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pw-square 420ms cubic-bezier(0.2, 1.5, 0.4, 1) 860ms both;
+}
+@keyframes pw-square {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-45deg);
+  }
+}
+.pw-name,
+.pw-bangla {
+  position: absolute;
+  inset-inline: 0;
+  text-align: center;
+}
+.pw-name {
+  top: calc(44% + 74px);
+  font-size: 30px;
+  line-height: 38px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.pw-name span {
+  display: inline-block;
+  animation: pw-meet 620ms var(--ease-out) 1050ms both;
+  --from: -46px;
+}
+.pw-name span + span {
+  --from: 46px;
+}
+@keyframes pw-meet {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+.pw-bangla {
+  top: calc(44% + 114px);
+  font-size: 16px;
+  line-height: 26px;
+  color: #c4e4d8;
+  animation: pw-rise 400ms ease 1450ms both;
+}
+@keyframes pw-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* ---------- After the opening, and leaving for Sign in / Sign up ---------- */
+.pw-sheet > *,
+.pw-in {
+  animation: pw-rise 560ms var(--ease-out) var(--wait, 120ms) backwards;
+}
+.pw-played .pw-in {
+  --wait: 620ms;
+}
+.pw-played .pw-sheet > * {
+  --wait: 520ms;
+}
+.pw-sheet > :nth-child(2) {
+  animation-delay: calc(var(--wait, 120ms) + 70ms);
+}
+.pw-sheet > :nth-child(3) {
+  animation-delay: calc(var(--wait, 120ms) + 140ms);
+}
+.pw-sheet > :nth-child(n + 4) {
+  animation-delay: calc(var(--wait, 120ms) + 210ms);
+}
+.pw .pw-top,
+.pw .pw-sheet {
+  transition: opacity 180ms ease;
+}
+.pw-leaving .pw-top,
+.pw-leaving .pw-sheet {
+  opacity: 0;
+}
+
+/* ---------- Sign in / sign up on phones (Auth.tsx) ---------- */
+.pw-auth-title {
+  align-self: flex-end;
+  max-width: 210px;
+  padding-bottom: 26px;
+  color: #fff;
+  /* sits on the ribbons' background; the shadow keeps it readable if a ribbon sways under it */
+  text-shadow: 0 1px 10px rgb(4 33 30 / 0.55);
+}
+/* Back and Sign in / Sign up lie on the ribbons: dark clear glass with white text reads on every ribbon colour */
+.pw > header .btn-glass {
+  color: #fff;
+  background: rgb(4 33 30 / 0.62);
+  border-color: rgb(255 255 255 / 0.35);
+}
+/* the email form is clear glass: calm what is behind it, so its text stays readable */
+.auth-sheet-up.pw {
+  background: var(--color-paper);
+}
+.ribbon-scene {
+  transition: opacity 0.3s ease;
+}
+.auth-sheet-up .ribbon-scene {
+  opacity: 0.12;
+}
+.auth-sheet-up .pw-auth-title {
+  visibility: hidden;
+}

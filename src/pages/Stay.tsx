@@ -605,7 +605,7 @@ function Details({ h, place, tourId, dates, setDates, onClose }: { h: Hotel; pla
       <LivePrices h={h} dates={dates} />
 
       <h3 className="mt-4 text-sm font-semibold text-ink-950">Compare prices on</h3>
-      <p className="text-xs text-ink-700">These open the booking sites in a new tab. Prices and deals change, so check each one.</p>
+      <p className="text-xs text-ink-700">Your dates are filled in. Google Hotels opens around this hotel; the others open its town with your guests too, so look for the hotel in their list.</p>
       <ul className="mt-2 grid grid-cols-2 gap-2">
         {links.map((l, i) => (
           <li key={l.site}>
@@ -616,7 +616,7 @@ function Details({ h, place, tourId, dates, setDates, onClose }: { h: Hotel; pla
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-ink-700">Booking.com opens with the cheapest first.</p>
+      <p className="mt-2 text-xs text-ink-700">Set the guests on Google Hotels yourself. Booking.com opens with the cheapest first.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"

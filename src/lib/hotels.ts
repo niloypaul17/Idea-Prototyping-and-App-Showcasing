@@ -1,7 +1,9 @@
 // Hotels around a place, for the Stay map (/stay). Real places come from OpenStreetMap through the free
 // Overpass service; nothing here invents prices or offers (no free service gives live ones). Booking
-// buttons are plain search links on other sites with the hotel's name and the dates filled in.
+// buttons are search links on other sites with the town or hotel, the dates and the guests filled in.
 // Pure functions (no Supabase, no browser), so they are tested in tests/hotels.test.ts.
+import { kmBetween } from './hotelPrices.ts'
+
 export type Bounds = { south: number; west: number; north: number; east: number }
 export type Hotel = {
   id: string
@@ -132,17 +134,45 @@ export function parseNominatim(rows: unknown): Hotel[] {
 
 // ---------- booking links ----------
 export type Stay = { checkin: string; checkout: string; guests: number }
-const nights = (s: Stay) => Math.max(1, Math.round((Date.parse(s.checkout) - Date.parse(s.checkin)) / 86_400_000))
-const q = encodeURIComponent
+// Agoda and Trip.com only fill in a town when given their own number for it (read from their city pages, 22 Dec 2026)
+const TOWNS = [
+  { name: 'Dhaka', lat: 23.78, lng: 90.4, agoda: '1390', trip: '733' },
+  { name: "Cox's Bazar", lat: 21.43, lng: 91.98, agoda: '671817', trip: '5148' },
+  { name: 'Sylhet', lat: 24.9, lng: 91.87, agoda: '513022', trip: '6570' },
+  { name: 'Chittagong', lat: 22.35, lng: 91.82, agoda: '512855', trip: '1357' },
+  { name: 'Sreemangal', lat: 24.31, lng: 91.73, trip: '90680' },
+  { name: 'Khulna', lat: 22.82, lng: 89.55, agoda: '513017', trip: '86219' },
+  { name: 'Rajshahi', lat: 24.37, lng: 88.6, agoda: '671813' },
+  { name: 'Rangpur', lat: 25.74, lng: 89.25, agoda: '671814' },
+  { name: 'Bandarban', lat: 22.2, lng: 92.22, agoda: '713201' },
+  { name: 'Kuakata', lat: 21.82, lng: 90.12, agoda: '732503' },
+]
 
-/** Search links on other sites. They open in a new tab, and only the hotel name, place and dates are sent. */
+// Google Hotels keeps the dates in a small binary code (a protobuf) in the link: year, month, day of both days
+const googleDates = (s: Stay) => {
+  const day = (d: string) => {
+    const [y, m, n] = d.split('-').map(Number)
+    return [10, 7, 8, (y & 127) | 128, y >> 7, 16, m, 24, n]
+  }
+  const [a, b] = [day(s.checkin), day(s.checkout)]
+  b[0] = 18 // the second field: check out
+  const code = [8, 0, 26, 26, 18, 24, 18, 18, ...a, ...b, 50, 2, 8, 0, 42, 7, 10, 5, 58, 3, ...[...'BDT'].map((c) => c.charCodeAt(0))]
+  return btoa(String.fromCharCode(...code)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+/** Links to other sites, dates filled in. Google Hotels opens around this hotel (its name
+ *  alone finds nothing on phones). The others open its town (Booking.com finds
+ *  nothing when a hotel name is added), and a site we cannot fill in is left out. */
 export function bookingLinks(h: Hotel, area: string, s: Stay) {
-  const text = `${h.name} ${area}`.trim()
+  const town = TOWNS.find((t) => kmBetween(t, h) <= 30)
+  const where = town?.name ?? area
+  const link = (site: string, base: string, params: Record<string, string>) => ({ site, url: `${base}?${new URLSearchParams(params)}` })
+  const guests = String(s.guests)
   return [
-    { site: 'Booking.com', url: `https://www.booking.com/searchresults.html?ss=${q(text)}&checkin=${s.checkin}&checkout=${s.checkout}&group_adults=${s.guests}&no_rooms=1&order=price` },
-    { site: 'Agoda', url: `https://www.agoda.com/search?textToSearch=${q(text)}&checkIn=${s.checkin}&los=${nights(s)}&adults=${s.guests}&rooms=1` },
-    { site: 'Trip.com', url: `https://www.trip.com/hotels/list?keyword=${q(text)}&checkin=${s.checkin}&checkout=${s.checkout}&adult=${s.guests}` },
-    { site: 'Google Hotels', url: `https://www.google.com/travel/search?q=${q(`${text} hotel`)}` },
+    link('Google Hotels', 'https://www.google.com/travel/search', { q: `hotels near ${h.name} ${where}`.trim(), ts: googleDates(s) }),
+    ...(where ? [link('Booking.com', 'https://www.booking.com/searchresults.html', { ss: where, checkin: s.checkin, checkout: s.checkout, group_adults: guests, no_rooms: '1', order: 'price' })] : []),
+    ...(town?.agoda ? [link('Agoda', 'https://www.agoda.com/search', { city: town.agoda, checkIn: s.checkin, checkOut: s.checkout, rooms: '1', adults: guests, children: '0' })] : []),
+    ...(town?.trip ? [link('Trip.com', 'https://www.trip.com/hotels/list', { cityId: town.trip, cityName: town.name, checkin: s.checkin, checkout: s.checkout, crn: '1', adult: guests })] : []),
   ]
 }
 

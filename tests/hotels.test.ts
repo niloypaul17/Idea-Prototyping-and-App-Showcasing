@@ -28,13 +28,22 @@ test('the Overpass question covers the box and the lodging kinds', () => {
   assert.match(q, /hotel\|guest_house\|hostel/)
 })
 
-test('booking links carry name, dates and guests, and are encoded', () => {
+test('booking links open the hotel or its town with dates and guests filled in', () => {
   const [h] = parseHotels(osm)
   const links = bookingLinks(h, "Cox's Bazar", { checkin: '2026-12-20', checkout: '2026-12-23', guests: 3 })
-  assert.equal(links.length, 4)
-  assert.match(links[0].url, /booking\.com.*Lake%20View%20Cox's%20Bazar.*checkin=2026-12-20.*group_adults=3/)
-  assert.match(links[1].url, /los=3/)
-  assert.ok(links.every((l) => l.url.startsWith('https://')))
+  // this hotel is in Dhaka, so its own town wins over the area named on the screen
+  assert.deepEqual(links.map((l) => l.site), ['Google Hotels', 'Booking.com', 'Agoda', 'Trip.com'])
+  assert.match(links[0].url, /q=hotels\+near\+Lake\+View\+Dhaka&ts=/)
+  assert.match(links[1].url, /ss=Dhaka&checkin=2026-12-20&checkout=2026-12-23&group_adults=3/)
+  assert.match(links[2].url, /city=1390&checkIn=2026-12-20&checkOut=2026-12-23&rooms=1&adults=3/)
+  assert.match(links[3].url, /cityId=733&.*checkin=2026-12-20&checkout=2026-12-23&crn=1&adult=3/)
+
+  // the date code Google Hotels accepted in Chrome for 12 to 15 January 2027
+  const jan = bookingLinks({ ...h, lat: 21.43, lng: 91.98 }, '', { checkin: '2027-01-12', checkout: '2027-01-15', guests: 2 })
+  assert.match(jan[0].url, /ts=CAAaGhIYEhIKBwjrDxABGAwSBwjrDxABGA8yAggAKgcKBToDQkRU$/)
+
+  // far from every town we know and no area: only the site that can still find the hotel
+  assert.deepEqual(bookingLinks({ ...h, lat: 23.0, lng: 88.0 }, '', { checkin: '2027-01-12', checkout: '2027-01-15', guests: 2 }).map((l) => l.site), ['Google Hotels'])
 })
 
 test('picks: comfort ranks stars, saver ranks simple places', () => {

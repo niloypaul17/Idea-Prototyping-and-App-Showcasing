@@ -1,6 +1,7 @@
-// Ticket links for the Book tickets page. We sell nothing: each button opens the seller's own site. Checked in
-// Chrome on 22 Dec 2026: Google Flights fills from, to and dates; bdtickets takes only the date; the railway site
-// asks you to sign in first. No free source gives Bangladesh fares, so none are shown.
+// Ticket links for the Book tickets page. We sell nothing: each button opens the seller's own site with the cities and
+// dates filled in. Only sites that really fill them in are listed (checked in Chrome at phone size, 22 Dec 2026).
+// The railway site asks you to sign in, then goes back to the filled-in search by itself. bdtickets was dropped: it
+// ignores the cities in a link. No free source gives Bangladesh fares, so none are shown.
 import { kmBetween } from './hotelPrices.ts'
 
 export type City = { name: string; lat: number; lng: number; rail?: boolean; air?: string }
@@ -25,8 +26,8 @@ export const TICKET_CITIES: City[] = [
 export const nearestCity = (at: { lat: number; lng: number }) =>
   TICKET_CITIES.map((c) => ({ c, km: kmBetween(at, c) })).sort((a, b) => a.km - b.km).find((x) => x.km <= 40)?.c
 
-// "2027-01-05" to "05-Jan-2027", from the text itself so the day cannot shift with the time zone
-const railDate = (day: string) => {
+// "2027-01-05" to "05-Jan-2027" (railway and Shohoz), from the text itself so the day cannot shift with the time zone
+const sellerDate = (day: string) => {
   const [y, m, d] = day.split('-')
   return `${d}-${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[Number(m) - 1]}-${y}`
 }
@@ -41,20 +42,27 @@ export function ticketLinks(from: City, to: City, go: string, back: string) {
     from.rail && to.rail
       ? legs.map((l) => ({
           label: name(l.way, 'Bangladesh Railway'),
-          url: `https://eticket.railway.gov.bd/booking/train/search?${new URLSearchParams({ fromcity: l.from.name, tocity: l.to.name, doj: railDate(l.day), class: 'S_CHAIR' })}`,
+          url: `https://eticket.railway.gov.bd/booking/train/search?${new URLSearchParams({ fromcity: l.from.name, tocity: l.to.name, doj: sellerDate(l.day), class: 'S_CHAIR' })}`,
         }))
       : []
   const bus: TicketLink[] = [
-    ...legs.map((l) => ({
-      label: name(l.way, 'bdtickets'),
-      url: `https://bdtickets.com/bus/search?${new URLSearchParams({ from: l.from.name, to: l.to.name, journeyDate: l.day })}`,
-    })),
-    { label: 'Shohoz', url: 'https://www.shohoz.com/bus-tickets' },
+    {
+      label: 'Shohoz',
+      url: `https://www.shohoz.com/bus-tickets/booking/bus/search?${new URLSearchParams({ fromcity: from.name, tocity: to.name, doj: sellerDate(go), dor: back && sellerDate(back) })}`,
+    },
   ]
   const trip = back
     ? `Round trip flights from ${from.name} to ${to.name} ${go} to ${back}` // with airport codes Google left the cities empty
     : `One way flights from ${from.air} to ${to.air} on ${go}`
   const flight: TicketLink[] =
-    from.air && to.air ? [{ label: 'Google Flights', url: `https://www.google.com/travel/flights?${new URLSearchParams({ q: trip })}` }] : []
+    from.air && to.air
+      ? [
+          { label: 'Google Flights', url: `https://www.google.com/travel/flights?${new URLSearchParams({ q: trip })}` },
+          {
+            label: 'GoZayaan',
+            url: `https://gozayaan.com/flight/list?${new URLSearchParams({ adult: '1', child: '0', child_age: '', infant: '0', cabin_class: 'Economy', trips: [from.air, to.air, go, ...(back ? [to.air, from.air, back] : [])].join() })}`,
+          },
+        ]
+      : []
   return { train, bus, flight }
 }
