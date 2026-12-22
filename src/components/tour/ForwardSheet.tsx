@@ -22,6 +22,11 @@ export function ForwardSheet({ message, payload, lock, me, onClose }: { message:
     setError('')
     try {
       const other = await openTour(c.id, me)
+      // a chat this phone never opened: ask for its key first, like the chat page does (about 5 seconds at most)
+      for (let i = 0; i < 5 && other.version === null; i++) {
+        if (i) await new Promise((r) => setTimeout(r, 1200))
+        await other.sync()
+      }
       let file: { p_file_path: string; p_file_size: number } | null = null
       if (message.file_path) {
         const { data } = await supabase.storage.from('tour-files').download(message.file_path)
