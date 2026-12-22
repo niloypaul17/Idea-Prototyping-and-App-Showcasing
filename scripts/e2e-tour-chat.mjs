@@ -40,7 +40,7 @@ const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Pro
 // fake camera and microphone for the call check
 const browser = await chromium.launch({
   executablePath: chrome.find((p) => existsSync(p)) ?? chrome[0],
-  args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+  args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--auto-select-desktop-capture-source=Entire screen'],
 })
 
 async function openAs(who) {
@@ -60,7 +60,8 @@ async function openAs(who) {
   await page.waitForURL(`${base}/`)
   // skip the one-time permissions sheet
   await page.evaluate((id) => localStorage.setItem(`hm-permissions-asked:${id}`, '1'), who === 'mitu' ? mituId : rafiId)
-  await page.goto(`${base}/tours/${tourId}`)
+  await page.goto(`${base}/tours/${tourId}`) // the old address: must land on /events
+  await page.waitForURL(`${base}/events/${tourId}`)
   return page
 }
 
@@ -114,6 +115,26 @@ try {
   await pm.locator('.chat-pinbar', { hasText: 'Great, see you' }).waitFor({ timeout: 20000 })
   ok(true, 'Rafi pinned a message; Mitu sees it in the pinned bar')
 
+  // a poll reaches the other phone, and so does a vote on it
+  await pm.getByRole('button', { name: /^More/ }).click()
+  await pm.getByRole('menuitem', { name: 'Poll' }).click()
+  await pm.getByPlaceholder('Ask the group something').fill('Which day?')
+  await pm.getByPlaceholder('Option 1').fill('Friday')
+  await pm.getByPlaceholder('Option 2').fill('Saturday')
+  await pm.getByRole('button', { name: 'Send poll' }).click()
+  await pr.getByRole('button', { name: /Friday/ }).click({ timeout: 20000 })
+  await pm.getByText(/Votes: 1/).waitFor({ timeout: 20000 })
+  ok(true, 'a poll arrives and Rafi\'s vote is counted on Mitu\'s phone')
+
+  // two files at once
+  await pm.locator('input[type=file][multiple]').last().setInputFiles([
+    { name: 'notes-1.txt', mimeType: 'text/plain', buffer: Buffer.from('one') },
+    { name: 'notes-2.txt', mimeType: 'text/plain', buffer: Buffer.from('two') },
+  ])
+  await pr.getByText('notes-1.txt').waitFor({ timeout: 30000 })
+  await pr.getByText('notes-2.txt').waitFor({ timeout: 30000 })
+  ok(true, 'two files chosen together both arrive')
+
   // the "+" tray, the one-tap emoji, the theme
   await pm.getByRole('button', { name: /^More/ }).click()
   await pm.getByRole('menuitem', { name: 'Costs' }).waitFor()
@@ -142,7 +163,7 @@ try {
   await pm.mouse.down(); await pm.waitForTimeout(150); await pm.mouse.up()
   await pm.waitForTimeout(1500)
   ok((await pm.locator('audio.chat-voice').count()) === before, 'a quick tap does not send a voice note')
-  await pm.goto(`${base}/tours/${tourId}?tab=look`)
+  await pm.goto(`${base}/events/${tourId}?tab=look`)
   await pm.getByRole('radio', { name: 'Dusk' }).click()
   await pm.getByRole('button', { name: 'Back to chat settings' }).click()
   await pm.screenshot({ path: `${shots}/tour-chat-settings.png` })
@@ -160,23 +181,23 @@ try {
     const { error } = await mitu.rpc(fn, { p_tour: tourId, ...args })
     if (error) throw error
   }
-  await pm.goto(`${base}/tours/${tourId}?tab=map`)
+  await pm.goto(`${base}/events/${tourId}?tab=map`)
   await pm.locator('.map-stop').nth(1).waitFor({ timeout: 20000 })
   ok((await pm.locator('.map-stop').count()) === 2 && (await pm.locator('.map-dest').count()) === 1, 'the map shows the destination and the numbered stops')
   await pm.waitForTimeout(1500) // tiles
   await pm.screenshot({ path: `${shots}/tour-chat-map.png` })
-  await pm.goto(`${base}/tours/${tourId}`)
+  await pm.goto(`${base}/events/${tourId}`)
 
   // tablet and laptop: the chat fills the screen, settings dock on the right (wide screens)
   for (const [w, h] of [[820, 1180], [1440, 900]]) {
     await pm.setViewportSize({ width: w, height: h })
-    await pm.goto(`${base}/tours/${tourId}?tab=settings`)
+    await pm.goto(`${base}/events/${tourId}?tab=settings`)
     await pm.getByRole('button', { name: 'Back to the chat' }).waitFor()
     await pm.waitForTimeout(2500)
     await pm.screenshot({ path: `${shots}/tour-chat-${w}.png` })
   }
   await pm.setViewportSize({ width: 390, height: 844 })
-  await pm.goto(`${base}/tours/${tourId}`)
+  await pm.goto(`${base}/events/${tourId}`)
 
   // a video call, phone to phone
   await box(pm).waitFor()
@@ -189,6 +210,11 @@ try {
   await pm.waitForFunction(() => !document.querySelector('.call-name')?.textContent?.includes('connecting'), null, { timeout: 45000 })
   await pm.screenshot({ path: `${shots}/tour-chat-call.png` })
   ok(true, 'video call connected both ways (encrypted setup over the tour key)')
+  // sharing the screen puts another picture in the same call, and stops again
+  await pm.getByRole('button', { name: 'Share my screen' }).click()
+  await pm.getByRole('button', { name: 'Stop sharing my screen' }).click({ timeout: 10000 })
+  await pm.getByRole('button', { name: 'Share my screen' }).waitFor({ timeout: 10000 })
+  ok(true, 'the screen can be shared in the call and stopped again')
   await pm.getByRole('button', { name: 'Leave the call' }).click()
   // Rafi is now alone: his call ends by itself after a few seconds, and the call is closed for everyone
   await pr.getByText('Everyone left, so the call ended.').waitFor({ timeout: 20000 })
@@ -238,7 +264,7 @@ try {
   await pr.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
 
   // a photo behind the chat, only on Mitu's phone
-  await pm.goto(`${base}/tours/${tourId}?tab=look`)
+  await pm.goto(`${base}/events/${tourId}?tab=look`)
   await pm.waitForFunction(() => !document.body.innerText.includes('Chat is locking'), null, { timeout: 5000 }).catch(() => {})
   await pm.waitForTimeout(12000) // the chat key must be open before a photo can be locked
   const [pick] = await Promise.all([pm.waitForEvent('filechooser'), pm.getByRole('button', { name: 'Choose a photo' }).click()])
@@ -247,7 +273,7 @@ try {
     console.log('  [photo page text]', (await pm.locator('section', { hasText: 'Chat photo' }).innerText()).replace(/\s+/g, ' '))
     throw e
   })
-  await pm.goto(`${base}/tours/${tourId}`)
+  await pm.goto(`${base}/events/${tourId}`)
   await pm.waitForFunction(() => { const t = document.querySelector('.chat-thread'); return !!t && getComputedStyle(t).backgroundImage.includes('blob:') }, null, { timeout: 20000 })
   await pm.screenshot({ path: `${shots}/tour-chat-wallpaper.png` })
   const { data: wallFiles } = await mitu.storage.from('tour-files').list(tourId, { limit: 100 })
@@ -258,19 +284,19 @@ try {
   ok(!(wHead[0] === 0xff && wHead[1] === 0xd8), 'the stored chat photo is locked bytes, not a JPEG')
 
   // the group's round picture: Mitu picks it in the chat settings, Rafi's header shows the same picture, stored locked
-  await pm.goto(`${base}/tours/${tourId}?tab=settings`)
+  await pm.goto(`${base}/events/${tourId}?tab=settings`)
   await pm.waitForTimeout(8000)
   const [gpick] = await Promise.all([pm.waitForEvent('filechooser'), pm.getByRole('button', { name: 'Choose a group picture' }).click()])
   await gpick.setFiles({ name: 'group.png', mimeType: 'image/png', buffer: png })
   await pm.getByRole('button', { name: 'Change the group picture' }).waitFor({ timeout: 30000 })
-  await pr.goto(`${base}/tours/${tourId}`)
+  await pr.goto(`${base}/events/${tourId}`)
   await pr.waitForFunction(() => (b => !!b && getComputedStyle(b).backgroundImage.includes('blob:'))(document.querySelector('.chat-head .chat-badge')), null, { timeout: 40000 })
   ok(true, 'the group picture shows in the chat header on Rafi\'s phone too')
   const { data: gFiles } = await mitu.storage.from('tour-files').list(tourId, { limit: 100 })
   const gf = gFiles?.find((f) => /\.g\d+$/.test(f.name))
   const gHead = gf ? new Uint8Array(await (await mitu.storage.from('tour-files').download(`${tourId}/${gf.name}`)).data.arrayBuffer()).slice(0, 3) : [0xff, 0xd8]
   ok(Boolean(gf) && !(gHead[0] === 0xff && gHead[1] === 0xd8), 'the stored group picture is locked bytes (.g<key version>), not a JPEG')
-  await pm.goto(`${base}/tours/${tourId}`) // back to the chat (the settings panel was covering it)
+  await pm.goto(`${base}/events/${tourId}`) // back to the chat (the settings panel was covering it)
 
   // Rafi leaves: Mitu's phone makes the next key version, which Rafi's device never receives
   // (a phone that waits over 3 s for a key makes a fresh one, so the version may already be above 1: compare with the one before)

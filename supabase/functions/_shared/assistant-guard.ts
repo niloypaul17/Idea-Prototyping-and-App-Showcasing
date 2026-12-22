@@ -17,10 +17,10 @@ export const MAX_REPLY = 600
 export const MAX_DRAFT = 300
 
 export const MAX_POST = 500
-export const ROUTES = ['/', '/nearby', '/route', '/new', '/wallet', '/me', '/about', '/opportunities', '/history', '/spare', '/tours', '/stay', '/settings', '/active', '/scan', '/games', '/notifications', '/contact', '/privacy', '/terms'] as const
+export const ROUTES = ['/', '/nearby', '/route', '/new', '/wallet', '/me', '/about', '/opportunities', '/history', '/spare', '/events', '/tours', '/stay', '/settings', '/active', '/scan', '/games', '/notifications', '/contact', '/privacy', '/terms'] as const
 export type Route = (typeof ROUTES)[number]
 export type Action =
-  | { type: 'navigate'; to: string } // a Route, or /tours/<one of the person's tours>
+  | { type: 'navigate'; to: string } // a Route, or /events/<one of the person's events> (/tours is the old address)
   | { type: 'draft_request'; text: string }
   | { type: 'post_tour'; tour_id: string; text: string }
 /** What the guard knows about the person: the tours they are in. */
@@ -132,7 +132,7 @@ function checkAction(a: unknown, ctx: Ctx): Action | null {
   if (x.type === 'navigate' && (ROUTES as readonly unknown[]).includes(x.to))
     return { type: 'navigate', to: x.to as Route }
   if (x.type === 'navigate' && typeof x.to === 'string') {
-    const id = /^\/tours\/([0-9a-f-]{36})$/.exec(x.to)?.[1]
+    const id = /^\/(?:events|tours)\/([0-9a-f-]{36})$/.exec(x.to)?.[1]
     return id && tours.includes(id) ? { type: 'navigate', to: x.to } : null
   }
   if (x.type === 'post_tour' && typeof x.tour_id === 'string' && typeof x.text === 'string') {

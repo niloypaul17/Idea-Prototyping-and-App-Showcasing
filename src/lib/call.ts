@@ -64,6 +64,8 @@ export class TourCall {
   private me: string
   private lock: TourLock
   readonly kind: CallKind
+  /** my screen while I share it */
+  screen: MediaStreamTrack | null = null
   private onChange: () => void
 
   constructor(opts: { tourId: string; me: string; lock: TourLock; kind: CallKind; onChange: () => void }) {
@@ -115,6 +117,7 @@ export class TourCall {
     this.pcs.clear()
     this.peers.clear()
     this.local?.getTracks().forEach((t) => t.stop())
+    this.screen?.stop()
     window.setTimeout(() => this.channel && void supabase.removeChannel(this.channel), 300)
     this.onChange()
   }
@@ -133,9 +136,37 @@ export class TourCall {
     this.onChange()
   }
 
+  /** Show my screen instead of the camera (computers, video calls). Again, or the browser's own Stop, goes back. */
+  async shareScreen() {
+    const cam = this.local?.getVideoTracks()[0]
+    if (!cam) return
+    const show = async (track: MediaStreamTrack) => {
+      for (const pc of this.pcs.values()) await pc.getSenders().find((x) => x.track?.kind === 'video')?.replaceTrack(track)
+      this.onChange()
+    }
+    if (this.screen) {
+      this.screen.stop()
+      this.screen = null
+      return show(cam)
+    }
+    try {
+      const track = (await navigator.mediaDevices.getDisplayMedia({ video: true })).getVideoTracks()[0]
+      if (this.closed) return track.stop()
+      this.screen = track
+      track.onended = () => {
+        if (this.screen !== track) return
+        this.screen = null
+        void show(cam)
+      }
+      await show(track)
+    } catch {
+      // the person closed the browser's question: nothing to share
+    }
+  }
+
   /** Front or back camera (phones). */
   async flip() {
-    if (!this.local?.getVideoTracks().length) return
+    if (!this.local?.getVideoTracks().length || this.screen) return
     const facing = this.facing === 'user' ? 'environment' : 'user'
     try {
       const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 640 } } })
@@ -229,7 +260,8 @@ export class TourCall {
     const pc = new RTCPeerConnection({ iceServers: this.ice })
     this.pcs.set(session, pc)
     this.peers.set(session, { session, user, stream: null, state: 'new' })
-    this.local?.getTracks().forEach((t) => pc.addTrack(t, this.local!))
+    // someone who joins while I share my screen gets the screen
+    this.local?.getTracks().forEach((t) => pc.addTrack(t.kind === 'video' && this.screen ? this.screen : t, this.local!))
     pc.onicecandidate = (e) => {
       if (e.candidate) void this.send({ type: 'ice', from: this.session, user: this.me, to: session, cand: e.candidate.toJSON() })
     }

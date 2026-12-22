@@ -182,9 +182,11 @@ export interface Tour {
   id: string
   created_by: string | null
   title: string
-  destination: string
-  start_date: string // 'YYYY-MM-DD'
-  end_date: string
+  event_type?: 'tour' | 'party' | 'study' | 'other' | 'direct'
+  destination: string | null // always there for a tour
+  start_date: string | null // 'YYYY-MM-DD'
+  end_date: string | null
+  budget?: number | null // taka in all, a note only
   meet_label: string | null
   meet_lat: number | null
   meet_lng: number | null
@@ -209,13 +211,20 @@ export interface TourMember {
   role: 'owner' | 'moderator' | 'member'
   joined_at: string
   confirmed_done: boolean
+  rsvp?: 'going' | 'maybe' | 'no' | null
+  extra_guests?: number
+  food_choice?: string | null
   profiles?: { full_name: string; avatar?: string | null } | null
 }
 
 export interface TourItem {
   id: string
   tour_id: string
-  kind: 'plan' | 'check'
+  kind: 'plan' | 'check' | 'food' | 'task' | 'link'
+  qty?: number | null // food: for one person
+  unit?: string | null
+  url?: string | null
+  position?: number | null // the group's own order
   day: string | null
   at_time: string | null // 'HH:MM:SS'
   text: string

@@ -43,7 +43,7 @@ export default function Active() {
                 <ScanGlyph size={18} />
                 {t('Quick scan')}
               </Link>
-              <Link to="/tours" className="btn-glass h-11 text-sm">
+              <Link to="/events" className="btn-glass h-11 text-sm">
                 <Mountain size={17} strokeWidth={1.7} />
                 {t('Tours')}
               </Link>

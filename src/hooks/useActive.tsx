@@ -64,6 +64,7 @@ export function ActiveProvider({ children }: { children: ReactNode }) {
       supabase
         .from('tours')
         .select('id, title, start_date, end_date, status')
+        .neq('event_type', 'direct')
         .eq('status', 'planning')
         .gte('end_date', today),
     ]).then(([posts, hops, tours]) => {

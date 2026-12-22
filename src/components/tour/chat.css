@@ -703,10 +703,12 @@ html.kb-open .chat-bottom {
   background: var(--color-ink-100);
 }
 .chat-toast {
-  position: absolute;
-  top: calc(66px + env(safe-area-inset-top));
+  position: fixed; /* over the chat and over an open panel */
+  bottom: calc(84px + env(safe-area-inset-bottom));
   left: 50%;
-  z-index: 5;
+  z-index: 1070;
+  width: max-content;
+  max-width: calc(100vw - 32px);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -714,9 +716,9 @@ html.kb-open .chat-bottom {
   border-radius: 12px;
   background: var(--color-ink-950);
   color: var(--color-paper);
-  font-size: 13px;
+  font-size: 15px;
   transform: translateX(-50%);
-  animation: chat-tray-in 0.2s ease both;
+  animation: rise-in 0.2s ease;
 }
 .chat-code {
   padding: 14px 0;
@@ -1092,4 +1094,24 @@ html.kb-open .chat-bottom {
 }
 .file-viewer-action:hover {
   filter: brightness(1.08);
+}
+/* files dragged over the chat on a computer */
+.chat-drop {
+  position: absolute;
+  inset: 12px;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--color-accent-strong);
+  border-radius: 18px;
+  background: var(--color-surface);
+  color: var(--color-ink-950);
+  font-size: 18px;
+  font-weight: 600;
+  opacity: 0.94;
+  pointer-events: none;
+}
+.call-btn.is-on {
+  background: #fff;
+  color: #101418;
 }

@@ -8,6 +8,7 @@ import { List, MapPinned } from 'lucide-react'
 import { usePlaces, type BdPlace } from '../../lib/places'
 import { Button, inputClass } from '../ui'
 import { PlaceSelect } from './TourMap'
+import { t } from '../../lib/i18n'
 
 export type Destination = { name: string; lat: number; lng: number }
 
@@ -57,7 +58,7 @@ export function DestinationPicker({
   const [msg, setMsg] = useState('')
 
   function pickOnMap(lat: number, lng: number) {
-    if (!inBangladesh(lat, lng)) return setMsg('Pick a spot inside Bangladesh.')
+    if (!inBangladesh(lat, lng)) return setMsg(t('Pick a spot inside Bangladesh.'))
     setMsg('')
     setSpot({ lat, lng })
     const near = nearestPlace(places, lat, lng)
@@ -72,7 +73,7 @@ export function DestinationPicker({
         <PlaceSelect
           places={places}
           value={value && places.some((p) => p.name === value.name) ? value.name : ''}
-          label={value ? `${value.name}. Change…` : 'Pick a place'}
+          label={value ? t('{name}. Change…', { name: value.name }) : t('Pick a place')}
           onPick={(p) => onChange({ name: p.name, lat: p.lat, lng: p.lng })}
         />
       ) : (
@@ -93,11 +94,11 @@ export function DestinationPicker({
               {(spot ?? value) && <Marker position={[(spot ?? value)!.lat, (spot ?? value)!.lng]} icon={pin} />}
             </MapContainer>
           </div>
-          <p className="text-xs text-ink-500">{msg || 'Tap the spot on the map. Zoom in with two fingers.'}</p>
+          <p className="text-xs text-ink-500">{msg || t('Tap the spot on the map. Zoom in with two fingers.')}</p>
           {spot && (
             <div className="flex gap-2">
               <input
-                aria-label="Name of the place"
+                aria-label={t('Name of the place')}
                 value={name}
                 maxLength={80}
                 onChange={(e) => {
@@ -126,7 +127,7 @@ export function DestinationPicker({
         className="flex items-center gap-1.5 text-sm font-medium text-accent-strong"
       >
         {mode === 'list' ? <MapPinned size={15} strokeWidth={1.9} /> : <List size={15} strokeWidth={1.9} />}
-        {mode === 'list' ? 'Choose on the map' : 'Choose from the list'}
+        {mode === 'list' ? t('Choose on the map') : t('Choose from the list')}
       </button>
     </div>
   )

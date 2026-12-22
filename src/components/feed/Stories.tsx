@@ -115,7 +115,7 @@ export function Stories({ round = 0 }: { round?: number }) {
           </li>
         )}
         <li className="shrink-0">
-          <AddStory label={t('Add to your story')} onDone={() => void load()} className={mine ? 'grid h-16 w-12 place-items-center rounded-[12px] bg-accent text-on-accent' : 'st-ticket glass-lite'}>
+          <AddStory label={t('Add to your story')} onDone={() => void load()} className={mine ? 'grid h-16 w-12 place-items-center rounded-[12px] bg-accent text-on-accent' : 'st-ticket glass-lite w-auto! whitespace-nowrap'}>
             {mine ? <Plus size={20} aria-hidden /> : (
               <>
                 <span className="st-stub bg-ink-100"><Plus size={22} aria-hidden className="text-accent-strong" /></span>

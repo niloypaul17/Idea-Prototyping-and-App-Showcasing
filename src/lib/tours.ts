@@ -1,6 +1,8 @@
 // Tours: the small maths behind the Tour screen (tested in tests/tours.test.ts).
 // Costs are notes only ("who paid what"): nobody pays anyone through Haatmilao.
 
+import { locale, t as t_ } from './i18n.ts'
+
 export type Cost = { paid_by: string; amount: number } // amount in taka
 
 export type Settlement = {
@@ -55,7 +57,8 @@ export function settleUp(members: string[], costs: Cost[]): Settlement {
 }
 
 /** Where a tour is in time, from its dates and today's date (all 'YYYY-MM-DD', Dhaka). */
-export function tourPhase(start: string, end: string, today: string): 'upcoming' | 'on' | 'ended' {
+export function tourPhase(start: string | null, end: string | null, today: string): 'open' | 'upcoming' | 'on' | 'ended' {
+  if (!start || !end) return 'open' // no date chosen
   if (today < start) return 'upcoming'
   if (today <= end) return 'on'
   return 'ended'
@@ -64,7 +67,7 @@ export function tourPhase(start: string, end: string, today: string): 'upcoming'
 /** The link friends open to join a tour. */
 /** The invite link. With a secret the new member can read the old chat at once (src/lib/inviteKey.ts). */
 export const inviteLink = (origin: string, code: string, secret = '') =>
-  `${origin}/tours/join/${code}${secret ? `#k=${secret}` : ''}`
+  `${origin}/events/join/${code}${secret ? `#k=${secret}` : ''}`
 
 /** Today's date in Dhaka as 'YYYY-MM-DD' (the dates the database compares against). */
 export const dhakaToday = () =>
@@ -72,7 +75,7 @@ export const dhakaToday = () =>
 
 /** '2026-12-12' -> 'Sat 12 Dec' */
 export const dayLabel = (d: string) =>
-  new Intl.DateTimeFormat('en-GB', {
+  new Intl.DateTimeFormat(locale(), {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -80,7 +83,9 @@ export const dayLabel = (d: string) =>
   }).format(new Date(`${d}T00:00:00Z`))
 
 /** One day, or 'first – last'. */
-export const datesLabel = (t: { start_date: string; end_date: string }) =>
-  t.start_date === t.end_date
+export const datesLabel = (t: { start_date: string | null; end_date: string | null }) =>
+  !t.start_date || !t.end_date
+    ? t_('No date yet')
+    : t.start_date === t.end_date
     ? dayLabel(t.start_date)
     : `${dayLabel(t.start_date)} – ${dayLabel(t.end_date)}`

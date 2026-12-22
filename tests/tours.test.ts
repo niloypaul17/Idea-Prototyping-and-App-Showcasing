@@ -60,7 +60,7 @@ test('tourPhase: before, during and after the trip (dates in Dhaka)', () => {
 test('inviteLink: a join link with the code', () => {
   assert.equal(
     inviteLink('https://haatmilao.vercel.app', 'K7Q2M9XA'),
-    'https://haatmilao.vercel.app/tours/join/K7Q2M9XA',
+    'https://haatmilao.vercel.app/events/join/K7Q2M9XA',
   )
 })
 

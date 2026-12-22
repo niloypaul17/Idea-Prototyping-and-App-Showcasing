@@ -81,8 +81,8 @@ export const KB_CHUNKS = [
     "id": "home",
     "source": "features.md",
     "title": "Home",
-    "body": "Home (the first screen, /): a greeting, a turning ring of parts of the community (Help, Games, Daily games, Tours, Jobs, To-let, AI, Points), small equal buttons (Ask, Scan, Alerts, Spare, Daily games, Tours, To-let, My way), then the streak, Shabash points and helps, what is new in your community, what needs help near you and what is in progress. Phone bottom bar: Home, Help, Games, Tours, Jobs, More. \"More\" (the 3-bar button) opens a small pop-up with quick actions: Ask for help, Quick scan, Active now, Spare minutes, My way, Daily games, To-let. Your profile photo (top left) opens the side bar: profile, community switcher, Haatmilao AI, points, history, settings, About, light/dark. The laptop sidebar lists Home, Help, Games, Tours, Jobs, To-let, then You and App.",
-    "hash": "ed9f1fdd4682acdc"
+    "body": "Home (the first screen, /): a greeting, a turning ring of parts of the community (Help, Games, Daily games, Events, Jobs, To-let, AI, Points), small equal buttons (Ask, Scan, Alerts, Spare, Daily games, Events, To-let, My way), then the streak, Shabash points and helps, what is new in your community, what needs help near you and what is in progress. Phone bottom bar: Home, Help, Games, Events, Jobs, More. \"More\" (the 3-bar button) opens a small pop-up with quick actions: Ask for help, Quick scan, Active now, Spare minutes, My way, Daily games, To-let. Your profile photo (top left) opens the side bar: profile, community switcher, Haatmilao AI, points, history, settings, About, light/dark. The laptop sidebar lists Home, Help, Games, Events, Jobs, To-let, then You and App.",
+    "hash": "fc682b44d1aebe63"
   },
   {
     "id": "streak",
@@ -123,8 +123,8 @@ export const KB_CHUNKS = [
     "id": "active-now",
     "source": "features.md",
     "title": "Active now",
-    "body": "Active now (/active; the Active now tab inside Help, and the Chats part of Notifications): everything you are part of that is still going on, what needs you first: helps in progress (you are helping / getting help / waiting for a helper), relay legs you carry, and tours that are on now or coming up.",
-    "hash": "f1000bcb8c9e54e5"
+    "body": "Active now (/active; the Active now tab inside Help, and the Chats part of Notifications): everything you are part of that is still going on, what needs you first: helps in progress (you are helping / getting help / waiting for a helper), relay legs you carry, and events that are on now or coming up.",
+    "hash": "ce855e3976a87079"
   },
   {
     "id": "quick-scan",
@@ -176,11 +176,18 @@ export const KB_CHUNKS = [
     "hash": "105afc880c8c1d28"
   },
   {
+    "id": "events",
+    "source": "features.md",
+    "title": "Events (tours, parties, study projects)",
+    "body": "Events (/events; the bottom bar or the laptop sidebar; it was called Tours before): plan something with friends. Tap New and choose what it is: Tour (tickets, hotels, map, day plan), Party (who is coming with how many guests, a food list that works out the amounts for everyone, budget per person), Study project (tasks with a person and a due date, links, many files at once, screen sharing in calls on a computer) or Something else (a place, a day, who is coming). Then share the invite link or 8-letter code; friends join with it (up to 30). Only members see an event. Every event has a locked group chat, calls, polls, a checklist, costs, files and games. Coming events and the lists inside can be dragged into another order (or tap the dots for arrows); something removed can be brought back with Undo for a few seconds.",
+    "hash": "27a435cf63e0650a"
+  },
+  {
     "id": "tours",
     "source": "features.md",
-    "title": "Tours",
-    "body": "Tours (/tours; Profile -> More -> Tours, or the laptop sidebar): plan a trip with friends. \"Plan a tour\" (name, where from the list of Bangladesh places, first and last day, optional meeting point and time), then share the invite link or 8-letter code; friends join with it (up to 30). Only members see a tour. Tabs: Chat (a group chat: photos, voice notes and files; @name mentions someone, @everyone tells all, @haatmilaoai asks you inside the group; mentions send a notification), Plan (day by day, with times), Checklist (who brings what), Costs (who paid what, split evenly, \"who pays whom\"; notes only, no money moves), Map (destination and checkpoints on a Bangladesh map; \"We're here\" check-in; after the tour a \"Where we went\" picture to share), Files (every photo, voice note and file sent in the chat), People. The planner is the tour admin: removes people, makes moderators, cancels or deletes the tour and can delete the chat (its files go too). Moderators can remove members, but not cancel.",
-    "hash": "8c67725a4b9eae30"
+    "title": "Inside a tour",
+    "body": "A tour asks for a name, a place from the list of Bangladesh places, first and last day, and optionally a meeting point and time. Parts: Chat (a group chat: photos, voice notes and files; @name mentions someone, @everyone tells all, @haatmilaoai asks you inside the group; mentions send a notification), Plan (day by day, with times), Checklist (who brings what), Costs (who paid what, split evenly, \"who pays whom\"; notes only, no money moves), Map (destination and checkpoints on a Bangladesh map; \"We're here\" check-in; after the tour a \"Where we went\" picture to share), Files (every photo, voice note and file sent in the chat), People. The planner is the tour admin: removes people, makes moderators, cancels or deletes the tour and can delete the chat (its files go too). Moderators can remove members, but not cancel.",
+    "hash": "1fb199ee78bdfda0"
   },
   {
     "id": "tours-stay",
@@ -193,8 +200,8 @@ export const KB_CHUNKS = [
     "id": "tours-part2",
     "source": "features.md",
     "title": "Tours (continued)",
-    "body": "After the last day, members tap \"We did it\": with 3 or more people and more than half confirming (within 14 days), everyone who confirmed and joined before the start earns 2 Shabash points, at most one tour reward every 30 days.",
-    "hash": "0b4e639df8640ef5"
+    "body": "Only tours earn Shabash points, not parties or study projects. After the last day, members tap \"We did it\": with 3 or more people and more than half confirming (within 14 days), everyone who confirmed and joined before the start earns 2 Shabash points, at most one tour reward every 30 days.",
+    "hash": "cad304cce662147f"
   },
   {
     "id": "home-feed",
@@ -214,8 +221,8 @@ export const KB_CHUNKS = [
     "id": "book-tickets",
     "source": "features.md",
     "title": "Book tickets",
-    "body": "Open Tours and tap Book tickets, or use Book tickets in a tour chat. Choose one way or round trip, the cities and dates. Buttons open Bangladesh Railway, Shohoz, bdtickets, Google Flights or GoZayaan; you buy on their site. Shohoz, Google Flights and GoZayaan open with your cities and dates filled in. bdtickets fills in only the date. The railway site asks you to sign in first, and you may need to choose the trip there yourself. Haatmilao shows no ticket fares, sells nothing and takes no money. After buying, send the ticket to your tour chat.",
-    "hash": "82ab158edae66d80"
+    "body": "Open Events and tap Tickets, or use Book tickets in a tour chat. Choose one way or round trip, the cities and dates. Buttons open Bangladesh Railway, Shohoz, bdtickets, Google Flights or GoZayaan; you buy on their site. Shohoz, Google Flights and GoZayaan open with your cities and dates filled in. bdtickets fills in only the date. The railway site asks you to sign in first, and you may need to choose the trip there yourself. Haatmilao shows no ticket fares, sells nothing and takes no money. After buying, send the ticket to your tour chat.",
+    "hash": "5df99727f3d31050"
   },
   {
     "id": "games-hub",

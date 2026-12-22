@@ -7,13 +7,15 @@ import {
   Bot,
   Building2,
   BriefcaseBusiness,
+  BedDouble,
+  Ticket,
   Gamepad2,
   HeartHandshake,
   Bell,
   History,
   House,
   Info,
-  Mountain,
+  CalendarHeart,
   PenLine,
   ScanLine,
   Settings as SettingsIcon,
@@ -35,7 +37,7 @@ export const MAIN_ROWS: NavRow[] = [
   { to: '/', label: 'Home', icon: House, sec: 'sec-home' },
   { to: '/nearby', label: 'Help', icon: HeartHandshake, sec: 'sec-help' },
   { to: '/games', label: 'Games', icon: Gamepad2, sec: 'sec-games' },
-  { to: '/tours', label: 'Tours', icon: Mountain, sec: 'sec-events' },
+  { to: '/events', label: 'Events', icon: CalendarHeart, sec: 'sec-events' },
   { to: '/opportunities', label: 'Jobs', icon: BriefcaseBusiness, sec: 'sec-jobs' },
 ]
 
@@ -54,7 +56,7 @@ export const PARTS: NavRow[] = [
 export const ACTIONS: NavRow[] = [
   { to: '/new', label: 'Ask for help', icon: HeartHandshake, sec: 'sec-help' },
   { to: '/?post=1', label: 'New post', icon: PenLine, sec: 'sec-home' },
-  { to: '/tours/new', label: 'Plan a tour', icon: Mountain, sec: 'sec-events' },
+  { to: '/events/new', label: 'New event', icon: CalendarHeart, sec: 'sec-events' },
   { to: '/games/new', label: 'Add a game', icon: Gamepad2, sec: 'sec-games' },
   { to: '/opportunities/new', label: 'Post a job', icon: BriefcaseBusiness, sec: 'sec-jobs' },
   { to: '/opportunities/new?kind=to_let', label: 'Post a to-let', icon: Building2, sec: 'sec-tolet' },
@@ -91,7 +93,7 @@ export function tabFor(path: string): string | null {
   if (path === '/') return '/'
   if (/^\/(nearby|new|post|scan|spare|route|active)(\/|$)/.test(path)) return '/nearby'
   if (/^\/games(\/|$)/.test(path)) return '/games'
-  if (/^\/(tours|tickets|stay)(\/|$)/.test(path)) return '/tours'
+  if (/^\/(events|tours|tickets|stay)(\/|$)/.test(path)) return '/events'
   if (/^\/opportunities(\/|$)/.test(path)) return '/opportunities'
   if (/^\/to-let(\/|$)/.test(path)) return TO_LET
   return null
@@ -106,6 +108,11 @@ export const SECTION_TABS: Record<string, { to: string; label: string; icon: Luc
     { to: '/spare', label: 'Spare minutes', icon: Clock3 },
     { to: '/scan', label: 'Quick scan', icon: ScanLine },
     { to: '/active', label: 'Active now', icon: Activity },
+  ],
+  '/events': [
+    { to: '/events', label: 'Events', icon: CalendarHeart },
+    { to: '/tickets', label: 'Tickets', icon: Ticket },
+    { to: '/stay', label: 'Hotels', icon: BedDouble },
   ],
   '/games': [
     { to: '/games', label: 'Games', icon: Gamepad2 },

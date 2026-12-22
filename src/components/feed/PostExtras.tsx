@@ -1,7 +1,7 @@
 // What shows under a post's words (or under a story): place, tagged people and the event card.
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { CalendarDays, Gamepad2, MapPin, Mountain, Play, Users } from 'lucide-react'
+import { CalendarDays, Gamepad2, MapPin, CalendarHeart, Play, Users } from 'lucide-react'
 import { supabase, errorText } from '../../lib/supabase'
 import { textParts, type Extras, type Social } from '../../lib/extras'
 import { locale, t } from '../../lib/i18n'
@@ -37,7 +37,7 @@ export function PostExtras({ post, extras, social, me }: { post: string; extras?
     if (e) return setError(errorText(e))
     setS(after(data))
   }
-  const Icon = ev?.kind === 'tour' ? Mountain : ev?.kind === 'game' ? Gamepad2 : CalendarDays
+  const Icon = ev?.kind === 'tour' ? CalendarHeart : ev?.kind === 'game' ? Gamepad2 : CalendarDays
   const action = 'btn-glass h-11 shrink-0 gap-1.5 px-3 text-sm'
   return (
     <div className="mt-2 space-y-2">
@@ -61,7 +61,7 @@ export function PostExtras({ post, extras, social, me }: { post: string; extras?
             </p>
           </div>
           {ev.kind === 'game' && ev.ref && <Link to={/^[0-9a-f-]{36}$/.test(ev.ref) ? `/games/g/${ev.ref}` : `/games/${ev.ref}`} className={action}><Play size={16} aria-hidden /> {t('Play')}</Link>}
-          {ev.kind === 'tour' && s?.tour === 'member' && <Link to={`/tours/${ev.ref}`} className={action}>{t('Open')}</Link>}
+          {ev.kind === 'tour' && s?.tour === 'member' && <Link to={`/events/${ev.ref}`} className={action}>{t('Open')}</Link>}
           {ev.kind === 'tour' && s?.tour === 'asked' && <span className="text-xs font-medium text-ink-700">{t('Request sent')}</span>}
           {ev.kind === 'tour' && s?.tour === 'none' && <button type="button" className={action} onClick={() => void run('request_tour_join', () => ({ ...s, tour: 'asked' }))}>{t('Ask to join')}</button>}
           {ev.kind === 'date' && s && (

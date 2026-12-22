@@ -12,6 +12,7 @@ import { datesLabel } from '../../lib/tours'
 import { Button, Card, Notice, inputClass } from '../ui'
 import type { Tour } from '../../types'
 import { DestinationPicker } from './DestinationPicker'
+import { t as tr } from '../../lib/i18n'
 
 type Checkpoint = { id: string; name: string; lat: number; lng: number; position: number }
 type Checkin = { id: string; user_id: string; checkpoint_id: string | null; lat: number; lng: number; created_at: string }
@@ -96,11 +97,11 @@ export function PlaceSelect({
     >
       <option value="">{label}</option>
       {groups.map(([division, list]) => (
-        <optgroup key={division} label={`${division} division`}>
+        <optgroup key={division} label={tr('{division} division', { division })}>
           {list.map((p) => (
             <option key={p.name} value={p.name}>
               {p.name}
-              {p.kind === 'spot' ? ' (place to visit)' : ''}
+              {p.kind === 'spot' ? tr(' (place to visit)') : ''}
             </option>
           ))}
         </optgroup>
@@ -158,7 +159,7 @@ export function TourMap({
   }
 
   function checkIn() {
-    if (!navigator.geolocation) return setError('This phone cannot share its location.')
+    if (!navigator.geolocation) return setError(tr('This phone cannot share its location.'))
     setBusy(true)
     navigator.geolocation.getCurrentPosition(
       (pos) =>
@@ -168,7 +169,7 @@ export function TourMap({
         ),
       () => {
         setBusy(false)
-        setError('Location is off. Allow it for this site to check in.')
+        setError(tr('Location is off. Allow it for this site to check in.'))
       },
       { enableHighAccuracy: true, timeout: 12000 },
     )
@@ -208,7 +209,7 @@ export function TourMap({
           ))}
           {checkins.slice(0, 20).map((c) => (
             <CircleMarker key={c.id} center={[c.lat, c.lng]} radius={6} pathOptions={{ color: '#0b6b66', weight: 2, fillOpacity: 0.5 }}>
-              <Tooltip>{names[c.user_id] ?? 'Someone'} was here</Tooltip>
+              <Tooltip>{tr('{name} was here', { name: names[c.user_id] ?? tr('Someone') })}</Tooltip>
             </CircleMarker>
           ))}
         </MapContainer>
@@ -218,11 +219,11 @@ export function TourMap({
             <Flag size={17} strokeWidth={1.9} aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-semibold text-ink-950">{tour.destination || 'No destination yet'}</p>
+            <p className="truncate text-[15px] font-semibold text-ink-950">{tour.destination || tr('No place yet')}</p>
             <p className="truncate text-xs text-ink-500">
               {datesLabel(tour)}
-              {points.length > 0 && ` · ${points.length} ${points.length === 1 ? 'stop' : 'stops'}`}
-              {length >= 1 && ` · about ${Math.round(length)} km`}
+              {points.length > 0 && ` · ${points.length === 1 ? tr('1 stop') : tr('{n} stops', { n: points.length })}`}
+              {length >= 1 && tr(' · about {v1} km', { v1: Math.round(length) })}
             </p>
           </div>
         </div>
@@ -233,10 +234,10 @@ export function TourMap({
 
       <div className="grid grid-cols-2 gap-2">
         <Button kind="quiet" className="h-11! text-sm!" onClick={checkIn} disabled={busy || tour.status !== 'planning'}>
-          <LocateFixed size={16} strokeWidth={1.9} /> We're here
+          <LocateFixed size={16} strokeWidth={1.9} /> {tr('We\'re here')}
         </Button>
         <Button kind="quiet" className="h-11! text-sm!" onClick={() => void shareRoute(tour, points, reached, setError)} disabled={!points.length && !dest}>
-          <Share2 size={16} strokeWidth={1.9} /> Where we went
+          <Share2 size={16} strokeWidth={1.9} /> {tr('Where we went')}
         </Button>
       </div>
 
@@ -244,15 +245,15 @@ export function TourMap({
         <Card className="space-y-3 p-4">
           <div>
             <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-ink-950">
-              <Flag size={15} strokeWidth={1.9} aria-hidden /> Destination
+              <Flag size={15} strokeWidth={1.9} aria-hidden /> {tr('Place')}
             </p>
             <DestinationPicker
               value={
                 tour.dest_lat != null && tour.dest_lng != null
-                  ? { name: tour.destination, lat: tour.dest_lat, lng: tour.dest_lng }
+                  ? { name: tour.destination ?? '', lat: tour.dest_lat, lng: tour.dest_lng }
                   : null
               }
-              confirmLabel="Use this place"
+              confirmLabel={tr('Use this place')}
               onChange={(d) =>
                 void run(() => supabase.rpc('set_tour_destination', { p_tour: tour.id, p_name: d.name, p_lat: d.lat, p_lng: d.lng })).then(onChanged)
               }
@@ -260,12 +261,12 @@ export function TourMap({
           </div>
           <div>
             <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-ink-950">
-              <MapPin size={15} strokeWidth={1.9} aria-hidden /> Add a checkpoint
+              <MapPin size={15} strokeWidth={1.9} aria-hidden /> {tr('Add a checkpoint')}
             </p>
             <PlaceSelect
               places={places}
               value=""
-              label="Pick a stop on the way"
+              label={tr('Pick a stop on the way')}
               onPick={(p) => void run(() => supabase.rpc('add_tour_checkpoint', { p_tour: tour.id, p_name: p.name, p_lat: p.lat, p_lng: p.lng }))}
             />
           </div>
@@ -280,12 +281,12 @@ export function TourMap({
                 {i + 1}
               </span>
               <span className="min-w-0 flex-1 truncate text-sm text-ink-900">{p.name}</span>
-              {reached.has(p.id) && <span className="text-xs font-medium text-accent-strong">Reached</span>}
+              {reached.has(p.id) && <span className="text-xs font-medium text-accent-strong">{tr('Reached')}</span>}
               {canEdit && (
                 <button
                   type="button"
-                  aria-label={`Remove ${p.name}`}
-                  className="grid size-8 place-items-center rounded-full text-ink-500 hover:text-urgent"
+                  aria-label={tr('Remove {name}', { name: p.name })}
+                  className="grid size-11 place-items-center rounded-full text-ink-500 hover:text-urgent"
                   onClick={() => void run(() => supabase.rpc('remove_tour_checkpoint', { p_id: p.id }))}
                 >
                   <Trash2 size={15} strokeWidth={1.7} />
@@ -296,7 +297,7 @@ export function TourMap({
         </Card>
       )}
       {checkins.some((c) => c.user_id === me) && (
-        <p className="px-1 text-xs text-ink-500">Your check-ins are seen only by people in this tour.</p>
+        <p className="px-1 text-xs text-ink-500">{tr('Your check-ins are seen only by people in this event.')}</p>
       )}
     </div>
   )
@@ -306,7 +307,7 @@ export function TourMap({
 async function shareRoute(tour: Tour, points: Checkpoint[], reached: Set<string | null>, setError: (s: string) => void) {
   const stops = [...points]
   if (!stops.length && tour.dest_lat != null && tour.dest_lng != null)
-    stops.push({ id: 'dest', name: tour.destination, lat: tour.dest_lat, lng: tour.dest_lng, position: 0 })
+    stops.push({ id: 'dest', name: tour.destination ?? '', lat: tour.dest_lat, lng: tour.dest_lng, position: 0 })
   const W = 1080
   const H = 1350
   const c = document.createElement('canvas')
@@ -357,10 +358,10 @@ async function shareRoute(tour: Tour, points: Checkpoint[], reached: Set<string 
   })
   g.fillStyle = '#5c5a53'
   g.font = '500 32px system-ui, sans-serif'
-  g.fillText(`${stops.length} ${stops.length === 1 ? 'stop' : 'stops'} · made with Haatmilao`, 80, H - 90)
+  g.fillText(`${stops.length === 1 ? tr('1 stop') : tr('{n} stops', { n: stops.length })} · ${tr('made with Haatmilao')}`, 80, H - 90)
 
   const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'))
-  if (!blob) return setError('Could not make the picture.')
+  if (!blob) return setError(tr('Could not make the picture.'))
   const file = new File([blob], 'where-we-went.png', { type: 'image/png' })
   try {
     if (navigator.canShare?.({ files: [file] })) {

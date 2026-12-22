@@ -1,5 +1,7 @@
 // Home: a greeting with every part of the community on a wave (HomeHead), notices, quick buttons, then the community feed
 // (posts, photos, videos, reactions, comments). The streak is under Points; on big PC windows it also stands beside the feed.
+import { useState } from 'react'
+import { ArrowDownUp } from 'lucide-react'
 import { Link } from 'react-router'
 import { NavIcon } from '../components/AppShell'
 import { FinishDetails } from '../components/FinishDetails'
@@ -10,6 +12,8 @@ import { Feed } from '../components/feed/Feed'
 import { ACTIONS } from '../components/navItems'
 import { useMedia } from '../hooks/useMedia'
 import { useSession } from '../hooks/useSession'
+import { Sheet } from '../components/Sheet'
+import { ReorderList } from '../components/ReorderList'
 import { t } from '../lib/i18n'
 
 // "Good morning" etc. in Dhaka time
@@ -18,16 +22,40 @@ function greeting() {
   return h < 5 ? t('Good night') : h < 12 ? t('Good morning') : h < 17 ? t('Good afternoon') : t('Good evening')
 }
 
+// My own order of the quick buttons, kept on this device; new buttons of a later version come last.
+const ORDER = 'hm-quick'
+const savedOrder = (): string[] => JSON.parse(localStorage.getItem(ORDER) ?? '[]')
+
 function Quick({ count, className }: { count: number; className: string }) {
+  const [ids, setIds] = useState(savedOrder)
+  const [sorting, setSorting] = useState(false)
+  const rank = (to: string) => (ids.includes(to) ? ids.indexOf(to) : 99)
+  const list = ACTIONS.map((a) => ({ ...a, id: a.to })).sort((a, b) => rank(a.to) - rank(b.to))
   return (
-    <nav aria-label={t('Quick actions')} className={className}>
-      {ACTIONS.slice(0, count).map(({ to, label, icon, sec }) => (
-        <Link key={to} to={to} className="quick glass-lite">
-          <NavIcon icon={icon} sec={sec} />
-          {t(label)}
-        </Link>
-      ))}
-    </nav>
+    <section aria-label={t('Quick actions')} className="mt-3">
+      <nav aria-label={t('Quick actions')} className={className}>
+        {list.slice(0, count).map(({ to, label, icon, sec }) => (
+          <Link key={to} to={to} className="quick glass-lite">
+            <NavIcon icon={icon} sec={sec} />
+            {t(label)}
+          </Link>
+        ))}
+      </nav>
+      <button type="button" className="ml-auto flex min-h-11 items-center gap-1.5 px-2 text-sm text-ink-700" onClick={() => setSorting(true)}>
+        <ArrowDownUp size={14} aria-hidden /> {t('Change the order')}
+      </button>
+      {sorting && (
+        <Sheet title={t('Quick buttons')} subtitle={t('Drag them, or tap the dots for arrows. The first four show on a phone.')} onClose={() => setSorting(false)}>
+          <ReorderList items={list} nameOf={(a) => t(a.label)} onOrder={(next) => (localStorage.setItem(ORDER, JSON.stringify(next)), setIds(next))}>
+            {(a) => (
+              <span className="flex min-h-13 items-center gap-3 text-base text-ink-950">
+                <NavIcon icon={a.icon} sec={a.sec} /> {t(a.label)}
+              </span>
+            )}
+          </ReorderList>
+        </Sheet>
+      )}
+    </section>
   )
 }
 
@@ -47,7 +75,7 @@ export default function Dashboard() {
         {/* mobile (and city) still missing: added later in Settings (owner, 7 Dec) */}
         <FinishDetails />
 
-        {!side && <Quick count={4} className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4" />}
+        {!side && <Quick count={4} className="grid grid-cols-2 gap-2 lg:grid-cols-4" />}
         <Feed />
       </div>
 

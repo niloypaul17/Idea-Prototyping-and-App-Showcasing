@@ -144,8 +144,8 @@ test('the assistant may offer to open History', () => {
 test('the assistant may offer to open Spare minutes', () => {
   const a = checkOutput({ on_topic: true, reply: 'Opening Spare minutes.', action: { type: 'navigate', to: '/spare' } })
   assert.deepEqual(a.action, { type: 'navigate', to: '/spare' })
-  const t = checkOutput({ on_topic: true, reply: 'Opening Tours.', action: { type: 'navigate', to: '/tours' } })
-  assert.deepEqual(t.action, { type: 'navigate', to: '/tours' })
+  const t = checkOutput({ on_topic: true, reply: 'Opening Events.', action: { type: 'navigate', to: '/events' } })
+  assert.deepEqual(t.action, { type: 'navigate', to: '/events' })
 })
 
 test('the assistant may open the Nearby map, now at /nearby (/ is the Home dashboard)', () => {
@@ -183,8 +183,8 @@ test('the assistant may post into a tour group the person is in, never another o
 })
 
 test('the assistant may open one of the person\'s tours, and pages like Notifications', () => {
-  const t = checkOutput({ on_topic: true, reply: 'ok', action: { type: 'navigate', to: `/tours/${TOUR}` } }, { tours: [TOUR] })
-  assert.deepEqual(t.action, { type: 'navigate', to: `/tours/${TOUR}` })
+  const t = checkOutput({ on_topic: true, reply: 'ok', action: { type: 'navigate', to: `/events/${TOUR}` } }, { tours: [TOUR] })
+  assert.deepEqual(t.action, { type: 'navigate', to: `/events/${TOUR}` })
   const x = checkOutput({ on_topic: true, reply: 'ok', action: { type: 'navigate', to: `/tours/${OTHER}` } }, { tours: [TOUR] })
   assert.equal(x.action, null)
   const n = checkOutput({ on_topic: true, reply: 'ok', action: { type: 'navigate', to: '/notifications' } })

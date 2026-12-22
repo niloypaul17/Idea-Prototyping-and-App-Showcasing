@@ -1,7 +1,7 @@
 // The glass inside SearchBox.tsx, on its own so its code loads later. It ranks and lists the results by itself.
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Compass, Mountain, Users, Zap } from 'lucide-react'
+import { Compass, CalendarHeart, Users, Zap } from 'lucide-react'
 import { GlassSearch, type GlassSearchLayer } from '@/components/liquid-glass/glass-search'
 import { openAssistant } from './Assistant'
 import { ACTIONS, MORE_GROUPS, PARTS, SECTION_TABS, type NavRow } from './navItems'
@@ -45,11 +45,11 @@ export default function SearchGlass({ arrive = false }: { arrive?: boolean }) {
       },
       {
         value: 'tours',
-        label: t('Tours'),
-        icon: <Mountain />,
+        label: t('Events'),
+        icon: <CalendarHeart />,
         search: async (q) => {
-          const { data } = await supabase.from('tours').select('id, title').ilike('title', `%${q.replace(/[%_\\]/g, '')}%`).limit(8)
-          return (data ?? []).map((x) => ({ value: `/tours/${x.id}`, label: x.title as string }))
+          const { data } = await supabase.from('tours').select('id, title').neq('event_type', 'direct').ilike('title', `%${q.replace(/[%_\\]/g, '')}%`).limit(8)
+          return (data ?? []).map((x) => ({ value: `/events/${x.id}`, label: x.title as string }))
         },
       },
       {

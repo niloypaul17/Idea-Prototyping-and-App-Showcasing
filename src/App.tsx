@@ -60,6 +60,12 @@ const Contact = lazy(() => import('./pages/Contact'))
 const GamePlay = lazy(() => import('./pages/GamePlay'))
 
 // Signed-in screens only. Without a session -> welcome page; without a circle -> join one.
+// Old addresses (invite links people already sent, notifications): same page under /events, keeping ? and #k=
+function ToEvents() {
+  const { pathname, search, hash } = useLocation()
+  return <Navigate to={pathname.replace(/^\/tours/, '/events') + search + hash} replace />
+}
+
 function Protected({
   children,
   needCircle = true,
@@ -161,12 +167,13 @@ export default function App() {
           <Route path="to-let/:id" element={<Opportunity />} />
           <Route path="history" element={<History />} />
           <Route path="spare" element={<Spare />} />
-          <Route path="tours" element={<Tours />} />
-          <Route path="tours/new" element={<TourNew />} />
-          <Route path="tours/join/:code" element={<TourJoin />} />
+          <Route path="events" element={<Tours />} />
+          <Route path="events/new" element={<TourNew />} />
+          <Route path="events/join/:code" element={<TourJoin />} />
+          <Route path="events/:id" element={<Tour />} />
+          <Route path="tours/*" element={<ToEvents />} />
           <Route path="stay" element={<Stay />} />
           <Route path="tickets" element={<Tickets />} />
-          <Route path="tours/:id" element={<Tour />} />
           <Route path="circle-admin/:id" element={<CircleAdmin />} />
           <Route path="admin" element={<Admin />} />
           <Route path="admin/user/:id" element={<AdminPerson />} />

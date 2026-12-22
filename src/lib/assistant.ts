@@ -29,7 +29,8 @@ const PAGES: Record<string, string> = {
   '/opportunities': 'Jobs',
   '/history': 'History',
   '/spare': 'Spare minutes',
-  '/tours': 'Tours',
+  '/events': 'Events',
+  '/tours': 'Events', // the old address, still used by the server's list
   '/stay': 'Book a stay',
   '/tickets': 'Book tickets',
   '/settings': 'Settings',
@@ -41,8 +42,8 @@ const PAGES: Record<string, string> = {
   '/privacy': 'Privacy',
   '/terms': 'Terms',
 }
-const TOUR_PAGE = /^\/tours\/[0-9a-f-]{36}$/
-export const pageName = (to: string) => PAGES[to] ?? (TOUR_PAGE.test(to) ? 'your tour' : null)
+const TOUR_PAGE = /^\/(events|tours)\/[0-9a-f-]{36}$/
+export const pageName = (to: string) => PAGES[to] ?? (TOUR_PAGE.test(to) ? 'your event' : null)
 
 function checked(a: unknown): AssistantAction | null {
   if (!a || typeof a !== 'object') return null

@@ -9,6 +9,7 @@ import { timeAgo } from '../../lib/format'
 import { EmptyState } from '../ui'
 import { openChatFile, type TourMessage } from './TourChat'
 import { FileViewer, type OpenedFile } from './FileViewer'
+import { t as tr } from '../../lib/i18n'
 
 type Kind = 'all' | 'image' | 'voice' | 'file' | 'ticket'
 
@@ -56,11 +57,11 @@ export function TourFiles({ tourId, lock, show }: { tourId: string; lock: TourLo
     setMsg('')
     const reused = thumbs[m.id]
     const url = reused ?? (await openChatFile(lock, m))
-    if (!url) return setMsg('This file could not be opened on this device.')
+    if (!url) return setMsg(tr('This file could not be opened on this device.'))
     setViewing({ url, name: names[m.id] ?? (m.kind === 'image' ? 'photo.jpg' : 'file'), mime: m.mime ?? 'application/octet-stream', ticket: m.tag === 'ticket', fresh: !reused })
   }
 
-  if (rows === null) return <p className="py-6 text-center text-sm text-ink-500">Loading files…</p>
+  if (rows === null) return <p className="py-6 text-center text-sm text-ink-500">{tr('Loading files…')}</p>
   const shown = rows.filter((m) => kind === 'all' || (kind === 'ticket' ? m.tag === 'ticket' : m.kind === kind))
   const FILTERS: { id: Kind; label: string }[] = [
     { id: 'all', label: 'All' },
@@ -73,7 +74,7 @@ export function TourFiles({ tourId, lock, show }: { tourId: string; lock: TourLo
   return (
     <div className="space-y-3">
       {viewing && <FileViewer file={viewing} onClose={() => setViewing(null)} />}
-      <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4" role="group" aria-label="Show">
+      <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4" role="group" aria-label={tr('Show')}>
         {FILTERS.map((f) => (
           <button
             key={f.id}
@@ -82,20 +83,20 @@ export function TourFiles({ tourId, lock, show }: { tourId: string; lock: TourLo
             onClick={() => setKind(f.id)}
             className={`tour-quick ${kind === f.id ? 'is-on' : ''}`}
           >
-            {f.label}
+            {tr(f.label)}
           </button>
         ))}
       </div>
       {msg && <p className="text-sm text-urgent">{msg}</p>}
       {shown.length === 0 ? (
-        <EmptyState title="No files yet">Photos, voice notes, tickets and documents sent in the chat show here.</EmptyState>
+        <EmptyState title={tr('No files yet')}>{tr('Photos, voice notes, tickets and documents sent in the chat show here.')}</EmptyState>
       ) : (
         <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {shown.map((m) => (
             <li key={m.id}>
               <button type="button" className="tour-file-tile" onClick={() => void open(m)} title={names[m.id]}>
                 {thumbs[m.id] ? (
-                  <img src={thumbs[m.id]} alt={names[m.id] ?? 'Photo'} className="size-full object-cover" />
+                  <img src={thumbs[m.id]} alt={names[m.id] ?? tr('Photo')} className="size-full object-cover" />
                 ) : (
                   <span className="grid size-full place-items-center text-ink-500">
                     {m.kind === 'image' ? <ImageIcon size={22} strokeWidth={1.6} /> : m.kind === 'voice' ? <Mic size={22} strokeWidth={1.6} /> : <FileText size={22} strokeWidth={1.6} />}
@@ -103,12 +104,12 @@ export function TourFiles({ tourId, lock, show }: { tourId: string; lock: TourLo
                 )}
                 {m.tag === 'ticket' && (
                   <span className="tour-file-badge">
-                    <Ticket size={11} strokeWidth={2.2} aria-hidden /> Ticket
+                    <Ticket size={11} strokeWidth={2.2} aria-hidden /> {tr('Ticket')}
                   </span>
                 )}
               </button>
-              <p className="mt-1 truncate text-[12px] leading-4 text-ink-700">{names[m.id] ?? '…'}</p>
-              <p className="text-[12px] leading-3 text-ink-500">{timeAgo(m.created_at)}</p>
+              <p className="mt-1 truncate text-xs leading-4 text-ink-700">{names[m.id] ?? '…'}</p>
+              <p className="text-xs leading-3 text-ink-500">{timeAgo(m.created_at)}</p>
             </li>
           ))}
         </ul>

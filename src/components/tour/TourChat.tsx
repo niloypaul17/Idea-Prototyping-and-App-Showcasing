@@ -67,6 +67,7 @@ import { EmojiPicker } from './EmojiPicker'
 import { MessageMenu, type MenuAction } from './MessageMenu'
 import type { Tour, TourMember } from '../../types'
 import './chat.css'
+import { getLang, locale, t as tr } from '../../lib/i18n'
 
 export interface TourMessage {
   id: string
@@ -106,21 +107,23 @@ export async function openChatFile(lock: TourLock, m: TourMessage): Promise<stri
 
 // how long a call was: "45 s", "2 min 14 s", "1 h 5 min"
 export function callLength(s: number) {
-  if (s < 60) return `${s} s`
-  if (s < 3600) return `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`
-  return `${Math.floor(s / 3600)} h${Math.floor((s % 3600) / 60) ? ` ${Math.floor((s % 3600) / 60)} min` : ''}`
+  if (s < 60) return tr('{n} s', { n: s })
+  const min = Math.floor((s % 3600) / 60)
+  const short = (key: string, n: number) => (n ? ` ${tr(key, { n })}` : '')
+  if (s < 3600) return tr('{n} min', { n: min }) + short('{n} s', s % 60)
+  return tr('{n} h', { n: Math.floor(s / 3600) }) + short('{n} min', min)
 }
 
 // "Today 3:42 PM", "Yesterday 9:10 AM", "Sat 5 Dec, 8:00 PM" (Dhaka time)
 function stamp(iso: string) {
   const d = new Date(iso)
   const day = (x: Date) => x.toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' })
-  const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dhaka' })
+  const time = d.toLocaleTimeString(getLang() === 'bn' ? 'bn-BD' : 'en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dhaka' })
   const today = new Date()
   const yesterday = new Date(Date.now() - 86_400_000)
-  if (day(d) === day(today)) return `Today ${time}`
-  if (day(d) === day(yesterday)) return `Yesterday ${time}`
-  return `${d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Dhaka' })}, ${time}`
+  if (day(d) === day(today)) return tr('Today {time}', { time })
+  if (day(d) === day(yesterday)) return tr('Yesterday {time}', { time })
+  return `${d.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Dhaka' })}, ${time}`
 }
 
 /** Hold for 450 ms (finger) or right-click (mouse) to open the message menu. */
@@ -210,6 +213,7 @@ export function TourChat({
   const [pick, setPick] = useState(0)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
+  const [dropping, setDropping] = useState(false) // files are being dragged over the chat (computers)
   const [ticket, setTicket] = useState(false)
   const [viewing, setViewing] = useState<OpenedFile | null>(null)
   const [panel, setPanel] = useState<'' | 'tray' | 'emoji'>('')
@@ -250,7 +254,7 @@ export function TourChat({
   )
   const handles = useMemo(() => handlesFor(people), [people])
   const nameOf = (id: string | null) =>
-    id === null ? 'Haatmilao AI' : id === me ? 'You' : (people.find((p) => p.id === id)?.name ?? 'Someone who left')
+    id === null ? tr('Haatmilao AI') : id === me ? tr('You') : (people.find((p) => p.id === id)?.name ?? tr('Someone who left'))
 
   // ---------- load, then live ----------
   const load = useCallback(
@@ -403,7 +407,7 @@ export function TourChat({
       tries++
     }
     const el = document.getElementById(`m-${id}`)
-    if (!el) return setError('That message is too old to show here.')
+    if (!el) return setError(tr('That message is too old to show here.'))
     stick.current = false
     el.scrollIntoView({ block: 'center', behavior: 'smooth' })
     setFlash(id)
@@ -501,7 +505,7 @@ export function TourChat({
         .then(async ({ error: e }) => {
           if (!e) return
           const b = await (e as { context?: Response }).context?.json().catch(() => null)
-          setError(b?.error ?? 'Haatmilao AI could not answer. Try again.')
+          setError(b?.error ?? tr('Haatmilao AI could not answer. Try again.'))
         })
     }
   }
@@ -525,7 +529,7 @@ export function TourChat({
     }
   }
 
-  async function sendFile(file: File, kind: 'image' | 'voice' | 'file') {
+  async function sendFile(file: File, kind: 'image' | 'voice' | 'file', plain = false) {
     if (!lock || !canSend) return
     setError('')
     setBusy(kind)
@@ -548,9 +552,9 @@ export function TourChat({
       const path = `${tour.id}/${crypto.randomUUID()}.bin`
       const up = await supabase.storage.from('tour-files').upload(path, locked, { contentType: 'application/octet-stream' })
       if (up.error) throw up.error
-      const caption = text.trim()
+      const caption = plain ? '' : text.trim() // several files: the words and the reply go with the first one only
       try {
-        await post(kind, { t: caption, n: file.name.slice(0, 120), ...replyFields() }, caption, {
+        await post(kind, { t: caption, n: file.name.slice(0, 120), ...(plain ? {} : replyFields()) }, caption, {
           file: { path, size: locked.size, mime: mime.split(';')[0] },
         })
       } catch (e) {
@@ -566,6 +570,13 @@ export function TourChat({
     } finally {
       setBusy('')
     }
+  }
+
+  /** Several at once: one after another, so they arrive in order (10 at most, to stay inside the send limit). */
+  async function sendFiles(list: FileList | null) {
+    const files = [...(list ?? [])] // copied first: clearing the input empties the list
+    for (const [i, f] of files.slice(0, 10).entries()) await sendFile(f, f.type.startsWith('image/') ? 'image' : 'file', i > 0)
+    if (files.length > 10) setError(tr('Send up to 10 files at a time.'))
   }
 
   // Hold the mic to record, let go to send, slide left to cancel (like WhatsApp). Keyboard users press Enter or
@@ -588,7 +599,7 @@ export function TourChat({
       setSlide(false)
       const r = recRef.current
       if (r) r.stop(!cancel && Date.now() - r.started > 600) // under 0.6 s is a tap, not a note
-      else if (!cancel) setError('Hold the mic button while you speak, let go to send.')
+      else if (!cancel) setError(tr('Hold the mic button while you speak, let go to send.'))
     }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
@@ -605,7 +616,7 @@ export function TourChat({
       if (held.current.mode === 'hold' && !held.current.down) {
         // let go before the microphone was ready (first time: the permission question): nothing to send
         stream.getTracks().forEach((t) => t.stop())
-        setError('Hold the mic button while you speak, let go to send.')
+        setError(tr('Hold the mic button while you speak, let go to send.'))
         return
       }
       const mime = pickMime((m) => MediaRecorder.isTypeSupported(m))
@@ -636,7 +647,7 @@ export function TourChat({
       setRecording(handle)
       setNow(started)
     } catch {
-      setError('The microphone is blocked. Allow it in Settings > Permissions, then try again.')
+      setError(tr('The microphone is blocked. Allow it in Settings > Permissions, then try again.'))
     }
   }
 
@@ -700,7 +711,7 @@ export function TourChat({
     setBusy(m.id)
     const url = await openChatFile(lock, m)
     setBusy('')
-    if (!url) return setError('This file could not be opened on this device.')
+    if (!url) return setError(tr('This file could not be opened on this device.'))
     setViewing({ url, name: opened[m.id]?.n ?? 'file', mime: m.mime ?? 'application/octet-stream', ticket: m.tag === 'ticket', fresh: true })
   }
 
@@ -755,7 +766,7 @@ export function TourChat({
     if (m.kind === 'ai') return quoteOf(readAiMessage(m.body).text)
     const o = opened[m.id]
     if (o?.t) return quoteOf(o.t)
-    return m.kind === 'image' ? 'Photo' : m.kind === 'voice' ? 'Voice note' : m.kind === 'file' ? (o?.n ?? 'File') : 'Message'
+    return m.kind === 'image' ? tr('Photo') : m.kind === 'voice' ? tr('Voice note') : m.kind === 'file' ? (o?.n ?? tr('File')) : tr('Message')
   }
 
   const typing = text.trim().length > 0
@@ -765,7 +776,22 @@ export function TourChat({
   const callOpen = (m: TourMessage) => m.tag === 'call' && !m.call_ended_at && freshCall(m)
 
   return (
-    <div className="chat-body">
+    <div
+      className="chat-body"
+      onDragOver={(e) => {
+        if (!canSend || !e.dataTransfer.types.includes('Files')) return
+        e.preventDefault()
+        setDropping(true)
+      }}
+      onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setDropping(false)}
+      onDrop={(e) => {
+        if (!canSend || !e.dataTransfer.files.length) return
+        e.preventDefault()
+        setDropping(false)
+        void sendFiles(e.dataTransfer.files)
+      }}
+    >
+      {dropping && <p className="chat-drop">{tr('Drop the files to send them')}</p>}
       {viewing && <FileViewer file={viewing} onClose={() => setViewing(null)} />}
       {latestPin && (
         <button type="button" className="chat-pinbar" onClick={() => onOpen('pinned')}>
@@ -774,7 +800,7 @@ export function TourChat({
             <span className="font-medium text-ink-950">{nameOf(latestPin.author_id)}: </span>
             {preview(latestPin)}
           </span>
-          {pins.length > 1 && <span className="shrink-0 text-xs text-ink-500">{pins.length} pinned</span>}
+          {pins.length > 1 && <span className="shrink-0 text-xs text-ink-500">{tr('{n} pinned', { n: pins.length })}</span>}
           <ChevronRight size={16} className="shrink-0 text-ink-500" aria-hidden />
         </button>
       )}
@@ -789,14 +815,13 @@ export function TourChat({
         <div className="chat-thread-inner">
           <div className="chat-intro">
             <p className="text-[15px] font-semibold">{tour.title}</p>
-            <p className="mt-1 text-xs leading-5 opacity-75">
-              Messages, photos, voice notes, files and calls here are end-to-end encrypted. Only people in this
-              tour can open them. Messages to @haatmilaoai go to the AI to answer.
+            <p className="mt-1 text-xs leading-5 opacity-85">
+              {tr('Messages, photos, voice notes, files and calls here are end-to-end encrypted. Only people here can open them. Messages to @haatmilaoai go to the AI to answer.')}
             </p>
           </div>
-          {more && <p className="py-2 text-center text-xs opacity-60">Scroll up for older messages</p>}
+          {more && <p className="py-2 text-center text-xs opacity-85">{tr('Scroll up for older messages')}</p>}
           {messages.length === 0 && (
-            <p className="py-6 text-center text-sm opacity-70">No messages yet. Say hello, or ask @haatmilaoai.</p>
+            <p className="py-6 text-center text-sm opacity-85">{tr('No messages yet. Say hello, or ask @haatmilaoai.')}</p>
           )}
           {shown.map((m, i) => {
             const prev = shown[i - 1]
@@ -812,13 +837,13 @@ export function TourChat({
                   {sep}
                   <div className={`chat-ai ${flash === m.id ? 'is-flash' : ''}`} {...hold(m.id)}>
                     <p className="chat-ai-who">
-                      <Bot size={13} strokeWidth={2} aria-hidden /> Haatmilao AI · not encrypted
-                      {pinned && <Pin size={12} className="ml-auto" aria-label="Pinned" />}
+                      <Bot size={13} strokeWidth={2} aria-hidden /> {tr('Haatmilao AI · not encrypted')}
+                      {pinned && <Pin size={12} className="ml-auto" aria-label={tr('Pinned')} />}
                     </p>
                     <p className="whitespace-pre-line">{ai.text}</p>
                     {ai.show && (
                       <button type="button" className="chat-chip mt-2" onClick={() => onOpen(ai.show!)}>
-                        Open {ai.show === 'check' ? 'checklist' : ai.show}
+                        {tr('Open: {what}', { what: tr({ chat: 'Chat', plan: 'Plan', check: 'Checklist', costs: 'Costs', map: 'Map', files: 'Files', people: 'Members', guests: 'Who is coming', food: 'Food list', tasks: 'Tasks', links: 'Links' }[ai.show]) })}
                       </button>
                     )}
                   </div>
@@ -843,17 +868,17 @@ export function TourChat({
                     {o.call === 'video' ? <Video size={16} aria-hidden /> : <Phone size={16} aria-hidden />}
                     {m.call_ended_at ? (
                       <span>
-                        {o.call === 'video' ? 'Video call' : 'Voice call'}
-                        {m.call_seconds != null ? ` · ${callLength(m.call_seconds)}` : ' ended'}
+                        {o.call === 'video' ? tr('Video call') : tr('Voice call')}
+                        {m.call_seconds != null ? ` · ${callLength(m.call_seconds)}` : ` · ${tr('Ended')}`}
                       </span>
                     ) : (
                       <span>
-                        {mine ? 'You' : nameOf(m.author_id).split(' ')[0]} started a {o.call === 'video' ? 'video' : 'voice'} call
+                        {mine ? (o.call === 'video' ? tr('You started a video call') : tr('You started a voice call')) : tr(o.call === 'video' ? '{name} started a video call' : '{name} started a voice call', { name: nameOf(m.author_id).split(' ')[0] })}
                       </span>
                     )}
                     {(m.tag === 'call' ? callOpen(m) : freshCall(m)) && !cancelled && (
                       <button type="button" className="chat-chip" onClick={() => onCall(o.call!, true)}>
-                        Join
+                        {tr('Join')}
                       </button>
                     )}
                   </div>
@@ -871,7 +896,7 @@ export function TourChat({
                     {o?.r && (
                       <button type="button" className="chat-quote" onClick={() => void jumpTo(o.r!)}>
                         <span className="chat-quote-who">
-                          <Reply size={12} aria-hidden /> {o.rw === nameOf(me) ? 'You' : o.rw}
+                          <Reply size={12} aria-hidden /> {o.rw === nameOf(me) ? tr('You') : o.rw}
                         </span>
                         <span className="line-clamp-2">{o.rq}</span>
                       </button>
@@ -884,37 +909,37 @@ export function TourChat({
                     >
                       {m.tag === 'ticket' && (
                         <p className="chat-tag">
-                          <Ticket size={12} strokeWidth={2} aria-hidden /> Ticket
+                          <Ticket size={12} strokeWidth={2} aria-hidden /> {tr('Ticket')}
                         </p>
                       )}
                       {m.kind === 'image' &&
                         (media[m.id] ? (
                           <img
                             src={media[m.id]!}
-                            alt={o?.n ?? 'Photo'}
+                            alt={o?.n ?? tr('Photo')}
                             className="chat-photo"
                             loading="lazy"
                             onLoad={() => stick.current && toEnd()}
                             onClick={() => setViewing({ url: media[m.id]!, name: o?.n ?? 'photo.jpg', mime: m.mime ?? 'image/jpeg', ticket: m.tag === 'ticket' })}
                           />
                         ) : (
-                          <span className="chat-photo chat-photo-wait" aria-label="Opening photo" />
+                          <span className="chat-photo chat-photo-wait" aria-label={tr('Opening photo')} />
                         ))}
                       {m.kind === 'voice' &&
                         (media[m.id] ? (
                           <audio controls preload="metadata" src={media[m.id]!} className="chat-voice" />
                         ) : (
-                          <span className="text-sm">Voice note…</span>
+                          <span className="text-sm">{tr('Voice note…')}</span>
                         ))}
                       {m.kind === 'file' && (
                         <button type="button" className="chat-file" onClick={() => void saveFile(m)} disabled={busy === m.id}>
                           <FileText size={20} strokeWidth={1.7} aria-hidden />
-                          <span className="min-w-0 flex-1 truncate text-left">{o?.n ?? 'File'}</span>
-                          <span className="shrink-0 text-xs opacity-70">{Math.max(1, Math.round((m.file_size ?? 0) / 1024))} KB</span>
+                          <span className="min-w-0 flex-1 truncate text-left">{o?.n ?? tr('File')}</span>
+                          <span className="shrink-0 text-xs opacity-85">{Math.max(1, Math.round((m.file_size ?? 0) / 1024))} {tr('KB')}</span>
                         </button>
                       )}
                       {o === null ? (
-                        <p className="text-sm italic opacity-70">Waiting for a member's phone to unlock this older message. It opens by itself.</p>
+                        <p className="text-sm italic opacity-85">{tr('Waiting for a member\'s phone to unlock this older message. It opens by itself.')}</p>
                       ) : o?.poll ? (
                         <PollCard id={m.id} question={o.t} options={o.poll.o} tally={tally} me={me} canVote={canSend} onVote={(p, i) => void vote(p, i)} />
                       ) : o?.t ? (
@@ -930,13 +955,13 @@ export function TourChat({
                           )}
                         </p>
                       ) : o === undefined && m.kind === 'text' ? (
-                        <p className="text-sm opacity-60">Opening…</p>
+                        <p className="text-sm opacity-85">{tr('Opening…')}</p>
                       ) : null}
                     </div>
                     {(lastOf || pinned) && (
                       <p className="chat-meta">
-                        {pinned && <Pin size={11} aria-label="Pinned" />}
-                        {lastOf && new Date(m.created_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dhaka' })}
+                        {pinned && <Pin size={11} aria-label={tr('Pinned')} />}
+                        {lastOf && new Date(m.created_at).toLocaleTimeString(getLang() === 'bn' ? 'bn-BD' : 'en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dhaka' })}
                       </p>
                     )}
                   </div>
@@ -951,7 +976,7 @@ export function TourChat({
       {/* ---------- bottom: notes, reply, tray, composer ---------- */}
       <div className="chat-bottom">
         {!atEnd && (
-          <button type="button" className="chat-to-end" aria-label="Go to the newest message" onClick={() => toEnd(true)}>
+          <button type="button" className="chat-to-end" aria-label={tr('Go to the newest message')} onClick={() => toEnd(true)}>
             <ArrowDown size={18} strokeWidth={2} />
           </button>
         )}
@@ -959,9 +984,9 @@ export function TourChat({
           <p className={`chat-note ${error || lockError ? 'is-error' : ''}`} role={error || lockError ? 'alert' : undefined}>
             {lockError ||
               error ||
-              (!lock ? 'Unlocking the chat…' : 'Setting up your private key. This takes a few seconds.')}
+              (!lock ? tr('Unlocking the chat…') : tr('Setting up your private key. This takes a few seconds.'))}
             {error && (
-              <button type="button" aria-label="Close" onClick={() => setError('')}>
+              <button type="button" aria-label={tr('Close')} onClick={() => setError('')}>
                 <X size={14} />
               </button>
             )}
@@ -969,11 +994,11 @@ export function TourChat({
         )}
 
         {cancelled ? (
-          <p className="py-3 text-center text-sm text-ink-500">This tour was cancelled. The chat is read-only.</p>
+          <p className="py-3 text-center text-sm text-ink-500">{tr('This event was cancelled. The chat is read-only.')}</p>
         ) : (
           <>
             {options.length > 0 && (
-              <ul className="chat-mentions" role="listbox" aria-label="Mention someone">
+              <ul className="chat-mentions" role="listbox" aria-label={tr('Mention someone')}>
                 {options.map((op, j) => (
                   <li key={op.handle}>
                     <button
@@ -1006,45 +1031,45 @@ export function TourChat({
                 <Reply size={16} className="shrink-0 text-accent-strong" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className="block text-xs font-medium text-ink-950">
-                    Replying to {replyTo.author_id === me ? 'yourself' : nameOf(replyTo.author_id)}
+                    {replyTo.author_id === me ? tr('Replying to yourself') : tr('Replying to {name}', { name: nameOf(replyTo.author_id) })}
                   </span>
                   <span className="block truncate text-xs text-ink-500">{preview(replyTo)}</span>
                 </span>
-                <button type="button" aria-label="Cancel the reply" onClick={() => setReplyTo(null)}>
+                <button type="button" aria-label={tr('Cancel the reply')} onClick={() => setReplyTo(null)}>
                   <X size={16} />
                 </button>
               </div>
             )}
             {ticket && (
               <p className="chat-note">
-                <Ticket size={14} aria-hidden /> The next photo or file is marked as a ticket.
-                <button type="button" aria-label="Don't mark as a ticket" onClick={() => setTicket(false)}>
+                <Ticket size={14} aria-hidden /> {tr('The next photo or file is marked as a ticket.')}
+                <button type="button" aria-label={tr('Don\'t mark as a ticket')} onClick={() => setTicket(false)}>
                   <X size={14} />
                 </button>
               </p>
             )}
-            {busy && busy !== 'text' && <p className="chat-note">Locking and sending…</p>}
+            {busy && busy !== 'text' && <p className="chat-note">{tr('Locking and sending…')}</p>}
 
-            {panel === 'tray' && <ChatTray onPick={tray} pinnedCount={pins.length} canSend={canSend} hd={hd} />}
+            {panel === 'tray' && <ChatTray type={tour.event_type} onPick={tray} pinnedCount={pins.length} canSend={canSend} hd={hd} />}
             {makingPoll && <PollMaker onCreate={sendPoll} onClose={() => setMakingPoll(false)} />}
             {panel === 'emoji' && <EmojiPicker onPick={typeIn} />}
 
             {recording ? (
               <div className="chat-compose">
-                <button type="button" className="chat-tool text-urgent" aria-label="Cancel the voice note" onClick={() => recording.stop(false)}>
+                <button type="button" className="chat-tool text-urgent" aria-label={tr('Cancel the voice note')} onClick={() => recording.stop(false)}>
                   <Trash2 size={20} strokeWidth={1.8} />
                 </button>
                 <div className="chat-recording" role="status">
                   <span className="chat-rec-dot" aria-hidden />
-                  Recording {Math.floor((now - recording.started) / 60000)}:
+                  {tr('Recording')} {Math.floor((now - recording.started) / 60000)}:
                   {String(Math.floor(((now - recording.started) / 1000) % 60)).padStart(2, '0')}
                   {held.current.down && (
                     <span className={`ml-2 text-xs ${slide ? 'text-urgent' : 'text-ink-500'}`}>
-                      {slide ? 'Let go to cancel' : '‹ Slide left to cancel · let go to send'}
+                      {slide ? tr('Let go to cancel') : tr('‹ Slide left to cancel · let go to send')}
                     </span>
                   )}
                 </div>
-                <button type="button" className="chat-send" aria-label="Send the voice note" onClick={() => recording.stop(true)}>
+                <button type="button" className="chat-send" aria-label={tr('Send the voice note')} onClick={() => recording.stop(true)}>
                   <SendHorizontal size={19} strokeWidth={2} />
                 </button>
               </div>
@@ -1053,7 +1078,7 @@ export function TourChat({
                 <button
                   type="button"
                   className={`chat-tool chat-plus ${panel === 'tray' ? 'is-open' : ''}`}
-                  aria-label={panel === 'tray' ? 'Close more' : 'More: invite, costs, map, files…'}
+                  aria-label={panel === 'tray' ? tr('Close more') : tr('More: invite, costs, map, files…')}
                   aria-expanded={panel === 'tray'}
                   onClick={() => setPanel((p) => (p === 'tray' ? '' : 'tray'))}
                 >
@@ -1061,10 +1086,10 @@ export function TourChat({
                 </button>
                 {!typing && (
                   <>
-                    <button type="button" className="chat-tool" aria-label="Take a photo" disabled={!canSend || Boolean(busy)} onClick={() => cameraRef.current?.click()}>
+                    <button type="button" className="chat-tool" aria-label={tr('Take a photo')} disabled={!canSend || Boolean(busy)} onClick={() => cameraRef.current?.click()}>
                       <Camera size={21} strokeWidth={1.8} />
                     </button>
-                    <button type="button" className="chat-tool" aria-label="Record a voice note: hold to record, let go to send" disabled={!canSend || Boolean(busy)} style={{ touchAction: 'none' }} onContextMenu={(e) => e.preventDefault()} onPointerDown={micDown} onClick={(e) => { if (e.detail === 0) { held.current = { mode: 'tap', down: false }; void record() } }}>
+                    <button type="button" className="chat-tool" aria-label={tr('Record a voice note: hold to record, let go to send')} disabled={!canSend || Boolean(busy)} style={{ touchAction: 'none' }} onContextMenu={(e) => e.preventDefault()} onPointerDown={micDown} onClick={(e) => { if (e.detail === 0) { held.current = { mode: 'tap', down: false }; void record() } }}>
                       <Mic size={21} strokeWidth={1.8} />
                     </button>
                   </>
@@ -1082,8 +1107,8 @@ export function TourChat({
                     onFocus={() => setPanel((p) => (p === 'emoji' ? p : ''))}
                     onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
                     onKeyDown={onKey}
-                    placeholder={canSend ? 'Message' : 'Setting up the chat…'}
-                    aria-label="Message"
+                    placeholder={canSend ? tr('Message') : tr('Setting up the chat…')}
+                    aria-label={tr('Message')}
                     enterKeyHint="send"
                     className="chat-input"
                     disabled={!canSend}
@@ -1091,7 +1116,7 @@ export function TourChat({
                   <button
                     type="button"
                     className={`chat-emoji-btn ${panel === 'emoji' ? 'is-on' : ''}`}
-                    aria-label="Emoji"
+                    aria-label={tr('Emoji')}
                     aria-expanded={panel === 'emoji'}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => setPanel((p) => (p === 'emoji' ? '' : 'emoji'))}
@@ -1103,7 +1128,7 @@ export function TourChat({
                   <button
                     type="button"
                     className="chat-send"
-                    aria-label="Send"
+                    aria-label={tr('Send')}
                     onMouseDown={(e) => e.preventDefault()} // keep the keyboard open
                     onClick={() => void sendText()}
                     disabled={Boolean(busy)}
@@ -1114,7 +1139,7 @@ export function TourChat({
                   <button
                     type="button"
                     className="chat-quick-emoji"
-                    aria-label={`Send ${quickEmoji}`}
+                    aria-label={tr('Send {quickEmoji}', { quickEmoji })}
                     disabled={!canSend || Boolean(busy)}
                     onClick={() => void sendText(quickEmoji)}
                   >
@@ -1125,9 +1150,8 @@ export function TourChat({
             )}
           </>
         )}
-        <input ref={photoRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onChange={(e) => {
-          const f = e.target.files?.[0]
-          if (f) void sendFile(f, 'image')
+        <input ref={photoRef} multiple type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onChange={(e) => {
+          void sendFiles(e.target.files)
           e.target.value = ''
         }} />
         <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => {
@@ -1135,9 +1159,8 @@ export function TourChat({
           if (f) void sendFile(f, 'image')
           e.target.value = ''
         }} />
-        <input ref={fileRef} type="file" accept={FILE_TYPES} hidden onChange={(e) => {
-          const f = e.target.files?.[0]
-          if (f) void sendFile(f, f.type.startsWith('image/') ? 'image' : 'file')
+        <input ref={fileRef} multiple type="file" accept={FILE_TYPES} hidden onChange={(e) => {
+          if (e.target.files?.length) void sendFiles(e.target.files)
           else setTicket(false)
           e.target.value = ''
         }} />
@@ -1156,9 +1179,9 @@ export function TourChat({
       )}
 
       {pinnedOpen && (
-        <Sheet title="Pinned messages" subtitle="Anyone in the tour can pin or unpin. Hold a message to pin it." onClose={() => onOpen(null)}>
+        <Sheet title={tr('Pinned messages')} subtitle={tr('Anyone here can pin or unpin. Hold a message to pin it.')} onClose={() => onOpen(null)}>
           {pins.length === 0 ? (
-            <p className="py-4 text-center text-sm text-ink-500">Nothing pinned yet.</p>
+            <p className="py-4 text-center text-sm text-ink-500">{tr('Nothing pinned yet.')}</p>
           ) : (
             <ul className="space-y-2">
               {pins.map((p) => (
@@ -1197,7 +1220,7 @@ export function useTourLock(tourId: string, me: string, memberCount: number) {
         await l.sync().catch(() => {})
         if (live) setLock(l)
       })
-      .catch(() => live && setError('This browser cannot lock messages (private mode?). Try another browser.'))
+      .catch(() => live && setError(tr('This browser cannot lock messages (private mode?). Try another browser.')))
     return () => {
       live = false
     }

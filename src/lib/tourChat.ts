@@ -3,12 +3,14 @@
 //   mentions     what is being typed after @, suggestions, putting the chosen one in, finding them
 //   AI messages  "[[show:map]]" at the end of a Haatmilao AI message becomes a button
 
+import type { ChatPayload } from './e2ee.ts'
+
 export type Person = { id: string; name: string }
 export type MentionOption = { id: string | null; handle: string; label: string; kind: 'person' | 'everyone' | 'ai' }
 
 export const AI_HANDLE = 'haatmilaoai'
 export const ALL_HANDLE = 'everyone'
-export const TOUR_TABS = ['chat', 'plan', 'check', 'costs', 'map', 'files', 'people'] as const
+export const TOUR_TABS = ['chat', 'plan', 'check', 'costs', 'map', 'files', 'people', 'guests', 'food', 'tasks', 'links'] as const
 export type TourTabId = (typeof TOUR_TABS)[number]
 
 const clean = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9ঀ-৿]/g, '')
@@ -41,7 +43,7 @@ export function suggestMentions(query: string, people: Person[], me: string): Me
     ...people
       .filter((p) => p.id !== me)
       .map((p) => ({ id: p.id, handle: handles.get(p.id)!, label: p.name, kind: 'person' as const })),
-    { id: null, handle: ALL_HANDLE, label: 'Everyone in the tour', kind: 'everyone' },
+    { id: null, handle: ALL_HANDLE, label: 'Everyone here', kind: 'everyone' },
     { id: null, handle: AI_HANDLE, label: 'Haatmilao AI', kind: 'ai' },
   ]
   return options.filter((o) => !q || o.handle.startsWith(q) || clean(o.label).includes(q)).slice(0, 8)
@@ -97,6 +99,32 @@ export function readAiMessage(body: string): { text: string; show: TourTabId | n
   if (!m) return { text: body, show: null }
   const tab = (TOUR_TABS as readonly string[]).includes(m[1]) ? (m[1] as TourTabId) : null
   return { text: body.slice(0, m.index).trim(), show: tab }
+}
+
+// ---------- what is inside a locked message ----------
+/** Check an opened message before using it: it came from another phone, so nothing in it is trusted. */
+export function readPayload(o: unknown): ChatPayload | null {
+  const x = o as Record<string, unknown> | null
+  if (typeof x?.t !== 'string') return null
+  const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : undefined)
+  const options = (x.poll as { o?: unknown } | undefined)?.o
+  const vote = x.vote as { p?: unknown; i?: unknown } | undefined
+  return {
+    t: x.t,
+    n: str(x.n, 120),
+    r: str(x.r, 40),
+    rq: str(x.rq, 120),
+    rw: str(x.rw, 60),
+    call: x.call === 'audio' || x.call === 'video' ? x.call : undefined,
+    poll:
+      Array.isArray(options) && options.length >= 2 && options.length <= 10 && options.every((v) => typeof v === 'string')
+        ? { o: options.map((v: string) => v.slice(0, 120)) }
+        : undefined,
+    vote:
+      typeof vote?.p === 'string' && Number.isInteger(vote.i) && (vote.i as number) >= 0 && (vote.i as number) < 10
+        ? { p: vote.p.slice(0, 40), i: vote.i as number }
+        : undefined,
+  }
 }
 
 // ---------- Messenger-style chat ----------

@@ -1,6 +1,6 @@
 // "Add to your post": a place, people to tag, an event. Used by the post composer and the story editor.
 import { useEffect, useState } from 'react'
-import { CalendarDays, Gamepad2, MapPin, Mountain, Tag, UserPlus, X } from 'lucide-react'
+import { CalendarDays, Gamepad2, MapPin, CalendarHeart, Tag, UserPlus, X } from 'lucide-react'
 import { searchPlace } from '../../lib/geo'
 import { searchPeople, type Person } from '../../lib/people'
 import { GAME_TITLES } from '../../lib/gameStreak'
@@ -98,10 +98,10 @@ function EventPanel({ onPick }: { onPick: (e: NonNullable<Extras['event']>) => v
   const [place, setPlace] = useState('')
   useEffect(() => {
     // the database only shows me tours I am in and games that are approved
-    void supabase.from('tours').select('id, title').eq('status', 'planning').order('start_date').limit(20).then(({ data }) => setTours(data ?? []))
+    void supabase.from('tours').select('id, title').neq('event_type', 'direct').eq('status', 'planning').order('start_date').limit(20).then(({ data }) => setTours(data ?? []))
     void supabase.from('hub_games').select('id, title').eq('status', 'approved').order('approved_at', { ascending: false }).limit(20).then(({ data }) => setGames([...(data ?? []), ...Object.entries(GAME_TITLES).map(([id, t]) => ({ id, title: t }))]))
   }, [])
-  const kinds: [EventKind, string, typeof MapPin][] = [['date', 'Date', CalendarDays], ['tour', 'Tour', Mountain], ['game', 'Game', Gamepad2]]
+  const kinds: [EventKind, string, typeof MapPin][] = [['date', 'Date', CalendarDays], ['tour', 'Event', CalendarHeart], ['game', 'Game', Gamepad2]]
   return (
     <div className="space-y-1.5">
       <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={tr('Kind of event')}>
@@ -121,7 +121,7 @@ function EventPanel({ onPick }: { onPick: (e: NonNullable<Extras['event']>) => v
       ) : (
         <div className="max-h-52 space-y-1.5 overflow-y-auto">
           {(kind === 'tour' ? tours : games).map((x) => <button key={x.id} type="button" className={row} onClick={() => onPick({ kind, ref: x.id, title: x.title })}>{x.title}</button>)}
-          {kind === 'tour' && tours.length === 0 && <p className="text-sm text-ink-700">{tr('You have no upcoming tour. Plan one under Tours first.')}</p>}
+          {kind === 'tour' && tours.length === 0 && <p className="text-sm text-ink-700">{tr('You have no event coming up. Make one under Events first.')}</p>}
         </div>
       )}
     </div>

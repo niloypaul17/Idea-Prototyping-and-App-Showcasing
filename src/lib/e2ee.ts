@@ -8,6 +8,7 @@
 //   message      "e2e1:<version>:<iv>:<locked JSON>"   JSON = { t: text, n?: file name }
 //   file         the file bytes locked with the same tour key: <iv (12 bytes)><locked bytes>
 import { supabase } from './supabase'
+import { readPayload } from './tourChat'
 import { lockSecretWithKey, lockWithSecret, newInviteSecret, unlockSecretWithKey, unlockWithSecret } from './inviteKey'
 
 /** Where the join page leaves the invite secret for this tour until the chat has used it (this tab only). */
@@ -294,17 +295,7 @@ export async function openTour(tourId: string, userId: string): Promise<TourLock
       if (!k) return null
       try {
         const pt = await subtle().decrypt({ name: 'AES-GCM', iv: unb64(m[2]) }, k, unb64(m[3]))
-        const o = JSON.parse(dec.decode(pt))
-        if (typeof o?.t !== 'string') return null
-        const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : undefined)
-        return {
-          t: o.t,
-          n: str(o.n, 120),
-          r: str(o.r, 40),
-          rq: str(o.rq, 120),
-          rw: str(o.rw, 60),
-          call: o.call === 'audio' || o.call === 'video' ? o.call : undefined,
-        }
+        return readPayload(JSON.parse(dec.decode(pt)))
       } catch {
         return null
       }

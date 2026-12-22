@@ -5,11 +5,12 @@
 // nobody joins within a minute or when everyone else has left, and someone who taps Join on a call
 // that is already empty ends it too. Ended calls show their length in the chat and can't be joined.
 import { useEffect, useReducer, useRef, useState } from 'react'
-import { Lock, Mic, MicOff, PhoneOff, SwitchCamera, Video, VideoOff } from 'lucide-react'
+import { Lock, Mic, MicOff, MonitorUp, PhoneOff, SwitchCamera, Video, VideoOff } from 'lucide-react'
 import { TourCall, type CallKind, type CallPeer } from '../../lib/call'
 import { supabase } from '../../lib/supabase'
 import type { TourLock } from '../../lib/e2ee'
 import { Avatar } from '../ui'
+import { num, t as tr } from '../../lib/i18n'
 
 function Tile({ peer, name }: { peer: CallPeer; name: string }) {
   const ref = useRef<HTMLVideoElement>(null)
@@ -24,7 +25,7 @@ function Tile({ peer, name }: { peer: CallPeer; name: string }) {
       {!hasVideo && <Avatar name={name} size={72} />}
       <p className="call-name">
         {name}
-        {peer.state !== 'connected' && <span className="opacity-70"> · connecting</span>}
+        {peer.state !== 'connected' && <span className="opacity-70"> {tr('· connecting')}</span>}
       </p>
     </div>
   )
@@ -78,7 +79,7 @@ export function CallScreen({
   useEffect(() => {
     const c = new TourCall({ tourId, me, lock, kind, onChange: redraw })
     setC(c) // the call lives outside React (lib/call.ts); onChange redraws this screen
-    void c.join().then((e) => e && setError(e))
+    void c.join().then((e) => e && setError(tr(e)))
     const leave = () => c.leave()
     window.addEventListener('pagehide', leave)
     return () => {
@@ -107,12 +108,12 @@ export function CallScreen({
   const empty = Boolean(c) && peers.length === 0
   useEffect(() => {
     if (!empty || error) return // with an error the screen stays until the person closes it
-    if (c?.full) return void finish('This call is full (6 people at most).')
+    if (c?.full) return void finish(tr('This call is full (6 people at most).'))
     const [wait, note, known] = hadPeers.current
-      ? [4000, 'Everyone left, so the call ended.', true]
+      ? [4000, tr('Everyone left, so the call ended.'), true]
       : joining
-        ? [12_000, 'That call had already ended. Tap call to start a new one.', false]
-        : [60_000, 'Nobody joined, so the call ended.', true]
+        ? [12_000, tr('That call had already ended. Tap call to start a new one.'), false]
+        : [60_000, tr('Nobody joined, so the call ended.'), true]
     const t = window.setTimeout(() => void finish(note, known, true), wait)
     return () => window.clearTimeout(t)
     // only when the call becomes empty or someone arrives; not on the clock's redraw every second
@@ -123,12 +124,12 @@ export function CallScreen({
   const hasCam = Boolean(c?.local?.getVideoTracks().length)
 
   return (
-    <div className="call-screen" role="dialog" aria-label={`Call in ${title}`}>
+    <div className="call-screen" role="dialog" aria-label={tr('Call in {title}', { title })}>
       <header className="call-head">
         <p className="text-[17px] font-semibold">{title}</p>
         <p className="mt-0.5 flex items-center justify-center gap-1.5 text-xs opacity-80">
-          <Lock size={12} aria-hidden /> End-to-end encrypted ·{' '}
-          {peers.length ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : 'Calling the group…'}
+          <Lock size={12} aria-hidden /> {tr('End-to-end encrypted ·')}{' '}
+          {peers.length ? num(`${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`) : tr('Calling the group…')}
         </p>
       </header>
 
@@ -136,7 +137,7 @@ export function CallScreen({
         {peers.length === 0 && (
           <div className="call-wait">
             <Avatar name={title} size={88} />
-            <p className="mt-4 text-sm opacity-80">Waiting for others to join. Everyone got a notification.</p>
+            <p className="mt-4 text-sm opacity-80">{tr('Waiting for others to join. Everyone got a notification.')}</p>
           </div>
         )}
         {peers.map((p) => (
@@ -148,20 +149,25 @@ export function CallScreen({
       {error && <p className="call-error" role="alert">{error}</p>}
 
       <div className="call-controls">
-        <button type="button" className={`call-btn ${c?.micOn ? '' : 'is-off'}`} aria-label={c?.micOn ? 'Mute' : 'Unmute'} onClick={() => c?.toggleMic()}>
+        <button type="button" className={`call-btn ${c?.micOn ? '' : 'is-off'}`} aria-label={c?.micOn ? tr('Mute') : tr('Unmute')} onClick={() => c?.toggleMic()}>
           {c?.micOn ? <Mic size={24} /> : <MicOff size={24} />}
         </button>
         {hasCam && (
           <>
-            <button type="button" className={`call-btn ${c?.camOn ? '' : 'is-off'}`} aria-label={c?.camOn ? 'Turn the camera off' : 'Turn the camera on'} onClick={() => c?.toggleCam()}>
+            <button type="button" className={`call-btn ${c?.camOn ? '' : 'is-off'}`} aria-label={c?.camOn ? tr('Turn the camera off') : tr('Turn the camera on')} onClick={() => c?.toggleCam()}>
               {c?.camOn ? <Video size={24} /> : <VideoOff size={24} />}
             </button>
-            <button type="button" className="call-btn" aria-label="Switch camera" onClick={() => void c?.flip()}>
+            <button type="button" className="call-btn" aria-label={tr('Switch camera')} onClick={() => void c?.flip()}>
               <SwitchCamera size={24} />
             </button>
+            {'getDisplayMedia' in navigator.mediaDevices && (
+              <button type="button" className={`call-btn ${c?.screen ? 'is-on' : ''}`} aria-pressed={Boolean(c?.screen)} aria-label={c?.screen ? tr('Stop sharing my screen') : tr('Share my screen')} onClick={() => void c?.shareScreen()}>
+                <MonitorUp size={24} />
+              </button>
+            )}
           </>
         )}
-        <button type="button" className="call-btn is-end" aria-label="Leave the call" onClick={() => void finish()}>
+        <button type="button" className="call-btn is-end" aria-label={tr('Leave the call')} onClick={() => void finish()}>
           <PhoneOff size={26} />
         </button>
       </div>

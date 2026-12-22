@@ -3,6 +3,7 @@
 // latest vote of every person, so the server never sees the question, the options or who voted for what.
 import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
+import { t } from '../../lib/i18n'
 
 export type Tally = Record<string, Record<string, number>> // poll message id -> person id -> option number
 
@@ -52,7 +53,7 @@ export function PollCard({
           </button>
         )
       })}
-      <p className="text-xs opacity-70">{total} {total === 1 ? 'vote' : 'votes'} · tap to vote or change</p>
+      <p className="text-xs opacity-85">{t('Votes: {n} · tap to vote or change', { n: total })}</p>
     </div>
   )
 }
@@ -65,17 +66,17 @@ export function PollMaker({ onCreate, onClose }: { onCreate: (q: string, options
   const ok = q.trim().length >= 2 && clean.length >= 2
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-3 sm:items-center" role="dialog" aria-modal="true" aria-label="New poll">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-3 sm:items-center" role="dialog" aria-modal="true" aria-label={t('New poll')}>
       <div className="w-full max-w-sm space-y-3 rounded-[18px] bg-surface p-4 text-ink-950 shadow-xl">
         <div className="flex items-center justify-between">
-          <p className="text-[17px] font-semibold">New poll</p>
-          <button type="button" onClick={onClose} aria-label="Close" className="p-1">
+          <p className="text-[17px] font-semibold">{t('New poll')}</p>
+          <button type="button" onClick={onClose} aria-label={t('Close')} className="p-1">
             <X size={20} />
           </button>
         </div>
         <input
           className="w-full rounded-[10px] border border-ink-900/15 px-3 py-2.5 text-[15px]"
-          placeholder="Ask the group something"
+          placeholder={t('Ask the group something')}
           maxLength={120}
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -84,7 +85,7 @@ export function PollMaker({ onCreate, onClose }: { onCreate: (q: string, options
           <input
             key={i}
             className="w-full rounded-[10px] border border-ink-900/15 px-3 py-2.5 text-[15px]"
-            placeholder={`Option ${i + 1}`}
+            placeholder={t('Option {n}', { n: i + 1 })}
             maxLength={60}
             value={o}
             onChange={(e) => setOpts((a) => a.map((x, j) => (j === i ? e.target.value : x)))}
@@ -92,7 +93,7 @@ export function PollMaker({ onCreate, onClose }: { onCreate: (q: string, options
         ))}
         {opts.length < 6 && (
           <button type="button" className="flex items-center gap-1 text-sm text-accent-strong" onClick={() => setOpts((a) => [...a, ''])}>
-            <Plus size={16} /> Add an option
+            <Plus size={16} /> {t('Add an option')}
           </button>
         )}
         <button
@@ -105,7 +106,7 @@ export function PollMaker({ onCreate, onClose }: { onCreate: (q: string, options
             setBusy(false)
           }}
         >
-          Send poll
+          {t('Send poll')}
         </button>
       </div>
     </div>

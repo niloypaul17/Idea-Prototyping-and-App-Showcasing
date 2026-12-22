@@ -5,7 +5,7 @@ import {
   ChevronRight,
   Gamepad2,
   History,
-  Mountain,
+  CalendarHeart,
   Settings as SettingsIcon,
   Share2,
   Timer,
@@ -23,7 +23,7 @@ import { locale, t } from '../lib/i18n'
 const MORE = [
   { to: '/games/daily', label: 'Daily games, points and badges', icon: Gamepad2 },
   { to: '/wallet', label: 'Shabash points and streak', icon: Wallet },
-  { to: '/tours', label: 'Tours', icon: Mountain },
+  { to: '/events', label: 'Events', icon: CalendarHeart },
   { to: '/spare', label: 'Spare minutes', icon: Timer },
   { to: '/opportunities', label: 'Jobs', icon: BriefcaseBusiness },
   { to: '/history', label: 'History', icon: History },

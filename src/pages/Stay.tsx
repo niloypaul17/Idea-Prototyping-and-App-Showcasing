@@ -627,7 +627,7 @@ function Details({ h, place, tourId, dates, setDates, onClose }: { h: Hotel; pla
             // end-to-end encrypted, so you press send there). Otherwise the phone's share sheet, else copy.
             const text = `${h.name}${h.address ? `, ${h.address}` : ''} (${place}). Map: https://www.openstreetmap.org/?mlat=${h.lat}&mlon=${h.lng}#map=18/${h.lat}/${h.lng}`
             setShareErr('')
-            if (tourId) return navigate(`/tours/${tourId}?share=${encodeURIComponent(text)}`)
+            if (tourId) return navigate(`/events/${tourId}?share=${encodeURIComponent(text)}`)
             if (navigator.share) return void navigator.share({ title: h.name, text }).catch(() => {})
             navigator.clipboard.writeText(text).then(
               () => (setCopied(true), setTimeout(() => setCopied(false), 2000)),

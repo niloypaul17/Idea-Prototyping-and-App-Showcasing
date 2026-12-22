@@ -3,6 +3,7 @@
 // the admin and moderators (the database checks it again).
 import { Copy, Download, Pin, PinOff, Reply, Trash2 } from 'lucide-react'
 import { Sheet } from '../Sheet'
+import { t } from '../../lib/i18n'
 
 export type MenuAction = 'reply' | 'copy' | 'pin' | 'unpin' | 'save' | 'delete'
 
@@ -31,7 +32,7 @@ export function MessageMenu({
     { id: 'delete', label: 'Delete for everyone', icon: Trash2, show: canDelete, danger: true },
   ]
   return (
-    <Sheet title="Message" subtitle={preview || undefined} onClose={onClose}>
+    <Sheet title={t('Message')} subtitle={preview || undefined} onClose={onClose}>
       <ul className="chat-menu">
         {rows
           .filter((r) => r.show)
@@ -39,7 +40,7 @@ export function MessageMenu({
             <li key={id}>
               <button type="button" className={danger ? 'is-danger' : ''} onClick={() => onAction(id)}>
                 <Icon size={19} strokeWidth={1.8} aria-hidden />
-                {label}
+                {t(label)}
               </button>
             </li>
           ))}

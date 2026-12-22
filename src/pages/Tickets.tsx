@@ -92,11 +92,11 @@ export default function Tickets() {
           <div className="border-t border-ink-100 pt-3 text-sm text-ink-900">
             {tour ? (
               <p>
-                {t('Bought it?')} <Link className="font-medium underline" to={`/tours/${tour}`}>{t('Open the tour chat')}</Link> {t('and tap “Send a ticket”.')}
+                {t('Bought it?')} <Link className="font-medium underline" to={`/events/${tour}`}>{t('Open the event chat')}</Link> {t('and tap “Send a ticket”.')}
               </p>
             ) : (
               <p>
-                {t('Going with friends?')} <Link className="font-medium underline" to="/tours">{t('Open a tour')}</Link> {t('and keep the tickets in its chat.')}
+                {t('Going with friends?')} <Link className="font-medium underline" to="/events">{t('Make an event')}</Link> {t('and keep the tickets in its chat.')}
               </p>
             )}
             <p className="mt-1.5">

@@ -328,7 +328,7 @@ export function Assistant() {
                                 <Send size={15} strokeWidth={1.75} /> {tr('Send to the group')}
                               </button>
                               <button
-                                onClick={() => t.action?.type === 'post_tour' && go(`/tours/${t.action.tour_id}?tab=chat`)}
+                                onClick={() => t.action?.type === 'post_tour' && go(`/events/${t.action.tour_id}?tab=chat`)}
                                 className="ai-chip"
                               >
                                 {tr('Open the chat')}

@@ -1,0 +1,86 @@
+/* Drag to reorder (ReorderList.tsx) */
+.reorder-grip {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--color-ink-500);
+  cursor: grab;
+  touch-action: none; /* dragging the grip must not scroll the page */
+}
+.reorder-grip:hover {
+  background: var(--color-ink-100);
+}
+.reorder.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+.reorder.is-dragging > li {
+  transition: transform 0.18s ease-out;
+}
+.reorder > li.is-lifted {
+  position: relative;
+  z-index: 2;
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow: 0 10px 26px rgb(20 30 28 / 0.22);
+  transition: none;
+}
+
+/* A tick that draws itself */
+.tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.tick.is-on path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 0.28s ease-out 0.04s;
+}
+
+/* Faces that fan out */
+.faces {
+  display: inline-flex;
+  align-items: center;
+}
+.faces > span {
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--color-surface);
+  animation: face-in 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+  transition: margin 0.2s ease-out;
+}
+.faces > span + span {
+  margin-left: -9px;
+}
+@media (hover: hover) {
+  .faces:hover > span + span,
+  a:hover > * .faces > span + span {
+    margin-left: 2px;
+  }
+}
+.faces-more {
+  display: grid;
+  place-items: center;
+  padding: 0 7px;
+  background: var(--color-ink-100);
+  color: var(--color-ink-700);
+  font-size: 13px;
+  font-weight: 600;
+}
+@keyframes face-in {
+  from {
+    transform: translateX(-16px) scale(0.7);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reorder.is-dragging > li,
+  .tick.is-on path,
+  .faces > span {
+    animation: none;
+    transition: none;
+  }
+}

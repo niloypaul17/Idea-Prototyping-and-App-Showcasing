@@ -4,6 +4,7 @@
 //   - tours I'm in that are on now or still to come
 // Things that need me now come first; waiting and upcoming last. Pure: the hook useActive loads the
 // rows, this file only decides what to show. Tested in tests/active.test.ts.
+import { t as t_ } from './i18n.ts'
 import { dayLabel, tourPhase } from './tours.ts'
 
 export type ActivePost = {
@@ -106,16 +107,16 @@ export function buildActive({
     if (phase === 'ended') continue
     const label =
       phase === 'on'
-        ? 'Tour on now'
+        ? 'On now'
         : t.start_date === nextDay(today)
-          ? 'Tour starts tomorrow'
-          : `Tour starts ${dayLabel(t.start_date)}`
+          ? 'Starts tomorrow'
+          : t_('Starts {day}', { day: dayLabel(t.start_date) })
     items.push({
       id: `tour:${t.id}`,
       kind: 'tour',
       title: t.title,
       label,
-      to: `/tours/${t.id}`,
+      to: `/events/${t.id}`,
       rank: phase === 'on' ? 1 : 4,
     })
   }

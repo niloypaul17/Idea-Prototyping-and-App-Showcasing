@@ -18,7 +18,14 @@ import {
   TicketPlus,
   Users,
   Wallet,
+  Link2,
+  ListTodo,
+  PartyPopper,
+  Utensils,
 } from 'lucide-react'
+import { hasTool } from '../../lib/events'
+import type { Tour } from '../../types'
+import { t } from '../../lib/i18n'
 
 export type TrayAction =
   | 'code'
@@ -39,10 +46,18 @@ export type TrayAction =
   | 'hd'
   | 'stay'
   | 'travel'
+  | 'guests'
+  | 'food'
+  | 'tasks'
+  | 'links'
 
 const TILES: { id: TrayAction; label: string; icon: typeof MapIcon }[] = [
   { id: 'code', label: 'Invite code', icon: KeyRound },
   { id: 'share', label: 'Share link', icon: Share2 },
+  { id: 'guests', label: 'Who is coming', icon: PartyPopper },
+  { id: 'food', label: 'Food list', icon: Utensils },
+  { id: 'tasks', label: 'Tasks', icon: ListTodo },
+  { id: 'links', label: 'Links', icon: Link2 },
   { id: 'costs', label: 'Costs', icon: Wallet },
   { id: 'map', label: 'Map', icon: MapIcon },
   { id: 'stay', label: 'Book a stay', icon: BedDouble },
@@ -66,15 +81,17 @@ export function ChatTray({
   pinnedCount,
   canSend,
   hd = false,
+  type,
 }: {
+  type: Tour['event_type']
   onPick: (a: TrayAction) => void
   pinnedCount: number
   canSend: boolean
   hd?: boolean
 }) {
   return (
-    <div className="chat-tray" role="menu" aria-label="More">
-      {TILES.map(({ id, label, icon: Icon }, i) => {
+    <div className="chat-tray" role="menu" aria-label={t('More')}>
+      {TILES.filter((x) => hasTool(type, x.id)).map(({ id, label, icon: Icon }, i) => {
         const needsKey = id === 'ticket' || id === 'document' || id === 'poll' || id === 'photo'
         return (
           <button
@@ -90,7 +107,7 @@ export function ChatTray({
               <Icon size={21} strokeWidth={1.8} aria-hidden />
               {id === 'pinned' && pinnedCount > 0 && <span className="chat-tray-count">{pinnedCount}</span>}
             </span>
-            <span className="chat-tray-label">{id === 'hd' ? (hd ? 'Full quality' : 'Smaller photos') : label}</span>
+            <span className="chat-tray-label">{id === 'hd' ? (hd ? t('Full quality') : t('Smaller photos')) : t(label)}</span>
           </button>
         )
       })}

@@ -56,9 +56,9 @@ test('labels: helping, getting help, waiting, relay leg, tour on now / upcoming'
   assert.equal(byId['post:wait'].label, 'Waiting for a helper')
   assert.equal(byId['hop:h1'].label, 'Carrying a relay leg')
   assert.equal(byId['hop:h1'].to, '/post/r1')
-  assert.equal(byId['tour:t-on'].label, 'Tour on now')
-  assert.equal(byId['tour:t-soon'].label, 'Tour starts Thu 10 Dec')
-  assert.equal(byId['tour:t-on'].to, '/tours/t-on')
+  assert.equal(byId['tour:t-on'].label, 'On now')
+  assert.equal(byId['tour:t-soon'].label, 'Starts Thu 10 Dec')
+  assert.equal(byId['tour:t-on'].to, '/events/t-on')
 })
 
 test('order: things that need you now first, waiting and upcoming last', () => {
@@ -132,7 +132,7 @@ test('tour starting today or tomorrow says so', () => {
       },
     ],
   })
-  assert.equal(items[0].label, 'Tour starts tomorrow')
+  assert.equal(items[0].label, 'Starts tomorrow')
 })
 
 // The top bar dot flashes only when Active now has something you haven't seen on the Active now screen.
