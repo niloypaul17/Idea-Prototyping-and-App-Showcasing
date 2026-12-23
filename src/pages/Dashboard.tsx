@@ -45,7 +45,7 @@ function Quick({ count, className }: { count: number; className: string }) {
         <ArrowDownUp size={14} aria-hidden /> {t('Change the order')}
       </button>
       {sorting && (
-        <Sheet title={t('Quick buttons')} subtitle={t('Drag them, or tap the dots for arrows. The first four show on a phone.')} onClose={() => setSorting(false)}>
+        <Sheet title={t('Quick buttons')} subtitle={t('Drag them, or tap the dots for arrows.')} onClose={() => setSorting(false)}>
           <ReorderList items={list} nameOf={(a) => t(a.label)} onOrder={(next) => (localStorage.setItem(ORDER, JSON.stringify(next)), setIds(next))}>
             {(a) => (
               <span className="flex min-h-13 items-center gap-3 text-base text-ink-950">
@@ -62,6 +62,7 @@ function Quick({ count, className }: { count: number; className: string }) {
 export default function Dashboard() {
   const { profile, circle } = useSession()
   const name = profile?.full_name?.split(' ')[0] ?? ''
+  const wide = useMedia('(min-width: 768px)') // phones have no quick buttons here (owner, 24 Dec): they are in Create and More
   const side = useMedia('(min-width: 1280px)') // big PC windows: a side column, so the screen is not mostly empty margin
 
   return (
@@ -75,7 +76,7 @@ export default function Dashboard() {
         {/* mobile (and city) still missing: added later in Settings (owner, 7 Dec) */}
         <FinishDetails />
 
-        {!side && <Quick count={4} className="grid grid-cols-2 gap-2 lg:grid-cols-4" />}
+        {wide && !side && <Quick count={4} className="grid grid-cols-2 gap-2 lg:grid-cols-4" />}
         <Feed />
       </div>
 

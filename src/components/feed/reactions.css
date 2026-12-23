@@ -1,0 +1,367 @@
+/* Reactions: the row (ReactionBar.tsx), how each face moves, and what flies out when one is given.
+   They play with "reduce motion" on too: they are short, and a tap asked for them. */
+
+/* ---------- The row ---------- */
+.rx-bar {
+  display: flex;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.rx-bar button {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 58px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 14px;
+  animation: rx-rise 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 16ms) backwards;
+}
+.rx-bar button[aria-pressed='true'] {
+  background: var(--color-accent-tint);
+}
+.rx-bar button > svg {
+  width: min(34px, 80%);
+  transform: translateX(var(--x, 0)) scale(var(--s, 1));
+  transform-origin: 50% 100%;
+  transition: transform 0.12s ease-out;
+}
+.rx-word {
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 500;
+  color: var(--color-ink-900);
+  transition: opacity 0.12s;
+}
+/* while sliding, the finger covers the words: the name of the chosen one stands above it */
+.rx-bar[data-sliding] .rx-word {
+  opacity: 0;
+}
+.rx-tip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  z-index: 1;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-paper);
+  background: var(--color-ink-950);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(calc(-50% + var(--x, 0px)), 6px) scale(0.8);
+  transition:
+    transform 0.12s ease-out,
+    opacity 0.12s;
+}
+.rx-bar [data-on] .rx-tip {
+  opacity: 1;
+  transform: translate(calc(-50% + var(--x, 0px)), -28px);
+}
+@keyframes rx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.7);
+  }
+}
+/* the row over a post */
+.rx-over {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  width: min(392px, 84vw);
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--color-ink-500) 24%, transparent);
+  border-radius: 22px;
+  background: var(--color-surface);
+  box-shadow: 0 12px 30px -10px rgb(20 20 10 / 0.4);
+}
+/* a post at the very top of the screen: under the button, so the top bar never covers it */
+.rx-over.is-under {
+  top: calc(100% + 26px);
+  bottom: auto;
+}
+
+/* ---------- Each face has its own move: while it is chosen, and twice when it has just been given ---------- */
+.rf {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+:is([data-on], .rx-play) .rf {
+  animation: 0.6s ease-in-out infinite;
+}
+.rx-play .rf {
+  animation-iteration-count: 2;
+}
+:is([data-on], .rx-play) .rf-thumb {
+  transform-origin: 20% 90%;
+  animation-name: rf-thumb;
+}
+:is([data-on], .rx-play) .rf-heart {
+  animation-name: rf-beat;
+}
+:is([data-on], .rx-play) .rf-laugh {
+  transform-origin: 50% 0;
+  animation-name: rf-laugh;
+  animation-duration: 0.3s;
+}
+:is([data-on], .rx-play) .rf-rock {
+  animation-name: rf-rock;
+}
+:is([data-on], .rx-play) .rf-gasp {
+  animation-name: rf-gasp;
+  animation-duration: 0.9s;
+}
+:is([data-on], .rx-play) .rf-lift {
+  animation-name: rf-lift;
+  animation-duration: 0.9s;
+}
+:is([data-on], .rx-play) .rf-tear {
+  animation-name: rf-tear;
+  animation-duration: 0.9s;
+  animation-timing-function: ease-in;
+}
+:is([data-on], .rx-play) .rf-hug {
+  animation-name: rf-hug;
+  animation-duration: 0.8s;
+}
+:is([data-on], .rx-play) .rf-rage {
+  animation-name: rf-rage;
+  animation-duration: 0.22s;
+}
+.rx-play .rf-rage,
+.rx-play .rf-laugh {
+  animation-iteration-count: 4;
+}
+@keyframes rf-thumb {
+  40% {
+    transform: rotate(-22deg) translateY(-1px);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes rf-beat {
+  25% {
+    transform: scale(1.24);
+  }
+  45% {
+    transform: scale(0.94);
+  }
+  65% {
+    transform: scale(1.14);
+  }
+}
+@keyframes rf-laugh {
+  50% {
+    transform: scaleY(0.6);
+  }
+}
+@keyframes rf-rock {
+  25% {
+    transform: rotate(-9deg);
+  }
+  75% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes rf-gasp {
+  0%,
+  100% {
+    transform: scale(0.5);
+  }
+  35%,
+  75% {
+    transform: scale(1.15);
+  }
+}
+@keyframes rf-lift {
+  35%,
+  75% {
+    transform: translateY(-1.6px);
+  }
+}
+@keyframes rf-tear {
+  0% {
+    opacity: 0;
+    transform: translateY(-2px) scale(0.4);
+  }
+  35% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes rf-hug {
+  50% {
+    transform: scale(1.22) translateY(-0.6px);
+  }
+}
+@keyframes rf-rage {
+  25% {
+    transform: translateX(-0.9px);
+  }
+  75% {
+    transform: translateX(0.9px);
+  }
+}
+
+/* ---------- Given: the icon on the button, and what flies out of it ---------- */
+.like-icon {
+  position: relative;
+  display: inline-flex;
+}
+.like-icon.rx-play > svg {
+  animation: rx-land 0.36s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes rx-land {
+  from {
+    transform: translateY(-26px) scale(1.9);
+  }
+}
+.rx-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rx-burst svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -8px;
+  opacity: 0;
+  animation: 0.8s ease-out var(--d);
+}
+.rx-like svg {
+  animation-name: fly-like;
+}
+.rx-love svg {
+  animation-name: fly-love;
+}
+.rx-care svg {
+  animation-name: fly-care;
+}
+.rx-haha svg {
+  animation-name: fly-haha;
+}
+.rx-wow svg {
+  animation-name: fly-wow;
+}
+.rx-sad svg {
+  animation-name: fly-sad;
+  animation-timing-function: ease-in;
+}
+.rx-angry svg {
+  animation-name: fly-angry;
+}
+/* thumbs shoot up in a fan */
+@keyframes fly-like {
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--n) * 14px), -64px) rotate(calc(var(--n) * 14deg));
+  }
+}
+/* hearts float up and sway */
+@keyframes fly-love {
+  0% {
+    transform: scale(0.3);
+  }
+  20% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--n) * 9px + 7px), -38px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--n) * 9px - 5px), -82px) scale(1.15);
+  }
+}
+/* hearts go round it, like a hug */
+@keyframes fly-care {
+  0% {
+    transform: rotate(var(--a)) translateX(6px) scale(0.4);
+  }
+  25% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(calc(var(--a) + 200deg)) translateX(26px) scale(1);
+  }
+}
+/* laughs hop out to both sides and tumble */
+@keyframes fly-haha {
+  15% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc(var(--n) * 10px), -40px) rotate(calc(var(--n) * 60deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--n) * 19px), 14px) rotate(calc(var(--n) * 130deg));
+  }
+}
+/* sparks burst in every direction */
+@keyframes fly-wow {
+  0% {
+    transform: rotate(var(--a)) translateX(4px) scale(0.2);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(48px) scale(1.1);
+  }
+}
+/* tears fall */
+@keyframes fly-sad {
+  0% {
+    transform: translate(calc(var(--n) * 5px), -2px) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--n) * 7px), 44px);
+  }
+}
+/* flames rise and shake */
+@keyframes fly-angry {
+  0% {
+    transform: translate(calc(var(--n) * 6px), 0) scale(0.4);
+  }
+  20% {
+    opacity: 1;
+  }
+  40% {
+    transform: translate(calc(var(--n) * 8px + 5px), -20px) scale(1.1);
+  }
+  60% {
+    transform: translate(calc(var(--n) * 9px - 5px), -34px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--n) * 11px + 3px), -58px) scale(0.6);
+  }
+}

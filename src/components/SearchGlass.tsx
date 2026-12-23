@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Compass, CalendarHeart, Users, Zap } from 'lucide-react'
+import '../lib/plainGlass'
 import { GlassSearch, type GlassSearchLayer } from '@/components/liquid-glass/glass-search'
 import { openAssistant } from './Assistant'
 import { ACTIONS, MORE_GROUPS, PARTS, SECTION_TABS, type NavRow } from './navItems'

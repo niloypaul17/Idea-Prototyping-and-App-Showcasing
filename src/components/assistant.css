@@ -99,10 +99,10 @@
   height: 100%;
 }
 
-/* the app bounces a little as the wave hits it (class added for 0.9 s by Assistant.tsx). Not a part that holds a
+/* the app bounces a little as the wave hits it (class added for 0.5 s by Assistant.tsx). Not a part that holds a
    screen-pinned view (the hotel map): a transform would pin that view to the part instead and squash it. */
 html.ai-bounce .ai-bounce-me:not(:has(.fixed)) {
-  animation: ai-bounce 0.85s cubic-bezier(0.3, 0.6, 0.35, 1) both;
+  animation: ai-bounce 0.45s cubic-bezier(0.3, 0.6, 0.35, 1) both;
 }
 @keyframes ai-bounce {
   0% {
@@ -132,10 +132,10 @@ html.ai-bounce .ai-bounce-me:not(:has(.fixed)) {
   margin: 0 auto;
   height: clamp(220px, 27dvh, 300px); /* a little over 1/5, so a reply fits */
   /* 'backwards', not 'both': a filter held after the animation would stop the glass blur inside */
-  animation: ai-dock-in 0.7s 0.2s cubic-bezier(0.2, 1.25, 0.32, 1) backwards;
+  animation: ai-dock-in 0.32s 0.04s cubic-bezier(0.2, 1.1, 0.32, 1) backwards;
 }
 .ai-closing .ai-dock {
-  animation: ai-dock-out 0.3s ease both;
+  animation: ai-dock-out 0.18s ease both;
 }
 /* no blur in here: blurring the panel while it moves made phones redo its glass every frame */
 @keyframes ai-dock-in {
@@ -148,7 +148,6 @@ html.ai-bounce .ai-bounce-me:not(:has(.fixed)) {
   to {
     opacity: 0;
     transform: translateY(30px) scale(0.95);
-    filter: blur(6px);
   }
 }
 
@@ -386,7 +385,7 @@ html.ai-bounce .ai-bounce-me:not(:has(.fixed)) {
   color: var(--color-ink-950);
   background: color-mix(in srgb, var(--color-surface) 70%, transparent);
   border: 1px solid color-mix(in srgb, var(--color-accent-strong) 18%, transparent);
-  animation: ai-pop 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+  animation: ai-pop 0.22s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
 }
 .ai-bubble-ai {
   border-bottom-left-radius: 6px;

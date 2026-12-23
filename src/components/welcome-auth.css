@@ -12,7 +12,7 @@
   min-height: 100dvh;
   overflow-x: clip;
   background: linear-gradient(var(--scene) 100svh, var(--color-paper) 100svh);
-  transition: --scene 0.9s ease;
+  transition: --scene 0.5s ease;
 }
 .pw-signup {
   --scene: #0a5a55; /* brighter for joining */
@@ -184,7 +184,7 @@ body:has(.pw-opening) {
 /* 214 = the length of one bracket. The dash starts far out on the line, long like a cord, and runs in to fit the bracket. */
 .pw-cord {
   stroke-dasharray: 214 3000;
-  animation: pw-cord 1000ms cubic-bezier(0.25, 0.6, 0.2, 1) both;
+  animation: pw-cord 740ms cubic-bezier(0.25, 0.6, 0.2, 1) both;
 }
 @keyframes pw-cord {
   from {
@@ -199,7 +199,7 @@ body:has(.pw-opening) {
 .pw-square {
   transform-box: fill-box;
   transform-origin: center;
-  animation: pw-square 420ms cubic-bezier(0.2, 1.5, 0.4, 1) 860ms both;
+  animation: pw-square 310ms cubic-bezier(0.2, 1.5, 0.4, 1) 640ms both;
 }
 @keyframes pw-square {
   from {
@@ -222,7 +222,7 @@ body:has(.pw-opening) {
 }
 .pw-name span {
   display: inline-block;
-  animation: pw-meet 620ms var(--ease-out) 1050ms both;
+  animation: pw-meet 440ms var(--ease-out) 770ms both;
   --from: -46px;
 }
 .pw-name span + span {
@@ -239,7 +239,7 @@ body:has(.pw-opening) {
   font-size: 16px;
   line-height: 26px;
   color: #d5f3ec;
-  animation: pw-rise 400ms ease 1450ms both;
+  animation: pw-rise 300ms ease 1070ms both;
 }
 @keyframes pw-rise {
   from {
@@ -252,11 +252,11 @@ body:has(.pw-opening) {
 .pw-title,
 .pw-form,
 .pw-played .pw-corner span {
-  animation: pw-rise 560ms var(--ease-out) 260ms backwards;
+  animation: pw-rise 340ms var(--ease-out) 80ms backwards;
 }
 /* after the opening: once the waves have passed */
 .pw-played :is(.pw-corner span, .pw-title, .pw-form) {
-  animation-delay: 640ms;
+  animation-delay: 380ms;
 }
 
 /* ---------- Tablets and laptops: the waves on the left, the form on the right ---------- */
@@ -273,6 +273,7 @@ body:has(.pw-opening) {
   .pw-head,
   .pw-signup .pw-head {
     position: sticky;
+    z-index: 1; /* the switches in it stand over the form's column, which would take their clicks */
     top: 0;
     height: 100svh;
     padding: 28px 40px 56px;

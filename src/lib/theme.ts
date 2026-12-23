@@ -58,7 +58,7 @@ function applySmoothly(pref: ThemePref, from?: Element) {
     .then(() =>
       html.animate(
         { clipPath: [0, 0.3, 0.65, 1].map((s) => ink(x, y, s)) },
-        { duration: 720, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', pseudoElement: '::view-transition-new(root)' },
+        { duration: 480, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', pseudoElement: '::view-transition-new(root)' },
       ),
     )
     .catch(() => {}) // another change came first: the theme is set all the same

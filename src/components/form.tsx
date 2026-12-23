@@ -262,7 +262,7 @@ export function CityInput({
         }}
       />
       {open && matches.length > 0 && (
-        <ul id={listId} role="listbox" className="city-list glass-strong" aria-label={tr('Cities')}>
+        <ul id={listId} role="listbox" className="pop city-list glass-strong" aria-label={tr('Cities')}>
           {matches.map((m, i) => (
             <li
               key={m}
@@ -283,7 +283,7 @@ export function CityInput({
         </ul>
       )}
       {open && matches.length === 0 && (
-        <div className="city-list glass-strong px-3 py-2.5 text-sm text-ink-500">
+        <div className="pop city-list glass-strong px-3 py-2.5 text-sm text-ink-500">
           {tr('No city with that name. Check the spelling.')}
         </div>
       )}

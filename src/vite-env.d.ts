@@ -9,9 +9,3 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
-
-// the glass engine's graphics program (vite.config.ts)
-declare module 'virtual:glass-program' {
-  export const VERTEX: string
-  export const FRAGMENT: string
-}

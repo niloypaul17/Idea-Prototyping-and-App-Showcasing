@@ -7,7 +7,7 @@ import { X } from 'lucide-react'
 import './sheet.css'
 import { t } from '../lib/i18n'
 
-const CLOSE_MS = 280 // matches app-sheet-out in sheet.css
+const CLOSE_MS = 170 // matches app-sheet-out in sheet.css
 
 export function Sheet({
   title,

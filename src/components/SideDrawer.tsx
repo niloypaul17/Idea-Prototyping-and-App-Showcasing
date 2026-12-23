@@ -17,7 +17,7 @@ import { initials } from '../lib/format'
 import './drawer.css'
 import { t } from '../lib/i18n'
 
-const CLOSE_MS = 260 // matches drawer-out in drawer.css
+const CLOSE_MS = 160 // matches drawer-out in drawer.css
 const THEMES: { value: ThemePref; label: string; icon: typeof Sun }[] = [
   { value: 'light', label: 'Light', icon: Sun },
   { value: 'dark', label: 'Dark', icon: Moon },

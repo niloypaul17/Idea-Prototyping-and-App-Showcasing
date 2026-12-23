@@ -246,7 +246,7 @@ function Ask({ fromTour, onGo, onPin, onBack }: { fromTour: { name: string; lat:
           className="h-14 w-full rounded-[14px] border border-ink-300 bg-surface pl-10 pr-3 text-[16px] text-ink-950 placeholder:text-ink-500"
         />
         {options.length > 0 && (
-          <ul id="stay-options" role="listbox" className="glass-strong absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-[14px]">
+          <ul id="stay-options" role="listbox" className="pop glass-strong absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-[14px]">
             {options.map((o, i) => (
               <li key={o.label + i} id={`stay-o${i}`} role="option" aria-selected={i === active}>
                 <button type="button" onClick={() => go(o)} className={`flex min-h-12 w-full items-center gap-2 px-3 text-left text-[15px] text-ink-900 ${i === active ? 'bg-accent-tint' : ''}`}>
@@ -455,7 +455,7 @@ function MapSearch({ onGo, onClose }: { onGo: (p: { name: string; lat: number; l
         </button>
       </div>
       {(options.length > 0 || msg) && (
-        <ul className="glass-strong absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-[14px]">
+        <ul className="pop glass-strong absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-[14px]">
           {options.map((o, i) => (
             <li key={o.label + i}>
               <button type="button" onClick={() => go(o)} className="flex min-h-11 w-full items-center gap-2 px-3 text-left text-[15px] text-ink-900">

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ExternalLink, Ticket } from 'lucide-react'
+import '../lib/plainGlass'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { DateBoxes } from '../components/DateBoxes'
 import { Card, Field, PageHeader, inputClass } from '../components/ui'

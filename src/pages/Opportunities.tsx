@@ -2,6 +2,7 @@
 // Tabs pick the kind; filters narrow the list (filterListings in src/lib/opportunities.ts).
 // Featured listings sit in a swipeable cover-flow row at the top.
 // Demo listings use made-up organisations and carry a "Demo" badge.
+import '../lib/plainGlass'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { CommunityChips } from '../components/CommunityPick'
 import { CommunityTag } from '../components/CommunityTag'

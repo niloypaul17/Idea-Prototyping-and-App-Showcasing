@@ -129,7 +129,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
 
 // Phones: a floating rounded glass bar at the bottom with six buttons: Home, Help (asking and helping),
 // Games, Tours, Jobs and More (a small pop-up). The selected tab turns green and its icon fills in.
-// Every icon has its word under it, so nobody has to guess (plan of 23 Dec; before that it was icons only).
+// Icons only (owner, 24 Dec); the words are still there for screen readers.
 function BottomNav() {
   const [more, setMore] = useState(false)
   const where = useLocation().pathname
@@ -137,7 +137,7 @@ function BottomNav() {
   const current = tabFor(useLocation().pathname)
   // where the glass blob sits: the open section; To-let and the open More pop-up are under "More"
   const at = more || current === TO_LET ? MAIN_ROWS.length : MAIN_ROWS.findIndex((r) => r.to === current)
-  const item = 'flex h-full w-full flex-col items-center justify-center gap-px text-[13px] leading-4 transition-colors'
+  const item = 'flex h-full w-full items-center justify-center transition-colors'
   return (
     <nav
       className="app-bottom-nav ai-bounce-me fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-[1000] mx-auto w-[calc(100%-24px)] max-w-[380px] md:hidden"
@@ -152,10 +152,10 @@ function BottomNav() {
                 to={to}
                 end={to === '/'}
                 onClick={() => to === where && to === '/' && refreshHome()}
-                className={`${item} ${on ? 'font-semibold text-accent-strong' : 'font-medium text-ink-700 hover:text-ink-950'}`}
+                aria-label={t(text)}
+                className={`${item} ${on ? 'text-accent-strong' : 'text-ink-700 hover:text-ink-950'}`}
               >
-                <Icon size={22} strokeWidth={on ? 2 : 1.6} fill={on ? 'currentColor' : 'none'} fillOpacity={0.18} aria-hidden />
-                {t(text)}
+                <Icon size={26} strokeWidth={on ? 2 : 1.7} fill={on ? 'currentColor' : 'none'} fillOpacity={0.18} aria-hidden />
               </NavLink>
             </li>
           )
@@ -166,10 +166,10 @@ function BottomNav() {
             onClick={() => setMore((o) => !o)}
             data-more
             aria-expanded={more}
-            className={`${item} font-medium text-ink-700 hover:text-ink-950`}
+            aria-label={t('More')}
+            className={`${item} text-ink-700 hover:text-ink-950`}
           >
-            <Menu size={22} strokeWidth={more ? 2 : 1.6} aria-hidden />
-            {t('More')}
+            <Menu size={26} strokeWidth={more ? 2 : 1.7} aria-hidden />
           </button>
           {more && <MorePop onClose={() => setMore(false)} />}
         </li>

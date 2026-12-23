@@ -58,3 +58,10 @@
 html[data-theme='dark'] .lang-switch {
   --sw-on: var(--color-ink-300);
 }
+/* the laptop's top bar: messages and notifications stand on the same plate as the switches, so nothing behind shows through */
+.desk-bar > a {
+  border-radius: 13px;
+}
+.desk-bar > :is(a, .theme-button, .lang-switch) {
+  background: color-mix(in srgb, var(--color-ink-950) 7%, var(--color-surface));
+}

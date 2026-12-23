@@ -18,7 +18,7 @@ import { Notice } from '../components/ui'
 import '../components/auth.css'
 import '../components/welcome-auth.css'
 
-const OPENING_MS = 2300
+const OPENING_MS = 1700
 // one bracket of the logo as a line, carried on past the edge of the screen; the other bracket is the same line turned round
 const CORD = 'M156 48H68A24 24 0 0 0 44 72V160C44 420 -160 470 -760 620'
 const TITLES: Record<Step, [string, string]> = {
@@ -85,7 +85,7 @@ export default function WelcomeAuth() {
     el.animate(
       [{ transform: `translate(${dx}px, ${dy}px) scale(${104 / r.width})` }, { transform: 'none' }],
       {
-        duration: 800,
+        duration: 560,
         easing: 'cubic-bezier(0.5, 0, 0.15, 1)',
       },
     )
@@ -262,7 +262,7 @@ export default function WelcomeAuth() {
           </p>
         </div>
       ) : (
-        <TestingNotice page="welcome" delay={played ? 2600 : 900} />
+        <TestingNotice page="welcome" delay={played ? 1800 : 900} />
       )}
     </div>
   )

@@ -6,7 +6,7 @@
   inset: 0;
   z-index: 1300;
   background: rgb(0 0 0 / 0.12);
-  animation: app-fade 0.3s ease both;
+  animation: app-fade 0.2s ease both;
 }
 .app-sheet {
   position: fixed;
@@ -22,7 +22,7 @@
   border-radius: 28px 28px 0 0;
   padding: 8px 20px calc(20px + env(safe-area-inset-bottom));
   /* 'backwards': once in, the swipe-down can move it */
-  animation: app-sheet-in 0.5s cubic-bezier(0.2, 1, 0.3, 1) backwards;
+  animation: app-sheet-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
 }
 @media (min-width: 768px) {
   .app-sheet {
@@ -32,10 +32,10 @@
   }
 }
 .app-sheet-closing .app-sheet {
-  animation: app-sheet-out 0.28s ease both;
+  animation: app-sheet-out 0.18s ease-in both;
 }
 .app-sheet-closing .app-scrim {
-  animation: app-fade 0.28s ease reverse both;
+  animation: app-fade 0.18s ease reverse both;
 }
 @keyframes app-sheet-in {
   from {

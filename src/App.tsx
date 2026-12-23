@@ -15,7 +15,6 @@ import Dashboard from './pages/Dashboard'
 import { AUTH_HOLD } from './components/AuthForms'
 import NotFound from './pages/NotFound'
 import { t } from './lib/i18n'
-import { prepareGlass } from './lib/prepareGlass'
 
 // Screens other than the first ones load on demand, so the app opens fast on mobile data.
 const FeedPost = lazy(() => import('./pages/FeedPost'))
@@ -39,9 +38,8 @@ const Terms = lazy(() => import('./pages/Terms'))
 const Privacy = lazy(() => import('./pages/Privacy'))
 const Cookies = lazy(() => import('./pages/Cookies'))
 const Stay = lazy(() => import('./pages/Stay'))
-// these two have glass tabs (see lib/prepareGlass.ts)
-const Tickets = lazy(() => prepareGlass().then(() => import('./pages/Tickets')))
-const Opportunities = lazy(() => prepareGlass().then(() => import('./pages/Opportunities')))
+const Tickets = lazy(() => import('./pages/Tickets'))
+const Opportunities = lazy(() => import('./pages/Opportunities'))
 const Opportunity = lazy(() => import('./pages/Opportunity'))
 const PostOpportunity = lazy(() => import('./pages/PostOpportunity'))
 const History = lazy(() => import('./pages/History'))

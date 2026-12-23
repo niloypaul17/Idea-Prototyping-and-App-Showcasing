@@ -85,35 +85,94 @@
   }
 }
 
-/* a slim paper ticket: picture stub, a torn line with two notches, then the name. Grey edge once seen. */
+/* a big paper ticket (owner, 24 Dec): the picture on top, a torn line with two notches, then the name. The line under the
+   picture is coloured until the story is seen. */
 .st-ticket {
-  --notch: 66px;
+  --st-w: 132px;
+  --st-h: 212px;
+  --name: 58px;
   display: flex;
-  width: 156px;
-  height: 64px;
+  width: var(--st-w);
+  height: var(--st-h);
+  flex-direction: column;
   align-items: stretch;
-  border-radius: 12px;
+  overflow: hidden;
+  border-radius: 18px;
   text-align: left;
-  mask: radial-gradient(circle 6px at var(--notch) 0, #0000 98%, #000) top / 100% 51% no-repeat,
-    radial-gradient(circle 6px at var(--notch) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle 7px at 0 calc(100% - var(--name)), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 7px at 100% calc(100% - var(--name)), #0000 97%, #000) right / 51% 100% no-repeat;
+  transition: transform 0.15s ease-out;
+}
+.st-ticket:active,
+.st-more:active {
+  transform: scale(0.97);
 }
 .st-stub {
-  width: 66px;
-  flex: none;
   display: grid;
+  min-height: 0;
+  flex: 1;
   place-items: center;
   overflow: hidden;
-  border-left: 4px solid var(--color-accent-strong);
+  border-bottom: 4px solid var(--color-accent-strong);
+  color: var(--color-ink-700);
 }
 .st-seen .st-stub {
-  border-left-color: var(--color-ink-300);
+  border-bottom-color: var(--color-ink-300);
 }
 .st-face {
-  min-width: 0;
-  flex: 1;
-  border-left: 1px dashed var(--color-ink-300);
-  padding: 0 10px;
   display: flex;
+  height: calc(var(--name) - 2px);
+  min-width: 0;
   flex-direction: column;
   justify-content: center;
+  padding: 0 14px;
+}
+/* add my own: the colours of the greeting above it */
+.st-new {
+  border-bottom-style: dashed;
+  border-bottom-width: 2px;
+  border-bottom-color: #f5a623;
+  background: radial-gradient(120% 130% at 100% 0%, #11857b, #07433f 70%);
+}
+html[data-theme='dark'] .st-new {
+  background: radial-gradient(120% 130% at 100% 0%, #24469a, #13265a 70%);
+}
+.st-new > span {
+  display: grid;
+  width: 60px;
+  height: 60px;
+  place-items: center;
+  border-radius: 50%;
+  color: #12211f;
+  background: #ffc23d;
+}
+/* nobody has a story yet: one wide banner instead of a lonely card */
+.st-wide {
+  width: 100%;
+  height: 184px;
+}
+.st-more {
+  display: grid;
+  width: 60px;
+  height: 212px;
+  place-items: center;
+  border-radius: 18px;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+}
+@media (min-width: 768px) {
+  .st-ticket {
+    --st-w: 172px;
+    --st-h: 276px;
+    --name: 64px;
+  }
+  .st-wide {
+    width: 100%;
+    height: 220px;
+  }
+  .st-more {
+    width: 72px;
+    height: 276px;
+  }
 }

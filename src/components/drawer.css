@@ -5,7 +5,7 @@
   inset: 0;
   z-index: 1250;
   background: rgb(0 0 0 / 0.16);
-  animation: drawer-fade 0.28s ease both;
+  animation: drawer-fade 0.18s ease both;
 }
 .drawer {
   position: fixed;
@@ -22,32 +22,22 @@
   border-radius: 24px;
   padding: 16px 14px;
   transform-origin: left center;
-  animation: drawer-in 0.38s cubic-bezier(0.3, 0.9, 0.4, 1) backwards;
+  animation: drawer-in 0.24s cubic-bezier(0.2, 0.85, 0.3, 1) backwards;
 }
 .drawer-closing .drawer {
-  animation: drawer-out 0.22s ease-in both;
+  animation: drawer-out 0.17s ease-in both;
 }
 .drawer-closing .drawer-scrim {
-  animation: drawer-fade 0.22s ease reverse both;
+  animation: drawer-fade 0.17s ease reverse both;
 }
-/* bubble: pops in past its place, settles back; pops out with a small squeeze first */
 @keyframes drawer-in {
-  0% {
-    transform: translateX(-110%) scale(0.86);
-  }
-  55% {
-    transform: translateX(3%) scale(1.03, 0.99);
-  }
-  78% {
-    transform: translateX(-1%) scale(0.995, 1.005);
+  from {
+    transform: translateX(-110%);
   }
 }
 @keyframes drawer-out {
-  25% {
-    transform: translateX(2%) scale(1.02, 0.99);
-  }
-  100% {
-    transform: translateX(-112%) scale(0.86);
+  to {
+    transform: translateX(-112%);
   }
 }
 @keyframes drawer-fade {
@@ -69,7 +59,7 @@ html:not([data-theme='dark']) .drawer {
 /* the phone's "More" pop-up grows out of its button, with a small overshoot */
 .more-pop {
   transform-origin: bottom right;
-  animation: more-pop 0.26s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  animation: more-pop 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
 }
 @keyframes more-pop {
   from {

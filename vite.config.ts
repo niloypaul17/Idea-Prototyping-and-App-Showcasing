@@ -38,31 +38,12 @@ const preloadFont: Plugin = {
 }
 
 // https://vite.dev/config/
-// 'virtual:glass-program': the text of the liquid glass engine's graphics program, taken from the kit's own file, so
-// src/lib/prepareGlass.ts can prepare exactly the same program without a copy that could go out of step
-const glassProgram: Plugin = {
-  name: 'glass-program',
-  resolveId: (id) => (id === 'virtual:glass-program' ? '\0glass-program' : undefined),
-  load(id) {
-    if (id !== '\0glass-program') return
-    const engine = readFileSync(fileURLToPath(new URL('./src/components/liquid-glass/engine.ts', import.meta.url)), 'utf8').replace(/\r\n/g, '\n')
-    return ['VERTEX', 'FRAGMENT']
-      .map((name) => {
-        const text = engine.match(new RegExp(`const ${name} = \`([^\`]*)\``))?.[1]
-        if (!text || /[\\]|\$\{/.test(text)) throw new Error(`glass program ${name} not found as plain text`)
-        return `export const ${name} = ${JSON.stringify(text)}`
-      })
-      .join('\n')
-  },
-}
-
 export default defineConfig({
   // "@/..." means src/ (the liquid glass component files use it)
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   preview: { headers: Object.fromEntries(vercelHeaders) },
   plugins: [
     preloadFont,
-    glassProgram,
     react(),
     tailwindcss(),
     // Installable app (Add to Home screen) with an offline-ready app shell.

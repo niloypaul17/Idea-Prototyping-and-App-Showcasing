@@ -33,7 +33,7 @@ const MAX = 400
 const BURST_MS = WAVE_MS // the rings (src/lib/wave.ts)
 // the panel rises while the rings are still spreading (owner, 4 Dec): it starts 0.2 s in (assistant.css
 // .ai-dock) and the text box takes focus once it is up
-const PANEL_MS = 600
+const PANEL_MS = 360
 const SUGGESTIONS = [
   'How do Shabash points work?',
   'Help me ask for something',
@@ -113,7 +113,7 @@ export function Assistant() {
       setBurst(true)
       // the app (page, bars) gives a small bounce as the first ring goes out; see .ai-bounce in assistant.css
       document.documentElement.classList.add('ai-bounce')
-      window.setTimeout(() => document.documentElement.classList.remove('ai-bounce'), 900)
+      window.setTimeout(() => document.documentElement.classList.remove('ai-bounce'), 500)
       window.setTimeout(() => setPhase((p) => (p === 'opening' ? 'open' : p)), PANEL_MS)
       window.setTimeout(() => setBurst(false), BURST_MS)
     }
@@ -144,7 +144,7 @@ export function Assistant() {
     voice.cancel()
     setTyping(null)
     setPhase('closing')
-    window.setTimeout(() => setPhase('closed'), 320)
+    window.setTimeout(() => setPhase('closed'), 170)
   }
 
   async function send(message: string) {

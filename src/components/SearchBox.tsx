@@ -4,10 +4,9 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router'
 import { Search } from 'lucide-react'
-import { prepareGlass } from '../lib/prepareGlass'
 import { t } from '../lib/i18n'
 
-const SearchGlass = lazy(() => prepareGlass().then(() => import('./SearchGlass')))
+const SearchGlass = lazy(() => import('./SearchGlass'))
 
 export function SearchBox({ className = '', arrive = false }: { className?: string; arrive?: boolean }) {
   return (
@@ -45,7 +44,7 @@ export function SearchButton() {
           <div role="dialog" aria-modal="true" aria-label={t('Search')} className="search-over">
             <button type="button" className="absolute inset-0" aria-label={t('Close search')} onClick={() => setOpen(false)} />
             <SearchBox arrive className="relative" />
-            <p className="relative mt-3 text-center text-[14px] text-ink-900">{t('People, pages, tours and things to do')}</p>
+            <p className="relative mt-3 text-center text-[14px] text-ink-900">{t('People, pages, events and things to do')}</p>
           </div>,
           document.body,
         )}

@@ -3,8 +3,9 @@
 // also for the admin and moderators (the database checks it again).
 import { Copy, Download, EyeOff, Forward, Pencil, Pin, PinOff, Reply, Trash2 } from 'lucide-react'
 import { Sheet } from '../Sheet'
+import { ReactionBar } from '../feed/ReactionBar'
 import { ReactionFace } from '../feed/ReactionFace'
-import { REACTIONS, type ReactionKind } from '../../lib/feed'
+import { type ReactionKind } from '../../lib/feed'
 import { t } from '../../lib/i18n'
 
 export type MenuAction = 'reply' | 'copy' | 'edit' | 'forward' | 'pin' | 'unpin' | 'save' | 'hide' | 'delete'
@@ -53,13 +54,7 @@ export function MessageMenu({
   return (
     <Sheet title={t('Message')} subtitle={preview || undefined} onClose={onClose}>
       {canReact && (
-        <div className="chat-react-row" role="group" aria-label={t('React')}>
-          {REACTIONS.map((r) => (
-            <button key={r.kind} type="button" aria-label={t(r.label)} aria-pressed={mine === r.kind} onClick={() => onReact(mine === r.kind ? '' : r.kind)}>
-              <ReactionFace kind={r.kind} size={34} />
-            </button>
-          ))}
-        </div>
+        <ReactionBar mine={mine} onPick={(k) => onReact(mine === k ? '' : k)} className="mb-2" />
       )}
       {reacted.length > 0 && (
         <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 px-2 text-sm text-ink-700">

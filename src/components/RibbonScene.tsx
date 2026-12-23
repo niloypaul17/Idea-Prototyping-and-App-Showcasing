@@ -15,8 +15,8 @@ import './welcome-auth.css'
 
 export type Pose = 'away' | 'signin' | 'signup'
 
-const MOVE_MS = 1150
-const STAGGER_MS = 80
+const MOVE_MS = 700
+const STAGGER_MS = 45
 
 // One wave = its two long edges, each a curve from start to end: x y, two handles, x y (x in screen widths, y in heights of
 // the coloured part). In all poses the start is the left or top end, so each end takes the short way to its next place.

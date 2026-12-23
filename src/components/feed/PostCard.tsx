@@ -3,13 +3,14 @@
 import { supabase } from '../../lib/supabase'
 import { useEffect, useRef, useState } from 'react'
 import { BadgeCheck, ChevronDown, MessageCircle, MoreHorizontal, RotateCw, Share2, ThumbsUp, Trash2 } from 'lucide-react'
-import { AUDIENCES, REACTIONS, react, removePost, scan, signedUrls, type FeedRow } from '../../lib/feed'
+import { AUDIENCES, REACTIONS, react, removePost, scan, signedUrls, type FeedRow, type ReactionKind } from '../../lib/feed'
 import { timeAgo } from '../../lib/format'
 import { errorText } from '../../lib/supabase'
 import { Avatar } from '../ui'
 import { ReportButton } from '../ReportSheet'
 import { Comments } from './Comments'
 import { Linked, PostExtras } from './PostExtras'
+import { ReactionBar, ReactionBurst } from './ReactionBar'
 import { ReactionFace } from './ReactionFace'
 import { filterCss } from '../../lib/extras'
 import { num, t } from '../../lib/i18n'
@@ -17,8 +18,8 @@ import { num, t } from '../../lib/i18n'
 export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me: string; onGone: (id: string) => void; open?: boolean }) {
   const [row, setRow] = useState(post)
   const [urls, setUrls] = useState<Record<string, string>>({})
-  const [picker, setPicker] = useState(false)
-  const [pop, setPop] = useState<string | null>(null)
+  const [picker, setPicker] = useState<'' | 'open' | 'held'>('') // the reactions; held: a finger is still down on Like
+  const [pop, setPop] = useState<ReactionKind | null>(null)
   const [comments, setComments] = useState(open)
   const [menu, setMenu] = useState(false)
   const [error, setError] = useState('')
@@ -38,7 +39,21 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
     }
     void supabase.rpc('share_post', { p_post: row.id }).then() // without .then() supabase sends nothing
   }
-  const hold = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  // holding Like opens the reactions (ReactionBar follows the finger from there)
+  const like = useRef<HTMLButtonElement>(null)
+  const press = useRef({ timer: 0, x: 0, y: 0, held: false })
+  const under = picker !== '' && (like.current?.getBoundingClientRect().top ?? 999) < 190 // no room above the button
+  useEffect(() => {
+    const el = like.current
+    if (!el) return
+    // the finger that slides over the reactions must not scroll or pull the page
+    const still = (e: TouchEvent) => press.current.held && (e.preventDefault(), e.stopPropagation())
+    el.addEventListener('touchmove', still, { passive: false })
+    return () => {
+      el.removeEventListener('touchmove', still)
+      window.clearTimeout(press.current.timer)
+    }
+  }, [row.status])
   const mine = row.author_id === me
   const audience = AUDIENCES.find((a) => a.id === row.audience)
 
@@ -50,8 +65,8 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
     }
   }, [row.media])
 
-  async function pick(kind: string | null) {
-    setPicker(false)
+  async function pick(kind: ReactionKind | null) {
+    setPicker('')
     setPop(kind === row.my_reaction ? null : kind) // animate only a reaction just given, not ones already there
     setError('')
     const before = row
@@ -84,6 +99,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
     else setError(t('Still checking. Try again in a minute.'))
   }
 
+  const mineKind = (row.my_reaction ?? null) as ReactionKind | null
   const total = Object.values(row.reactions).reduce((a, b) => a + b, 0)
   const mineReaction = REACTIONS.find((r) => r.kind === row.my_reaction)
   const topKinds = REACTIONS.filter((r) => (row.reactions[r.kind] ?? 0) > 0).sort((a, b) => (row.reactions[b.kind] ?? 0) - (row.reactions[a.kind] ?? 0)).slice(0, 3)
@@ -117,7 +133,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
             <MoreHorizontal size={20} aria-hidden />
           </button>
           {menu && (
-            <div className="glass-strong absolute right-0 top-full z-10 mt-1 w-44 rounded-[12px] p-1">
+            <div ref={(el) => el?.scrollIntoView({ block: 'nearest' })} className="pop scroll-mb-24 glass-strong absolute right-0 top-full z-10 mt-1 w-44 rounded-[12px] p-1">
               {mine ? (
                 <button type="button" onClick={() => void del()} className="flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 text-left text-[15px] text-urgent">
                   <Trash2 size={16} aria-hidden /> {t('Delete post')}
@@ -181,35 +197,44 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
             </p>
           )}
           <div className="relative mt-2 grid grid-cols-3 gap-1.5 border-t border-ink-300/50 pt-2">
-            <div className="relative">
+            <div className="relative flex" data-reacts>
               <button
+                ref={like}
                 type="button"
                 aria-pressed={Boolean(row.my_reaction)}
-                onClick={() => void pick(row.my_reaction ?? 'like')}
-                onContextMenu={(e) => (e.preventDefault(), setPicker(true))}
-                onPointerDown={() => (hold.current = setTimeout(() => setPicker(true), 450))}
-                onPointerUp={() => clearTimeout(hold.current)}
-                onPointerLeave={() => clearTimeout(hold.current)}
-                className={`flex h-11 w-full items-center justify-center gap-1.5 rounded-[10px] pr-5 text-sm font-medium hover:bg-ink-100 ${row.my_reaction ? 'text-accent-strong' : 'text-ink-700'}`}
+                onClick={(e) => {
+                  // letting go after a hold also counts as a click: it must not give a Like
+                  if (press.current.held && e.detail) return
+                  void pick(mineKind ?? 'like')
+                }}
+                onContextMenu={(e) => (e.preventDefault(), setPicker((p) => p || 'open'))}
+                onPointerDown={(e) => {
+                  window.clearTimeout(press.current.timer)
+                  if (e.button) return
+                  const timer = window.setTimeout(() => {
+                    press.current.held = true
+                    navigator.vibrate?.(12)
+                    setPicker('held')
+                  }, 320)
+                  press.current = { timer, x: e.clientX, y: e.clientY, held: false }
+                }}
+                onPointerMove={(e) => Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > 10 && window.clearTimeout(press.current.timer)}
+                onPointerUp={() => window.clearTimeout(press.current.timer)}
+                onPointerCancel={() => window.clearTimeout(press.current.timer)}
+                onPointerLeave={() => window.clearTimeout(press.current.timer)}
+                style={{ WebkitTouchCallout: 'none' }}
+                className={`flex h-11 min-w-0 flex-1 select-none items-center justify-center gap-1.5 rounded-[10px] pl-2 text-sm font-medium hover:bg-ink-100 ${row.my_reaction ? 'text-accent-strong' : 'text-ink-700'}`}
               >
-                <span key={pop} className={`like-icon ${pop ? `like-${pop}` : ''}`} aria-hidden>
+                <span key={pop} className={`like-icon ${pop ? 'rx-play' : ''}`} aria-hidden>
                   {mineReaction ? <ReactionFace kind={mineReaction.kind} size={22} /> : <ThumbsUp size={19} />}
+                  {pop && <ReactionBurst kind={pop} />}
                 </span>
-                {t(mineReaction?.label ?? 'Like')}
+                <span className="truncate">{t(mineReaction?.label ?? 'Like')}</span>
               </button>
-              <button type="button" aria-label={t('Choose a reaction')} aria-expanded={picker} onClick={() => setPicker((p) => !p)} className="absolute right-0 top-1 grid h-11 w-6 place-items-center rounded-[8px] text-xs text-ink-500">
+              <button type="button" aria-label={t('Choose a reaction')} aria-expanded={picker !== ''} onClick={() => setPicker((p) => (p ? '' : 'open'))} className="grid h-11 w-8 shrink-0 place-items-center rounded-[8px] text-ink-500 hover:bg-ink-100">
                 <ChevronDown size={14} aria-hidden />
               </button>
-              {picker && (
-                <div role="group" aria-label={t('Reactions')} style={{ background: 'var(--color-surface)' }} className="glass-strong absolute bottom-full left-0 z-10 mb-1 flex rounded-[18px] p-1.5">
-                  {REACTIONS.map((r, i) => (
-                    <button key={r.kind} type="button" aria-pressed={row.my_reaction === r.kind} onClick={() => void pick(r.kind)} style={{ animationDelay: `${i * 35}ms` }} className={`like-choice flex h-[60px] w-[clamp(41px,11.6vw,54px)] flex-col items-center justify-center gap-1 rounded-[12px] text-xs font-medium hover:bg-ink-100 ${row.my_reaction === r.kind ? 'bg-accent-tint text-accent-strong' : 'text-ink-900'}`}>
-                      <ReactionFace kind={r.kind} size={30} />
-                      {t(r.label)}
-                    </button>
-                  ))}
-                </div>
-              )}
+              {picker && <ReactionBar mine={row.my_reaction} held={picker === 'held'} onPick={(k) => void pick(k)} onClose={() => setPicker('')} className={`pop rx-over ${under ? 'is-under' : ''}`} />}
             </div>
             <button type="button" aria-expanded={comments} onClick={() => setComments((c) => !c)} className="flex h-11 items-center justify-center gap-1.5 rounded-[10px] text-sm font-medium text-ink-700 hover:bg-ink-100">
               <MessageCircle size={18} aria-hidden /> {t('Comment')}

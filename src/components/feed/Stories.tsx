@@ -96,30 +96,30 @@ export function Stories({ round = 0 }: { round?: number }) {
     return (
       <>
         <span className="st-stub bg-ink-100">
-          {pic && thumbs[pic] ? <img src={thumbs[pic]} alt="" className="size-full object-cover" /> : last?.media[0]?.kind === 'video' ? <Clapperboard size={20} aria-hidden /> : <Avatar name={name} photo={photo} size={36} />}
+          {pic && thumbs[pic] ? <img src={thumbs[pic]} alt="" className="size-full object-cover" /> : last?.media[0]?.kind === 'video' ? <Clapperboard size={32} aria-hidden /> : <Avatar name={name} photo={photo} size={72} />}
         </span>
         <span className="st-face">
-          <span className="truncate text-sm font-semibold text-ink-950">{line}</span>
-          <span className="truncate text-xs text-ink-700">{last ? timeAgo(last.created_at) : t('24 hours')}</span>
+          <span className="truncate text-[15px] font-semibold text-ink-950">{line}</span>
+          <span className="truncate text-[13px] text-ink-700">{last ? timeAgo(last.created_at) : t('24 hours')}</span>
         </span>
       </>
     )
   }
 
   return (
-    <section aria-label={t('Stories')} className="mt-4">
-      <ul className="flex items-center gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
+    <section aria-label={t('Stories')} className="mt-4 mb-3">
+      <ul className="flex gap-2.5 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
         {mine && (
           <li className="shrink-0">
-            <button type="button" onClick={() => setOpen(me)} aria-label={t('Watch your story')} className="st-ticket glass-lite">{ticket(profile?.full_name ?? '', profile?.avatar ?? null, mine, 'Your story')}</button>
+            <button type="button" onClick={() => setOpen(me)} aria-label={t('Watch your story')} className="st-ticket glass-lite">{ticket(profile?.full_name ?? '', profile?.avatar ?? null, mine, t('Your story'))}</button>
           </li>
         )}
-        <li className="shrink-0">
-          <AddStory label={t('Add to your story')} onDone={() => void load()} className={mine ? 'grid h-16 w-12 place-items-center rounded-[12px] bg-accent text-on-accent' : 'st-ticket glass-lite w-auto! whitespace-nowrap'}>
-            {mine ? <Plus size={20} aria-hidden /> : (
+        <li className={mine || people.length ? 'shrink-0' : 'min-w-0 flex-1'}>
+          <AddStory label={t('Add to your story')} onDone={() => void load()} className={mine ? 'st-more' : `st-ticket glass-lite ${people.length ? '' : 'st-wide'}`}>
+            {mine ? <Plus size={26} aria-hidden /> : (
               <>
-                <span className="st-stub bg-ink-100"><Plus size={22} aria-hidden className="text-accent-strong" /></span>
-                <span className="st-face"><span className="text-sm font-semibold text-ink-950">{t('My story')}</span><span className="text-xs text-ink-700">{t('Photo or video')}</span></span>
+                <span className="st-stub st-new"><span><Plus size={30} aria-hidden /></span></span>
+                <span className="st-face"><span className="truncate text-[15px] font-semibold text-ink-950">{t('My story')}</span><span className="truncate text-[13px] text-ink-700">{t('Photo or video')}</span></span>
               </>
             )}
           </AddStory>

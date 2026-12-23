@@ -1,6 +1,6 @@
 // Leaving the app (sign out, delete account) with one calm animation:
 //   1. the app blurs and the big animated logo comes to the middle, with "Logging out…" under it;
-//   2. the work is done (at least 1.6 s, so it never flashes past);
+//   2. the work is done (at least 0.9 s, so it never flashes past);
 //   3. the welcome page is opened underneath, the blur clears, and the logo glides up and shrinks
 //      into the welcome page's own logo (measured on screen), which then takes over.
 // If the work fails (for example the account can't be deleted yet), the overlay simply goes away
@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router'
 import { LogoAssemble } from './LogoAssemble'
+import { t } from '../lib/i18n'
 import './leave.css'
 
 type Kind = 'logout' | 'delete'
@@ -41,7 +42,7 @@ export function LeaveOverlay() {
       setRun({ kind, phase: 'cover' })
       document.documentElement.classList.add('hm-leaving') // hides the welcome logo until handoff
       try {
-        await Promise.all([work(), wait(1600)])
+        await Promise.all([work(), wait(900)])
       } catch (error) {
         document.documentElement.classList.remove('hm-leaving')
         setRun(null)
@@ -68,7 +69,7 @@ export function LeaveOverlay() {
         })
       }
       setRun({ kind, phase: 'reveal' })
-      await wait(950)
+      await wait(640)
       // the welcome logo starts its own animation from the beginning as ours fades away
       document.documentElement.classList.remove('hm-leaving')
       window.dispatchEvent(new Event('hm-welcome-logo-restart'))
@@ -90,7 +91,7 @@ export function LeaveOverlay() {
           <LogoAssemble size={112} />
         </div>
         <p className="leave-label">
-          {LABEL[run.kind]}
+          {t(LABEL[run.kind])}
           <span className="leave-dots" aria-hidden>
             <span>.</span>
             <span>.</span>

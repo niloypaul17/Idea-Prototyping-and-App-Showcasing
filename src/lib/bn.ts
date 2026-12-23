@@ -149,7 +149,7 @@ const bn: Record<string, string> = {
   // ---------- search
   "Search": "খুঁজুন",
   "Close search": "খোঁজা বন্ধ করুন",
-  "People, pages, tours and things to do": "মানুষ, পেজ, ট্যুর ও কাজ",
+  "People, pages, events and things to do": "মানুষ, পেজ, ইভেন্ট ও কাজ",
   "People": "মানুষ",
   "Pages": "পেজ",
   "Do": "কাজ",
@@ -333,6 +333,9 @@ const bn: Record<string, string> = {
   "Stories": "স্টোরি",
   "Story": "স্টোরি",
   "My story": "আমার স্টোরি",
+  "Your story": "আপনার স্টোরি",
+  "Logging out": "বের হচ্ছেন",
+  "Deleting your account": "আপনার অ্যাকাউন্ট মুছে ফেলা হচ্ছে",
   "New story": "নতুন স্টোরি",
   "Add story": "স্টোরি দিন",
   "Watch your story": "আপনার স্টোরি দেখুন",
@@ -2386,7 +2389,7 @@ const bn: Record<string, string> = {
 
   "Change the order": "সাজান",
   "Quick buttons": "দ্রুত বোতাম",
-  "Drag them, or tap the dots for arrows. The first four show on a phone.": "টেনে সাজান, অথবা বিন্দুগুলোতে চেপে তীর ব্যবহার করুন। ফোনে প্রথম চারটি দেখা যায়।",
+  "Drag them, or tap the dots for arrows.": "টেনে সাজান, অথবা বিন্দুগুলোতে চেপে তীর ব্যবহার করুন।",
 
   "Messages, {unread} new": "মেসেজ, {unread}টি নতুন",
   "Messages": "মেসেজ",
