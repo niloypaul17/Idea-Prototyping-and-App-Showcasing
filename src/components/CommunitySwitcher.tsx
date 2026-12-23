@@ -42,7 +42,6 @@ export function CommunitySwitcher({ className = '' }: { className?: string }) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        aria-haspopup="listbox"
         aria-expanded={open}
         className="flex h-9 max-w-full items-center gap-1 rounded-[10px] px-2.5 text-[14px] font-semibold text-ink-950 hover:bg-surface/60"
       >
@@ -57,7 +56,6 @@ export function CommunitySwitcher({ className = '' }: { className?: string }) {
         createPortal(
           <ul
             ref={list}
-            role="listbox"
             aria-label={t('Your communities')}
             style={{
               ...POP_BLUR,
@@ -70,8 +68,7 @@ export function CommunitySwitcher({ className = '' }: { className?: string }) {
               <li key={c.id}>
                 <button
                   type="button"
-                  role="option"
-                  aria-selected={c.id === circle?.id}
+                  aria-current={c.id === circle?.id}
                   onClick={() => {
                     setCircleId(c.id)
                     setOpen(false)
