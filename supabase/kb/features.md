@@ -100,6 +100,10 @@ A story with several photos: tap My story, pick 2 to 6 photos, open Layout and c
 
 Music: search by song, artist or mood, listen, then slide the window to the part you want (10, 15 or, in posts, 30 seconds). The songs are free ones from Wikimedia Commons, with the artist and licence shown. Famous film and pop songs are not there because they are protected by copyright. On a phone, songs start with a tap.
 
+
+## posting-in-background: Posting goes on in the background
+After Post (or Share for a story) the window closes at once and you can scroll, open other pages and chat. A small card shows how far the upload is, then that Haatmilao AI is checking, then the result: live, not allowed with the reason, or still being checked. The arrow makes the card a thin line. Keep the app open until the upload is done; if the connection is lost it tries again by itself when it is back, and if it cannot be sent the card has Try again. Several posts or stories are sent one after the other. If the app is closed in the middle of an upload, that post is not posted and its files are removed.
+
 ## book-tickets: Book tickets
 
 Open Events and tap Tickets, or use Book tickets in a tour chat. Choose one way or round trip, the cities and dates. Buttons open Bangladesh Railway, Shohoz, bdtickets, Google Flights or GoZayaan; you buy on their site. Shohoz, Google Flights and GoZayaan open with your cities and dates filled in. bdtickets fills in only the date. The railway site asks you to sign in first, and you may need to choose the trip there yourself. Haatmilao shows no ticket fares, sells nothing and takes no money. After buying, send the ticket to your tour chat.

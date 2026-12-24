@@ -8,6 +8,7 @@ import { mediaPaths, removePost, signedUrls, videoSeconds, type FeedMedia } from
 import { best, hdrScreen, pickTypes } from '../../lib/media'
 import type { Extras, Social } from '../../lib/extras'
 import { playSong, stopSong, useSong, wake } from '../../lib/song'
+import { useMyPosts } from '../../lib/posting'
 import { timeAgo } from '../../lib/format'
 import { errorText, supabase } from '../../lib/supabase'
 import { Avatar } from '../ui'
@@ -32,7 +33,7 @@ async function storyProblem(f: File) {
 }
 
 /** A button that opens the phone's own gallery, then the story editor. `children` is what the button looks like. */
-export function AddStory({ className, label, children, onDone }: { className: string; label: string; children: ReactNode; onDone?: () => void }) {
+export function AddStory({ className, label, children }: { className: string; label: string; children: ReactNode }) {
   const { session, circle } = useSession()
   const [files, setFiles] = useState<File[] | null>(null)
   const [error, setError] = useState('')
@@ -57,7 +58,7 @@ export function AddStory({ className, label, children, onDone }: { className: st
       {error && <p role="alert" className="text-xs text-urgent">{error}</p>}
       {files && circle && (
         <Suspense fallback={null}>
-          <StoryEditor files={files} circle={circle.id} me={session?.user.id ?? ''} problem={storyProblem} onClose={() => setFiles(null)} onDone={() => onDone?.()} />
+          <StoryEditor files={files} circle={circle.id} me={session?.user.id ?? ''} problem={storyProblem} onClose={() => setFiles(null)} />
         </Suspense>
       )}
     </>
@@ -87,6 +88,7 @@ export function Stories({ round = 0 }: { round?: number }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load()
   }, [load, round])
+  useMyPosts(useCallback((_id: string, story: boolean) => void (story && load()), [load]))
 
   const byAuthor = new Map<string, Story[]>()
   for (const s of [...list].sort((a, b) => a.created_at.localeCompare(b.created_at))) byAuthor.set(s.author_id, [...(byAuthor.get(s.author_id) ?? []), s])
@@ -113,13 +115,9 @@ export function Stories({ round = 0 }: { round?: number }) {
   return (
     <section aria-label={t('Stories')} className="mt-4 mb-3">
       <ul className="flex gap-2.5 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
-        {mine && (
-          <li className="shrink-0">
-            <button type="button" onClick={() => (wake(), setOpen(me))} aria-label={t('Watch your story')} className="st-ticket glass-lite">{ticket(profile?.full_name ?? '', profile?.avatar ?? null, mine, t('Your story'))}</button>
-          </li>
-        )}
+        {/* always first, so new stories of others never push it away */}
         <li className="shrink-0">
-          <AddStory label={t('Add to your story')} onDone={() => void load()} className={mine ? 'st-more' : 'st-ticket glass-lite'}>
+          <AddStory label={t('Add to your story')} className={mine ? 'st-more' : 'st-ticket glass-lite'}>
             {mine ? <Plus size={22} aria-hidden /> : (
               <>
                 <span className="st-stub st-new"><span><Plus size={22} aria-hidden /></span></span>
@@ -128,6 +126,11 @@ export function Stories({ round = 0 }: { round?: number }) {
             )}
           </AddStory>
         </li>
+        {mine && (
+          <li className="shrink-0">
+            <button type="button" onClick={() => (wake(), setOpen(me))} aria-label={t('Watch your story')} className="st-ticket glass-lite">{ticket(profile?.full_name ?? '', profile?.avatar ?? null, mine, t('Your story'))}</button>
+          </li>
+        )}
         {people.map(([a, ss]) => (
           <li key={a} className="shrink-0">
             <button type="button" onClick={() => (wake(), setOpen(a))} aria-label={t('{author_name}\'s story', { author_name: ss[0].author_name })} className={`st-ticket glass-lite ${ss.every((s) => s.seen) ? 'st-seen' : ''}`}>

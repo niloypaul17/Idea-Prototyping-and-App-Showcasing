@@ -12,14 +12,13 @@ export function FinishDetails() {
   const { privateProfile } = useSession()
   const [hidden, setHidden] = useState(() => Number(localStorage.getItem(SNOOZE) ?? 0) > Date.now())
   if (!privateProfile || privateProfile.phone || hidden) return null
-  const missing = [!privateProfile.phone && 'mobile number', !privateProfile.city && 'city'].filter(Boolean).join(' and ')
   return (
     <div className="glass rise-in mb-4 flex items-center gap-3 rounded-[18px] p-3.5">
       <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-accent-tint text-accent-strong">
         <Smartphone size={19} strokeWidth={1.8} aria-hidden />
       </span>
       <Link to="/settings#private" className="min-w-0 flex-1">
-        <span className="block text-sm font-medium text-ink-950">{t('Add your')} {missing}</span>
+        <span className="block text-sm font-medium text-ink-950">{privateProfile.city ? t('Add your mobile number') : t('Add your mobile number and city')}</span>
         <span className="block text-xs leading-4 text-ink-500">
           {t('So the people you help can reach you. Only you see it.')}
         </span>

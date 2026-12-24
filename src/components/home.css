@@ -2,6 +2,7 @@
 .home-head {
   position: relative;
   overflow: hidden;
+  margin-bottom: 16px; /* what comes next (a notice, a card, the stories) never touches it */
   border-radius: 26px;
   padding: 16px 16px 12px;
   color: #fff;

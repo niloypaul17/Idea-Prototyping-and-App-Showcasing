@@ -5,6 +5,7 @@ import { Link, useSearchParams } from 'react-router'
 import { Clapperboard, PenLine, Play, RotateCw, Trophy, Users } from 'lucide-react'
 import { useSession } from '../../hooks/useSession'
 import { loadFeed, type FeedRow, type Scope } from '../../lib/feed'
+import { addMyPost, useMyPosts } from '../../lib/posting'
 import { errorText } from '../../lib/supabase'
 import { Avatar, EmptyState, Notice, Spinner } from '../ui'
 import { Composer } from './Composer'
@@ -63,6 +64,10 @@ export function Feed() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void first()
   }, [first])
+
+  useMyPosts(
+    useCallback((id: string, story: boolean) => void (!story && addMyPost(id, setRows, (r) => (scope === 'public' ? r.audience === 'public' : scope === 'community' && r.circle_id === circleId))), [scope, circleId]),
+  )
 
   const next = useCallback(async () => {
     if (!rows?.length || loadingMore) return
@@ -161,7 +166,7 @@ export function Feed() {
         </p>
       </div>
 
-      {composing !== null && circle && <Composer start={composing} game={gaming} circle={circleId ?? circle.id} circleName={circleName} me={me} onClose={() => setComposing(null)} onPosted={() => void first()} />}
+      {composing !== null && circle && <Composer start={composing} game={gaming} circle={circleId ?? circle.id} circleName={circleName} me={me} onClose={() => setComposing(null)} />}
     </section>
   )
 }

@@ -1,27 +1,25 @@
-// "What's on your mind?": write a post, add photos or one short video, choose who sees it. After posting, the
-// sheet shows the AI check: live, not allowed (with the reason), or still checking.
+// "What's on your mind?": write a post, add photos and videos, choose who sees it. Post closes the sheet at once; the
+// card of PostingBar.tsx shows the upload, the AI check and the result.
 import { pickTypes } from '../../lib/media'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Clapperboard, ImagePlus, MapPin, X } from 'lucide-react'
-import { AUDIENCES, MAX_FILES, createPost, checkOptional, extrasReady, fileProblem, type Audience, type PostResult } from '../../lib/feed'
+import { Clapperboard, ImagePlus, MapPin, X } from 'lucide-react'
+import { AUDIENCES, MAX_FILES, checkOptional, extrasReady, fileProblem, type Audience } from '../../lib/feed'
+import { postLater } from '../../lib/posting'
 import { FILTERS, filterCss, looksFor } from '../../lib/extras'
 import { Attach, PlacePanel, type Attached } from './Attach'
 import { LookIcon, MediaLook } from './MediaLook'
-import { errorText } from '../../lib/supabase'
 import { Button } from '../ui'
 import { Sheet } from '../Sheet'
 import { num, t } from '../../lib/i18n'
 
-export function Composer({ circle, circleName, me, start = '', photos = [], game, onClose, onPosted }: { circle: string; circleName: string; me: string; start?: string; photos?: File[]; game?: boolean; onClose: () => void; onPosted: () => void }) {
+export function Composer({ circle, circleName, me, start = '', photos = [], game, onClose, onPosted }: { circle: string; circleName: string; me: string; start?: string; photos?: File[]; game?: boolean; onClose: () => void; onPosted?: () => void }) {
   const [text, setText] = useState(start)
   const [check, setCheck] = useState(true)
   const [canSkip, setCanSkip] = useState(false)
   useEffect(() => void checkOptional().then(setCanSkip), [])
   const [files, setFiles] = useState<File[]>(photos)
   const [audience, setAudience] = useState<Audience>('community')
-  const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
-  const [result, setResult] = useState<PostResult | null>(null)
   const [attached, setAttached] = useState<Attached>({ extras: {}, tagged: [] })
   const [ready, setReady] = useState(false)
   const [places, setPlaces] = useState<Map<File, string>>(new Map()) // a place of its own for a photo
@@ -54,37 +52,14 @@ export function Composer({ circle, circleName, me, start = '', photos = [], game
     if (pick.current) pick.current.value = ''
   }
 
-  async function post() {
-    if (busy || (!text.trim() && files.length === 0)) return
-    setError('')
-    setBusy(files.length ? t('Uploading…') : t('Posting…'))
-    try {
-      let step = ''
-      const extras = { ...attached.extras, look: look || undefined, places: files.some((f) => places.get(f)) ? files.map((f) => places.get(f) ?? '') : undefined }
-      const r = await createPost({ circle, body: text, audience, files, me, extras, tagged: attached.tagged, check, onFile: (n) => setBusy((step = files.length > 1 ? t('Uploading {n} of {total}…', { n: num(n), total: num(files.length) }) : t('Uploading…'))), onVideo: (share) => setBusy(share < 1 ? t('Getting the video ready… {n}%', { n: num(Math.round(share * 100)) }) : step), onCheck: () => setBusy(t('AI is checking, about a minute…')) })
-      setResult(r)
-      onPosted()
-    } catch (e) {
-      setError(errorText(e))
-    }
-    setBusy('')
+  /** hands the post over and closes: it is sent in the background (lib/posting.ts) */
+  function post() {
+    if (!text.trim() && files.length === 0) return
+    const extras = { ...attached.extras, look: look || undefined, places: files.some((f) => places.get(f)) ? files.map((f) => places.get(f) ?? '') : undefined }
+    postLater({ circle, body: text, audience, files, me, extras, tagged: attached.tagged, check })
+    onPosted?.()
+    onClose()
   }
-
-  if (result)
-    return (
-      <Sheet title={result.status === 'published' ? t('Your post is live') : result.status === 'rejected' ? t('This post is not allowed') : t('Your post is being checked')} onClose={onClose}>
-        <div role="status" className="space-y-4">
-          <p className="text-base leading-6 text-ink-900">
-            {result.status === 'published' && t('{v1} People who can see it will find it in the feed.', { v1: result.checked === false ? t('Posted without the AI check.') : t('Haatmilao AI checked it.') })}
-            {result.status === 'rejected' && t('{reason} You can see it in your feed, but nobody else can.', { reason: result.reason })}
-            {result.status === 'pending' && t('The checker is busy. Only you can see the post until it passes. Open Home again in a minute and tap the refresh icon on your post.')}
-          </p>
-          <Button className="w-full" onClick={onClose}>
-            <Check size={18} aria-hidden /> {t('Done')}
-          </Button>
-        </div>
-      </Sheet>
-    )
 
   return (
     <Sheet title={t('Create a post')} subtitle={t('In {circleName}', { circleName })} onClose={onClose}>
@@ -194,8 +169,8 @@ export function Composer({ circle, circleName, me, start = '', photos = [], game
           {t('The rules hold for every post: no politics, abuse, nudity, violence, scams or other people\'s private details.')}
         </p>
         {error && <p role="alert" className="text-sm text-urgent">{error}</p>}
-        <Button className="w-full" busy={Boolean(busy)} disabled={!text.trim() && files.length === 0} onClick={() => void post()}>
-          {busy || t('Post')}
+        <Button className="w-full" disabled={!text.trim() && files.length === 0} onClick={post}>
+          {t('Post')}
         </Button>
       </div>
     </Sheet>

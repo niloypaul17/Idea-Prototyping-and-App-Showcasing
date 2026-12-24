@@ -58,6 +58,7 @@ Stairs, Weave, Pile, Swipe, Film, Scrapbook, Mosaic); a tap opens them full scre
 Several photos can be laid on one story sheet, each moved and zoomed in its shape. Both can have a part of a song (336
 free songs from Wikimedia Commons, with the artist and licence always shown), tagged handshakes with both profile
 pictures, and a place for each photo. iPhone photos and videos (HEIC, MOV, HDR) keep their quality.
+Sending goes on in the background (`src/lib/posting.ts`): the window closes at once and a small card shows the progress.
 
 **Tours** have an end-to-end encrypted group chat (messages, photos, files and tickets are locked on the phone),
 voice and video calls phone to phone (a call ends by itself when nobody is left and shows how long it lasted), a

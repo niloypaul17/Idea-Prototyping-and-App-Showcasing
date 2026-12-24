@@ -49,7 +49,7 @@ async function share(files) {
   await dialog.locator('input[type=file]').setInputFiles(files)
   await dialog.locator('textarea').fill('test')
   await dialog.getByRole('button', { name: 'Post', exact: true }).click()
-  await page.getByText('Your post is live').waitFor({ timeout: 60000 }).catch(async (e) => { console.log(await dialog.innerText(), errors); throw e })
+  await page.getByText('Your post is live').waitFor({ timeout: 60000 }).catch(async (e) => { console.log(await page.locator('.posting').innerText(), errors); throw e })
 }
 ready = false
 await share([jpg])

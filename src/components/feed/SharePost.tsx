@@ -5,7 +5,7 @@ import { Composer } from './Composer'
 
 export type Share = { text: string; files: File[] }
 
-export function SharePost({ share, onClose, onPosted }: { share: Share; onClose: () => void; onPosted: () => void }) {
+export function SharePost({ share, onClose, onPosted }: { share: Share; onClose: () => void; onPosted?: () => void }) {
   const { session, circle } = useSession()
   if (!circle || !session) return null
   return <Composer circle={circle.id} circleName={circle.name} me={session.user.id} start={share.text} photos={share.files} onClose={onClose} onPosted={onPosted} />

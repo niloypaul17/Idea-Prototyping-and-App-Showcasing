@@ -260,6 +260,13 @@ export const KB_CHUNKS = [
     "hash": "3ac58eb798f4c883"
   },
   {
+    "id": "posting-in-background",
+    "source": "features.md",
+    "title": "Posting goes on in the background",
+    "body": "After Post (or Share for a story) the window closes at once and you can scroll, open other pages and chat. A small card shows how far the upload is, then that Haatmilao AI is checking, then the result: live, not allowed with the reason, or still being checked. The arrow makes the card a thin line. Keep the app open until the upload is done; if the connection is lost it tries again by itself when it is back, and if it cannot be sent the card has Try again. Several posts or stories are sent one after the other. If the app is closed in the middle of an upload, that post is not posted and its files are removed.",
+    "hash": "69cafbffde2d110a"
+  },
+  {
     "id": "book-tickets",
     "source": "features.md",
     "title": "Book tickets",

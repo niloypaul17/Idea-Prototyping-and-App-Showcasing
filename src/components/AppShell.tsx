@@ -10,6 +10,7 @@ import { AiLauncher, Assistant } from './Assistant'
 import { BellLink } from './BellLink'
 import { ChatLink } from './ChatLink'
 import { ChatWatch } from './ChatWatch'
+import { PostingBar } from './feed/PostingBar'
 import { CommunitySwitcher, POP_BLUR } from './CommunitySwitcher'
 import { CreateMenu } from './CreateMenu'
 import { LangSwitch, ThemeButton } from './LangSwitch'
@@ -74,6 +75,7 @@ export function AppShell() {
         {menu && <SideDrawer onClose={() => setMenu(false)} />}
         <Assistant />
         <ChatWatch />
+        <PostingBar />
         <TripRunning />
         {/* once after sign-in: notifications, location, microphone, camera */}
         <PermissionsSheet />

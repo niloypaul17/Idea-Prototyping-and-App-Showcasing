@@ -139,33 +139,73 @@ const originalsReady = () => (originals ??= Promise.resolve(supabase.rpc('origin
 
 export type PostResult = { id: string; status: 'published' | 'rejected' | 'pending'; reason: string; checked?: false }
 
+/** Upload one file and tell how far it is, which the Supabase client cannot do. Answers the error, or null. */
+async function upload(path: string, file: File, onShare: (share: number) => void): Promise<Error | null> {
+  const { data } = await supabase.auth.getSession()
+  const form = new FormData()
+  form.append('cacheControl', '3600')
+  form.append('', file)
+  return new Promise((done) => {
+    const r = new XMLHttpRequest()
+    r.open('POST', `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/feed-media/${path}`)
+    r.setRequestHeader('authorization', `Bearer ${data.session?.access_token}`)
+    r.setRequestHeader('apikey', import.meta.env.VITE_SUPABASE_ANON_KEY)
+    r.upload.onprogress = (e) => e.lengthComputable && onShare(e.loaded / e.total)
+    r.onload = () => {
+      if (r.status < 300) return done(null)
+      let why = ''
+      try {
+        why = JSON.parse(r.responseText).message
+      } catch {
+        // not from our storage, for example a login page of a public Wi-Fi
+      }
+      done(new Error(why || 'The upload did not work. Try again.'))
+    }
+    r.onerror = r.onabort = () => done(new Error('The connection was lost. Try again.'))
+    r.send(form)
+  })
+}
+
+/** Remove a post that was never finished, and the files that were already up. False: no connection, try later. */
+export async function dropPost(id: string, me: string): Promise<boolean> {
+  const { data } = await supabase.storage.from('feed-media').list(`${me}/${id}`)
+  if (data?.length) await supabase.storage.from('feed-media').remove(data.map((f) => `${me}/${id}/${f.name}`))
+  const { error } = await supabase.rpc('delete_feed_post', { p_id: id })
+  return !error || Boolean(error.code) // a code: the database answered, the post is gone already
+}
+
 /** Create the post (pending), upload the files, then have the AI check it. Nothing is left behind if a step fails. */
-export async function createPost(a: { circle: string; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[]; check?: boolean; onVideo?: (share: number) => void; onCheck?: () => void; onFile?: (n: number) => void }): Promise<PostResult> {
+export async function createPost(a: { circle: string; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[]; check?: boolean; onId?: (id: string) => void; onShare?: (share: number) => void; onCheck?: () => void }): Promise<PostResult> {
   const { data: id, error } = a.story
     ? await supabase.rpc('create_story', { p_circle: a.circle, p_text: a.body, p_audience: a.audience })
     : await supabase.rpc('create_feed_post', { p_circle: a.circle, p_body: a.body, p_audience: a.audience })
   if (error) throw error
+  a.onId?.(id)
   const uploaded: string[] = []
   try {
     const media: FeedMedia[] = []
     const room = videoRoom(a.files)
     let kept = 0 // bytes of originals so far
     for (const [n, f] of a.files.entries()) {
-      a.onFile?.(n + 1)
-      const { shown, original: whole } = await getReady(f, a.onVideo, room)
+      const part = (share: number) => a.onShare?.((n + share) / a.files.length) // every file counts the same
+      part(0)
+      const start = f.type.startsWith('video/') ? 0.4 : 0 // a video is made smaller first
+      const { shown, original: whole } = await getReady(f, (share) => part(share * start), room)
       const original = whole && kept + whole.size <= ORIGINALS_MAX ? whole : undefined
       kept += original?.size ?? 0
       const at = `${a.me}/${id}/${n}`
-      const send = async (path: string, file: File) => {
-        const { error } = await supabase.storage.from('feed-media').upload(path, file, { contentType: file.type })
+      const hdFits = original && (await originalsReady())
+      const all = shown.size + (hdFits ? original.size : 0)
+      const send = async (path: string, file: File, before = 0) => {
+        const error = await upload(path, file, (share) => part(start + ((1 - start) * (before + share * file.size)) / all))
         if (!error) uploaded.push(path)
         return error
       }
       const path = `${at}.${shown.name.split('.').pop()}`
       const bad = await send(path, shown)
       if (bad) throw bad
-      const hd = original && (await originalsReady()) && `${at}-hd.${original.name.split('.').pop()}`
-      const noHd = hd && (await send(hd, original)) // no room for more originals: the copy is enough
+      const hd = hdFits && `${at}-hd.${original.name.split('.').pop()}`
+      const noHd = hd && (await send(hd, original, shown.size)) // no room for more originals: the copy is enough
       media.push({ path, kind: f.type.startsWith('video/') ? 'video' : 'photo', ...(hd && !noHd ? { hd } : {}) })
     }
     if (media.length) {
@@ -188,7 +228,7 @@ export async function createPost(a: { circle: string; body: string; audience: Au
     const { error: e4 } = await supabase.rpc('publish_unchecked', { p_id: id })
     if (!e4) return { id, status: 'published', reason: '', checked: false }
   }
-  if (a.files.length) a.onCheck?.() // reading an original takes the AI about a minute
+  a.onCheck?.() // from here on the server does the work; reading an original takes the AI about a minute
   return { id, ...(await scan(id)) }
 }
 

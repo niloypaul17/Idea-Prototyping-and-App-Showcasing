@@ -73,6 +73,9 @@ notifications need an https address, so `http://192.168...` is not enough.
 | `node scripts/bn-missing.mjs` | must say "0 texts have no Bangla yet" | |
 | `node scripts/wide-check.mjs dist` | every page from 375 to 1920 px, light and dark | Chrome, `DEMO_PASSWORD` |
 | `node scripts/e2e-studio.mjs <short video.mp4>` | post looks, swipe, songs, tags, places, story layouts | Chrome, `DEMO_PASSWORD` |
+| `node scripts/e2e-posting.mjs` | sending posts in the background: progress, no connection, a closed app | Chrome, `DEMO_PASSWORD` |
+
+The last three open a browser. With 8 GB of memory run one or two at a time: more, and the browser reports "Page crashed".
 
 `DEMO_PASSWORD` is one more line in `.env.local`: the password of the demo accounts (Way A: ask the owner; Way B: choose
 one yourself, at least 12 characters). The tests never create accounts by themselves, because that would send emails.

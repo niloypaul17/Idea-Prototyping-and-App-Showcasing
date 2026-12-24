@@ -13,6 +13,7 @@ import { AddStory } from './feed/Stories'
 import { ProfileEdit } from './ProfileEdit'
 import { SharePost, type Share } from './feed/SharePost'
 import { extrasReady, loadFeed, signedUrls, type FeedRow } from '../lib/feed'
+import { addMyPost, useMyPosts } from '../lib/posting'
 import { getProfile, type ProfileView } from '../lib/people'
 import { avatarUrl } from '../lib/avatars'
 import { CATEGORIES } from '../lib/categories'
@@ -60,6 +61,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
   useEffect(() => {
     if (p?.can_view) void load()
   }, [p?.can_view, load])
+  useMyPosts(useCallback((post: string, story: boolean) => void (own && !story && addMyPost(post, setRows, () => true)), [own]))
 
   const photos = (rows ?? []).flatMap((r) => r.media.filter((m) => m.kind === 'photo').map((m) => m.path))
   useEffect(() => {
@@ -180,8 +182,8 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
       {error && <p role="alert" className="text-sm text-urgent">{error}</p>}
       </div>
       {editing && <ProfileEdit p={p} onClose={() => (setEditing(false), void who())} onSaved={(news) => (setEditing(false), setShare(news ?? null), void who())} />}
-      {share && <SharePost share={share} onClose={() => setShare(null)} onPosted={() => void load()} />}
-      {composing && circle && <Composer circle={circle.id} circleName={circle.name} me={me} onClose={() => setComposing(false)} onPosted={() => void load()} />}
+      {share && <SharePost share={share} onClose={() => setShare(null)} />}
+      {composing && circle && <Composer circle={circle.id} circleName={circle.name} me={me} onClose={() => setComposing(false)} />}
     </div>
   )
 }

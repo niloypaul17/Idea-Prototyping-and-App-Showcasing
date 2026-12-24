@@ -163,6 +163,7 @@ await d.getByRole('button', { name: 'Use this part' }).click()
 assert.equal(await d.evaluate((e) => e.scrollWidth - e.clientWidth), 0)
 if (!process.env.LOOK) {
   await d.getByRole('button', { name: 'Post', exact: true }).click()
+  await d.waitFor({ state: 'detached', timeout: 1500 })
   await page.getByText('Your post is live').waitFor({ timeout: 60000 })
   const x = sent.set_post_extras.p_extras
   assert.deepEqual([x.look, x.places, x.song.from, x.song.len, Object.keys(x.song).filter((k) => x.song[k] !== undefined).sort()], ['marigold', ['', 'Lalakhal', '', '', ''], 42, 10, ['from', 'id', 'len']])
@@ -200,7 +201,8 @@ await page.waitForTimeout(300); await shot('sheet-places'); await reach('story p
 // what goes up, read in the page: Safari's engine does not hand files to this script
 await page.evaluate(() => { const add = FormData.prototype.append; FormData.prototype.append = function (k, v, ...x) { if (v instanceof Blob) window.sentFile = createImageBitmap(v).then((i) => [v.type, v.size > 50000, i.width, i.height]); return add.call(this, k, v, ...x) } })
 await s.getByRole('button', { name: 'Share', exact: true }).click()
-await page.waitForFunction(() => !document.querySelector('[role=dialog] canvas'), null, { timeout: 30000 })
+await s.waitFor({ state: 'detached', timeout: 1500 }) // it closes at once and goes on in the background
+await page.getByText('Your story is live for 24 hours.').waitFor({ timeout: 30000 })
 assert.equal(sent.set_post_extras.p_extras.location, 'Sajek · Bandarban')
 assert.deepEqual(sent.set_post_extras.p_extras.overlays.filter((o) => o.t === 'location').map((o) => o.v), ['Sajek', 'Bandarban'])
 assert.deepEqual([uploads.length, await page.evaluate(() => window.sentFile)], [1, ['image/jpeg', true, 1080, 1920]], 'one picture goes up')
