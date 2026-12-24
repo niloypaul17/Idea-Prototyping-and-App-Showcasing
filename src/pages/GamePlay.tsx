@@ -3,8 +3,8 @@
 // played again for practice: a fresh random puzzle, scored here, nothing stored.
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType, type LazyExoticComponent } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
-import { ArrowLeft, Award, CirclePlus, Flame, RotateCcw, Wallet } from 'lucide-react'
-import { Button, Notice, Spinner } from '../components/ui'
+import { Award, CirclePlus, Flame, RotateCcw, Wallet } from 'lucide-react'
+import { BackButton, Button, Notice, Spinner } from '../components/ui'
 import { useGames } from '../hooks/useGames'
 import { gameMeta } from '../games/meta'
 import { GameError, loadSafePuzzle, revealRound, startPlay, submitGame, type SubmitResult } from '../lib/games'
@@ -123,15 +123,9 @@ export default function GamePlay() {
 
   const Icon = meta.icon
   return (
-    <div className="mx-auto w-full max-w-[720px] pb-8">
+    <div className="mx-auto w-full max-w-[720px] pb-8 lg:max-w-[1200px]">
       <header className="flex items-center gap-2 px-2 pt-3">
-        <Link
-          to="/games/daily"
-          className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
-          aria-label={t('Back to games')}
-        >
-          <ArrowLeft size={20} strokeWidth={1.5} />
-        </Link>
+        <BackButton />
         <span
           className="flex size-9 items-center justify-center rounded-[12px] text-white"
           style={{ background: meta.color }}

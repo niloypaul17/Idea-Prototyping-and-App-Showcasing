@@ -74,7 +74,18 @@ export default function Chat() {
     return () => window.clearTimeout(x)
   }, [toast])
 
-  if (chat === undefined) return <div className="chat-screen"><div className="w-full p-4"><Spinner /></div></div>
+  if (chat === undefined) return (
+      <div className="chat-screen">
+        <div className="chat-main">
+          <header className="chat-head">
+            <button type="button" className="chat-head-btn" aria-label={t('Back to messages')} onClick={() => navigate('/messages')}><ArrowLeft size={22} strokeWidth={2} /></button>
+            <span className="skeleton size-9 rounded-full" />
+            <span className="skeleton ml-2 h-4 w-32 rounded-md" />
+          </header>
+          <div className="p-3"><Spinner shape="chat" rows={7} /></div>
+        </div>
+      </div>
+    )
   if (chat === null)
     return (
       <div className="mx-auto max-w-[620px] p-4">

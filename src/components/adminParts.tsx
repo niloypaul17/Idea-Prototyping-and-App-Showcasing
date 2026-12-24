@@ -2,13 +2,11 @@
 // segmented tabs (as on a tour's page), number tiles (as on Home), a reported-thing card, and a
 // confirm sheet for actions that can't be undone from the app.
 import { useState, type ReactNode } from 'react'
-import { ArrowLeft } from 'lucide-react'
-import { useNavigate } from 'react-router'
 import { supabase, errorText } from '../lib/supabase'
 import { kindLabel, reasonLabel, type ReportKind } from '../lib/moderation'
 import { timeAgo } from '../lib/format'
 import { Sheet } from './Sheet'
-import { Button, Card, Notice } from './ui'
+import { BackButton, Button, Card, Notice } from './ui'
 import { t as tr } from '../lib/i18n'
 
 // one row of admin_reports(): one reported thing, never who reported it
@@ -28,18 +26,11 @@ export interface AdminReport {
 }
 
 // Back + title, like a detail page (PostDetail's header row, then a page title)
-export function AdminHeader({ title, subtitle, back }: { title: string; subtitle?: string; back?: string }) {
-  const navigate = useNavigate()
+export function AdminHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <>
       <div className="flex items-center gap-2 px-2 pt-3">
-        <button
-          onClick={() => (back ? navigate(back) : navigate(-1))}
-          className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
-          aria-label={tr('Back')}
-        >
-          <ArrowLeft size={20} strokeWidth={1.5} />
-        </button>
+        <BackButton />
       </div>
       <header className="px-4 pb-3">
         <h1 className="text-[22px] font-semibold leading-7 tracking-tight text-ink-950">{tr(title)}</h1>
@@ -87,10 +78,10 @@ export function Tabs<T extends string>({
 }
 
 // a number with its label, like Home's Credits / Helped tiles
-export function NumberTile({ value, label }: { value: number | string; label: string }) {
+export function NumberTile({ value, label }: { value: number | string | undefined; label: string }) {
   return (
     <Card className="rounded-2xl px-3 py-2.5">
-      <p className="text-[20px] font-semibold leading-7 tabular-nums text-ink-950">{value}</p>
+      <p className="text-[20px] font-semibold leading-7 tabular-nums text-ink-950">{value ?? <span className="skeleton my-1 block h-5 w-10 rounded-md" aria-label={tr('Loading')} />}</p>
       <p className="text-xs leading-4 text-ink-500">{tr(label)}</p>
     </Card>
   )

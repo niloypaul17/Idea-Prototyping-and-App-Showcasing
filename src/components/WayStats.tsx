@@ -63,7 +63,7 @@ export function WayStats() {
       })
   }, [])
 
-  if (trips === null) return null
+  if (trips === null) return <Card className="p-4"><span className="skeleton block h-4 w-24 rounded-md" /><span className="skeleton mt-4 block h-24 rounded-md" /></Card>
   const s = summarize(trips)
   const top = Math.max(...s.perDay, 0.1)
   const most = Math.max(...Object.values(s.km), 0.1)
@@ -72,7 +72,7 @@ export function WayStats() {
     new Date(today.getTime() - (6 - i) * 86_400_000).toLocaleDateString(locale(), { weekday: 'narrow', timeZone: 'Asia/Dhaka' })
 
   return (
-    <section className="px-4 pt-4" aria-labelledby="way-week">
+    <section aria-labelledby="way-week">
       <Card className="p-4">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="way-week" className="text-[15px] font-semibold text-ink-950">
@@ -83,7 +83,7 @@ export function WayStats() {
 
         {s.trips === 0 ? (
           <p className="mt-2 text-sm leading-5 text-ink-500">
-            {tr('No trips in the last 7 days. Plan your next trip below and it counts here: walking, rickshaw, bus or car.')}
+            {tr('No trips in the last 7 days. Plan your next trip on this page and it counts here: walking, rickshaw, bus or car.')}
           </p>
         ) : (
           <>

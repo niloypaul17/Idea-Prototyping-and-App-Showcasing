@@ -1,7 +1,6 @@
 // Contact: a form saved for the Haatmilao team (send_contact_message), plus email and phone.
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
-import { ArrowLeft, CheckCircle2, Mail, Phone } from 'lucide-react'
+import { CheckCircle2, Mail, Phone } from 'lucide-react'
 import { useSession } from '../hooks/useSession'
 import { supabase, errorText } from '../lib/supabase'
 import { checkEmail, checkName } from '../lib/validate'
@@ -21,7 +20,6 @@ const TOPICS = [
 ] as const
 
 export default function Contact() {
-  const navigate = useNavigate()
   const { session, profile } = useSession()
   const [name, setName] = useState(profile?.full_name ?? '')
   const [email, setEmail] = useState(session?.user.email ?? '')
@@ -66,11 +64,7 @@ export default function Contact() {
       <PageHeader
         title={t('Contact us')}
         icon={Mail}
-        action={
-          <button type="button" onClick={() => navigate(session ? '/settings' : '/welcome')}>
-            <ArrowLeft size={18} aria-hidden /> {t('Back')}
-          </button>
-        }
+        back
       />
 
       <main className="flex-1 space-y-4 px-4">

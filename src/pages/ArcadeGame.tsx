@@ -3,13 +3,13 @@
 // Plain text only (no html from creators). Browser games run in the sandbox (SandboxPlayer).
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { ArrowLeft, Download, ExternalLink, Flag, Pencil, Play, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
+import { Download, ExternalLink, Flag, Pencil, Play, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { downloadUrl, mediaUrl } from '../lib/gameHubApi'
 import { formatSize, pageTheme, platformLabel, rating, type HubGame } from '../lib/gameHub'
 import { SandboxPlayer } from '../components/SandboxPlayer'
-import { Notice, Spinner } from '../components/ui'
+import { BackButton, Notice, Spinner } from '../components/ui'
 import { GameComments } from '../components/GameComments'
 import { t as tr } from '../lib/i18n'
 
@@ -37,7 +37,13 @@ export default function ArcadeGame() {
     void load()
   }, [load])
 
-  if (g === undefined) return <Spinner />
+  if (g === undefined)
+    return (
+      <div className="mx-auto max-w-4xl px-4 pt-3 lg:max-w-[1200px]">
+        <BackButton />
+        <Spinner shape="profile" rows={1} />
+      </div>
+    )
   if (!g)
     return (
       <div className="page p-6 text-center">
@@ -93,9 +99,7 @@ export default function ArcadeGame() {
           ) : (
             <div className="h-28" style={{ background: t.accent }} />
           )}
-          <Link to="/games" aria-label={tr('Back to games')} className="absolute left-3 top-3 flex h-11 w-9 items-center justify-center rounded-full bg-black/55 text-white">
-            <ArrowLeft size={18} />
-          </Link>
+          <BackButton className="absolute! left-3 top-3 bg-black/55 text-white hover:bg-black/70" />
         </div>
 
         <div className="space-y-4 px-4 pt-4">

@@ -58,7 +58,7 @@ export default function TwinTrails({ puzzle, onDone, color, busy }: ScreenProps<
           {tr('Turns')} <span className="tabular-nums font-medium text-ink-950">{turns}</span>
         </span>
       </div>
-      <ul className="mt-3 grid grid-cols-4 gap-2">
+      <ul className="mt-3 grid grid-cols-4 gap-2 lg:grid-cols-6 lg:gap-3">
         {puzzle.cards.map((c, i) => {
           const up = open.includes(i) || matched.has(i)
           const Mode = MODE_ICON[c.mode as keyof typeof MODE_ICON] ?? Footprints

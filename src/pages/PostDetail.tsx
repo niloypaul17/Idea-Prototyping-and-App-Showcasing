@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, BadgeCheck, CircleCheck, ImagePlus, Send, Share2, Star } from 'lucide-react'
+import { BadgeCheck, CircleCheck, ImagePlus, Send, Share2, Star } from 'lucide-react'
 import imageCompression from 'browser-image-compression'
 import { PUBLIC_PROFILE, supabase, errorText } from '../lib/supabase'
 import { ReportButton } from '../components/ReportSheet'
@@ -10,7 +10,7 @@ import { clock, timeAgo } from '../lib/format'
 import { MapView } from '../components/MapView'
 import { RouteLine } from '../components/RouteLine'
 import { QrScan, QrShow, handshakePayload } from '../components/Qr'
-import { Avatar, Button, Card, Notice, Spinner } from '../components/ui'
+import { Avatar, BackButton, Button, Card, Notice, Spinner } from '../components/ui'
 import { RelayPanel } from '../components/RelayPanel'
 import { SpotShare } from '../components/SpotShare'
 import { GiveKudos } from '../components/KudosParts'
@@ -84,7 +84,13 @@ export default function PostDetail() {
     return true
   }
 
-  if (loading) return <Spinner />
+  if (loading)
+    return (
+      <div className="page pb-8 md:pt-4">
+        <header className="px-2 pt-3"><BackButton /></header>
+        <div className="pc-cols space-y-4 px-4"><Spinner shape="post" rows={2} /></div>
+      </div>
+    )
   if (!post)
     return (
       <div className="p-4">
@@ -107,13 +113,7 @@ export default function PostDetail() {
   return (
     <div className="page pb-8 md:pt-4">
       <header className="flex items-center gap-2 px-2 pt-3">
-        <button
-          onClick={() => navigate(-1)}
-          className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"
-          aria-label={tr('Back')}
-        >
-          <ArrowLeft size={20} strokeWidth={1.5} />
-        </button>
+        <BackButton />
         <span className="text-sm text-ink-500">{tr(cat.label)}</span>
         <span className="ml-auto flex items-center">
           {post.status === 'open' && (

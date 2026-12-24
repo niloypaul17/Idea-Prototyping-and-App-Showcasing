@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { SDG_GOALS, SERVED, wheelSegments } from '../src/lib/sdg.ts'
+import { existsSync } from 'node:fs'
+import { SDG_GOALS, wheelSegments } from '../src/lib/sdg.ts'
 
 test('SDG_GOALS: the 17 goals in order, each with an official-style hex colour', () => {
   assert.equal(SDG_GOALS.length, 17)
@@ -12,8 +13,8 @@ test('SDG_GOALS: the 17 goals in order, each with an official-style hex colour',
   assert.equal(SDG_GOALS[0].color, '#E5243B') // goal 1, no poverty
 })
 
-test('SERVED: the goals Haatmilao works on', () => {
-  assert.deepEqual([...SERVED].sort((a, b) => a - b), [3, 4, 5, 8, 10, 11, 12, 13])
+test('every goal has its official icon as a local file', () => {
+  for (const g of SDG_GOALS) assert.ok(existsSync(`public/sdg/${g.n}.svg`), `public/sdg/${g.n}.svg`)
 })
 
 test('wheelSegments: one closed ring slice per goal, the first one starting at the top', () => {

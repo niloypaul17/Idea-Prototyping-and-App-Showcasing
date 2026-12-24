@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { ShieldCheck, UsersRound } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import type { Trip } from '../types'
-import { Avatar, Button, Card, Notice } from './ui'
+import { Avatar, Button, Card, Notice, Spinner } from './ui'
 import { t as tr } from '../lib/i18n'
 
 type Twin = {
@@ -155,7 +155,7 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
           )}
 
           <div className="mt-3 space-y-2.5">
-            {twins === null ? null : twins.length === 0 ? (
+            {twins === null ? <Spinner rows={1} /> : twins.length === 0 ? (
               <p className="text-sm leading-5 text-ink-500">
                 {tr('No twins yet. When someone in your community makes the same trip within 20 minutes of you, they show up here.')}
               </p>

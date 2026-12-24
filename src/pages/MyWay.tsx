@@ -32,8 +32,8 @@ const MODES = [
 const LEAVES = [0, 15, 30, 60]
 
 // "My way": tell the app where you are going, and it lists open requests along that route,
-// so you can help without a detour. The trip itself stays private. "Your week" at the bottom shows
-// how far you went by each way of travelling (WayStats).
+// so you can help without a detour. The trip itself stays private. "Your week" (below on phones, beside
+// the trip on computers) shows how far you went by each way of travelling (WayStats).
 export default function MyWay() {
   const { session } = useSession()
   const [trip, setTrip] = useState<Trip | null>(null)
@@ -83,10 +83,8 @@ export default function MyWay() {
     setAlong(null)
   }
 
-  if (loading) return <Spinner />
-
   return (
-    <div className="page-wide md:pt-4">
+    <div className="page-wide pb-8 md:pt-4">
       <PageHeader
         title={tr('My way')}
         subtitle={
@@ -104,52 +102,56 @@ export default function MyWay() {
         }
       />
       {error && (
-        <div className="px-4 pb-3">
+        <div className="px-4 pb-3 md:px-6">
           <Notice>{error}</Notice>
         </div>
       )}
       <MyRelays />
-      {trip ? (
-        <div className="rise-in">
-          <div className="px-4">
-            <MapView
-              center={{
-                lat: (trip.from_lat + trip.to_lat) / 2,
-                lng: (trip.from_lng + trip.to_lng) / 2,
-              }}
-              zoom={15}
-              route={{
-                from: { lat: trip.from_lat, lng: trip.from_lng },
-                to: { lat: trip.to_lat, lng: trip.to_lng },
-              }}
-              posts={along?.map((a) => a.post) ?? []}
-              className="h-[34dvh] min-h-52 md:h-[40dvh] md:rounded-2xl"
-            />
+      <div className="space-y-4 px-4 md:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,440px)] lg:items-start lg:gap-6 lg:space-y-0">
+        {loading ? (
+          <Spinner shape="profile" rows={1} />
+        ) : trip ? (
+          <div className="rise-in space-y-4">
+            <div>
+              <MapView
+                center={{
+                  lat: (trip.from_lat + trip.to_lat) / 2,
+                  lng: (trip.from_lng + trip.to_lng) / 2,
+                }}
+                zoom={15}
+                route={{
+                  from: { lat: trip.from_lat, lng: trip.from_lng },
+                  to: { lat: trip.to_lat, lng: trip.to_lng },
+                }}
+                posts={along?.map((a) => a.post) ?? []}
+                className="h-[34dvh] min-h-52 md:h-[40dvh] md:rounded-2xl"
+              />
+            </div>
+            <section>
+              <RouteTwins trip={trip} onTripChange={load} />
+            </section>
+            <section className="space-y-2">
+              <p className="text-sm font-medium text-ink-700">
+                {tr('Requests within 600 m of your route')}
+              </p>
+              {along === null ? (
+                <Spinner label={tr('Checking your route')} />
+              ) : along.length === 0 ? (
+                <EmptyState title={tr('Nothing on your way yet')}>
+                  {tr('New requests along this route will show up here.')}
+                </EmptyState>
+              ) : (
+                along.map(({ post, eta }) => (
+                  <PostCard key={post.id} post={post} onTheWay={{ eta }} />
+                ))
+              )}
+            </section>
           </div>
-          <section className="px-4 pt-4">
-            <RouteTwins trip={trip} onTripChange={load} />
-          </section>
-          <section className="space-y-2 px-4 pt-4">
-            <p className="text-sm font-medium text-ink-700">
-              {tr('Requests within 600 m of your route')}
-            </p>
-            {along === null ? (
-              <Spinner label={tr('Checking your route')} />
-            ) : along.length === 0 ? (
-              <EmptyState title={tr('Nothing on your way yet')}>
-                {tr('New requests along this route will show up here.')}
-              </EmptyState>
-            ) : (
-              along.map(({ post, eta }) => (
-                <PostCard key={post.id} post={post} onTheWay={{ eta }} />
-              ))
-            )}
-          </section>
-        </div>
-      ) : (
-        <NewTrip userId={session?.user.id} onSaved={load} />
-      )}
-      <WayStats key={trip?.id ?? 'none'} />
+        ) : (
+          <NewTrip userId={session?.user.id} onSaved={load} />
+        )}
+        <WayStats key={trip?.id ?? 'none'} />
+      </div>
     </div>
   )
 }
@@ -204,7 +206,7 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
   }
 
   return (
-    <div className="rise-in space-y-4 px-4 md:px-6 pb-8">
+    <div className="rise-in space-y-3">
       <Card className="space-y-4 p-4">
         <p className="text-sm text-ink-700">
           {tr('From')} <span className="font-medium text-ink-950">{from?.label ?? tr('finding you…')}</span>
@@ -249,7 +251,7 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
               onPick={async (point) =>
                 setTo({ point, label: (await placeName(point)) || 'Pinned spot' })
               }
-              className="h-52"
+              className="h-52 lg:h-[320px]"
             />
           </div>
         )}

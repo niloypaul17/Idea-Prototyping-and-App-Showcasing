@@ -1,9 +1,9 @@
 // Small building blocks shared by every screen, so spacing, radius and colour stay consistent.
 import { avatarUrl } from '../lib/avatars'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { LoaderCircle, TriangleAlert, type LucideIcon } from 'lucide-react'
-import { useLocation } from 'react-router'
-import { placeOf } from './navItems'
+import { ArrowLeft, LoaderCircle, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router'
+import { parentOf, placeOf } from './navItems'
 import { PetalBadge } from './PetalBadge'
 import { initials } from '../lib/format'
 import { t } from '../lib/i18n'
@@ -39,20 +39,72 @@ export function Button({
 }
 
 /** Loading placeholder: grey bars in the shape of a list of cards, instead of a spinner. Screen readers hear "label". */
-export function Spinner({ label = t('Loading'), rows = 3 }: { label?: string; rows?: number }) {
-  return (
-    <div className="space-y-3 px-1 py-4" role="status" aria-busy="true">
-      <span className="sr-only">{label}</span>
-      {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="skeleton-card flex items-center gap-3 rounded-[14px] p-4" aria-hidden>
-          <div className="skeleton size-11 shrink-0 rounded-[12px]" />
-          <div className="min-w-0 flex-1 space-y-2">
-            <div className="skeleton h-3.5 w-2/3 rounded-md" />
-            <div className="skeleton h-3 w-full rounded-md" />
-            <div className="skeleton h-3 w-1/2 rounded-md" />
+type Shape = 'rows' | 'post' | 'card' | 'chat' | 'profile'
+const Bone = ({ className }: { className: string }) => <div className={`skeleton ${className}`} />
+
+/** Grey shapes where content is still loading, drawn like that content. Titles, tabs and buttons stay on the page. */
+export function Spinner({ label = t('Loading'), rows = 3, shape = 'rows' }: { label?: string; rows?: number; shape?: Shape }) {
+  const one = (i: number) => {
+    if (shape === 'chat') return <Bone key={i} className={`rounded-[18px] ${i % 3 === 1 ? 'ml-auto h-10 w-2/5' : i % 3 === 0 ? 'h-14 w-3/5' : 'h-10 w-1/3'}`} />
+    if (shape === 'profile')
+      return (
+        <div key={i} className="skeleton-card overflow-hidden rounded-2xl">
+          <Bone className="h-40 w-full" />
+          <div className="space-y-2.5 p-4">
+            <Bone className="h-5 w-2/5 rounded-md" />
+            <Bone className="h-3.5 w-4/5 rounded-md" />
+            <Bone className="h-3.5 w-3/5 rounded-md" />
           </div>
         </div>
-      ))}
+      )
+    const text = (
+      <div className="min-w-0 flex-1 space-y-2">
+        <Bone className="h-3.5 w-2/3 rounded-md" />
+        <Bone className="h-3 w-full rounded-md" />
+        {shape === 'rows' && <Bone className="h-3 w-1/2 rounded-md" />}
+      </div>
+    )
+    if (shape === 'card')
+      return (
+        <div key={i} className="skeleton-card overflow-hidden rounded-[14px]">
+          <Bone className="h-28 w-full" />
+          <div className="p-4">{text}</div>
+        </div>
+      )
+    return (
+      <div key={i} className="skeleton-card rounded-[14px] p-4">
+        <div className="flex items-center gap-3">
+          <Bone className={`size-11 shrink-0 ${shape === 'post' ? 'rounded-full' : 'rounded-[12px]'}`} />
+          {text}
+        </div>
+        {shape === 'post' && <Bone className="mt-3 h-40 w-full rounded-[12px]" />}
+      </div>
+    )
+  }
+  return (
+    <div className={shape === 'card' ? 'grid gap-3 py-4 sm:grid-cols-2 xl:grid-cols-3' : 'space-y-3 px-1 py-4'} role="status" aria-busy="true">
+      <span className="sr-only">{label}</span>
+      {Array.from({ length: rows }, (_, i) => one(i))}
+    </div>
+  )
+}
+
+/** While a page itself is being downloaded: its header in the section's colour, then the shape of its content. */
+export function PageLoading() {
+  const path = useLocation().pathname
+  if (path === '/') return <div className="page-wide px-4"><Spinner shape="post" rows={2} /></div>
+  if (/^\/(messages|events)\/(?!new)/.test(path)) return <div className="w-full p-4"><Spinner shape="chat" rows={7} /></div>
+  const titled = !/^\/(me|admin|welcome)$/.test(path) && /^\/[^/]+$|^\/games\/(new|mine|daily)$|^\/events\/new$/.test(path)
+  const place = placeOf(path)
+  return (
+    <div className="page-wide px-4 md:px-6">
+      {titled && (
+        <header className={`page-head -mx-4 md:-mx-6 ${place.sec}`}>
+          <PetalBadge icon={place.icon} />
+          <Bone className="h-6 w-40 rounded-md" />
+        </header>
+      )}
+      <Spinner />
     </div>
   )
 }
@@ -143,17 +195,37 @@ export function Field({
 export const inputClass =
   'hairline h-12 w-full rounded-[12px] bg-surface/80 px-3 text-base text-ink-900 shadow-[inset_0_1px_2px_rgb(27_26_23/0.06)] transition-colors placeholder:text-ink-500 focus:border-accent-strong focus:bg-surface focus:outline-none'
 
-/** The top of a page: its title on a small wave in the section's colour, with the page's badge. The main button goes in `action`. */
+/** The one back button: to the page before, or to the page's section when it was opened from a link. */
+export function BackButton({ className = 'text-ink-700 hover:bg-ink-100' }: { className?: string }) {
+  const navigate = useNavigate()
+  const path = useLocation().pathname
+  return (
+    <button
+      type="button"
+      aria-label={t('Back')}
+      title={t('Back')}
+      onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(parentOf(path)))}
+      className={`grid size-11 shrink-0 place-items-center rounded-[12px] ${className}`}
+    >
+      <ArrowLeft size={20} strokeWidth={1.75} aria-hidden />
+    </button>
+  )
+}
+
+/** The top of a page: its title on a small wave in the section's colour, with the page's badge. The main button goes in `action`.
+ *  Computers show a back button on every page. `back`: phones too (pages without the bars), or false for none. */
 export function PageHeader({
   title,
   subtitle,
   action,
   icon,
+  back,
 }: {
   title: string
   subtitle?: string
   action?: ReactNode
   icon?: LucideIcon
+  back?: boolean
 }) {
   const place = placeOf(useLocation().pathname)
   return (
@@ -163,6 +235,7 @@ export function PageHeader({
           <path key={c} className={`page-wave-${c}`} d="M0 20C120 2 260 2 420 18S760 42 1000 14" />
         ))}
       </svg>
+      {back !== false && <BackButton className={`page-back ${back ? '' : 'max-md:hidden!'}`} />}
       <PetalBadge icon={icon ?? place.icon} />
       <div className="page-title">
         <h1>{title}</h1>

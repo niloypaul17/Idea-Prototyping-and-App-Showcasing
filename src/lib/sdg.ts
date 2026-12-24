@@ -1,5 +1,5 @@
-// The 17 UN Sustainable Development Goals, for the spinning wheel on the About page (SdgWheel.tsx).
-// Colours are the goals' official colours; the wheel itself is drawn by us (no UN logo file).
+// The 17 UN Sustainable Development Goals, for the wheel and the icons on the About page (SdgWheel.tsx).
+// Colours are the goals' official colours.
 // Tested in tests/sdg.test.ts.
 
 export type Goal = { n: number; name: string; color: string }
@@ -23,9 +23,6 @@ export const SDG_GOALS: Goal[] = [
   { n: 16, name: 'Peace and justice', color: '#00689D' },
   { n: 17, name: 'Partnerships', color: '#19486A' },
 ]
-
-// the goals Haatmilao works on (same as the list on the About page)
-export const SERVED = new Set([3, 4, 5, 8, 10, 11, 12, 13])
 
 // A point on a circle of radius r, at `deg` degrees clockwise from straight up (SVG y points down).
 function at(r: number, deg: number) {

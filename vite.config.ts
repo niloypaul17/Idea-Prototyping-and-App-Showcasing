@@ -84,7 +84,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         // only the Latin font files: the Bangla font is fetched when someone uses Bangla
-        globIgnores: ['**/anek-*', '**/*cyrillic*', '**/*greek*', '**/*vietnamese*'],
+        globIgnores: ['**/anek-*', '**/*cyrillic*', '**/*greek*', '**/*vietnamese*', 'sdg/**'], // sdg: only the About page shows those icons
         navigateFallback: '/index.html',
         // push notifications (mentions in tour chats): public/push-sw.js
         importScripts: ['/push-sw.js'],

@@ -10,7 +10,7 @@ import { accountAction } from '../lib/adminApi'
 import { useSession } from '../hooks/useSession'
 import { timeAgo } from '../lib/format'
 import { kindLabel, reasonLabel, type ReportKind } from '../lib/moderation'
-import { Avatar, Button, Card, Notice, Spinner, inputClass } from '../components/ui'
+import { Avatar, BackButton, Button, Card, Notice, Spinner, inputClass } from '../components/ui'
 import { AdminHeader, ConfirmSheet } from '../components/adminParts'
 import { TRUST_NAMES } from '../lib/kudos'
 import { t } from '../lib/i18n'
@@ -60,7 +60,13 @@ export default function AdminPerson() {
 
   if (!isAppAdmin) return <Navigate to="/" replace />
   if (error) return <div className="page-wide p-4"><Notice>{error}</Notice></div>
-  if (!page) return <Spinner />
+  if (!page)
+    return (
+      <div className="page pb-8 md:pt-4">
+        <header className="px-2 pt-3"><BackButton /></header>
+        <div className="px-4"><Spinner /></div>
+      </div>
+    )
 
   const p = page.profile
   const isMe = p.id === session?.user.id
@@ -68,7 +74,7 @@ export default function AdminPerson() {
 
   return (
     <div className="page pb-8 md:pt-4">
-      <AdminHeader title={p.full_name || t('No name')} subtitle={t('Joined {v1}', { v1: timeAgo(p.joined_at) })} back="/admin?tab=people" />
+      <AdminHeader title={p.full_name || t('No name')} subtitle={t('Joined {v1}', { v1: timeAgo(p.joined_at) })} />
       <div className="rise-in space-y-4 px-4">
         <TrustAdmin userId={p.id} />
         <Card className="p-4">

@@ -7,7 +7,7 @@ import { setNewPassword } from '../lib/auth'
 import { checkConfirm, checkPassword } from '../lib/validate'
 import { Backdrop } from '../components/Backdrop'
 import { LogoAssemble } from '../components/LogoAssemble'
-import { Button, Card, Notice } from '../components/ui'
+import { BackButton, Button, Card, Notice } from '../components/ui'
 import { FormField, PasswordInput, StrengthMeter, useTouched } from '../components/form'
 import { t } from '../lib/i18n'
 
@@ -90,6 +90,7 @@ export default function ResetPassword() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center px-4 py-10">
       <Backdrop live={false} />
+      <BackButton className="absolute! left-2 top-3 text-ink-700 hover:bg-ink-100" />
       <div className="flex justify-center">
         <LogoAssemble size={52} bare />
       </div>

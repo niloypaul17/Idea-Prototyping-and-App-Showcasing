@@ -2,8 +2,8 @@
 // short intro, the sections, and a link across to the other page. Plain words, no legal claims we
 // can't keep.
 import type { ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { ArrowLeft, ScrollText } from 'lucide-react'
+import { Link } from 'react-router'
+import { ScrollText } from 'lucide-react'
 import { Backdrop } from './Backdrop'
 import { Footer } from './Footer'
 import { PageHeader } from './ui'
@@ -13,7 +13,6 @@ import { getLang, locale, t } from '../lib/i18n'
 type Props = { title: string; intro: ReactNode; other: { to: string; label: string }; children: ReactNode }
 
 export function LegalPage({ title, intro, other, children }: Props) {
-  const navigate = useNavigate()
   return (
     <div className="mx-auto min-h-dvh w-full max-w-[480px] pb-12 md:max-w-[720px] md:pt-6">
       <Backdrop live={false} />
@@ -21,11 +20,7 @@ export function LegalPage({ title, intro, other, children }: Props) {
         title={title}
         subtitle={`${t('Last updated')} ${new Date(LEGAL_UPDATED).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })}`}
         icon={ScrollText}
-        action={
-          <button type="button" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/welcome'))}>
-            <ArrowLeft size={18} aria-hidden /> {t('Back')}
-          </button>
-        }
+        back
       />
       <main className="rise-in space-y-7 px-4">
         <section>

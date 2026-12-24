@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Lock, Search, Users } from 'lucide-react'
-import { Avatar, Card, EmptyState, PageHeader } from '../components/ui'
+import { Avatar, Card, EmptyState, PageHeader, Spinner } from '../components/ui'
 import { PersonActions } from '../components/PersonActions'
 import { answerFollow, answerShake, peopleRequests, searchPeople, type Person, type Request } from '../lib/people'
 import { errorText } from '../lib/supabase'
@@ -47,6 +47,7 @@ export default function People() {
       </div>
       {error && <p role="alert" className="mt-2 text-sm text-urgent">{error}</p>}
 
+      {found === null && !error && q.trim().length >= 2 && <Spinner label={tr('Loading')} rows={2} />}
       {found !== null && (
         <ul className="mt-4 grid grid-cols-1 gap-2 lg:grid-cols-2 2xl:grid-cols-3 [&>:only-child]:col-span-full" aria-label={tr('Search results')}>
           {found.length === 0 && <li><EmptyState title={tr('Nobody found')}>{tr('Try the start of a first or last name.')}</EmptyState></li>}

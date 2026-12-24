@@ -63,23 +63,17 @@ export default function CircleAdmin() {
         subtitle={t('You keep this community safe and useful')}
       />
       <div className="rise-in space-y-4 px-4">
-        {stats ? (
-          <>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              <NumberTile value={stats.members} label={t('Members')} />
-              <NumberTile value={stats.helps_week} label={t('Helps this week')} />
-              <NumberTile value={stats.credits_week} label={t('Shabash points this week')} />
-              <NumberTile value={stats.open_asks} label={t('Open asks')} />
-            </div>
-            {stats.top_categories.length > 0 && (
-              <p className="px-1 text-sm text-ink-500">
-                {t('Most asked for this month:')}{' '}
-                <span className="text-ink-900">{stats.top_categories.join(', ')}</span>
-              </p>
-            )}
-          </>
-        ) : (
-          <Spinner />
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <NumberTile value={stats?.members} label={t('Members')} />
+          <NumberTile value={stats?.helps_week} label={t('Helps this week')} />
+          <NumberTile value={stats?.credits_week} label={t('Shabash points this week')} />
+          <NumberTile value={stats?.open_asks} label={t('Open asks')} />
+        </div>
+        {stats && stats.top_categories.length > 0 && (
+          <p className="px-1 text-sm text-ink-500">
+            {t('Most asked for this month:')}{' '}
+            <span className="text-ink-900">{stats.top_categories.join(', ')}</span>
+          </p>
         )}
 
         <Tabs

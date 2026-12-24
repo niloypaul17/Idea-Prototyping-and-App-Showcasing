@@ -200,7 +200,18 @@ export default function Tour() {
   }
   const reorder = (ids: string[]) => void act(() => supabase.rpc('reorder_event_items', { p_tour: id, p_ids: ids }))
 
-  if (tour === undefined) return <div className="chat-screen"><div className="w-full p-4"><Spinner /></div></div>
+  if (tour === undefined) return (
+      <div className="chat-screen">
+        <div className="chat-main">
+          <header className="chat-head">
+            <button type="button" className="chat-head-btn" aria-label={tr('Back to events')} onClick={() => navigate('/events')}><ArrowLeft size={22} strokeWidth={2} /></button>
+            <span className="skeleton size-9 rounded-full" />
+            <span className="skeleton ml-2 h-4 w-32 rounded-md" />
+          </header>
+          <div className="p-3"><Spinner shape="chat" rows={7} /></div>
+        </div>
+      </div>
+    )
   if (tour === null)
     return (
       <div className="mx-auto max-w-[620px] p-4">

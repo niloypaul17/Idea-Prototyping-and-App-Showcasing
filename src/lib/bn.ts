@@ -906,8 +906,13 @@ const bn: Record<string, string> = {
   "Full screen": "পুরো স্ক্রিন",
 
   // components/SdgWheel.tsx
-  "The 17 Sustainable Development Goals. Haatmilao works on goals {v1}.": "টেকসই উন্নয়নের ১৭টি লক্ষ্য। হাতমিলাও কাজ করে {v1} নম্বর লক্ষ্যে।",
-  "In colour: the goals Haatmilao works on": "রঙিনগুলো: যে লক্ষ্যে হাতমিলাও কাজ করে",
+  "The colour wheel of the 17 Sustainable Development Goals": "টেকসই উন্নয়নের ১৭টি লক্ষ্যের রঙিন চাকা",
+  "Goal {n}: {name}": "লক্ষ্য {n}: {name}",
+  "Haatmilao supports the Sustainable Development Goals": "হাতমিলাও টেকসই উন্নয়ন লক্ষ্যমাত্রা সমর্থন করে",
+  "The goals our work helps": "যে লক্ষ্যগুলোয় আমাদের কাজ সাহায্য করে",
+  "The wheel and the icons belong to the United Nations. The content of this page has not been approved by the United Nations and does not reflect the views of the United Nations or its officials or Member States.": "চাকা ও আইকনগুলো জাতিসংঘের। এই পাতার লেখা জাতিসংঘ অনুমোদন করেনি, আর এতে জাতিসংঘ, এর কর্মকর্তা বা সদস্য দেশগুলোর মতামত প্রকাশ পায় না।",
+  "UN page about the goals": "লক্ষ্যগুলো নিয়ে জাতিসংঘের পাতা",
+  "UN rules for using the icons": "আইকন ব্যবহারে জাতিসংঘের নিয়ম",
 
   // components/SpotShare.tsx
   "Your exact spot is hidden": "আপনার সঠিক জায়গা লুকানো আছে",
@@ -931,7 +936,7 @@ const bn: Record<string, string> = {
   "Car or CNG": "গাড়ি বা সিএনজি",
   "Your week": "আপনার সপ্তাহ",
   "Last 7 days": "গত ৭ দিন",
-  "No trips in the last 7 days. Plan your next trip below and it counts here: walking, rickshaw, bus or car.": "গত ৭ দিনে কোনো যাত্রা নেই। নিচে পরের যাত্রা ঠিক করুন, এখানে গোনা হবে: হাঁটা, রিকশা, বাস বা গাড়ি।",
+  "No trips in the last 7 days. Plan your next trip on this page and it counts here: walking, rickshaw, bus or car.": "গত ৭ দিনে কোনো যাত্রা নেই। এই পাতায় পরের যাত্রা ঠিক করুন, এখানে গোনা হবে: হাঁটা, রিকশা, বাস বা গাড়ি।",
   "about": "প্রায়",
   "km": "কিমি",
   "trip": "যাত্রা",

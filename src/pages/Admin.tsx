@@ -60,7 +60,7 @@ export default function Admin() {
 
   return (
     <div className="page-wide pb-8 md:pt-4">
-      <AdminHeader title={tr('Admin panel')} subtitle={tr('All of Haatmilao, without anyone\'s private details')} back="/" />
+      <AdminHeader title={tr('Admin panel')} subtitle={tr('All of Haatmilao, without anyone\'s private details')} />
       <div className="rise-in space-y-4 px-4">
         <Tabs
           label={tr('Admin sections')}
@@ -89,18 +89,17 @@ export default function Admin() {
 }
 
 function OverviewTab({ overview }: { overview: Overview | null }) {
-  if (!overview) return <Spinner />
   return (
     <>
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <NumberTile value={overview.people} label={tr('People')} />
-        <NumberTile value={overview.circles} label={tr('Communities')} />
-        <NumberTile value={overview.open_posts} label={tr('Open requests')} />
-        <NumberTile value={overview.helps_done} label={tr('Helps done')} />
-        <NumberTile value={overview.credits_moved} label={tr('Shabash points earned')} />
-        <NumberTile value={overview.open_reports} label={tr('Open reports')} />
-        <NumberTile value={overview.ai_today} label={tr('AI calls today')} />
-        <NumberTile value={overview.banned} label={tr('Banned')} />
+        <NumberTile value={overview?.people} label={tr('People')} />
+        <NumberTile value={overview?.circles} label={tr('Communities')} />
+        <NumberTile value={overview?.open_posts} label={tr('Open requests')} />
+        <NumberTile value={overview?.helps_done} label={tr('Helps done')} />
+        <NumberTile value={overview?.credits_moved} label={tr('Shabash points earned')} />
+        <NumberTile value={overview?.open_reports} label={tr('Open reports')} />
+        <NumberTile value={overview?.ai_today} label={tr('AI calls today')} />
+        <NumberTile value={overview?.banned} label={tr('Banned')} />
       </div>
       <NoticeEditor />
     </>

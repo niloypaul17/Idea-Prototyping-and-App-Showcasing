@@ -101,6 +101,16 @@ export function tabFor(path: string): string | null {
   return null
 }
 
+/** Where "back" leads when a page was opened from a link, so there is nothing to go back to. */
+export function parentOf(path: string): string {
+  if (path.startsWith('/admin/')) return '/admin'
+  if (path.startsWith('/circle-admin/')) return '/settings'
+  if (path.startsWith('/messages/')) return '/messages'
+  if (/^\/games\/(?!new|mine|daily|g\/)/.test(path)) return '/games/daily'
+  const tab = tabFor(path)
+  return tab && tab !== path ? tab : '/'
+}
+
 // Sub-tabs inside a bottom-bar section, so one tab holds everything of its kind (see SectionTabs.tsx).
 export const SECTION_TABS: Record<string, { to: string; label: string; icon: LucideIcon }[]> = {
   '/nearby': [

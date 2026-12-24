@@ -136,7 +136,7 @@ export function Feed() {
       <div className="mt-3 space-y-3">
         {error && <Notice>{error}</Notice>}
         {rows === null ? (
-          <Spinner label={t('Loading the feed')} rows={2} />
+          <Spinner label={t('Loading the feed')} rows={2} shape="post" />
         ) : rows.length === 0 && !error ? (
           <EmptyState title={t('No posts yet')}>
             {scope === 'following' ? (

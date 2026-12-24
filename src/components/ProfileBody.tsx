@@ -65,7 +65,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows])
 
-  if (p === undefined) return <Spinner label={t('Loading the profile')} rows={2} />
+  if (p === undefined) return <Spinner label={t('Loading the profile')} rows={1} shape="profile" />
   if (p === null) return <EmptyState title={t('Person not found')}>{t('They may have left, or you may not be able to see them.')}</EmptyState>
 
   const cover = avatarUrl(p.cover)
@@ -168,7 +168,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
           <section>
             <h2 className={heading}>{t('Posts')}</h2>
             <div className="space-y-3">
-              {rows === null ? <Spinner label={t('Loading posts')} rows={2} /> : rows.length === 0 ? <EmptyState title={t('No posts yet')}>{own ? t('Share something with the button above.') : t('Nothing posted yet.')}</EmptyState> : rows.map((r) => <PostCard key={r.id} post={r} me={me} onGone={(x) => setRows((l) => (l ?? []).filter((y) => y.id !== x))} />)}
+              {rows === null ? <Spinner label={t('Loading posts')} rows={2} shape="post" /> : rows.length === 0 ? <EmptyState title={t('No posts yet')}>{own ? t('Share something with the button above.') : t('Nothing posted yet.')}</EmptyState> : rows.map((r) => <PostCard key={r.id} post={r} me={me} onGone={(x) => setRows((l) => (l ?? []).filter((y) => y.id !== x))} />)}
               {more && rows && <button type="button" onClick={() => void load(rows[rows.length - 1].created_at)} className="btn-glass mx-auto h-11 px-5 text-sm">{t('Show more')}</button>}
             </div>
           </section>

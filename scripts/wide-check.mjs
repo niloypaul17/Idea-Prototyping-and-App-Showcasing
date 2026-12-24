@@ -29,7 +29,7 @@ const things = [
 const PAGES = [
   '/', '/nearby', '/new', '/route', '/wallet', '/people', '/me', '/settings', '/active', '/scan', '/opportunities', '/opportunities/new',
   '/to-let', '/history', '/spare', '/events', '/events/new', '/stay', '/tickets', '/games', '/games/new', '/games/mine', '/games/daily',
-  '/games/relay-rush', '/notifications', '/messages', '/tag/haatmilao', '/join', '/about', '/terms', '/privacy', '/cookies', '/contact', '/no-such-page', ...things,
+  '/games/relay-rush', '/games/spare-dash', '/games/twin-trails', '/notifications', '/messages', '/tag/haatmilao', '/join', '/about', '/terms', '/privacy', '/cookies', '/contact', '/no-such-page', ...things,
 ]
 const pages = process.env.PAGES ? list(process.env.PAGES).flatMap((p) => (p === 'things' ? things : [p])) : PAGES
 
@@ -73,8 +73,8 @@ function look() {
   if (W >= 1024) {
     const main = document.querySelector('main') ?? document.body
     const m = main.getBoundingClientRect()
-    const things = [...main.querySelectorAll('*')].filter((e) => (/^(a|button|input|img|svg|canvas|textarea|iframe|select)$/i.test(e.tagName) || [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) && !e.closest('svg *') && seen(e) && !floats(e)).map((e) => e.getBoundingClientRect())
-    if (things.length) {
+    const things = [...main.querySelectorAll('*')].filter((e) => e.matches('.leaflet-container,.maplibregl-map') || (/^(a|button|input|img|svg|canvas|textarea|iframe|select)$/i.test(e.tagName) || [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) && !e.closest('svg *') && seen(e) && !floats(e)).map((e) => e.getBoundingClientRect())
+    if (things.length && !main.querySelector('.chat-screen') && !['/no-such-page', '/join', '/stay'].includes(location.pathname)) { // short pages in the middle on purpose, and chats, which fill the screen
       const right = Math.max(...things.map((r) => r.right)), left = Math.min(...things.map((r) => r.left))
       if ((right - left) / m.width < 0.6) found.push(`NARROW content uses ${Math.round(((right - left) / m.width) * 100)}% of the width`)
       let end = m.top

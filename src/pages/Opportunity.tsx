@@ -9,7 +9,7 @@
 // (photos and CVs are then deleted from storage: src/lib/listingPhotos.ts).
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { ArrowLeft, CalendarClock, Check, FileText, ImagePlus, MapPin, Phone, Trash2, Upload, X } from 'lucide-react'
+import { CalendarClock, Check, FileText, ImagePlus, MapPin, Phone, Trash2, Upload, X } from 'lucide-react'
 import { Sparkles } from 'lucide-react'
 import { aiTask } from '../lib/aiTask'
 import { EnquiryChat } from '../components/EnquiryChat'
@@ -36,6 +36,7 @@ import {
   EmptyState,
   Field,
   Notice,
+  BackButton,
   Spinner,
   inputClass,
 } from '../components/ui'
@@ -48,7 +49,6 @@ export default function Opportunity() {
   const { id = '' } = useParams()
   const { session } = useSession()
   const me = session?.user.id ?? ''
-  const navigate = useNavigate()
   const [l, setL] = useState<Listing | null | undefined>(undefined)
   const [mine, setMine] = useState<Application | null>(null)
   const [applicants, setApplicants] = useState<Applicant[]>([])
@@ -94,7 +94,13 @@ export default function Opportunity() {
     void load()
   }, [load])
 
-  if (l === undefined) return <Spinner />
+  if (l === undefined)
+    return (
+      <div className="page px-4 pt-4 pb-8 md:px-6">
+        <BackButton />
+        <Spinner shape="post" rows={1} />
+      </div>
+    )
   if (l === null)
     return (
       <EmptyState title={t('This listing is closed or was removed')}>
@@ -114,12 +120,7 @@ export default function Opportunity() {
   return (
     <div className="page px-4 pt-4 pb-8 md:px-6">
       <div className="mb-3 flex items-center justify-between">
-        <button
-          onClick={() => navigate(-1)}
-          className="inline-flex h-11 items-center gap-1.5 rounded-[10px] px-2 text-sm text-ink-700 hover:bg-ink-100"
-        >
-          <ArrowLeft size={17} strokeWidth={1.75} /> {t('Back')}
-        </button>
+        <BackButton />
         {!isPoster && <ReportButton kind="listing" target={l.id} targetUser={l.poster_id} />}
       </div>
 

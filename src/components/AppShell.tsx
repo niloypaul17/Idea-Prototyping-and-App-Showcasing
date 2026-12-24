@@ -14,7 +14,7 @@ import { CommunitySwitcher, POP_BLUR } from './CommunitySwitcher'
 import { CreateMenu } from './CreateMenu'
 import { LangSwitch, ThemeButton } from './LangSwitch'
 import { SearchBox, SearchButton } from './SearchBox'
-import { Spinner } from './ui'
+import { PageLoading } from './ui'
 import { SideDrawer } from './SideDrawer'
 import { SectionTabs } from './SectionTabs'
 import { ADMIN_GROUP, MAIN_ROWS, MORE_GROUPS, TO_LET, TO_LET_ROW, tabFor, type NavRow } from './navItems'
@@ -65,7 +65,7 @@ export function AppShell() {
           {wide && !inChat && <DeskBar />}
           <SectionTabs />
           {/* a page that is still being downloaded: the bars stay */}
-          <Suspense fallback={<Spinner />}>
+          <Suspense fallback={<PageLoading />}>
             <Outlet />
           </Suspense>
         </main>

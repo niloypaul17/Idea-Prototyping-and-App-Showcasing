@@ -110,7 +110,7 @@ export default function Arcade() {
         </div>
 
         {games === null ? (
-          <Spinner />
+          <Spinner shape="card" />
         ) : list.length === 0 ? (
           <EmptyState title={games.length ? t('No games match') : t('No games yet')}>
             {games.length ? t('Try another platform or search.') : t('Be the first: upload a game you made.')}

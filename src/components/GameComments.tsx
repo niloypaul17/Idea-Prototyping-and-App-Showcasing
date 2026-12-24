@@ -7,6 +7,7 @@ import { Star, Trash2 } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { timeAgo } from '../lib/format'
 import { t } from '../lib/i18n'
+import { Spinner } from './ui'
 
 type Comment = { id: string; user_id: string; body: string; created_at: string }
 
@@ -108,7 +109,7 @@ export function GameComments({ gameId, live, isOwner, me, mineStars, onRate, rat
       )}
       {error && <p role="alert" className="text-sm font-medium">{error}</p>}
 
-      {list === null ? null : list.length === 0 ? (
+      {list === null ? !error && <Spinner rows={2} /> : list.length === 0 ? (
         <p className="text-sm opacity-80">{t('No comments yet. Be the first.')}</p>
       ) : (
         <ul className="space-y-3">
