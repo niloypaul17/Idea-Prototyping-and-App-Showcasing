@@ -1,12 +1,14 @@
 // The community feed on Home: loading pages, posting (text, photos, one short video), reactions, signed file links.
 // All writing goes through database functions (supabase/migrations/20261228090000_feed.sql); every new post is
 // "pending" until the feed-scan function has checked it. Files are private: links are signed and short-lived.
-import imageCompression from 'browser-image-compression'
+import { getReady } from './media'
 import { Globe, HeartHandshake, Lock, Users } from 'lucide-react'
 import { supabase } from './supabase'
 import { hasExtras, type Extras, type Social, type Tagged } from './extras'
 
-export type FeedMedia = { path: string; kind: 'photo' | 'video' }
+export type FeedMedia = { path: string; kind: 'photo' | 'video'; hd?: string } // hd: the original file
+/** every stored file of these photos and videos */
+export const mediaPaths = (media: FeedMedia[]) => media.flatMap((m) => (m.hd ? [m.path, m.hd] : [m.path]))
 export type Audience = 'public' | 'community' | 'handshake' | 'private'
 export type FeedRow = {
   id: string
@@ -69,7 +71,6 @@ export const REACTIONS = [
 export type ReactionKind = (typeof REACTIONS)[number]['kind']
 
 export const MAX_FILES = 4 // 4 photos, or 3 photos and a video
-export const MAX_VIDEO_BYTES = 10 * 1024 * 1024
 export const MAX_VIDEO_SECONDS = 30
 
 export async function loadFeed(scope: Scope, circle: string | null, before?: string, author?: string, tag?: string): Promise<FeedRow[]> {
@@ -92,7 +93,7 @@ export async function react(post: string, kind: string | null) {
 export async function removePost(id: string) {
   const { data, error } = await supabase.rpc('delete_feed_post', { p_id: id })
   if (error) throw error
-  const paths = ((data ?? []) as FeedMedia[]).map((m) => m.path)
+  const paths = mediaPaths((data ?? []) as FeedMedia[])
   if (paths.length) await supabase.storage.from('feed-media').remove(paths)
 }
 
@@ -123,18 +124,21 @@ export function videoSeconds(file: File): Promise<number> {
 /** why a chosen file cannot be used, or null */
 export async function fileProblem(file: File, haveVideo: boolean): Promise<string | null> {
   if (file.type.startsWith('image/')) return null
-  if (!['video/mp4', 'video/webm'].includes(file.type)) return 'Use a photo, or an MP4 or WebM video.'
+  if (!file.type.startsWith('video/')) return 'Use a photo or a video.'
   if (haveVideo) return 'One video per post.'
-  if (file.size > MAX_VIDEO_BYTES) return 'The video is over 10 MB. Trim it or record it at a lower quality (about 20 seconds).'
   const s = await videoSeconds(file)
   if (s > MAX_VIDEO_SECONDS + 1) return 'The video is longer than 30 seconds.'
   return null
 }
 
+// The database knows originals only once the AI check can read them (migration 20270108090000); until then: copies only.
+let originals: Promise<boolean> | undefined
+const originalsReady = () => (originals ??= Promise.resolve(supabase.rpc('original_fits', { p_name: 'x-hd.jpg' })).then((r) => r.data === true))
+
 export type PostResult = { id: string; status: 'published' | 'rejected' | 'pending'; reason: string; checked?: false }
 
 /** Create the post (pending), upload the files, then have the AI check it. Nothing is left behind if a step fails. */
-export async function createPost(a: { circle: string; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[]; check?: boolean }): Promise<PostResult> {
+export async function createPost(a: { circle: string; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[]; check?: boolean; onVideo?: (share: number) => void }): Promise<PostResult> {
   const { data: id, error } = a.story
     ? await supabase.rpc('create_story', { p_circle: a.circle, p_text: a.body, p_audience: a.audience })
     : await supabase.rpc('create_feed_post', { p_circle: a.circle, p_body: a.body, p_audience: a.audience })
@@ -143,14 +147,19 @@ export async function createPost(a: { circle: string; body: string; audience: Au
   try {
     const media: FeedMedia[] = []
     for (const [n, f] of a.files.entries()) {
-      const video = f.type.startsWith('video/')
-      const blob = video ? f : await imageCompression(f, { maxSizeMB: 0.5, maxWidthOrHeight: 1600, fileType: 'image/jpeg', useWebWorker: false }) // re-drawn: location data in the photo is dropped
-      const ext = video ? (f.type === 'video/webm' ? 'webm' : 'mp4') : 'jpg'
-      const path = `${a.me}/${id}/${n}.${ext}`
-      const up = await supabase.storage.from('feed-media').upload(path, blob, { contentType: video ? f.type : 'image/jpeg' })
-      if (up.error) throw up.error
-      uploaded.push(path)
-      media.push({ path, kind: video ? 'video' : 'photo' })
+      const { shown, original } = await getReady(f, a.onVideo)
+      const at = `${a.me}/${id}/${n}`
+      const send = async (path: string, file: File) => {
+        const { error } = await supabase.storage.from('feed-media').upload(path, file, { contentType: file.type })
+        if (!error) uploaded.push(path)
+        return error
+      }
+      const path = `${at}.${shown.name.split('.').pop()}`
+      const bad = await send(path, shown)
+      if (bad) throw bad
+      const hd = original && (await originalsReady()) && `${at}-hd.${original.name.split('.').pop()}`
+      const noHd = hd && (await send(hd, original)) // no room for more originals: the copy is enough
+      media.push({ path, kind: f.type.startsWith('video/') ? 'video' : 'photo', ...(hd && !noHd ? { hd } : {}) })
     }
     if (media.length) {
       const { error: e2 } = await supabase.rpc('attach_feed_media', { p_id: id, p_media: media })

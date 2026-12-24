@@ -1,5 +1,6 @@
 // Settings parts for the account: private details (birth date, mobile, city),
 // password, email (with a code), CV, and email updates.
+import { openTab } from '../lib/openTab'
 import { DateBoxes } from './DateBoxes'
 import { useRef, useState, type FormEvent } from 'react'
 import { FileText, Trash2, Upload } from 'lucide-react'
@@ -247,10 +248,7 @@ export function MyCv() {
     setBusy(false)
   }
 
-  async function open() {
-    const { data } = await supabase.storage.from('cvs').createSignedUrl(path, 60)
-    if (data?.signedUrl) window.open(data.signedUrl, '_blank', 'noopener')
-  }
+  const open = () => openTab(async () => (await supabase.storage.from('cvs').createSignedUrl(path, 60)).data?.signedUrl)
 
   async function remove() {
     setBusy(true)

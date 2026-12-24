@@ -1,5 +1,5 @@
 // Profile photos: one per person, in the public "avatars" bucket at <my id>/<random>.jpg.
-// The photo is cut to a square and made small on the phone (256 px JPEG, about 20 KB) before upload,
+// The photo is cut to a square and made small on the phone (640 px JPEG, under 200 KB) before upload,
 // so it costs almost nothing of the free storage. The old photo is deleted when a new one is set.
 import imageCompression from 'browser-image-compression'
 import { supabase } from './supabase'
@@ -32,8 +32,9 @@ async function square(file: File): Promise<File> {
 export async function setAvatar(me: string, old: string | null | undefined, file: File): Promise<string> {
   if (!file.type.startsWith('image/')) throw new Error('Pick a photo (JPG, PNG or WebP).')
   const small = await imageCompression(await square(file), {
-    maxSizeMB: 0.1,
-    maxWidthOrHeight: 256,
+    maxSizeMB: 0.19,
+    maxWidthOrHeight: 640,
+    initialQuality: 0.9,
     fileType: 'image/jpeg',
     useWebWorker: false,
   })

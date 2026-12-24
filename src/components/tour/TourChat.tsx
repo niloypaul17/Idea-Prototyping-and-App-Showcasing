@@ -11,6 +11,7 @@
 //   @name mentions a member, @everyone tells all, @haatmilaoai asks Haatmilao AI (that one message is
 //   sent to the AI; its answers are marked "not encrypted"). Mentions send a notification without text.
 // Live through Supabase Realtime.
+import { originalPhoto } from '../../lib/media'
 import { FileViewer, type OpenedFile } from './FileViewer'
 import { PollCard, PollMaker } from './Poll'
 import { GAME_NAME, GameCard, GamePicker } from './ChatGame'
@@ -570,8 +571,9 @@ export function TourChat({
       let mime = file.type || 'application/octet-stream'
       if (kind === 'image' && mime !== 'image/gif') {
         // HD: full resolution, high quality, up to the 9.5 MB limit. Standard: smaller, less data, less storage.
-        // Either way the photo is re-saved, which removes hidden data such as the GPS place it was taken at.
-        blob = await imageCompression(
+        // Either way the GPS place it was taken at is removed.
+        const own = hd ? await originalPhoto(file) : null // a JPEG goes as it is, HDR too; HEIC would not open on Android
+        blob = own?.type === 'image/jpeg' && own.size <= MAX_FILE ? own : await imageCompression(
           file,
           hd
             ? { maxSizeMB: 9, maxWidthOrHeight: 8000, initialQuality: 0.95, useWebWorker: false }

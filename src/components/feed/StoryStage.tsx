@@ -1,8 +1,8 @@
 // A story on its 9:16 stage: the photo or video with its filter, and the words and stickers placed on it.
 // The editor and the viewer both use this, so what you place is what people see. Places are saved as fractions
 // of the stage and sizes in cqw (percent of the stage width), so every screen matches.
-import type { PointerEvent, ReactNode } from 'react'
-import { BookOpen, CloudRain, Coffee, Gamepad2, HandHeart, MapPin, PartyPopper, Utensils, Users, CalendarDays, Rocket } from 'lucide-react'
+import { useState, type PointerEvent, type ReactNode } from 'react'
+import { BookOpen, CloudRain, Coffee, Gamepad2, HandHeart, MapPin, PartyPopper, Utensils, Users, CalendarDays, Rocket, VolumeX } from 'lucide-react'
 import { TEXT_COLOURS, filterCss, type Extras, type Overlay, type Tagged } from '../../lib/extras'
 import './stories.css'
 import { t as tr } from '../../lib/i18n'
@@ -29,18 +29,29 @@ export function OverlayArt({ o, extras, tagged }: { o: Overlay; extras?: Extras;
   return label ? <span className="st-badge"><Icon size="1em" aria-hidden /> {label}</span> : null
 }
 
-export function StoryStage({ url, video, extras, tagged, onVideoEnd, onDrag, selected, onSelect, children }: {
+export function StoryStage({ url, video, extras, tagged, onVideoEnd, onBroken, onDrag, selected, onSelect, children }: {
   url: string
   video: boolean
   extras?: Extras
   tagged?: Tagged[]
   onVideoEnd?: () => void
+  onBroken?: () => void // this browser cannot open the file
   onDrag?: (i: number, x: number, y: number) => void // editor only
   selected?: number
   onSelect?: (i: number) => void
   children?: ReactNode
 }) {
   const style = { filter: filterCss(extras?.filter) }
+  const [silent, setSilent] = useState<HTMLVideoElement | null>(null)
+  // iPhones refuse to start a video with sound by itself: then it starts without, and a button brings the sound back
+  const begin = (v: HTMLVideoElement) => {
+    if (v.videoWidth === 0) return onBroken?.()
+    void v.play().catch(() => {
+      v.muted = true
+      setSilent(v)
+      void v.play().catch(() => undefined)
+    })
+  }
   function move(e: PointerEvent<HTMLElement>, i: number) {
     if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
     const box = e.currentTarget.parentElement!.getBoundingClientRect()
@@ -49,9 +60,16 @@ export function StoryStage({ url, video, extras, tagged, onVideoEnd, onDrag, sel
   return (
     <div className="st-stage">
       {video ? (
-        <video key={url} src={url} autoPlay playsInline muted={Boolean(onDrag)} loop={Boolean(onDrag)} onEnded={onVideoEnd} className="size-full object-contain" style={style} aria-label={tr('Story video')} />
+        <video key={url} src={url} playsInline onLoadedMetadata={(e) => begin(e.currentTarget)} onError={onBroken} muted={Boolean(onDrag)} loop={Boolean(onDrag)} onEnded={onVideoEnd} className="size-full object-contain" style={style} aria-label={tr('Story video')} />
       ) : (
-        <img src={url} alt={tr('Story')} className="size-full object-contain" style={style} />
+        <img src={url} alt={tr('Story')} onError={onBroken} className="size-full object-contain" style={style} />
+      )}
+      {silent?.isConnected && (
+        <button type="button" onClick={(e) => {
+          const v = e.currentTarget.parentElement?.querySelector('video')
+          if (v) v.muted = false
+          setSilent(null)
+        }} className="st-sound"><VolumeX size={18} aria-hidden /> {tr('Turn sound on')}</button>
       )}
       {(extras?.overlays ?? []).map((o, i) => {
         const at = { left: `${o.x * 100}%`, top: `${o.y * 100}%`, fontSize: `${o.s * 5}cqw` }

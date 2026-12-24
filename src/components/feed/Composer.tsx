@@ -1,5 +1,6 @@
 // "What's on your mind?": write a post, add photos or one short video, choose who sees it. After posting, the
 // sheet shows the AI check: live, not allowed (with the reason), or still checking.
+import { pickTypes } from '../../lib/media'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Clapperboard, ImagePlus, X } from 'lucide-react'
 import { AUDIENCES, MAX_FILES, createPost, checkOptional, extrasReady, fileProblem, type Audience, type PostResult } from '../../lib/feed'
@@ -8,7 +9,7 @@ import { Attach, type Attached } from './Attach'
 import { errorText } from '../../lib/supabase'
 import { Button } from '../ui'
 import { Sheet } from '../Sheet'
-import { t } from '../../lib/i18n'
+import { num, t } from '../../lib/i18n'
 
 export function Composer({ circle, circleName, me, start = '', photos = [], game, onClose, onPosted }: { circle: string; circleName: string; me: string; start?: string; photos?: File[]; game?: boolean; onClose: () => void; onPosted: () => void }) {
   const [text, setText] = useState(start)
@@ -38,7 +39,7 @@ export function Composer({ circle, circleName, me, start = '', photos = [], game
       }
       const bad = await fileProblem(f, have)
       if (bad) {
-        setError(bad)
+        setError(t(bad))
         continue
       }
       if (f.type.startsWith('video/')) have = true
@@ -51,9 +52,9 @@ export function Composer({ circle, circleName, me, start = '', photos = [], game
   async function post() {
     if (busy || (!text.trim() && files.length === 0)) return
     setError('')
-    setBusy(files.length ? 'Uploading…' : 'Posting…')
+    setBusy(files.length ? t('Uploading…') : t('Posting…'))
     try {
-      const r = await createPost({ circle, body: text, audience, files, me, extras: attached.extras, tagged: attached.tagged, check })
+      const r = await createPost({ circle, body: text, audience, files, me, extras: attached.extras, tagged: attached.tagged, check, onVideo: (share) => setBusy(share < 1 ? t('Getting the video ready… {n}%', { n: num(Math.round(share * 100)) }) : t('Uploading…')) })
       setResult(r)
       onPosted()
     } catch (e) {
@@ -111,13 +112,13 @@ export function Composer({ circle, circleName, me, start = '', photos = [], game
           </ul>
         )}
         <div className="flex items-center justify-between gap-2">
-          <input ref={pick} type="file" accept="image/*,video/mp4,video/webm" multiple hidden onChange={(e) => void add(e.target.files)} />
+          <input ref={pick} type="file" accept={pickTypes()} multiple hidden onChange={(e) => void add(e.target.files)} />
           <Button kind="secondary" className="h-11! px-3! text-sm!" onClick={() => pick.current?.click()} disabled={files.length >= MAX_FILES}>
             <ImagePlus size={18} aria-hidden /> {t('Photo or video')}
           </Button>
           <span className="text-xs text-ink-700">{text.length}/2000</span>
         </div>
-        <p className="text-xs leading-5 text-ink-700">{t('Videos: one per post, up to 30 seconds and 10 MB. Add #hashtags in your words.')}</p>
+        <p className="text-xs leading-5 text-ink-700">{t('Videos: one per post, up to 30 seconds. Add #hashtags in your words.')}</p>
 
         {ready && files.length > 0 && (
           <div className="flex gap-1.5 overflow-x-auto" role="radiogroup" aria-label={t('Filter')}>

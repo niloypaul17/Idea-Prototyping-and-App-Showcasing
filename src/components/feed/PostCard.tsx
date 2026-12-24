@@ -14,6 +14,7 @@ import { ReactionBar, ReactionBurst } from './ReactionBar'
 import { ReactionFace } from './ReactionFace'
 import { filterCss } from '../../lib/extras'
 import { num, t } from '../../lib/i18n'
+import { FullMedia } from './FullMedia'
 
 export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me: string; onGone: (id: string) => void; open?: boolean }) {
   const [row, setRow] = useState(post)
@@ -21,6 +22,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
   const [picker, setPicker] = useState<'' | 'open' | 'held'>('') // the reactions; held: a finger is still down on Like
   const [pop, setPop] = useState<ReactionKind | null>(null)
   const [comments, setComments] = useState(open)
+  const [full, setFull] = useState(-1) // which photo or video is open over the whole screen
   const [menu, setMenu] = useState(false)
   const [error, setError] = useState('')
   const [rechecking, setRechecking] = useState(false)
@@ -171,15 +173,24 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
 
       <PostExtras post={row.id} extras={row.extras} social={row.social} me={me} />
 
+      {full >= 0 && <FullMedia media={row.media} start={full} filter={filterCss(row.extras?.filter)} onClose={() => setFull(-1)} />}
       {row.media.length > 0 && (
         <div className={`mt-2.5 grid gap-1.5 overflow-hidden rounded-[14px] ${row.media.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
-          {row.media.map((m) =>
+          {row.media.map((m, i) =>
             !urls[m.path] ? (
               <div key={m.path} className="skeleton aspect-[4/3] w-full" aria-hidden />
             ) : m.kind === 'video' ? (
-              <video key={m.path} src={urls[m.path]} controls playsInline preload="metadata" className="max-h-[420px] w-full rounded-[10px] bg-black object-contain" aria-label={t('Video in the post')} style={{ filter: filterCss(row.extras?.filter) }} />
+              <div key={m.path} className="relative">
+                {/* #t: an iPhone shows no picture before you press play unless a moment is named */}
+                <video src={`${urls[m.path]}#t=0.001`} controls playsInline preload="metadata" className="max-h-[420px] w-full rounded-[10px] bg-black object-contain" aria-label={t('Video in the post')} style={{ filter: filterCss(row.extras?.filter) }} />
+                {m.hd && (
+                  <button type="button" aria-label={t('Watch in full quality')} onClick={(e) => (e.currentTarget.parentElement?.querySelector('video')?.pause(), setFull(i))} className="absolute right-2 top-2 grid size-11 place-items-center rounded-[12px] bg-black/60 text-sm font-semibold text-white">HD</button>
+                )}
+              </div>
             ) : (
-              <img key={m.path} src={urls[m.path]} alt={t('Photo in the post')} loading="lazy" className="max-h-[420px] w-full rounded-[10px] object-cover" style={{ filter: filterCss(row.extras?.filter) }} />
+              <button key={m.path} type="button" aria-label={t('Open the photo')} onClick={() => setFull(i)} className="block w-full">
+                <img src={urls[m.path]} alt={t('Photo in the post')} loading="lazy" className="max-h-[420px] w-full rounded-[10px] object-cover" style={{ filter: filterCss(row.extras?.filter) }} />
+              </button>
             ),
           )}
         </div>

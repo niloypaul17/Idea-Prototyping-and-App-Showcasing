@@ -78,7 +78,7 @@ try {
     await img.decode()
     return [img.naturalWidth, img.naturalHeight]
   }, await page.locator('header img').first().getAttribute('src'))
-  ok(size[0] === size[1] && size[0] <= 256, `square and at most 256 px (${size.join('x')}), shown in the top bar`)
+  ok(size[0] === size[1] && size[0] <= 640, `square and at most 640 px (${size.join('x')}), shown in the top bar`)
 
   await page.getByRole('button', { name: 'Remove' }).click()
   await page.getByRole('button', { name: 'Add photo' }).waitFor({ timeout: 20000 })

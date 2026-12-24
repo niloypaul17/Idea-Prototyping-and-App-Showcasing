@@ -4,7 +4,8 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNod
 import { createPortal } from 'react-dom'
 import { Clapperboard, Eye, Plus, Trash2, X } from 'lucide-react'
 import { useSession } from '../../hooks/useSession'
-import { removePost, signedUrls, videoSeconds } from '../../lib/feed'
+import { mediaPaths, removePost, signedUrls, videoSeconds, type FeedMedia } from '../../lib/feed'
+import { best, hdrScreen, pickTypes } from '../../lib/media'
 import type { Extras, Social } from '../../lib/extras'
 import { timeAgo } from '../../lib/format'
 import { errorText, supabase } from '../../lib/supabase'
@@ -15,15 +16,14 @@ import { t } from '../../lib/i18n'
 
 const StoryEditor = lazy(() => import('./StoryEditor').then((m) => ({ default: m.StoryEditor })))
 
-type Story = { id: string; author_id: string; author_name: string; author_avatar: string | null; media: { path: string; kind: 'photo' | 'video' }[]; body: string; created_at: string; expires_at: string; status: string; seen: boolean; extras?: Extras; social?: Social }
+type Story = { id: string; author_id: string; author_name: string; author_avatar: string | null; media: FeedMedia[]; body: string; created_at: string; expires_at: string; status: string; seen: boolean; extras?: Extras; social?: Social }
 type Viewer = { user_id: string; full_name: string; avatar: string | null }
 const PHOTO_MS = 6000
 
 /** why a picked file cannot be a story, or null */
 async function storyProblem(f: File) {
   if (f.type.startsWith('image/')) return null
-  if (!['video/mp4', 'video/webm'].includes(f.type)) return 'Use a photo, or an MP4 or WebM video.'
-  if (f.size > 10 * 1024 * 1024) return 'The video is over 10 MB. Trim it or record it at a lower quality.'
+  if (!f.type.startsWith('video/')) return 'Use a photo or a video.'
   if ((await videoSeconds(f)) > 16) return 'Story videos are up to 15 seconds.'
   return null
 }
@@ -39,7 +39,7 @@ export function AddStory({ className, label, children, onDone }: { className: st
     const good: File[] = []
     for (const f of Array.from(list ?? []).slice(0, 10)) {
       const bad = await storyProblem(f)
-      if (bad) setError(bad)
+      if (bad) setError(t(bad))
       else good.push(f)
     }
     if (pick.current) pick.current.value = ''
@@ -47,7 +47,7 @@ export function AddStory({ className, label, children, onDone }: { className: st
   }
   return (
     <>
-      <input ref={pick} type="file" accept="image/*,video/mp4,video/webm" multiple hidden onChange={(e) => void choose(e.target.files)} />
+      <input ref={pick} type="file" accept={pickTypes()} multiple hidden onChange={(e) => void choose(e.target.files)} />
       <button type="button" aria-label={label} className={className} disabled={!circle} onClick={() => pick.current?.click()}>
         {children}
       </button>
@@ -78,7 +78,7 @@ export function Stories({ round = 0 }: { round?: number }) {
   useEffect(() => {
     // remove the files of my expired stories, then load the live ones
     void supabase.rpc('cleanup_my_expired_stories').then(({ data }) => {
-      const paths = ((data ?? []) as { path: string }[]).map((m) => m.path)
+      const paths = mediaPaths((data ?? []) as FeedMedia[])
       if (paths.length) void supabase.storage.from('feed-media').remove(paths)
     })
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -140,6 +140,7 @@ export function Stories({ round = 0 }: { round?: number }) {
 function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClose: () => void }) {
   const [i, setI] = useState(0)
   const [url, setUrl] = useState('')
+  const [copy, setCopy] = useState('') // shown when this browser cannot open the original
   const [viewers, setViewers] = useState<Viewer[] | null>(null)
   const [gone, setGone] = useState<Set<string>>(new Set())
   const live = stories.filter((s) => !gone.has(s.id))
@@ -154,7 +155,11 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
     setViewers(null)
     const m = s.media[0]
     if (!m) return
-    void signedUrls([m.path]).then((u) => setUrl(u[m.path] ?? ''))
+    const first = hdrScreen() ? best(m) : m.path
+    void signedUrls([m.path, first]).then((u) => {
+      setCopy(u[m.path] ?? '')
+      setUrl(u[first] ?? u[m.path] ?? '')
+    })
     if (!mine) void supabase.rpc('record_story_view', { p_id: s.id }).then()
     else void supabase.rpc('story_viewers', { p_id: s.id }).then(({ data }) => setViewers((data ?? []) as Viewer[]))
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -193,7 +198,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
       </div>
       <div className="relative min-h-0 flex-1">
         {url ? (
-          <StoryStage url={url} video={s.media[0]?.kind === 'video'} extras={s.extras} tagged={s.social?.mentions} onVideoEnd={next} />
+          <StoryStage url={url} video={s.media[0]?.kind === 'video'} extras={s.extras} tagged={s.social?.mentions} onVideoEnd={next} onBroken={() => url !== copy && setUrl(copy)} />
         ) : (
           <div className="grid size-full place-items-center text-sm text-white/80">{s.status === 'pending' && mine ? t('Haatmilao AI is checking your story…') : t('Loading…')}</div>
         )}

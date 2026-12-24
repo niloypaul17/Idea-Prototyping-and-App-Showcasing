@@ -5,11 +5,12 @@ import { createPortal } from 'react-dom'
 import { Camera, Minus, Plus, Sticker, Trash2, Type, Wand2, X } from 'lucide-react'
 import { AUDIENCES, createPost, extrasReady, scan, type Audience } from '../../lib/feed'
 import { FILTERS, STICKERS, TEXT_COLOURS, clampOverlay, type Overlay } from '../../lib/extras'
+import { pickTypes } from '../../lib/media'
 import { errorText } from '../../lib/supabase'
 import { Button } from '../ui'
 import { Attach, type Attached } from './Attach'
 import { STICKER_ART, StoryStage } from './StoryStage'
-import { t as tr } from '../../lib/i18n'
+import { num, t as tr } from '../../lib/i18n'
 
 type Item = Attached & { file: File; url: string; caption: string }
 const item = (file: File): Item => ({ file, url: URL.createObjectURL(file), caption: '', extras: { overlays: [] }, tagged: [] })
@@ -67,7 +68,7 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
   async function more(list: FileList | null) {
     for (const f of Array.from(list ?? [])) {
       const bad = await problem(f)
-      if (bad) setNote(bad)
+      if (bad) setNote(tr(bad))
       else setItems((l) => [...l, item(f)].slice(0, 10))
     }
   }
@@ -83,7 +84,7 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
       while (left.length) {
         const i = left[0]
         const words = (i.extras.overlays ?? []).filter((o) => o.t !== 'text' || o.v?.trim())
-        const r = await createPost({ circle, body: ready ? '' : i.caption, audience, files: [i.file], me, story: true, extras: { ...i.extras, overlays: words.length ? words : undefined }, tagged: i.tagged })
+        const r = await createPost({ circle, body: ready ? '' : i.caption, audience, files: [i.file], me, story: true, extras: { ...i.extras, overlays: words.length ? words : undefined }, tagged: i.tagged, onVideo: (share) => setNote(share < 1 ? tr('Getting the video ready… {n}%', { n: num(Math.round(share * 100)) }) : '') })
         if (r.status === 'pending') (pending++, void scan(r.id))
         if (r.status === 'rejected') rejected = r.reason
         left.shift()
@@ -111,7 +112,7 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
       <div className="flex items-center justify-between gap-2">
         <button type="button" onClick={onClose} aria-label={tr('Close without sharing')} className={small}><X size={20} aria-hidden /></button>
         <p className="text-sm font-semibold">{done ? tr('Story') : tr('New story{v1}', { v1: items.length > 1 ? tr(' ({v1} of {length})', { v1: at + 1, length: items.length }) : '' })}</p>
-        <input ref={camera} type="file" accept="image/*,video/mp4,video/webm" capture="environment" hidden onChange={(e) => void more(e.target.files)} />
+        <input ref={camera} type="file" accept={pickTypes()} capture="environment" hidden onChange={(e) => void more(e.target.files)} />
         <button type="button" onClick={() => camera.current?.click()} aria-label={tr('Take another with the camera')} className={small}><Camera size={20} aria-hidden /></button>
       </div>
 

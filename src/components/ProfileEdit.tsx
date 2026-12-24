@@ -17,12 +17,12 @@ async function coverData(file: File): Promise<string> {
   const bmp = await createImageBitmap(file)
   const w = Math.min(bmp.width, bmp.height * 3)
   const canvas = document.createElement('canvas')
-  canvas.width = 1200
-  canvas.height = 400
-  canvas.getContext('2d')!.drawImage(bmp, (bmp.width - w) / 2, (bmp.height - w / 3) / 2, w, w / 3, 0, 0, 1200, 400)
+  canvas.width = 1500
+  canvas.height = 500
+  canvas.getContext('2d')!.drawImage(bmp, (bmp.width - w) / 2, (bmp.height - w / 3) / 2, w, w / 3, 0, 0, 1500, 500)
   bmp.close()
   const blob = await new Promise<Blob>((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error('Could not read the photo'))), 'image/jpeg', 0.9))
-  const small = await imageCompression(new File([blob], 'cover.jpg', { type: 'image/jpeg' }), { maxSizeMB: 0.25, maxWidthOrHeight: 1200, fileType: 'image/jpeg', useWebWorker: false })
+  const small = await imageCompression(new File([blob], 'cover.jpg', { type: 'image/jpeg' }), { maxSizeMB: 0.28, maxWidthOrHeight: 1500, fileType: 'image/jpeg', useWebWorker: false })
   const url = await imageCompression.getDataUrlFromFile(small)
   return url.slice(url.indexOf(',') + 1)
 }

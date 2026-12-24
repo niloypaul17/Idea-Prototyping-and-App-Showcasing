@@ -6,8 +6,8 @@ import { supabase } from './supabase'
 /** Shrink to ~150 KB (saves mobile data and our free storage), upload, return the stored path. */
 export async function uploadRelayPhoto(postId: string, file: File): Promise<string> {
   const small = await imageCompression(file, {
-    maxSizeMB: 0.15,
-    maxWidthOrHeight: 1024,
+    maxSizeMB: 0.6,
+    maxWidthOrHeight: 1920,
     useWebWorker: false, // the worker mode would load code from a CDN, which our CSP blocks
   })
   const path = `${postId}/${crypto.randomUUID()}.jpg`

@@ -7,6 +7,7 @@
 // Applying for a job is one tap with the CV saved in Settings (it is copied to this ad's folder).
 // To-let ads show their photos; the poster adds or removes them, marks the ad done or deletes it
 // (photos and CVs are then deleted from storage: src/lib/listingPhotos.ts).
+import { openTab } from '../lib/openTab'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { CalendarClock, Check, FileText, ImagePlus, MapPin, Phone, Trash2, Upload, X } from 'lucide-react'
@@ -423,9 +424,14 @@ function PosterPanel({
 
   async function openCv(a: Applicant) {
     if (!a.cv_path) return
-    const { data, error } = await supabase.storage.from('cvs').createSignedUrl(a.cv_path, 120)
-    if (error || !data) return setError(errorText(error))
-    window.open(data.signedUrl, '_blank', 'noopener')
+    const path = a.cv_path
+    let failed: unknown
+    await openTab(async () => {
+      const { data, error } = await supabase.storage.from('cvs').createSignedUrl(path, 120)
+      failed = error
+      return data?.signedUrl
+    })
+    if (failed) return setError(errorText(failed))
     if (a.status === 'sent') await setStatus(a, 'seen')
   }
 

@@ -19,8 +19,8 @@ export async function addPhotos(l: Listing, files: File[]): Promise<string[]> {
   try {
     for (const [n, file] of take.entries()) {
       const small = await imageCompression(file, {
-        maxSizeMB: 0.4,
-        maxWidthOrHeight: 1600,
+        maxSizeMB: 1,
+        maxWidthOrHeight: 2048,
         fileType: 'image/jpeg',
         useWebWorker: false,
       })

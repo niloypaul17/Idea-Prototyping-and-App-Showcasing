@@ -530,10 +530,10 @@ function Chat({
     setSending(true)
     setError('')
     try {
-      // Shrink to ~200 KB before upload: saves the user's mobile data and our free storage.
+      // Shrink to ~600 KB before upload: saves the user's mobile data and our free storage.
       const small = await imageCompression(file, {
-        maxSizeMB: 0.2,
-        maxWidthOrHeight: 1280,
+        maxSizeMB: 0.6,
+        maxWidthOrHeight: 1920,
         // on the page itself: the library's worker mode downloads its code from a public CDN at run time,
         // which our Content-Security-Policy blocks (and we don't load outside code). Photos are small anyway.
         useWebWorker: false,
