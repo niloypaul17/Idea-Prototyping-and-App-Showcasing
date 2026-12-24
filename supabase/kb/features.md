@@ -43,7 +43,7 @@ Jobs (/opportunities; the Jobs button in the bottom bar and sidebar): jobs and i
 History (/history; Profile -> More -> History, or the laptop sidebar): one timeline of what you asked, helped with, offered, relay legs you carried and applications you sent, with filters.
 
 ## download-my-data: Download my data
-In Settings tap "Download my data as a PDF" and confirm that it is you. The PDF has your profile, requests, posts, comments and room chat messages, and it is made on your own phone or computer. Locked event and private chats are not in it.
+In Settings tap "Download my data as a PDF" and confirm that it is you. The PDF has your profile, requests, posts, comments, shared trips and the chat messages you wrote yourself. Event and private chats are opened on your own phone or computer to make it, so use the device you chat on. What other people wrote, photos and files are not in it.
 
 ## deleting-your-account: Deleting your account
 Deleting your account: Settings -> "Danger zone" at the very bottom -> "Delete my account...", type DELETE. It is permanent. It is refused while a help or relay you are part of is in progress. If the admins deactivate an account, the person sees why and can write to the admins from that screen.

@@ -1,7 +1,7 @@
 -- Test of the Address Vault and Trust Levels (migration 20261215090000_address_vault.sql).
 -- One transaction that is ROLLED BACK: nothing is kept. Visibility checks run as the normal
 -- signed-in role ("authenticated"), because the database owner skips row level security.
--- Run: npx supabase db query --remote --yes -f tests/sql/address_vault.test.sql (no ERROR = all passed)
+-- Run: npm run test:sql (no ERROR = all passed)
 begin;
 
 do $$

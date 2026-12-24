@@ -1,6 +1,6 @@
 -- Test of pinned messages and the chat look (migration 20261213090000_tour_chat_look.sql).
 -- One transaction, ROLLED BACK: nothing is kept.
--- Run: npx supabase db query --remote --yes -f tests/sql/tour_chat_look.test.sql  (no ERROR = pass)
+-- Run: npm run test:sql  (no ERROR = pass)
 begin;
 
 do $$

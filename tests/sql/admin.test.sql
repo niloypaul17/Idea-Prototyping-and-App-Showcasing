@@ -2,7 +2,7 @@
 -- Setup runs as the database owner; checks run as the normal signed-in role ("authenticated").
 -- A main admin is recognised by the email in their sign-in token, so the test sets that claim.
 -- One transaction, ROLLED BACK: nothing is kept.
--- Run: npx supabase db query --remote --yes -f tests/sql/admin.test.sql (no output = all passed)
+-- Run: npm run test:sql (no output = all passed)
 begin;
 
 do $$

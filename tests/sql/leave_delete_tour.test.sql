@@ -1,5 +1,5 @@
 -- Test of leave_tour / delete_tour (migration 20261231090000_leave_delete_tour.sql). ROLLED BACK.
--- Run: npx supabase db query --linked --yes -f tests/sql/leave_delete_tour.test.sql  (no ERROR = pass)
+-- Run: npm run test:sql  (no ERROR = pass)
 begin;
 do $$
 declare

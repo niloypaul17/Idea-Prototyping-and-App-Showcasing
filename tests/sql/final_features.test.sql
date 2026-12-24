@@ -1,7 +1,7 @@
 -- Test of the 11 Dec migrations: private profile rules (18+, Bangladeshi mobile, city, terms),
 -- the sign-up copy in handle_new_user, appeals, tour chat roles, mentions, checkpoints and indexes.
 -- One transaction, ROLLED BACK: nothing is kept.
--- Run: npx supabase db query --remote --yes -f tests/sql/final_features.test.sql  (no ERROR = pass)
+-- Run: npm run test:sql  (no ERROR = pass)
 begin;
 
 do $$

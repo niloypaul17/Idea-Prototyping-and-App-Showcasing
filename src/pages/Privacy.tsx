@@ -67,6 +67,7 @@ export default function Privacy() {
       <Part title={t('How long and how to delete')}>
         <li>{t('Data is kept while your account exists. Delete it any time in Settings, Delete my account: your profile, private details, posts, chats, photos, files and CVs are removed.')}</li>
         <li>{t('Deleting a listing deletes its photos and the chats about it. Deleting a tour or its chat deletes its files.')}</li>
+        <li>{t('Photos of a relay are deleted 30 days after they were taken, once the relay is over and no theft report about it is open. Files of a game that was not accepted are deleted after 30 days, and files no game uses any more after 2 days.')}</li>
         <li>{t('People you helped keep their own history, without your name.')}</li>
       </Part>
 

@@ -1,7 +1,7 @@
 // Report and block: the words the app shows, kept in one place.
 // The values match the database (migration 20261206100000_moderation.sql), which checks them again.
 
-export type ReportKind = 'post' | 'message' | 'listing' | 'tour' | 'place_question' | 'user' | 'feed_post' | 'feed_comment'
+export type ReportKind = 'post' | 'message' | 'listing' | 'tour' | 'place_question' | 'user' | 'feed_post' | 'feed_comment' | 'hub_comment'
 export type ReportReason = 'spam' | 'scam' | 'harassment' | 'unsafe' | 'banned_item' | 'other'
 
 export const REPORT_REASONS: { value: ReportReason; label: string }[] = [
@@ -29,6 +29,7 @@ const KIND_LABELS: Record<ReportKind, string> = {
   user: 'person',
   feed_post: 'post',
   feed_comment: 'comment',
+  hub_comment: 'comment',
 }
 
 export function kindLabel(kind: ReportKind): string {

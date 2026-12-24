@@ -1,5 +1,5 @@
 -- Test of Events (migration 20270102090000_events.sql). ROLLED BACK.
--- Run: npx supabase db query --linked --yes -f tests/sql/events.test.sql  (no ERROR = pass)
+-- Run: npm run test:sql  (no ERROR = pass)
 begin;
 do $$
 declare

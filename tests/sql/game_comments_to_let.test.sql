@@ -1,5 +1,5 @@
 -- Test of game comments and the to-let chat + call button (migrations 20261227090000 and 20261227091000). ROLLED BACK.
--- Run: npx supabase db query --remote --yes -f tests/sql/game_comments_to_let.test.sql (no ERROR = pass)
+-- Run: npm run test:sql (no ERROR = pass)
 begin;
 do $$
 declare

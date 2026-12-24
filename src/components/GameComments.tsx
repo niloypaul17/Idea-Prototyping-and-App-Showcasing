@@ -7,6 +7,7 @@ import { Star, Trash2 } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { timeAgo } from '../lib/format'
 import { t } from '../lib/i18n'
+import { ReportButton } from './ReportSheet'
 import { Spinner } from './ui'
 
 type Comment = { id: string; user_id: string; body: string; created_at: string }
@@ -130,6 +131,7 @@ export function GameComments({ gameId, live, isOwner, me, mineStars, onRate, rat
                 )}
               </div>
               <p className="mt-1 whitespace-pre-line break-words text-base leading-6">{c.body}</p>
+              <ReportButton kind="hub_comment" target={c.id} targetUser={c.user_id} targetName={names[c.user_id]} look="line" className="opacity-80" />
             </li>
           ))}
         </ul>

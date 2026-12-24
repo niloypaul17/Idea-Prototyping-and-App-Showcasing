@@ -1,5 +1,5 @@
 -- Test of the community games hub (migrations 20261220090000_game_hub.sql and 20270105090000_game_drafts.sql). ROLLED BACK.
--- Run: npx supabase db query --remote --yes -f tests/sql/game_hub.test.sql (no ERROR = pass)
+-- Run: npm run test:sql (no ERROR = pass)
 begin;
 do $$
 declare

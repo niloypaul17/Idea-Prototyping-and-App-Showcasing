@@ -1,7 +1,7 @@
 -- Test of the minigames rules (migration 20261208090000_games.sql).
 -- Everything runs in one transaction that is ROLLED BACK at the end: nothing is kept.
 -- It plays made-up days in Oct 2025 (before the app existed), so real days are not touched.
--- Run: npx supabase db query --remote --yes -f tests/sql/games.test.sql   (no ERROR = all passed)
+-- Run: npm run test:sql   (no ERROR = all passed)
 begin;
 
 do $$

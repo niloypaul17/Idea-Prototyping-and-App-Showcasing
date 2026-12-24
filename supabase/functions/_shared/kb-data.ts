@@ -151,8 +151,8 @@ export const KB_CHUNKS = [
     "id": "download-my-data",
     "source": "features.md",
     "title": "Download my data",
-    "body": "In Settings tap \"Download my data as a PDF\" and confirm that it is you. The PDF has your profile, requests, posts, comments and room chat messages, and it is made on your own phone or computer. Locked event and private chats are not in it.",
-    "hash": "094319ea5bb4bb22"
+    "body": "In Settings tap \"Download my data as a PDF\" and confirm that it is you. The PDF has your profile, requests, posts, comments, shared trips and the chat messages you wrote yourself. Event and private chats are opened on your own phone or computer to make it, so use the device you chat on. What other people wrote, photos and files are not in it.",
+    "hash": "1beb35516bc73fee"
   },
   {
     "id": "deleting-your-account",
@@ -368,8 +368,8 @@ export const KB_CHUNKS = [
     "id": "report-block",
     "source": "safety.md",
     "title": "Report or block someone",
-    "body": "Open the three-dot menu or the Report button on a post, chat or person to send a report to the community admins and the main admins. Blocking someone hides you from each other. Admins can hide content and deactivate accounts; people can write to the admins from the deactivated screen.",
-    "hash": "ac14d258aa9f08ed"
+    "body": "Open the three-dot menu or the Report button on a post, comment, chat or person to send a report to the community admins and the main admins. Blocking someone hides you from each other. Admins can hide content and deactivate accounts; people can write to the admins from the deactivated screen.",
+    "hash": "e828e063daaecd1b"
   },
   {
     "id": "fake-jobs",

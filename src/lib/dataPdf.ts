@@ -9,38 +9,38 @@ const H = 1684
 const MARGIN = 90
 const FONT = '"Inter Tight Variable", system-ui, "Noto Sans Bengali", sans-serif'
 
-function pages(lines: PdfLine[]): HTMLCanvasElement[] {
-  const out: HTMLCanvasElement[] = []
-  let c: HTMLCanvasElement, g: CanvasRenderingContext2D, y = 0
+/** Draws the pages one after another on the same canvas and hands each one over (`done`) before starting the next,
+ *  so a long chat history does not fill a phone's memory. */
+async function pages(lines: PdfLine[], done: (c: HTMLCanvasElement) => Promise<void>) {
+  const c = document.createElement('canvas')
+  const g = c.getContext('2d')!
+  let y = 0
   const fresh = () => {
-    c = document.createElement('canvas')
-    c.width = W
+    c.width = W // setting the size also wipes the canvas
     c.height = H
-    g = c.getContext('2d')!
     g.fillStyle = '#fff'
     g.fillRect(0, 0, W, H)
     g.fillStyle = '#08090b'
     g.textBaseline = 'top'
     y = MARGIN
-    out.push(c)
   }
   fresh()
   for (const l of lines) {
     const size = l.style === 'title' ? 44 : l.style === 'head' ? 30 : 22
     const lead = Math.round(size * 1.45)
-    g!.font = `${l.style === 'body' || !l.style ? 400 : 700} ${size}px ${FONT}`
+    g.font = `${l.style === 'body' || !l.style ? 400 : 700} ${size}px ${FONT}`
     // break the line into rows that fit the page width (by words; a long word is cut)
     const rows: string[] = []
     for (const para of l.text.split('\n')) {
       let row = ''
       for (const word of para.split(/(\s+)/)) {
-        if (g!.measureText(row + word).width > W - 2 * MARGIN && row) {
+        if (g.measureText(row + word).width > W - 2 * MARGIN && row) {
           rows.push(row.trimEnd())
           row = word.trimStart()
         } else row += word
-        while (g!.measureText(row).width > W - 2 * MARGIN) {
+        while (g.measureText(row).width > W - 2 * MARGIN) {
           let n = row.length
-          while (n > 1 && g!.measureText(row.slice(0, n)).width > W - 2 * MARGIN) n--
+          while (n > 1 && g.measureText(row.slice(0, n)).width > W - 2 * MARGIN) n--
           rows.push(row.slice(0, n))
           row = row.slice(n)
         }
@@ -50,14 +50,15 @@ function pages(lines: PdfLine[]): HTMLCanvasElement[] {
     if (l.style === 'head') y += lead / 2
     for (const r of rows) {
       if (y + lead > H - MARGIN) {
+        await done(c)
         fresh()
-        g!.font = `${l.style === 'body' || !l.style ? 400 : 700} ${size}px ${FONT}`
+        g.font = `${l.style === 'body' || !l.style ? 400 : 700} ${size}px ${FONT}`
       }
-      g!.fillText(r, MARGIN, y)
+      g.fillText(r, MARGIN, y)
       y += lead
     }
   }
-  return out
+  await done(c)
 }
 
 const bytes = (s: string) => Uint8Array.from(s, (ch) => ch.charCodeAt(0) & 255)
@@ -66,10 +67,10 @@ const bytes = (s: string) => Uint8Array.from(s, (ch) => ch.charCodeAt(0) & 255)
 export async function makePdf(lines: PdfLine[]): Promise<Blob> {
   await document.fonts?.ready
   const jpgs: Uint8Array[] = []
-  for (const c of pages(lines)) {
+  await pages(lines, async (c) => {
     const blob: Blob = await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('No picture'))), 'image/jpeg', 0.7))
     jpgs.push(new Uint8Array(await blob.arrayBuffer()))
-  }
+  })
   const parts: Uint8Array[] = []
   const offsets: number[] = []
   let len = 0

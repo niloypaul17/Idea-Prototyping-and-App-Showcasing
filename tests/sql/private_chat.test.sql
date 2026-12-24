@@ -1,5 +1,5 @@
 -- Test of private chats and the recovery code (migration 20270103090000_private_chat.sql). ROLLED BACK.
--- Run: npx supabase db query --linked --yes -f tests/sql/private_chat.test.sql  (no ERROR = pass)
+-- Run: npm run test:sql  (no ERROR = pass)
 begin;
 do $$
 declare

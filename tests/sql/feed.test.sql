@@ -1,6 +1,6 @@
 -- Test of the community feed (migration 20261228090000): who may see what, pending/published, comments, reactions,
 -- reports hiding a post, the media rules. ROLLED BACK.
--- Run: npx supabase db query --remote --yes -f tests/sql/feed.test.sql (no ERROR = pass)
+-- Run: npm run test:sql (no ERROR = pass)
 begin;
 do $$
 declare

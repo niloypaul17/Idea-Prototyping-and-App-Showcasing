@@ -1,6 +1,6 @@
 -- Test of the emailed code for Google sign-ups (migration 20261213100000_email_code.sql).
 -- One transaction, ROLLED BACK: nothing is kept.
--- Run: npx supabase db query --remote --yes -f tests/sql/email_code.test.sql  (no ERROR = pass)
+-- Run: npm run test:sql  (no ERROR = pass)
 begin;
 
 do $$

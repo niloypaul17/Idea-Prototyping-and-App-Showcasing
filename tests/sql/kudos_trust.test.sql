@@ -1,5 +1,5 @@
 -- Test of Shabash and the no-credits rules (migration 20261217090000_kudos_trust.sql).
--- ROLLED BACK. Run: npx supabase db query --remote --yes -f tests/sql/kudos_trust.test.sql (no ERROR = pass)
+-- ROLLED BACK. Run: npm run test:sql (no ERROR = pass)
 begin;
 
 do $$

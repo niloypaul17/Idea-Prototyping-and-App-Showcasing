@@ -1,7 +1,7 @@
 -- Test of migrations 20261212091000_google_later_age13.sql and 20261212092000_city_optional.sql: a Google account starts with only the terms
 -- accepted (details come later), and the minimum age is 13.
 -- One transaction, ROLLED BACK: nothing is kept.
--- Run: npx supabase db query --remote --yes -f tests/sql/google_later.test.sql  (no ERROR = pass)
+-- Run: npm run test:sql  (no ERROR = pass)
 begin;
 
 do $$

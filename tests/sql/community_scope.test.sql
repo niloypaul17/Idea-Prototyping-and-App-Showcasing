@@ -1,5 +1,5 @@
 -- Test of community scope (migration 20261222090000_community_scope.sql). ROLLED BACK.
--- Run: npx supabase db query --remote --yes -f tests/sql/community_scope.test.sql (no ERROR = pass)
+-- Run: npm run test:sql (no ERROR = pass)
 begin;
 do $$
 declare

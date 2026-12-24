@@ -28,7 +28,7 @@ Anyone in a relay can tap "Something is wrong with this relay" to freeze it. The
 Shabash points are earned by helping, and nothing is ever spent or held, so asking for help is always free. After a help is done, the person who got it can send a thank-you card with a sticker (Thank you, Lifesaver, Speedy, So kind, Big brain, Teamwork) and a short note, once per help. Cards show on the helper's Shabash points page and count on the weekly board of the community.
 
 ## report-block: Report or block someone
-Open the three-dot menu or the Report button on a post, chat or person to send a report to the community admins and the main admins. Blocking someone hides you from each other. Admins can hide content and deactivate accounts; people can write to the admins from the deactivated screen.
+Open the three-dot menu or the Report button on a post, comment, chat or person to send a report to the community admins and the main admins. Blocking someone hides you from each other. Admins can hide content and deactivate accounts; people can write to the admins from the deactivated screen.
 
 ## fake-jobs: Spot a fake job
 Jobs in Haatmilao are free to apply for. Be careful when a post asks for money first (a fee for training, a uniform or a "guarantee"), promises a lot for easy work, has no real address or company, or wants your NID, bank or bKash PIN. Never pay to get a job and never share a PIN or a code. Meet in an office or another public place, tell someone where you are going, and report the post in the app.

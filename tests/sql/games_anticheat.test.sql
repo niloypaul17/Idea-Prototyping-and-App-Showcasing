@@ -3,7 +3,7 @@
 --   game_watch_list() shows main admins people with 5+ days in a row of full marks in every scored play
 --   (3+ plays a day), and shows nothing to anyone else.
 -- One transaction, ROLLED BACK at the end. Made-up days in Sep 2025, before the app existed.
--- Run: npx supabase db query --remote --yes -f tests/sql/games_anticheat.test.sql   (no ERROR = pass)
+-- Run: npm run test:sql   (no ERROR = pass)
 begin;
 
 do $$

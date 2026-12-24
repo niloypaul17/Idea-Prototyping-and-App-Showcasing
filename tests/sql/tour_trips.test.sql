@@ -1,5 +1,5 @@
 -- Test of recorded trips (migration 20270106090000_tour_trips.sql). ROLLED BACK.
--- Run: npx supabase db query --linked --yes -f tests/sql/tour_trips.test.sql  (no ERROR = pass)
+-- Run: npm run test:sql  (no ERROR = pass)
 begin;
 create temp table t_ids (k text primary key, id uuid);
 grant select, insert on t_ids to authenticated;

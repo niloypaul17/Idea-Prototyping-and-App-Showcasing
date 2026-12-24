@@ -1,13 +1,10 @@
-// OUT OF DATE (12 Dec 2026): written for the credit era. Relay now needs a declared item with a photo,
-// Trusted carriers (vouches) and a photo at every hand-over, and nothing is held or paid. The same flow is
-// tested in tests/sql/relay_safety.test.sql and tests/sql/kudos_trust.test.sql. Rewrite before using.
 // End-to-end test of the Relay Chain against the real Supabase project:
-// relay post with a drop-off -> planner (relay-plan Edge Function) finds a 2-hop chain
-// -> carriers say yes (credits held) -> 3 QR hand-overs -> each carrier paid -> done.
-// Uses three demo users; the one with the most credits sends, the other two carry.
+// relay post with a drop-off, an item and its photo -> the planner (relay-plan Edge Function) finds a 2-hop chain
+// -> both carriers say yes -> 3 QR hand-overs, each with a photo -> done.
+// Only Trusted people may carry, so the demo admin vouches for the two carriers and takes that back at the end.
 //
 // It creates two short one-off trips for the carriers (deleted at the end), so it works at any
-// time of day. Run: node scripts/e2e-relay.mjs
+// time of day (not in the last hour before midnight in Dhaka). Run: node scripts/e2e-relay.mjs
 import { loadEnv, demoUser, must } from './lib/env.mjs'
 
 const env = loadEnv()
@@ -24,23 +21,20 @@ const circleId = must(await mitu.client.rpc('join_circle', { p_code: 'AIUB26' })
 must(await rafi.client.rpc('join_circle', { p_code: 'AIUB26' }), 'join (Rafi)')
 must(await arif.client.rpc('join_circle', { p_code: 'AIUB26' }), 'join (Arif)')
 
-// a balance is private: each person reads their own through my_credits()
-const creditsOf = async (u) => must(await u.client.rpc('my_credits'), 'credits')
-// streak bonus credits paid during this run (helping on a streak day pays +1, see the streak migration)
-const startedAt = new Date().toISOString()
-const bonusOf = async (u) =>
-  must(
-    await u.client.from('credit_ledger').select('amount').in('kind', ['bonus_day', 'bonus_week']).gte('created_at', startedAt),
-    'bonus',
-  ).reduce((n, r) => n + r.amount, 0)
-// Credits only move between these three, so whoever has the most sends this time and the other
-// two carry. That keeps the test repeatable without topping anyone up.
-const people = [mitu, rafi, arif]
-for (const u of people) u.credits = await creditsOf(u)
-people.sort((a, b) => b.credits - a.credits)
-const [sender, c1, c2] = people
-if (sender.credits < 2) fail('the demo users have fewer than 2 credits in total')
+const admin = await demoUser(env, { email: 'admin.one@haatmilao.test', name: 'Admin One' })
+const [sender, c1, c2] = [arif, mitu, rafi]
+const vouch = async (level) => {
+  for (const u of [c1, c2]) must(await admin.client.rpc('vouch_user', { p_user: u.id, p_level: level }), `vouch ${u.name}`)
+}
 log('Signed in', `${sender.name} sends, ${c1.name} and ${c2.name} carry`)
+
+// the smallest picture there is; the clean-up function deletes it 30 days later
+const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
+const photo = async (who, post) => {
+  const path = `${post}/${crypto.randomUUID()}.png`
+  must(await who.client.storage.from('relay-photos').upload(path, PIXEL, { contentType: 'image/png' }), 'photo')
+  return path
+}
 
 // Kuril bus stop -> Banani (hand-over) -> Mohakhali
 const kuril = { lat: 23.8196, lng: 90.4209 }
@@ -76,6 +70,7 @@ log('Carriers have trips', `${c1.name} Kuril → Banani at +5 min, ${c2.name} Ba
 
 let postId
 try {
+  await vouch(2)
   // 1. relay post + drop-off
   postId = must(
     await sender.client.rpc('create_post', {
@@ -103,7 +98,11 @@ try {
     }),
     'drop-off',
   )
-  log('Relay posted', `Kuril bus stop → Mohakhali, 2 credits (post ${postId})`)
+  log('Relay posted', `Kuril bus stop → Mohakhali, post ${postId}`)
+
+  // the item and its photo: without them nobody can be asked to carry it
+  must(await sender.client.rpc('declare_relay_item', { p_post: postId, p_note: 'A charger in a small box', p_value: 500, p_photo: await photo(sender, postId) }), 'item')
+  log('Item described, with a photo')
 
   // 2. plan (preview), then confirm
   const call = async (confirm) => {
@@ -119,7 +118,7 @@ try {
   log('Planner found a chain', `${preview.plan.hops.length} hops: ${names}`)
   if (preview.plan.hops.length !== 2) fail('expected 2 hops')
   await call(true)
-  log('Carriers asked, credits held')
+  log('Carriers asked')
 
   // 3. carriers say yes
   const hops = must(await sender.client.from('relay_hops').select('*').eq('post_id', postId).order('hop_no'), 'hops')
@@ -133,7 +132,7 @@ try {
   // 4. hand-overs: sender -> carrier 1 -> carrier 2 -> sender
   const handover = async (giver, receiver, label) => {
     const code = must(await giver.client.rpc('relay_handover_code', { p_post: postId }), `code (${label})`)
-    must(await receiver.client.rpc('relay_handover_confirm', { p_post: postId, p_code: code }), `scan (${label})`)
+    must(await receiver.client.rpc('relay_handover_confirm', { p_post: postId, p_code: code, p_ok: true, p_photo: await photo(receiver, postId) }), `scan (${label})`)
     log(`QR hand-over ${label}`)
   }
   await handover(sender, carrierOf(1), `${sender.name} → ${carrierOf(1).name}`)
@@ -142,15 +141,12 @@ try {
 
   const post = must(await sender.client.from('posts').select('status').eq('id', postId).single(), 'post')
   if (post.status !== 'done') fail(`post is ${post.status}, expected done`)
-  const [s, a, b] = [await creditsOf(sender), await creditsOf(c1), await creditsOf(c2)]
-  const [bs, ba, bb] = [await bonusOf(sender), await bonusOf(c1), await bonusOf(c2)]
-  if (s !== sender.credits - 2 + bs || a !== c1.credits + 1 + ba || b !== c2.credits + 1 + bb)
-    fail(`credits wrong: before ${sender.credits}/${c1.credits}/${c2.credits}, after ${s}/${a}/${b}, streak bonus ${bs}/${ba}/${bb}`)
-  log('Delivered and paid', `${sender.name} −2, ${c1.name} +1, ${c2.name} +1`)
+  log('Delivered')
 } finally {
+  await vouch(0)
   for (const t of trips) await t.who.client.from('trips').delete().eq('id', t.id)
   // if the test stopped early, don't leave its post open in the demo circle
   if (postId) await sender.client.rpc('cancel_post', { p_post: postId })
-  console.log('  (test trips removed)')
+  console.log('  (test trips and vouches removed)')
 }
 console.log('\nRelay Chain works end to end.')

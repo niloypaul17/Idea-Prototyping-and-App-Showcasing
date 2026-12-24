@@ -16,7 +16,7 @@ import { areaName, currentPosition, searchPlace } from '../lib/geo'
 import { usePlaces } from '../lib/places'
 import { bookingLinks, reviewLinks, fetchHotels, rankHotels, tierOf, type Bounds, type Hotel, type Stay as StayDates } from '../lib/hotels'
 import type { Prices } from '../lib/hotelPrices'
-import { moneyLocale, t as tr } from '../lib/i18n'
+import { moneyLocale, num, t as tr } from '../lib/i18n'
 
 const StayMap = lazy(() => import('../components/stay/StayMap').then((m) => ({ default: m.StayMap })))
 
@@ -81,7 +81,7 @@ export default function Stay() {
     } catch (e) {
       setHotels([])
       setPlace(p)
-      setError((e as Error).message)
+      setError(tr((e as Error).message))
     }
     setRefreshing(false)
     setStep('map')
@@ -101,7 +101,7 @@ export default function Stay() {
 
   // phone: the whole screen. Wide window: a rounded panel beside the side bar, which stays visible
   return (
-    <div className="fixed inset-0 z-[1100] flex h-svh flex-col overflow-hidden bg-paper md:bottom-3 md:left-[224px] md:right-3 md:top-3 md:h-auto md:rounded-[20px] lg:left-[236px]">
+    <div className="fixed inset-0 z-[1100] flex h-svh flex-col overflow-hidden bg-paper md:bottom-3 md:left-[236px] md:right-3 md:top-3 md:h-auto md:rounded-[20px] lg:left-[256px]">
       {step === 'ask' && <Ask fromTour={fromTour} onGo={search} onPin={() => { setPlace({ name: 'your pin', lat: 23.8103, lng: 90.4125 }); setHotels([]); setDropping(true); setStep('map') }} onBack={() => navigate(-1)} />}
       {step === 'loading' && <Loading name={pending || place?.name || ''} />}
       {step === 'map' && place && (
@@ -130,8 +130,8 @@ export default function Stay() {
             ) : (
               <>
                 <div className="glass-strong min-w-0 flex-1 rounded-[14px] px-3 py-2">
-                  <p className="truncate text-sm font-semibold text-ink-950">{place.name}</p>
-                  <p className="text-xs text-ink-700">{dropping ? tr('Tap the map to drop your pin') : `${ranked.length} ${kind === 'all' ? 'places' : (KIND_STYLE[kind]?.plural ?? 'places').toLowerCase()} · ${threeD ? '3D view' : 'flat view, zoom in for 3D'}`}</p>
+                  <p className="truncate text-sm font-semibold text-ink-950">{tr(place.name)}</p>
+                  <p className="text-xs text-ink-700">{dropping ? tr('Tap the map to drop your pin') : `${tr(kind === 'all' || !KIND_STYLE[kind] ? 'Places' : KIND_STYLE[kind].plural)}: ${num(ranked.length)} · ${threeD ? tr('3D view') : tr('flat view, zoom in for 3D')}`}</p>
                 </div>
                 <button type="button" aria-label={tr('Search for another place')} onClick={() => setSearching(true)} className="glass-strong grid size-11 shrink-0 place-items-center rounded-[14px] text-ink-900">
                   <Search size={20} />
@@ -269,7 +269,7 @@ function Ask({ fromTour, onGo, onPin, onBack }: { fromTour: { name: string; lat:
             <MapPin size={18} /> {tr('Near the tour:')} {fromTour.name}
           </Button>
         )}
-        <Button kind="secondary" onClick={() => currentPosition().then((p) => onGo({ name: 'Near you', ...p })).catch((e: Error) => setMsg(e.message))}>
+        <Button kind="secondary" onClick={() => currentPosition().then((p) => onGo({ name: 'Near you', ...p })).catch((e: Error) => setMsg(tr(e.message)))}>
           <LocateFixed size={18} /> {tr('Use my location')}
         </Button>
         <Button kind="secondary" onClick={onPin}>

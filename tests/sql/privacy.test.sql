@@ -1,7 +1,7 @@
 -- Privacy test (migration 20261206090000_private_credits.sql): each person sees only their own
 -- private information. Runs as the normal signed-in role ("authenticated") so row level security
 -- and column permissions apply. One transaction, ROLLED BACK: nothing is kept.
--- Run: npx supabase db query --remote --yes -f tests/sql/privacy.test.sql (no output = all passed)
+-- Run: npm run test:sql (no output = all passed)
 begin;
 
 do $$

@@ -2,7 +2,7 @@
 -- outside its circle. Everything runs in one transaction that is ROLLED BACK: nothing is kept.
 -- The visibility checks run as the normal signed-in role ("authenticated"), because the database
 -- owner skips row level security.
--- Run: npx supabase db query --remote --yes -f tests/sql/quick_scan.test.sql (no output = all passed)
+-- Run: npm run test:sql (no output = all passed)
 begin;
 
 do $$

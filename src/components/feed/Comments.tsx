@@ -78,7 +78,7 @@ export function Comments({ postId, postAuthor, me, onCount }: { postId: string; 
                       <Trash2 size={13} aria-hidden /> {t('Delete')}
                     </button>
                   )}
-                  {c.author_id !== me && <ReportButton kind="feed_comment" target={c.id} targetUser={c.author_id} look="icon" />}
+                  {c.author_id !== me && <ReportButton kind="feed_comment" target={c.id} targetUser={c.author_id} targetName={c.author?.full_name} look="line" />}
                 </p>
               </div>
             </li>

@@ -1,7 +1,7 @@
 -- Test of the helping-streak bonus (trigger award_help_bonus -> function help_bonus).
 -- Everything runs in one transaction that is ROLLED BACK at the end: nothing is kept.
 -- It uses made-up helping days in Nov 2025 (before the app existed), so real days are not touched.
--- Run: npx supabase db query --remote -f tests/sql/streak_bonus.test.sql
+-- Run: npm run test:sql
 begin;
 
 do $$

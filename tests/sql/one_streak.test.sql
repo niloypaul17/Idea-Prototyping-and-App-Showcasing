@@ -3,7 +3,7 @@
 --   - game wins count toward the helping bonus streak, but the +1 is paid only when you help
 --   - help days count toward the game streak (game_streak_at)
 -- One transaction, ROLLED BACK at the end. Made-up days in Sep 2025, before the app existed.
--- Run: npx supabase db query --remote --yes -f tests/sql/one_streak.test.sql   (no ERROR = pass)
+-- Run: npm run test:sql   (no ERROR = pass)
 begin;
 
 do $$

@@ -88,6 +88,7 @@ export default function MyGames() {
                   {g.status !== 'approved' && g.reject_reason && <Notice tone="caution">{t(g.reject_reason)}</Notice>}
                   {d?.status === 'pending' && <Notice tone="info">{t('Your new version waits for review. People still see the old one.')}</Notice>}
                   {d?.status === 'rejected' && <Notice tone="caution">{t('The new version was not accepted{v1}. The old one stays online.', { v1: d.reject_reason ? `: ${d.reject_reason}` : '' })}</Notice>}
+                  {(g.status === 'rejected' || d?.status === 'rejected') && <p className="text-sm text-ink-700">{t('Send it in again within 30 days, or its files are deleted.')}</p>}
                   <div className="flex flex-wrap gap-2">
                     <Link to={`/games/g/${g.id}/edit?part=version`} className={link}><UploadCloud size={17} aria-hidden /> {t('New version')}</Link>
                     <Link to={`/games/g/${g.id}/edit?part=look`} className={link}><Palette size={17} aria-hidden /> {t('Change look')}</Link>

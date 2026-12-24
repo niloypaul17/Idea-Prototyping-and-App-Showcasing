@@ -1,7 +1,7 @@
 -- Test of Relay safety (migration 20261216090000_relay_safety.sql): item rules, Trusted-only carriers,
 -- photo proof at hand-overs, theft reports, freezing, and the admins' decision.
 -- One transaction that is ROLLED BACK: nothing is kept.
--- Run: npx supabase db query --remote --yes -f tests/sql/relay_safety.test.sql (no ERROR = all passed)
+-- Run: npm run test:sql (no ERROR = all passed)
 begin;
 
 do $$

@@ -30,8 +30,9 @@ export function ReportButton({
   target: string
   targetUser?: string | null // whose it is: offers "Also block" and hides the button on my own things
   targetName?: string
-  // text: "⚑ Report"; bar: a 44 px icon button like Back/Share in a page header; icon: tiny, in a chat bubble
-  look?: 'text' | 'bar' | 'icon'
+  // text: "⚑ Report"; bar: a 44 px icon button like Back/Share in a page header; icon: tiny, in a chat bubble;
+  // line: beside "Delete" under a comment, in the colour of the text around it
+  look?: 'text' | 'bar' | 'icon' | 'line'
   className?: string
   onBlocked?: () => void
 }) {
@@ -48,8 +49,8 @@ export function ReportButton({
         className={`${LOOKS[look]} ${className}`}
         aria-label={t('Report this {v1}', { v1: t(kindLabel(kind)) })}
       >
-        <Flag size={look === 'bar' ? 18 : look === 'icon' ? 12 : 14} strokeWidth={look === 'bar' ? 1.5 : 1.75} />
-        {look === 'text' && t('Report')}
+        <Flag size={look === 'bar' ? 18 : look === 'icon' ? 12 : look === 'line' ? 13 : 14} strokeWidth={look === 'bar' ? 1.5 : 1.75} />
+        {(look === 'text' || look === 'line') && t('Report')}
       </button>
       {open && (
         <ReportSheet
@@ -68,6 +69,7 @@ export function ReportButton({
 const LOOKS = {
   text: 'inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2 text-sm font-medium text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900',
   bar: 'flex size-11 items-center justify-center rounded-[10px] text-ink-700 transition-colors hover:bg-ink-100',
+  line: 'inline-flex min-h-11 items-center gap-1 text-xs hover:underline',
   icon: 'inline-flex size-6 items-center justify-center rounded-md text-ink-500 transition-colors hover:text-ink-900',
 }
 
@@ -131,7 +133,7 @@ function ReportSheet({
       <Sheet title={t('Thanks for telling us')} onClose={done}>
         <div className="rise-in space-y-4">
           <p className="text-base leading-6 text-ink-700">
-            {kind === 'user' || kind === 'tour' || kind === 'listing'
+            {kind === 'user' || kind === 'tour' || kind === 'listing' || kind === 'hub_comment'
               ? t('Haatmilao\'s admins will look at it.')
               : t('The community\'s admins will look at it.')}{' '}
             {t('They see only what you reported, never your chats.')}

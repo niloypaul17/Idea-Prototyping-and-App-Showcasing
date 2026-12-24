@@ -1,7 +1,7 @@
 -- Test of Tours (migration 20261205090000_tours.sql): create, join, and the credit rules of
 -- confirm_tour_done. Everything runs in one transaction that is ROLLED BACK: nothing is kept.
 -- Dates are moved into the past by hand to "finish" a tour.
--- Run: npx supabase db query --remote -f tests/sql/tours.test.sql
+-- Run: npm run test:sql
 begin;
 
 do $$

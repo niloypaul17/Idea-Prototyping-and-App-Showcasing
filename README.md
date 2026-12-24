@@ -4,7 +4,7 @@
 
 Haatmilao is a community app for the people of a campus, office or area in Bangladesh: help each other, play and share
 games, plan tours, and find jobs, internships and rooms. Help is one part of it, and every help is confirmed face to
-face with a **QR handshake** and thanked with **Shabash points, never money**. (Updated 13 Dec 2026; the sections below
+face with a **QR handshake** and thanked with **Shabash points, never money**. (Updated 24 Dec 2026; the sections below
 still describe the first, help-only version in detail.)
 
 **Live app:** https://haatmilao.vercel.app (installable on Android and iPhone; registration is closed during testing,
@@ -28,7 +28,8 @@ can't pay. Small help matters most: a forgotten charger, a fair CNG fare, someon
 ## What Haatmilao does
 
 A community app with five parts: **Help** (ask, find requests on your way, spare minutes, relays), **Games** (play and
-upload community games, plus six daily games), **Tours** (group trips with an encrypted chat and map), **Jobs** and
+upload community games, plus six daily games), **Events** (tours, parties and study groups with an encrypted chat; tours
+also have a 3D map that can record a trip), **Jobs** and
 **To-let** (listings posted by members). Help is detailed below, from the first version.
 
 **Ask in your own words.** Type or speak in Bangla, English or Banglish ("amar charger ta Kuril e, library te lagbe").
@@ -48,7 +49,7 @@ are nearby or whose saved daily trip passes that way (on-the-way matching).
    points.
 
 **Also in the app:** Shabash points and trust levels; one streak for helping and games; a community games hub; Active now and Quick
-scan; urgent requests (such as blood) first on the map; Tours with friends; Opportunities (jobs, rooms, referrals,
+scan; urgent requests (such as blood) first on the map; Events with friends; a feed with stories; private chats; Opportunities (jobs, rooms, referrals,
 private CV sharing); six daily minigames about the app's ideas; Haatmilao AI, an assistant that knows the app;
 report, block and community moderation; an admin panel; light and dark mode; Privacy policy and Terms pages.
 
@@ -103,8 +104,8 @@ flowchart LR
 
 | Check | How to run | Result (6 Dec 2026) |
 | --- | --- | --- |
-| Unit tests (matching, relay planner, credits rules, trip stats, games, AI guards, CORS) | `npm test` | 173 pass (7 Dec) |
-| Database tests (privacy, moderation, admin, games, anti-cheat, tours, streak bonus) | `npx supabase db query --remote --yes -f tests/sql/<file>` | all pass |
+| Unit tests (matching, relay planner, points rules, trip recording, games, AI guards, CORS) | `npm test` | 240 pass (24 Dec) |
+| Database tests (privacy, moderation, admin, games, anti-cheat, tours, streak bonus) | `npm run test:sql` (a throwaway Postgres on your own computer) | 39 files pass (24 Dec) |
 | End to end on the live back end | `node scripts/e2e-flow.mjs` (and `e2e-relay`, `e2e-games`, `e2e-admin`, ...) | pass |
 | Tour chat with two people at once (encryption, reply, pin, files, tickets, calls, new key after someone leaves) | `node scripts/e2e-tour-chat.mjs` | 26 checks pass (7 Dec) |
 | Whole site: every link, sizes 375 to 1440 px, turned phone, load on slow 4G; also in Edge | `node scripts/check-site.mjs` (`BROWSER=edge`) | 55 pages, no broken links, no sideways scroll (7 Dec) |

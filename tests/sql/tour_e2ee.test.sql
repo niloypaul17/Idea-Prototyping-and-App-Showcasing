@@ -2,7 +2,7 @@
 -- claiming a key version once, sharing locked keys only with members' devices, a new key after
 -- someone leaves, plain messages refused, notifications without the text.
 -- One transaction, ROLLED BACK: nothing is kept.
--- Run: npx supabase db query --remote --yes -f tests/sql/tour_e2ee.test.sql  (no ERROR = pass)
+-- Run: npm run test:sql  (no ERROR = pass)
 begin;
 
 do $$

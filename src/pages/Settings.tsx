@@ -455,7 +455,11 @@ function DownloadMyData() {
         supabase.from('feed_comments').select('body, created_at').eq('author_id', id),
         supabase.from('tour_trips').select('started_at, summary, parts').eq('user_id', id),
       ])
-      const { makePdf } = await import('../lib/dataPdf')
+      const [{ makePdf }, { myEventMessages }, { allRows }] = await Promise.all([import('../lib/dataPdf'), import('../lib/myMessages'), import('../lib/messageWords')])
+      const day = (at: string) => new Date(at).toLocaleDateString()
+      const helpChats = await allRows<{ body: string; created_at: string }>((a, b) =>
+        supabase.from('messages').select('body, created_at').eq('sender_id', id).order('created_at').order('id').range(a, b))
+      const eventChats = await myEventMessages(id)
       const show = (o: object | null | undefined) =>
         Object.entries(o ?? {}).filter(([k, v]) => !/^id$|^theme$|_id$|embedding/.test(k) && v !== null && v !== '' && !(Array.isArray(v) && v.length === 0)).map(([k, v]) => ({ text: `${k}: ${typeof v === 'object' ? JSON.stringify(v) : String(v)}` }))
       const lines = [
@@ -477,7 +481,14 @@ function DownloadMyData() {
         ...(feedComments.data ?? []).map((c) => ({ text: `${new Date(c.created_at).toLocaleDateString()}: ${c.body}` })),
         { text: `Trips I shared in tours (${trips.data?.length ?? 0})`, style: 'head' as const },
         ...(trips.data ?? []).map((t) => ({ text: `${new Date(t.started_at).toLocaleString()}: ${JSON.stringify(t.summary)} Points (longitude, latitude, seconds): ${(t.parts as Part[]).map((x) => `${x.m} ${x.p.map((q) => q.join(',')).join('; ')}`).join(' | ')}` })),
-        { text: 'Not included: tour chats (they are locked, and only your phone can read them) and other people\'s details.' },
+        { text: `My messages in help chats (${helpChats.length})`, style: 'head' as const },
+        ...helpChats.map((c) => ({ text: `${day(c.created_at)}: ${c.body || '(photo)'}` })),
+        ...eventChats.flatMap((c) => [
+          { text: `My messages in: ${c.name} (${c.lines.length})`, style: 'head' as const },
+          ...c.lines.map((l) => ({ text: `${day(l.at)}: ${l.text}` })),
+          ...(c.shut ? [{ text: `${c.shut} more are locked with a key this phone does not have.` }] : []),
+        ]),
+        { text: 'Not included: what other people wrote, chats you have left, and the photos and files themselves.' },
       ]
       const blob = await makePdf(lines)
       const url = URL.createObjectURL(blob)

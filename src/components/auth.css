@@ -16,16 +16,6 @@
 .auth-btn:active {
   transform: scale(0.98);
 }
-/* Apple's own style: black in light mode, white in dark mode */
-.auth-apple {
-  background: #000;
-  color: #fff;
-  box-shadow: 0 8px 22px -12px rgb(0 0 0 / 0.6);
-}
-:is(html[data-theme='dark'], [data-scope='dark']) .auth-apple:not([data-scope='light'] *) {
-  background: #fff;
-  color: #000;
-}
 .auth-google {
   background: var(--color-surface);
   color: var(--color-ink-950);

@@ -1,5 +1,5 @@
 -- Test of "points are set by AI and the server" (migration 20261219090000_ai_points.sql). ROLLED BACK.
--- Run: npx supabase db query --remote --yes -f tests/sql/ai_points.test.sql (no ERROR = pass)
+-- Run: npm run test:sql (no ERROR = pass)
 begin;
 do $$
 declare

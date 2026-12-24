@@ -1,7 +1,7 @@
 -- Test of migration 20261212093000_tour_files_upload.sql: a tour member can upload a locked chat
 -- file into the tour's folder; an outsider and a deactivated member cannot.
 -- One transaction, ROLLED BACK: nothing is kept.
--- Run: npx supabase db query --remote --yes -f tests/sql/tour_files.test.sql  (no ERROR = pass)
+-- Run: npm run test:sql  (no ERROR = pass)
 begin;
 
 do $$

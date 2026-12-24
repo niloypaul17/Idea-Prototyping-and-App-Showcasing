@@ -1,6 +1,6 @@
 -- A main admin can open any circle's admin screen, also one they are not a member of:
 -- they can read its name, members and announcements. An ordinary member of another circle still can't.
--- One transaction, ROLLED BACK. Run: npx supabase db query --remote --yes -f tests/sql/admin_reads_circles.test.sql
+-- One transaction, ROLLED BACK. Run: npm run test:sql
 begin;
 
 do $$

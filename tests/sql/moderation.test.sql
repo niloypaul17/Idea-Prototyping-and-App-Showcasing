@@ -1,7 +1,7 @@
 -- Moderation test (migration 20261206100000_moderation.sql): report, block, hide and circle admin.
 -- Setup runs as the database owner; every check runs as the normal signed-in role ("authenticated")
 -- so row level security applies. One transaction, ROLLED BACK: nothing is kept.
--- Run: npx supabase db query --remote --yes -f tests/sql/moderation.test.sql (no output = all passed)
+-- Run: npm run test:sql (no output = all passed)
 begin;
 
 do $$
