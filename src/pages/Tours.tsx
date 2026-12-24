@@ -117,24 +117,15 @@ export default function Tours() {
       <div className="space-y-5 px-4 md:px-6">
         {error && <Notice>{error}</Notice>}
 
-        <div className="grid gap-3 md:grid-cols-2">
-          <Card className="p-4">
-            <p className="text-base font-medium text-ink-950">{tr('Have an invite code?')}</p>
-            <form onSubmit={join} className="mt-2.5 flex gap-2">
-              <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={8} placeholder="K7Q2M9XA" aria-label={tr('Invite code')} className={`${inputClass} h-11! min-w-0 font-mono tracking-[0.2em] uppercase`} />
-              <button type="submit" className="btn-glass h-11 shrink-0 px-4 text-sm">
-                {tr('Join')}
-              </button>
-            </form>
-          </Card>
-          <Card className="p-4">
-            <p className="text-base font-medium text-ink-950">{tr('Going somewhere?')}</p>
-            <div className="mt-2.5 grid grid-cols-2 gap-2">
-              <Link to="/tickets" className="btn-glass h-11 text-sm">{tr('Tickets')}</Link>
-              <Link to="/stay" className="btn-glass h-11 text-sm">{tr('Hotels')}</Link>
-            </div>
-          </Card>
-        </div>
+        <Card className="p-4 md:flex md:items-center md:justify-between md:gap-6">
+          <p className="text-base font-medium text-ink-950">{tr('Have an invite code?')}</p>
+          <form onSubmit={join} className="mt-2.5 flex gap-2 md:mt-0 md:w-96">
+            <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={8} placeholder="K7Q2M9XA" aria-label={tr('Invite code')} className={`${inputClass} h-11! min-w-0 font-mono tracking-[0.2em] uppercase`} />
+            <button type="submit" className="btn-glass h-11 shrink-0 px-4 text-sm">
+              {tr('Join')}
+            </button>
+          </form>
+        </Card>
 
         {tours === null ? (
           <Spinner />

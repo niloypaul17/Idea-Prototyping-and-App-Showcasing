@@ -3,6 +3,7 @@
 // Pressing a button for it sends a thin coloured line round the edge of the screen, both ways from that button
 // (lib/edge.ts), which settles to a quiet glow and gets brighter with your voice. The chat comes up from the
 // bottom on phones and stands on the right on computers, so the page stays readable; press outside to close.
+// Its face is our marigold on the painted wave: the petals turn faster while it thinks and open with your voice.
 // The mic (useVoice) understands Bangla, English and Banglish mixed. Replies type themselves out (lib/voice.ts).
 //
 // Answers come from the ai-assistant Edge Function (5 safety layers, see
@@ -13,10 +14,12 @@
 // The chat is kept for this browser tab only (sessionStorage).
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type SyntheticEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { ArrowRight, ArrowUp, Check, LoaderCircle, Mic, PenLine, Send, Square, Volume2, X } from 'lucide-react'
+import { ArrowRight, ArrowUp, Check, LoaderCircle, Mic, PenLine, Send, Square, Trash2, Volume2, X } from 'lucide-react'
 import { AiGlyph } from './NowGlyphs'
+import { PetalBadge } from './PetalBadge'
 import { askAssistant, pageName, postToTour, speak, type ChatTurn } from '../lib/assistant'
 import { canRecord, useVoice } from '../hooks/useVoice'
+import { useSession } from '../hooks/useSession'
 import { typedLength } from '../lib/voice'
 import { EDGE_MS, edgeRun, type Bar } from '../lib/edge'
 import { startersFor } from '../lib/starters'
@@ -75,6 +78,7 @@ export function Assistant() {
   const panelRef = useRef<HTMLDivElement>(null)
   const cameFrom = useRef<HTMLElement | null>(null)
   const starters = startersFor(useLocation().pathname)
+  const name = useSession().profile?.full_name?.split(' ')[0]
   const navigate = useNavigate()
   const turnsRef = useRef(turns)
   turnsRef.current = turns
@@ -112,6 +116,7 @@ export function Assistant() {
     // while thinking, show the dots at the bottom
     const el = threadRef.current
     if (!el) return
+    if (turns.length === 0) return void (el.scrollTop = 0) // the first questions, from the top
     const last = el.querySelector<HTMLElement>('[data-turn]:last-of-type')
     el.scrollTop = !busy && last ? last.offsetTop - 8 : el.scrollHeight
   }, [turns, busy, phase])
@@ -184,6 +189,8 @@ export function Assistant() {
 
   if (phase === 'closed') return null
   const listening = voice.status === 'listening'
+  const fresh = turns.length === 0
+  const state = listening ? tr('Listening…') : voice.status === 'working' ? tr('Writing what you said…') : busy ? tr('Thinking') : fresh ? tr('Type, or talk in Bangla, English or Banglish.') : ''
   const mood = listening ? 'is-listening' : busy || voice.status === 'working' ? 'is-thinking' : ''
 
   return (
@@ -216,13 +223,21 @@ export function Assistant() {
       </div>
 
       <div className="ai-dock">
-        <div ref={panelRef} tabIndex={-1} className="ai-panel glass-strong">
-          <header className="ai-head">
-            <AiGlyph size={20} />
-            <h2 className="min-w-0 flex-1 truncate text-[17px] font-semibold text-ink-950">{tr('Haatmilao AI')}</h2>
-            {turns.length > 0 && (
-              <button type="button" onClick={() => setTurns([])} className="h-11 px-2 text-sm text-ink-700 underline-offset-2 hover:underline">
-                {tr('Clear chat')}
+        <div ref={panelRef} tabIndex={-1} className="ai-panel">
+          <header className={`ai-head sec-ai ${fresh ? 'is-fresh' : ''}`}>
+            <svg className="page-waves" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden>
+              {['one', 'two', 'thread'].map((c) => (
+                <path key={c} className={`page-wave-${c}`} d="M0 20C120 2 260 2 420 18S760 42 1000 14" />
+              ))}
+            </svg>
+            <PetalBadge icon={AiGlyph} />
+            <div className="ai-title">
+              <h2>{!fresh ? tr('Haatmilao AI') : name ? tr('What do you need, {name}?', { name }) : tr('What do you need?')}</h2>
+              <p role="status">{state}</p>
+            </div>
+            {!fresh && (
+              <button type="button" onClick={() => setTurns([])} className="ai-icon-btn" aria-label={tr('Clear chat')} title={tr('Clear chat')}>
+                <Trash2 size={18} strokeWidth={1.9} />
               </button>
             )}
             <button type="button" onClick={close} className="ai-icon-btn" aria-label={tr('Close')}>
@@ -232,15 +247,15 @@ export function Assistant() {
           {/* conversation */}
           <div ref={threadRef} className="ai-thread" aria-live="polite">
             {turns.length === 0 ? (
-              <div className="space-y-4">
-                <p className="text-[15px] leading-6 text-ink-700">{tr('Ask about anything in Haatmilao. Type, or tap the mic and talk in Bangla, English or Banglish.')}</p>
-                <div className="flex flex-col items-start gap-2">
-                  {starters.map((s) => (
-                    <button key={s} onClick={() => void send(tr(s))} className="ai-chip text-left">
-                      {tr(s)}
-                    </button>
-                  ))}
-                </div>
+              <div className="ai-starters">
+                {starters.map(({ label, icon: Icon, sec }) => (
+                  <button key={label} type="button" onClick={() => void send(tr(label))} className={`ai-starter sec-${sec}`}>
+                    <span className="ai-starter-icon">
+                      <Icon size={19} strokeWidth={2} aria-hidden />
+                    </span>
+                    {tr(label)}
+                  </button>
+                ))}
               </div>
             ) : (
               <div className="space-y-4">
@@ -250,8 +265,9 @@ export function Assistant() {
                       {t.text}
                     </p>
                   ) : (
-                    <div key={i} data-turn>
-                      <div className="flex items-start gap-1">
+                    <div key={i} data-turn className="ai-reply sec-ai">
+                      <PetalBadge icon={AiGlyph} size={32} />
+                      <div className="min-w-0">
                         <p className="ai-answer">
                           {i === typing ? (
                             <TypedText text={t.text} onDone={() => setTyping(null)} />
@@ -263,14 +279,13 @@ export function Assistant() {
                           <button
                             type="button"
                             onClick={() => speak(t.text)}
-                            className="ai-speak -mt-2.5"
+                            className="ai-speak -mb-2 -ml-3"
                             aria-label={tr('Read aloud')}
                             title={tr('Read aloud')}
                           >
                             <Volume2 size={15} strokeWidth={1.8} />
                           </button>
                         )}
-                      </div>
                       {i === typing
                         ? null
                         : t.action?.type === 'navigate' && (
@@ -330,14 +345,14 @@ export function Assistant() {
                           ))}
                         </div>
                       )}
+                      </div>
                     </div>
                   ),
                 )}
                 {busy && (
-                  <p
-                    className="flex w-fit gap-1.5 py-2.5"
-                    aria-label={tr('Thinking')}
-                  >
+                  <p className="ai-reply sec-ai items-center" aria-label={tr('Thinking')}>
+                    <PetalBadge icon={AiGlyph} size={32} />
+                    <span className="flex gap-1.5">
                     {[0, 1, 2].map((d) => (
                       <span
                         key={d}
@@ -345,6 +360,7 @@ export function Assistant() {
                         style={{ animationDelay: `${d * 160}ms` }}
                       />
                     ))}
+                    </span>
                   </p>
                 )}
               </div>
@@ -384,7 +400,7 @@ export function Assistant() {
                   voice.toggle()
                 }}
                 disabled={voice.status === 'working'}
-                className={`ai-icon-btn ${listening ? 'ai-mic-on' : ''}`}
+                className={`ai-icon-btn ai-mic ${listening ? 'ai-mic-on' : ''}`}
                 style={
                   listening
                     ? { boxShadow: `0 0 0 ${3 + voice.level * 12}px color-mix(in srgb, var(--color-accent) 28%, transparent)` }
@@ -404,14 +420,11 @@ export function Assistant() {
                 )}
               </button>
             )}
-            <button
-              type="submit"
-              disabled={busy || text.trim().length < 2}
-              className="ai-send"
-              aria-label={tr('Send')}
-            >
-              <ArrowUp size={18} strokeWidth={2.2} />
-            </button>
+            {(text.trim() || !canRecord) && (
+              <button type="submit" disabled={busy || text.trim().length < 2} className="ai-send" aria-label={tr('Send')}>
+                <ArrowUp size={20} strokeWidth={2.2} />
+              </button>
+            )}
           </form>
           <p className="ai-note">
             {tr('Only about Haatmilao · can make mistakes')}

@@ -38,7 +38,7 @@ try {
   await card('Menu test study').waitFor()
   const top = (l) => l.evaluate((e) => e.getBoundingClientRect().top + scrollY)
   assert.ok(await top(page.getByText('Have an invite code?')) < await top(page.locator('.event-card').first()))
-  ok('invite code and "Going somewhere?" are above the events')
+  ok('the invite code is above the events')
 
   await card('Menu test study').getByRole('button', { name: 'More for Menu test study' }).click()
   await menu().waitFor()

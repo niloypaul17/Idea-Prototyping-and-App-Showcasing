@@ -34,7 +34,8 @@ test('the two first bars leave the button in opposite directions', () => {
 })
 
 test('the first questions fit the page', () => {
-  assert.ok(startersFor('/games/mine').includes('How do I upload a game?'))
-  assert.ok(startersFor('/events/123').includes('Message my tour group'))
+  const labels = (path: string) => startersFor(path).map((s) => s.label)
+  assert.ok(labels('/games/mine').includes('How do I upload a game?'))
+  assert.ok(labels('/events/123').includes('Message my tour group'))
   assert.deepEqual(startersFor('/'), startersFor('/about'))
 })

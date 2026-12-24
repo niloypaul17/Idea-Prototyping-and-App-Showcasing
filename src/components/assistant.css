@@ -72,10 +72,11 @@
   pointer-events: none;
 }
 .ai-edge {
-  z-index: 2;
   overflow: hidden;
 }
+/* the line runs over the chat, the glow stays behind it (on top it made the chat look cloudy) */
 .ai-edge-lines {
+  z-index: 2;
   opacity: 0.55;
   transition: opacity 0.5s ease;
 }
@@ -148,7 +149,7 @@
   position: absolute;
   inset: auto 0 0;
   z-index: 1;
-  height: min(560px, 74%);
+  height: min(560px, 78%);
   max-width: 640px;
   margin-inline: auto;
   /* 'backwards', not 'both': a transform held after the animation would stop the glass inside */
@@ -178,16 +179,12 @@ html.kb-open .ai-dock {
   border-radius: 24px 24px 0 0;
   padding-bottom: env(safe-area-inset-bottom);
   outline: none;
+  /* paper, not glass: a page showing through made it look cloudy */
+  background: var(--color-surface);
+  box-shadow: 0 -2px 40px -8px rgb(7 40 38 / 0.45);
 }
-/* more solid than the other glass, so answers stay readable over a coloured page; while it moves there is no live
-   blur (a phone would have to blur the page again for every frame) */
-.ai-stage .ai-dock .ai-panel.glass-strong {
-  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
-  transition: background-color 0.3s ease;
-}
-.ai-stage.is-running .ai-dock .ai-panel.glass-strong {
-  background: color-mix(in srgb, var(--color-surface) 95%, transparent);
-  backdrop-filter: none;
+html[data-theme='dark'] .ai-panel {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 -2px 40px -8px rgb(0 0 0 / 0.8);
 }
 @media (min-width: 64rem) {
   .ai-dock,
@@ -236,12 +233,145 @@ html.kb-open .ai-dock {
 }
 
 .ai-head {
+  position: relative;
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 8px;
-  padding: 10px 8px 6px 20px;
-  color: var(--color-accent-strong);
+  gap: 2px;
+  overflow: hidden;
+  padding: 10px 8px 26px 16px;
+  color: #fff;
+  background: radial-gradient(120% 160% at 100% 0%, #11857b, #07433f 62%);
+}
+html[data-theme='dark'] .ai-head {
+  background: radial-gradient(120% 160% at 100% 0%, #24469a, #13265a 62%);
+}
+.ai-head .petal-badge {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+}
+/* the flower waits until the chat has come up: turning it means drawing it again for every frame */
+.is-running .ai-head .petal-spin {
+  animation-play-state: paused;
+}
+.ai-title {
+  min-width: 0;
+  flex: 1;
+  margin-left: 10px;
+}
+.ai-title h2 {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ai-title p {
+  font-size: 14px;
+  line-height: 19px;
+  text-wrap: pretty;
+}
+.ai-head .ai-icon-btn {
+  color: #fff;
+}
+.ai-head .ai-icon-btn:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+/* before the first question it has room to be itself */
+.ai-head.is-fresh {
+  padding-block: 22px 40px;
+}
+.ai-head.is-fresh .petal-badge {
+  width: 76px;
+  height: 76px;
+}
+.ai-head.is-fresh .ai-title h2 {
+  font-size: 23px;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+}
+.ai-head.is-fresh .ai-title p {
+  margin-top: 3px;
+}
+.ai-head.is-fresh .ai-icon-btn {
+  align-self: flex-start;
+  margin-top: -14px;
+}
+/* the marigold is alive: it opens with your voice and turns faster while it thinks */
+.ai-stage .petal-outer,
+.ai-stage .petal-inner {
+  transition: transform 0.12s ease-out;
+}
+.is-listening .ai-head .petal-outer {
+  transform: scale(calc(1.04 + var(--ai-level, 0) * 0.28));
+}
+.is-listening .ai-head .petal-inner {
+  transform: scale(calc(1.02 + var(--ai-level, 0) * 0.16));
+}
+.is-thinking .ai-head .petal-spin,
+.ai-reply:has(.typing-dot) .petal-spin {
+  animation-duration: 3s;
+}
+.ai-reply:not(:has(.typing-dot)) .petal-spin {
+  animation: none; /* older answers stay still */
+}
+
+/* the first questions: cards in the colours of the app's parts */
+.ai-starters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ai-starter {
+  display: flex;
+  min-height: 108px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 18px;
+  text-align: left;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  text-wrap: pretty;
+  color: var(--color-ink-950);
+  background: color-mix(in srgb, var(--sec) 13%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sec) 26%, transparent);
+  transition: background-color 0.2s;
+}
+html[data-theme='dark'] .ai-starter {
+  background: color-mix(in srgb, var(--sec) 15%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sec) 55%, transparent);
+}
+.ai-starter:hover {
+  background: color-mix(in srgb, var(--sec) 22%, var(--color-surface));
+}
+.ai-starter:active {
+  transform: scale(0.98);
+}
+/* the last of three takes the whole row */
+.ai-starter:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  min-height: 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+}
+.ai-starter-icon {
+  display: grid;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 11px;
+  color: var(--on-sec);
+  background: var(--sec);
+}
+.ai-reply {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
 }
 .ai-thread {
   position: relative; /* so a reply's offsetTop is measured from here */
@@ -249,12 +379,11 @@ html.kb-open .ai-dock {
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 8px 20px 16px;
+  padding: 16px;
 }
-/* an answer is plain text on the panel; only what I said has a bubble */
+/* an answer is plain text beside a small marigold; only what I said has a bubble */
 .ai-answer {
-  min-width: 0;
-  flex: 1;
+  padding-top: 4px;
   font-size: 16px;
   line-height: 1.55;
   white-space: pre-line;
@@ -304,20 +433,22 @@ html.kb-open .ai-dock {
   color: var(--color-accent-strong);
   background: var(--color-accent-tint);
 }
-/* the text box has no outline of its own: the whole bar gets solid when it is in use */
+/* the text box has no outline of its own: the whole bar shows that it is in use */
 .ai-bar {
   display: flex;
   flex-shrink: 0;
   align-items: center;
   gap: 4px;
-  min-height: 52px;
+  min-height: 56px;
   margin: 0 12px;
-  padding: 4px 4px 4px 12px;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  padding: 6px 6px 6px 12px;
+  border-radius: 18px;
+  background: var(--color-paper);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink-900) 18%, transparent);
+  transition: box-shadow 0.2s;
 }
 .ai-bar:focus-within {
-  background: var(--color-surface);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
 }
 .ai-bar input:focus,
 .ai-bar input:focus-visible {
@@ -357,6 +488,11 @@ html.kb-open .ai-dock {
 }
 .ai-send:disabled {
   opacity: 0.35;
+}
+.ai-mic,
+.ai-mic:hover {
+  color: #2b1a00;
+  background: #ffbf3f; /* marigold, like the main button of a page */
 }
 .ai-mic-on {
   color: var(--color-on-accent);
