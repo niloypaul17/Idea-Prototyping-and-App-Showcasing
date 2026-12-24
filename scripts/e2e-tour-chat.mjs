@@ -235,6 +235,8 @@ try {
   await pr.locator('.chat-bubble.is-media').first().dispatchEvent('pointerdown', { pointerType: 'touch', clientX: 100, clientY: 400, bubbles: true })
   await pr.waitForTimeout(650)
   await pr.getByRole('dialog').getByRole('button', { name: /Save|Reply/ }).first().waitFor({ timeout: 5000 })
+  await pr.locator('body').dispatchEvent('pointerup', { pointerType: 'touch', bubbles: true }) // lift the finger: until then the app swallows the next tap
+  await pr.waitForTimeout(400)
   ok(true, 'holding a photo opens the message menu')
   await pr.keyboard.press('Escape')
 
