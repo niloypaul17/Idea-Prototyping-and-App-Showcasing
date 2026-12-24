@@ -1,9 +1,10 @@
 // Haatmilao AI: the in-app assistant.
 //
-// Pressing a button for it plays one short scene (assistant.css): a drop of light rises from the bottom edge and pulls
-// the page with it, snaps back, and lets go a wave of light that rolls up and bends the page as it passes; then a
-// small black island at the bottom opens into the chat. The bending uses the browser's own page snapshot (view
-// transition); browsers without it show the same scene without the bend. While it listens the light follows your voice.
+// Pressing a button for it plays one short scene (assistant.css), like two phones that touch: the page gets blurry at the
+// bottom edge, a half circle of light with a golden rim bursts out, becomes a clear bubble whose edge bends the page, and
+// is gone. The chat pops up out of that light, and the light stays as a small face that holds the top of the chat: it
+// blinks, listens, thinks and talks. The bending uses the browser's own page snapshot (view transition); browsers
+// without it show the same scene without the bend.
 // The mic (useVoice) understands Bangla, English and Banglish mixed. Replies type themselves out (lib/voice.ts).
 //
 // Answers come from the ai-assistant Edge Function (5 safety layers, see
@@ -49,9 +50,6 @@ export function AiLauncher({ compact = false }: { compact?: boolean }) {
     </button>
   )
 }
-
-// a drop held by a thin neck, standing on the bottom edge
-const DROP = 'M10 220C70 216 86 190 84 140C82 118 64 100 64 70A36 36 0 0 1 136 70C136 100 118 118 116 140C114 190 130 216 190 220Z'
 
 type Phase = 'closed' | 'open' | 'closing'
 
@@ -188,7 +186,7 @@ export function Assistant() {
   const listening = voice.status === 'listening'
   const fresh = turns.length === 0
   const state = listening ? tr('Listening…') : voice.status === 'working' ? tr('Writing what you said…') : busy ? tr('Thinking') : tr('Only about Haatmilao · can make mistakes')
-  const mood = listening ? 'is-listening' : busy || voice.status === 'working' ? 'is-thinking' : ''
+  const mood = listening ? 'is-listening' : busy || voice.status === 'working' ? 'is-thinking' : typing !== null ? 'is-talking' : text ? 'is-reading' : ''
 
   return (
     <div
@@ -203,30 +201,19 @@ export function Assistant() {
 
       <div className="ai-scene" aria-hidden>
         <i className="ai-veil" />
-        <i className="ai-ring ai-ring-late" />
+        <i className="ai-edge" />
         <i className="ai-ring" />
-        <i className="ai-light ai-burst" />
-        <i className="ai-light ai-glow" />
-        <svg className="ai-drop" viewBox="0 0 200 220">
-          <defs>
-            <linearGradient id="ai-drop" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0.1" stopColor="#fff" />
-              <stop offset="0.5" stopColor="#c9f8ff" />
-              <stop offset="1" stopColor="#4fe9ff" />
-            </linearGradient>
-          </defs>
-          <path className="ai-drop-glow" d={DROP} />
-          <path d={DROP} fill="url(#ai-drop)" />
-        </svg>
+        <i className="ai-disc" />
       </div>
 
       <div className="ai-dock">
+        <Pal />
         <div ref={panelRef} tabIndex={-1} className="ai-panel">
-          <span className="ai-island" aria-hidden>
-            <AiGlyph size={17} /> {tr('Haatmilao AI')}
+          <span className="ai-hands" aria-hidden>
+            <i />
+            <i />
           </span>
           <header className="ai-head">
-            <AiGlyph size={20} />
             <div className="ai-title">
               <h2>{!fresh ? tr('Haatmilao AI') : name ? tr('What do you need, {name}?', { name }) : tr('What do you need?')}</h2>
               <p role="status">{state}</p>
@@ -246,8 +233,8 @@ export function Assistant() {
               <div className="ai-starters">
                 {starters.slice(0, 3).map(({ label, icon: Icon, sec }) => (
                   <button key={label} type="button" onClick={() => void send(tr(label))} className={`ai-starter sec-${sec}`}>
-                    <Icon size={18} strokeWidth={2} aria-hidden />
-                    {tr(label)}
+                    <Icon size={24} strokeWidth={2} aria-hidden />
+                    <span>{tr(label)}</span>
                   </button>
                 ))}
               </div>
@@ -417,6 +404,32 @@ export function Assistant() {
         </div>
       </div>
     </div>
+  )
+}
+
+// The light with a face. Only a picture: what it does is also written in the status line. Its moods are in assistant.css.
+function Pal() {
+  return (
+    <svg className="ai-pal" viewBox="0 0 96 80" aria-hidden>
+      <defs>
+        <radialGradient id="ai-pal" cx="0.42" cy="0.34" r="0.72">
+          <stop offset="0.25" stopColor="#fffdf6" />
+          <stop offset="0.62" stopColor="#ffe7b8" />
+          <stop offset="1" stopColor="#ffae3d" />
+        </radialGradient>
+      </defs>
+      <path d="M50 4C58 9 57 15 63 18C80 25 90 39 90 56C90 72 82 84 48 84C14 84 6 72 6 56C6 36 20 21 38 17C45 15 44 9 50 4Z" fill="url(#ai-pal)" />
+      <ellipse cx="22" cy="53" rx="7" ry="4.5" fill="#ff8fa3" opacity="0.75" />
+      <ellipse cx="74" cy="53" rx="7" ry="4.5" fill="#ff8fa3" opacity="0.75" />
+      <g className="ai-eyes" fill="#3a1a24">
+        <ellipse cx="35" cy="42" rx="5" ry="7" />
+        <ellipse cx="61" cy="42" rx="5" ry="7" />
+        <circle cx="37" cy="39" r="1.9" fill="#fff" />
+        <circle cx="63" cy="39" r="1.9" fill="#fff" />
+      </g>
+      <path className="ai-smile" d="M41 52Q48 59 55 52" fill="none" stroke="#3a1a24" strokeWidth="3" strokeLinecap="round" />
+      <ellipse className="ai-mouth" cx="48" cy="54" rx="6" ry="5" fill="#8c1f3f" />
+    </svg>
   )
 }
 

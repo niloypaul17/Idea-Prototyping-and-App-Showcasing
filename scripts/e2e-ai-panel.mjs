@@ -1,5 +1,5 @@
 // Browser check of how Haatmilao AI opens and answers: node scripts/e2e-ai-panel.mjs [dist|url] [folder for pictures]
-// A drop of light at the bottom edge, its wave, then a small chat at the bottom middle; Esc and a press outside close
+// A burst of light at the bottom edge, then a small chat at the bottom middle; Esc and a press outside close
 // it; with "reduce motion" nothing moves. A question gets its whole answer and a button to the page; only "open games"
 // goes there by itself. The answers are pretend ones, so it uses none of the free AI limit.
 import assert from 'node:assert/strict'
@@ -49,7 +49,7 @@ try {
     const phone = width < 1024
     await page.locator(AI).click()
     await chat.waitFor()
-    await page.waitForFunction(() => !document.documentElement.classList.contains('ai-wave') && document.getAnimations().every((a) => !['ai-ring', 'ai-drop', 'ai-open'].includes(a.animationName) || a.playState !== 'running'))
+    await page.waitForFunction(() => !document.documentElement.classList.contains('ai-wave') && document.getAnimations().every((a) => !['ai-ring', 'ai-disc', 'ai-open', 'ai-deal'].includes(a.animationName) || a.playState !== 'running'))
     const box = await page.locator('.ai-panel').boundingBox()
     assert.ok(box.width <= 360 && box.height <= 440, `small: ${box.width} x ${box.height}`)
     assert.ok(Math.abs(box.x + box.width / 2 - width / 2) < 1.5 && Math.abs(box.y + box.height + 10 - height) < 1.5, `bottom middle: ${JSON.stringify(box)}`)
@@ -94,7 +94,7 @@ try {
       const { ctx, page, chat } = await start(375, 812, 'light', '/', { still: true })
       await page.locator(AI).click()
       await chat.waitFor()
-      assert.ok(await page.evaluate(() => ['.ai-drop', '.ai-ring', '.ai-burst'].every((s) => { const e = document.querySelector(s), c = getComputedStyle(e); return c.display === 'none' || c.animationName === 'none' })))
+      assert.ok(await page.evaluate(() => ['.ai-disc', '.ai-ring', '.ai-pal', '.ai-eyes', '.ai-starter'].every((s) => { const e = document.querySelector(s), c = getComputedStyle(e); return c.display === 'none' || c.animationName === 'none' })))
       ok('with "reduce motion" nothing moves')
       await ctx.close()
     })(),
