@@ -84,7 +84,7 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
       while (left.length) {
         const i = left[0]
         const words = (i.extras.overlays ?? []).filter((o) => o.t !== 'text' || o.v?.trim())
-        const r = await createPost({ circle, body: ready ? '' : i.caption, audience, files: [i.file], me, story: true, extras: { ...i.extras, overlays: words.length ? words : undefined }, tagged: i.tagged, onVideo: (share) => setNote(share < 1 ? tr('Getting the video ready… {n}%', { n: num(Math.round(share * 100)) }) : '') })
+        const r = await createPost({ circle, body: ready ? '' : i.caption, audience, files: [i.file], me, story: true, extras: { ...i.extras, overlays: words.length ? words : undefined }, tagged: i.tagged, onVideo: (share) => setNote(share < 1 ? tr('Getting the video ready… {n}%', { n: num(Math.round(share * 100)) }) : tr('Uploading…')), onCheck: () => setNote(tr('AI is checking, about a minute…')) })
         if (r.status === 'pending') (pending++, void scan(r.id))
         if (r.status === 'rejected') rejected = r.reason
         left.shift()

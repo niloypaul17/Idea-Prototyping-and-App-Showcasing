@@ -54,7 +54,7 @@ export function Composer({ circle, circleName, me, start = '', photos = [], game
     setError('')
     setBusy(files.length ? t('Uploading…') : t('Posting…'))
     try {
-      const r = await createPost({ circle, body: text, audience, files, me, extras: attached.extras, tagged: attached.tagged, check, onVideo: (share) => setBusy(share < 1 ? t('Getting the video ready… {n}%', { n: num(Math.round(share * 100)) }) : t('Uploading…')) })
+      const r = await createPost({ circle, body: text, audience, files, me, extras: attached.extras, tagged: attached.tagged, check, onVideo: (share) => setBusy(share < 1 ? t('Getting the video ready… {n}%', { n: num(Math.round(share * 100)) }) : t('Uploading…')), onCheck: () => setBusy(t('AI is checking, about a minute…')) })
       setResult(r)
       onPosted()
     } catch (e) {
@@ -118,7 +118,7 @@ export function Composer({ circle, circleName, me, start = '', photos = [], game
           </Button>
           <span className="text-xs text-ink-700">{text.length}/2000</span>
         </div>
-        <p className="text-xs leading-5 text-ink-700">{t('Videos: one per post, up to 30 seconds. Add #hashtags in your words.')}</p>
+        <p className="text-xs leading-5 text-ink-700">{t('Videos: one per post, up to 30 seconds. Photos and videos keep their full quality. Add #hashtags in your words.')}</p>
 
         {ready && files.length > 0 && (
           <div className="flex gap-1.5 overflow-x-auto" role="radiogroup" aria-label={t('Filter')}>

@@ -138,7 +138,7 @@ const originalsReady = () => (originals ??= Promise.resolve(supabase.rpc('origin
 export type PostResult = { id: string; status: 'published' | 'rejected' | 'pending'; reason: string; checked?: false }
 
 /** Create the post (pending), upload the files, then have the AI check it. Nothing is left behind if a step fails. */
-export async function createPost(a: { circle: string; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[]; check?: boolean; onVideo?: (share: number) => void }): Promise<PostResult> {
+export async function createPost(a: { circle: string; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[]; check?: boolean; onVideo?: (share: number) => void; onCheck?: () => void }): Promise<PostResult> {
   const { data: id, error } = a.story
     ? await supabase.rpc('create_story', { p_circle: a.circle, p_text: a.body, p_audience: a.audience })
     : await supabase.rpc('create_feed_post', { p_circle: a.circle, p_body: a.body, p_audience: a.audience })
@@ -180,6 +180,7 @@ export async function createPost(a: { circle: string; body: string; audience: Au
     const { error: e4 } = await supabase.rpc('publish_unchecked', { p_id: id })
     if (!e4) return { id, status: 'published', reason: '', checked: false }
   }
+  if (a.files.length) a.onCheck?.() // reading an original takes the AI about a minute
   return { id, ...(await scan(id)) }
 }
 
