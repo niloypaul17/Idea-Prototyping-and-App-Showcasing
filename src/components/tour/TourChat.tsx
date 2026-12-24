@@ -17,6 +17,7 @@ import { GAME_NAME, GameCard, GamePicker } from './ChatGame'
 import { ForwardSheet } from './ForwardSheet'
 import { ChatSearch, type Found } from './ChatSearch'
 import { useChatLive } from './useChatLive'
+import { useHold } from '../../hooks/useHold'
 import { ReactionFace } from '../feed/ReactionFace'
 import { useWallpaper } from '../../lib/chatWallpaper'
 import {
@@ -142,47 +143,6 @@ function stamp(iso: string) {
   if (day(d) === day(today)) return tr('Today {time}', { time })
   if (day(d) === day(yesterday)) return tr('Yesterday {time}', { time })
   return `${d.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Dhaka' })}, ${time}`
-}
-
-/** Hold for 450 ms (finger) or right-click (mouse) to open the message menu. */
-function useHold(open: (id: string) => void) {
-  const t = useRef<{ timer: number; x: number; y: number } | null>(null)
-  const fired = useRef(0) // when the menu last opened, so the tap that ends the hold does not also open the photo or file
-  const cancel = () => {
-    if (t.current) window.clearTimeout(t.current.timer)
-    t.current = null
-  }
-  return (id: string) => ({
-    // photos, files and links are buttons too: holding them must open the menu (only the audio player keeps its own touch)
-    onClickCapture: (e: React.MouseEvent) => {
-      if (Date.now() - fired.current < 700) (e.preventDefault(), e.stopPropagation())
-    },
-    onPointerDown: (e: ReactPointerEvent) => {
-      if (e.pointerType === 'mouse' || (e.target as Element).closest('audio')) return
-      cancel()
-      t.current = {
-        x: e.clientX,
-        y: e.clientY,
-        timer: window.setTimeout(() => {
-          navigator.vibrate?.(12)
-          fired.current = Date.now()
-          open(id)
-          t.current = null
-        }, 450),
-      }
-    },
-    onPointerMove: (e: ReactPointerEvent) => {
-      if (t.current && Math.hypot(e.clientX - t.current.x, e.clientY - t.current.y) > 10) cancel()
-    },
-    onPointerUp: cancel,
-    onPointerCancel: cancel,
-    onContextMenu: (e: React.MouseEvent) => {
-      e.preventDefault()
-      cancel()
-      fired.current = Date.now()
-      open(id)
-    },
-  })
 }
 
 export function TourChat({

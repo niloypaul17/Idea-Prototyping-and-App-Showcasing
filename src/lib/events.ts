@@ -24,6 +24,15 @@ const OWN: Record<EventType, string[]> = {
 /** Does this kind of group have this tool? */
 export const hasTool = (type: EventType | undefined, tool: string) => CHAT.includes(tool) || OWN[type ?? 'tour'].includes(tool)
 
+// The examples shown in the empty lists and boxes, so a study group is never asked about bus tickets.
+export const EXAMPLES: Record<Exclude<EventType, 'direct'>, { costs: string; cost: string; bring: string; thing: string }> = {
+  tour: { costs: 'Note what each person paid, for example bus tickets, hotel or food.', cost: 'Bus tickets', bring: 'Add what to bring and who brings it: tickets, power bank, first-aid kit…', thing: 'Power bank' },
+  party: { costs: 'Note what each person paid, for example cake, decoration or food.', cost: 'Cake', bring: 'Add what to bring and who brings it: candles, plates, a speaker…', thing: 'Candles' },
+  study: { costs: 'Note what each person paid, for example study materials, a subscription or printing.', cost: 'Printing', bring: 'Add what to bring and who brings it: notes, a calculator, a laptop…', thing: 'Calculator' },
+  other: { costs: 'Note what each person paid, for example food or transport.', cost: 'Food', bring: 'Add what to bring and who brings it: water, snacks, a charger…', thing: 'Water' },
+}
+export const examplesFor = (type: EventType | undefined) => EXAMPLES[!type || type === 'direct' ? 'tour' : type]
+
 type Answer = { rsvp?: 'going' | 'maybe' | 'no' | null; extra_guests?: number }
 
 /** How many people are coming, each with their guests. */
@@ -41,6 +50,10 @@ export function inOrder<T extends { position?: number | null }>(items: T[], byDe
     a.position != null && b.position != null ? a.position - b.position : a.position != null ? -1 : b.position != null ? 1 : byDefault(a, b),
   )
 }
+
+/** What I pinned first (the newest pin on top), then the rest as it was. */
+export const pinnedFirst = <T extends { pinned_at?: string | null }>(items: T[]): T[] =>
+  [...items].sort((a, b) => (b.pinned_at ?? '').localeCompare(a.pinned_at ?? ''))
 
 /** Move one item to another place in a list. */
 export function moved<T>(list: T[], from: number, to: number): T[] {

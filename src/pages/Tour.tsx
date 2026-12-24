@@ -58,9 +58,10 @@ import { TOUR_TABS, type TourTabId } from '../lib/tourChat'
 import { supabase, errorText } from '../lib/supabase'
 import { ReportButton } from '../components/ReportSheet'
 import { useSession } from '../hooks/useSession'
-import { datesLabel, dayLabel, dhakaToday, inviteLink, settleUp, tourPhase } from '../lib/tours'
+import { datesLabel, dayLabel, dhakaToday, settleUp, tourPhase } from '../lib/tours'
 import { Avatar, Button, Card, EmptyState, Notice, Spinner, inputClass } from '../components/ui'
-import { hasTool, headCount, inOrder } from '../lib/events'
+import { examplesFor, hasTool, headCount, inOrder } from '../lib/events'
+import { END_ASK, END_BUTTON, endAction, shareInvite, type EndAction } from '../lib/eventActions'
 import { Faces, TickBox } from '../components/Motion'
 import { ReorderList } from '../components/ReorderList'
 import { AddForm, RemoveButton, Row, WhoSelect, WhoTag, type Act, type PanelProps } from '../components/tour/parts'
@@ -87,20 +88,6 @@ const TITLES: Record<Exclude<Panel, 'chat' | 'pinned' | 'search'>, string> = {
 }
 
 const taka = (n: number) => `৳${n.toLocaleString(moneyLocale(), { maximumFractionDigits: 2 })}`
-
-/** Share the invite link (the phone's share sheet), or copy it on a computer. Returns a short note. */
-async function shareInvite(tour: TourT, lock: TourLock | null): Promise<string> {
-  const secret = (await lock?.inviteSecret().catch(() => '')) ?? ''
-  const link = inviteLink(window.location.origin, tour.invite_code, secret)
-  if (typeof navigator.share === 'function') {
-    await navigator
-      .share({ title: tour.title, text: tr('Join “{title}” on Haatmilao (code {code}): {link}', { title: tour.title, code: tour.invite_code, link }), url: link })
-      .catch(() => {})
-    return ''
-  }
-  await navigator.clipboard.writeText(link).catch(() => {})
-  return tr('Invite link copied')
-}
 
 export default function Tour() {
   const { id = '' } = useParams()
@@ -345,7 +332,7 @@ export default function Tour() {
             )}
             {panel === 'look' && <LookPanel tour={tour} lock={lock} onSaved={(t) => setTour((x) => (x ? { ...x, ...t } : x))} />}
             {panel === 'map' && <TourMap tour={tour} me={me} canEdit={canEdit} names={names} onChanged={load} />}
-            {panel === 'files' && <TourFiles tourId={tour.id} lock={lock} show={params.get('show')} />}
+            {panel === 'files' && <TourFiles tourId={tour.id} lock={lock} show={params.get('show')} tickets={hasTool(tour.event_type, 'tickets')} />}
             {panel === 'plan' && <PlanTab {...panelProps} />}
             {panel === 'check' && <CheckTab {...panelProps} />}
             {panel === 'guests' && <GuestsTab {...panelProps} />}
@@ -755,6 +742,7 @@ function PlanTab({ tour, items, act, remove, reorder }: PanelProps) {
 function CheckTab({ tour, items, members, names, act, remove, reorder }: PanelProps) {
   const [text, setText] = useState('')
   const [who, setWho] = useState('')
+  const eg = examplesFor(tour.event_type)
   const list = inOrder(items.filter((i) => i.kind === 'check'), (a, b) => Number(a.done) - Number(b.done))
 
   async function add(e: FormEvent) {
@@ -772,7 +760,7 @@ function CheckTab({ tour, items, members, names, act, remove, reorder }: PanelPr
     <div className="space-y-4">
       {list.length === 0 ? (
         <p className="px-1 text-sm text-ink-500">
-          {tr('Add what to bring and who brings it: tickets, power bank, first-aid kit…')}
+          {tr(eg.bring)}
         </p>
       ) : (
         <Card className="overflow-hidden [&_li+li]:border-t [&_li+li]:border-ink-100/80">
@@ -794,7 +782,7 @@ function CheckTab({ tour, items, members, names, act, remove, reorder }: PanelPr
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={140}
-          placeholder={tr('Power bank')}
+          placeholder={tr(eg.thing)}
           aria-label={tr('What')}
           className={`${inputClass} h-11!`}
         />
@@ -822,6 +810,7 @@ function CostsTab({
   const [note, setNote] = useState('')
   const [amount, setAmount] = useState('')
   const [payer, setPayer] = useState(me)
+  const eg = examplesFor(tour.event_type)
   const s = settleUp(
     members.map((m) => m.user_id),
     costs,
@@ -876,6 +865,7 @@ function CostsTab({
         </section>
       )}
 
+      {costs.length === 0 && <p className="px-1 text-sm text-ink-500">{tr(eg.costs)}</p>}
       {costs.length > 0 && (
         <section>
           <h3 className="mb-2 px-1 text-sm font-semibold text-ink-700">{tr('Who paid what')}</h3>
@@ -905,7 +895,7 @@ function CostsTab({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             maxLength={80}
-            placeholder={tr('Bus tickets')}
+            placeholder={tr(eg.cost)}
             aria-label={tr('What for')}
             className={`${inputClass} h-11! min-w-0`}
           />
@@ -936,16 +926,6 @@ function CostsTab({
       </p>
     </div>
   )
-}
-
-// Delete every chat file of a tour from storage (before the chat or the tour itself is deleted).
-async function removeTourFiles(tourId: string) {
-  for (;;) {
-    const { data } = await supabase.storage.from('tour-files').list(tourId, { limit: 100 })
-    if (!data?.length) return
-    const { error } = await supabase.storage.from('tour-files').remove(data.map((f) => `${tourId}/${f.name}`))
-    if (error) return
-  }
 }
 
 const ROLE_LABEL = { owner: 'admin', moderator: 'moderator', member: '' } as const
@@ -1042,44 +1022,24 @@ function PeopleTab({
 
 // leave (anyone); cancel, delete chat and delete tour (admin). Each asks first.
 function LeaveActions({ tour, members, isOwner, onLeft, act }: { tour: TourT; members: number; isOwner: boolean; onLeft: () => void; act: Act }) {
-  const [sure, setSure] = useState<'' | 'leave' | 'delete' | 'cancel' | 'clear'>('')
+  const [sure, setSure] = useState<EndAction | ''>('')
 
   async function confirm() {
-    const what = sure
+    if (!sure) return
     setSure('')
-    if (what === 'leave') {
-      // the last person out ends the group, so its files go first
-      if (isOwner && members === 1) await removeTourFiles(tour.id)
-      const { error } = await supabase.rpc('leave_tour', { p_tour: tour.id })
-      return error ? act(async () => ({ error })) : onLeft()
-    }
-    if (what === 'delete') {
-      await removeTourFiles(tour.id)
-      const { error } = await supabase.rpc('delete_tour', { p_tour: tour.id })
-      return error ? act(async () => ({ error })) : onLeft()
-    }
-    if (what === 'clear') {
-      await removeTourFiles(tour.id)
-      return act(() => supabase.rpc('clear_tour_chat', { p_tour: tour.id }))
-    }
-    if (what === 'cancel') return act(() => supabase.rpc('cancel_tour', { p_tour: tour.id }))
+    const run = () => endAction(sure, tour.id, isOwner, members)
+    if (sure === 'cancel' || sure === 'clear') return act(run)
+    const { error } = await run()
+    return error ? act(async () => ({ error })) : onLeft()
   }
-
-  const ASK = {
-    leave: 'Leave this event? You can join again with the code while it is still planned. The chat gets a new key, so you will not see new messages. If you are the admin, the role passes to someone else, or the event ends if you are the last one.',
-    delete: 'Delete this event for everyone? Its lists, costs, chat and files go too.',
-    cancel: 'Cancel this event? Everyone is told. The chat and lists stay, read-only.',
-    clear: 'Delete the whole chat for everyone, with every photo, voice note and file?',
-  }
-  const BUTTON = { leave: 'Leave', delete: 'Delete event', cancel: 'Cancel event', clear: 'Delete chat' }
 
   if (sure)
     return (
       <Card className="p-4">
-        <p className="text-sm text-ink-900">{tr(ASK[sure])}</p>
+        <p className="text-sm text-ink-900">{tr(END_ASK[sure])}</p>
         <div className="mt-3 flex gap-2">
           <Button kind="danger" className="h-11! px-4! text-sm!" onClick={() => void confirm()}>
-            {tr(BUTTON[sure])}
+            {tr(END_BUTTON[sure])}
           </Button>
           <Button kind="quiet" className="h-11! px-4! text-sm!" onClick={() => setSure('')}>
             {tr('Keep it')}

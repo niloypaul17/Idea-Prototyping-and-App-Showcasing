@@ -674,6 +674,12 @@ html.kb-open .chat-bottom {
 }
 
 /* hold menu and pinned list (inside Sheet) */
+/* Holding an event card opens its menu, not the browser's own link preview or text selection */
+.event-card {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
 .chat-menu button {
   display: flex;
   width: 100%;

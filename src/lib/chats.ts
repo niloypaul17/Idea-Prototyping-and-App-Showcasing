@@ -1,5 +1,5 @@
 // The list of my chats (private ones and event chats) and what I can do with one. All through database
-// functions (supabase/migrations/20270103090000_private_chat.sql). The words are locked, so a list row
+// functions (supabase/migrations/20270103090000_private_chat.sql, pins: 20270104090000_event_pin.sql). The words are locked, so a list row
 // says "Photo" or "New message", never the text.
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
@@ -10,6 +10,7 @@ export type ChatRow = {
   other_id: string | null; other_name: string | null; other_avatar: string | null
   last_at: string; last_kind: string | null; last_tag: string | null; last_mine: boolean | null
   unread: number; muted: boolean; archived: boolean; can_write: boolean
+  pinned_at: string | null // pinned to the top of my Events page
 }
 
 export async function myChats(only?: string): Promise<ChatRow[]> {
@@ -25,8 +26,8 @@ export async function openDirect(other: string): Promise<string> {
   return data as string
 }
 
-export async function setChatPrefs(id: string, p: { muted?: boolean; archived?: boolean }) {
-  const { error } = await supabase.rpc('set_chat_prefs', { p_tour: id, p_muted: p.muted ?? null, p_archived: p.archived ?? null })
+export async function setChatPrefs(id: string, p: { muted?: boolean; archived?: boolean; pinned?: boolean }) {
+  const { error } = await supabase.rpc('set_chat_prefs', { p_tour: id, p_muted: p.muted ?? null, p_archived: p.archived ?? null, p_pinned: p.pinned ?? null })
   if (error) throw error
   chatsChanged()
 }

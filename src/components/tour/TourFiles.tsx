@@ -13,7 +13,7 @@ import { t as tr } from '../../lib/i18n'
 
 type Kind = 'all' | 'image' | 'voice' | 'file' | 'ticket'
 
-export function TourFiles({ tourId, lock, show }: { tourId: string; lock: TourLock | null; show?: string | null }) {
+export function TourFiles({ tourId, lock, show, tickets = false }: { tourId: string; lock: TourLock | null; show?: string | null; tickets?: boolean }) {
   const [rows, setRows] = useState<TourMessage[] | null>(null)
   const [names, setNames] = useState<Record<string, string>>({})
   const [thumbs, setThumbs] = useState<Record<string, string>>({})
@@ -68,7 +68,8 @@ export function TourFiles({ tourId, lock, show }: { tourId: string; lock: TourLo
     { id: 'image', label: 'Photos' },
     { id: 'voice', label: 'Voice' },
     { id: 'file', label: 'Documents' },
-    { id: 'ticket', label: 'Tickets' },
+    // only tours have tickets (or a group that already got one)
+    ...(tickets || rows.some((m) => m.tag === 'ticket') ? [{ id: 'ticket' as const, label: 'Tickets' }] : []),
   ]
 
   return (
@@ -89,7 +90,7 @@ export function TourFiles({ tourId, lock, show }: { tourId: string; lock: TourLo
       </div>
       {msg && <p className="text-sm text-urgent">{msg}</p>}
       {shown.length === 0 ? (
-        <EmptyState title={tr('No files yet')}>{tr('Photos, voice notes, tickets and documents sent in the chat show here.')}</EmptyState>
+        <EmptyState title={tr('No files yet')}>{tickets ? tr('Photos, voice notes, tickets and documents sent in the chat show here.') : tr('Photos, voice notes and documents sent in the chat show here.')}</EmptyState>
       ) : (
         <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {shown.map((m) => (

@@ -51,10 +51,18 @@ begin
   assert (select muted and archived from public.my_chats(chat)), 'muted and archived';
   perform public.set_chat_prefs(chat, null, false);
   assert (select muted and not archived from public.my_chats(chat)), 'null keeps the other one';
+  perform public.set_chat_prefs(p_tour => chat, p_pinned => true);
+  assert (select pinned_at is not null and muted from public.my_chats(chat)), 'pinned, still muted';
+  perform public.set_chat_prefs(p_tour => chat, p_muted => null, p_archived => null); -- how the older app calls it
+  assert (select pinned_at is not null from public.my_chats(chat)), 'the older app does not unpin';
   perform set_config('request.jwt.claims', json_build_object('sub', rafi)::text, true);
-  assert (select not muted from public.my_chats(chat)), 'the other person does not see it';
+  assert (select not muted and pinned_at is null from public.my_chats(chat)), 'the other person does not see it';
   perform public.send_tour_message(chat, 'text', body);
   assert not exists (select 1 from public.notifications where user_id = mitu and link = '/messages/' || chat), 'muted: not told';
+  perform set_config('request.jwt.claims', json_build_object('sub', mitu)::text, true);
+  perform public.set_chat_prefs(p_tour => chat, p_pinned => false);
+  assert (select pinned_at is null and muted from public.my_chats(chat)), 'unpinned';
+  perform set_config('request.jwt.claims', json_build_object('sub', rafi)::text, true);
 
   -- no way in, no way to delete the other's words, no AI, no leaving
   failed := false; begin perform public.join_tour((select invite_code from public.tours where id = chat)); exception when others then failed := true; end;
