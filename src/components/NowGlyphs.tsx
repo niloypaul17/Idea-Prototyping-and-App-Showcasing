@@ -62,11 +62,9 @@ export function ScanGlyph({ size = 20, className }: Props) {
 }
 
 // Haatmilao AI (replaces the stock "sparkles", owner 6 Dec). Drawn on a 24 grid like the app's other icons.
-export function AiGlyph({ size = 18, className, x, y }: Props & { x?: number; y?: number }) {
+export function AiGlyph({ size = 18, className }: Props) {
   return (
     <svg
-      x={x}
-      y={y}
       viewBox="0 0 24 24"
       width={size}
       height={size}

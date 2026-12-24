@@ -49,3 +49,8 @@ export function typedLength(elapsed: number, total: number): number {
   const perMs = Math.max(60 / 1000, total / 2000)
   return Math.min(total, Math.floor(elapsed * perMs))
 }
+
+const ASKS = /\?|^(how|what|why|when|where|which|who|can|could|does|do|is|are|should|will)\b|\b(kivabe|kibhabe|keno|kothay)\b|কীভাবে|কিভাবে|কেন|কোথায়|^কী |^কি /i
+const TELLS = /^(please |pls |hey |ok |now )*(open|go to|take me|show me|bring me)\b|\b(kholo|khulo|khule (dao|den|din)|niye (jao|cholo|chalo))\b|খোলো|খুলো|খোলেন|খুলুন|খুলে (দাও|দেন|দিন)|নিয়ে (যাও|চলো|যান)/i
+/** "open games", "গেমস খোলো": go there at once. A question ("how do I open a game?") gets its answer and a button. */
+export const toldToOpen = (q: string) => TELLS.test(q.trim()) && !ASKS.test(q.trim())

@@ -11,6 +11,7 @@ import { PostCard } from './feed/PostCard'
 import { Composer } from './feed/Composer'
 import { AddStory } from './feed/Stories'
 import { ProfileEdit } from './ProfileEdit'
+import { SharePost, type Share } from './feed/SharePost'
 import { extrasReady, loadFeed, signedUrls, type FeedRow } from '../lib/feed'
 import { getProfile, type ProfileView } from '../lib/people'
 import { avatarUrl } from '../lib/avatars'
@@ -32,6 +33,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
   const [ready, setReady] = useState(false)
   const [editing, setEditing] = useState(false)
   const [composing, setComposing] = useState(false)
+  const [share, setShare] = useState<Share | null>(null) // a change of my profile, ready to post
   const [points, setPoints] = useState<number | null>(null)
   const [helps, setHelps] = useState<Help[]>([])
   const own = id === me
@@ -177,7 +179,8 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
       {footer}
       {error && <p role="alert" className="text-sm text-urgent">{error}</p>}
       </div>
-      {editing && <ProfileEdit p={p} onClose={() => setEditing(false)} onSaved={() => (setEditing(false), void who())} />}
+      {editing && <ProfileEdit p={p} onClose={() => (setEditing(false), void who())} onSaved={(news) => (setEditing(false), setShare(news ?? null), void who())} />}
+      {share && <SharePost share={share} onClose={() => setShare(null)} onPosted={() => void load()} />}
       {composing && circle && <Composer circle={circle.id} circleName={circle.name} me={me} onClose={() => setComposing(false)} onPosted={() => void load()} />}
     </div>
   )

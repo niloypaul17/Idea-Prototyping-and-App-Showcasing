@@ -1,7 +1,7 @@
-// Browser check of how Haatmilao AI opens: node scripts/e2e-ai-panel.mjs [dist|url] [folder for pictures]
-// The light starts at the pressed button and closes its ring; the chat is a bottom sheet on phones and stands on the
-// right on computers; Esc and a press outside close it; with "reduce motion" nothing runs; frames per second on a
-// phone slowed down 4 times. No question is sent, so it uses none of the free AI limit.
+// Browser check of how Haatmilao AI opens and answers: node scripts/e2e-ai-panel.mjs [dist|url] [folder for pictures]
+// A drop of light at the bottom edge, its wave, then a small chat at the bottom middle; Esc and a press outside close
+// it; with "reduce motion" nothing moves. A question gets its whole answer and a button to the page; only "open games"
+// goes there by itself. The answers are pretend ones, so it uses none of the free AI limit.
 import assert from 'node:assert/strict'
 import { launch, signedIn, openContext } from './lib/look.mjs'
 
@@ -9,61 +9,96 @@ const [target = 'dist', out] = process.argv.slice(2)
 const user = await signedIn()
 const browser = await launch()
 const ok = (what) => console.log('✔', what)
+const AI = '[aria-label="Open Haatmilao AI"]:visible'
+const REPLY = 'Tap Add on the Games page, then pick your file. A person looks at it before others can play it.'
+
+async function start(width, height, theme, path, options = {}) {
+  const { ctx, base } = await openContext(browser, { target, user, width, height, theme })
+  const page = await ctx.newPage()
+  if (options.still) await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.route('**/functions/v1/ai-assistant', (r) =>
+    r.request().method() === 'OPTIONS' ? r.continue() : r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, json: { reply: REPLY, action: { type: 'navigate', to: '/games' }, suggestions: ['What files can I add?'] } }),
+  )
+  await page.goto(base + path)
+  await page.locator(AI).waitFor()
+  await page.waitForTimeout(1500) // the page itself has settled
+  return { ctx, page, chat: page.getByRole('dialog', { name: 'Haatmilao AI' }) }
+}
+
 try {
-  for (const [width, height, theme] of [[375, 812, 'light'], [414, 896, 'dark'], [1280, 800, 'dark'], [1440, 900, 'light'], [1920, 1080, 'light']]) {
-    const { ctx, base } = await openContext(browser, { target, user, width, height, theme })
-    const page = await ctx.newPage()
-    const phone = width < 1024
-    await page.goto(base + (phone ? '/' : '/games'))
-    const button = page.locator('[aria-label="Open Haatmilao AI"]:visible')
-    await button.waitFor()
-    await page.waitForTimeout(1500) // the page itself has settled
-    const from = await button.boundingBox()
-    if (phone) await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 4 })
-    // the same count before the press: what the page behind costs on its own
-    const before = await page.evaluate(() => new Promise((done) => { const t = []; requestAnimationFrame(function tick(x) { t.push(x); if (x - t[0] < 900) requestAnimationFrame(tick); else done(t.length) }) }))
-    const run = page.evaluate(() => new Promise((done) => {
-      const times = []
-      addEventListener('hm-open-assistant', () => requestAnimationFrame(function tick(t) {
-        times.push(t)
-        if (t - times[0] < 900) requestAnimationFrame(tick)
-        else done(times.slice(1).map((x, i) => x - times[i]))
-      }))
-    }))
-    await button.click()
-    const chat = page.getByRole('dialog', { name: 'Haatmilao AI' })
-    await chat.waitFor()
-    const start = await page.evaluate(() => { const b = document.querySelector('.ai-edge-lines i'); return { cls: b.className, left: parseFloat(b.style.left) } })
+  // 1. frames on a phone slowed down 4 times: runs alone, so nothing else disturbs the count
+  {
+    const { ctx, page, chat } = await start(375, 812, 'light', '/')
+    await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 4 })
+    const count = (event) => page.evaluate((event) => new Promise((done) => {
+      const t = []
+      const tick = (x) => { t.push(x); if (x - t[0] < 1300) requestAnimationFrame(tick); else done(t.slice(1).map((y, i) => y - t[i])) }
+      if (event) addEventListener(event, () => requestAnimationFrame(tick)); else requestAnimationFrame(tick)
+    }), event)
+    const before = await count()
+    const run = count('hm-open-assistant')
+    await page.locator(AI).click()
     const gaps = (await run).sort((a, b) => a - b)
-    const near = phone ? 'ai-edge-top' : 'ai-edge-bottom'
-    assert.equal(start.cls, near)
-    assert.ok(Math.abs((start.left / 100) * width - (from.x + from.width / 2)) < 2 || start.left === 0)
-    await page.waitForFunction(() => !document.querySelector('.is-running'))
-    const ring = await page.evaluate(() => [...document.querySelectorAll('.ai-edge-lines i')].reduce((n, b) => { const r = b.getBoundingClientRect(); return n + Math.max(r.width, r.height) }, 0))
-    assert.ok(Math.abs(ring - 2 * (width + height)) < 6, `the ring is ${ring} px long`)
+    await chat.waitFor()
+    console.log(`  slowed phone: ${gaps.length} frames in 1.3 s (${before.length} before the press), middle ${gaps[gaps.length >> 1].toFixed(1)} ms, slowest ${gaps.at(-1).toFixed(0)} ms`)
+    await ctx.close()
+  }
+  // 2. every size at the same time
+  await Promise.all([[375, 812, 'light'], [414, 896, 'dark'], [1280, 800, 'dark'], [1440, 900, 'light'], [1920, 1080, 'light']].map(async ([width, height, theme]) => {
+    const { ctx, page, chat } = await start(width, height, theme, '/')
+    const phone = width < 1024
+    await page.locator(AI).click()
+    await chat.waitFor()
+    await page.waitForFunction(() => !document.documentElement.classList.contains('ai-wave') && document.getAnimations().every((a) => !['ai-ring', 'ai-drop', 'ai-open'].includes(a.animationName) || a.playState !== 'running'))
     const box = await page.locator('.ai-panel').boundingBox()
-    if (phone) assert.ok(box.x === 0 && Math.abs(box.y + box.height - height) < 1 && box.height < height * 0.8)
-    else assert.ok(box.width === 400 && Math.abs(box.x + box.width - (width - 14)) < 1)
-    const typing = await page.evaluate(() => document.activeElement?.tagName)
-    assert.equal(typing, phone ? 'DIV' : 'INPUT')
-    if (!phone) await page.getByRole('button', { name: 'How do I upload a game?' }).waitFor()
-    const mid = gaps[Math.floor(gaps.length / 2)]
-    console.log(`  ${width}px ${theme}: ${gaps.length} frames (${before} before the press), middle ${mid.toFixed(1)} ms, slowest ${gaps.at(-1).toFixed(0)} ms`)
+    assert.ok(box.width <= 360 && box.height <= 440, `small: ${box.width} x ${box.height}`)
+    assert.ok(Math.abs(box.x + box.width / 2 - width / 2) < 1.5 && Math.abs(box.y + box.height + 10 - height) < 1.5, `bottom middle: ${JSON.stringify(box)}`)
     if (out) await page.screenshot({ path: `${out}/ai-${width}-${theme}.jpg`, type: 'jpeg' })
     if (phone) await page.mouse.click(width / 2, 40)
     else await page.keyboard.press('Escape')
     await chat.waitFor({ state: 'detached' })
-    ok(`${width} px: starts at the button, closes the ring, the chat is in its place and closes`)
+    ok(`${width} px: a small chat at the bottom middle, and it closes`)
     await ctx.close()
-  }
-  const { ctx, base } = await openContext(browser, { target, user, width: 375, height: 812 })
-  const page = await ctx.newPage()
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto(base + '/')
-  await page.locator('[aria-label="Open Haatmilao AI"]:visible').click()
-  await page.locator('.ai-edge-lines i').first().waitFor({ state: 'attached' })
-  assert.ok(await page.evaluate(() => [...document.querySelectorAll('.ai-edge-lines i')].every((b) => getComputedStyle(b).animationName === 'none')))
-  ok('with "reduce motion" the light fades in without running')
+  }))
+  // 3. a question is answered in full and stays; "open games" goes there; reduce motion
+  await Promise.all([
+    (async () => {
+      const { ctx, page, chat } = await start(375, 812, 'light', '/')
+      await page.locator(AI).click()
+      const input = chat.getByLabel('Your question')
+      await input.fill('How do I upload a game?')
+      await input.press('Enter')
+      const button = chat.getByRole('button', { name: 'Open Games' })
+      await button.waitFor()
+      await page.waitForTimeout(2500)
+      assert.equal(new URL(page.url()).pathname, '/')
+      assert.ok((await chat.innerText()).includes(REPLY))
+      await chat.getByRole('button', { name: 'What files can I add?' }).waitFor()
+      ok('a question: the whole answer stays, with buttons to choose from')
+      await button.click()
+      await page.waitForURL('**/games')
+      await chat.waitFor({ state: 'detached' })
+      ok('its button opens the page')
+      await ctx.close()
+    })(),
+    (async () => {
+      const { ctx, page, chat } = await start(414, 896, 'dark', '/')
+      await page.locator(AI).click()
+      await chat.getByLabel('Your question').fill('open games')
+      await chat.getByLabel('Your question').press('Enter')
+      await page.waitForURL('**/games', { timeout: 5000 })
+      ok('"open games" goes there at once')
+      await ctx.close()
+    })(),
+    (async () => {
+      const { ctx, page, chat } = await start(375, 812, 'light', '/', { still: true })
+      await page.locator(AI).click()
+      await chat.waitFor()
+      assert.ok(await page.evaluate(() => ['.ai-drop', '.ai-ring', '.ai-burst'].every((s) => { const e = document.querySelector(s), c = getComputedStyle(e); return c.display === 'none' || c.animationName === 'none' })))
+      ok('with "reduce motion" nothing moves')
+      await ctx.close()
+    })(),
+  ])
 } finally {
   await browser.close()
 }

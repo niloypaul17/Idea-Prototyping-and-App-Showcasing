@@ -1,27 +1,26 @@
 // Haatmilao AI: the in-app assistant.
 //
-// Pressing a button for it sends a thin coloured line round the edge of the screen, both ways from that button
-// (lib/edge.ts), which settles to a quiet glow and gets brighter with your voice. The chat comes up from the
-// bottom on phones and stands on the right on computers, so the page stays readable; press outside to close.
-// Its face is our marigold on the painted wave: the petals turn faster while it thinks and open with your voice.
+// Pressing a button for it plays one short scene (assistant.css): a drop of light rises from the bottom edge and pulls
+// the page with it, snaps back, and lets go a wave of light that rolls up and bends the page as it passes; then a
+// small black island at the bottom opens into the chat. The bending uses the browser's own page snapshot (view
+// transition); browsers without it show the same scene without the bend. While it listens the light follows your voice.
 // The mic (useVoice) understands Bangla, English and Banglish mixed. Replies type themselves out (lib/voice.ts).
 //
 // Answers come from the ai-assistant Edge Function (5 safety layers, see
 // supabase/functions/_shared/assistant-guard.ts). It acts for you: "open games" opens Games at
-// once; a drafted request opens in Ask; a message for your tour group shows with a Send button.
+// once (a question only gets a button to the page); a drafted request opens in Ask; a message for your tour group shows with a Send button.
 // Under each answer, up to 3 suggestion chips ("Make it shorter", "Write it in Bangla").
 // The speaker reads an answer aloud with the phone's own voice, in Bangla or English.
 // The chat is kept for this browser tab only (sessionStorage).
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type SyntheticEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router'
 import { ArrowRight, ArrowUp, Check, LoaderCircle, Mic, PenLine, Send, Square, Trash2, Volume2, X } from 'lucide-react'
 import { AiGlyph } from './NowGlyphs'
-import { PetalBadge } from './PetalBadge'
 import { askAssistant, pageName, postToTour, speak, type ChatTurn } from '../lib/assistant'
 import { canRecord, useVoice } from '../hooks/useVoice'
 import { useSession } from '../hooks/useSession'
-import { typedLength } from '../lib/voice'
-import { EDGE_MS, edgeRun, type Bar } from '../lib/edge'
+import { toldToOpen, typedLength } from '../lib/voice'
 import { startersFor } from '../lib/starters'
 import './assistant.css'
 import { errorText } from '../lib/supabase'
@@ -31,16 +30,11 @@ const STORE = 'hm-assistant-chat'
 const OPEN_EVENT = 'hm-open-assistant'
 const MAX = 400
 // Any button can open Haatmilao AI
-// Pass a sentence to open it with that question typed in (not sent: the person taps send), and the click event, so
-// the light starts at the pressed button. As an onClick it gets only the event.
-export function openAssistant(prompt?: string | SyntheticEvent, press?: SyntheticEvent) {
-  const e = typeof prompt === 'object' ? prompt : press
-  const r = e?.currentTarget.getBoundingClientRect()
-  window.dispatchEvent(new CustomEvent<Opened>(OPEN_EVENT, {
-    detail: { ask: typeof prompt === 'string' ? prompt : '', x: r ? r.x + r.width / 2 : innerWidth / 2, y: r ? r.y + r.height / 2 : innerHeight },
-  }))
+// Pass a sentence to open it with that question typed in (not sent: the person taps send). As an onClick it gets the
+// click event, which is not a sentence.
+export function openAssistant(prompt?: string | SyntheticEvent) {
+  window.dispatchEvent(new CustomEvent<string>(OPEN_EVENT, { detail: typeof prompt === 'string' ? prompt : '' }))
 }
-type Opened = { ask: string; x: number; y: number }
 
 // Laptop sidebar (bottom) and phone top bar launchers
 export function AiLauncher({ compact = false }: { compact?: boolean }) {
@@ -56,12 +50,13 @@ export function AiLauncher({ compact = false }: { compact?: boolean }) {
   )
 }
 
+// a drop held by a thin neck, standing on the bottom edge
+const DROP = 'M10 220C70 216 86 190 84 140C82 118 64 100 64 70A36 36 0 0 1 136 70C136 100 118 118 116 140C114 190 130 216 190 220Z'
+
 type Phase = 'closed' | 'open' | 'closing'
 
 export function Assistant() {
   const [phase, setPhase] = useState<Phase>('closed')
-  const [bars, setBars] = useState<Bar[]>([]) // the light round the screen
-  const [running, setRunning] = useState(false) // until its two ends meet
   const [turns, setTurns] = useState<ChatTurn[]>(() => {
     try {
       return JSON.parse(sessionStorage.getItem(STORE) ?? '[]')
@@ -82,6 +77,8 @@ export function Assistant() {
   const navigate = useNavigate()
   const turnsRef = useRef(turns)
   turnsRef.current = turns
+  const phaseRef = useRef(phase)
+  phaseRef.current = phase
 
   const voice = useVoice({
     onText: (t) => {
@@ -92,22 +89,23 @@ export function Assistant() {
   })
 
   useEffect(() => {
-    let timer = 0
     const show = (e: Event) => {
-      const { ask, x, y } = (e as CustomEvent<Opened>).detail
-      if (ask) setText(ask)
+      const ask = (e as CustomEvent<string>).detail
       cameFrom.current = document.activeElement as HTMLElement | null
-      setBars(edgeRun(x, y, window.innerWidth, window.innerHeight))
-      setRunning(true)
-      setPhase('open')
-      window.clearTimeout(timer)
-      timer = window.setTimeout(() => setRunning(false), EDGE_MS)
+      const open = () => {
+        if (ask) setText(ask)
+        setPhase('open')
+      }
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (phaseRef.current !== 'closed' || still || !('startViewTransition' in document)) return open()
+      const root = document.documentElement
+      root.classList.add('ai-wave') // the page bends only for this one, not when the theme changes
+      const bend = document.startViewTransition(() => flushSync(open))
+      bend.ready.catch(() => {}) // skipped (tab hidden, or another one started): the chat is open anyway
+      void bend.finished.finally(() => root.classList.remove('ai-wave'))
     }
     window.addEventListener(OPEN_EVENT, show)
-    return () => {
-      window.removeEventListener(OPEN_EVENT, show)
-      window.clearTimeout(timer)
-    }
+    return () => window.removeEventListener(OPEN_EVENT, show)
   }, [])
 
   useEffect(() => {
@@ -134,7 +132,7 @@ export function Assistant() {
     voice.cancel()
     setTyping(null)
     setPhase('closing')
-    window.setTimeout(() => setPhase('closed'), 170)
+    window.setTimeout(() => setPhase('closed'), 200)
     cameFrom.current?.focus({ preventScroll: true })
   }
 
@@ -163,9 +161,8 @@ export function Assistant() {
           },
         ]
       })
-      // "open games": go there right away (a moment to read the answer first)
-      const a = res.action
-      if (a?.type === 'navigate') window.setTimeout(() => go(a.to), 1100)
+      // "open games": go there at once. After a question the answer stays, with a button to open the page
+      if (res.action?.type === 'navigate' && toldToOpen(q) && phaseRef.current === 'open') go(res.action.to)
     } catch (e) {
       setError(errorText(e))
     }
@@ -190,12 +187,12 @@ export function Assistant() {
   if (phase === 'closed') return null
   const listening = voice.status === 'listening'
   const fresh = turns.length === 0
-  const state = listening ? tr('Listening…') : voice.status === 'working' ? tr('Writing what you said…') : busy ? tr('Thinking') : fresh ? tr('Type, or talk in Bangla, English or Banglish.') : ''
+  const state = listening ? tr('Listening…') : voice.status === 'working' ? tr('Writing what you said…') : busy ? tr('Thinking') : tr('Only about Haatmilao · can make mistakes')
   const mood = listening ? 'is-listening' : busy || voice.status === 'working' ? 'is-thinking' : ''
 
   return (
     <div
-      className={`ai-stage ai-${phase} ${running ? 'is-running' : ''} ${mood}`}
+      className={`ai-stage ai-${phase} ${mood}`}
       style={{ '--ai-level': voice.level } as CSSProperties}
       role="dialog"
       aria-modal="true"
@@ -204,33 +201,32 @@ export function Assistant() {
       {/* invisible: tapping anywhere outside the panel closes it */}
       <button className="ai-catch" onClick={close} aria-label={tr('Close Haatmilao AI')} tabIndex={-1} />
 
-      <div className="ai-edge" aria-hidden>
-        <div className="ai-edge-glow" />
-        <div className="ai-edge-lines">
-          {bars.map((b, i) => {
-            const flat = b.side === 'top' || b.side === 'bottom'
-            const style: CSSProperties = {
-              [flat ? 'left' : 'top']: `${b.from * 100}%`,
-              [flat ? 'width' : 'height']: `${b.size * 100}%`,
-              background: `linear-gradient(${flat ? '90deg' : '180deg'}, ${b.colors.join(', ')})`,
-              transformOrigin: b.back ? '100% 100%' : '0 0',
-              animationDelay: `${b.delay * EDGE_MS}ms`,
-              animationDuration: `${b.time * EDGE_MS}ms`,
-            }
-            return <i key={i} className={`ai-edge-${b.side}`} style={style} />
-          })}
-        </div>
+      <div className="ai-scene" aria-hidden>
+        <i className="ai-veil" />
+        <i className="ai-ring ai-ring-late" />
+        <i className="ai-ring" />
+        <i className="ai-light ai-burst" />
+        <i className="ai-light ai-glow" />
+        <svg className="ai-drop" viewBox="0 0 200 220">
+          <defs>
+            <linearGradient id="ai-drop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0.1" stopColor="#fff" />
+              <stop offset="0.5" stopColor="#c9f8ff" />
+              <stop offset="1" stopColor="#4fe9ff" />
+            </linearGradient>
+          </defs>
+          <path className="ai-drop-glow" d={DROP} />
+          <path d={DROP} fill="url(#ai-drop)" />
+        </svg>
       </div>
 
       <div className="ai-dock">
         <div ref={panelRef} tabIndex={-1} className="ai-panel">
-          <header className={`ai-head sec-ai ${fresh ? 'is-fresh' : ''}`}>
-            <svg className="page-waves" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden>
-              {['one', 'two', 'thread'].map((c) => (
-                <path key={c} className={`page-wave-${c}`} d="M0 20C120 2 260 2 420 18S760 42 1000 14" />
-              ))}
-            </svg>
-            <PetalBadge icon={AiGlyph} />
+          <span className="ai-island" aria-hidden>
+            <AiGlyph size={17} /> {tr('Haatmilao AI')}
+          </span>
+          <header className="ai-head">
+            <AiGlyph size={20} />
             <div className="ai-title">
               <h2>{!fresh ? tr('Haatmilao AI') : name ? tr('What do you need, {name}?', { name }) : tr('What do you need?')}</h2>
               <p role="status">{state}</p>
@@ -248,11 +244,9 @@ export function Assistant() {
           <div ref={threadRef} className="ai-thread" aria-live="polite">
             {turns.length === 0 ? (
               <div className="ai-starters">
-                {starters.map(({ label, icon: Icon, sec }) => (
+                {starters.slice(0, 3).map(({ label, icon: Icon, sec }) => (
                   <button key={label} type="button" onClick={() => void send(tr(label))} className={`ai-starter sec-${sec}`}>
-                    <span className="ai-starter-icon">
-                      <Icon size={19} strokeWidth={2} aria-hidden />
-                    </span>
+                    <Icon size={18} strokeWidth={2} aria-hidden />
                     {tr(label)}
                   </button>
                 ))}
@@ -265,9 +259,7 @@ export function Assistant() {
                       {t.text}
                     </p>
                   ) : (
-                    <div key={i} data-turn className="ai-reply sec-ai">
-                      <PetalBadge icon={AiGlyph} size={32} />
-                      <div className="min-w-0">
+                    <div key={i} data-turn>
                         <p className="ai-answer">
                           {i === typing ? (
                             <TypedText text={t.text} onDone={() => setTyping(null)} />
@@ -345,14 +337,11 @@ export function Assistant() {
                           ))}
                         </div>
                       )}
-                      </div>
                     </div>
                   ),
                 )}
                 {busy && (
-                  <p className="ai-reply sec-ai items-center" aria-label={tr('Thinking')}>
-                    <PetalBadge icon={AiGlyph} size={32} />
-                    <span className="flex gap-1.5">
+                  <p className="flex w-fit gap-1.5 py-2.5" aria-label={tr('Thinking')}>
                     {[0, 1, 2].map((d) => (
                       <span
                         key={d}
@@ -360,7 +349,6 @@ export function Assistant() {
                         style={{ animationDelay: `${d * 160}ms` }}
                       />
                     ))}
-                    </span>
                   </p>
                 )}
               </div>
@@ -400,7 +388,7 @@ export function Assistant() {
                   voice.toggle()
                 }}
                 disabled={voice.status === 'working'}
-                className={`ai-icon-btn ai-mic ${listening ? 'ai-mic-on' : ''}`}
+                className={`ai-icon-btn ${listening ? 'ai-mic-on' : ''}`}
                 style={
                   listening
                     ? { boxShadow: `0 0 0 ${3 + voice.level * 12}px color-mix(in srgb, var(--color-accent) 28%, transparent)` }
@@ -426,9 +414,6 @@ export function Assistant() {
               </button>
             )}
           </form>
-          <p className="ai-note">
-            {tr('Only about Haatmilao · can make mistakes')}
-          </p>
         </div>
       </div>
     </div>

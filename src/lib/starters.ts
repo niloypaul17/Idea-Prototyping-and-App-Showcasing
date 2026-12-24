@@ -1,4 +1,4 @@
-// The questions Haatmilao AI offers before you type: they fit the page that is open. Tested in tests/edge.test.ts.
+// The questions Haatmilao AI offers before you type: they fit the page that is open. Tested in tests/starters.test.ts.
 import { BedDouble, BellOff, BriefcaseBusiness, Building2, CalendarHeart, Dices, Download, Eye, Flag, Flame, Gamepad2, HeartHandshake, Link2, ListChecks, Lock, MapPinned, MessageCircle, Route, Send, ShieldCheck, Trash2, Upload, UserPlus, Wallet, type LucideIcon } from 'lucide-react'
 export type Starter = { label: string; icon: LucideIcon; sec: string } // sec: the colour of a section (index.css)
 const USUAL: Starter[] = [

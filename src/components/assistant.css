@@ -1,6 +1,4 @@
-/* Haatmilao AI (Assistant.tsx): the launcher button, the light round the screen, and the chat: a sheet from the
-   bottom on phones, a panel on the right on computers. Only transforms and opacity move, so it stays smooth.
-   Write only `backdrop-filter`: the build adds the -webkit- copy. */
+/* Haatmilao AI (Assistant.tsx): the launcher button, the opening scene, and the chat, a small black island at the bottom. */
 
 /* ---------- Launcher: green glass gradient with a passing shine ---------- */
 .ai-launch {
@@ -56,6 +54,10 @@
   inset: var(--vvt, 0) 0 auto;
   height: var(--vvh, 100dvh);
   z-index: 1200;
+  overflow: hidden;
+  --ai-cyan: #4fe9ff;
+  --ai-blue: #2f7bff;
+  --ai-violet: #9a6bff;
 }
 /* invisible: press outside the chat to close it; the page stays as it is */
 .ai-catch {
@@ -64,343 +66,408 @@
   cursor: default;
 }
 
-/* ---------- The light round the screen: bars that grow one after the other (lib/edge.ts) ---------- */
-.ai-edge,
-.ai-edge > div {
+/* ---------- The scene, 1.3 seconds: a drop of light at the bottom edge, its wave, the island ---------- */
+.ai-scene,
+.ai-veil {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-.ai-edge {
-  overflow: hidden;
+/* light needs the dark: the page dims while the wave runs, and stays a little dimmer behind the chat */
+.ai-veil {
+  opacity: 0.24;
+  background: #04060c;
+  animation: ai-veil 1.25s ease-out;
 }
-/* the line runs over the chat, the glow stays behind it (on top it made the chat look cloudy) */
-.ai-edge-lines {
-  z-index: 2;
-  opacity: 0.55;
-  transition: opacity 0.5s ease;
+@keyframes ai-veil {
+  0% {
+    opacity: 0;
+  }
+  30%,
+  60% {
+    opacity: 0.72;
+  }
 }
-.is-running .ai-edge-lines,
-.is-listening .ai-edge-lines {
-  opacity: 1;
-}
-.ai-edge-lines i {
+.ai-light {
   position: absolute;
-  animation: ai-edge-x linear both;
-}
-.ai-edge-top,
-.ai-edge-bottom {
-  height: 3px;
-}
-.ai-edge-top {
-  top: 0;
-}
-.ai-edge-bottom {
   bottom: 0;
+  left: -15%;
+  width: 130%;
+  height: 240px;
+  transform-origin: 50% 100%;
+  background:
+    radial-gradient(40% 50% at 50% 100%, #fff 0%, rgb(255 255 255 / 0.8) 28%, transparent 100%),
+    linear-gradient(90deg, var(--ai-violet) 8%, var(--ai-blue) 26%, var(--ai-cyan) 50%, var(--ai-blue) 74%, var(--ai-violet) 92%);
+  mask: radial-gradient(50% 100% at 50% 100%, #000 10%, rgb(0 0 0 / 0.5) 42%, transparent 100%);
 }
-.ai-edge-lines .ai-edge-left,
-.ai-edge-lines .ai-edge-right {
-  width: 3px;
-  animation-name: ai-edge-y;
-}
-.ai-edge-left {
-  left: 0;
-}
-.ai-edge-right {
-  right: 0;
-}
-@keyframes ai-edge-x {
-  from {
-    transform: scaleX(0);
-  }
-}
-@keyframes ai-edge-y {
-  from {
-    transform: scaleY(0);
-  }
-}
-/* drawn once; only its strength changes: quiet, a little more while thinking, with the voice while listening */
-.ai-edge-glow {
-  opacity: 0.45;
-  transition: opacity 0.6s ease;
-  box-shadow:
-    inset 0 22px 26px -20px #f5a623,
-    inset -22px 0 26px -20px #ef5b41,
-    inset 0 -22px 26px -20px #1f9a90,
-    inset 22px 0 26px -20px #1a76ab;
-}
-.is-running .ai-edge-glow {
+.ai-burst {
   opacity: 0;
+  animation: ai-burst 0.95s ease-out;
 }
-.is-thinking .ai-edge-glow {
-  opacity: 0.7;
+@keyframes ai-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.15, 0.1);
+  }
+  42% {
+    opacity: 0.8;
+    transform: scale(0.5, 0.75);
+  }
+  56% {
+    opacity: 1;
+    transform: scale(1, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.7, 0.3);
+  }
 }
-.is-listening .ai-edge-glow {
-  opacity: calc(0.65 + var(--ai-level, 0) * 0.35);
+/* the drop: rises, gets thin at the top of the pull, then snaps back into the edge */
+.ai-drop {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 110px);
+  width: 220px;
+  height: 242px;
+  overflow: visible;
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: ai-drop 0.56s;
+}
+.ai-drop-glow {
+  fill: var(--ai-cyan);
+  stroke: var(--ai-blue);
+  stroke-width: 18;
+  filter: blur(16px);
+}
+@keyframes ai-drop {
+  0% {
+    opacity: 1;
+    transform: scale(0.5, 0);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.15, 0.5);
+    animation-timing-function: cubic-bezier(0.3, 0.4, 0.3, 1);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(0.8, 1.12);
+    animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.9, 0);
+  }
+}
+/* a circle of light that grows from the middle of the bottom edge; drawn small and enlarged, so it is cheap and soft.
+   The second one follows a little behind and in other colours: together their edges split like light in glass. */
+.ai-ring {
+  position: absolute;
+  bottom: -12vmax;
+  left: calc(50% - 12vmax);
+  width: 24vmax;
+  height: 24vmax;
+  opacity: 0;
+  background: radial-gradient(
+    closest-side,
+    transparent 52%,
+    rgb(154 107 255 / 0.5) 66%,
+    rgb(47 123 255 / 0.85) 77%,
+    rgb(79 233 255 / 0.9) 86%,
+    rgb(255 255 255 / 0.95) 91%,
+    rgb(79 233 255 / 0.4) 95%,
+    transparent 100%
+  );
+  animation: ai-ring 0.86s cubic-bezier(0.25, 0.35, 0.5, 1) 0.5s;
+}
+.ai-ring-late {
+  background: radial-gradient(closest-side, transparent 60%, rgb(154 107 255 / 0.5) 80%, rgb(255 255 255 / 0.55) 91%, rgb(190 150 255 / 0.6) 95%, transparent 100%);
+  scale: 1.18 0.86; /* flatter than the first one, so the wave is not a perfect circle */
+  animation-delay: 0.56s;
+}
+@keyframes ai-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  12% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(10);
+  }
+}
+/* the same light later on: only while it thinks or listens, and then it follows the voice */
+.ai-glow {
+  opacity: 0;
+  transform: scaleY(0.45);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+.is-thinking .ai-glow {
+  opacity: 0.6;
+}
+.is-listening .ai-glow {
+  opacity: 0.85;
+  transform: scaleY(calc(0.45 + var(--ai-level, 0) * 0.55));
   transition-duration: 0.12s;
 }
-.ai-closing .ai-edge {
-  opacity: 0;
-  transition: opacity 0.17s ease;
+
+/* The page itself, as two pictures the browser takes of it: one is stretched towards the drop and springs back; the other
+   is a little bigger and shows only inside the wave, so the page looks bent there. */
+@property --ai-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+html.ai-wave .ai-stage {
+  view-transition-name: ai-stage;
+}
+html.ai-wave::view-transition {
+  pointer-events: none;
+}
+html.ai-wave::view-transition-new(ai-stage) {
+  animation: none;
+}
+html.ai-wave::view-transition-new(root) {
+  mix-blend-mode: normal;
+  transform-origin: 50% 0;
+  animation: ai-pull 0.95s;
+}
+html.ai-wave::view-transition-old(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  transform: scale(1.035);
+  transform-origin: 50% 100%;
+  mask: radial-gradient(
+    circle at 50% 100%,
+    transparent calc(var(--ai-r) * 0.62),
+    #000 calc(var(--ai-r) * 0.78),
+    #000 calc(var(--ai-r) * 0.92),
+    transparent var(--ai-r)
+  );
+  animation: ai-bend 0.86s cubic-bezier(0.25, 0.35, 0.5, 1) 0.5s both;
+}
+@keyframes ai-pull {
+  0% {
+    animation-timing-function: ease-out;
+  }
+  46% {
+    transform: scaleY(1.05);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 1);
+  }
+  62% {
+    transform: scaleY(0.992);
+    animation-timing-function: ease-in-out;
+  }
+  80% {
+    transform: scaleY(1.004);
+  }
+}
+@keyframes ai-bend {
+  from {
+    --ai-r: 3.6vmax;
+  }
+  to {
+    --ai-r: 120vmax;
+  }
 }
 
-/* ---------- The chat ---------- */
+/* ---------- The chat: black in light and dark, like the island it comes from ---------- */
 .ai-dock {
   position: absolute;
-  inset: auto 0 0;
-  z-index: 1;
-  height: min(560px, 78%);
-  max-width: 640px;
+  inset: auto 10px calc(10px + env(safe-area-inset-bottom));
+  max-width: 360px;
   margin-inline: auto;
-  /* 'backwards', not 'both': a transform held after the animation would stop the glass inside */
-  animation: ai-up 0.3s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
-}
-html.kb-open .ai-dock {
-  height: calc(100% - 12px);
-}
-.ai-closing .ai-dock {
-  animation: ai-down 0.17s ease-in both;
-}
-@keyframes ai-up {
-  from {
-    transform: translateY(100%);
-  }
-}
-@keyframes ai-down {
-  to {
-    transform: translateY(100%);
-  }
 }
 .ai-panel {
+  /* the app's own colour names, set for black */
+  --color-ink-950: #fff;
+  --color-ink-900: #fff;
+  --color-ink-700: #cdd2da;
+  --color-ink-500: #a3abb7;
+  --color-surface: #22262e;
+  --color-accent: #fff;
+  --color-accent-strong: #fff;
+  --color-on-accent: #0b0d11;
+  --color-urgent: #ff8a80;
+  position: relative;
   display: flex;
-  height: 100%;
+  max-height: min(440px, calc(var(--vvh, 100dvh) - 24px));
   flex-direction: column;
-  overflow: hidden;
-  border-radius: 24px 24px 0 0;
-  padding-bottom: env(safe-area-inset-bottom);
+  border: 1.5px solid transparent;
+  border-radius: 26px;
   outline: none;
-  /* paper, not glass: a page showing through made it look cloudy */
-  background: var(--color-surface);
-  box-shadow: 0 -2px 40px -8px rgb(7 40 38 / 0.45);
+  color: #fff;
+  background:
+    linear-gradient(#0b0d11, #0b0d11) padding-box,
+    linear-gradient(100deg, var(--ai-cyan), var(--ai-blue) 40%, var(--ai-violet) 72%, rgb(255 255 255 / 0.6)) border-box;
+  box-shadow: 0 0 34px -6px rgb(47 123 255 / 0.45);
+  animation: ai-open 0.66s 0.6s backwards;
 }
-html[data-theme='dark'] .ai-panel {
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 -2px 40px -8px rgb(0 0 0 / 0.8);
-}
-@media (min-width: 64rem) {
-  .ai-dock,
-  html.kb-open .ai-dock {
-    inset: 14px 14px 14px auto;
-    width: 400px;
-    height: auto;
-    animation-name: ai-in;
-  }
-  .ai-closing .ai-dock {
-    animation-name: ai-out;
-  }
-  .ai-panel {
-    border-radius: 20px;
-  }
-}
-@keyframes ai-in {
-  from {
+@keyframes ai-open {
+  0% {
     opacity: 0;
-    transform: translateX(32px);
+    clip-path: inset(calc(100% - 30px) calc(50% - 20px) 0 round 20px);
+    animation-timing-function: ease-out;
+  }
+  26% {
+    opacity: 1;
+    clip-path: inset(calc(100% - 40px) calc(50% - 82px) 0 round 20px);
+  }
+  46% {
+    opacity: 1;
+    clip-path: inset(calc(100% - 40px) calc(50% - 82px) 0 round 20px);
+    animation-timing-function: cubic-bezier(0.25, 1, 0.35, 1);
+  }
+  100% {
+    clip-path: inset(-60px round 26px);
   }
 }
-@keyframes ai-out {
-  to {
-    opacity: 0;
-    transform: translateX(24px);
+/* what the island says before it opens; the chat's own content comes in as it leaves */
+.ai-island {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  height: 38px;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: ai-island 0.38s 0.6s;
+}
+@keyframes ai-island {
+  30%,
+  75% {
+    opacity: 1;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .ai-edge-lines i {
-    animation: none !important; /* also the bars at the sides */
-  }
-  .ai-edge,
-  .ai-dock {
-    animation: ai-fade 0.3s ease backwards;
-  }
-  .ai-closing .ai-dock {
-    animation: none;
-    opacity: 0;
-  }
+.ai-head,
+.ai-thread,
+.ai-bar {
+  animation: ai-fade 0.24s 0.98s ease-out backwards;
 }
 @keyframes ai-fade {
   from {
     opacity: 0;
   }
 }
+.ai-closing .ai-scene {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.ai-closing .ai-dock {
+  transform-origin: 50% 100%;
+  animation: ai-shut 0.2s ease-in both;
+}
+@keyframes ai-shut {
+  to {
+    opacity: 0;
+    transform: scale(0.45, 0.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-veil,
+  .ai-drop,
+  .ai-burst,
+  .ai-ring,
+  .ai-island {
+    animation: none;
+  }
+  .ai-panel {
+    animation: ai-fade 0.2s;
+  }
+  .ai-head,
+  .ai-thread,
+  .ai-bar {
+    animation: none;
+  }
+}
 
 .ai-head {
-  position: relative;
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 2px;
-  overflow: hidden;
-  padding: 10px 8px 26px 16px;
-  color: #fff;
-  background: radial-gradient(120% 160% at 100% 0%, #11857b, #07433f 62%);
-}
-html[data-theme='dark'] .ai-head {
-  background: radial-gradient(120% 160% at 100% 0%, #24469a, #13265a 62%);
-}
-.ai-head .petal-badge {
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-}
-/* the flower waits until the chat has come up: turning it means drawing it again for every frame */
-.is-running .ai-head .petal-spin {
-  animation-play-state: paused;
+  padding: 8px 6px 4px 16px;
 }
 .ai-title {
   min-width: 0;
   flex: 1;
-  margin-left: 10px;
+  margin-left: 11px;
 }
 .ai-title h2 {
-  font-size: 17px;
-  line-height: 22px;
+  font-size: 16px;
+  line-height: 21px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 .ai-title p {
-  font-size: 14px;
-  line-height: 19px;
-  text-wrap: pretty;
-}
-.ai-head .ai-icon-btn {
-  color: #fff;
-}
-.ai-head .ai-icon-btn:hover {
-  background: rgb(255 255 255 / 0.16);
-}
-/* before the first question it has room to be itself */
-.ai-head.is-fresh {
-  padding-block: 22px 40px;
-}
-.ai-head.is-fresh .petal-badge {
-  width: 76px;
-  height: 76px;
-}
-.ai-head.is-fresh .ai-title h2 {
-  font-size: 23px;
-  line-height: 28px;
-  letter-spacing: -0.02em;
-}
-.ai-head.is-fresh .ai-title p {
-  margin-top: 3px;
-}
-.ai-head.is-fresh .ai-icon-btn {
-  align-self: flex-start;
-  margin-top: -14px;
-}
-/* the marigold is alive: it opens with your voice and turns faster while it thinks */
-.ai-stage .petal-outer,
-.ai-stage .petal-inner {
-  transition: transform 0.12s ease-out;
-}
-.is-listening .ai-head .petal-outer {
-  transform: scale(calc(1.04 + var(--ai-level, 0) * 0.28));
-}
-.is-listening .ai-head .petal-inner {
-  transform: scale(calc(1.02 + var(--ai-level, 0) * 0.16));
-}
-.is-thinking .ai-head .petal-spin,
-.ai-reply:has(.typing-dot) .petal-spin {
-  animation-duration: 3s;
-}
-.ai-reply:not(:has(.typing-dot)) .petal-spin {
-  animation: none; /* older answers stay still */
-}
-
-/* the first questions: cards in the colours of the app's parts */
-.ai-starters {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.ai-starter {
-  display: flex;
-  min-height: 108px;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 18px;
-  text-align: left;
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 500;
-  text-wrap: pretty;
-  color: var(--color-ink-950);
-  background: color-mix(in srgb, var(--sec) 13%, var(--color-surface));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sec) 26%, transparent);
-  transition: background-color 0.2s;
-}
-html[data-theme='dark'] .ai-starter {
-  background: color-mix(in srgb, var(--sec) 15%, var(--color-surface));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sec) 55%, transparent);
-}
-.ai-starter:hover {
-  background: color-mix(in srgb, var(--sec) 22%, var(--color-surface));
-}
-.ai-starter:active {
-  transform: scale(0.98);
-}
-/* the last of three takes the whole row */
-.ai-starter:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-  min-height: 0;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-}
-.ai-starter-icon {
-  display: grid;
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border-radius: 11px;
-  color: var(--on-sec);
-  background: var(--sec);
-}
-.ai-reply {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  gap: 10px;
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--color-ink-500);
 }
 .ai-thread {
   position: relative; /* so a reply's offsetTop is measured from here */
   min-height: 0;
-  flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 16px;
+  padding: 6px 16px 10px;
 }
-/* an answer is plain text beside a small marigold; only what I said has a bubble */
+/* the first questions: plain rows, the icon in the colour of its part of the app */
+.ai-starters {
+  margin-inline: -8px;
+}
+.ai-starter {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  text-align: left;
+  font-size: 15px;
+  line-height: 20px;
+  color: #fff;
+  transition: background-color 0.2s;
+}
+.ai-starter svg {
+  flex-shrink: 0;
+  color: color-mix(in srgb, var(--sec) 55%, #fff);
+}
+.ai-starter:hover,
+.ai-starter:active {
+  background: rgb(255 255 255 / 0.1);
+}
+/* an answer is plain text; only what I said has a bubble */
 .ai-answer {
-  padding-top: 4px;
-  font-size: 16px;
-  line-height: 1.55;
+  font-size: 15.5px;
+  line-height: 1.5;
   white-space: pre-line;
   overflow-wrap: anywhere;
-  color: var(--color-ink-950);
 }
 .ai-bubble-me {
   width: fit-content;
   max-width: 85%;
   margin-left: auto;
-  padding: 8px 14px;
-  border-radius: 16px 16px 4px 16px;
+  padding: 7px 13px;
+  border-radius: 16px 16px 5px 16px;
   font-size: 15px;
-  line-height: 1.45;
+  line-height: 1.4;
   overflow-wrap: anywhere;
-  color: var(--color-on-accent);
-  background: var(--color-accent);
+  background: #2b3039;
 }
 .ai-card {
   padding: 12px 14px;
@@ -416,51 +483,43 @@ html[data-theme='dark'] .ai-starter {
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  padding: 8px 14px;
+  padding: 8px 13px;
   border-radius: 12px;
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.3;
-  color: var(--color-ink-900);
-  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-ink-900) 14%, transparent);
+  color: #fff;
+  background: rgb(255 255 255 / 0.1);
   transition: background-color 0.2s;
 }
 .ai-chip:hover {
-  background: var(--color-surface);
+  background: rgb(255 255 255 / 0.18);
 }
-.ai-chip-strong {
+.ai-chip-strong,
+.ai-chip-strong:hover {
   font-weight: 600;
-  color: var(--color-accent-strong);
-  background: var(--color-accent-tint);
+  color: var(--color-on-accent);
+  background: #fff;
 }
 /* the text box has no outline of its own: the whole bar shows that it is in use */
 .ai-bar {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 4px;
-  min-height: 56px;
-  margin: 0 12px;
-  padding: 6px 6px 6px 12px;
+  gap: 2px;
+  margin: 0 8px 8px;
+  padding: 2px 2px 2px 12px;
   border-radius: 18px;
-  background: var(--color-paper);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink-900) 18%, transparent);
+  background: #1c2027;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
   transition: box-shadow 0.2s;
 }
 .ai-bar:focus-within {
-  box-shadow: inset 0 0 0 2px var(--color-accent);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.6);
 }
 .ai-bar input:focus,
 .ai-bar input:focus-visible {
   outline: none !important;
   box-shadow: none;
-}
-.ai-note {
-  flex-shrink: 0;
-  padding: 8px 12px 12px;
-  text-align: center;
-  font-size: 13px;
-  color: var(--color-ink-500);
 }
 .ai-icon-btn,
 .ai-send,
@@ -470,33 +529,28 @@ html[data-theme='dark'] .ai-starter {
   width: 44px;
   height: 44px;
   place-items: center;
-  border-radius: 12px;
+  border-radius: 16px;
   color: var(--color-ink-700);
   transition: background-color 0.2s, color 0.2s;
 }
 .ai-icon-btn:hover,
 .ai-speak:hover {
-  color: var(--color-ink-950);
-  background: color-mix(in srgb, var(--color-ink-900) 8%, transparent);
+  color: #fff;
+  background: rgb(255 255 255 / 0.1);
 }
-.ai-send {
+.ai-send,
+.ai-mic-on,
+.ai-mic-on:hover {
   color: var(--color-on-accent);
-  background: var(--color-accent);
+  background: #fff;
 }
 .ai-send:active {
   scale: 0.95;
 }
 .ai-send:disabled {
-  opacity: 0.35;
-}
-.ai-mic,
-.ai-mic:hover {
-  color: #2b1a00;
-  background: #ffbf3f; /* marigold, like the main button of a page */
+  opacity: 0.4;
 }
 .ai-mic-on {
-  color: var(--color-on-accent);
-  background: var(--color-accent);
   transition: box-shadow 0.1s linear; /* the ring follows the voice (inline style) */
 }
 .ai-icon-btn:disabled {
@@ -517,7 +571,4 @@ html[data-theme='dark'] .ai-starter {
   50% {
     opacity: 0;
   }
-}
-.ai-mic-on:hover {
-  background: var(--color-accent);
 }

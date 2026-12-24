@@ -1,5 +1,5 @@
 // Profile photo, checked in a real browser: Rafi adds a photo in Settings, it is stored small
-// (a square JPEG in his own folder), shows in the bottom bar, then he removes it and the file is gone.
+// (a square JPEG in his own folder), shows in the top bar, then he removes it and the file is gone. Then the same in Edit profile, with the post option.
 // Run: node scripts/e2e-profile-photo.mjs [base url, default https://haatmilao.vercel.app | dist]
 import { existsSync } from 'node:fs'
 import { deflateSync } from 'node:zlib'
@@ -77,14 +77,30 @@ try {
     img.src = src
     await img.decode()
     return [img.naturalWidth, img.naturalHeight]
-  }, await page.locator('nav img').first().getAttribute('src'))
-  ok(size[0] === size[1] && size[0] <= 256, `square and at most 256 px (${size.join('x')}), shown in the bottom bar`)
+  }, await page.locator('header img').first().getAttribute('src'))
+  ok(size[0] === size[1] && size[0] <= 256, `square and at most 256 px (${size.join('x')}), shown in the top bar`)
 
   await page.getByRole('button', { name: 'Remove' }).click()
   await page.getByRole('button', { name: 'Add photo' }).waitFor({ timeout: 20000 })
   const { data: after } = await rafi.from('profiles').select('avatar').eq('id', rafiId).single()
   const { data: left } = await rafi.storage.from('avatars').list(rafiId)
   ok(after.avatar === null && (left ?? []).length === 0, 'removing it clears the profile and deletes the file')
+
+  // the same in Edit profile, with the change opened as a post (nothing is posted)
+  await page.goto(`${base}/me`)
+  await page.getByRole('button', { name: 'Edit profile' }).first().click()
+  const edit = page.getByRole('dialog', { name: 'Edit profile' })
+  const [again] = await Promise.all([page.waitForEvent('filechooser'), edit.getByRole('button', { name: 'Add a profile photo' }).click()])
+  await again.setFiles({ name: 'me.png', mimeType: 'image/png', buffer: png() })
+  const also = edit.getByLabel('Also post this update')
+  await also.waitFor({ timeout: 30000 })
+  ok(!(await also.isChecked()), 'Edit profile sets the photo too, and posting it is off until chosen')
+  await also.check()
+  await edit.getByRole('button', { name: 'Save', exact: true }).click()
+  const post = page.getByRole('dialog', { name: 'Create a post' })
+  await post.waitFor()
+  ok((await post.locator('textarea').inputValue()) === 'I have a new profile photo.' && (await post.locator('ul img').count()) === 1, 'the post opens with the words and the photo, ready to change')
+  await page.screenshot({ path: `${process.env.TEMP ?? '.'}/profile-post.png` })
   console.log('\nAll profile photo checks passed.')
 } finally {
   const { data: left } = await rafi.storage.from('avatars').list(rafiId)

@@ -3,16 +3,17 @@
 //   about and impact · blocked people · sign out · delete account.
 // Profile (Me.tsx) shows who you are; this page is where you change it.
 import { extrasReady } from '../lib/feed'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Camera, ChevronRight, LoaderCircle, FileText, Info, Lock, LogOut, Mail, ShieldCheck, TriangleAlert, Users } from 'lucide-react'
+import { ChevronRight, FileText, PenLine, Info, Lock, LogOut, Mail, ShieldCheck, TriangleAlert, Users } from 'lucide-react'
 import { leaveApp } from '../components/LeaveOverlay'
 import { PUBLIC_PROFILE, supabase, errorText } from '../lib/supabase'
 import { getProfile, setPrivate } from '../lib/people'
 import { signInWithEmail } from '../lib/auth'
 import { useSession } from '../hooks/useSession'
 import { Avatar, Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
-import { removeAvatar, setAvatar } from '../lib/avatars'
+import { PhotoPicker } from '../components/PhotoPicker'
+import { SharePost, type Share } from '../components/feed/SharePost'
 import { AppearancePicker } from '../components/AppearancePicker'
 import { PushToggle } from '../components/PushToggle'
 import { forgetAllTrips } from '../lib/tripRecorder'
@@ -265,76 +266,6 @@ function BlockedPeople() {
   )
 }
 
-// Profile photo: tap to pick one (cut to a square and made small on the phone), or remove it.
-function PhotoPicker() {
-  const { profile, refresh } = useSession()
-  const input = useRef<HTMLInputElement>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  if (!profile) return null
-
-  async function run(job: () => Promise<unknown>) {
-    setBusy(true)
-    setError('')
-    try {
-      await job()
-      await refresh()
-    } catch (e) {
-      setError(errorText(e))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <div className="flex items-center gap-3">
-      <button
-        type="button"
-        className="relative rounded-full"
-        aria-label={profile.avatar ? tr('Change profile photo') : tr('Add a profile photo')}
-        onClick={() => input.current?.click()}
-        disabled={busy}
-      >
-        <Avatar name={profile.full_name} photo={profile.avatar} size={64} />
-        <span className="absolute -right-0.5 -bottom-0.5 grid size-6 place-items-center rounded-full bg-accent text-on-accent ring-2 ring-white">
-          {busy ? <LoaderCircle size={13} className="animate-spin" /> : <Camera size={13} strokeWidth={2} />}
-        </span>
-      </button>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-ink-950">{tr('Profile photo')}</p>
-        <p className="text-xs leading-4 text-ink-500">{tr('Shown next to your name. Resized on your phone before it is uploaded.')}</p>
-        <div className="mt-1 flex gap-3 text-sm">
-          <button type="button" className="font-medium text-accent-strong" disabled={busy} onClick={() => input.current?.click()}>
-            {profile.avatar ? tr('Change') : tr('Add photo')}
-          </button>
-          {profile.avatar && (
-            <button
-              type="button"
-              className="text-ink-500 hover:text-urgent"
-              disabled={busy}
-              onClick={() => void run(() => removeAvatar(profile.id, profile.avatar))}
-            >
-              {tr('Remove')}
-            </button>
-          )}
-        </div>
-        {error && <p className="mt-1 text-xs text-urgent">{error}</p>}
-      </div>
-      <input
-        ref={input}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        hidden
-        onChange={(e) => {
-          const f = e.target.files?.[0]
-          e.target.value = ''
-          if (f) void run(() => setAvatar(profile.id, profile.avatar, f))
-        }}
-      />
-    </div>
-  )
-}
-
 // Name, skills and about, always open for editing; Save is on only when something changed.
 function ProfileForm() {
   const { profile, refresh } = useSession()
@@ -344,6 +275,8 @@ function ProfileForm() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
+  const [news, setNews] = useState<Share | null>(null) // what changed just now, ready to post
+  const [sharing, setSharing] = useState(false)
   // with the new database, bio is edited on the profile page (it is checked before saving)
   const [ready, setReady] = useState(false)
   useEffect(() => void extrasReady().then(setReady), [])
@@ -379,13 +312,20 @@ function ProfileForm() {
       .eq('id', profile!.id)
     setBusy(false)
     if (error) return setError(errorText(error))
+    if (skills !== profile!.skills.join(', ') && skills.trim()) setNews({ text: tr('I can help with: {skills}', { skills: skills.trim() }), files: [] })
     await refresh()
     setSaved(true)
   }
 
   return (
     <Card className="space-y-3 p-4">
-      <PhotoPicker />
+      <PhotoPicker onPicked={(f) => setNews(f && { text: tr('I have a new profile photo.'), files: [f] })} />
+      {news && (
+        <button type="button" className="btn-glass h-11 w-full gap-2 text-sm" onClick={() => setSharing(true)}>
+          <PenLine size={16} aria-hidden /> {tr('Post it too')}
+        </button>
+      )}
+      {sharing && news && <SharePost share={news} onClose={() => setSharing(false)} onPosted={() => setNews(null)} />}
       <Field label={tr('Name')}>
         <input
           className={inputClass}

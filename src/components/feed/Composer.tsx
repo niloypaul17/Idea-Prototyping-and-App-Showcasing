@@ -10,12 +10,12 @@ import { Button } from '../ui'
 import { Sheet } from '../Sheet'
 import { t } from '../../lib/i18n'
 
-export function Composer({ circle, circleName, me, start = '', game, onClose, onPosted }: { circle: string; circleName: string; me: string; start?: string; game?: boolean; onClose: () => void; onPosted: () => void }) {
+export function Composer({ circle, circleName, me, start = '', photos = [], game, onClose, onPosted }: { circle: string; circleName: string; me: string; start?: string; photos?: File[]; game?: boolean; onClose: () => void; onPosted: () => void }) {
   const [text, setText] = useState(start)
   const [check, setCheck] = useState(true)
   const [canSkip, setCanSkip] = useState(false)
   useEffect(() => void checkOptional().then(setCanSkip), [])
-  const [files, setFiles] = useState<File[]>([])
+  const [files, setFiles] = useState<File[]>(photos)
   const [audience, setAudience] = useState<Audience>('community')
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')

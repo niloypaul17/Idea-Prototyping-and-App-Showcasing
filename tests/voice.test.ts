@@ -9,6 +9,7 @@ import {
   QUIET_MS,
   NO_SPEECH_MS,
   MAX_MS,
+  toldToOpen,
 } from '../src/lib/voice.ts'
 
 test('pickMime: first format the browser can record, or none', () => {
@@ -76,4 +77,9 @@ test('typedLength: types the reply out, then shows all of it', () => {
 test('typedLength: long replies still finish in about two seconds', () => {
   assert.equal(typedLength(2100, 1000), 1000)
   assert.ok(typedLength(1000, 1000) < 1000)
+})
+
+test('a page opens by itself only when the person says so', () => {
+  for (const q of ['Open games', 'please open my events', 'go to settings', 'take me to jobs', 'গেমস খোলো', 'আমার আয়োজন খুলে দাও', 'games kholo', 'amake jobs e niye jao']) assert.ok(toldToOpen(q), q)
+  for (const q of ['How do I upload a game?', 'how do i open a game', 'What are the daily games?', 'Can you open games?', 'Help me ask for something', 'tell me about open requests', 'গেম কীভাবে খোলো', 'kivabe game kholo', 'Can games give me points?']) assert.ok(!toldToOpen(q), q)
 })

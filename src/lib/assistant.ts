@@ -2,7 +2,7 @@ import { dbText } from './dbText'
 import { errorText, supabase } from './supabase'
 
 // What the ai-assistant Edge Function may do. The app checks it again here:
-//   navigate      opens a page at once (a fixed list, or one of my tours)
+//   navigate      a page to open (a fixed list, or one of my tours): at once if told to, else a button
 //   draft_request fills the Ask form (I post it)
 //   post_tour     a message for one of my tour groups (I see it and tap Send)
 export type AssistantAction =
