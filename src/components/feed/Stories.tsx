@@ -114,8 +114,8 @@ export function Stories({ round = 0 }: { round?: number }) {
             <button type="button" onClick={() => setOpen(me)} aria-label={t('Watch your story')} className="st-ticket glass-lite">{ticket(profile?.full_name ?? '', profile?.avatar ?? null, mine, t('Your story'))}</button>
           </li>
         )}
-        <li className={mine || people.length ? 'shrink-0' : 'min-w-0 flex-1'}>
-          <AddStory label={t('Add to your story')} onDone={() => void load()} className={mine ? 'st-more' : `st-ticket glass-lite ${people.length ? '' : 'st-wide'}`}>
+        <li className="shrink-0">
+          <AddStory label={t('Add to your story')} onDone={() => void load()} className={mine ? 'st-more' : 'st-ticket glass-lite'}>
             {mine ? <Plus size={22} aria-hidden /> : (
               <>
                 <span className="st-stub st-new"><span><Plus size={22} aria-hidden /></span></span>

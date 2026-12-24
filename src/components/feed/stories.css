@@ -85,11 +85,11 @@
   }
 }
 
-/* a paper ticket (three fit on a phone; owner, 24 Dec): the picture on top, a torn line with two notches, then the name. The line under the
+/* a paper ticket (two and most of a third fit on a phone, so people see they can swipe; owner, 24 Dec): the picture on top, a torn line with two notches, then the name. The line under the
    picture is coloured until the story is seen. */
 .st-ticket {
-  --st-w: 104px;
-  --st-h: 156px;
+  --st-w: clamp(100px, 31vw, 132px);
+  --st-h: 172px;
   --name: 48px;
   display: flex;
   width: var(--st-w);
@@ -147,15 +147,10 @@ html[data-theme='dark'] .st-new {
   color: #12211f;
   background: #ffc23d;
 }
-/* nobody has a story yet: one wide banner instead of a lonely card */
-.st-wide {
-  width: 100%;
-  height: 140px;
-}
 .st-more {
   display: grid;
   width: 48px;
-  height: 156px;
+  height: 172px;
   place-items: center;
   border-radius: 18px;
   color: var(--color-on-accent);
@@ -166,10 +161,6 @@ html[data-theme='dark'] .st-new {
     --st-w: 132px;
     --st-h: 200px;
     --name: 54px;
-  }
-  .st-wide {
-    width: 100%;
-    height: 168px;
   }
   .st-more {
     width: 56px;
