@@ -2,7 +2,7 @@
 // card of PostingBar.tsx shows the upload, the AI check and the result.
 import { pickTypes } from '../../lib/media'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Clapperboard, ImagePlus, MapPin, X } from 'lucide-react'
+import { Clapperboard, ImagePlus, MapPin, Volume2, VolumeX, X } from 'lucide-react'
 import { AUDIENCES, MAX_FILES, checkOptional, extrasReady, fileProblem, type Audience } from '../../lib/feed'
 import { postLater } from '../../lib/posting'
 import { FILTERS, filterCss, looksFor } from '../../lib/extras'
@@ -24,6 +24,7 @@ export function Composer({ circle, circleName, me, start = '', photos = [], game
   const [ready, setReady] = useState(false)
   const [places, setPlaces] = useState<Map<File, string>>(new Map()) // a place of its own for a photo
   const [placing, setPlacing] = useState<File | null>(null)
+  const films = files.filter((f) => f.type.startsWith('video/')).length
   const looks = looksFor(files.length)
   const look = looks.some((l) => l.id === attached.extras.look) ? attached.extras.look : ''
   useEffect(() => void extrasReady().then(setReady), [])
@@ -55,7 +56,7 @@ export function Composer({ circle, circleName, me, start = '', photos = [], game
   /** hands the post over and closes: it is sent in the background (lib/posting.ts) */
   function post() {
     if (!text.trim() && files.length === 0) return
-    const extras = { ...attached.extras, look: look || undefined, places: files.some((f) => places.get(f)) ? files.map((f) => places.get(f) ?? '') : undefined }
+    const extras = { ...attached.extras, mute: films ? attached.extras.mute : undefined, look: look || undefined, places: files.some((f) => places.get(f)) ? files.map((f) => places.get(f) ?? '') : undefined }
     postLater({ circle, body: text, audience, files, me, extras, tagged: attached.tagged, check })
     onPosted?.()
     onClose()
@@ -126,9 +127,19 @@ export function Composer({ circle, circleName, me, start = '', photos = [], game
               ))}
             </div>
             <div className="mx-auto max-w-[300px]" aria-label={t('How it will look')} role="group">
-              <MediaLook media={previews.map((p) => ({ key: p.url, url: p.url, kind: p.f.type.startsWith('video/') ? 'video' : 'photo', place: places.get(p.f) }))} look={look} filter={filterCss(attached.extras.filter)} />
+              <MediaLook media={previews.map((p) => ({ key: p.url, url: p.url, kind: p.f.type.startsWith('video/') ? 'video' : 'photo', place: places.get(p.f) }))} look={look} filter={filterCss(attached.extras.filter)} quiet={attached.extras.mute} />
             </div>
           </div>
+        )}
+        {films > 0 && (
+          <button type="button" role="switch" aria-checked={!attached.extras.mute} onClick={() => setAttached({ ...attached, extras: { ...attached.extras, mute: attached.extras.mute ? undefined : true } })} className="glass-lite flex min-h-12 w-full items-center gap-3 rounded-[12px] px-3 py-2 text-left">
+            {attached.extras.mute ? <VolumeX size={18} aria-hidden className="shrink-0" /> : <Volume2 size={18} aria-hidden className="shrink-0" />}
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-medium text-ink-950">{t('Sound of the video')}</span>
+              <span className="block text-xs leading-5 text-ink-700">{attached.extras.mute ? t('The sound is taken out before the video is sent. Nobody can hear it.') : t('People hear what your camera recorded.')}</span>
+            </span>
+            <span className="shrink-0 text-sm font-medium text-accent-strong">{attached.extras.mute ? t('Off') : t('On')}</span>
+          </button>
         )}
         {ready && files.length > 0 && (
           <div className="flex gap-1.5 overflow-x-auto" role="radiogroup" aria-label={t('Filter')}>
@@ -137,7 +148,7 @@ export function Composer({ circle, circleName, me, start = '', photos = [], game
             ))}
           </div>
         )}
-        {ready && <Attach value={attached} onChange={setAttached} video={files.length === 1 && files[0].type.startsWith('video/')} />}
+        {ready && <Attach value={attached} onChange={setAttached} />}
 
         <fieldset>
           <legend className="mb-1.5 text-sm font-medium text-ink-700">{t('Who can see this?')}</legend>

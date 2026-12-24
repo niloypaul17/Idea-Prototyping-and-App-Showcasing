@@ -10,8 +10,9 @@ export type Shown = { key: string; kind: 'photo' | 'video'; url?: string; place?
 const TALL = 1.25 // height of the sheet divided by its width
 const isLayout = (look: string): look is LayoutId => LAYOUTS.some((l) => l.id === look)
 
-export function MediaLook({ media, look = '', filter, onOpen }: { media: Shown[]; look?: string; filter?: string; onOpen?: (i: number) => void }) {
-  if (media.length === 1) return <One m={media[0]} look={look} filter={filter} onOpen={onOpen} />
+/** `quiet`: the preview of a post whose videos go up without their sound */
+export function MediaLook({ media, look = '', filter, quiet, onOpen }: { media: Shown[]; look?: string; filter?: string; quiet?: boolean; onOpen?: (i: number) => void }) {
+  if (media.length === 1) return <One m={media[0]} look={look} filter={filter} quiet={quiet} onOpen={onOpen} />
   const most = look === 'pile' ? 4 : isLayout(look) ? MAX_IN_LAYOUT : look ? media.length : 5
   const more = media.length - most
   const tile = (m: Shown, i: number, className = '', style?: CSSProperties, place = true) => (
@@ -63,7 +64,7 @@ export function MediaLook({ media, look = '', filter, onOpen }: { media: Shown[]
 }
 
 /** a single photo or video, with or without a frame */
-function One({ m, look, filter, onOpen }: { m: Shown; look: string; filter?: string; onOpen?: (i: number) => void }) {
+function One({ m, look, filter, quiet, onOpen }: { m: Shown; look: string; filter?: string; quiet?: boolean; onOpen?: (i: number) => void }) {
   const wave = look === 'ribbon' ? { clipPath: clipOf(shapes('ribbon', 2, 1)[0].map(([x, y]) => [x, y * 1.72]), { x: 0, y: 0, w: 1, h: 1 }) } : undefined
   return (
     <figure className={`look-one ${['tape', 'film', 'ticket'].includes(look) ? `look-${look}-one` : ''}`}>
@@ -72,7 +73,7 @@ function One({ m, look, filter, onOpen }: { m: Shown; look: string; filter?: str
       ) : m.kind === 'video' ? (
         <>
           {/* #t: an iPhone shows no picture before you press play unless a moment is named */}
-          <video src={`${m.url}#t=0.001`} controls playsInline preload="metadata" aria-label={t('Video in the post')} style={{ filter }} />
+          <video src={`${m.url}#t=0.001`} controls muted={quiet} playsInline preload="metadata" aria-label={t('Video in the post')} style={{ filter }} />
           {m.hd && (
             <button type="button" aria-label={t('Watch in full quality')} onClick={(e) => (e.currentTarget.parentElement?.querySelector('video')?.pause(), onOpen?.(0))} className="look-hd">HD</button>
           )}

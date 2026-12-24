@@ -3,7 +3,7 @@
 export type EventKind = 'tour' | 'game' | 'date'
 export type PostEvent = { kind: EventKind; ref?: string; title: string; at?: string; place?: string }
 export type Overlay = { t: 'text' | 'sticker' | 'location' | 'people' | 'event'; x: number; y: number; s: number; v?: string; c?: string }
-/** a song from our own list of free music, and the part of it that plays (from, len: seconds; own: the video keeps its sound) */
+/** a song from our own list of free music, and the part of it that plays (from, len: seconds; own: the video keeps its sound, the opposite of `mute`) */
 export type Song = { id: number; title: string; artist: string; licence: string; licence_url: string; page: string; mp3: string; seconds?: number }
 export type SongPart = Song & { from: number; len: number; own?: boolean }
 export type Extras = {
@@ -11,7 +11,11 @@ export type Extras = {
   look?: string // how the photos are laid out (LOOKS)
   places?: string[] // one for each photo or video, '' when it has none
   song?: SongPart
+  mute?: boolean // the videos go up without their own sound
+  fit?: 'fill' | 'whole' // a story's photo or video: over the whole stage, or all of it with its edges
 }
+/** the videos of this post or story have no sound of their own (stories from before `mute` only say it with the song) */
+export const isQuiet = (x?: Extras) => Boolean(x?.mute || (x?.song && x.song.own === false))
 export type Tagged = { id: string; name: string; avatar?: string | null; shook?: boolean }
 export type Social = { mentions: Tagged[]; going: number; im_going: boolean; tour: 'member' | 'asked' | 'none' | null }
 

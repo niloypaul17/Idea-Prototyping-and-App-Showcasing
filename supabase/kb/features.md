@@ -98,7 +98,11 @@ A post: tap "What's on your mind?", then "Photo or video" and pick up to 10. Und
 
 A story with several photos: tap My story, pick 2 to 6 photos, open Layout and choose Ribbon, Stairs, Weave, Kite, Marigold or Fan (Separate makes one story of each). Tap a photo to choose it, drag to move it, pinch or use + and - for its size, the arrows to change places. Music, tag adds a song, people and as many places as you like; drag each place onto its photo.
 
-Music: search by song, artist or mood, listen, then slide the window to the part you want (10, 15 or, in posts, 30 seconds). The songs are free ones from Wikimedia Commons, with the artist and licence shown. Famous film and pop songs are not there because they are protected by copyright. On a phone, songs start with a tap.
+Music: search by song, artist or mood, listen, then slide the window to the part you want (10, 15 or, in posts, 30 seconds). The songs are free ones from Wikimedia Commons, with the artist and licence shown: Bangla (Rabindra Sangeet and records of 1902 to 1904), Hindi (records of 1904 and 1905), raags, lofi, piano, calm and more; tap a group or type a word. Famous film and pop songs are not there because they are protected by copyright. On a phone, songs start with a tap.
+
+## video-sound: Sound of a video, and stories on the full screen
+
+Turn the sound of a video off or on (mute, unmute): when you make a story, the speaker button on the video turns its own sound off or on; for a post it is the row "Sound of the video". Off means the sound is taken out before the video is sent, so nobody can hear it. When you add a song to a story video, its own sound goes off; the speaker button brings it back. While watching a story, the speaker button at the top turns the sound off or on for you only. A story fills the whole screen; when you make one, the small button with arrows on the photo changes between filling the screen and showing all of it.
 
 
 ## posting-in-background: Posting goes on in the background

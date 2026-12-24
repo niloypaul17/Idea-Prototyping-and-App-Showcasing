@@ -4,8 +4,9 @@
 // The songs stay on Wikimedia's servers; the list only holds name, artist, licence and links.
 // Run: node scripts/songs.mjs <folder for the raw answers>   (one slow request at a time, and answers are kept, so a second run
 // asks nothing. Wikimedia's robot rules forbid more: do not check the MP3 links with a script.)
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { members, plain } from './lib/commons.mjs'
 
 const OUT = 'supabase/migrations/20270109090100_songs_list.sql'
 const RAW = process.argv[2] ?? 'songs-raw'
@@ -45,34 +46,6 @@ const PER_COMPOSER = 14
 const LICENCE = /^(CC0( 1\.0)?|CC BY \d\.\d( \w+)?|Public domain)$/i
 const WORDS = ['jazz', 'classical', 'rock', 'electronic', 'ambient', 'folk', 'blues', 'piano', 'guitar', 'country', 'funk', 'reggae', 'disco', 'latin', 'march', 'waltz', 'christmas', 'lofi', 'calm', 'chill', 'dance', 'hip hop', 'comedy', 'dramatic', 'dark', 'orchestra', 'violin', 'flute', 'drum', 'synth', 'cinematic', 'bossa', 'swing', 'ragtime', 'techno', 'easy listening', 'acoustic', 'happy', 'sad', 'romantic', 'meditation']
 
-const wait = (ms) => new Promise((d) => setTimeout(d, ms))
-async function api(params) {
-  const url = 'https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({ ...params, format: 'json', formatversion: '2' })
-  for (let n = 0; n < 6; n++) {
-    await wait(1200)
-    const r = await fetch(url, { headers: { 'User-Agent': 'free-music-list/1.0 (one-off catalogue script)' } }).catch(() => null)
-    if (r?.ok) return r.json()
-    await wait(1000 * Math.max(10, Number(r?.headers.get('retry-after') ?? 0)))
-  }
-  throw new Error('Wikimedia did not answer: ' + url)
-}
-async function members(category) {
-  const file = join(RAW, category.replace(/[^\w]+/g, '_') + '.json')
-  if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8'))
-  const files = [], subs = []
-  for (let more = {}; more; ) {
-    const d = await api({ action: 'query', generator: 'categorymembers', gcmtitle: 'Category:' + category, gcmtype: 'file', gcmlimit: '50', prop: 'videoinfo', viprop: 'url|size|mime|extmetadata|derivatives', ...more })
-    files.push(...(d.query?.pages ?? []))
-    more = d.continue
-  }
-  const s = await api({ action: 'query', list: 'categorymembers', cmtitle: 'Category:' + category, cmtype: 'subcat', cmlimit: '200' })
-  subs.push(...(s.query?.categorymembers ?? []).map((c) => c.title.replace('Category:', '')))
-  writeFileSync(file, JSON.stringify({ files, subs }))
-  console.log(category, files.length, 'files,', subs.length, 'sub-categories')
-  return { files, subs }
-}
-
-const plain = (h = '') => h.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]*>/g, ' ').replace(/&#0?39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&\w+;/g, ' ').replace(/\s+/g, ' ').trim()
 const songs = new Map() // by title and artist, so the same song is not in the list twice
 const count = {}
 const seen = new Set()
@@ -96,7 +69,7 @@ function titleOf(file, artist, composer) {
 async function walk(category, levels, who, words) {
   if (seen.has(category) || /videos? (with|of)|film|logo|portrait|photograph|sheet music|soundtrack$/i.test(category)) return
   seen.add(category)
-  const { files, subs } = await members(category)
+  const { files, subs } = await members(category, RAW)
   for (const f of files) {
     const v = f.videoinfo?.[0]
     const m = v?.extmetadata

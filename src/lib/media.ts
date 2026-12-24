@@ -39,6 +39,26 @@ async function photo(f: File): Promise<Ready> {
   return original ? { shown, original } : { shown }
 }
 
+/** The same video without its sound. The picture is taken over as it is: nothing is lost, and it takes a moment. */
+async function withoutSound(f: File): Promise<File> {
+  const { ALL_FORMATS, BlobSource, BufferTarget, Conversion, Input, MovOutputFormat, Mp4OutputFormat, Output, WebMOutputFormat } = await import('mediabunny')
+  const input = new Input({ source: new BlobSource(f), formats: ALL_FORMATS })
+  try {
+    const format = f.type === 'video/webm' ? new WebMOutputFormat() : /quicktime/.test(f.type) ? new MovOutputFormat({ fastStart: 'in-memory' }) : new Mp4OutputFormat({ fastStart: 'in-memory' })
+    const output = new Output({ format, target: new BufferTarget() })
+    const work = await Conversion.init({ input, output, tags: {}, audio: { discard: true }, showWarnings: false })
+    if (work.isValid && work.utilizedTracks.some((t) => t.type === 'video')) {
+      await work.execute()
+      if (output.target.buffer) return new File([output.target.buffer], f.name, { type: f.type })
+    }
+  } catch (e) {
+    console.warn('video sound:', e)
+  } finally {
+    input.dispose()
+  }
+  throw new Error('The sound of that video could not be taken out. Post it with its sound, or choose another video.') // never send it with the sound
+}
+
 async function video(f: File, onProgress: (share: number) => void, max: number): Promise<Ready> {
   const webm = f.type === 'video/webm'
   const ext = webm ? 'webm' : /quicktime/.test(f.type) || /\.mov$/i.test(f.name) ? 'mov' : 'mp4'
@@ -99,7 +119,8 @@ async function video(f: File, onProgress: (share: number) => void, max: number):
   throw new Error('This phone cannot make that video smaller. Trim it, or record it in 1080p.')
 }
 
-export const getReady = (f: File, onProgress: (share: number) => void = () => undefined, max = COPY_MAX): Promise<Ready> => (isVideo(f) ? video(f, onProgress, max) : photo(f))
+export const getReady = async (f: File, onProgress: (share: number) => void = () => undefined, max = COPY_MAX, quiet = false): Promise<Ready> =>
+  isVideo(f) ? video(quiet ? await withoutSound(f) : f, onProgress, max) : photo(f)
 
 /** How big the copy of each video may get, so all copies of one post fit in one AI check (14 MB; photos take up to 0.8). */
 export function videoRoom(files: File[]) {

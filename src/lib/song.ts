@@ -44,6 +44,8 @@ export function stopSong(key?: string) {
   tell('', 'off')
   el?.pause()
 }
+/** the story viewer's sound button; works on iPhones too, where the volume of a page cannot be set */
+export const muteSongs = (off: boolean) => void (player().muted = off)
 export function wake() {
   if (now.key) return
   const p = player()

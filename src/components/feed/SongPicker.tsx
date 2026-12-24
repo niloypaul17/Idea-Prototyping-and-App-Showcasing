@@ -8,9 +8,11 @@ import { num, t } from '../../lib/i18n'
 import { Button, inputClass } from '../ui'
 
 const KEY = 'pick'
-const KINDS = [['', 'For you'], ['rabindra', 'Rabindra Sangeet'], ['calm', 'Calm'], ['cinematic', 'Cinematic'], ['upbeat', 'Upbeat'], ['piano', 'Piano'], ['guitar', 'Guitar'], ['classical', 'Classical'], ['jazz', 'Jazz'], ['rock', 'Rock'], ['ambient', 'Ambient']]
+const LONG = 420 // seconds. Longer ones are raags: they begin slowly, and the whole file would be a big download for the bars
+const start = (s: Song) => Math.floor((s.seconds ?? 60) > LONG ? s.seconds! / 3 : Math.min(20, (s.seconds ?? 60) / 4))
+const KINDS = [['', 'For you'], ['bangla', 'Bangla'], ['hindi', 'Hindi'], ['rabindra', 'Rabindra Sangeet'], ['raag', 'Raag'], ['gramophone', 'Old records'], ['lofi', 'Lofi'], ['calm', 'Calm'], ['cinematic', 'Cinematic'], ['upbeat', 'Upbeat'], ['piano', 'Piano'], ['guitar', 'Guitar'], ['classical', 'Classical'], ['jazz', 'Jazz'], ['rock', 'Rock'], ['ambient', 'Ambient']]
 
-export function SongPicker({ value, longest, video, onPick }: { value?: SongPart; longest: 15 | 30; video: boolean; onPick: (s?: SongPart) => void }) {
+export function SongPicker({ value, longest, onPick }: { value?: SongPart; longest: 15 | 30; onPick: (s?: SongPart) => void }) {
   const [q, setQ] = useState('')
   const [list, setList] = useState<Song[] | null>(null)
   const [error, setError] = useState('')
@@ -25,7 +27,7 @@ export function SongPicker({ value, longest, video, onPick }: { value?: SongPart
     return () => ((live = false), clearTimeout(wait))
   }, [q])
 
-  if (cur) return <Part song={cur} longest={longest} video={video} onChange={setCur} onBack={() => (stopSong(KEY), setCur(undefined))} onDone={() => (stopSong(KEY), onPick(cur))} />
+  if (cur) return <Part song={cur} longest={longest} onChange={setCur} onBack={() => (stopSong(KEY), setCur(undefined))} onDone={() => (stopSong(KEY), onPick(cur))} />
   return (
     <div className="space-y-2">
       <input className={inputClass} type="search" value={q} maxLength={60} onChange={(e) => setQ(e.target.value)} placeholder={t('Song, artist or mood')} aria-label={t('Search a song')} />
@@ -38,10 +40,10 @@ export function SongPicker({ value, longest, video, onPick }: { value?: SongPart
           const on = heard === s.id && (state === 'on' || state === 'loading')
           return (
             <li key={s.id} className="flex items-center gap-2">
-              <button type="button" aria-label={on ? t('Stop {title}', { title: s.title }) : t('Listen to {title}', { title: s.title })} onClick={() => (on ? stopSong(KEY) : (setHeard(s.id), playSong(KEY, { ...s, from: Math.min(20, (s.seconds ?? 60) / 4), len: 30 })))} className={`grid size-11 shrink-0 place-items-center rounded-[10px] bg-accent-tint text-accent-strong ${on && state === 'loading' ? 'animate-pulse' : ''}`}>
+              <button type="button" aria-label={on ? t('Stop {title}', { title: s.title }) : t('Listen to {title}', { title: s.title })} onClick={() => (on ? stopSong(KEY) : (setHeard(s.id), playSong(KEY, { ...s, from: start(s), len: 30 })))} className={`grid size-11 shrink-0 place-items-center rounded-[10px] bg-accent-tint text-accent-strong ${on && state === 'loading' ? 'animate-pulse' : ''}`}>
                 {on ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}
               </button>
-              <button type="button" onClick={() => setCur({ ...s, from: Math.min(20, Math.floor((s.seconds ?? 60) / 4)), len: 15 })} className="min-h-12 min-w-0 flex-1 rounded-[10px] px-1 text-left">
+              <button type="button" onClick={() => setCur({ ...s, from: start(s), len: 15 })} className="min-h-12 min-w-0 flex-1 rounded-[10px] px-1 text-left">
                 <span className="block truncate text-[15px] font-medium text-ink-950">{s.title}</span>
                 <span className="block truncate text-xs text-ink-700">{s.artist} · {clock(s.seconds ?? 0)} · {s.licence}</span>
               </button>
@@ -58,7 +60,7 @@ export function SongPicker({ value, longest, video, onPick }: { value?: SongPart
 }
 
 const BARS = 90
-function Part({ song, longest, video, onChange, onBack, onDone }: { song: SongPart; longest: number; video: boolean; onChange: (s: SongPart) => void; onBack: () => void; onDone: () => void }) {
+function Part({ song, longest, onChange, onBack, onDone }: { song: SongPart; longest: number; onChange: (s: SongPart) => void; onBack: () => void; onDone: () => void }) {
   const [bars, setBars] = useState<number[] | null>(null)
   const state = useSong(KEY)
   const again = useRef(0)
@@ -66,7 +68,7 @@ function Part({ song, longest, video, onChange, onBack, onDone }: { song: SongPa
   const playing = state === 'on' || state === 'loading'
   useEffect(() => {
     const stop = new AbortController()
-    void loudness(song.mp3, BARS, stop.signal).then((b) => !stop.signal.aborted && setBars(b))
+    if (whole <= LONG) void loudness(song.mp3, BARS, stop.signal).then((b) => !stop.signal.aborted && setBars(b))
     playSong(KEY, song)
     return () => stop.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -101,12 +103,6 @@ function Part({ song, longest, video, onChange, onBack, onDone }: { song: SongPa
       <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t('How long')}>
         {[10, 15, 30].filter((l) => l <= longest && l < whole).map((l) => <button key={l} type="button" role="radio" aria-checked={song.len === l} onClick={() => move({ len: l })} className={`h-11 rounded-[10px] text-sm ${song.len === l ? 'bg-accent-tint font-medium text-accent-strong' : 'glass-lite text-ink-900'}`}>{t('{n} seconds', { n: num(l) })}</button>)}
       </div>
-      {video && (
-        <label className="flex min-h-11 items-center gap-2.5 text-sm text-ink-900">
-          <input type="checkbox" checked={Boolean(song.own)} onChange={(e) => onChange({ ...song, own: e.target.checked })} className="size-5 accent-[var(--color-accent-strong)]" />
-          {t('Keep the sound of the video too')}
-        </label>
-      )}
       <Button className="w-full" onClick={onDone}>{t('Use this part')}</Button>
     </div>
   )

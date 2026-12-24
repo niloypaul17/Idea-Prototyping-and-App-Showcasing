@@ -1,13 +1,13 @@
 // Stories: a photo or a short video (up to 15 s) that lasts 24 hours. Seen by people in the same community, and by
 // followers and handshakes, depending on the audience chosen. Checked by Haatmilao AI like every post.
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Clapperboard, Eye, Plus, Trash2, VolumeX, X } from 'lucide-react'
+import { Clapperboard, Eye, Plus, Trash2, Volume2, VolumeX, X } from 'lucide-react'
 import { useSession } from '../../hooks/useSession'
 import { mediaPaths, removePost, signedUrls, videoSeconds, type FeedMedia } from '../../lib/feed'
 import { best, hdrScreen, pickTypes } from '../../lib/media'
-import type { Extras, Social } from '../../lib/extras'
-import { playSong, stopSong, useSong, wake } from '../../lib/song'
+import { isQuiet, type Extras, type Social } from '../../lib/extras'
+import { muteSongs, playSong, stopSong, useSong, wake } from '../../lib/song'
 import { useMyPosts } from '../../lib/posting'
 import { timeAgo } from '../../lib/format'
 import { errorText, supabase } from '../../lib/supabase'
@@ -144,21 +144,33 @@ export function Stories({ round = 0 }: { round?: number }) {
   )
 }
 
+let silent = false // the sound button of the last story; stays as it was for the next one
+
 function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClose: () => void }) {
   const [i, setI] = useState(0)
   const [url, setUrl] = useState('')
   const [copy, setCopy] = useState('') // shown when this browser cannot open the original
+  const [shown, setShown] = useState('') // the address of the picture that is on the screen: only then its time runs
   const [viewers, setViewers] = useState<Viewer[] | null>(null)
   const [gone, setGone] = useState<Set<string>>(new Set())
+  const [off, setOff] = useState(silent)
+  const [blocked, setBlocked] = useState(false) // this phone did not let the video start with its sound
   const live = stories.filter((s) => !gone.has(s.id))
-  const s = live[Math.min(i, live.length - 1)]
-  const next = useCallback(() => (i + 1 < live.length ? setI(i + 1) : onClose()), [i, live.length, onClose])
+  const at = Math.min(i, live.length - 1)
+  const s = live[at]
+  const next = () => (at + 1 < live.length ? setI(at + 1) : onClose())
   const mine = s?.author_id === me
   const song = s?.extras?.song
   const songKey = `story:${s?.id}`
   const sound = useSong(songKey)
+  const video = s?.media[0]?.kind === 'video'
+  const quiet = isQuiet(s?.extras)
+  const canHear = Boolean(song) || (video && !quiet)
+  const noSound = off || blocked || sound === 'blocked'
+  const asks = canHear && noSound && !off // the phone's choice, not the viewer's: then a big button instead of the small one
   const photoMs = song ? Math.min(15, song.len) * 1000 : PHOTO_MS
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const box = useRef<HTMLDivElement>(null)
+  const bar = useRef<HTMLElement>(null)
 
   useEffect(() => {
     if (!s) return onClose()
@@ -166,21 +178,38 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
     setViewers(null)
     const m = s.media[0]
     if (!m) return
+    let here = true
     const first = hdrScreen() ? best(m) : m.path
     void signedUrls([m.path, first]).then((u) => {
+      if (!here) return // the next story is open already
       setCopy(u[m.path] ?? '')
       setUrl(u[first] ?? u[m.path] ?? '')
     })
     if (!mine) void supabase.rpc('record_story_view', { p_id: s.id }).then()
-    else void supabase.rpc('story_viewers', { p_id: s.id }).then(({ data }) => setViewers((data ?? []) as Viewer[]))
+    else void supabase.rpc('story_viewers', { p_id: s.id }).then(({ data }) => here && setViewers((data ?? []) as Viewer[]))
+    return () => void (here = false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s?.id])
+
+  // The line at the top and the change to the next story follow one clock: the time of the video itself, or for a photo the
+  // time it was really on the screen (not while it loads, and not while the app is in the background).
+  const ready = Boolean(url) && shown === url
+  const over = useEffectEvent(next)
   useEffect(() => {
-    if (!s || s.media[0]?.kind === 'video' || !url) return
-    timer.current = setTimeout(next, photoMs)
-    return () => clearTimeout(timer.current)
-  }, [s, url, next, photoMs])
-  const ready = Boolean(url)
+    if (!ready) return
+    let before = performance.now(), ms = 0, frame = 0
+    const step = (now: number) => {
+      ms += Math.min(100, now - before)
+      before = now
+      const v = box.current?.querySelector('video')
+      const share = v ? (Number.isFinite(v.duration) ? v.currentTime / v.duration : 0) : ms / photoMs
+      if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, share || 0)})`
+      if (!v && share >= 1) return over()
+      frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
+  }, [ready, s?.id, photoMs])
   useEffect(() => {
     if (!song || !ready) return
     playSong(songKey, song)
@@ -188,11 +217,29 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [songKey, ready])
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' ? onClose() : e.key === 'ArrowRight' ? next() : e.key === 'ArrowLeft' && setI((x) => Math.max(0, x - 1))
+    muteSongs(off)
+    return () => muteSongs(false) // songs of posts share the player
+  }, [off])
+  const key = useEffectEvent((e: KeyboardEvent) => (e.key === 'Escape' ? onClose() : e.key === 'ArrowRight' ? next() : e.key === 'ArrowLeft' && setI(Math.max(0, at - 1))))
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => key(e)
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
-  }, [next, onClose])
+  }, [])
 
+  function switchSound() {
+    silent = !noSound
+    setOff(silent)
+    setBlocked(false)
+    muteSongs(silent)
+    // here, not after the next drawing: an iPhone only allows sound during the tap itself
+    const v = box.current?.querySelector('video')
+    if (v) v.muted = quiet || silent
+    if (!silent) {
+      void v?.play().catch(() => undefined)
+      if (song && sound !== 'on') playSong(songKey, song)
+    }
+  }
   async function del() {
     if (!window.confirm(t('Delete this story?'))) return
     try {
@@ -204,39 +251,37 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   }
   if (!s) return null
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={t('{author_name}\'s story', { author_name: s.author_name })} className="fixed inset-0 z-[2000] flex flex-col bg-black text-white">
-      <div className="flex gap-1 px-3 pt-[calc(10px+env(safe-area-inset-top))]" aria-hidden>
-        {live.map((x, n) => <span key={x.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/30"><span className="block h-full bg-white" style={{ width: n < i ? '100%' : n === i ? '100%' : '0', transition: n === i && s.media[0]?.kind === 'photo' ? `width ${photoMs}ms linear` : undefined, transform: n === i && s.media[0]?.kind === 'photo' && !url ? 'scaleX(0)' : undefined, transformOrigin: 'left' }} /></span>)}
+    <div ref={box} role="dialog" aria-modal="true" aria-label={t('{author_name}\'s story', { author_name: s.author_name })} className="st-view">
+      {url ? (
+        <StoryStage key={url} url={url} video={video} muted={quiet || off || blocked} extras={s.extras} tagged={s.social?.mentions} onShown={() => setShown(url)} onBlocked={() => setBlocked(true)} onVideoEnd={next} onBroken={() => (url !== copy ? setUrl(copy) : next())} />
+      ) : (
+        <div className="grid size-full place-items-center text-sm text-white/80">{s.status === 'pending' && mine ? t('Haatmilao AI is checking your story…') : t('Loading…')}</div>
+      )}
+      <button type="button" aria-label={t('Previous')} onClick={() => setI(Math.max(0, at - 1))} className="absolute inset-y-0 left-0 z-[1] w-1/3" />
+      <button type="button" aria-label={t('Next')} onClick={next} className="absolute inset-y-0 right-0 z-[1] w-1/3" />
+      <div className="st-top">
+        {/* a new key when a story becomes the current one: the clock writes on that line itself */}
+        <div className="st-time" aria-hidden>{live.map((x, n) => <span key={`${x.id}:${n === at}`}><i ref={n === at ? bar : undefined} style={{ transform: `scaleX(${n < at ? 1 : 0})` }} /></span>)}</div>
+        <div className="flex items-center gap-2 pt-2">
+          <PairFace key={s.id} author={{ name: s.author_name, photo: s.author_avatar }} tagged={s.social?.mentions} size={36} />
+          <p className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold leading-5"><PairNames author={s.author_name} tagged={s.social?.mentions} /></p>
+          {canHear && !asks && <button type="button" onClick={switchSound} aria-label={noSound ? t('Turn sound on') : t('Turn sound off')} className="grid size-11 place-items-center">{noSound ? <VolumeX size={20} aria-hidden /> : <Volume2 size={20} aria-hidden />}</button>}
+          {mine && <button type="button" onClick={() => void del()} aria-label={t('Delete this story')} className="grid size-11 place-items-center"><Trash2 size={18} aria-hidden /></button>}
+          <button type="button" onClick={onClose} aria-label={t('Close')} className="grid size-11 place-items-center"><X size={22} aria-hidden /></button>
+        </div>
       </div>
-      <div className="flex items-center gap-2 px-3 py-2">
-        <PairFace key={s.id} author={{ name: s.author_name, photo: s.author_avatar }} tagged={s.social?.mentions} size={36} />
-        <p className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold leading-5"><PairNames author={s.author_name} tagged={s.social?.mentions} /></p>
-        {mine && <button type="button" onClick={() => void del()} aria-label={t('Delete this story')} className="grid size-11 place-items-center"><Trash2 size={18} aria-hidden /></button>}
-        <button type="button" onClick={onClose} aria-label={t('Close')} className="grid size-11 place-items-center"><X size={22} aria-hidden /></button>
-      </div>
-      <div className="relative min-h-0 flex-1">
-        {url ? (
-          <StoryStage url={url} video={s.media[0]?.kind === 'video'} quiet={Boolean(song && !song.own)} extras={s.extras} tagged={s.social?.mentions} onVideoEnd={next} onBroken={() => url !== copy && setUrl(copy)} />
-        ) : (
-          <div className="grid size-full place-items-center text-sm text-white/80">{s.status === 'pending' && mine ? t('Haatmilao AI is checking your story…') : t('Loading…')}</div>
+      {asks && <button type="button" onClick={switchSound} className="st-sound"><VolumeX size={18} aria-hidden /> {t('Turn sound on')}</button>}
+      <div className="st-info" data-scope="dark">
+        {s.body && <p className="text-center text-[17px] leading-6">{s.body}</p>}
+        <PostExtras key={s.id} post={s.id} extras={s.extras} social={s.social} me={me} />
+        {song && <div className="pt-2"><SongCredit song={song} gone={sound === 'gone'} /></div>}
+        {mine && (
+          <div className="pt-2 text-sm">
+            <p className="flex items-center gap-1.5"><Eye size={16} aria-hidden /> {viewers === null ? '…' : t('{length} seen', { length: viewers.length })}{s.status === 'pending' ? t(' · being checked, only you see it') : s.status === 'rejected' ? t(' · not allowed') : ''}</p>
+            {viewers && viewers.length > 0 && <p className="mt-1 truncate text-white/80">{viewers.slice(0, 6).map((v) => v.full_name).join(', ')}</p>}
+          </div>
         )}
-        <button type="button" aria-label={t('Previous')} onClick={() => setI((x) => Math.max(0, x - 1))} className="absolute inset-y-0 left-0 w-1/3" />
-        <button type="button" aria-label={t('Next')} onClick={next} className="absolute inset-y-0 right-0 w-1/3" />
-        {s.body && <p className="absolute inset-x-4 bottom-6 rounded-[12px] bg-black/55 px-3 py-2 text-center text-[17px] leading-6">{s.body}</p>}
       </div>
-      {sound === 'blocked' && song && <button type="button" onClick={() => playSong(songKey, song)} className="st-sound" style={{ top: 'calc(76px + env(safe-area-inset-top))' }}><VolumeX size={18} aria-hidden /> {t('Turn sound on')}</button>}
-      {(s.extras?.event || s.extras?.location || song || (s.social?.mentions.length ?? 0) > 1 || s.social?.mentions.some((m) => m.id === me)) && (
-        <div key={s.id} className="mx-3 mb-2 rounded-[14px] bg-surface px-3 pb-2 text-ink-900">
-          <PostExtras post={s.id} extras={s.extras} social={s.social} me={me} />
-          {song && <div className="pt-2"><SongCredit song={song} gone={sound === 'gone'} /></div>}
-        </div>
-      )}
-      {mine && (
-        <div className="px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-2 text-sm">
-          <p className="flex items-center gap-1.5"><Eye size={16} aria-hidden /> {viewers === null ? '…' : t('{length} seen', { length: viewers.length })}{s.status === 'pending' ? t(' · being checked, only you see it') : s.status === 'rejected' ? t(' · not allowed') : ''}</p>
-          {viewers && viewers.length > 0 && <p className="mt-1 truncate text-white/80">{viewers.slice(0, 6).map((v) => v.full_name).join(', ')}</p>}
-        </div>
-      )}
     </div>,
     document.body,
   )

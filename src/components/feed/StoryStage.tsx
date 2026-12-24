@@ -1,8 +1,9 @@
 // A story on its 9:16 stage: the photo or video with its filter, and the words and stickers placed on it.
 // The editor and the viewer both use this, so what you place is what people see. Places are saved as fractions
-// of the stage and sizes in cqw (percent of the stage width), so every screen matches.
-import { useState, type PointerEvent, type ReactNode } from 'react'
-import { BookOpen, CloudRain, Coffee, Gamepad2, HandHeart, MapPin, PartyPopper, Utensils, Users, CalendarDays, Rocket, VolumeX } from 'lucide-react'
+// of the stage and sizes in cqw (percent of the stage width), so every screen matches. What the stage leaves free is
+// filled with a soft, blurred copy of the picture.
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { BookOpen, CloudRain, Coffee, Expand, Gamepad2, HandHeart, MapPin, PartyPopper, Shrink, Utensils, Users, CalendarDays, Rocket } from 'lucide-react'
 import { TEXT_COLOURS, filterCss, type Extras, type Overlay, type Tagged } from '../../lib/extras'
 import './stories.css'
 import { t as tr } from '../../lib/i18n'
@@ -29,50 +30,65 @@ export function OverlayArt({ o, extras, tagged }: { o: Overlay; extras?: Extras;
   return label ? <span className="st-badge"><Icon size="1em" aria-hidden /> {label}</span> : null
 }
 
-export function StoryStage({ url, video, art, quiet = false, extras, tagged, onVideoEnd, onBroken, onDrag, selected, onSelect, children }: {
+/** Give it `key={url}`: it starts new with every file. */
+export function StoryStage({ url, video, art, muted = false, extras, tagged, onShown, onBlocked, onVideoEnd, onBroken, onFit, onDrag, selected, onSelect, children }: {
   url: string
   video: boolean
   art?: ReactNode // drawn instead of the photo: the editor's layout of several photos
-  quiet?: boolean // a song plays instead of the video's own sound
+  muted?: boolean
   extras?: Extras
   tagged?: Tagged[]
+  onShown?: () => void // the picture is on the screen
+  onBlocked?: () => void // this phone does not start a video with sound by itself; it plays without
   onVideoEnd?: () => void
   onBroken?: () => void // this browser cannot open the file
-  onDrag?: (i: number, x: number, y: number) => void // editor only
+  onFit?: (fit: 'fill' | 'whole') => void // editor only, like the ones below
+  onDrag?: (i: number, x: number, y: number) => void
   selected?: number
   onSelect?: (i: number) => void
-  children?: ReactNode
+  children?: ReactNode // more buttons in the corner
 }) {
-  const style = { filter: filterCss(extras?.filter) }
-  const [silent, setSilent] = useState<HTMLVideoElement | null>(null)
-  // iPhones refuse to start a video with sound by itself: then it starts without, and a button brings the sound back
+  const back = useRef<HTMLCanvasElement>(null)
+  const film = useRef<HTMLVideoElement>(null)
+  const [ratio, setRatio] = useState(0) // width by height of the file; 0: not loaded yet
+  // upright photos lose only a little at the sides, so they fill the stage; wide ones and screenshots are shown whole
+  const fit = extras?.fit ?? (ratio >= 0.5 && ratio <= 0.8 ? 'fill' : 'whole')
+  const filter = filterCss(extras?.filter)
+  const media = { className: `size-full ${fit === 'fill' ? 'object-cover' : 'object-contain'}`, style: { filter, opacity: ratio ? 1 : 0 } }
+  // a tiny picture, stretched: far cheaper for a phone than blurring the photo or video itself
+  const paint = (el: HTMLImageElement | HTMLVideoElement) => {
+    const c = back.current
+    c?.getContext('2d')?.drawImage(el, 0, 0, c.width, c.height)
+  }
   const begin = (v: HTMLVideoElement) => {
     if (v.videoWidth === 0) return onBroken?.()
+    setRatio(v.videoWidth / v.videoHeight)
+    onShown?.()
     void v.play().catch(() => {
       v.muted = true
-      setSilent(v)
+      onBlocked?.()
       void v.play().catch(() => undefined)
     })
   }
+  // a file from this phone can be ready before React listens for it: then onLoadedMetadata never comes
+  useEffect(() => {
+    if (film.current?.readyState) begin(film.current)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   function move(e: PointerEvent<HTMLElement>, i: number) {
     if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
     const box = e.currentTarget.parentElement!.getBoundingClientRect()
     onDrag?.(i, (e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height)
   }
   return (
-    <div className="st-stage">
+    <div className="st-room">
+      {!art && <canvas ref={back} width={18} height={32} className="st-back" style={{ filter: `blur(14px) brightness(0.6) ${filter ?? ''}` }} aria-hidden />}
+      <div className="st-stage">
       {art ?? (video ? (
-        <video key={url} src={url} playsInline onLoadedMetadata={(e) => begin(e.currentTarget)} onError={onBroken} muted={quiet || Boolean(onDrag)} loop={Boolean(onDrag)} onEnded={onVideoEnd} className="size-full object-contain" style={style} aria-label={tr('Story video')} />
+        <video ref={film} src={url} playsInline onLoadedMetadata={(e) => begin(e.currentTarget)} onLoadedData={(e) => paint(e.currentTarget)} onTimeUpdate={(e) => paint(e.currentTarget)} onError={onBroken} muted={muted} loop={Boolean(onDrag)} onEnded={onVideoEnd} {...media} aria-label={tr('Story video')} />
       ) : (
-        <img src={url} alt={tr('Story')} onError={onBroken} className="size-full object-contain" style={style} />
+        <img src={url} alt={tr('Story')} onLoad={(e) => (setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight), paint(e.currentTarget), onShown?.())} onError={onBroken} {...media} />
       ))}
-      {silent?.isConnected && (
-        <button type="button" onClick={(e) => {
-          const v = e.currentTarget.parentElement?.querySelector('video')
-          if (v) v.muted = false
-          setSilent(null)
-        }} className="st-sound"><VolumeX size={18} aria-hidden /> {tr('Turn sound on')}</button>
-      )}
       {(extras?.overlays ?? []).map((o, i) => {
         const at = { left: `${o.x * 100}%`, top: `${o.y * 100}%`, fontSize: `${o.s * 5}cqw` }
         return onDrag ? (
@@ -98,7 +114,17 @@ export function StoryStage({ url, video, art, quiet = false, extras, tagged, onV
           </div>
         )
       })}
-      {children}
+      {(children || onFit) && (
+        <div className="st-tools">
+          {children}
+          {onFit && !art && ratio > 0 && Math.abs(ratio - 9 / 16) > 0.01 && (
+            <button type="button" onClick={() => onFit(fit === 'fill' ? 'whole' : 'fill')} aria-label={fit === 'fill' ? tr('Show all of it') : tr('Fill the screen')}>
+              {fit === 'fill' ? <Shrink size={20} aria-hidden /> : <Expand size={20} aria-hidden />}
+            </button>
+          )}
+        </div>
+      )}
+      </div>
     </div>
   )
 }

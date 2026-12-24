@@ -21,6 +21,10 @@ begin
   assert (select array_agg(id) from public.find_songs('river piano') where id > 900000) = array[900001], 'both words match one song';
   assert exists (select 1 from public.find_songs('রবীন্দ্র') where id = 900001), 'Bangla words';
   assert not exists (select 1 from public.find_songs('river rock') where id > 900000), 'words of two songs match none';
+  assert (select count(*) from public.find_songs('bangla')) >= 20 and (select count(*) from public.find_songs('hindi')) = 40, 'Bangla and Hindi songs';
+  assert (select count(*) from public.find_songs('gramophone')) = 11 and (select count(*) from public.find_songs('রাগ')) = 40, 'old records, and raags in Bangla letters';
+  assert exists (select 1 from public.find_songs('राग मालकौंस')) and (select count(*) from public.find_songs('lofi')) >= 2, 'Hindi letters, lofi';
+  assert not exists (select page from public.songs group by page having count(*) > 1), 'no song twice';
 
   -- 2. ten files with three videos, a fourth video is refused; unknown keys are dropped
   p := public.create_feed_post(circ, 'Studio', 'community');

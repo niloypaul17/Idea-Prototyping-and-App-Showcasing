@@ -61,7 +61,7 @@ function Card({ job, waiting, onFold }: { job: Job; waiting: number; onFold: () 
   const text = {
     waiting: '',
     sending: `${t('{n}%. Go on using the app, just keep it open.', { n: num(Math.round(job.share * 100)) })}${waiting ? ' ' + t('{n} more after this.', { n: num(waiting) }) : ''}`,
-    checking: t('This can take a minute. Go on using the app.'),
+    checking: t('This takes some seconds. Go on using the app.'),
     live: job.unchecked ? t('Posted without the AI check.') : t('Haatmilao AI checked it.'),
     rejected: t('{reason} Only you can see it.', { reason: job.reason }),
     busy: t('Haatmilao AI is busy. Only you see it until it is checked.'),
@@ -69,7 +69,7 @@ function Card({ job, waiting, onFold }: { job: Job; waiting: number; onFold: () 
   }[state]
   const Icon = state === 'live' ? Check : state === 'busy' ? Clock : state === 'rejected' || state === 'failed' ? CircleAlert : story ? Clapperboard : Images
   return (
-    <div className="posting-card glass-strong">
+    <div className="posting-card">
       <span className={`posting-face ${state === 'rejected' || state === 'failed' ? 'is-bad' : ''}`}>
         {job.picture && going && <img src={job.picture} alt="" onError={(e) => e.currentTarget.remove()} />}
         <Icon size={20} aria-hidden />

@@ -166,7 +166,7 @@ if (!process.env.LOOK) {
   await d.waitFor({ state: 'detached', timeout: 1500 })
   await page.getByText('Your post is live').waitFor({ timeout: 60000 })
   const x = sent.set_post_extras.p_extras
-  assert.deepEqual([x.look, x.places, x.song.from, x.song.len, Object.keys(x.song).filter((k) => x.song[k] !== undefined).sort()], ['marigold', ['', 'Lalakhal', '', '', ''], 42, 10, ['from', 'id', 'len']])
+  assert.deepEqual([x.look, x.places, x.song.from, x.song.len, Object.keys(x.song).filter((k) => x.song[k] !== undefined).sort()], ['marigold', ['', 'Lalakhal', '', '', ''], 42, 10, ['from', 'id', 'len', 'own']])
   assert.deepEqual(sent.attach_feed_media.p_media.map((m) => m.kind), ['photo', 'photo', film === 'v' ? 'video' : 'photo', 'photo', 'photo'])
   assert.ok(JSON.stringify(sent.set_post_extras).includes('22222222-2222-4222-8222-222222222222'), 'the tag is sent')
   ok('a post with 5 files, a look, a place, a song part and a handshake tag is sent')

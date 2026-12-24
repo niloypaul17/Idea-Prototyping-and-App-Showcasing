@@ -2,7 +2,7 @@
 // per file. Words, stickers, filters, a place, tags and an event; then the AI check, like every post.
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowRightLeft, Camera, ImagePlus, LayoutTemplate, Minus, Palette, Plus, Split, Sticker, Trash2, Type, Wand2, X } from 'lucide-react'
+import { ArrowRightLeft, Camera, ImagePlus, LayoutTemplate, Minus, Palette, Plus, Split, Sticker, Trash2, Type, Volume2, VolumeX, Wand2, X } from 'lucide-react'
 import { AUDIENCES, extrasReady, type Audience } from '../../lib/feed'
 import { postLater } from '../../lib/posting'
 import { FILTERS, STICKERS, TEXT_COLOURS, clampOverlay, filterCss, type Overlay } from '../../lib/extras'
@@ -48,6 +48,7 @@ export function StoryEditor({ files, circle, me, problem, onClose }: {
     return () => void (document.body.style.overflow = '')
   }, [])
 
+  const film = cur?.file.type.startsWith('video/') && !cur.sheet
   const patch = (fn: (i: Item) => Item) => setItems((l) => l.map((x, n) => (n === at ? fn(x) : x)))
   const overlays = cur?.extras.overlays ?? []
   const setOverlays = (next: Overlay[]) => patch((i) => ({ ...i, extras: { ...i.extras, overlays: next } }))
@@ -114,7 +115,10 @@ export function StoryEditor({ files, circle, me, problem, onClose }: {
       if (!want[t] && has) next = next.filter((o) => o.t !== t)
     })
     setSelected(-1)
-    patch((i) => ({ ...i, tagged: a.tagged, extras: { ...a.extras, overlays: next } }))
+    // a new song takes the place of the video's own sound; the button on the video brings that back
+    const song = Boolean(a.extras.song)
+    const mute = song === Boolean(cur.extras.song) ? a.extras.mute : (song && film) || undefined
+    patch((i) => ({ ...i, tagged: a.tagged, extras: { ...a.extras, mute, overlays: next } }))
   }
 
   async function more(list: FileList | null) {
@@ -152,7 +156,13 @@ export function StoryEditor({ files, circle, me, problem, onClose }: {
       </div>
 
       <div className="min-h-0 flex-1">
-        <StoryStage url={cur.url} video={cur.file.type.startsWith('video/')} art={cur.sheet && <CollageStage value={cur.sheet} chosen={cell} onChoose={(i) => (setCell(i), setSelected(-1))} onCell={(i, c) => setSheet({ cells: cur.sheet!.cells.map((x, n) => (n === i ? c : x)) })} filter={filterCss(cur.extras.filter)} />} extras={cur.extras} tagged={cur.tagged} selected={selected} onSelect={setSelected} onDrag={(i, x, y) => change(i, { x, y })} />
+        <StoryStage key={cur.url} url={cur.url} video={film} muted={cur.extras.mute || tool === 'more'} onFit={(fit) => patch((i) => ({ ...i, extras: { ...i.extras, fit } }))} art={cur.sheet && <CollageStage value={cur.sheet} chosen={cell} onChoose={(i) => (setCell(i), setSelected(-1))} onCell={(i, c) => setSheet({ cells: cur.sheet!.cells.map((x, n) => (n === i ? c : x)) })} filter={filterCss(cur.extras.filter)} />} extras={cur.extras} tagged={cur.tagged} selected={selected} onSelect={setSelected} onDrag={(i, x, y) => change(i, { x, y })}>
+          {film && (
+            <button type="button" role="switch" aria-checked={!cur.extras.mute} aria-label={tr('Sound of the video')} onClick={() => (patch((i) => ({ ...i, extras: { ...i.extras, mute: i.extras.mute ? undefined : true } })), setNote(cur.extras.mute ? tr('People hear what your camera recorded.') : tr('The sound is taken out before the video is sent. Nobody can hear it.')))}>
+              {cur.extras.mute ? <VolumeX size={20} aria-hidden /> : <Volume2 size={20} aria-hidden />}
+            </button>
+          )}
+        </StoryStage>
       </div>
 
       {items.length > 1 && (
@@ -228,7 +238,7 @@ export function StoryEditor({ files, circle, me, problem, onClose }: {
       )}
       {tool === 'more' && (
         <div className="max-h-[36dvh] overflow-y-auto rounded-[14px] bg-surface p-2 text-ink-900">
-          <Attach value={cur} onChange={attach} longest={15} video={cur.file.type.startsWith('video/')} onPlace={(name) => (add({ t: 'location', v: name.slice(0, 80), x: 0.5, y: 0.25 + 0.09 * overlays.filter((o) => o.t === 'location').length, s: 1 }), setTool(''), setNote(tr('Drag the place onto its photo. You can add more places.')))} />
+          <Attach value={cur} onChange={attach} longest={15} onPlace={(name) => (add({ t: 'location', v: name.slice(0, 80), x: 0.5, y: 0.25 + 0.09 * overlays.filter((o) => o.t === 'location').length, s: 1 }), setTool(''), setNote(tr('Drag the place onto its photo. You can add more places.')))} />
         </div>
       )}
 

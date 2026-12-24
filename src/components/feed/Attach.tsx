@@ -16,8 +16,8 @@ type Panel = '' | 'place' | 'tag' | 'song' | 'event'
 const row = 'glass-lite flex min-h-11 w-full items-center gap-2 rounded-[12px] px-3 text-left text-[15px] text-ink-900'
 const chip = 'inline-flex min-h-9 items-center gap-1.5 rounded-[10px] bg-accent-tint px-2.5 text-sm font-medium text-accent-strong'
 
-/** `onPlace`: the story editor puts every place on the picture itself, so there can be several. `video`: it has a sound of its own. */
-export function Attach({ value, onChange, onPlace, longest = 30, video = false }: { value: Attached; onChange: (v: Attached) => void; onPlace?: (name: string) => void; longest?: 15 | 30; video?: boolean }) {
+/** `onPlace`: the story editor puts every place on the picture itself, so there can be several. */
+export function Attach({ value, onChange, onPlace, longest = 30 }: { value: Attached; onChange: (v: Attached) => void; onPlace?: (name: string) => void; longest?: 15 | 30 }) {
   const [panel, setPanel] = useState<Panel>('')
   const { extras, tagged } = value
   const set = (patch: Extras) => onChange({ tagged, extras: { ...extras, ...patch } })
@@ -41,7 +41,7 @@ export function Attach({ value, onChange, onPlace, longest = 30, video = false }
         </div>
       )}
       {panel === 'place' && <PlacePanel onPick={(location) => (onPlace ? onPlace(location) : set({ location }), setPanel(''))} />}
-      {panel === 'song' && <SongPicker value={extras.song} longest={longest} video={video} onPick={(song) => (set({ song }), setPanel(''))} />}
+      {panel === 'song' && <SongPicker value={extras.song} longest={longest} onPick={(song) => (set({ song }), setPanel(''))} />}
       {panel === 'tag' && <TagPanel taken={tagged.map((t) => t.id)} onPick={(t) => onChange({ extras, tagged: [...tagged, t].slice(0, 10) })} />}
       {panel === 'event' && <EventPanel onPick={(event) => (set({ event }), setPanel(''))} />}
     </div>

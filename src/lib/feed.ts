@@ -4,7 +4,7 @@
 import { getReady, videoRoom } from './media'
 import { Globe, HeartHandshake, Lock, Users } from 'lucide-react'
 import { supabase } from './supabase'
-import { hasExtras, type Extras, type Social, type Tagged } from './extras'
+import { hasExtras, isQuiet, type Extras, type Social, type Tagged } from './extras'
 
 export type FeedMedia = { path: string; kind: 'photo' | 'video'; hd?: string } // hd: the original file
 /** every stored file of these photos and videos */
@@ -190,7 +190,7 @@ export async function createPost(a: { circle: string; body: string; audience: Au
       const part = (share: number) => a.onShare?.((n + share) / a.files.length) // every file counts the same
       part(0)
       const start = f.type.startsWith('video/') ? 0.4 : 0 // a video is made smaller first
-      const { shown, original: whole } = await getReady(f, (share) => part(share * start), room)
+      const { shown, original: whole } = await getReady(f, (share) => part(share * start), room, isQuiet(a.extras))
       const original = whole && kept + whole.size <= ORIGINALS_MAX ? whole : undefined
       kept += original?.size ?? 0
       const at = `${a.me}/${id}/${n}`
@@ -215,7 +215,7 @@ export async function createPost(a: { circle: string; body: string; audience: Au
     // must land before the check below, so the checker reads it too
     if (hasExtras(a.extras ?? {}, a.tagged ?? [])) {
       const song = a.extras?.song // only which one and which part: the database adds the name and the credit
-      const { error: e3 } = await supabase.rpc('set_post_extras', { p_id: id, p_extras: { ...a.extras, ...(song ? { song: { id: song.id, from: song.from, len: song.len, own: song.own } } : {}) }, p_mentions: (a.tagged ?? []).map((t) => t.id) })
+      const { error: e3 } = await supabase.rpc('set_post_extras', { p_id: id, p_extras: { ...a.extras, ...(song ? { song: { id: song.id, from: song.from, len: song.len, own: !a.extras?.mute } } : {}) }, p_mentions: (a.tagged ?? []).map((t) => t.id) })
       if (e3) throw e3
     }
   } catch (e) {

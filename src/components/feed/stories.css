@@ -1,14 +1,102 @@
 /* Story stage (StoryStage.tsx) and the ticket banners in the tray (Stories.tsx) */
+.st-room {
+  position: relative;
+  container-type: size;
+  display: grid;
+  height: 100%;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 16px;
+}
+.st-back {
+  position: absolute;
+  inset: -8%; /* the blur fades at the edges: keep them outside */
+  width: 116%;
+  height: 116%;
+}
+/* as big as fits, and always 9:16: with a width and a height of 100% it became taller on phones */
 .st-stage {
   position: relative;
   container-type: inline-size;
+  width: min(100cqw, 100cqh * 9 / 16);
   aspect-ratio: 9 / 16;
-  height: 100%;
-  max-width: 100%;
-  margin-inline: auto;
   overflow: hidden;
-  border-radius: 16px;
+}
+.st-stage > :is(img, video) {
+  transition: opacity 0.15s ease-out;
+}
+.st-tools {
+  position: absolute;
+  z-index: 2;
+  right: 8px;
+  top: 8px;
+  display: grid;
+  gap: 8px;
+}
+.st-tools button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+}
+
+/* the viewer: the story over the whole screen, everything else lies on it */
+.st-view {
+  --wide: min(100vw, max(100dvh * 9 / 16, 360px));
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
   background: #000;
+  color: #fff;
+}
+.st-view .st-room {
+  border-radius: 0;
+}
+.st-top,
+.st-info {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  width: var(--wide);
+  translate: -50% 0;
+  pointer-events: none; /* a tap between the buttons still goes to the next story */
+}
+.st-top :is(a, button),
+.st-info :is(a, button) {
+  pointer-events: auto;
+}
+.st-top {
+  top: 0;
+  padding: calc(10px + env(safe-area-inset-top)) 12px 28px;
+  background: linear-gradient(rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.42) 60%, transparent);
+}
+.st-info {
+  bottom: 0;
+  padding: 36px 16px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.6) 36px, rgb(0 0 0 / 0.78));
+}
+.st-info:empty {
+  display: none;
+}
+.st-time {
+  display: flex;
+  gap: 4px;
+}
+.st-time > span {
+  height: 3px;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.4);
+}
+.st-time i {
+  display: block;
+  height: 100%;
+  background: #fff;
+  transform-origin: left;
 }
 .st-placed {
   position: absolute;
@@ -173,7 +261,7 @@ html[data-theme='dark'] .st-new {
   position: absolute;
   z-index: 2;
   left: 50%;
-  top: 14px;
+  top: calc(84px + env(safe-area-inset-top));
   translate: -50% 0;
   display: inline-flex;
   align-items: center;
