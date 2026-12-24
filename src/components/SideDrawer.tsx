@@ -2,8 +2,6 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'rea
 import { createPortal } from 'react-dom'
 import { NavLink, useLocation } from 'react-router'
 import { Monitor, Moon, Sun, X } from 'lucide-react'
-import { AiGlyph } from './NowGlyphs'
-import { openAssistant } from './Assistant'
 import { LogoAssemble } from './LogoAssemble'
 import { CommunitySwitcher } from './CommunitySwitcher'
 import { CreateMenu } from './CreateMenu'
@@ -113,19 +111,6 @@ export function SideDrawer({ onClose }: { onClose: () => void }) {
         <div className="mt-2">
           <CreateMenu />
         </div>
-
-        {/* the AI panel sits under the side bar, so close the bar first, then open it */}
-        <button
-          type="button"
-          onClick={() => {
-            close()
-            window.setTimeout(openAssistant, CLOSE_MS)
-          }}
-          className="mt-1 flex h-11 w-full items-center gap-3 rounded-[12px] px-2.5 text-[15px] font-medium text-ink-700 hover:bg-surface/50"
-        >
-          <span className="flex w-[19px] shrink-0 justify-center text-accent-strong"><AiGlyph size={19} /></span>
-          {t('Haatmilao AI')}
-        </button>
 
         <nav className="mt-1 flex-1" aria-label={t('More')}>
           {groups.map((g) => (

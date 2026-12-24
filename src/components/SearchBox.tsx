@@ -8,7 +8,7 @@ import { t } from '../lib/i18n'
 
 const SearchGlass = lazy(() => import('./SearchGlass'))
 
-export function SearchBox({ className = '', arrive = false }: { className?: string; arrive?: boolean }) {
+export function SearchBox({ className = '', arrive = false, onClose }: { className?: string; arrive?: boolean; onClose?: () => void }) {
   return (
     <div className={className}>
       <Suspense
@@ -18,7 +18,7 @@ export function SearchBox({ className = '', arrive = false }: { className?: stri
           </div>
         }
       >
-        <SearchGlass arrive={arrive} />
+        <SearchGlass arrive={arrive} onClose={onClose} />
       </Suspense>
     </div>
   )
@@ -43,7 +43,7 @@ export function SearchButton() {
         createPortal(
           <div role="dialog" aria-modal="true" aria-label={t('Search')} className="search-over">
             <button type="button" className="absolute inset-0" aria-label={t('Close search')} onClick={() => setOpen(false)} />
-            <SearchBox arrive className="relative" />
+            <SearchBox arrive className="relative" onClose={() => setOpen(false)} />
             <p className="relative mt-3 text-center text-[14px] text-ink-900">{t('People, pages, events and things to do')}</p>
           </div>,
           document.body,

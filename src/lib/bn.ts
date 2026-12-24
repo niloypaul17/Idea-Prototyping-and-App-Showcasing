@@ -1094,7 +1094,8 @@ const bn: Record<string, string> = {
   "Nothing going on right now": "এখন কিছু চলছে না",
   "{count} going on · what needs you comes first": "{count}টি চলছে · যেখানে আপনাকে দরকার তা আগে",
   "All quiet": "সব শান্ত",
-  "Helps in progress, relay legs you carry and your tours show up here.": "চলমান সাহায্য, আপনার বহন করা রিলে আর আপনার ট্যুর এখানে দেখা যাবে।",
+  "Helps in progress and relay legs you carry show up here.": "চলমান সাহায্য আর আপনার বহন করা রিলে এখানে দেখা যাবে।",
+  "Clear search": "লেখা মুছুন",
 
   // pages/Admin.tsx
   "All of Haatmilao, without anyone's private details": "পুরো হাতমিলাও, কারও গোপন তথ্য ছাড়া",

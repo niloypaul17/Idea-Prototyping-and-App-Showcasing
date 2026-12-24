@@ -1359,6 +1359,13 @@ html.own-pull body {
 .search-over input:focus-visible {
   outline: none;
 }
+/* the X (SearchGlass.tsx) stands where the kit shows the best match's picture */
+.search-field[data-x] [data-glass-host] > div > div:first-child {
+  padding-right: 46px !important;
+}
+.search-field[data-x] [data-glass-host] > div > div:first-child > span.size-6 {
+  display: none;
+}
 /* its hint in a readable grey (the kit's own is paler) */
 .desk-bar [data-glass-host] .whitespace-pre,
 .search-over [data-glass-host] .whitespace-pre {

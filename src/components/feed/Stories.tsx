@@ -96,7 +96,7 @@ export function Stories({ round = 0 }: { round?: number }) {
     return (
       <>
         <span className="st-stub bg-ink-100">
-          {pic && thumbs[pic] ? <img src={thumbs[pic]} alt="" className="size-full object-cover" /> : last?.media[0]?.kind === 'video' ? <Clapperboard size={32} aria-hidden /> : <Avatar name={name} photo={photo} size={72} />}
+          {pic && thumbs[pic] ? <img src={thumbs[pic]} alt="" className="size-full object-cover" /> : last?.media[0]?.kind === 'video' ? <Clapperboard size={24} aria-hidden /> : <Avatar name={name} photo={photo} size={52} />}
         </span>
         <span className="st-face">
           <span className="truncate text-[15px] font-semibold text-ink-950">{line}</span>
@@ -116,9 +116,9 @@ export function Stories({ round = 0 }: { round?: number }) {
         )}
         <li className={mine || people.length ? 'shrink-0' : 'min-w-0 flex-1'}>
           <AddStory label={t('Add to your story')} onDone={() => void load()} className={mine ? 'st-more' : `st-ticket glass-lite ${people.length ? '' : 'st-wide'}`}>
-            {mine ? <Plus size={26} aria-hidden /> : (
+            {mine ? <Plus size={22} aria-hidden /> : (
               <>
-                <span className="st-stub st-new"><span><Plus size={30} aria-hidden /></span></span>
+                <span className="st-stub st-new"><span><Plus size={22} aria-hidden /></span></span>
                 <span className="st-face"><span className="truncate text-[15px] font-semibold text-ink-950">{t('My story')}</span><span className="truncate text-[13px] text-ink-700">{t('Photo or video')}</span></span>
               </>
             )}

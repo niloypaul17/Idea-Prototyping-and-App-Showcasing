@@ -58,7 +58,7 @@ export function CreateMenu() {
             ref={list}
             role="group"
             aria-label={t('Create')}
-            className="create-list"
+            className="create-list glass-strong"
             style={{ top: at.bottom + 6, left: at.left, minWidth: at.width, maxHeight: innerHeight - at.bottom - 18 }}
           >
             {ACTIONS.map(({ to, label, icon: Icon, sec }) => (

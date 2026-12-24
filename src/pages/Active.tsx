@@ -1,7 +1,7 @@
-// Active now: everything you're part of that is still going on (helps, relay legs, tours), the
+// Active now: everything you're part of that is still going on (helps, relay legs), the
 // things that need you first. Data: useActive (loaded once in AppShell), rules: src/lib/active.ts.
 import { Link } from 'react-router'
-import { ChevronRight, HandHeart, Mountain, Package } from 'lucide-react'
+import { ChevronRight, HandHeart, Package } from 'lucide-react'
 import { ScanGlyph } from '../components/NowGlyphs'
 import { useActive } from '../hooks/useActive'
 import type { ActiveKind } from '../lib/active'
@@ -11,7 +11,6 @@ import { t } from '../lib/i18n'
 const KIND_ICON: Record<ActiveKind, typeof HandHeart> = {
   help: HandHeart,
   relay: Package,
-  tour: Mountain,
 }
 
 export default function Active() {
@@ -36,18 +35,12 @@ export default function Active() {
           <Card className="p-5 text-center">
             <p className="text-[15px] font-medium text-ink-950">{t('All quiet')}</p>
             <p className="mt-1 text-sm leading-5 text-ink-500">
-              {t('Helps in progress, relay legs you carry and your tours show up here.')}
+              {t('Helps in progress and relay legs you carry show up here.')}
             </p>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <Link to="/scan" className="btn-glass h-11 text-sm">
-                <ScanGlyph size={18} />
-                {t('Quick scan')}
-              </Link>
-              <Link to="/events" className="btn-glass h-11 text-sm">
-                <Mountain size={17} strokeWidth={1.7} />
-                {t('Tours')}
-              </Link>
-            </div>
+            <Link to="/scan" className="btn-glass mt-4 h-11 text-sm">
+              <ScanGlyph size={18} />
+              {t('Quick scan')}
+            </Link>
           </Card>
         ) : (
           <Card className="divide-y divide-ink-900/8">

@@ -8,7 +8,6 @@ import { useLocation as useRoute } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { useSession } from './useSession'
 import { buildActive, hasUnseen, markSeen, type ActiveItem } from '../lib/active'
-import { dhakaToday } from '../lib/tours'
 
 type Active = { items: ActiveItem[] | null; fresh: boolean } // items null = still loading
 const ActiveContext = createContext<Active>({ items: null, fresh: false })
@@ -47,7 +46,6 @@ export function ActiveProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!me) return
     let alive = true
-    const today = dhakaToday()
     void Promise.all([
       supabase
         .from('posts')
@@ -60,23 +58,14 @@ export function ActiveProvider({ children }: { children: ReactNode }) {
         .select('id, post_id, status, drop_label')
         .eq('carrier_id', me)
         .in('status', ['asked', 'accepted', 'carrying']),
-      // only tours I'm in are visible to me (row level security)
-      supabase
-        .from('tours')
-        .select('id, title, start_date, end_date, status')
-        .neq('event_type', 'direct')
-        .eq('status', 'planning')
-        .gte('end_date', today),
-    ]).then(([posts, hops, tours]) => {
+    ]).then(([posts, hops]) => {
       if (!alive) return
       setItems(
         buildActive({
           me,
-          today,
           now: new Date(),
           posts: posts.data ?? [],
           hops: hops.data ?? [],
-          tours: tours.data ?? [],
         }),
       )
     })

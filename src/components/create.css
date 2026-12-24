@@ -11,12 +11,9 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 6px;
-  border: 1px solid color-mix(in srgb, var(--color-ink-500) 28%, transparent);
   border-radius: 18px;
-  background: var(--color-surface);
-  box-shadow: 0 14px 34px -10px rgb(20 20 10 / 0.35);
   transform-origin: 50% 0;
-  animation: create-in 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: create-in 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .create-list a {
   display: flex;
@@ -31,7 +28,7 @@
   white-space: nowrap;
 }
 .create-list a:is(:hover, :focus-visible) {
-  background: var(--color-ink-100);
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
 }
 @keyframes create-in {
   from {

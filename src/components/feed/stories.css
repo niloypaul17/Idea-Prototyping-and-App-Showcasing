@@ -85,19 +85,19 @@
   }
 }
 
-/* a big paper ticket (owner, 24 Dec): the picture on top, a torn line with two notches, then the name. The line under the
+/* a paper ticket (three fit on a phone; owner, 24 Dec): the picture on top, a torn line with two notches, then the name. The line under the
    picture is coloured until the story is seen. */
 .st-ticket {
-  --st-w: 132px;
-  --st-h: 212px;
-  --name: 58px;
+  --st-w: 104px;
+  --st-h: 156px;
+  --name: 48px;
   display: flex;
   width: var(--st-w);
   height: var(--st-h);
   flex-direction: column;
   align-items: stretch;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 16px;
   text-align: left;
   mask:
     radial-gradient(circle 7px at 0 calc(100% - var(--name)), #0000 97%, #000) left / 51% 100% no-repeat,
@@ -114,7 +114,7 @@
   flex: 1;
   place-items: center;
   overflow: hidden;
-  border-bottom: 4px solid var(--color-accent-strong);
+  border-bottom: 3px solid var(--color-accent-strong);
   color: var(--color-ink-700);
 }
 .st-seen .st-stub {
@@ -126,7 +126,7 @@
   min-width: 0;
   flex-direction: column;
   justify-content: center;
-  padding: 0 14px;
+  padding: 0 11px;
 }
 /* add my own: the colours of the greeting above it */
 .st-new {
@@ -140,8 +140,8 @@ html[data-theme='dark'] .st-new {
 }
 .st-new > span {
   display: grid;
-  width: 60px;
-  height: 60px;
+  width: 44px;
+  height: 44px;
   place-items: center;
   border-radius: 50%;
   color: #12211f;
@@ -150,12 +150,12 @@ html[data-theme='dark'] .st-new {
 /* nobody has a story yet: one wide banner instead of a lonely card */
 .st-wide {
   width: 100%;
-  height: 184px;
+  height: 140px;
 }
 .st-more {
   display: grid;
-  width: 60px;
-  height: 212px;
+  width: 48px;
+  height: 156px;
   place-items: center;
   border-radius: 18px;
   color: var(--color-on-accent);
@@ -163,16 +163,16 @@ html[data-theme='dark'] .st-new {
 }
 @media (min-width: 768px) {
   .st-ticket {
-    --st-w: 172px;
-    --st-h: 276px;
-    --name: 64px;
+    --st-w: 132px;
+    --st-h: 200px;
+    --name: 54px;
   }
   .st-wide {
     width: 100%;
-    height: 220px;
+    height: 168px;
   }
   .st-more {
-    width: 72px;
-    height: 276px;
+    width: 56px;
+    height: 200px;
   }
 }

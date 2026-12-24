@@ -81,8 +81,8 @@ export const KB_CHUNKS = [
     "id": "home",
     "source": "features.md",
     "title": "Home",
-    "body": "Home (the first screen, /): a greeting, a turning ring of parts of the community (Help, Games, Daily games, Events, Jobs, To-let, AI, Points), small equal buttons (Ask, Scan, Alerts, Spare, Daily games, Events, To-let, My way), then the streak, Shabash points and helps, what is new in your community, what needs help near you and what is in progress. Phone bottom bar: Home, Help, Games, Events, Jobs, More. \"More\" (the 3-bar button) opens a small pop-up with quick actions: Ask for help, Quick scan, Active now, Spare minutes, My way, Daily games, To-let. Your profile photo (top left) opens the side bar: profile, community switcher, Haatmilao AI, points, history, settings, About, light/dark. The laptop sidebar lists Home, Help, Games, Events, Jobs, To-let, then You and App.",
-    "hash": "fc682b44d1aebe63"
+    "body": "Home (the first screen, /): a greeting, a turning ring of parts of the community (Help, Games, Daily games, Events, Jobs, To-let, AI, Points), small equal buttons (Ask, Scan, Alerts, Spare, Daily games, Events, To-let, My way), then the streak, Shabash points and helps, what is new in your community, what needs help near you and what is in progress. Phone bottom bar: Home, Help, Games, Events, Jobs, More. \"More\" (the 3-bar button) opens a small pop-up with quick actions: Ask for help, Quick scan, Active now, Spare minutes, My way, Daily games, To-let. Your profile photo (top left) opens the side bar: profile, community switcher, Create, points, history, settings, About, light/dark. The laptop sidebar lists Home, Help, Games, Events, Jobs, To-let, then You and App.",
+    "hash": "82de3a63b1809c25"
   },
   {
     "id": "streak",
@@ -123,8 +123,8 @@ export const KB_CHUNKS = [
     "id": "active-now",
     "source": "features.md",
     "title": "Active now",
-    "body": "Active now (/active; the Active now tab inside Help, and the Chats part of Notifications): everything you are part of that is still going on, what needs you first: helps in progress (you are helping / getting help / waiting for a helper), relay legs you carry, and events that are on now or coming up.",
-    "hash": "ce855e3976a87079"
+    "body": "Active now (/active; the Active now tab inside Help, and the Chats part of Notifications): everything you are part of that is still going on, what needs you first: helps in progress (you are helping / getting help / waiting for a helper), and relay legs you carry. Events are on their own page (/events).",
+    "hash": "125b5b298d8e486b"
   },
   {
     "id": "quick-scan",
@@ -204,18 +204,32 @@ export const KB_CHUNKS = [
     "hash": "cad304cce662147f"
   },
   {
+    "id": "private-chat",
+    "source": "features.md",
+    "title": "Messages and private chat",
+    "body": "The speech-bubble button in the top bar opens Messages (/messages): private chats and event chats, with a number when something is new. You can write privately only to people you shook hands with: open their profile and tap Message, or tap New message. A private chat has text, photos, files, voice notes, voice and video calls, polls, and two games (three in a row, four in a row: tap + then Play here). Hold a message, or on a computer press its three dots, to react, reply, edit, forward, pin, delete it for yourself or unsend it for everyone. You see when the other person is typing and when they have seen your message. Swipe a chat left, or tap its three dots, to mute or archive it. Everything is locked on the phone: only the two people can open it, and Haatmilao AI is not in private chats. When the handshake is removed or someone is blocked, the old messages stay readable but nobody can write.",
+    "hash": "d9c9bb1fa370c543"
+  },
+  {
+    "id": "recovery-code",
+    "source": "features.md",
+    "title": "Chat recovery code (new or lost phone)",
+    "body": "Make a recovery code in Settings, Chat recovery code (also offered on the Messages page). It has 24 characters and is shown once: write it down or save it. On a new phone, sign in, open Messages and type the code; all chats open again. If the code is lost but the old phone still works, make a new code there. Without the code and without the old phone nobody can open old messages, not even Haatmilao.",
+    "hash": "ac98fb5e9c7dac21"
+  },
+  {
     "id": "home-feed",
     "source": "features.md",
     "title": "Home feed, people and privacy",
-    "body": "The Home tab shows the big ring and eight buttons, then \"What's on your mind?\" and the community feed. People post text, photos and one short video (up to 30 seconds and 10 MB), and others react (like, love, haha, wow, sad, care) and comment. Photos, videos and stories are always checked by Haatmilao AI before anyone else can see them; for a post that is words only you choose (the box \"Check with Haatmilao AI\", on by default). Checked posts show a tick. The rules hold either way: community life, games, jobs, places, tours, memes and news are welcome; politics, abuse, nudity, violence, scams and other people's private details are not, and three reports hide a post until an admin looks. When creating a community you can pick Game community: its feed has quick buttons to find players, share a score or a clip, and play. A post can be seen by the public, by my community, by handshakes only, or only by me. A menu above the feed switches between my communities, handshakes and following, and public. Stories are a photo or a video up to 15 seconds that last 24 hours. The search button at the top (People) finds someone by name: you can follow anyone, and you can shake hands only with people in the same community. A private account shows its posts and stories only to handshakes and followers it approves (Settings, Private account).",
-    "hash": "4dbafe700e554cff"
+    "body": "The Home tab shows a greeting on a wave with buttons for each part of the app, then \"What's on your mind?\" and the community feed. People post text, photos and one short video (up to 30 seconds and 10 MB), and others react (like, love, haha, wow, sad, care, angry) and comment. Photos, videos and stories are always checked by Haatmilao AI before anyone else can see them; for a post that is words only you choose (the box \"Check with Haatmilao AI\", on by default). Checked posts show a tick. The rules hold either way: community life, games, jobs, places, tours, memes and news are welcome; politics, abuse, nudity, violence, scams and other people's private details are not, and three reports hide a post until an admin looks. When creating a community you can pick Game community: its feed has quick buttons to find players, share a score or a clip, and play. A post can be seen by the public, by my community, by handshakes only, or only by me. A menu above the feed switches between my communities, handshakes and following, and public. Stories are a photo or a video up to 15 seconds that last 24 hours. The search button at the top (People) finds someone by name: you can follow anyone, and you can shake hands only with people in the same community. A private account shows its posts and stories only to handshakes and followers it approves (Settings, Private account).",
+    "hash": "3ae08f3acbc75077"
   },
   {
     "id": "profiles-stories",
     "source": "features.md",
     "title": "Profiles, stories, tags and events",
-    "body": "A profile has a cover photo, the profile picture on its left, bio, work or study, town, links, a ticket stub with helps, handshakes and (only to yourself) points, Proof of Help, photos and posts; change it with Edit profile (checked by Haatmilao AI before saving). Stories show as small ticket banners; tap My story to pick photos from the phone or use the camera, then add words, stickers, filters, a place, tags or an event. Posts and stories can have a place, #hashtags (tap one to see more), tagged people (who can remove their tag) and an event: a tour (others ask to join and the tour admin or a moderator adds them), a game with a Play button, or a date people can mark as going. The streak is now on the Points tab. On phones there is no ring: a small deck of cards beside your name shows the parts (tap the front card), with eight small round buttons in two rows below. On tablets and laptops, when you start scrolling down the feed, the eight buttons fold into the ring and the ring shrinks into the corner; go back to the top or tap it to bring it back. The bell in the top bar opens Notifications, in parts: Activity (reactions, comments, shares, tags), People (follow and handshake requests), Chats (mentions, enquiries and what is going on now) and News. Posts have a Share button that sends the post's link. Dates are typed in three boxes: day, month, year.",
-    "hash": "32e37a4d663abb5d"
+    "body": "A profile has a cover photo, the profile picture on its left, bio, work or study, town, links, a ticket stub with helps, handshakes and (only to yourself) points, Proof of Help, photos and posts; change it with Edit profile (checked by Haatmilao AI before saving). Stories show as small ticket banners; tap My story to pick photos from the phone or use the camera, then add words, stickers, filters, a place, tags or an event. Posts and stories can have a place, #hashtags (tap one to see more), tagged people (who can remove their tag) and an event: a tour (others ask to join and the tour admin or a moderator adds them), a game with a Play button, or a date people can mark as going. The streak is now on the Points tab. The bell in the top bar opens Notifications, in parts: Activity (reactions, comments, shares, tags), People (follow and handshake requests), Chats (mentions in event chats, enquiries and what is going on now; private messages are under Messages) and News. Posts have a Share button that sends the post's link. Dates are typed in three boxes: day, month, year.",
+    "hash": "324858ed75f4a1db"
   },
   {
     "id": "book-tickets",

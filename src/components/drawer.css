@@ -56,6 +56,12 @@ html:not([data-theme='dark']) .drawer {
   background: rgb(255 255 255 / 0.5);
 }
 
+/* While the theme spreads over the page the browser cannot blur what is behind the glass, and the page would show
+   through sharp. For that half second the panel is nearly solid; then it is clear glass again. */
+html:is(.theme-ink, .theme-fade) .drawer {
+  background: color-mix(in srgb, var(--color-surface) 95%, transparent) !important;
+}
+
 /* the phone's "More" pop-up grows out of its button, with a small overshoot */
 .more-pop {
   transform-origin: bottom right;
