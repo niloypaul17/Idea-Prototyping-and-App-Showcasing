@@ -9,6 +9,7 @@ import {
   BriefcaseBusiness,
   BedDouble,
   Ticket,
+  FolderOpen,
   Gamepad2,
   HeartHandshake,
   Bell,
@@ -112,7 +113,7 @@ export function parentOf(path: string): string {
 }
 
 // Sub-tabs inside a bottom-bar section, so one tab holds everything of its kind (see SectionTabs.tsx).
-export const SECTION_TABS: Record<string, { to: string; label: string; icon: LucideIcon }[]> = {
+export const SECTION_TABS: Record<string, { to: string; label: string; icon: LucideIcon; pc?: true }[]> = {
   '/nearby': [
     { to: '/nearby', label: 'Help', icon: HeartHandshake },
     { to: '/new', label: 'Ask', icon: PenLine },
@@ -129,6 +130,7 @@ export const SECTION_TABS: Record<string, { to: string; label: string; icon: Luc
   '/games': [
     { to: '/games', label: 'Games', icon: Gamepad2 },
     { to: '/games/daily', label: 'Daily games', icon: Dices },
+    { to: '/games/mine', label: 'My games', icon: FolderOpen, pc: true }, // phones have the short list on Games
   ],
 }
 

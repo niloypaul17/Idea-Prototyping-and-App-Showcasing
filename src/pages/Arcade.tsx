@@ -7,7 +7,7 @@ import { Link } from 'react-router'
 import { Gamepad2, Plus, Star } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { mediaUrl } from '../lib/gameHubApi'
-import { PLATFORMS, platformLabel, rating, type HubGame } from '../lib/gameHub'
+import { PLATFORMS, platformLabel, rating, STATUS_LABEL, type HubGame } from '../lib/gameHub'
 import { EmptyState, PageHeader, Spinner } from '../components/ui'
 import { t } from '../lib/i18n'
 
@@ -76,13 +76,13 @@ export default function Arcade() {
         <CommunityChips value={communityId} onChange={setCommunityId} />
 
         {mine.length > 0 && (
-          <section className="space-y-2">
+          <section className="space-y-2 lg:hidden">
             <p className="text-sm font-medium text-ink-700">{t('Your games')}</p>
             {mine.map((g) => (
               <Link key={g.id} to={`/games/g/${g.id}`} className="flex items-center justify-between rounded-[12px] bg-ink-100/60 px-3 py-2 text-sm">
                 <span className="truncate">{g.title}</span>
                 <span className="shrink-0 text-xs text-ink-500">
-                  {t({ pending: 'Waiting for review', approved: 'Live', rejected: 'Not accepted', removed: 'Removed' }[g.status])}
+                  {t(STATUS_LABEL[g.status])}
                 </span>
               </Link>
             ))}

@@ -41,7 +41,7 @@ export function SandboxPlayer({ game }: { game: Pick<HubGame, 'web_file'> }) {
         ref={frame}
         src="/play-frame.html"
         title={t('Game')}
-        sandbox="allow-scripts allow-pointer-lock allow-fullscreen"
+        sandbox="allow-scripts allow-pointer-lock"
         allow="fullscreen; gamepad"
         className="aspect-[16/10] w-full rounded-[12px] border-0 bg-black"
       />

@@ -4,7 +4,7 @@ import { placeOf, SECTION_TABS, tabFor } from './navItems'
 import { t as tr } from '../lib/i18n'
 
 // A scrollable row of sub-tabs at the top of a section: Help = Nearby, Ask, My way, Spare minutes,
-// Quick scan, Active now; Games = Games, Daily games. Shown only on the section's own screens,
+// Quick scan, Active now; Games = Games, Daily games, My games (computers). Shown only on the section's own screens,
 // not on a single request, game or tour page. The open one has the section's colour.
 export function SectionTabs() {
   const path = useLocation().pathname
@@ -20,13 +20,13 @@ export function SectionTabs() {
     <nav
       ref={row}
       aria-label={tr('Section')} className={`${placeOf(path).sec} no-scrollbar relative flex gap-1.5 overflow-x-auto px-4 pt-3 md:px-6`}>
-      {tabs.map(({ to, label, icon: Icon }) => (
+      {tabs.map(({ to, label, icon: Icon, pc }) => (
         <NavLink
           key={to}
           to={to}
           end
           className={({ isActive }) =>
-            `flex h-11 shrink-0 items-center gap-2 rounded-[14px] px-3.5 text-[15px] font-semibold transition-colors ${
+            `${pc ? 'hidden lg:flex' : 'flex'} h-11 shrink-0 items-center gap-2 rounded-[14px] px-3.5 text-[15px] font-semibold transition-colors ${
               isActive ? 'bg-(--sec) text-(--on-sec)' : 'glass-lite text-ink-900'
             }`
           }

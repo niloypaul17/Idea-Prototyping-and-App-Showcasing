@@ -1,7 +1,8 @@
 // A friendly file picker: a big drop area (tap or drag files in), then a neat list with picture previews, sizes
 // and a remove button. Used by the game upload page. `existing` shows what is already saved when editing.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { FileArchive, FileCode2, ImagePlus, UploadCloud, X } from 'lucide-react'
+import { useFileUrls } from '../hooks/useFileUrls'
 import { formatSize } from '../lib/gameHub'
 import { t } from '../lib/i18n'
 
@@ -31,8 +32,7 @@ export function FileDrop({
   const input = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
   const Icon = kind === 'image' ? ImagePlus : kind === 'html' ? FileCode2 : FileArchive
-  const urls = useMemo(() => files.map((f) => (kind === 'image' ? URL.createObjectURL(f) : '')), [files, kind])
-  useEffect(() => () => urls.forEach((u) => u && URL.revokeObjectURL(u)), [urls])
+  const urls = useFileUrls(files)
 
   function take(list: FileList | null) {
     if (!list) return

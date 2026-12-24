@@ -24,6 +24,7 @@ const Profile = lazy(() => import('./pages/Profile'))
 const Arcade = lazy(() => import('./pages/Arcade'))
 const ArcadeGame = lazy(() => import('./pages/ArcadeGame'))
 const ArcadeUpload = lazy(() => import('./pages/ArcadeUpload'))
+const MyGames = lazy(() => import('./pages/MyGames'))
 const Join = lazy(() => import('./pages/Join'))
 const NewPost = lazy(() => import('./pages/NewPost'))
 const PostDetail = lazy(() => import('./pages/PostDetail'))
@@ -179,6 +180,7 @@ export default function App() {
           <Route path="admin/user/:id" element={<AdminPerson />} />
           <Route path="games" element={<Arcade />} />
           <Route path="games/new" element={<ArcadeUpload />} />
+          <Route path="games/mine" element={<MyGames />} />
           <Route path="games/g/:id" element={<ArcadeGame />} />
           <Route path="games/g/:id/edit" element={<ArcadeUpload />} />
           <Route path="games/daily" element={<Games />} />

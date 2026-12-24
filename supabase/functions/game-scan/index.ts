@@ -32,17 +32,20 @@ Deno.serve(
     if (!auth?.user) return json({ error: 'Please sign in' }, 401)
     const gameId = String((await req.json().catch(() => ({})))?.game_id ?? '')
     const { data: game } = await user.from('hub_games').select('id, owner_id, dl_file').eq('id', gameId).maybeSingle()
-    if (!game || game.owner_id !== auth.user.id || !game.dl_file) return json({ error: 'Nothing to scan' }, 404)
+    // an edit of a live game waits as a draft: scan the new file, before an admin looks at it
+    const { data: draft } = await user.from('hub_drafts').select('file:data->>dl_file').eq('game_id', gameId).maybeSingle()
+    const path = (draft?.file as string | null | undefined) ?? game?.dl_file
+    if (!game || game.owner_id !== auth.user.id || !path) return json({ error: 'Nothing to scan' }, 404)
 
     const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
-    const set = (status: string, note: string) => admin.rpc('set_game_scan', { p_id: gameId, p_status: status, p_note: note })
+    const set = (status: string, note: string) => admin.rpc('set_game_scan', { p_id: gameId, p_status: status, p_note: note, p_file: path })
     const key = Deno.env.get('VT_API_KEY')
     if (!key) {
       await set('none', 'No scanner key set yet')
       return json({ status: 'none' })
     }
     try {
-      const { data: file } = await admin.storage.from('game-files').download(game.dl_file)
+      const { data: file } = await admin.storage.from('game-files').download(path)
       if (!file) throw new Error('file missing')
       const buf = await file.arrayBuffer()
       const hash = await bytesHash(buf)

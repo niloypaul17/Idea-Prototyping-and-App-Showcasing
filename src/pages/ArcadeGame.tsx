@@ -1,13 +1,13 @@
-// One community game's own page, laid out like an itch.io game page: a cover banner, a line saying what
-// platforms it is for, big Play / Download buttons, the description and screenshots, and the creator's colours.
-// Plain text only (no html from creators). Browser games run in the sandbox (SandboxPlayer).
-import { useCallback, useEffect, useState, type CSSProperties } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
-import { Download, ExternalLink, Flag, Pencil, Play, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
+// One community game's own page (its looks are in GameFace). Browser games run in the sandbox (SandboxPlayer).
+// While an edit waits for review, its maker and the admins can switch between the live page and the new one (?new=1).
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Flag, Pencil, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
-import { downloadUrl, mediaUrl } from '../lib/gameHubApi'
-import { formatSize, pageTheme, platformLabel, rating, type HubGame } from '../lib/gameHub'
+import { downloadUrl } from '../lib/gameHubApi'
+import { rating, withDraft, type GameDraft, type HubGame } from '../lib/gameHub'
+import { GameFace } from '../components/GameFace'
 import { SandboxPlayer } from '../components/SandboxPlayer'
 import { BackButton, Notice, Spinner } from '../components/ui'
 import { GameComments } from '../components/GameComments'
@@ -18,7 +18,9 @@ export default function ArcadeGame() {
   const { session } = useSession()
   const me = session?.user.id ?? ''
   const navigate = useNavigate()
-  const [g, setG] = useState<HubGame | null | undefined>(undefined)
+  const [saved, setG] = useState<HubGame | null | undefined>(undefined)
+  const [draft, setDraft] = useState<GameDraft | null>(null) // only its maker and the admins get one
+  const [query, setQuery] = useSearchParams()
   const [owner, setOwner] = useState('a Haatmilao member')
   const [playing, setPlaying] = useState(false)
   const [mineStars, setMineStars] = useState<number | null>(null)
@@ -26,8 +28,12 @@ export default function ArcadeGame() {
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
-    const { data } = await supabase.from('hub_games').select('*').eq('id', id).maybeSingle()
+    const [{ data }, { data: d }] = await Promise.all([
+      supabase.from('hub_games').select('*').eq('id', id).maybeSingle(),
+      supabase.from('hub_drafts').select('*').eq('game_id', id).maybeSingle(),
+    ])
     const game = data as HubGame | null
+    setDraft(d as GameDraft | null)
     setG(game)
     if (!game) return
     void supabase.from('profiles').select('full_name').eq('id', game.owner_id).maybeSingle().then(({ data: p }) => p?.full_name && setOwner(p.full_name))
@@ -37,14 +43,14 @@ export default function ArcadeGame() {
     void load()
   }, [load])
 
-  if (g === undefined)
+  if (saved === undefined)
     return (
       <div className="mx-auto max-w-4xl px-4 pt-3 lg:max-w-[1200px]">
         <BackButton />
         <Spinner shape="profile" rows={1} />
       </div>
     )
-  if (!g)
+  if (!saved)
     return (
       <div className="page p-6 text-center">
         <p className="text-ink-700">{tr('This game isn’t available.')}</p>
@@ -52,17 +58,15 @@ export default function ArcadeGame() {
       </div>
     )
 
-  const t = pageTheme(g.theme)
+  const showNew = Boolean(draft) && query.get('new') === '1'
+  const g = showNew ? withDraft(saved, draft!) : saved
   const isOwner = g.owner_id === me
   const live = g.status === 'approved'
-  const style = { background: t.bg, color: t.fg, '--accent': t.accent, '--on-accent': t.onAccent } as CSSProperties
-  const btn = 'inline-flex h-11 items-center gap-2 rounded-[10px] px-5 text-[15px] font-semibold disabled:opacity-50'
   const r = rating(g)
-  const downloadable = g.platforms.filter((p) => p !== 'web')
 
   async function play() {
     setPlaying(true)
-    if (live) void supabase.rpc('count_play', { p_id: id }).then()
+    if (live && !showNew) void supabase.rpc('count_play', { p_id: id }).then()
   }
   async function download() {
     setError('')
@@ -91,18 +95,12 @@ export default function ArcadeGame() {
   }
 
   return (
-    <div className="min-h-full pb-10" style={style}>
-      <div className="mx-auto max-w-4xl lg:max-w-[1200px]">
-        <div className="relative">
-          {g.cover_path ? (
-            <img src={mediaUrl(g.cover_path)} alt="" className="max-h-[360px] w-full object-cover" />
-          ) : (
-            <div className="h-28" style={{ background: t.accent }} />
-          )}
-          <BackButton className="absolute! left-3 top-3 bg-black/55 text-white hover:bg-black/70" />
-        </div>
-
-        <div className="space-y-4 px-4 pt-4">
+      <GameFace
+        g={g}
+        onPlay={() => void play()}
+        onDownload={() => void download()}
+        corner={<BackButton className="absolute! left-3 top-3 bg-black/55 text-white hover:bg-black/70" />}
+        notice={<>
           {g.status !== 'approved' && (isOwner || !live) && (
             <Notice tone={g.status === 'rejected' ? 'caution' : 'info'}>
               {g.status === 'pending' && tr('Waiting for review. A main admin checks every game before other people can see it.')}
@@ -110,41 +108,18 @@ export default function ArcadeGame() {
               {g.status === 'removed' && tr('This game was removed.')}
             </Notice>
           )}
-          <div>
-            <h1 className="text-[26px] font-bold leading-tight">{g.title}</h1>
-            {g.tagline && <p className="mt-1 opacity-80">{g.tagline}</p>}
-            <p className="mt-2 text-sm opacity-80">
-              {downloadable.length > 0 && tr('A downloadable game for {v1}', { v1: downloadable.map(platformLabel).join(', ') })}
-              {downloadable.length > 0 && g.platforms.includes('web') && ' · '}
-              {g.platforms.includes('web') && tr('Play in your browser')}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {g.web_file && (
-              <button type="button" className={btn} style={{ background: t.accent, color: t.onAccent }} onClick={() => void play()}>
-                <Play size={18} aria-hidden /> {tr('Play in browser')}
+          {draft && (
+            <Notice tone={draft.status === 'rejected' ? 'caution' : 'info'}>
+              {draft.status === 'rejected'
+                ? tr('The new version was not accepted{v1}. The old one stays online.', { v1: draft.reject_reason ? `: ${draft.reject_reason}` : '' })
+                : tr('Your new version waits for review. People still see the old one.')}{' '}
+              <button type="button" className="font-semibold underline" onClick={() => setQuery(showNew ? {} : { new: '1' }, { replace: true })}>
+                {showNew ? tr('Show the live page') : tr('Show the new version')}
               </button>
-            )}
-            {g.dl_file && (
-              <button type="button" className={btn} style={{ background: t.accent, color: t.onAccent }} disabled={g.scan_status === 'flagged'} onClick={() => void download()}>
-                <Download size={18} aria-hidden /> {tr('Download')} {g.dl_size ? `(${formatSize(g.dl_size)})` : ''}
-              </button>
-            )}
-            {g.external_url && (
-              <a
-                href={g.external_url}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                className={btn}
-                style={{ background: g.dl_file || g.web_file ? 'transparent' : t.accent, color: g.dl_file || g.web_file ? t.fg : t.onAccent, border: `1.5px solid ${t.accent}` }}
-                onClick={(e) => !window.confirm(tr('You are leaving Haatmilao. Only download from people you trust. Continue?')) && e.preventDefault()}
-              >
-                <ExternalLink size={18} aria-hidden /> {tr('Get it (outside link)')}
-              </a>
-            )}
-          </div>
-
+            </Notice>
+          )}
+        </>}
+        middle={<>
           {g.dl_file && (
             <p className="flex items-start gap-2 text-sm opacity-90">
               {g.scan_status === 'clean' ? <ShieldCheck size={16} className="mt-0.5 shrink-0" aria-hidden /> : <ShieldAlert size={16} className="mt-0.5 shrink-0" aria-hidden />}
@@ -154,25 +129,14 @@ export default function ArcadeGame() {
               {g.scan_status === 'flagged' && tr('Flagged by the scanner ({v1}). The download is switched off.', { v1: g.scan_note || 'possible threat' })}
             </p>
           )}
-
-          {playing && g.web_file && <SandboxPlayer game={g} />}
+          {playing && g.web_file && <SandboxPlayer key={g.web_file} game={g} />}
           {error && <Notice tone="caution">{error}</Notice>}
           {msg && <Notice tone="info">{msg}</Notice>}
-
-          <div className="grid gap-5 md:grid-cols-[1fr_260px]">
-            <div className="space-y-4">
-              {g.description && <p className="whitespace-pre-line break-words text-base leading-6">{tr(g.description)}</p>}
-              {g.shots.length > 0 && (
-                <div className="grid grid-cols-2 gap-2">
-                  {g.shots.map((s) => (
-                    <img key={s} src={mediaUrl(s)} alt={tr('Screenshot')} loading="lazy" className="w-full rounded-[10px] object-cover" />
-                  ))}
-                </div>
-              )}
-            </div>
-            <aside className="space-y-3 rounded-[12px] p-3 text-sm" style={{ background: 'rgba(127,127,127,0.12)' }}>
+        </>}
+        aside={
+            <aside className="space-y-3 self-start rounded-[12px] p-3 text-sm" style={{ background: 'rgba(127,127,127,0.12)' }}>
               <p>{tr('By')} <span className="font-semibold">{owner}</span></p>
-              <p>{tr('Version')} {g.version} · {g.genre}</p>
+              <p>{tr('Version')} {g.version} · {tr(g.genre)}</p>
               <p>{g.plays} {g.plays === 1 ? tr('player') : tr('players')}{r ? tr(' · {r} of 5 ({rating_count})', { r, rating_count: g.rating_count }) : ''}</p>
               {g.tags.length > 0 && <p className="opacity-80">{g.tags.map((x) => `#${x}`).join(' ')}</p>}
               <div className="flex flex-wrap gap-3 pt-1">
@@ -187,11 +151,9 @@ export default function ArcadeGame() {
                 )}
               </div>
             </aside>
-          </div>
-
+        }
+      >
           <GameComments gameId={g.id} live={live} isOwner={isOwner} me={me} mineStars={mineStars} onRate={(n) => void rate(n)} ratingLine={r ? `${r} of 5 from ${g.rating_count} ${g.rating_count === 1 ? 'rating' : 'ratings'}` : 'No ratings yet'} />
-        </div>
-      </div>
-    </div>
+      </GameFace>
   )
 }

@@ -11,12 +11,11 @@ const TYPES = {
   '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.txt': 'text/plain',
 }
 
-// the same security headers the live site sends (vercel.json), so a check here meets the real CSP
-const LIVE_HEADERS = Object.fromEntries(
-  (JSON.parse(readFileSync(join(process.cwd(), 'vercel.json'), 'utf8')).headers ?? [])
-    .filter((h) => h.source === '/(.*)')
-    .flatMap((h) => h.headers.map((x) => [x.key, x.value])),
-)
+// the same security headers the live site sends (vercel.json), so a check here meets the real CSP; a rule for one
+// page (/play-frame.html) wins over the rule for all pages
+const RULES = JSON.parse(readFileSync(join(process.cwd(), 'vercel.json'), 'utf8')).headers ?? []
+const headersFor = (path) =>
+  Object.fromEntries(RULES.filter((h) => h.source === '/(.*)' || h.source === path).flatMap((h) => h.headers.map((x) => [x.key, x.value])))
 
 export async function serveDist(context) {
   const dist = join(process.cwd(), 'dist')
@@ -28,7 +27,7 @@ export async function serveDist(context) {
       status: 200,
       body: readFileSync(file),
       contentType: TYPES[extname(file)] ?? 'application/octet-stream',
-      headers: LIVE_HEADERS,
+      headers: headersFor('/' + p.replaceAll('\\', '/')),
     })
   })
 }
