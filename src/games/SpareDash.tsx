@@ -81,7 +81,7 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
                 key={t.id}
                 type="button"
                 onClick={() => tap(t.id)}
-                aria-label={tr('{title}: {minutes} minutes, help {value}{v4}', { title: t.title, minutes: t.minutes, value: t.value, v4: k >= 0 ? tr(', stop {v1}', { v1: k + 1 }) : '' })}
+                aria-label={tr('{title}: {minutes} minutes, help {value}{v4}', { title: tr(t.title), minutes: t.minutes, value: t.value, v4: k >= 0 ? tr(', stop {v1}', { v1: k + 1 }) : '' })}
                 className={`absolute flex size-[calc(min(36px,9.5vw))] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-[8px] border-2 text-[13px] font-semibold leading-[12px] shadow-sm transition-transform active:scale-95 ${
                   k >= 0 ? 'text-white' : fits ? 'bg-surface text-ink-950' : 'bg-surface/60 text-ink-300'
                 }`}
@@ -111,7 +111,7 @@ export default function SpareDash({ puzzle, onDone, color, busy }: ScreenProps<S
                   >
                     {k >= 0 ? k + 1 : ''}
                   </span>
-                  <span className="min-w-0 flex-1 truncate">{t.title}</span>
+                  <span className="min-w-0 flex-1 truncate">{tr(t.title)}</span>
                   <span className="shrink-0 tabular-nums text-ink-500">
                     {t.minutes}m · +{t.value}
                   </span>

@@ -77,7 +77,7 @@ export function GameComments({ gameId, live, isOwner, me, mineStars, onRate, rat
           <p className="mb-1 text-sm font-medium">{mineStars ? t('Your rating') : t('Rate this game')}</p>
           <div className="flex gap-1" onMouseLeave={() => setHover(0)}>
             {[1, 2, 3, 4, 5].map((n) => (
-              <button key={n} type="button" aria-label={`${n} ${n === 1 ? 'star' : 'stars'}`} aria-pressed={mineStars === n} className="grid size-11 place-items-center" onMouseEnter={() => setHover(n)} onClick={() => onRate(n)}>
+              <button key={n} type="button" aria-label={t('{v1} out of 5 stars', { v1: n })} aria-pressed={mineStars === n} className="grid size-11 place-items-center" onMouseEnter={() => setHover(n)} onClick={() => onRate(n)}>
                 <Star size={28} strokeWidth={1.6} fill={n <= shownStars ? 'currentColor' : 'none'} />
               </button>
             ))}

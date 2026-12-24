@@ -59,7 +59,7 @@ export function RecoveryCard({ quiet = false }: { quiet?: boolean }) {
 
   return (
     <Card className="p-4">
-      <h3 className="flex items-center gap-2 text-[16px] font-semibold text-ink-950"><KeyRound size={18} className="text-accent-strong" aria-hidden /> {state.missing ? t('Open your older messages here') : t('Chat recovery code')}</h3>
+      <h2 className="flex items-center gap-2 text-[16px] font-semibold text-ink-950"><KeyRound size={18} className="text-accent-strong" aria-hidden /> {state.missing ? t('Open your older messages here') : t('Chat recovery code')}</h2>
       {done ? (
         <p className="mt-1.5 flex items-start gap-1.5 text-[15px] leading-6 text-ink-700" role="status"><Check size={18} className="mt-0.5 shrink-0 text-accent-strong" aria-hidden /> {done}</p>
       ) : state.missing ? (

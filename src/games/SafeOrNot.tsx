@@ -71,7 +71,7 @@ export default function SafeOrNot({ puzzle, onDone, color, busy, reveal }: Scree
         <p className="text-[13px] font-medium text-ink-500">
           {tr('Situation')} {i + 1} {tr('of')} {puzzle.cards.length}
         </p>
-        <p className="mt-2 text-[19px] font-medium leading-7 text-ink-950">{card.text}</p>
+        <p className="mt-2 text-[19px] font-medium leading-7 text-ink-950">{tr(card.text)}</p>
         {shown && (
           <div
             className={`mt-4 flex gap-2 rounded-[14px] p-3 text-[15px] leading-5 ${

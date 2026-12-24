@@ -24,13 +24,14 @@ await page.evaluate(() => {
   const id = k && JSON.parse(localStorage.getItem(k) ?? '{}')?.user?.id
   if (id) localStorage.setItem(`hm-permissions-asked:${id}`, '1')
 })
-const routes = ['/', '/help', '/games', '/tours', '/jobs', '/more', '/settings', '/stay', '/about', '/privacy', '/terms', '/cookies', '/contact']
+const routes = ['/', '/nearby', '/new', '/games', '/games/mine', '/games/new', '/events', '/events/new', '/opportunities', '/to-let', '/messages', '/people', '/me', '/wallet', '/route', '/settings', '/stay', '/about', '/privacy', '/terms', '/cookies', '/contact', '/no-such-page']
 const seen = new Map()
 for (const theme of ['light', 'dark']) {
   await page.evaluate((t) => localStorage.setItem('hm-theme', t), theme)
   for (const r of routes) {
     await page.goto(base + r)
-    await page.waitForTimeout(1500)
+    await page.locator('h1').first().waitFor({ timeout: 8000 }).catch(() => {}) // the page's own title: it has loaded
+    await page.waitForTimeout(1200)
     await page.addScriptTag({ content: axeSource })
     const res = await page.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'] }))
     for (const v of res.violations) {

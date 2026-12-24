@@ -31,3 +31,8 @@ test('t and num follow the chosen language', async () => {
   assert.equal(t('not in the list'), 'not in the list')
   await setLang('en', false)
 })
+
+test('every situation and tip of "Safe or Not?" has Bangla', async () => {
+  const { SAFETY_BANK } = await import('../supabase/functions/_shared/games/safe-or-not-bank.ts')
+  assert.deepEqual(SAFETY_BANK.flatMap((c) => [c.text, c.tip]).filter((x) => !(x in bn)), [])
+})

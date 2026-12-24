@@ -153,7 +153,7 @@ export default function ArcadeGame() {
             </aside>
         }
       >
-          <GameComments gameId={g.id} live={live} isOwner={isOwner} me={me} mineStars={mineStars} onRate={(n) => void rate(n)} ratingLine={r ? `${r} of 5 from ${g.rating_count} ${g.rating_count === 1 ? 'rating' : 'ratings'}` : 'No ratings yet'} />
+          <GameComments gameId={g.id} live={live} isOwner={isOwner} me={me} mineStars={mineStars} onRate={(n) => void rate(n)} ratingLine={r ? tr('{r} out of 5 stars from {rating_count} ratings', { r, rating_count: g.rating_count }) : tr('No ratings yet')} />
       </GameFace>
   )
 }

@@ -12,10 +12,10 @@ import { distanceM } from '../lib/geo'
 import { PostCard } from '../components/PostCard'
 import { Card, Notice, PageHeader, Spinner } from '../components/ui'
 import type { Post } from '../types'
-import { t } from '../lib/i18n'
+import { num, t } from '../lib/i18n'
 
 const RADII = [500, 1000, 2000, 5000] // metres
-const radiusLabel = (m: number) => (m < 1000 ? `${m} m` : `${m / 1000} km`)
+const radiusLabel = (m: number) => (m < 1000 ? `${num(m)} ${t('m')}` : `${num(m / 1000)} ${t('km')}`)
 
 export default function Scan() {
   const { circles } = useSession()
