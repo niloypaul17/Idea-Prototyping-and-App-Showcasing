@@ -16,6 +16,7 @@ import { LangSwitch, ThemeButton } from './LangSwitch'
 import { SearchBox, SearchButton } from './SearchBox'
 import { PageLoading } from './ui'
 import { SideDrawer } from './SideDrawer'
+import { TripRunning } from './tour/TripRunning'
 import { SectionTabs } from './SectionTabs'
 import { ADMIN_GROUP, MAIN_ROWS, MORE_GROUPS, TO_LET, TO_LET_ROW, tabFor, type NavRow } from './navItems'
 import { ActiveProvider } from '../hooks/useActive'
@@ -73,6 +74,7 @@ export function AppShell() {
         {menu && <SideDrawer onClose={() => setMenu(false)} />}
         <Assistant />
         <ChatWatch />
+        <TripRunning />
         {/* once after sign-in: notifications, location, microphone, camera */}
         <PermissionsSheet />
       </div>

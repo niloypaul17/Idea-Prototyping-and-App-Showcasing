@@ -6,7 +6,7 @@ const SAME: [RegExp, string][] = [
   [/\bcircles\b/g, 'communities'], [/\bCircles\b/g, 'Communities'], [/\bcircle\b/g, 'community'], [/\bCircle\b/g, 'Community'],
   [/\btours\b/g, 'events'], [/\btour\b/g, 'event'], [/\bTour\b/g, 'Event'],
 ]
-export const appWords = (s: string) => SAME.reduce((x, [from, to]) => x.replace(from, to), s)
+export const appWords = (s: string) => SAME.reduce((x, [from, to]) => x.replace(from, to), s).replace(/\ba event/g, 'an event')
 
 const TEMPLATES = [
   'You have {n} credits and this needs {m}. Help someone to earn more.',

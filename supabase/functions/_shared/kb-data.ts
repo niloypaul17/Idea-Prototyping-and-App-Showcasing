@@ -204,6 +204,13 @@ export const KB_CHUNKS = [
     "hash": "1fb199ee78bdfda0"
   },
   {
+    "id": "trip-map",
+    "source": "features.md",
+    "title": "Record a trip on the tour map",
+    "body": "Tours (not parties or study projects) have a 3D map that can record a trip. Open the tour, open Map, pick how you travel (walk, run, cycle, rickshaw, CNG, bus, car, train or boat) and press Start; Pause, Change and Stop are below the distance, time and speed. Keep Haatmilao open and the screen on: with the screen off the phone sends no position, and that part shows as a gap. The trip stays only on your phone until you press \"Share with the group\". After Stop you can watch a 3D replay and make a picture for a post or a story. The first and last 200 m are left out of what the group gets, and out of the picture unless you untick it, so nobody sees where you live. You can delete your trip at any time; leaving the tour deletes the trips you shared in it.",
+    "hash": "bd3e4e8af4452a7c"
+  },
+  {
     "id": "tours-stay",
     "source": "features.md",
     "title": "Book a stay (hotel map)",

@@ -3,17 +3,12 @@
 // Each hotel gets an orange pin that sits on top of the building in both views. Tapping a pin flies the
 // camera down to a tilted view of that hotel. Reduced-motion users get the same changes without the flights.
 import { useEffect, useRef } from 'react'
-import * as maplibregl from 'maplibre-gl'
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url' // our own copy of the map worker (served from this site, so the content rules allow it)
-import 'maplibre-gl/dist/maplibre-gl.css'
+import { MAP_STYLE, maplibregl } from '../../lib/mapLibre'
 import './stay.css'
 import { pinSvg } from './pins'
 import { tierOf, type Bounds, type Hotel } from '../../lib/hotels'
 import { t as tr } from '../../lib/i18n'
 
-maplibregl.setWorkerUrl(workerUrl)
-
-const STYLE = 'https://tiles.openfreemap.org/styles/liberty'
 const ZOOM_3D = 15
 
 export type StayMapProps = {
@@ -49,7 +44,7 @@ export function StayMap(p: StayMapProps) {
   useEffect(() => {
     const m = new maplibregl.Map({
       container: box.current!,
-      style: STYLE,
+      style: MAP_STYLE,
       center: [p.centre.lng, p.centre.lat],
       zoom: 13.6,
       pitch: 0,

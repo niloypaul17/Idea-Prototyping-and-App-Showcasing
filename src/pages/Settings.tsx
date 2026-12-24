@@ -15,6 +15,8 @@ import { Avatar, Button, Card, Field, Notice, PageHeader, inputClass } from '../
 import { removeAvatar, setAvatar } from '../lib/avatars'
 import { AppearancePicker } from '../components/AppearancePicker'
 import { PushToggle } from '../components/PushToggle'
+import { forgetAllTrips } from '../lib/tripRecorder'
+import type { Part } from '../lib/trip'
 import { RecoveryCard } from '../components/RecoveryCard'
 import { PermissionsSettings } from '../components/PermissionsSheet'
 import {
@@ -443,7 +445,7 @@ function DownloadMyData() {
       if (r.error) throw new Error('That is not your password. Try again.')
       const id = session?.user.id
       if (!id) throw new Error('Sign in first.')
-      const [profile, priv, posts, comments, chats, feed, feedComments] = await Promise.all([
+      const [profile, priv, posts, comments, chats, feed, feedComments, trips] = await Promise.all([
         supabase.from('profiles').select(PUBLIC_PROFILE).eq('id', id).maybeSingle(),
         supabase.from('profile_private').select('*').eq('user_id', id).maybeSingle(),
         supabase.from('posts').select('*').eq('requester_id', id),
@@ -451,6 +453,7 @@ function DownloadMyData() {
         supabase.from('application_messages').select('body, created_at').eq('sender_id', id),
         supabase.from('feed_posts').select('body, audience, status, created_at').eq('author_id', id).neq('status', 'deleted'),
         supabase.from('feed_comments').select('body, created_at').eq('author_id', id),
+        supabase.from('tour_trips').select('started_at, summary, parts').eq('user_id', id),
       ])
       const { makePdf } = await import('../lib/dataPdf')
       const show = (o: object | null | undefined) =>
@@ -472,6 +475,8 @@ function DownloadMyData() {
         ...(feed.data ?? []).map((c) => ({ text: `${new Date(c.created_at).toLocaleDateString()} (${c.audience}, ${c.status}): ${c.body || '(photo or video)'}` })),
         { text: `My feed comments (${feedComments.data?.length ?? 0})`, style: 'head' as const },
         ...(feedComments.data ?? []).map((c) => ({ text: `${new Date(c.created_at).toLocaleDateString()}: ${c.body}` })),
+        { text: `Trips I shared in tours (${trips.data?.length ?? 0})`, style: 'head' as const },
+        ...(trips.data ?? []).map((t) => ({ text: `${new Date(t.started_at).toLocaleString()}: ${JSON.stringify(t.summary)} Points (longitude, latitude, seconds): ${(t.parts as Part[]).map((x) => `${x.m} ${x.p.map((q) => q.join(',')).join('; ')}`).join(' | ')}` })),
         { text: 'Not included: tour chats (they are locked, and only your phone can read them) and other people\'s details.' },
       ]
       const blob = await makePdf(lines)
@@ -532,6 +537,7 @@ function DeleteAccount() {
           throw new Error(body?.error ?? errorText(error))
         }
         sessionStorage.clear()
+        forgetAllTrips()
         await supabase.auth.signOut()
       })
     } catch (e) {

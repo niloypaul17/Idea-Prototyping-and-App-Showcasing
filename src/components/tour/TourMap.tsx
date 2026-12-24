@@ -1,18 +1,21 @@
 // Map tab: the destination (from the Bangladesh places list or a spot on the map), the route's checkpoints in
-// order, and "We're here" check-ins. "Share where we went" draws a picture of the route on this
-// phone (no map service needed) and shares it, or saves it.
+// order, and "We're here" check-ins. Tours get the 3D map with recorded trips (TripMap.tsx) and "Where we went", a
+// picture of the stops drawn on this phone. Parties and other events keep this simple map, with no tracking.
 // The admin and moderators choose the destination and checkpoints; everyone can check in.
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import { Flag, LocateFixed, MapPin, Share2, Trash2 } from 'lucide-react'
 import { supabase, errorText } from '../../lib/supabase'
 import { usePlaces, type BdPlace } from '../../lib/places'
 import { datesLabel } from '../../lib/tours'
-import { Button, Card, Notice, inputClass } from '../ui'
+import { Button, Card, Notice, Spinner, inputClass } from '../ui'
 import type { Tour } from '../../types'
 import { DestinationPicker } from './DestinationPicker'
 import { t as tr } from '../../lib/i18n'
+import { sharePicture } from '../../lib/sharePicture'
+
+const TripMap = lazy(() => import('./TripMap')) // the 3D map library is big: only tours load it
 
 type Checkpoint = { id: string; name: string; lat: number; lng: number; position: number }
 type Checkin = { id: string; user_id: string; checkpoint_id: string | null; lat: number; lng: number; created_at: string }
@@ -34,11 +37,12 @@ const stopPin = (n: number, reached: boolean) =>
   })
 
 // The destination: a pin with a flag, its point at the exact spot
+export const DEST_HTML = '<span class="map-dest"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.3 2A6 6 0 0 0 20 3v11a6 6 0 0 1-4.7 1.9C13 16 11 14 8 14a6 6 0 0 0-4 1.5"/></svg></span>'
 const destPin = L.divIcon({
   className: '',
   iconSize: [34, 42],
   iconAnchor: [17, 40],
-  html: '<span class="map-dest"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.3 2A6 6 0 0 0 20 3v11a6 6 0 0 1-4.7 1.9C13 16 11 14 8 14a6 6 0 0 0-4 1.5"/></svg></span>',
+  html: DEST_HTML,
 })
 
 // Straight-line distance in km between two points (haversine), for the route card
@@ -182,52 +186,70 @@ export function TourMap({
   const route = dest ? [...stops, dest] : stops
   const length = route.slice(1).reduce((sum, pt, i) => sum + km(route[i], pt), 0)
   const all = [...route, ...checkins.slice(0, 20).map((c) => [c.lat, c.lng] as [number, number])]
-  const reached = new Set(checkins.map((c) => c.checkpoint_id).filter(Boolean))
+  const reached = useMemo(() => new Set(checkins.map((c) => c.checkpoint_id).filter(Boolean)), [checkins])
+  const isTour = tour.event_type === 'tour'
+  const destSpot = useMemo(
+    () => (tour.dest_lat != null && tour.dest_lng != null ? { name: tour.destination ?? '', lat: tour.dest_lat, lng: tour.dest_lng } : null),
+    [tour.destination, tour.dest_lat, tour.dest_lng],
+  )
+  const here = useMemo(() => checkins.slice(0, 20).map((c) => ({ lat: c.lat, lng: c.lng, name: tr('{name} was here', { name: names[c.user_id] ?? tr('Someone') }) })), [checkins, names])
+
+  const glance = (
+    <div className="flex items-center gap-3 border-t border-ink-900/8 px-4 py-3">
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent/12 text-accent-strong">
+        <Flag size={17} strokeWidth={1.9} aria-hidden />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[15px] font-semibold text-ink-950">{tour.destination || tr('No place yet')}</p>
+        <p className="truncate text-xs text-ink-500">
+          {datesLabel(tour)}
+          {points.length > 0 && ` · ${points.length === 1 ? tr('1 stop') : tr('{n} stops', { n: points.length })}`}
+          {length >= 1 && tr(' · about {v1} km', { v1: Math.round(length) })}
+        </p>
+      </div>
+    </div>
+  )
 
   return (
     <div className="space-y-3">
-      <Card className="overflow-hidden p-0">
-        <MapContainer center={dest ?? BANGLADESH} zoom={dest ? 10 : 6} className="tour-map h-[300px] w-full md:h-[420px]" zoomControl={false}>
-          <TileLayer url={TILES} attribution={CREDIT} maxZoom={19} />
-          <FitTo points={all.length ? all : [BANGLADESH]} />
-          {route.length > 1 && (
-            <>
-              {/* a soft white band under the dashes, so the trail reads on any map colour */}
-              <Polyline positions={route} pathOptions={{ color: '#ffffff', weight: 7, opacity: 0.85 }} />
-              <Polyline positions={route} pathOptions={{ color: '#0b6b66', weight: 3, dashArray: '2 8', lineCap: 'round' }} />
-            </>
-          )}
-          {dest && (
-            <Marker position={dest} icon={destPin}>
-              <Tooltip direction="top" offset={[0, -38]}>{tour.destination}</Tooltip>
-            </Marker>
-          )}
-          {points.map((p, i) => (
-            <Marker key={p.id} position={[p.lat, p.lng]} icon={stopPin(i + 1, reached.has(p.id))}>
-              <Tooltip direction="top" offset={[0, -14]}>{p.name}</Tooltip>
-            </Marker>
-          ))}
-          {checkins.slice(0, 20).map((c) => (
-            <CircleMarker key={c.id} center={[c.lat, c.lng]} radius={6} pathOptions={{ color: '#0b6b66', weight: 2, fillOpacity: 0.5 }}>
-              <Tooltip>{tr('{name} was here', { name: names[c.user_id] ?? tr('Someone') })}</Tooltip>
-            </CircleMarker>
-          ))}
-        </MapContainer>
-        {/* the trip at a glance, under the map */}
-        <div className="flex items-center gap-3 border-t border-ink-900/8 px-4 py-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent/12 text-accent-strong">
-            <Flag size={17} strokeWidth={1.9} aria-hidden />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-semibold text-ink-950">{tour.destination || tr('No place yet')}</p>
-            <p className="truncate text-xs text-ink-500">
-              {datesLabel(tour)}
-              {points.length > 0 && ` · ${points.length === 1 ? tr('1 stop') : tr('{n} stops', { n: points.length })}`}
-              {length >= 1 && tr(' · about {v1} km', { v1: Math.round(length) })}
-            </p>
-          </div>
-        </div>
-      </Card>
+      {isTour ? (
+        // tours: a 3D map that can record a trip
+        <Suspense fallback={<Spinner shape="card" rows={1} />}>
+          <TripMap tour={tour} me={me} names={names} dest={destSpot} stops={points} here={here} reached={reached}>
+            {glance}
+          </TripMap>
+        </Suspense>
+      ) : (
+        <Card className="overflow-hidden p-0">
+          <MapContainer center={dest ?? BANGLADESH} zoom={dest ? 10 : 6} className="tour-map h-[300px] w-full md:h-[420px]" zoomControl={false}>
+            <TileLayer url={TILES} attribution={CREDIT} maxZoom={19} />
+            <FitTo points={all.length ? all : [BANGLADESH]} />
+            {route.length > 1 && (
+              <>
+                {/* a soft white band under the dashes, so the trail reads on any map colour */}
+                <Polyline positions={route} pathOptions={{ color: '#ffffff', weight: 7, opacity: 0.85 }} />
+                <Polyline positions={route} pathOptions={{ color: '#0b6b66', weight: 3, dashArray: '2 8', lineCap: 'round' }} />
+              </>
+            )}
+            {dest && (
+              <Marker position={dest} icon={destPin}>
+                <Tooltip direction="top" offset={[0, -38]}>{tour.destination}</Tooltip>
+              </Marker>
+            )}
+            {points.map((p, i) => (
+              <Marker key={p.id} position={[p.lat, p.lng]} icon={stopPin(i + 1, reached.has(p.id))}>
+                <Tooltip direction="top" offset={[0, -14]}>{p.name}</Tooltip>
+              </Marker>
+            ))}
+            {checkins.slice(0, 20).map((c) => (
+              <CircleMarker key={c.id} center={[c.lat, c.lng]} radius={6} pathOptions={{ color: '#0b6b66', weight: 2, fillOpacity: 0.5 }}>
+                <Tooltip>{tr('{name} was here', { name: names[c.user_id] ?? tr('Someone') })}</Tooltip>
+              </CircleMarker>
+            ))}
+          </MapContainer>
+          {glance}
+        </Card>
+      )}
 
       {error && <Notice>{error}</Notice>}
       {info && <Notice tone="info">{info}</Notice>}
@@ -236,9 +258,11 @@ export function TourMap({
         <Button kind="quiet" className="h-11! text-sm!" onClick={checkIn} disabled={busy || tour.status !== 'planning'}>
           <LocateFixed size={16} strokeWidth={1.9} /> {tr('We\'re here')}
         </Button>
-        <Button kind="quiet" className="h-11! text-sm!" onClick={() => void shareRoute(tour, points, reached, setError)} disabled={!points.length && !dest}>
-          <Share2 size={16} strokeWidth={1.9} /> {tr('Where we went')}
-        </Button>
+        {isTour && (
+          <Button kind="quiet" className="h-11! text-sm!" onClick={() => void shareRoute(tour, points, reached, setError)} disabled={!points.length && !dest}>
+            <Share2 size={16} strokeWidth={1.9} /> {tr('Where we went')}
+          </Button>
+        )}
       </div>
 
       {canEdit && tour.status === 'planning' && (
@@ -362,18 +386,5 @@ async function shareRoute(tour: Tour, points: Checkpoint[], reached: Set<string 
 
   const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'))
   if (!blob) return setError(tr('Could not make the picture.'))
-  const file = new File([blob], 'where-we-went.png', { type: 'image/png' })
-  try {
-    if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], title: tour.title, text: `Where we went: ${tour.title}` })
-      return
-    }
-  } catch {
-    return // the person closed the share sheet
-  }
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = 'where-we-went.png'
-  a.click()
-  window.setTimeout(() => URL.revokeObjectURL(a.href), 30_000)
+  await sharePicture(blob, 'where-we-went.png', tour.title, `Where we went: ${tour.title}`)
 }

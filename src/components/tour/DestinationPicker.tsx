@@ -124,7 +124,7 @@ export function DestinationPicker({
       <button
         type="button"
         onClick={() => setMode(mode === 'list' ? 'map' : 'list')}
-        className="flex items-center gap-1.5 text-sm font-medium text-accent-strong"
+        className="flex min-h-11 items-center gap-1.5 text-sm font-medium text-accent-strong"
       >
         {mode === 'list' ? <MapPinned size={15} strokeWidth={1.9} /> : <List size={15} strokeWidth={1.9} />}
         {mode === 'list' ? t('Choose on the map') : t('Choose from the list')}
