@@ -25,13 +25,15 @@ export function OverlayArt({ o, extras, tagged }: { o: Overlay; extras?: Extras;
     return s ? <span className={`st-badge st-sticker ${s.move}`}><s.icon size="1.3em" aria-hidden /> {s.word}</span> : null
   }
   const [Icon, label] =
-    o.t === 'location' ? [MapPin, extras?.location] : o.t === 'event' ? [CalendarDays, extras?.event?.title] : [Users, tagged?.map((t) => t.name.split(' ')[0]).join(', ')]
+    o.t === 'location' ? [MapPin, o.v || extras?.location] : o.t === 'event' ? [CalendarDays, extras?.event?.title] : [Users, tagged?.map((t) => t.name.split(' ')[0]).join(', ')]
   return label ? <span className="st-badge"><Icon size="1em" aria-hidden /> {label}</span> : null
 }
 
-export function StoryStage({ url, video, extras, tagged, onVideoEnd, onBroken, onDrag, selected, onSelect, children }: {
+export function StoryStage({ url, video, art, quiet = false, extras, tagged, onVideoEnd, onBroken, onDrag, selected, onSelect, children }: {
   url: string
   video: boolean
+  art?: ReactNode // drawn instead of the photo: the editor's layout of several photos
+  quiet?: boolean // a song plays instead of the video's own sound
   extras?: Extras
   tagged?: Tagged[]
   onVideoEnd?: () => void
@@ -59,11 +61,11 @@ export function StoryStage({ url, video, extras, tagged, onVideoEnd, onBroken, o
   }
   return (
     <div className="st-stage">
-      {video ? (
-        <video key={url} src={url} playsInline onLoadedMetadata={(e) => begin(e.currentTarget)} onError={onBroken} muted={Boolean(onDrag)} loop={Boolean(onDrag)} onEnded={onVideoEnd} className="size-full object-contain" style={style} aria-label={tr('Story video')} />
+      {art ?? (video ? (
+        <video key={url} src={url} playsInline onLoadedMetadata={(e) => begin(e.currentTarget)} onError={onBroken} muted={quiet || Boolean(onDrag)} loop={Boolean(onDrag)} onEnded={onVideoEnd} className="size-full object-contain" style={style} aria-label={tr('Story video')} />
       ) : (
         <img src={url} alt={tr('Story')} onError={onBroken} className="size-full object-contain" style={style} />
-      )}
+      ))}
       {silent?.isConnected && (
         <button type="button" onClick={(e) => {
           const v = e.currentTarget.parentElement?.querySelector('video')

@@ -75,7 +75,8 @@ export default function Terms() {
       </Part>
 
       <Part title={t('Built with free, open-source parts')}>
-        <li>{t('React, React Router, Supabase JS (MIT), Leaflet (BSD), React Leaflet (Hippocratic License 2.1), lucide icons (ISC), jsQR (Apache 2.0), qrcode, web-push and browser-image-compression (MIT).')}</li>
+        <li>{t('React, React Router, Supabase JS (MIT), Leaflet (BSD), React Leaflet (Hippocratic License 2.1), lucide icons (ISC), jsQR (Apache 2.0), qrcode, web-push and browser-image-compression (MIT).')} {t('mediabunny (MPL 2.0) and MapLibre GL (BSD).')}</li>
+        <li>{t('Songs in posts and stories are free music from Wikimedia Commons: public domain, CC0 or Creative Commons Attribution (CC BY). The artist and the licence are shown with every song, and a post plays only a part of it. Do not add music you have no right to use to your own videos.')}</li>
         <li>{t('Fonts: Inter Tight and JetBrains Mono (SIL Open Font License).')}</li>
         <li>{t('Map data © OpenStreetMap contributors (ODbL), map style © CARTO. Sustainable Development Goal colours and numbers belong to the United Nations and are shown for information only.')}</li>
         <li>{t('The Haatmilao name, logo and icons are our own. "AIUB Campus" is a sample community; Haatmilao is not run by or for any university.')}</li>

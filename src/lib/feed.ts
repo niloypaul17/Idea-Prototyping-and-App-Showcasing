@@ -1,7 +1,7 @@
 // The community feed on Home: loading pages, posting (text, photos, one short video), reactions, signed file links.
 // All writing goes through database functions (supabase/migrations/20261228090000_feed.sql); every new post is
 // "pending" until the feed-scan function has checked it. Files are private: links are signed and short-lived.
-import { getReady } from './media'
+import { getReady, videoRoom } from './media'
 import { Globe, HeartHandshake, Lock, Users } from 'lucide-react'
 import { supabase } from './supabase'
 import { hasExtras, type Extras, type Social, type Tagged } from './extras'
@@ -70,7 +70,9 @@ export const REACTIONS = [
 ] as const
 export type ReactionKind = (typeof REACTIONS)[number]['kind']
 
-export const MAX_FILES = 4 // 4 photos, or 3 photos and a video
+export const MAX_FILES = 10
+export const MAX_VIDEOS = 3
+const ORIGINALS_MAX = 60 * 1024 * 1024 // of one post together: the AI check has about a minute to read them
 export const MAX_VIDEO_SECONDS = 30
 
 export async function loadFeed(scope: Scope, circle: string | null, before?: string, author?: string, tag?: string): Promise<FeedRow[]> {
@@ -122,10 +124,10 @@ export function videoSeconds(file: File): Promise<number> {
 }
 
 /** why a chosen file cannot be used, or null */
-export async function fileProblem(file: File, haveVideo: boolean): Promise<string | null> {
+export async function fileProblem(file: File, videos: number): Promise<string | null> {
   if (file.type.startsWith('image/')) return null
   if (!file.type.startsWith('video/')) return 'Use a photo or a video.'
-  if (haveVideo) return 'One video per post.'
+  if (videos >= MAX_VIDEOS) return 'Up to 3 videos per post.'
   const s = await videoSeconds(file)
   if (s > MAX_VIDEO_SECONDS + 1) return 'The video is longer than 30 seconds.'
   return null
@@ -138,7 +140,7 @@ const originalsReady = () => (originals ??= Promise.resolve(supabase.rpc('origin
 export type PostResult = { id: string; status: 'published' | 'rejected' | 'pending'; reason: string; checked?: false }
 
 /** Create the post (pending), upload the files, then have the AI check it. Nothing is left behind if a step fails. */
-export async function createPost(a: { circle: string; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[]; check?: boolean; onVideo?: (share: number) => void; onCheck?: () => void }): Promise<PostResult> {
+export async function createPost(a: { circle: string; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[]; check?: boolean; onVideo?: (share: number) => void; onCheck?: () => void; onFile?: (n: number) => void }): Promise<PostResult> {
   const { data: id, error } = a.story
     ? await supabase.rpc('create_story', { p_circle: a.circle, p_text: a.body, p_audience: a.audience })
     : await supabase.rpc('create_feed_post', { p_circle: a.circle, p_body: a.body, p_audience: a.audience })
@@ -146,8 +148,13 @@ export async function createPost(a: { circle: string; body: string; audience: Au
   const uploaded: string[] = []
   try {
     const media: FeedMedia[] = []
+    const room = videoRoom(a.files)
+    let kept = 0 // bytes of originals so far
     for (const [n, f] of a.files.entries()) {
-      const { shown, original } = await getReady(f, a.onVideo)
+      a.onFile?.(n + 1)
+      const { shown, original: whole } = await getReady(f, a.onVideo, room)
+      const original = whole && kept + whole.size <= ORIGINALS_MAX ? whole : undefined
+      kept += original?.size ?? 0
       const at = `${a.me}/${id}/${n}`
       const send = async (path: string, file: File) => {
         const { error } = await supabase.storage.from('feed-media').upload(path, file, { contentType: file.type })
@@ -167,7 +174,8 @@ export async function createPost(a: { circle: string; body: string; audience: Au
     }
     // must land before the check below, so the checker reads it too
     if (hasExtras(a.extras ?? {}, a.tagged ?? [])) {
-      const { error: e3 } = await supabase.rpc('set_post_extras', { p_id: id, p_extras: a.extras ?? {}, p_mentions: (a.tagged ?? []).map((t) => t.id) })
+      const song = a.extras?.song // only which one and which part: the database adds the name and the credit
+      const { error: e3 } = await supabase.rpc('set_post_extras', { p_id: id, p_extras: { ...a.extras, ...(song ? { song: { id: song.id, from: song.from, len: song.len, own: song.own } } : {}) }, p_mentions: (a.tagged ?? []).map((t) => t.id) })
       if (e3) throw e3
     }
   } catch (e) {

@@ -2,19 +2,25 @@
 // per file. Words, stickers, filters, a place, tags and an event; then the AI check, like every post.
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Camera, Minus, Plus, Sticker, Trash2, Type, Wand2, X } from 'lucide-react'
+import { ArrowRightLeft, Camera, ImagePlus, LayoutTemplate, Minus, Palette, Plus, Split, Sticker, Trash2, Type, Wand2, X } from 'lucide-react'
 import { AUDIENCES, createPost, extrasReady, scan, type Audience } from '../../lib/feed'
-import { FILTERS, STICKERS, TEXT_COLOURS, clampOverlay, type Overlay } from '../../lib/extras'
+import { FILTERS, STICKERS, TEXT_COLOURS, clampOverlay, filterCss, type Overlay } from '../../lib/extras'
+import { COLOURS, cellsFrom, collageFile, zoomTo, type Collage } from '../../lib/collage'
+import { LAYOUTS, MAX_IN_LAYOUT, type LayoutId } from '../../lib/shapes'
 import { pickTypes } from '../../lib/media'
 import { errorText } from '../../lib/supabase'
 import { Button } from '../ui'
 import { Attach, type Attached } from './Attach'
+import { CollageStage } from './CollageStage'
+import { LookIcon } from './MediaLook'
 import { STICKER_ART, StoryStage } from './StoryStage'
 import { num, t as tr } from '../../lib/i18n'
 
-type Item = Attached & { file: File; url: string; caption: string }
+// several photos on one sheet: `parts` are the photos, `sheet` how they lie on it
+type Item = Attached & { file: File; url: string; caption: string; parts?: File[]; sheet?: Collage }
 const item = (file: File): Item => ({ file, url: URL.createObjectURL(file), caption: '', extras: { overlays: [] }, tagged: [] })
-type Tool = '' | 'text' | 'sticker' | 'filter' | 'more'
+type Tool = '' | 'text' | 'sticker' | 'filter' | 'layout' | 'more'
+const isPhoto = (i: Item) => !i.sheet && i.file.type.startsWith('image/')
 
 export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
   files: File[]
@@ -27,13 +33,16 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
   const [items, setItems] = useState<Item[]>(() => files.map(item))
   const [at, setAt] = useState(0)
   const [selected, setSelected] = useState(-1)
-  const [tool, setTool] = useState<Tool>('')
+  // two or more photos: the layouts are offered straight away
+  const [tool, setTool] = useState<Tool>(() => (files.filter((f) => f.type.startsWith('image/')).length > 1 ? 'layout' : ''))
+  const [cell, setCell] = useState(-1) // the chosen photo on a sheet
   const [audience, setAudience] = useState<Audience>('community')
   const [ready, setReady] = useState(false)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
   const [done, setDone] = useState(false)
   const camera = useRef<HTMLInputElement>(null)
+  const gallery = useRef<HTMLInputElement>(null)
   const cur = items[Math.min(at, items.length - 1)]
   useEffect(() => void extrasReady().then(setReady), [])
   useEffect(() => {
@@ -52,11 +61,56 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
   const change = (i: number, p: Partial<Overlay>) => setOverlays(overlays.map((o, n) => (n === i ? clampOverlay({ ...o, ...p }) : o)))
   const sel = overlays[selected]
 
-  // a chosen place, tags or event also appear on the picture, where they can be moved
+  const photos = items.filter(isPhoto)
+  const setSheet = (p: Partial<Collage>) => patch((i) => ({ ...i, sheet: { ...i.sheet!, ...p } }))
+  async function layOut(layout: LayoutId) {
+    if (cur?.sheet) return setSheet({ layout })
+    const use = [cur, ...photos.filter((i) => i !== cur)].filter(isPhoto).slice(0, MAX_IN_LAYOUT)
+    setBusy(true)
+    try {
+      const sheet = { layout, cells: await cellsFrom(use.map((i) => i.file)), colour: COLOURS[0] }
+      setItems((l) => [{ ...use[0], parts: use.map((i) => i.file), sheet }, ...l.filter((i) => !use.includes(i))])
+      setAt(0)
+      setCell(-1)
+      setNote('')
+    } catch {
+      setNote(tr('One of the photos could not be opened. Use a JPG or PNG photo.'))
+    }
+    setBusy(false)
+  }
+  function takeApart() {
+    cur.sheet?.cells.forEach((c) => c.picture.close())
+    setItems((l) => [...(cur.parts ?? []).map(item), ...l.filter((i) => i !== cur)])
+    setAt(0)
+  }
+  /** put more photos on the sheet, or next to the one that is there */
+  async function addPhotos(list: FileList | null) {
+    const more = Array.from(list ?? []).filter((f) => f.type.startsWith('image/'))
+    if (gallery.current) gallery.current.value = ''
+    if (!more.length) return
+    if (!cur?.sheet) return setItems((l) => [...l, ...more.map(item)].slice(0, 10))
+    const room = more.slice(0, MAX_IN_LAYOUT - cur.sheet.cells.length)
+    try {
+      const cells = await cellsFrom(room)
+      patch((i) => ({ ...i, parts: [...(i.parts ?? []), ...room], sheet: { ...i.sheet!, cells: [...i.sheet!.cells, ...cells] } }))
+    } catch {
+      setNote(tr('One of the photos could not be opened. Use a JPG or PNG photo.'))
+    }
+  }
+  /** the chosen photo and the next one change places */
+  function swap() {
+    const n = (cell + 1) % cur.sheet!.cells.length
+    const cells = [...cur.sheet!.cells]
+    ;[cells[cell], cells[n]] = [cells[n], cells[cell]]
+    setSheet({ cells })
+    setCell(n)
+  }
+
+  // tags or an event also appear on the picture, where they can be moved
   function attach(a: Attached) {
     let next = a.extras.overlays ?? []
-    const want = { location: Boolean(a.extras.location), people: a.tagged.length > 0, event: Boolean(a.extras.event) }
-    ;(['location', 'people', 'event'] as const).forEach((t, n) => {
+    const want = { people: a.tagged.length > 0, event: Boolean(a.extras.event) }
+    ;(['people', 'event'] as const).forEach((t, n) => {
       const has = next.some((o) => o.t === t)
       if (want[t] && !has) next = [...next, { t, x: 0.5, y: 0.7 + n * 0.08, s: 1 }]
       if (!want[t] && has) next = next.filter((o) => o.t !== t)
@@ -84,7 +138,9 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
       while (left.length) {
         const i = left[0]
         const words = (i.extras.overlays ?? []).filter((o) => o.t !== 'text' || o.v?.trim())
-        const r = await createPost({ circle, body: ready ? '' : i.caption, audience, files: [i.file], me, story: true, extras: { ...i.extras, overlays: words.length ? words : undefined }, tagged: i.tagged, onVideo: (share) => setNote(share < 1 ? tr('Getting the video ready… {n}%', { n: num(Math.round(share * 100)) }) : tr('Uploading…')), onCheck: () => setNote(tr('AI is checking, about a minute…')) })
+        const places = [...new Set(words.flatMap((o) => (o.t === 'location' && o.v ? [o.v] : [])))].join(' · ')
+        const file = i.sheet ? await collageFile(i.sheet) : i.file
+        const r = await createPost({ circle, body: ready ? '' : i.caption, audience, files: [file], me, story: true, extras: { ...i.extras, location: places || undefined, overlays: words.length ? words : undefined }, tagged: i.tagged, onVideo: (share) => setNote(share < 1 ? tr('Getting the video ready… {n}%', { n: num(Math.round(share * 100)) }) : tr('Uploading…')), onCheck: () => setNote(tr('AI is checking, about a minute…')) })
         if (r.status === 'pending') (pending++, void scan(r.id))
         if (r.status === 'rejected') rejected = r.reason
         left.shift()
@@ -124,7 +180,7 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
       ) : (
         <>
           <div className="min-h-0 flex-1">
-            <StoryStage url={cur.url} video={cur.file.type.startsWith('video/')} extras={cur.extras} tagged={cur.tagged} selected={selected} onSelect={setSelected} onDrag={(i, x, y) => change(i, { x, y })} />
+            <StoryStage url={cur.url} video={cur.file.type.startsWith('video/')} art={cur.sheet && <CollageStage value={cur.sheet} chosen={cell} onChoose={(i) => (setCell(i), setSelected(-1))} onCell={(i, c) => setSheet({ cells: cur.sheet!.cells.map((x, n) => (n === i ? c : x)) })} filter={filterCss(cur.extras.filter)} />} extras={cur.extras} tagged={cur.tagged} selected={selected} onSelect={setSelected} onDrag={(i, x, y) => change(i, { x, y })} />
           </div>
 
           {items.length > 1 && (
@@ -149,10 +205,42 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
                   </button>
                 </>
               )}
-              {(sel.t === 'text' || sel.t === 'sticker') && <button type="button" className={`${small} ml-auto`} aria-label={tr('Remove')} onClick={() => (setOverlays(overlays.filter((_, n) => n !== selected)), setSelected(-1))}><Trash2 size={18} aria-hidden /></button>}
+              {(sel.t === 'text' || sel.t === 'sticker' || (sel.t === 'location' && sel.v)) && <button type="button" className={`${small} ml-auto`} aria-label={tr('Remove')} onClick={() => (setOverlays(overlays.filter((_, n) => n !== selected)), setSelected(-1))}><Trash2 size={18} aria-hidden /></button>}
             </div>
           )}
 
+          {tool === 'layout' && (
+            <div className="space-y-2">
+              <input ref={gallery} type="file" accept="image/heic,image/heif,image/*" multiple hidden onChange={(e) => void addPhotos(e.target.files)} />
+              {photos.length < 2 && !cur.sheet ? (
+                <button type="button" onClick={() => gallery.current?.click()} className="flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-white/15 text-sm"><ImagePlus size={18} aria-hidden /> {tr('Add photos to put several on one story')}</button>
+              ) : (
+                <div className="flex gap-2 overflow-x-auto" role="radiogroup" aria-label={tr('Layout')}>
+                  <button type="button" role="radio" aria-checked={!cur.sheet} disabled={busy} onClick={() => cur.sheet && takeApart()} className={`flex h-[68px] w-[68px] shrink-0 flex-col items-center justify-center gap-1 rounded-[12px] text-xs ${cur.sheet ? 'bg-white/15' : 'bg-white/30'}`}><Split size={22} aria-hidden /> {tr('Separate')}</button>
+                  {LAYOUTS.map((l) => (
+                    <button key={l.id} type="button" role="radio" aria-checked={cur.sheet?.layout === l.id} disabled={busy} onClick={() => void layOut(l.id)} className={`flex h-[68px] w-[68px] shrink-0 flex-col items-center justify-center gap-1 rounded-[12px] text-xs ${cur.sheet?.layout === l.id ? 'bg-white/30' : 'bg-white/15'}`}>
+                      <LookIcon look={l.id} count={cur.sheet?.cells.length ?? Math.min(MAX_IN_LAYOUT, photos.length)} tall={16 / 9} size={34} /> {tr(l.label)}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {cur.sheet && (
+                <div className="flex items-center gap-2">
+                  {cell >= 0 && cur.sheet.cells[cell] ? (
+                    <>
+                      <button type="button" className={small} aria-label={tr('Smaller')} onClick={() => setSheet({ cells: cur.sheet!.cells.map((c, n) => (n === cell ? zoomTo(c, c.zoom - 0.2) : c)) })}><Minus size={18} aria-hidden /></button>
+                      <button type="button" className={small} aria-label={tr('Bigger')} onClick={() => setSheet({ cells: cur.sheet!.cells.map((c, n) => (n === cell ? zoomTo(c, c.zoom + 0.2) : c)) })}><Plus size={18} aria-hidden /></button>
+                      <button type="button" className={small} aria-label={tr('Change places with the next photo')} onClick={swap}><ArrowRightLeft size={18} aria-hidden /></button>
+                    </>
+                  ) : (
+                    <p className="min-w-0 flex-1 text-xs leading-5 text-white/80">{tr('Tap a photo to move it or make it bigger.')}</p>
+                  )}
+                  <button type="button" className={`${small} ml-auto`} aria-label={tr('Change the colour of the lines')} onClick={() => setSheet({ colour: COLOURS[(COLOURS.indexOf(cur.sheet!.colour) + 1) % COLOURS.length] })}><Palette size={18} aria-hidden /></button>
+                  {cur.sheet.cells.length < MAX_IN_LAYOUT && <button type="button" className={small} aria-label={tr('Add more photos')} onClick={() => gallery.current?.click()}><ImagePlus size={18} aria-hidden /></button>}
+                </div>
+              )}
+            </div>
+          )}
           {tool === 'sticker' && (
             <div className="flex gap-2 overflow-x-auto">
               {STICKERS.map((id) => {
@@ -167,8 +255,8 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
             </div>
           )}
           {tool === 'more' && (
-            <div className="max-h-[36dvh] overflow-y-auto rounded-[14px] bg-surface p-2 text-ink-950">
-              <Attach value={cur} onChange={attach} />
+            <div className="max-h-[36dvh] overflow-y-auto rounded-[14px] bg-surface p-2 text-ink-900">
+              <Attach value={cur} onChange={attach} longest={15} video={cur.file.type.startsWith('video/')} onPlace={(name) => (add({ t: 'location', v: name.slice(0, 80), x: 0.5, y: 0.25 + 0.09 * overlays.filter((o) => o.t === 'location').length, s: 1 }), setTool(''), setNote(tr('Drag the place onto its photo. You can add more places.')))} />
             </div>
           )}
 
@@ -177,7 +265,8 @@ export function StoryEditor({ files, circle, me, problem, onClose, onDone }: {
               {bar('text', 'Text', Type, () => (add({ t: 'text', v: '', x: 0.5, y: 0.5, s: 1.4, c: 'white' }), setTool('')))}
               {bar('sticker', 'Stickers', Sticker)}
               {bar('filter', 'Filters', Wand2)}
-              {bar('more', 'Place, tag', Plus)}
+              {(cur.sheet || isPhoto(cur)) && bar('layout', tr('Layout'), LayoutTemplate)}
+              {bar('more', tr('Music, tag'), Plus)}
             </div>
           ) : (
             <input value={cur.caption} maxLength={200} onChange={(e) => patch((i) => ({ ...i, caption: e.target.value }))} placeholder={tr('Add a few words (optional)')} aria-label={tr('Words on your story')} className="h-11 rounded-[10px] bg-white/15 px-3 text-[16px] text-white placeholder:text-white/60" />

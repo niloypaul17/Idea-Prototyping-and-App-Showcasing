@@ -18,6 +18,7 @@ async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<
   return data as T
 }
 export const searchPeople = (q: string) => call<Person[]>('search_people', { p_q: q })
+export const myHandshakes = () => call<Pick<Person, 'id' | 'full_name' | 'avatar'>[]>('my_handshakes')
 export const peopleRequests = () => call<Request[]>('people_requests')
 export const getProfile = async (id: string) => (await call<ProfileView[]>('profile_view', { p_user: id }))[0] ?? null
 export const follow = (id: string) => call<string>('follow_user', { p_target: id })

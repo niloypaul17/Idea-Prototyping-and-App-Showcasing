@@ -29,7 +29,8 @@ export function PostExtras({ post, extras, social, me }: { post: string; extras?
   const [s, setS] = useState(social)
   const [error, setError] = useState('')
   const ev = extras?.event
-  if (!extras?.location && !ev && !s?.mentions.length) return null
+  const names = s && (s.mentions.length > 1 || s.mentions.some((m) => m.id === me)) // the header already names one person
+  if (!extras?.location && !ev && !names) return null
 
   async function run(fn: string, after: (data: unknown) => Social) {
     setError('')
@@ -42,7 +43,7 @@ export function PostExtras({ post, extras, social, me }: { post: string; extras?
   return (
     <div className="mt-2 space-y-2">
       {extras?.location && <p className="flex items-center gap-1.5 text-sm text-ink-700"><MapPin size={14} aria-hidden /> {extras.location}</p>}
-      {s && s.mentions.length > 0 && (
+      {names && (
         <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-ink-700">
           <Users size={14} aria-hidden /> {t('with')}
           {s.mentions.map((m, i) => <Link key={m.id} to={`/u/${m.id}`} className="font-medium text-ink-950">{m.name}{i < s.mentions.length - 1 ? ',' : ''}</Link>)}

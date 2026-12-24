@@ -3,8 +3,16 @@
 export type EventKind = 'tour' | 'game' | 'date'
 export type PostEvent = { kind: EventKind; ref?: string; title: string; at?: string; place?: string }
 export type Overlay = { t: 'text' | 'sticker' | 'location' | 'people' | 'event'; x: number; y: number; s: number; v?: string; c?: string }
-export type Extras = { checked?: string; location?: string; filter?: string; event?: PostEvent; overlays?: Overlay[] }
-export type Tagged = { id: string; name: string }
+/** a song from our own list of free music, and the part of it that plays (from, len: seconds; own: the video keeps its sound) */
+export type Song = { id: number; title: string; artist: string; licence: string; licence_url: string; page: string; mp3: string; seconds?: number }
+export type SongPart = Song & { from: number; len: number; own?: boolean }
+export type Extras = {
+  checked?: string; location?: string; filter?: string; event?: PostEvent; overlays?: Overlay[]
+  look?: string // how the photos are laid out (LOOKS)
+  places?: string[] // one for each photo or video, '' when it has none
+  song?: SongPart
+}
+export type Tagged = { id: string; name: string; avatar?: string | null; shook?: boolean }
 export type Social = { mentions: Tagged[]; going: number; im_going: boolean; tour: 'member' | 'asked' | 'none' | null }
 
 export const FILTERS = [
@@ -16,6 +24,23 @@ export const FILTERS = [
   { id: 'vivid', label: 'Vivid', css: 'saturate(1.45) contrast(1.08)' },
 ]
 export const filterCss = (id?: string) => FILTERS.find((f) => f.id === id)?.css || undefined
+
+// ways to show the photos and videos of a post (MediaLook.tsx); one: works for a single file, many: for two or more
+export const LOOKS = [
+  { id: '', label: 'Mosaic', one: true, many: true },
+  { id: 'swipe', label: 'Swipe', many: true },
+  { id: 'pile', label: 'Pile', many: true },
+  { id: 'ribbon', label: 'Ribbon', one: true, many: true },
+  { id: 'kite', label: 'Kite', many: true },
+  { id: 'marigold', label: 'Marigold', many: true },
+  { id: 'fan', label: 'Fan', many: true },
+  { id: 'stairs', label: 'Stairs', many: true },
+  { id: 'weave', label: 'Weave', many: true },
+  { id: 'tape', label: 'Scrapbook', one: true, many: true },
+  { id: 'film', label: 'Film', one: true, many: true },
+  { id: 'ticket', label: 'Ticket', one: true },
+] as const satisfies { id: string; label: string; one?: boolean; many?: boolean }[]
+export const looksFor = (files: number) => LOOKS.filter((l) => (files > 1 ? 'many' in l : 'one' in l))
 
 export const TEXT_COLOURS: Record<string, string> = { white: '#ffffff', ink: '#08090b', teal: '#0f5e58', coral: '#e8583b', gold: '#f2b53a' }
 

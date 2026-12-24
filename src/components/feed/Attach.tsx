@@ -1,50 +1,54 @@
-// "Add to your post": a place, people to tag, an event. Used by the post composer and the story editor.
+// "Add to your post": a place, people to tag, a song, an event. Used by the post composer and the story editor.
 import { useEffect, useState } from 'react'
-import { CalendarDays, Gamepad2, MapPin, CalendarHeart, Tag, UserPlus, X } from 'lucide-react'
+import { CalendarDays, Gamepad2, Handshake, MapPin, CalendarHeart, Music, Tag, UserPlus, X } from 'lucide-react'
 import { searchPlace } from '../../lib/geo'
-import { searchPeople, type Person } from '../../lib/people'
+import { myHandshakes, searchPeople, type Person } from '../../lib/people'
 import { GAME_TITLES } from '../../lib/gameStreak'
 import { errorText, supabase } from '../../lib/supabase'
 import type { EventKind, Extras, Tagged } from '../../lib/extras'
-import { inputClass } from '../ui'
+import { Avatar, inputClass } from '../ui'
 import { DateBoxes } from '../DateBoxes'
+import { SongPicker } from './SongPicker'
 import { t as tr } from '../../lib/i18n'
 
 export type Attached = { extras: Extras; tagged: Tagged[] }
-type Panel = '' | 'place' | 'tag' | 'event'
+type Panel = '' | 'place' | 'tag' | 'song' | 'event'
 const row = 'glass-lite flex min-h-11 w-full items-center gap-2 rounded-[12px] px-3 text-left text-[15px] text-ink-900'
 const chip = 'inline-flex min-h-9 items-center gap-1.5 rounded-[10px] bg-accent-tint px-2.5 text-sm font-medium text-accent-strong'
 
-export function Attach({ value, onChange }: { value: Attached; onChange: (v: Attached) => void }) {
+/** `onPlace`: the story editor puts every place on the picture itself, so there can be several. `video`: it has a sound of its own. */
+export function Attach({ value, onChange, onPlace, longest = 30, video = false }: { value: Attached; onChange: (v: Attached) => void; onPlace?: (name: string) => void; longest?: 15 | 30; video?: boolean }) {
   const [panel, setPanel] = useState<Panel>('')
   const { extras, tagged } = value
   const set = (patch: Extras) => onChange({ tagged, extras: { ...extras, ...patch } })
-  const tools: [Panel, string, typeof MapPin][] = [['place', 'Place', MapPin], ['tag', 'Tag', UserPlus], ['event', 'Event', CalendarDays]]
+  const tools: [Panel, string, typeof MapPin][] = [['place', 'Place', MapPin], ['tag', 'Tag', UserPlus], ['song', 'Music', Music], ['event', 'Event', CalendarDays]]
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-4 gap-1.5">
         {tools.map(([id, label, Icon]) => (
-          <button key={id} type="button" aria-expanded={panel === id} onClick={() => setPanel(panel === id ? '' : id)} className={`flex h-11 items-center justify-center gap-1.5 rounded-[12px] text-sm font-medium ${panel === id ? 'bg-accent-tint text-accent-strong' : 'glass-lite text-ink-900'}`}>
+          <button key={id} type="button" aria-expanded={panel === id} onClick={() => setPanel(panel === id ? '' : id)} className={`flex h-14 flex-col items-center justify-center gap-0.5 rounded-[12px] text-[13px] font-medium ${panel === id ? 'bg-accent-tint text-accent-strong' : 'glass-lite text-ink-900'}`}>
             <Icon size={16} aria-hidden /> {label}
           </button>
         ))}
       </div>
-      {(extras.location || extras.event || tagged.length > 0) && (
+      {(extras.location || extras.event || extras.song || tagged.length > 0) && (
         <div className="flex flex-wrap gap-1.5">
           {extras.location && <button type="button" className={chip} onClick={() => set({ location: undefined })} aria-label={tr('Remove place {location}', { location: extras.location })}><MapPin size={13} aria-hidden /> {extras.location} <X size={13} aria-hidden /></button>}
+          {extras.song && <button type="button" className={chip} onClick={() => set({ song: undefined })} aria-label={tr('Remove the song')}><Music size={13} aria-hidden /> <span className="max-w-40 truncate">{extras.song.title}</span> <X size={13} aria-hidden /></button>}
           {extras.event && <button type="button" className={chip} onClick={() => set({ event: undefined })} aria-label={tr('Remove event {title}', { title: extras.event.title })}><CalendarDays size={13} aria-hidden /> {extras.event.title} <X size={13} aria-hidden /></button>}
           {tagged.map((t) => <button key={t.id} type="button" className={chip} onClick={() => onChange({ extras, tagged: tagged.filter((x) => x.id !== t.id) })} aria-label={tr('Remove tag {name}', { name: t.name })}><Tag size={13} aria-hidden /> {t.name} <X size={13} aria-hidden /></button>)}
         </div>
       )}
-      {panel === 'place' && <PlacePanel onPick={(location) => (set({ location }), setPanel(''))} />}
+      {panel === 'place' && <PlacePanel onPick={(location) => (onPlace ? onPlace(location) : set({ location }), setPanel(''))} />}
+      {panel === 'song' && <SongPicker value={extras.song} longest={longest} video={video} onPick={(song) => (set({ song }), setPanel(''))} />}
       {panel === 'tag' && <TagPanel taken={tagged.map((t) => t.id)} onPick={(t) => onChange({ extras, tagged: [...tagged, t].slice(0, 10) })} />}
       {panel === 'event' && <EventPanel onPick={(event) => (set({ event }), setPanel(''))} />}
     </div>
   )
 }
 
-function PlacePanel({ onPick }: { onPick: (name: string) => void }) {
+export function PlacePanel({ onPick }: { onPick: (name: string) => void }) {
   const [q, setQ] = useState('')
   const [found, setFound] = useState<string[] | null>(null)
   const [busy, setBusy] = useState(false)
@@ -72,17 +76,35 @@ function PlacePanel({ onPick }: { onPick: (name: string) => void }) {
 function TagPanel({ taken, onPick }: { taken: string[]; onPick: (t: Tagged) => void }) {
   const [q, setQ] = useState('')
   const [people, setPeople] = useState<Person[]>([])
+  const [friends, setFriends] = useState<Tagged[]>([])
+  useEffect(() => void myHandshakes().then((l) => setFriends(l.map((p) => ({ id: p.id, name: p.full_name, avatar: p.avatar, shook: true }))), () => undefined), [])
+  const near = friends.filter((f) => !taken.includes(f.id) && f.name.toLowerCase().includes(q.trim().toLowerCase()))
   const [error, setError] = useState('')
   useEffect(() => {
     if (q.trim().length < 2) return
     const t = setTimeout(() => void searchPeople(q).then(setPeople, (e) => setError(errorText(e))), 350)
     return () => clearTimeout(t)
   }, [q])
-  const list = q.trim().length < 2 ? [] : people.filter((p) => !taken.includes(p.id) && (p.same_community || p.relation === 'following' || p.relation === 'handshake')).slice(0, 6)
+  const list = q.trim().length < 2 ? [] : people.filter((p) => !taken.includes(p.id) && !friends.some((f) => f.id === p.id) && (p.same_community || p.relation === 'following' || p.relation === 'handshake')).slice(0, 6)
   return (
     <div className="space-y-1.5">
+      {near.length > 0 && (
+        <>
+          <p className="flex items-center gap-1.5 text-xs font-medium text-ink-700"><Handshake size={14} aria-hidden /> {tr('Your handshakes')}</p>
+          <ul className="flex gap-1 overflow-x-auto pb-1">
+            {near.map((f) => (
+              <li key={f.id} className="shrink-0">
+                <button type="button" aria-label={tr('Tag {name}', { name: f.name })} onClick={() => onPick(f)} className="flex w-[72px] flex-col items-center gap-1 rounded-[10px] py-1.5 text-xs text-ink-900">
+                  <Avatar name={f.name} photo={f.avatar} size={48} />
+                  <span className="w-full truncate text-center">{f.name.split(' ')[0]}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <input className={inputClass} value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('Type a name')} aria-label={tr('Tag someone')} />
-      {list.map((p) => <button key={p.id} type="button" className={row} onClick={() => onPick({ id: p.id, name: p.full_name })}><UserPlus size={16} aria-hidden /> {p.full_name}</button>)}
+      {list.map((p) => <button key={p.id} type="button" className={row} onClick={() => onPick({ id: p.id, name: p.full_name, avatar: p.avatar, shook: p.relation === 'handshake' })}><Avatar name={p.full_name} photo={p.avatar} size={28} /> {p.full_name}</button>)}
       {error && <p role="alert" className="text-sm text-urgent">{error}</p>}
       <p className="text-xs text-ink-700">{tr('You can tag people from your communities, and people you follow or shook hands with.')}</p>
     </div>

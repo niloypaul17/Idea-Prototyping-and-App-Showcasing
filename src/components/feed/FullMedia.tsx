@@ -1,61 +1,94 @@
-// A post's photos and video over the whole screen, in full quality: the original when this browser can open it
-// (HDR on screens that have it), otherwise the copy from the feed.
-import { useEffect, useRef, useState } from 'react'
+// A post's photos and videos over the whole screen, side by side: swipe to the next one (the browser's own scrolling, so
+// it follows the finger). Each shows in full quality: the original when this browser can open it (HDR on screens that
+// have it), otherwise the copy from the feed.
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, MapPin, X } from 'lucide-react'
 import { signedUrls, type FeedMedia } from '../../lib/feed'
 import { best } from '../../lib/media'
+import { stopSong } from '../../lib/song'
 import { t } from '../../lib/i18n'
 
-export function FullMedia({ media, start, filter, onClose }: { media: FeedMedia[]; start: number; filter?: string; onClose: () => void }) {
+export function FullMedia({ media, start, filter, places, onClose }: { media: FeedMedia[]; start: number; filter?: string; places?: string[]; onClose: () => void }) {
   const [at, setAt] = useState(start)
-  const [links, setLinks] = useState<Record<string, string>>({})
-  const [failed, setFailed] = useState<Set<string>>(new Set()) // originals this browser could not open after all
   const box = useRef<HTMLDialogElement>(null)
-  const m = media[at]
-  const original = best(m)
-  const path = failed.has(original) || (links[m.path] && !links[original]) ? m.path : original // tidied away: the copy
-  const url = links[path]
-  const back = () => path !== m.path && setFailed((f) => new Set(f).add(path))
-  const go = (by: number) => setAt((n) => Math.min(media.length - 1, Math.max(0, n + by)))
+  const strip = useRef<HTMLDivElement>(null)
+  const go = (by: number) => strip.current?.scrollTo({ left: (at + by) * strip.current.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 
-  useEffect(() => box.current?.showModal(), [])
-  useEffect(() => void signedUrls([m.path, best(m)]).then((l) => setLinks((old) => ({ ...old, ...l }))), [m])
+  useLayoutEffect(() => {
+    box.current?.showModal()
+    strip.current?.scrollTo({ left: start * strip.current.clientWidth })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  useEffect(() => {
+    if (media[at].kind === 'video') stopSong() // the video has its own sound
+    // turning the phone changes the width: stay on the same photo
+    const stay = () => strip.current?.scrollTo({ left: at * strip.current.clientWidth })
+    window.addEventListener('resize', stay)
+    return () => window.removeEventListener('resize', stay)
+  }, [at, media])
 
   return createPortal(
     <dialog
       ref={box}
       aria-label={t('Photos and video')}
       onClose={onClose}
-      onKeyDown={(e) => (e.key === 'ArrowRight' ? go(1) : e.key === 'ArrowLeft' && go(-1))}
+      onKeyDown={(e) => {
+        const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+        if (by) (e.preventDefault(), go(by))
+      }}
       className="full-media"
     >
-      {!url ? (
-        <span className="text-sm text-white/80" role="status">{t('Loading…')}</span>
-      ) : m.kind === 'video' ? (
-        <video
-          key={path}
-          src={url}
-          controls
-          autoPlay
-          playsInline
-          style={{ filter }}
-          aria-label={t('Video in the post')}
-          onError={back}
-          onLoadedMetadata={(e) => e.currentTarget.videoWidth === 0 && back()} // sound only: the picture's format is unknown here
-        />
-      ) : (
-        <img key={path} src={url} alt={t('Photo in the post')} style={{ filter }} onError={back} />
-      )}
+      <div ref={strip} tabIndex={0} className="full-strip" onScroll={(e) => setAt(Math.min(media.length - 1, Math.max(0, Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))))}>
+        {media.map((m, i) => <Slide key={m.path} m={m} near={Math.abs(i - at) <= 1} on={i === at} filter={filter} />)}
+      </div>
       <button type="button" aria-label={t('Close')} onClick={() => box.current?.close()} className="full-close"><X size={22} aria-hidden /></button>
       {media.length > 1 && (
         <p className="full-steps">
           <button type="button" aria-label={t('Previous')} disabled={at === 0} onClick={() => go(-1)}><ChevronLeft size={24} aria-hidden /></button>
-          <span className="tabular-nums">{at + 1}/{media.length}</span>
+          <span className="tabular-nums" aria-live="polite">{at + 1}/{media.length}</span>
           <button type="button" aria-label={t('Next')} disabled={at === media.length - 1} onClick={() => go(1)}><ChevronRight size={24} aria-hidden /></button>
         </p>
       )}
+      {places?.[at] && <p className="full-place"><MapPin size={14} aria-hidden /> {places[at]}</p>}
     </dialog>,
     document.body,
+  )
+}
+
+function Slide({ m, near, on, filter }: { m: FeedMedia; near: boolean; on: boolean; filter?: string }) {
+  const [links, setLinks] = useState<Record<string, string>>({})
+  const [failed, setFailed] = useState(false) // the original could not be opened here after all
+  const original = best(m)
+  const path = failed || (links[m.path] && !links[original]) ? m.path : original // tidied away: the copy
+  const url = links[path]
+  const back = () => path !== m.path && setFailed(true)
+  useEffect(() => {
+    // the neighbours load ahead, so a swipe never lands on a black screen
+    if (near) void signedUrls([m.path, best(m)]).then(setLinks)
+  }, [m, near])
+
+  return (
+    <div className="full-slide" inert={!on}>
+      {!url ? (
+        <span className="text-sm text-white/80" role="status">{t('Loading…')}</span>
+      ) : m.kind === 'photo' ? (
+        <img src={url} alt={t('Photo in the post')} style={{ filter }} onError={back} />
+      ) : (
+        on && (
+          <video
+            key={path}
+            src={url}
+            controls
+            autoPlay
+            playsInline
+            style={{ filter }}
+            aria-label={t('Video in the post')}
+            onError={back}
+            onLoadedMetadata={(e) => e.currentTarget.videoWidth === 0 && back()} // sound only: the picture's format is unknown here
+          />
+        )
+      )}
+    </div>
   )
 }

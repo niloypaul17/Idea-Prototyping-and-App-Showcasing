@@ -6,7 +6,9 @@ import { BadgeCheck, ChevronDown, MessageCircle, MoreHorizontal, RotateCw, Share
 import { AUDIENCES, REACTIONS, react, removePost, scan, signedUrls, type FeedRow, type ReactionKind } from '../../lib/feed'
 import { timeAgo } from '../../lib/format'
 import { errorText } from '../../lib/supabase'
-import { Avatar } from '../ui'
+import { MediaLook } from './MediaLook'
+import { PairFace, PairNames } from './PairFace'
+import { SongBar } from './SongBar'
 import { ReportButton } from '../ReportSheet'
 import { Comments } from './Comments'
 import { Linked, PostExtras } from './PostExtras'
@@ -109,9 +111,9 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
   return (
     <article className="glass-strong rounded-2xl p-3.5" aria-label={t('Post by {author_name}', { author_name: row.author_name })}>
       <header className="flex items-start gap-2.5">
-        <Avatar name={row.author_name} photo={row.author_avatar} size={40} />
+        <PairFace author={{ name: row.author_name, photo: row.author_avatar }} tagged={row.social?.mentions} size={40} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-semibold text-ink-950">{row.author_name}</p>
+          <p className="line-clamp-2 text-[15px] font-semibold leading-5 text-ink-950"><PairNames author={row.author_name} tagged={row.social?.mentions} /></p>
           <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-ink-700">
             {timeAgo(row.created_at)}
             {audience && (
@@ -173,28 +175,13 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
 
       <PostExtras post={row.id} extras={row.extras} social={row.social} me={me} />
 
-      {full >= 0 && <FullMedia media={row.media} start={full} filter={filterCss(row.extras?.filter)} onClose={() => setFull(-1)} />}
+      {full >= 0 && <FullMedia media={row.media} start={full} places={row.extras?.places} filter={filterCss(row.extras?.filter)} onClose={() => setFull(-1)} />}
       {row.media.length > 0 && (
-        <div className={`mt-2.5 grid gap-1.5 overflow-hidden rounded-[14px] ${row.media.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
-          {row.media.map((m, i) =>
-            !urls[m.path] ? (
-              <div key={m.path} className="skeleton aspect-[4/3] w-full" aria-hidden />
-            ) : m.kind === 'video' ? (
-              <div key={m.path} className="relative">
-                {/* #t: an iPhone shows no picture before you press play unless a moment is named */}
-                <video src={`${urls[m.path]}#t=0.001`} controls playsInline preload="metadata" className="max-h-[420px] w-full rounded-[10px] bg-black object-contain" aria-label={t('Video in the post')} style={{ filter: filterCss(row.extras?.filter) }} />
-                {m.hd && (
-                  <button type="button" aria-label={t('Watch in full quality')} onClick={(e) => (e.currentTarget.parentElement?.querySelector('video')?.pause(), setFull(i))} className="absolute right-2 top-2 grid size-11 place-items-center rounded-[12px] bg-black/60 text-sm font-semibold text-white">HD</button>
-                )}
-              </div>
-            ) : (
-              <button key={m.path} type="button" aria-label={t('Open the photo')} onClick={() => setFull(i)} className="block w-full">
-                <img src={urls[m.path]} alt={t('Photo in the post')} loading="lazy" className="max-h-[420px] w-full rounded-[10px] object-cover" style={{ filter: filterCss(row.extras?.filter) }} />
-              </button>
-            ),
-          )}
+        <div className="mt-2.5">
+          <MediaLook media={row.media.map((m, i) => ({ key: m.path, kind: m.kind, url: urls[m.path], hd: Boolean(m.hd), place: row.extras?.places?.[i] || undefined }))} look={row.extras?.look} filter={filterCss(row.extras?.filter)} onOpen={setFull} />
         </div>
       )}
+      {row.extras?.song && <SongBar id={row.id} song={row.extras.song} />}
 
       {row.status === 'published' && (
         <>

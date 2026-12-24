@@ -2,16 +2,19 @@
 // followers and handshakes, depending on the audience chosen. Checked by Haatmilao AI like every post.
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Clapperboard, Eye, Plus, Trash2, X } from 'lucide-react'
+import { Clapperboard, Eye, Plus, Trash2, VolumeX, X } from 'lucide-react'
 import { useSession } from '../../hooks/useSession'
 import { mediaPaths, removePost, signedUrls, videoSeconds, type FeedMedia } from '../../lib/feed'
 import { best, hdrScreen, pickTypes } from '../../lib/media'
 import type { Extras, Social } from '../../lib/extras'
+import { playSong, stopSong, useSong, wake } from '../../lib/song'
 import { timeAgo } from '../../lib/format'
 import { errorText, supabase } from '../../lib/supabase'
 import { Avatar } from '../ui'
 import { StoryStage } from './StoryStage'
 import { PostExtras } from './PostExtras'
+import { PairFace, PairNames } from './PairFace'
+import { SongCredit } from './SongBar'
 import { t } from '../../lib/i18n'
 
 const StoryEditor = lazy(() => import('./StoryEditor').then((m) => ({ default: m.StoryEditor })))
@@ -97,6 +100,7 @@ export function Stories({ round = 0 }: { round?: number }) {
       <>
         <span className="st-stub bg-ink-100">
           {pic && thumbs[pic] ? <img src={thumbs[pic]} alt="" className="size-full object-cover" /> : last?.media[0]?.kind === 'video' ? <Clapperboard size={24} aria-hidden /> : <Avatar name={name} photo={photo} size={52} />}
+          {last?.social?.mentions.length ? <span className="st-pair"><PairFace author={{ name, photo }} tagged={last.social.mentions} size={28} /></span> : null}
         </span>
         <span className="st-face">
           <span className="truncate text-[15px] font-semibold text-ink-950">{line}</span>
@@ -111,7 +115,7 @@ export function Stories({ round = 0 }: { round?: number }) {
       <ul className="flex gap-2.5 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
         {mine && (
           <li className="shrink-0">
-            <button type="button" onClick={() => setOpen(me)} aria-label={t('Watch your story')} className="st-ticket glass-lite">{ticket(profile?.full_name ?? '', profile?.avatar ?? null, mine, t('Your story'))}</button>
+            <button type="button" onClick={() => (wake(), setOpen(me))} aria-label={t('Watch your story')} className="st-ticket glass-lite">{ticket(profile?.full_name ?? '', profile?.avatar ?? null, mine, t('Your story'))}</button>
           </li>
         )}
         <li className="shrink-0">
@@ -126,7 +130,7 @@ export function Stories({ round = 0 }: { round?: number }) {
         </li>
         {people.map(([a, ss]) => (
           <li key={a} className="shrink-0">
-            <button type="button" onClick={() => setOpen(a)} aria-label={t('{author_name}\'s story', { author_name: ss[0].author_name })} className={`st-ticket glass-lite ${ss.every((s) => s.seen) ? 'st-seen' : ''}`}>
+            <button type="button" onClick={() => (wake(), setOpen(a))} aria-label={t('{author_name}\'s story', { author_name: ss[0].author_name })} className={`st-ticket glass-lite ${ss.every((s) => s.seen) ? 'st-seen' : ''}`}>
               {ticket(ss[0].author_name, ss[0].author_avatar, ss, ss[0].author_name.split(' ')[0])}
             </button>
           </li>
@@ -147,6 +151,10 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   const s = live[Math.min(i, live.length - 1)]
   const next = useCallback(() => (i + 1 < live.length ? setI(i + 1) : onClose()), [i, live.length, onClose])
   const mine = s?.author_id === me
+  const song = s?.extras?.song
+  const songKey = `story:${s?.id}`
+  const sound = useSong(songKey)
+  const photoMs = song ? Math.min(15, song.len) * 1000 : PHOTO_MS
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   useEffect(() => {
@@ -166,9 +174,16 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   }, [s?.id])
   useEffect(() => {
     if (!s || s.media[0]?.kind === 'video' || !url) return
-    timer.current = setTimeout(next, PHOTO_MS)
+    timer.current = setTimeout(next, photoMs)
     return () => clearTimeout(timer.current)
-  }, [s, url, next])
+  }, [s, url, next, photoMs])
+  const ready = Boolean(url)
+  useEffect(() => {
+    if (!song || !ready) return
+    playSong(songKey, song)
+    return () => stopSong(songKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [songKey, ready])
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' ? onClose() : e.key === 'ArrowRight' ? next() : e.key === 'ArrowLeft' && setI((x) => Math.max(0, x - 1))
     window.addEventListener('keydown', k)
@@ -188,17 +203,17 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={t('{author_name}\'s story', { author_name: s.author_name })} className="fixed inset-0 z-[2000] flex flex-col bg-black text-white">
       <div className="flex gap-1 px-3 pt-[calc(10px+env(safe-area-inset-top))]" aria-hidden>
-        {live.map((x, n) => <span key={x.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/30"><span className="block h-full bg-white" style={{ width: n < i ? '100%' : n === i ? '100%' : '0', transition: n === i && s.media[0]?.kind === 'photo' ? `width ${PHOTO_MS}ms linear` : undefined, transform: n === i && s.media[0]?.kind === 'photo' && !url ? 'scaleX(0)' : undefined, transformOrigin: 'left' }} /></span>)}
+        {live.map((x, n) => <span key={x.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/30"><span className="block h-full bg-white" style={{ width: n < i ? '100%' : n === i ? '100%' : '0', transition: n === i && s.media[0]?.kind === 'photo' ? `width ${photoMs}ms linear` : undefined, transform: n === i && s.media[0]?.kind === 'photo' && !url ? 'scaleX(0)' : undefined, transformOrigin: 'left' }} /></span>)}
       </div>
       <div className="flex items-center gap-2 px-3 py-2">
-        <Avatar name={s.author_name} photo={s.author_avatar} size={36} />
-        <p className="min-w-0 flex-1 truncate text-sm font-semibold">{s.author_name}</p>
+        <PairFace key={s.id} author={{ name: s.author_name, photo: s.author_avatar }} tagged={s.social?.mentions} size={36} />
+        <p className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold leading-5"><PairNames author={s.author_name} tagged={s.social?.mentions} /></p>
         {mine && <button type="button" onClick={() => void del()} aria-label={t('Delete this story')} className="grid size-11 place-items-center"><Trash2 size={18} aria-hidden /></button>}
         <button type="button" onClick={onClose} aria-label={t('Close')} className="grid size-11 place-items-center"><X size={22} aria-hidden /></button>
       </div>
       <div className="relative min-h-0 flex-1">
         {url ? (
-          <StoryStage url={url} video={s.media[0]?.kind === 'video'} extras={s.extras} tagged={s.social?.mentions} onVideoEnd={next} onBroken={() => url !== copy && setUrl(copy)} />
+          <StoryStage url={url} video={s.media[0]?.kind === 'video'} quiet={Boolean(song && !song.own)} extras={s.extras} tagged={s.social?.mentions} onVideoEnd={next} onBroken={() => url !== copy && setUrl(copy)} />
         ) : (
           <div className="grid size-full place-items-center text-sm text-white/80">{s.status === 'pending' && mine ? t('Haatmilao AI is checking your story…') : t('Loading…')}</div>
         )}
@@ -206,9 +221,11 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
         <button type="button" aria-label={t('Next')} onClick={next} className="absolute inset-y-0 right-0 w-1/3" />
         {s.body && <p className="absolute inset-x-4 bottom-6 rounded-[12px] bg-black/55 px-3 py-2 text-center text-[17px] leading-6">{s.body}</p>}
       </div>
-      {(s.extras?.event || s.extras?.location || Boolean(s.social?.mentions.length)) && (
-        <div key={s.id} className="mx-3 mb-2 rounded-[14px] bg-surface px-3 pb-2 text-ink-950">
+      {sound === 'blocked' && song && <button type="button" onClick={() => playSong(songKey, song)} className="st-sound" style={{ top: 'calc(76px + env(safe-area-inset-top))' }}><VolumeX size={18} aria-hidden /> {t('Turn sound on')}</button>}
+      {(s.extras?.event || s.extras?.location || song || (s.social?.mentions.length ?? 0) > 1 || s.social?.mentions.some((m) => m.id === me)) && (
+        <div key={s.id} className="mx-3 mb-2 rounded-[14px] bg-surface px-3 pb-2 text-ink-900">
           <PostExtras post={s.id} extras={s.extras} social={s.social} me={me} />
+          {song && <div className="pt-2"><SongCredit song={song} gone={sound === 'gone'} /></div>}
         </div>
       )}
       {mine && (

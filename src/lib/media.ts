@@ -5,7 +5,7 @@ import { dropPhotoPlace, dropVideoPlace } from './dropPlace'
 
 export type Ready = { shown: File; original?: File }
 const MB = 1024 * 1024
-const COPY_MAX = 9.5 * MB // the AI check reads the copies of one post in one go
+const COPY_MAX = 9.5 * MB // for one video; the AI check reads the copies of one post in one go
 export const ORIGINAL_MAX = 49 * MB // the free storage takes 50 MB a file
 
 /** Safari 17 or newer, and every browser on an iPhone or iPad with iOS 17+: they open HEIC, others do not. */
@@ -39,7 +39,7 @@ async function photo(f: File): Promise<Ready> {
   return original ? { shown, original } : { shown }
 }
 
-async function video(f: File, onProgress: (share: number) => void): Promise<Ready> {
+async function video(f: File, onProgress: (share: number) => void, max: number): Promise<Ready> {
   const webm = f.type === 'video/webm'
   const ext = webm ? 'webm' : /quicktime/.test(f.type) || /\.mov$/i.test(f.name) ? 'mov' : 'mp4'
   const clean = webm ? f : await dropVideoPlace(f)
@@ -51,12 +51,14 @@ async function video(f: File, onProgress: (share: number) => void): Promise<Read
     const track = await input.getPrimaryVideoTrack()
     const codec = await track?.getCodec()
     const plays = codec === 'avc' ? ext === 'mp4' && !(await track!.hasHighDynamicRange()) : webm
-    if (original && plays && original.size <= COPY_MAX) return { shown: original }
+    if (original && plays && original.size <= max) return { shown: original }
 
     if (track && 'VideoEncoder' in window) {
       const [w, h, seconds] = [await track.getDisplayWidth(), await track.getDisplayHeight(), await input.computeDuration()]
       if (seconds > 32) throw new TooLong('The video is longer than 30 seconds.')
-      const scale = Math.min(1, 1080 / Math.min(w, h))
+      const bitrate = Math.min(5_000_000, (max * 0.9 * 8) / Math.max(1, seconds) - 200_000)
+      // with little room (several videos in one post) fewer dots look better than many blurred ones
+      const scale = Math.min(1, (bitrate > 1_800_000 ? 1080 : bitrate > 900_000 ? 720 : 540) / Math.min(w, h))
       const even = (n: number) => Math.round((n * scale) / 2) * 2
       const canvas = document.createElement('canvas')
       canvas.width = even(w)
@@ -71,7 +73,7 @@ async function video(f: File, onProgress: (share: number) => void): Promise<Read
           codec: 'avc',
           forceTranscode: true,
           frameRate: 30,
-          quality: new Quality({ bitrate: Math.min(5_000_000, (8.6 * MB * 8) / Math.max(1, seconds) - 200_000) }),
+          quality: new Quality({ bitrate }),
           // drawn on a canvas, which turns HDR colours into normal ones; without it the copy looks grey
           process: (frame) => (frame.draw(ctx, 0, 0, canvas.width, canvas.height), canvas),
           processedWidth: canvas.width,
@@ -82,7 +84,7 @@ async function video(f: File, onProgress: (share: number) => void): Promise<Read
         work.onProgress = onProgress
         await work.execute()
         const made = (output.target as InstanceType<typeof BufferTarget>).buffer
-        if (made && made.byteLength <= COPY_MAX + MB / 2)
+        if (made && made.byteLength <= max * 1.05)
           return { shown: named(new Blob([made]), 'mp4', 'video/mp4'), ...(original && !webm && original.size <= ORIGINAL_MAX ? { original } : {}) }
       }
     }
@@ -93,11 +95,17 @@ async function video(f: File, onProgress: (share: number) => void): Promise<Read
     input.dispose()
     delete document.documentElement.dataset.working
   }
-  if (original && original.size <= COPY_MAX) return { shown: original }
+  if (original && original.size <= max) return { shown: original }
   throw new Error('This phone cannot make that video smaller. Trim it, or record it in 1080p.')
 }
 
-export const getReady = (f: File, onProgress: (share: number) => void = () => undefined): Promise<Ready> => (isVideo(f) ? video(f, onProgress) : photo(f))
+export const getReady = (f: File, onProgress: (share: number) => void = () => undefined, max = COPY_MAX): Promise<Ready> => (isVideo(f) ? video(f, onProgress, max) : photo(f))
+
+/** How big the copy of each video may get, so all copies of one post fit in one AI check (14 MB; photos take up to 0.8). */
+export function videoRoom(files: File[]) {
+  const videos = files.filter(isVideo).length
+  return Math.min(COPY_MAX, ((13 - 0.8 * (files.length - videos)) * MB) / Math.max(1, videos))
+}
 
 /** The best file this browser can open: the original, or the copy. */
 export const best = (m: { path: string; hd?: string }) => (m.hd && (!m.hd.endsWith('.heic') || opensHeic()) ? m.hd : m.path)

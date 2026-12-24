@@ -48,6 +48,7 @@ export default function Privacy() {
         <li>{t('If you sign in with Google, Google tells us your name and email.')}</li>
         <li>{t('A download file of a game you upload (zip or apk) may be sent to VirusTotal to be scanned for viruses. Browser games are never sent; they run in a sandbox with no network.')}</li>
         <li>{t('Map pictures come from OpenStreetMap and CARTO (and OpenFreeMap for the 3D hotel and tour maps); place and hotel search send the words you type and the area you look at to OpenStreetMap services. Hotel booking buttons open other websites (Booking.com, Agoda, Trip.com, Google Hotels); the link carries only the hotel or town name, your dates and the number of guests, and those sites have their own rules. To show live prices, our server sends the hotel’s public name and place, your dates and the number of guests to Xotelo (a free price service), with nothing about you. Ticket buttons open the railway, Shohoz, bdtickets, Google Flights or GoZayaan sites; the link carries only the cities and dates you chose.')}</li>
+        <li>{t('Songs play straight from Wikimedia Commons. When you play one, or open a story that has one, their servers see your internet address, like any website you visit; we send nothing else about you.')}</li>
         <li>{t('Notifications go through your browser\'s push service (Google, Apple or Mozilla), which sees only that a message is sent.')}</li>
         <li>{t('No ads, no tracking, no analytics, and we never sell or share your data.')}</li>
       </Part>

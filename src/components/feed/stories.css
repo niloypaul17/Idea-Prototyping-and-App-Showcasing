@@ -200,14 +200,40 @@ html[data-theme='dark'] .st-new {
   background: #000;
   color: #fff;
 }
-.full-media[open] {
-  display: grid;
-  place-items: center;
+.full-strip {
+  display: flex;
+  height: 100%;
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
-.full-media > :is(img, video) {
+.full-slide {
+  display: grid;
+  width: 100%;
+  flex-shrink: 0;
+  place-items: center;
+  scroll-snap-align: center;
+  scroll-snap-stop: always; /* one swipe, one photo */
+}
+.full-slide > :is(img, video) {
   width: 100%;
   height: 100dvh;
   object-fit: contain;
+}
+.full-place {
+  position: absolute;
+  left: 50%;
+  bottom: calc(64px + env(safe-area-inset-bottom)); /* above the controls of a video */
+  display: flex;
+  max-width: 90%;
+  align-items: center;
+  gap: 6px;
+  translate: -50% 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgb(0 0 0 / 0.6);
+  font-size: 14px;
 }
 .full-close,
 .full-steps {
@@ -233,4 +259,17 @@ html[data-theme='dark'] .st-new {
 }
 .full-steps button:disabled {
   opacity: 0.35;
+}
+/* a tagged story in the tray: both people on the picture */
+.st-stub {
+  position: relative;
+}
+.st-pair {
+  position: absolute;
+  left: 7px;
+  top: 7px;
+}
+.full-strip:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
 }

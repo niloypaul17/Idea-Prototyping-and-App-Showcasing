@@ -38,7 +38,7 @@ The AI writer turns it into a clear request with a category, a time and Shabash 
 **Help reaches the right people.** Requests show on a map of your community (campus or area), and go first to people who
 are nearby or whose saved daily trip passes that way (on-the-way matching).
 
-**Five ideas we did not find in any existing app** (search on 3 Dec 2026, see [planning/IDEA.md](planning/IDEA.md)):
+**Five ideas we did not find in any existing app** (search on 3 Dec 2026):
 
 1. **Relay Chain:** something travels across the city hand to hand. Our own planner searches people's saved trips and
    time windows for the chain with the fewest hand-overs and the earliest arrival; every hand-over is a QR handshake.
@@ -49,9 +49,15 @@ are nearby or whose saved daily trip passes that way (on-the-way matching).
    points.
 
 **Also in the app:** Shabash points and trust levels; one streak for helping and games; a community games hub; Active now and Quick
-scan; urgent requests (such as blood) first on the map; Events with friends; a feed with stories; private chats; Opportunities (jobs, rooms, referrals,
+scan; urgent requests (such as blood) first on the map; Events with friends; a feed and stories (below); private chats; Opportunities (jobs, rooms, referrals,
 private CV sharing); six daily minigames about the app's ideas; Haatmilao AI, an assistant that knows the app;
 report, block and community moderation; an admin panel; light and dark mode; Privacy policy and Terms pages.
+
+**Posts and stories.** Up to 10 photos and videos in a post, in one of 11 looks of our own (Ribbon, Kite, Marigold, Fan,
+Stairs, Weave, Pile, Swipe, Film, Scrapbook, Mosaic); a tap opens them full screen and a swipe goes on to the next.
+Several photos can be laid on one story sheet, each moved and zoomed in its shape. Both can have a part of a song (336
+free songs from Wikimedia Commons, with the artist and licence always shown), tagged handshakes with both profile
+pictures, and a place for each photo. iPhone photos and videos (HEIC, MOV, HDR) keep their quality.
 
 **Tours** have an end-to-end encrypted group chat (messages, photos, files and tickets are locked on the phone),
 voice and video calls phone to phone (a call ends by itself when nobody is left and shows how long it lasted), a
@@ -128,6 +134,8 @@ an app is secure; the report lists what is still open.
 | 13 Climate Action | Relays and on-the-way help use trips people already make |
 
 ## Run it locally
+
+The full guide for another computer, step by step: **[docs/SETUP.md](docs/SETUP.md)** (same app, or your own copy).
 
 ```bash
 npm install
