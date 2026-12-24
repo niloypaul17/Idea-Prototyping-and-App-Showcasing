@@ -63,28 +63,31 @@
   cursor: default;
 }
 
-/* ---------- The scene, 0.85 seconds, after a recording of two iPhones that touch ---------- */
+/* ---------- The scene (the light itself is drawn by lib/aiWave.ts) ---------- */
+.ai-stage {
+  --ai-wait: 0s; /* how long the chat waits before it pops up */
+}
+.ai-lit {
+  --ai-wait: 0.56s; /* as the dome of light dissolves */
+}
 .ai-scene,
 .ai-veil {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-/* 1. the page gets a little darker around the edge, so the light shows */
+.ai-wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
+/* the page is a little darker behind the chat */
 .ai-veil {
-  opacity: 0.24;
-  background: radial-gradient(130% 80% at 50% 100%, rgb(24 8 6 / 0.85), rgb(24 8 6 / 0.25) 70%, rgb(24 8 6 / 0.15));
-  animation: ai-veil 0.85s ease-out;
+  background: rgb(24 8 6 / 0.2);
+  animation: ai-fade 0.5s var(--ai-wait) backwards;
 }
-@keyframes ai-veil {
-  0% {
-    opacity: 0;
-  }
-  28% {
-    opacity: 0.85;
-  }
-}
-/* white light that gathers on the edge itself; later on it comes back while the AI listens and follows the voice */
+/* light on the edge while the AI listens; it follows the voice */
 .ai-edge {
   position: absolute;
   bottom: 0;
@@ -95,160 +98,10 @@
   transform-origin: 50% 100%;
   background: radial-gradient(50% 100% at 50% 100%, #fff 0%, rgb(255 238 222 / 0.75) 30%, rgb(255 190 150 / 0.3) 62%, transparent 100%);
   transition: opacity 0.3s, transform 0.12s;
-  animation: ai-edge 0.5s ease-out;
-}
-@keyframes ai-edge {
-  0% {
-    opacity: 0;
-    transform: scale(0.3, 0.1);
-  }
-  45% {
-    opacity: 1;
-    transform: scale(0.9, 0.7);
-  }
 }
 .is-listening .ai-edge {
   opacity: 0.9;
   transform: scaleY(calc(0.4 + var(--ai-level, 0) * 0.8));
-}
-/* 2. the burst: almost white, with a rim like glowing metal */
-.ai-disc,
-.ai-ring {
-  position: absolute;
-  bottom: -36vmin;
-  left: calc(50% - 36vmin);
-  width: 72vmin;
-  height: 72vmin;
-  opacity: 0;
-}
-.ai-disc {
-  background: radial-gradient(
-    closest-side,
-    #fffaf6 0%,
-    #fff4f3 66%,
-    #ffeed8 78%,
-    #ffc46e 87%,
-    rgb(240 128 32 / 0.8) 92%,
-    rgb(120 40 10 / 0.35) 96%,
-    transparent 100%
-  );
-  animation: ai-disc 0.42s 0.17s;
-}
-@keyframes ai-disc {
-  0% {
-    opacity: 0;
-    transform: scale(0.1);
-    animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1);
-  }
-  10% {
-    opacity: 1;
-  }
-  52% {
-    opacity: 1;
-    transform: scale(1);
-    animation-timing-function: ease-out;
-  }
-  85%,
-  100% {
-    opacity: 0;
-    transform: scale(2);
-  }
-}
-/* 3. the bubble: clear pink inside, a bright edge that splits into blue, white and gold */
-.ai-ring {
-  background: radial-gradient(
-    closest-side,
-    rgb(255 226 240 / 0.3) 0%,
-    rgb(250 205 232 / 0.45) 66%,
-    rgb(170 190 255 / 0.65) 83%,
-    rgb(225 240 255 / 0.95) 90%,
-    #fff 93%,
-    rgb(255 205 140 / 0.6) 96%,
-    transparent 100%
-  );
-  animation: ai-ring 0.52s 0.34s cubic-bezier(0.2, 0.55, 0.5, 1);
-}
-@keyframes ai-ring {
-  0% {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  18% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.7;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(4.4);
-  }
-}
-
-/* The page itself, as two pictures the browser takes of it: one stays and is pulled a little; the other is blurry and
-   slightly bigger, and shows only near the edge at first and then only in the bubble's edge, so the page looks bent. */
-@property --ai-in {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-@property --ai-out {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-html.ai-wave .ai-stage {
-  view-transition-name: ai-stage;
-}
-html.ai-wave::view-transition {
-  pointer-events: none;
-}
-html.ai-wave::view-transition-new(ai-stage) {
-  animation: none;
-}
-html.ai-wave::view-transition-new(root) {
-  mix-blend-mode: normal;
-  transform-origin: 50% 0;
-  animation: ai-pull 0.6s;
-}
-html.ai-wave::view-transition-old(root) {
-  z-index: 1;
-  mix-blend-mode: normal;
-  filter: blur(5px);
-  transform: scale(1.05);
-  transform-origin: 50% 100%;
-  mask: radial-gradient(circle at 50% 100%, transparent var(--ai-in), #000 calc(var(--ai-in) * 1.12), #000 calc(var(--ai-out) * 0.8), transparent var(--ai-out));
-  animation: ai-bend 0.86s both;
-}
-@keyframes ai-pull {
-  35% {
-    transform: scaleY(1.025);
-    animation-timing-function: cubic-bezier(0.6, 0, 0.7, 1);
-  }
-  70% {
-    transform: scaleY(0.996);
-  }
-}
-@keyframes ai-bend {
-  0% {
-    --ai-in: 0px;
-    --ai-out: 0px;
-    animation-timing-function: ease-out;
-  }
-  22% {
-    --ai-in: 0px;
-    --ai-out: 62vmin;
-  }
-  /* from here with the bubble: its edge is at 36vmin x scale */
-  40% {
-    --ai-in: 24vmin;
-    --ai-out: 62vmin;
-    animation-timing-function: cubic-bezier(0.2, 0.55, 0.5, 1);
-  }
-  100% {
-    --ai-in: 150vmin;
-    --ai-out: 190vmin;
-  }
 }
 
 /* ---------- The chat: painted paper in the colours of the burst, held by the light with a face ---------- */
@@ -297,7 +150,7 @@ html[data-theme='dark'] .ai-dock {
     0 18px 44px -14px rgb(60 12 20 / 0.55),
     0 0 40px -8px rgb(255 176 96 / 0.55);
   transform-origin: 50% 100%;
-  animation: ai-open 0.4s 0.36s cubic-bezier(0.25, 1.35, 0.45, 1) backwards;
+  animation: ai-open 0.42s var(--ai-wait) cubic-bezier(0.25, 1.35, 0.45, 1) backwards;
 }
 @keyframes ai-open {
   from {
@@ -337,7 +190,7 @@ html[data-theme='dark'] .ai-dock {
   box-sizing: content-box;
   background: radial-gradient(closest-side, rgb(255 186 100 / 0.75) 55%, transparent);
   transform-origin: 50% 100%;
-  animation: ai-peek 0.42s 0.56s cubic-bezier(0.25, 1.6, 0.45, 1) backwards;
+  animation: ai-peek 0.42s calc(var(--ai-wait) + 0.2s) cubic-bezier(0.25, 1.6, 0.45, 1) backwards;
 }
 @keyframes ai-peek {
   from {
@@ -356,7 +209,7 @@ html[data-theme='dark'] .ai-dock {
   width: 84px;
   justify-content: space-between;
   pointer-events: none;
-  animation: ai-hands 0.2s 0.6s ease-out backwards;
+  animation: ai-hands 0.2s calc(var(--ai-wait) + 0.24s) ease-out backwards;
 }
 .ai-hands i {
   width: 19px;
@@ -485,15 +338,15 @@ html[data-theme='dark'] .ai-dock {
   box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--sec) 80%, #000);
   rotate: -2deg;
   transition: rotate 0.2s ease-out, translate 0.2s ease-out;
-  animation: ai-deal 0.34s 0.6s cubic-bezier(0.25, 1.5, 0.45, 1) backwards;
+  animation: ai-deal 0.34s calc(var(--ai-wait) + 0.14s) cubic-bezier(0.25, 1.5, 0.45, 1) backwards;
 }
 .ai-starter:nth-child(2) {
   rotate: 1.5deg;
-  animation-delay: 0.65s;
+  animation-delay: calc(var(--ai-wait) + 0.19s);
 }
 .ai-starter:nth-child(3) {
   rotate: -1deg;
-  animation-delay: 0.7s;
+  animation-delay: calc(var(--ai-wait) + 0.24s);
 }
 .ai-starter:hover,
 .ai-starter:active {
@@ -619,9 +472,6 @@ html[data-theme='dark'] .ai-dock {
 }
 @media (prefers-reduced-motion: reduce) {
   .ai-veil,
-  .ai-edge,
-  .ai-disc,
-  .ai-ring,
   .ai-pal.ai-pal,
   .ai-hands,
   .ai-eyes,

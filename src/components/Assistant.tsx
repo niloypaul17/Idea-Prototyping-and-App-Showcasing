@@ -1,10 +1,8 @@
 // Haatmilao AI: the in-app assistant.
 //
-// Pressing a button for it plays one short scene (assistant.css), like two phones that touch: the page gets blurry at the
-// bottom edge, a half circle of light with a golden rim bursts out, becomes a clear bubble whose edge bends the page, and
-// is gone. The chat pops up out of that light, and the light stays as a small face that holds the top of the chat: it
-// blinks, listens, thinks and talks. The bending uses the browser's own page snapshot (view transition); browsers
-// without it show the same scene without the bend.
+// Pressing a button for it plays one short scene, like two iPhones that touch: light swells up from the bottom edge and
+// bends the page as it passes (lib/aiWave.ts). The chat pops up out of that light, and the light stays as a small face
+// that holds the top of the chat: it blinks, listens, thinks and talks (assistant.css).
 // The mic (useVoice) understands Bangla, English and Banglish mixed. Replies type themselves out (lib/voice.ts).
 //
 // Answers come from the ai-assistant Edge Function (5 safety layers, see
@@ -14,7 +12,6 @@
 // The speaker reads an answer aloud with the phone's own voice, in Bangla or English.
 // The chat is kept for this browser tab only (sessionStorage).
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type SyntheticEvent } from 'react'
-import { flushSync } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router'
 import { ArrowRight, ArrowUp, Check, LoaderCircle, Mic, PenLine, Send, Square, Trash2, Volume2, X } from 'lucide-react'
 import { AiGlyph } from './NowGlyphs'
@@ -51,6 +48,10 @@ export function AiLauncher({ compact = false }: { compact?: boolean }) {
   )
 }
 
+// null: it could not be fetched, the chat opens without it
+let light: Promise<typeof import('../lib/aiWave') | null> | undefined
+const loadLight = () => (light ??= import('../lib/aiWave').catch(() => null))
+
 type Phase = 'closed' | 'open' | 'closing'
 
 export function Assistant() {
@@ -66,10 +67,12 @@ export function Assistant() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [typing, setTyping] = useState<number | null>(null) // the reply now being typed out
+  const [scene, setScene] = useState(false) // this opening has the light: the chat waits for it
   const threadRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const cameFrom = useRef<HTMLElement | null>(null)
+  const play = useRef<((host: HTMLElement) => void) | null>(null) // the scene for this opening, if there is one
   const starters = startersFor(useLocation().pathname)
   const name = useSession().profile?.full_name?.split(' ')[0]
   const navigate = useNavigate()
@@ -87,23 +90,25 @@ export function Assistant() {
   })
 
   useEffect(() => {
-    const show = (e: Event) => {
+    const show = async (e: Event) => {
       const ask = (e as CustomEvent<string>).detail
       cameFrom.current = document.activeElement as HTMLElement | null
-      const open = () => {
-        if (ask) setText(ask)
-        setPhase('open')
-      }
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-      if (phaseRef.current !== 'closed' || still || !('startViewTransition' in document)) return open()
-      const root = document.documentElement
-      root.classList.add('ai-wave') // the page bends only for this one, not when the theme changes
-      const bend = document.startViewTransition(() => flushSync(open))
-      bend.ready.catch(() => {}) // skipped (tab hidden, or another one started): the chat is open anyway
-      void bend.finished.finally(() => root.classList.remove('ai-wave'))
+      // pressed right after the page came: wait a little for the light, but never long
+      const wave = still || phaseRef.current !== 'closed' ? null : await Promise.race([loadLight(), new Promise<null>((done) => setTimeout(done, 400, null))])
+      play.current = wave?.capture() ?? null // pictures the page before the chat is on it
+      setScene(play.current !== null)
+      if (ask) setText(ask)
+      setPhase('open')
     }
     window.addEventListener(OPEN_EVENT, show)
     return () => window.removeEventListener(OPEN_EVENT, show)
+  }, [])
+
+  // the scene is fetched and tried out a moment after the page, so the first press does not wait for it
+  useEffect(() => {
+    const later = window.setTimeout(() => void loadLight().then((light) => phaseRef.current === 'closed' && light?.warm()), 1200)
+    return () => window.clearTimeout(later)
   }, [])
 
   useEffect(() => {
@@ -190,7 +195,7 @@ export function Assistant() {
 
   return (
     <div
-      className={`ai-stage ai-${phase} ${mood}`}
+      className={`ai-stage ai-${phase} ${mood} ${scene ? 'ai-lit' : ''}`}
       style={{ '--ai-level': voice.level } as CSSProperties}
       role="dialog"
       aria-modal="true"
@@ -199,11 +204,16 @@ export function Assistant() {
       {/* invisible: tapping anywhere outside the panel closes it */}
       <button className="ai-catch" onClick={close} aria-label={tr('Close Haatmilao AI')} tabIndex={-1} />
 
-      <div className="ai-scene" aria-hidden>
+      <div
+        className="ai-scene"
+        aria-hidden
+        ref={(el) => {
+          if (el) play.current?.(el)
+          play.current = null // once
+        }}
+      >
         <i className="ai-veil" />
         <i className="ai-edge" />
-        <i className="ai-ring" />
-        <i className="ai-disc" />
       </div>
 
       <div className="ai-dock">

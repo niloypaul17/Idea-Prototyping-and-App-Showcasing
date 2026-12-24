@@ -21,7 +21,7 @@ async function start(width, height, theme, path, options = {}) {
   )
   await page.goto(base + path)
   await page.locator(AI).waitFor()
-  await page.waitForTimeout(1500) // the page itself has settled
+  await page.waitForTimeout(3000) // the page has settled and the light is ready
   return { ctx, page, chat: page.getByRole('dialog', { name: 'Haatmilao AI' }) }
 }
 
@@ -49,7 +49,8 @@ try {
     const phone = width < 1024
     await page.locator(AI).click()
     await chat.waitFor()
-    await page.waitForFunction(() => !document.documentElement.classList.contains('ai-wave') && document.getAnimations().every((a) => !['ai-ring', 'ai-disc', 'ai-open', 'ai-deal'].includes(a.animationName) || a.playState !== 'running'))
+    assert.ok(await page.evaluate(() => !!document.querySelector('.ai-lit')), 'the light plays')
+    await page.waitForFunction(() => !document.querySelector('.ai-wave') && document.getAnimations().every((a) => !['ai-open', 'ai-deal'].includes(a.animationName) || a.playState !== 'running'))
     const box = await page.locator('.ai-panel').boundingBox()
     assert.ok(box.width <= 360 && box.height <= 440, `small: ${box.width} x ${box.height}`)
     assert.ok(Math.abs(box.x + box.width / 2 - width / 2) < 1.5 && Math.abs(box.y + box.height + 10 - height) < 1.5, `bottom middle: ${JSON.stringify(box)}`)
@@ -94,7 +95,7 @@ try {
       const { ctx, page, chat } = await start(375, 812, 'light', '/', { still: true })
       await page.locator(AI).click()
       await chat.waitFor()
-      assert.ok(await page.evaluate(() => ['.ai-disc', '.ai-ring', '.ai-pal', '.ai-eyes', '.ai-starter'].every((s) => { const e = document.querySelector(s), c = getComputedStyle(e); return c.display === 'none' || c.animationName === 'none' })))
+      assert.ok(await page.evaluate(() => !document.querySelector('.ai-wave') && ['.ai-pal', '.ai-eyes', '.ai-starter'].every((s) => { const e = document.querySelector(s), c = getComputedStyle(e); return c.display === 'none' || c.animationName === 'none' })))
       ok('with "reduce motion" nothing moves')
       await ctx.close()
     })(),
