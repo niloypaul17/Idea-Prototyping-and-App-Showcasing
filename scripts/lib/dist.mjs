@@ -27,7 +27,7 @@ export async function serveDist(context) {
       status: 200,
       body: readFileSync(file),
       contentType: TYPES[extname(file)] ?? 'application/octet-stream',
-      headers: headersFor('/' + p.replaceAll('\\', '/')),
+      headers: headersFor(new URL(route.request().url()).pathname),
     })
   })
 }

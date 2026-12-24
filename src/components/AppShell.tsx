@@ -58,7 +58,7 @@ export function AppShell() {
         {wide && <SideNav />}
         {!inChat && <TopBar onMenu={() => setMenu(true)} />}
         <main
-          className={`ai-bounce-me mx-auto w-full md:min-w-0 md:flex-1 md:pb-0 ${
+          className={`mx-auto w-full md:min-w-0 md:flex-1 md:pb-0 ${
             inChat ? 'md:mx-0 md:max-w-none' : 'max-w-[480px] pb-[calc(92px+env(safe-area-inset-bottom))] sm:max-w-[640px] md:max-w-none md:overflow-x-clip' // tablets and PCs use the whole width beside the side bar
           }`}
         >
@@ -99,7 +99,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
   const profile = useSession().profile
   const photo = avatarUrl(profile?.avatar)
   return (
-    <header className="ai-bounce-me sticky top-0 z-[900] px-3 pt-[calc(8px+env(safe-area-inset-top))] md:hidden">
+    <header className="sticky top-0 z-[900] px-3 pt-[calc(8px+env(safe-area-inset-top))] md:hidden">
       <div className="glass mx-auto flex h-12 max-w-[456px] items-center gap-1 rounded-[18px] pl-1.5 pr-3">
         <button
           type="button"
@@ -140,7 +140,7 @@ function BottomNav() {
   const item = 'flex h-full w-full items-center justify-center transition-colors'
   return (
     <nav
-      className="app-bottom-nav ai-bounce-me fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-[1000] mx-auto w-[calc(100%-24px)] max-w-[380px] md:hidden"
+      className="app-bottom-nav fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-[1000] mx-auto w-[calc(100%-24px)] max-w-[380px] md:hidden"
       aria-label={t('Main')}
     >
       <ul className="glass grid h-14 grid-cols-6 rounded-[22px]">
@@ -234,7 +234,7 @@ function SideNav() {
     ...(isAppAdmin ? [ADMIN_GROUP] : []),
   ]
   return (
-    <aside className="ai-bounce-me glass sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-24px)] w-[216px] shrink-0 flex-col rounded-[20px] px-2.5 py-4 md:flex lg:w-[236px]">
+    <aside className="glass sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-24px)] w-[216px] shrink-0 flex-col rounded-[20px] px-2.5 py-4 md:flex lg:w-[236px]">
       <div className="flex items-center px-2">
         <LogoAssemble size={26} inline />
         <StreakChip className="ml-auto" />

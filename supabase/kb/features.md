@@ -42,6 +42,9 @@ Jobs (/opportunities; the Jobs button in the bottom bar and sidebar): jobs and i
 ## history: History
 History (/history; Profile -> More -> History, or the laptop sidebar): one timeline of what you asked, helped with, offered, relay legs you carried and applications you sent, with filters.
 
+## download-my-data: Download my data
+In Settings tap "Download my data as a PDF" and confirm that it is you. The PDF has your profile, requests, posts, comments and room chat messages, and it is made on your own phone or computer. Locked event and private chats are not in it.
+
 ## deleting-your-account: Deleting your account
 Deleting your account: Settings -> "Danger zone" at the very bottom -> "Delete my account...", type DELETE. It is permanent. It is refused while a help or relay you are part of is in progress. If the admins deactivate an account, the person sees why and can write to the admins from that screen.
 
@@ -56,6 +59,9 @@ Route Twins (on My way, for a trip saved as every day): switch on "Find Route Tw
 
 ## events: Events (tours, parties, study projects)
 Events (/events; the bottom bar or the laptop sidebar; it was called Tours before): plan something with friends. Tap New and choose what it is: Tour (tickets, hotels, map, day plan), Party (who is coming with how many guests, a food list that works out the amounts for everyone, budget per person), Study project (tasks with a person and a due date, links, many files at once, screen sharing in calls on a computer) or Something else (a place, a day, who is coming). Then share the invite link or 8-letter code; friends join with it (up to 30). Only members see an event. Every event has a locked group chat, calls, polls, a checklist, costs, files and games. Coming events and the lists inside can be dragged into another order (or tap the dots for arrows); something removed can be brought back with Undo for a few seconds.
+
+## event-menu: Pin, mute, share or leave an event
+On the Events page hold an event with your finger, right-click it on a computer, or press its "..." button. The menu can open it, pin it to the top (pinned events stay above the others, only for you), mute its chat, mark it as read, copy or share the invite code, and leave it. The person who planned it can cancel or delete it there.
 
 ## tours: Inside a tour
 A tour asks for a name, a place from the list of Bangladesh places, first and last day, and optionally a meeting point and time. Parts: Chat (a group chat: photos, voice notes and files; @name mentions someone, @everyone tells all, @haatmilaoai asks you inside the group; mentions send a notification), Plan (day by day, with times), Checklist (who brings what), Costs (who paid what, split evenly, "who pays whom"; notes only, no money moves), Map (destination and checkpoints on a Bangladesh map; "We're here" check-in; after the tour a "Where we went" picture to share), Files (every photo, voice note and file sent in the chat), People. The planner is the tour admin: removes people, makes moderators, cancels or deletes the tour and can delete the chat (its files go too). Moderators can remove members, but not cancel.

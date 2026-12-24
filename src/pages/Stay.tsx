@@ -356,7 +356,7 @@ function Picks({ place, list, all, unrated, found, kind, setKind, tab, setTab, o
           </select>
         </label>
         {/* the same animated Haatmilao AI button as on Home; it opens the assistant with a question about these places typed in */}
-        <button type="button" aria-label={tr('Ask Haatmilao AI for help choosing')} onClick={() => openAssistant(askAbout)} className="ai-launch h-11 shrink-0 px-4 text-[15px]">
+        <button type="button" aria-label={tr('Ask Haatmilao AI for help choosing')} onClick={(e) => openAssistant(askAbout, e)} className="ai-launch h-11 shrink-0 px-4 text-[15px]">
           <AiGlyph size={17} /> {tr('AI')}
         </button>
       </div>

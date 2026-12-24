@@ -148,6 +148,13 @@ export const KB_CHUNKS = [
     "hash": "e34cc205d40e0901"
   },
   {
+    "id": "download-my-data",
+    "source": "features.md",
+    "title": "Download my data",
+    "body": "In Settings tap \"Download my data as a PDF\" and confirm that it is you. The PDF has your profile, requests, posts, comments and room chat messages, and it is made on your own phone or computer. Locked event and private chats are not in it.",
+    "hash": "094319ea5bb4bb22"
+  },
+  {
     "id": "deleting-your-account",
     "source": "features.md",
     "title": "Deleting your account",
@@ -181,6 +188,13 @@ export const KB_CHUNKS = [
     "title": "Events (tours, parties, study projects)",
     "body": "Events (/events; the bottom bar or the laptop sidebar; it was called Tours before): plan something with friends. Tap New and choose what it is: Tour (tickets, hotels, map, day plan), Party (who is coming with how many guests, a food list that works out the amounts for everyone, budget per person), Study project (tasks with a person and a due date, links, many files at once, screen sharing in calls on a computer) or Something else (a place, a day, who is coming). Then share the invite link or 8-letter code; friends join with it (up to 30). Only members see an event. Every event has a locked group chat, calls, polls, a checklist, costs, files and games. Coming events and the lists inside can be dragged into another order (or tap the dots for arrows); something removed can be brought back with Undo for a few seconds.",
     "hash": "27a435cf63e0650a"
+  },
+  {
+    "id": "event-menu",
+    "source": "features.md",
+    "title": "Pin, mute, share or leave an event",
+    "body": "On the Events page hold an event with your finger, right-click it on a computer, or press its \"...\" button. The menu can open it, pin it to the top (pinned events stay above the others, only for you), mute its chat, mark it as read, copy or share the invite code, and leave it. The person who planned it can cancel or delete it there.",
+    "hash": "1da5940dd8d76146"
   },
   {
     "id": "tours",
@@ -242,15 +256,22 @@ export const KB_CHUNKS = [
     "id": "games-hub",
     "source": "games-hub.md",
     "title": "Community games",
-    "body": "The Games page (/games) is a store of games made by people in Haatmilao, like itch.io. Each game has its own page with a cover, screenshots, a description, the platforms it runs on (browser, Windows, macOS, Linux, Android, iPhone or iPad) and the maker's own page colours. Play browser games right on the page, or download the others. The small link \"Haatmilao daily games\" opens the daily puzzles, streak and badges (/games/daily).",
-    "hash": "c28acc273bfead0c"
+    "body": "The Games page (/games) is a store of games made by people in Haatmilao, like itch.io. Each game has its own page with a cover, screenshots, a description, the platforms it runs on (browser, Windows, macOS, Linux, Android, iPhone or iPad) and the maker's own page colours. Play browser games right on the page, or download the others. The tab \"Daily games\" (/games/daily) has the daily puzzles, streak and badges. On a computer a third tab, \"My games\" (/games/mine), lists the games you uploaded.",
+    "hash": "a5b047f71df7d7d7"
   },
   {
     "id": "games-upload",
     "source": "games-hub.md",
     "title": "Upload your own game",
-    "body": "Tap \"Upload your game\" on the Games page. Anyone signed in can upload. Add a title, description, platforms, cover and screenshots, and your game: one .html file for the browser, a .zip or .apk up to 45 MB, or a link to itch.io, GitHub, Google Drive, an app store, Dropbox, MediaFire or Game Jolt. You can upload 3 games a day and keep 5 games. Every game and every edit is checked by a main admin before anyone else sees it.",
-    "hash": "d9ccbe651bb883a7"
+    "body": "Tap \"Add\" on the Games page. Anyone signed in can upload games they made or have permission to share. Add a title, description, platforms, cover and screenshots, and your game: one .html file for the browser (pictures and sounds inside it), a .zip or .apk up to 45 MB, or up to 4 links to your game's page on itch.io, Steam, Epic Games, GOG, Google Play, App Store, Microsoft Store, GitHub, GitLab, Game Jolt, Newgrounds, Google Drive, Dropbox or MediaFire. You can upload 3 games a day and keep 5 games. A main admin checks every game before anyone else sees it.",
+    "hash": "c0c248d10757031d"
+  },
+  {
+    "id": "games-mine",
+    "source": "games-hub.md",
+    "title": "New version or new look for my game",
+    "body": "On a computer open Games, then My games: you see the status, version, players, rating, virus scan and, if a game was not accepted, why. \"New version\" sends a new file with a note about what is new; \"Edit details\" changes the texts and pictures; \"Change look\" changes colours, layout, letters and buttons. While an admin checks a new version, people keep seeing and playing the old one. A new look is online at once. On a phone open the game's page and tap Edit.",
+    "hash": "91dacd1b33171557"
   },
   {
     "id": "games-safety",
@@ -342,6 +363,34 @@ export const KB_CHUNKS = [
     "title": "Report or block someone",
     "body": "Open the three-dot menu or the Report button on a post, chat or person to send a report to the community admins and the main admins. Blocking someone hides you from each other. Admins can hide content and deactivate accounts; people can write to the admins from the deactivated screen.",
     "hash": "ac14d258aa9f08ed"
+  },
+  {
+    "id": "fake-jobs",
+    "source": "safety.md",
+    "title": "Spot a fake job",
+    "body": "Jobs in Haatmilao are free to apply for. Be careful when a post asks for money first (a fee for training, a uniform or a \"guarantee\"), promises a lot for easy work, has no real address or company, or wants your NID, bank or bKash PIN. Never pay to get a job and never share a PIN or a code. Meet in an office or another public place, tell someone where you are going, and report the post in the app.",
+    "hash": "23c427bff4dfb567"
+  },
+  {
+    "id": "check-a-room",
+    "source": "safety.md",
+    "title": "Before you rent a room from To-let",
+    "body": "See the room yourself in daylight and bring someone with you. Ask what the rent includes (gas, water, electricity, service charge), how much the advance is and how you get it back, the rules, and who else lives there. Do not pay an advance before you have seen the room and met the owner, and ask for a written receipt. Report a To-let post that looks fake.",
+    "hash": "633c76bae2478993"
+  },
+  {
+    "id": "read-messages",
+    "source": "safety.md",
+    "title": "Who can read my messages",
+    "body": "Private chats and event chats are locked on your phone (end-to-end encrypted). Only the two people, or the members of the event, can open them; the Haatmilao team cannot. Haatmilao AI gets an event chat message only when someone writes @haatmilaoai in it, and its answers are not locked. A chat about a room to let is private between the two of you, but it is not locked in this way.",
+    "hash": "a1a7193d112f29a2"
+  },
+  {
+    "id": "mute-chat",
+    "source": "safety.md",
+    "title": "Mute a chat",
+    "body": "In Messages, swipe the chat to the left or tap its three dots and choose Mute. For an event you can also hold it on the Events page and choose Mute. You stay in the chat and can turn the sound on again the same way.",
+    "hash": "46556aeb319b3d92"
   },
   {
     "id": "emergency",

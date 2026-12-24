@@ -1,13 +1,9 @@
 // Haatmilao AI: the in-app assistant.
 //
-// Opening it sends a wave across the screen: rings of light spread out from the lower middle and fade
-// (the app gives a little bounce; the first two rings bend the app behind them like real ripples)
-// while the floating glass panel rises
-// about one fifth of the screen tall: its edge is a turning green glass gradient with a soft glow,
-// and sound-waves ride along the top. The rest of the app stays visible; tap outside to close.
-// The mic (useVoice) understands Bangla, English and Banglish mixed, on every phone; the waves move
-// with your voice. Replies type themselves out (typedLength in src/lib/voice.ts).
-// All motion is CSS + SVG (assistant.css), no libraries.
+// Pressing a button for it sends a thin coloured line round the edge of the screen, both ways from that button
+// (lib/edge.ts), which settles to a quiet glow and gets brighter with your voice. The chat comes up from the
+// bottom on phones and stands on the right on computers, so the page stays readable; press outside to close.
+// The mic (useVoice) understands Bangla, English and Banglish mixed. Replies type themselves out (lib/voice.ts).
 //
 // Answers come from the ai-assistant Edge Function (5 safety layers, see
 // supabase/functions/_shared/assistant-guard.ts). It acts for you: "open games" opens Games at
@@ -15,14 +11,15 @@
 // Under each answer, up to 3 suggestion chips ("Make it shorter", "Write it in Bangla").
 // The speaker reads an answer aloud with the phone's own voice, in Bangla or English.
 // The chat is kept for this browser tab only (sessionStorage).
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type SyntheticEvent } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { ArrowRight, ArrowUp, Check, LoaderCircle, Mic, PenLine, Send, Square, Volume2, X } from 'lucide-react'
 import { AiGlyph } from './NowGlyphs'
 import { askAssistant, pageName, postToTour, speak, type ChatTurn } from '../lib/assistant'
 import { canRecord, useVoice } from '../hooks/useVoice'
 import { typedLength } from '../lib/voice'
-import { RINGS, WAVE_MS, ringAt, waveCenter } from '../lib/wave'
+import { EDGE_MS, edgeRun, type Bar } from '../lib/edge'
+import { startersFor } from '../lib/starters'
 import './assistant.css'
 import { errorText } from '../lib/supabase'
 import { t as tr } from '../lib/i18n'
@@ -30,22 +27,17 @@ import { t as tr } from '../lib/i18n'
 const STORE = 'hm-assistant-chat'
 const OPEN_EVENT = 'hm-open-assistant'
 const MAX = 400
-const BURST_MS = WAVE_MS // the rings (src/lib/wave.ts)
-// the panel rises while the rings are still spreading (owner, 4 Dec): it starts 0.2 s in (assistant.css
-// .ai-dock) and the text box takes focus once it is up
-const PANEL_MS = 360
-const SUGGESTIONS = [
-  'How do Shabash points work?',
-  'Help me ask for something',
-  'Open games',
-  'Message my tour group',
-  'What is a Relay Chain?',
-]
-
 // Any button can open Haatmilao AI
-// Pass a sentence to open it with that question typed in (not sent: the person taps send). As an onClick it gets the click event, which is ignored.
-export const openAssistant = (prompt?: unknown) =>
-  window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: typeof prompt === 'string' ? prompt : '' }))
+// Pass a sentence to open it with that question typed in (not sent: the person taps send), and the click event, so
+// the light starts at the pressed button. As an onClick it gets only the event.
+export function openAssistant(prompt?: string | SyntheticEvent, press?: SyntheticEvent) {
+  const e = typeof prompt === 'object' ? prompt : press
+  const r = e?.currentTarget.getBoundingClientRect()
+  window.dispatchEvent(new CustomEvent<Opened>(OPEN_EVENT, {
+    detail: { ask: typeof prompt === 'string' ? prompt : '', x: r ? r.x + r.width / 2 : innerWidth / 2, y: r ? r.y + r.height / 2 : innerHeight },
+  }))
+}
+type Opened = { ask: string; x: number; y: number }
 
 // Laptop sidebar (bottom) and phone top bar launchers
 export function AiLauncher({ compact = false }: { compact?: boolean }) {
@@ -61,25 +53,12 @@ export function AiLauncher({ compact = false }: { compact?: boolean }) {
   )
 }
 
-// One glowing sine wave, drawn twice as wide as the screen so it can slide sideways forever.
-function wavePath(wavelength: number, amp: number, mid = 80) {
-  let d = `M 0 ${mid}`
-  for (let x = 0; x <= 2400; x += 12) {
-    d += ` L ${x} ${(mid + amp * Math.sin((2 * Math.PI * x) / wavelength)).toFixed(1)}`
-  }
-  return d
-}
-const WAVES = [
-  { d: wavePath(400, 14, 30), cls: 'ai-wave-1' },
-  { d: wavePath(600, 20, 30), cls: 'ai-wave-2' },
-  { d: wavePath(300, 9, 30), cls: 'ai-wave-3' },
-]
-
-type Phase = 'closed' | 'opening' | 'open' | 'closing'
+type Phase = 'closed' | 'open' | 'closing'
 
 export function Assistant() {
   const [phase, setPhase] = useState<Phase>('closed')
-  const [burst, setBurst] = useState(false) // the opening wave, on until the rings fade
+  const [bars, setBars] = useState<Bar[]>([]) // the light round the screen
+  const [running, setRunning] = useState(false) // until its two ends meet
   const [turns, setTurns] = useState<ChatTurn[]>(() => {
     try {
       return JSON.parse(sessionStorage.getItem(STORE) ?? '[]')
@@ -93,6 +72,9 @@ export function Assistant() {
   const [typing, setTyping] = useState<number | null>(null) // the reply now being typed out
   const threadRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const cameFrom = useRef<HTMLElement | null>(null)
+  const starters = startersFor(useLocation().pathname)
   const navigate = useNavigate()
   const turnsRef = useRef(turns)
   turnsRef.current = turns
@@ -106,19 +88,22 @@ export function Assistant() {
   })
 
   useEffect(() => {
+    let timer = 0
     const show = (e: Event) => {
-      const asked = (e as CustomEvent<string>).detail
-      if (asked) setText(asked)
-      setPhase('opening')
-      setBurst(true)
-      // the app (page, bars) gives a small bounce as the first ring goes out; see .ai-bounce in assistant.css
-      document.documentElement.classList.add('ai-bounce')
-      window.setTimeout(() => document.documentElement.classList.remove('ai-bounce'), 500)
-      window.setTimeout(() => setPhase((p) => (p === 'opening' ? 'open' : p)), PANEL_MS)
-      window.setTimeout(() => setBurst(false), BURST_MS)
+      const { ask, x, y } = (e as CustomEvent<Opened>).detail
+      if (ask) setText(ask)
+      cameFrom.current = document.activeElement as HTMLElement | null
+      setBars(edgeRun(x, y, window.innerWidth, window.innerHeight))
+      setRunning(true)
+      setPhase('open')
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => setRunning(false), EDGE_MS)
     }
     window.addEventListener(OPEN_EVENT, show)
-    return () => window.removeEventListener(OPEN_EVENT, show)
+    return () => {
+      window.removeEventListener(OPEN_EVENT, show)
+      window.clearTimeout(timer)
+    }
   }, [])
 
   useEffect(() => {
@@ -129,11 +114,11 @@ export function Assistant() {
     if (!el) return
     const last = el.querySelector<HTMLElement>('[data-turn]:last-of-type')
     el.scrollTop = !busy && last ? last.offsetTop - 8 : el.scrollHeight
-  }, [turns, busy])
+  }, [turns, busy, phase])
 
-  // Esc closes; focus the box once the burst is over
+  // Esc closes. With a mouse the text box is ready to type in; on a phone that would open the keyboard over the answers
   useEffect(() => {
-    if (phase === 'open') inputRef.current?.focus()
+    if (phase === 'open') (matchMedia('(hover: hover)').matches ? inputRef : panelRef).current?.focus()
     if (phase === 'closed') return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
     window.addEventListener('keydown', onKey)
@@ -145,6 +130,7 @@ export function Assistant() {
     setTyping(null)
     setPhase('closing')
     window.setTimeout(() => setPhase('closed'), 170)
+    cameFrom.current?.focus({ preventScroll: true })
   }
 
   async function send(message: string) {
@@ -202,7 +188,7 @@ export function Assistant() {
 
   return (
     <div
-      className={`ai-stage ai-${phase} ${burst ? 'ai-bursting' : ''} ${mood}`}
+      className={`ai-stage ai-${phase} ${running ? 'is-running' : ''} ${mood}`}
       style={{ '--ai-level': voice.level } as CSSProperties}
       role="dialog"
       aria-modal="true"
@@ -211,65 +197,62 @@ export function Assistant() {
       {/* invisible: tapping anywhere outside the panel closes it */}
       <button className="ai-catch" onClick={close} aria-label={tr('Close Haatmilao AI')} tabIndex={-1} />
 
-      {/* the opening wave (rings spreading across the screen); the panel comes up while it runs */}
-      {burst && (
-        <div className="ai-burst" aria-hidden>
-          <WaveCanvas />
+      <div className="ai-edge" aria-hidden>
+        <div className="ai-edge-glow" />
+        <div className="ai-edge-lines">
+          {bars.map((b, i) => {
+            const flat = b.side === 'top' || b.side === 'bottom'
+            const style: CSSProperties = {
+              [flat ? 'left' : 'top']: `${b.from * 100}%`,
+              [flat ? 'width' : 'height']: `${b.size * 100}%`,
+              background: `linear-gradient(${flat ? '90deg' : '180deg'}, ${b.colors.join(', ')})`,
+              transformOrigin: b.back ? '100% 100%' : '0 0',
+              animationDelay: `${b.delay * EDGE_MS}ms`,
+              animationDuration: `${b.time * EDGE_MS}ms`,
+            }
+            return <i key={i} className={`ai-edge-${b.side}`} style={style} />
+          })}
         </div>
-      )}
+      </div>
 
-      {/* the floating glass panel, about 1/5 of the screen */}
       <div className="ai-dock">
-        <div className="ai-glow" aria-hidden />
-        {/* sound-waves riding on the top edge */}
-        <svg className="ai-waves" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden>
-          <defs>
-            <linearGradient id="ai-wave-grad" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0" style={{ stopColor: 'var(--brand-hi)' }} stopOpacity="0" />
-              <stop offset="0.25" style={{ stopColor: 'var(--color-brand)' }} />
-              <stop offset="0.5" stopColor="#d9fbe9" />
-              <stop offset="0.75" stopColor="#0f8a5f" />
-              <stop offset="1" style={{ stopColor: 'var(--brand-hi)' }} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          {WAVES.map((w) => (
-            <g key={w.cls} className={`ai-wave ${w.cls}`}>
-              <path d={w.d} />
-            </g>
-          ))}
-        </svg>
-
-        <div className="ai-panel">
+        <div ref={panelRef} tabIndex={-1} className="ai-panel glass-strong">
+          <header className="ai-head">
+            <AiGlyph size={20} />
+            <h2 className="min-w-0 flex-1 truncate text-[17px] font-semibold text-ink-950">{tr('Haatmilao AI')}</h2>
+            {turns.length > 0 && (
+              <button type="button" onClick={() => setTurns([])} className="h-11 px-2 text-sm text-ink-700 underline-offset-2 hover:underline">
+                {tr('Clear chat')}
+              </button>
+            )}
+            <button type="button" onClick={close} className="ai-icon-btn" aria-label={tr('Close')}>
+              <X size={20} strokeWidth={1.9} />
+            </button>
+          </header>
           {/* conversation */}
           <div ref={threadRef} className="ai-thread" aria-live="polite">
             {turns.length === 0 ? (
-              <div className="space-y-2">
-                <p className="ai-hello">
-                  <span className="ai-name">{tr('Haatmilao AI')}</span> {tr('Ask about help, Shabash points, your streak or Relay Chain.')}
-                  <span className="hidden sm:inline">
-                    {' '}
-                    {tr('Type, or tap the mic and talk in Bangla, English or Banglish.')}
-                  </span>
-                </p>
-                <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3">
-                  {SUGGESTIONS.map((s) => (
-                    <button key={s} onClick={() => void send(s)} className="ai-chip shrink-0">
-                      {s}
+              <div className="space-y-4">
+                <p className="text-[15px] leading-6 text-ink-700">{tr('Ask about anything in Haatmilao. Type, or tap the mic and talk in Bangla, English or Banglish.')}</p>
+                <div className="flex flex-col items-start gap-2">
+                  {starters.map((s) => (
+                    <button key={s} onClick={() => void send(tr(s))} className="ai-chip text-left">
+                      {tr(s)}
                     </button>
                   ))}
                 </div>
               </div>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-4">
                 {turns.map((t, i) =>
                   t.role === 'user' ? (
                     <p key={i} data-turn className="ai-bubble ai-bubble-me">
                       {t.text}
                     </p>
                   ) : (
-                    <div key={i} data-turn className="max-w-[94%]">
-                      <div className="flex items-end gap-1">
-                        <p className="ai-bubble ai-bubble-ai">
+                    <div key={i} data-turn>
+                      <div className="flex items-start gap-1">
+                        <p className="ai-answer">
                           {i === typing ? (
                             <TypedText text={t.text} onDone={() => setTyping(null)} />
                           ) : (
@@ -280,7 +263,7 @@ export function Assistant() {
                           <button
                             type="button"
                             onClick={() => speak(t.text)}
-                            className="ai-speak"
+                            className="ai-speak -mt-2.5"
                             aria-label={tr('Read aloud')}
                             title={tr('Read aloud')}
                           >
@@ -300,7 +283,7 @@ export function Assistant() {
                             </button>
                           )}
                       {i !== typing && t.action?.type === 'draft_request' && (
-                        <div className="ai-bubble ai-bubble-ai mt-1.5">
+                        <div className="ai-card mt-2">
                           <p className="text-xs font-medium text-ink-500">{tr('Draft request')}</p>
                           <p className="mt-0.5">{t.action.text}</p>
                           <button
@@ -316,7 +299,7 @@ export function Assistant() {
                         </div>
                       )}
                       {i !== typing && t.action?.type === 'post_tour' && (
-                        <div className="ai-bubble ai-bubble-ai mt-1.5">
+                        <div className="ai-card mt-2">
                           <p className="text-xs font-medium text-ink-500">{tr('For your tour group')}</p>
                           <p className="mt-0.5 whitespace-pre-line">{t.action.text}</p>
                           {t.posted ? (
@@ -339,9 +322,9 @@ export function Assistant() {
                         </div>
                       )}
                       {i === turns.length - 1 && i !== typing && (t.suggestions?.length ?? 0) > 0 && (
-                        <div className="no-scrollbar -mx-1 mt-1.5 flex gap-1.5 overflow-x-auto px-1">
+                        <div className="mt-3 flex flex-wrap gap-2">
                           {t.suggestions!.map((s) => (
-                            <button key={s} onClick={() => void send(s)} className="ai-chip shrink-0">
+                            <button key={s} onClick={() => void send(s)} className="ai-chip text-left">
                               {s}
                             </button>
                           ))}
@@ -352,7 +335,7 @@ export function Assistant() {
                 )}
                 {busy && (
                   <p
-                    className="ai-bubble ai-bubble-ai flex w-fit gap-1.5 py-2.5"
+                    className="flex w-fit gap-1.5 py-2.5"
                     aria-label={tr('Thinking')}
                   >
                     {[0, 1, 2].map((d) => (
@@ -366,7 +349,7 @@ export function Assistant() {
                 )}
               </div>
             )}
-            {error && <p className="ai-bubble ai-bubble-ai mt-2 text-urgent">{error}</p>}
+            {error && <p role="alert" className="mt-3 text-[15px] leading-6 text-urgent">{tr(error)}</p>}
           </div>
 
           {/* input row */}
@@ -377,9 +360,6 @@ export function Assistant() {
               void send(text)
             }}
           >
-            <span className="ai-orb" aria-hidden>
-              <AiGlyph size={16} />
-            </span>
             <input
               ref={inputRef}
               value={text}
@@ -407,7 +387,7 @@ export function Assistant() {
                 className={`ai-icon-btn ${listening ? 'ai-mic-on' : ''}`}
                 style={
                   listening
-                    ? { boxShadow: `0 0 0 ${3 + voice.level * 12}px rgb(43 176 119 / 0.28)` }
+                    ? { boxShadow: `0 0 0 ${3 + voice.level * 12}px color-mix(in srgb, var(--color-accent) 28%, transparent)` }
                     : undefined
                 }
                 aria-label={
@@ -432,20 +412,9 @@ export function Assistant() {
             >
               <ArrowUp size={18} strokeWidth={2.2} />
             </button>
-            <button type="button" onClick={close} className="ai-icon-btn" aria-label={tr('Close')}>
-              <X size={18} strokeWidth={1.9} />
-            </button>
           </form>
           <p className="ai-note">
             {tr('Only about Haatmilao · can make mistakes')}
-            {turns.length > 0 && (
-              <>
-                {' · '}
-                <button onClick={() => setTurns([])} className="underline-offset-2 hover:underline">
-                  {tr('Clear chat')}
-                </button>
-              </>
-            )}
           </p>
         </div>
       </div>
@@ -478,47 +447,4 @@ function TypedText({ text, onDone }: { text: string; onDone: () => void }) {
       </span>
     </>
   )
-}
-
-// The opening wave on one screen-sized canvas: each frame draws the thin rings from src/lib/wave.ts
-// (a faint green glow under a 2 px white line), from the bottom centre. Cheap enough for phones.
-function WaveCanvas() {
-  const ref = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
-    const canvas = ref.current
-    const ctx = canvas?.getContext('2d')
-    if (!canvas || !ctx) return
-    const dpr = Math.min(2, window.devicePixelRatio || 1) // 2x is sharp enough and half the work of 3x
-    const w = window.innerWidth
-    const h = window.innerHeight
-    canvas.width = Math.round(w * dpr)
-    canvas.height = Math.round(h * dpr)
-    ctx.scale(dpr, dpr)
-    const { x, y } = waveCenter(w, h)
-    const t0 = performance.now()
-    let frame = 0
-    const draw = (now: number) => {
-      const t = now - t0
-      ctx.clearRect(0, 0, w, h)
-      for (let i = 0; i < RINGS; i++) {
-        const r = ringAt(t, i, w, h)
-        if (!r) continue
-        ctx.beginPath()
-        ctx.ellipse(x, y, r.rx, r.ry, 0, 0, Math.PI * 2)
-        ctx.lineWidth = r.width * 6 // faint green glow
-        ctx.strokeStyle = `rgb(43 176 119 / ${0.12 * r.alpha})`
-        ctx.stroke()
-        ctx.lineWidth = r.width * 2.5
-        ctx.strokeStyle = `rgb(95 211 156 / ${0.3 * r.alpha})`
-        ctx.stroke()
-        ctx.lineWidth = r.width // the bright line
-        ctx.strokeStyle = `rgb(255 255 255 / ${0.92 * r.alpha})`
-        ctx.stroke()
-      }
-      if (t < WAVE_MS) frame = requestAnimationFrame(draw)
-    }
-    frame = requestAnimationFrame(draw)
-    return () => cancelAnimationFrame(frame)
-  }, [])
-  return <canvas ref={ref} className="ai-wave-canvas" />
 }

@@ -30,6 +30,18 @@ Shabash points are earned by helping, and nothing is ever spent or held, so aski
 ## report-block: Report or block someone
 Open the three-dot menu or the Report button on a post, chat or person to send a report to the community admins and the main admins. Blocking someone hides you from each other. Admins can hide content and deactivate accounts; people can write to the admins from the deactivated screen.
 
+## fake-jobs: Spot a fake job
+Jobs in Haatmilao are free to apply for. Be careful when a post asks for money first (a fee for training, a uniform or a "guarantee"), promises a lot for easy work, has no real address or company, or wants your NID, bank or bKash PIN. Never pay to get a job and never share a PIN or a code. Meet in an office or another public place, tell someone where you are going, and report the post in the app.
+
+## check-a-room: Before you rent a room from To-let
+See the room yourself in daylight and bring someone with you. Ask what the rent includes (gas, water, electricity, service charge), how much the advance is and how you get it back, the rules, and who else lives there. Do not pay an advance before you have seen the room and met the owner, and ask for a written receipt. Report a To-let post that looks fake.
+
+## read-messages: Who can read my messages
+Private chats and event chats are locked on your phone (end-to-end encrypted). Only the two people, or the members of the event, can open them; the Haatmilao team cannot. Haatmilao AI gets an event chat message only when someone writes @haatmilaoai in it, and its answers are not locked. A chat about a room to let is private between the two of you, but it is not locked in this way.
+
+## mute-chat: Mute a chat
+In Messages, swipe the chat to the left or tap its three dots and choose Mute. For an event you can also hold it on the Events page and choose Mute. You stay in the chat and can turn the sound on again the same way.
+
 ## emergency: Emergencies
 In an emergency call 999 first. Haatmilao is not an emergency service. For blood requests confirm with the hospital before going.
 
