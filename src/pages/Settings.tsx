@@ -177,12 +177,12 @@ function YourData() {
   return (
     <>
       <Card className="space-y-2 p-4">
-        <h3 className="text-[15px] font-semibold text-ink-950">{t('A copy of your data')}</h3>
+        <h2 className="text-[15px] font-semibold text-ink-950">{t('A copy of your data')}</h2>
         <DownloadMyData />
       </Card>
       {/* behind its own confirm step, so nobody deletes by mistake */}
       <section className="space-y-2 rounded-[18px] border border-urgent/25 p-4">
-        <h3 className="flex items-center gap-2 text-[15px] font-semibold text-urgent"><TriangleAlert size={16} strokeWidth={2} aria-hidden /> {t('Danger zone')}</h3>
+        <h2 className="flex items-center gap-2 text-[15px] font-semibold text-urgent"><TriangleAlert size={16} strokeWidth={2} aria-hidden /> {t('Danger zone')}</h2>
         <p className="text-sm leading-5 text-ink-700">{t('Deleting your account removes everything and can\'t be undone. You can download a copy of your data first.')}</p>
         <DeleteAccount />
       </section>
