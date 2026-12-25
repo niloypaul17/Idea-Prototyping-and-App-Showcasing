@@ -1,14 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import {
-  BriefcaseBusiness,
   ChevronRight,
-  Gamepad2,
   History,
-  CalendarHeart,
   Settings as SettingsIcon,
   Share2,
-  Timer,
   Wallet,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -19,13 +15,9 @@ import { ProfileBody } from '../components/ProfileBody'
 import type { Post } from '../types'
 import { locale, t } from '../lib/i18n'
 
-// The rest of the app, for phones (the laptop sidebar lists these too)
+// What else is mine; the parts of the app are on Home and in the side bar
 const MORE = [
-  { to: '/games/daily', label: 'Daily games, points and badges', icon: Gamepad2 },
   { to: '/wallet', label: 'Shabash points and streak', icon: Wallet },
-  { to: '/events', label: 'Events', icon: CalendarHeart },
-  { to: '/spare', label: 'Spare minutes', icon: Timer },
-  { to: '/opportunities', label: 'Jobs', icon: BriefcaseBusiness },
   { to: '/history', label: 'History', icon: History },
   { to: '/settings', label: 'Settings', icon: SettingsIcon },
 ]

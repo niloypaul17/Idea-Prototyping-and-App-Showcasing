@@ -64,7 +64,7 @@ const b64 = (buf: Uint8Array) => {
 }
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void } // lets work go on after the answer is sent
-type Item = { path: string; kind: string; hd?: string }
+type Item = { path: string; kind: string; hd?: string; low?: string } // low: the small picture the feed shows first
 const MIME: Record<string, string> = { jpg: 'image/jpeg', heic: 'image/heic', mp4: 'video/mp4', mov: 'video/quicktime' }
 type Verdict = { ok: boolean; category: string }
 type Media = { mime: string; data?: string; uri?: string } // data: sent along; uri: a file already with Gemini
@@ -230,7 +230,8 @@ Deno.serve(async (req) => {
   try {
     const media = (post.media ?? []) as Item[]
     const [files, { data: rows, error: rowErr }] = await Promise.all([
-      Promise.all(media.map(async (m): Promise<Media> => {
+      // the small pictures too: they are files of their own, so a good photo could come with a bad one
+      Promise.all(media.flatMap((m) => [{ path: m.path, kind: m.kind }, ...(m.low ? [{ path: m.low, kind: 'photo' }] : [])]).map(async (m): Promise<Media> => {
         const { data: blob, error } = await admin.storage.from('feed-media').download(m.path)
         if (error || !blob) throw new Error('file missing')
         if (blob.size > MAX_INLINE) throw new Error('media too big')

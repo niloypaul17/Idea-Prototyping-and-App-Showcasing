@@ -24,7 +24,7 @@ await page.evaluate(() => {
   const id = k && JSON.parse(localStorage.getItem(k) ?? '{}')?.user?.id
   if (id) localStorage.setItem(`hm-permissions-asked:${id}`, '1')
 })
-const routes = ['/', '/nearby', '/new', '/games', '/games/mine', '/games/new', '/events', '/events/new', '/opportunities', '/to-let', '/messages', '/people', '/me', '/wallet', '/route', '/settings', '/stay', '/about', '/privacy', '/terms', '/cookies', '/contact', '/no-such-page']
+const routes = ['/', '/nearby', '/new', '/games', '/games/mine', '/games/new', '/events', '/events/new', '/opportunities', '/to-let', '/messages', '/people', '/me', '/wallet', '/route', '/settings', '/settings/profile', '/settings/personal', '/settings/sign-in', '/settings/cv', '/settings/notifications', '/settings/look', '/settings/permissions', '/settings/privacy', '/settings/blocked', '/settings/messages', '/settings/data', '/stay', '/about', '/privacy', '/terms', '/cookies', '/contact', '/no-such-page']
 const seen = new Map()
 for (const theme of ['light', 'dark']) {
   await page.evaluate((t) => localStorage.setItem('hm-theme', t), theme)

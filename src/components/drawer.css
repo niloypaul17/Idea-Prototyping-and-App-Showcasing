@@ -61,16 +61,3 @@ html:not([data-theme='dark']) .drawer {
 html:is(.theme-ink, .theme-fade) .drawer {
   background: color-mix(in srgb, var(--color-surface) 95%, transparent) !important;
 }
-
-/* the phone's "More" pop-up grows out of its button, with a small overshoot */
-.more-pop {
-  transform-origin: bottom right;
-  animation: more-pop 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
-}
-@keyframes more-pop {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.7);
-  }
-}
-

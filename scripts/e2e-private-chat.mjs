@@ -195,7 +195,7 @@ try {
   ok(!(await tanvir.client.storage.from('tour-files').list(id)).data?.length, "a third person can't list the files")
 
   // recovery code. Mitu's phone is closed first: it would hand the keys to Rafi's new phone by itself
-  await pr.goto(`${base}/settings`)
+  await pr.goto(`${base}/settings/messages`)
   const make = pr.getByRole('button', { name: /^Make (my|a new) code$/ })
   await make.click({ timeout: 20000 })
   await make.click({ timeout: 2000 }).catch(() => {}) // an older code: asked once more

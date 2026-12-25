@@ -3,15 +3,13 @@ import { createPortal } from 'react-dom'
 import { NavLink, useLocation } from 'react-router'
 import { Monitor, Moon, Sun, X } from 'lucide-react'
 import { LogoAssemble } from './LogoAssemble'
-import { CommunitySwitcher } from './CommunitySwitcher'
 import { CreateMenu } from './CreateMenu'
 import { LangSwitch } from './LangSwitch'
 import { StreakChip } from './StreakCard'
-import { ADMIN_GROUP, MORE_GROUPS } from './navItems'
+import { NavIcon } from './AppShell'
+import { ADMIN_ROW, DRAWER_ROWS, SHORTCUTS } from './navItems'
 import { useSession } from '../hooks/useSession'
 import { useTheme, type ThemePref } from '../lib/theme'
-import { avatarUrl } from '../lib/avatars'
-import { initials } from '../lib/format'
 import './drawer.css'
 import { t } from '../lib/i18n'
 
@@ -22,11 +20,11 @@ const THEMES: { value: ThemePref; label: string; icon: typeof Sun }[] = [
   { value: 'system', label: 'Auto', icon: Monitor },
 ]
 
-// Phone side bar: slides in from the left. Opened by the profile photo in the top bar or "More" in the
-// bottom bar. Closes with ✕, Escape, a tap outside, a swipe left, or by choosing a screen.
+// Phone side bar: slides in from the left, opened by the three bars in the top bar. It has only what is NOT on Home and not
+// in the two bars (owner, 25 Dec). Closes with ✕, Escape, a tap outside, a swipe left, or by choosing a screen.
 export function SideDrawer({ onClose }: { onClose: () => void }) {
   const [closing, setClosing] = useState(false)
-  const { profile, isAppAdmin } = useSession()
+  const { isAppAdmin } = useSession()
   const { pref, setPref } = useTheme()
   const where = useLocation().pathname
   const first = useRef(where)
@@ -61,10 +59,6 @@ export function SideDrawer({ onClose }: { onClose: () => void }) {
     if (e.pointerId === swipe.current.id && swipe.current.x - e.clientX > 60) close()
   }
 
-  const name = profile?.full_name ?? ''
-  const photo = avatarUrl(profile?.avatar)
-  const groups = isAppAdmin ? [...MORE_GROUPS, ADMIN_GROUP] : MORE_GROUPS
-
   return createPortal(
     <div className={closing ? 'drawer-closing' : ''}>
       <div className="drawer-scrim" onClick={close} aria-hidden />
@@ -89,52 +83,38 @@ export function SideDrawer({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        <NavLink to="/me" className="mt-4 flex items-center gap-3 rounded-[14px] p-2 hover:bg-surface/50">
-          {photo ? (
-            <img src={photo} alt="" className="size-12 rounded-full object-cover" />
-          ) : (
-            <span className="flex size-12 items-center justify-center rounded-full bg-accent-tint text-base font-semibold text-accent-strong">
-              {initials(name) || '?'}
-            </span>
-          )}
-          <span className="min-w-0">
-            <span className="block truncate text-[15px] font-semibold text-ink-950">{name || t('Your profile')}</span>
-            <span className="block text-[13px] text-ink-500">{t('View profile')}</span>
-          </span>
-        </NavLink>
-
-        <div className="mt-2">
-          <p className="px-2.5 text-[13px] font-semibold text-ink-500">{t('Community')}</p>
-          <CommunitySwitcher />
-        </div>
-
-        <div className="mt-2">
+        <div className="mt-3">
           <CreateMenu />
         </div>
 
-        <nav className="mt-1 flex-1" aria-label={t('More')}>
-          {groups.map((g) => (
-            <div key={g.title} className="mt-3">
-              <p className="mb-1 px-2.5 text-[13px] font-semibold text-ink-500">{t(g.title ?? '')}</p>
-              <ul className="space-y-0.5">
-                {g.rows.map(({ to, label, icon: Icon }) => (
-                  <li key={to}>
-                    <NavLink
-                      to={to}
-                      className={({ isActive }) =>
-                        `flex h-11 items-center gap-3 rounded-[12px] px-2.5 text-[15px] font-medium transition-colors ${
-                          isActive ? 'bg-surface/80 text-ink-950' : 'text-ink-700 hover:bg-surface/50'
-                        }`
-                      }
-                    >
-                      <Icon size={19} strokeWidth={1.6} className="shrink-0" />
-                      {t(label)}
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <nav className="mt-3 flex-1" aria-label={t('Menu')}>
+          <ul className="grid grid-cols-2 gap-1.5">
+            {SHORTCUTS.map(({ to, label, icon, sec }) => (
+              <li key={to}>
+                <NavLink to={to} className="glass-lite flex h-full min-h-[70px] flex-col justify-between gap-1.5 rounded-[14px] p-2.5 text-[14px] font-medium leading-[18px] text-ink-950">
+                  <NavIcon icon={icon} sec={sec} />
+                  {t(label)}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+          <ul className="mt-2.5 space-y-0.5">
+            {[...DRAWER_ROWS, ...(isAppAdmin ? [ADMIN_ROW] : [])].map(({ to, label, icon: Icon }) => (
+              <li key={to}>
+                <NavLink
+                  to={to}
+                  className={({ isActive }) =>
+                    `flex h-11 items-center gap-3 rounded-[12px] px-2.5 text-[15px] font-medium transition-colors ${
+                      isActive ? 'bg-surface/80 text-ink-950' : 'text-ink-900 hover:bg-surface/50'
+                    }`
+                  }
+                >
+                  <Icon size={19} strokeWidth={1.6} className="shrink-0" />
+                  {t(label)}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
         </nav>
 
         <div className="mt-4 flex items-center justify-between gap-2 px-2.5 text-[15px] font-medium text-ink-700">

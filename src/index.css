@@ -985,7 +985,14 @@ html[data-theme='dark'] .nav-blob > span {
 /* Pull to refresh (PullRefresh.tsx) */
 html.own-pull,
 html.own-pull body {
-  overscroll-behavior-y: contain;
+  overscroll-behavior-y: none;
+}
+/* phones: the page does not bounce at its ends, so the bars on top and at the bottom stand still */
+@media (max-width: 767px) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
 }
 .pull {
   position: fixed;

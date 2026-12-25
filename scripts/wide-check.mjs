@@ -27,7 +27,7 @@ const things = [
   game && `/games/g/${game}`, job && `/opportunities/${job}`, room && `/to-let/${room}`, post && `/post/${post}`, feed && `/feed/${feed}`, `/u/${user.id}`,
 ].filter(Boolean)
 const PAGES = [
-  '/', '/nearby', '/new', '/route', '/wallet', '/people', '/me', '/settings', '/active', '/scan', '/opportunities', '/opportunities/new',
+  '/', '/nearby', '/new', '/route', '/wallet', '/people', '/me', '/settings', '/settings/profile', '/settings/personal', '/settings/sign-in', '/settings/cv', '/settings/notifications', '/settings/look', '/settings/permissions', '/settings/privacy', '/settings/blocked', '/settings/messages', '/settings/data', '/active', '/scan', '/opportunities', '/opportunities/new',
   '/to-let', '/history', '/spare', '/events', '/events/new', '/stay', '/tickets', '/games', '/games/new', '/games/mine', '/games/daily',
   '/games/relay-rush', '/games/spare-dash', '/games/twin-trails', '/notifications', '/messages', '/tag/haatmilao', '/join', '/about', '/terms', '/privacy', '/cookies', '/contact', '/no-such-page', ...things,
 ]
@@ -73,7 +73,7 @@ function look() {
   if (W >= 1024) {
     const main = document.querySelector('main') ?? document.body
     const m = main.getBoundingClientRect()
-    const things = [...main.querySelectorAll('*')].filter((e) => e.matches('.leaflet-container,.maplibregl-map') || (/^(a|button|input|img|svg|canvas|textarea|iframe|select)$/i.test(e.tagName) || [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) && !e.closest('svg *') && seen(e) && !floats(e)).map((e) => e.getBoundingClientRect())
+    const things = [...main.querySelectorAll('*')].filter((e) => e.matches('.leaflet-container,.maplibregl-map') || (/^(a|button|input|img|video|svg|canvas|textarea|iframe|select)$/i.test(e.tagName) || [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) && !e.closest('svg *') && seen(e) && !floats(e)).map((e) => e.getBoundingClientRect())
     if (things.length && !main.querySelector('.chat-screen') && !['/no-such-page', '/join', '/stay'].includes(location.pathname)) { // short pages in the middle on purpose, and chats, which fill the screen
       const right = Math.max(...things.map((r) => r.right)), left = Math.min(...things.map((r) => r.left))
       if ((right - left) / m.width < 0.6) found.push(`NARROW content uses ${Math.round(((right - left) / m.width) * 100)}% of the width`)

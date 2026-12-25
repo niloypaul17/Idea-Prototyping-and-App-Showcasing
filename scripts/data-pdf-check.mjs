@@ -22,7 +22,7 @@ await ctx.addInitScript(() => {
   }
 })
 const page = await ctx.newPage()
-await page.goto(`${base}/settings`)
+await page.goto(`${base}/settings/data`)
 await page.getByRole('button', { name: 'Download my data as a PDF' }).click()
 await page.fill('#data-pw', 'wrong-password-123')
 await page.getByRole('button', { name: 'Download PDF' }).click()

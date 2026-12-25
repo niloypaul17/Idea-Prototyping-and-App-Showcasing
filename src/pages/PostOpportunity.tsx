@@ -287,7 +287,7 @@ export default function PostOpportunity() {
                   <span className="block text-xs text-ink-500">
                     {hasPhone
                       ? t('Off by default. Your number is not written in the ad: a signed-in member taps Call and the app gives it to them (20 requests an hour each).')
-                      : <>{t('You have no mobile number saved.')} <Link to="/settings" className="underline">{t('Add one in Settings')}</Link> {t('to turn this on.')}</>}
+                      : <>{t('You have no mobile number saved.')} <Link to="/settings/personal" className="underline">{t('Add one in Settings')}</Link> {t('to turn this on.')}</>}
                   </span>
                 </span>
               </label>

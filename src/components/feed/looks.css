@@ -5,11 +5,27 @@
   overflow: hidden;
   background: var(--color-ink-100);
 }
-.look-tile > :is(img, video) {
+.look-tile > :is(img, video):not(.look-soft) {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+/* the soft copy behind a photo that does not fill its place */
+.look-soft {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  max-width: none;
+  height: 112%;
+  object-fit: cover;
+}
+.look-tile:not(.is-whole) > .look-soft {
+  display: none;
+}
+.look-tile.is-whole > :is(img, video):not(.look-soft) {
+  object-fit: contain;
 }
 .look-tile:focus-visible {
   outline-offset: -4px;
@@ -60,29 +76,32 @@
   flex-shrink: 0;
 }
 
-/* a woven default: wide and narrow take turns */
+/* the plain look: rows in which every photo keeps its shape. --h: height of all rows for a width of 1 */
+.look-mosaic,
+.look-one,
+.look-swipe {
+  --tall: min(80dvh, 760px);
+}
 .look-mosaic {
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  grid-auto-rows: clamp(150px, 46cqw, 230px);
-  gap: 4px;
+  position: relative;
   overflow: hidden;
   border-radius: 14px;
 }
-.look-mosaic > :nth-child(4n + 1),
-.look-mosaic > :nth-child(4n + 4) {
-  grid-column: span 6;
+.look-mosaic > div {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  width: min(100%, var(--tall) / var(--h));
+  margin-inline: auto;
 }
-.look-mosaic > :nth-child(4n + 2),
-.look-mosaic > :nth-child(4n + 3) {
-  grid-column: span 4;
+.look-mosaic > div > div {
+  display: flex;
+  gap: 4px;
+  align-items: flex-start;
 }
-.look-mosaic[data-n='2'] {
-  grid-auto-rows: clamp(220px, 70cqw, 340px);
-}
-.look-mosaic[data-n='3'] > :last-child,
-.look-mosaic[data-n='5'] > :last-child {
-  grid-column: 1 / -1;
+.look-mosaic .look-tile {
+  min-width: 0;
+  flex: 1 1 0;
 }
 
 /* shapes cut from one sheet; the gaps are the page showing through */
@@ -121,8 +140,8 @@
   border-radius: 14px;
 }
 .look-swipe > .look-tile {
-  width: 84%;
-  aspect-ratio: 4 / 5;
+  width: min(88%, var(--tall) * var(--r));
+  aspect-ratio: var(--r);
   flex-shrink: 0;
   border-radius: 14px;
   scroll-snap-align: start;
@@ -143,7 +162,6 @@
 }
 .look-film > .look-tile {
   height: clamp(200px, 62cqw, 300px);
-  aspect-ratio: 3 / 4;
   flex-shrink: 0;
   border-radius: 4px;
   scroll-snap-align: center;
@@ -192,10 +210,6 @@
 }
 .look-tape .look-tile {
   width: 100%;
-  aspect-ratio: 4 / 5;
-}
-.look-tape > .look-print:nth-child(3n + 2) .look-tile {
-  aspect-ratio: 1;
 }
 /* the strip of tape */
 .look-tape > .look-print::before,
@@ -227,24 +241,40 @@
   flex-shrink: 0;
 }
 
-/* one photo or video */
+/* one photo or video: as wide as the post, never taller than the screen, never cut */
 .look-one {
   position: relative;
 }
-.look-one > button:not(.look-hd) {
-  display: block;
-  width: 100%;
-}
-.look-one :is(img, video) {
-  display: block;
-  width: 100%;
-  max-height: 480px;
+.look-whole {
+  position: relative;
+  overflow: hidden;
   border-radius: 12px;
-  object-fit: cover;
+  background: var(--color-ink-100);
 }
-.look-one video {
-  background: #000;
+.look-whole > button:not(.look-hd) {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.look-whole :is(img, video):not(.look-soft) {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: var(--tall);
   object-fit: contain;
+}
+/* a frame is as wide as its photo */
+.look-framed {
+  width: min(100% - 16px, var(--tall) * var(--r) + 16px);
+  margin-inline: auto;
+}
+@media (max-width: 767px) {
+  .look-mosaic,
+  .look-one,
+  .look-swipe {
+    --tall: 86dvh;
+  }
 }
 .look-hd {
   position: absolute;
@@ -261,15 +291,14 @@
   font-weight: 700;
 }
 .look-tape-one {
-  margin: 16px 8px 10px;
+  margin-block: 16px 10px;
   padding: 8px 8px 12px;
   border-radius: 4px;
   background: #fffdf8;
   box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.45);
   rotate: -1deg;
 }
-.look-tape-one :is(img, video),
-.look-film-one :is(img, video) {
+:is(.look-tape-one, .look-film-one) > .look-whole {
   border-radius: 3px;
 }
 .look-film-one {
@@ -291,11 +320,8 @@
   inset: auto 14px 43px;
   border-top: 2px dashed #d9c9a4;
 }
-.look-ticket-one > :is(button, video, .skeleton) {
+.look-ticket-one > .look-whole {
   margin-bottom: 42px;
-}
-.look-ticket-one > .look-hd {
-  margin: 0;
 }
 .look-ticket-one > figcaption {
   position: absolute;

@@ -12,7 +12,8 @@ import { Composer } from './feed/Composer'
 import { AddStory } from './feed/Stories'
 import { ProfileEdit } from './ProfileEdit'
 import { SharePost, type Share } from './feed/SharePost'
-import { extrasReady, loadFeed, signedUrls, type FeedRow } from '../lib/feed'
+import { extrasReady, loadFeed, type FeedRow } from '../lib/feed'
+import { signedUrls } from '../lib/mediaLinks'
 import { addMyPost, useMyPosts } from '../lib/posting'
 import { getProfile, type ProfileView } from '../lib/people'
 import { avatarUrl } from '../lib/avatars'
@@ -63,7 +64,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
   }, [p?.can_view, load])
   useMyPosts(useCallback((post: string, story: boolean) => void (own && !story && addMyPost(post, setRows, () => true)), [own]))
 
-  const photos = (rows ?? []).flatMap((r) => r.media.filter((m) => m.kind === 'photo').map((m) => m.path))
+  const photos = (rows ?? []).flatMap((r) => r.media.filter((m) => m.kind === 'photo').map((m) => m.low ?? m.path))
   useEffect(() => {
     if (photos.length) void signedUrls(photos).then(setPics)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -97,7 +98,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
               {ready ? (
                 <button type="button" onClick={() => setEditing(true)} className="btn-glass h-11 gap-1.5 px-3 text-sm"><PenLine size={15} aria-hidden /> {t('Edit profile')}</button>
               ) : (
-                <Link to="/settings" className="btn-glass h-11 gap-1.5 px-3 text-sm"><SettingsIcon size={15} aria-hidden /> {t('Edit profile')}</Link>
+                <Link to="/settings/profile" className="btn-glass h-11 gap-1.5 px-3 text-sm"><SettingsIcon size={15} aria-hidden /> {t('Edit profile')}</Link>
               )}
             </div>
           )}

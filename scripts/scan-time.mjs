@@ -55,7 +55,7 @@ for (const kind of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   } finally {
     const { data } = await db.rpc('delete_feed_post', { p_id: id })
     const { data: left } = await db.storage.from('feed-media').list(`${me}/${id}`)
-    const gone = [...new Set([...(data ?? []).flatMap((m) => [m.path, m.hd]).filter(Boolean), ...(left ?? []).map((f) => `${me}/${id}/${f.name}`)])]
+    const gone = [...new Set([...(data ?? []).flatMap((m) => [m.path, m.hd, m.low]).filter(Boolean), ...(left ?? []).map((f) => `${me}/${id}/${f.name}`)])]
     if (gone.length) await db.storage.from('feed-media').remove(gone)
   }
 }

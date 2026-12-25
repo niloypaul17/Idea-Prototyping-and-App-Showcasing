@@ -636,7 +636,7 @@ try {
   caption('Profile: helps given, badges and a photo. Everything is rated after each help')
   await wait(2800)
   await checkWidth(page, 'profile')
-  await go(page, '/settings')
+  await go(page, '/settings/look')
   const look = page.getByRole('radiogroup', { name: 'Appearance' })
   await scrollTo(page, look, 260)
   caption('Light or dark, with clear glass in both')

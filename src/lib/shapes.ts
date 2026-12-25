@@ -14,6 +14,20 @@ export const LAYOUTS = [
 export type LayoutId = (typeof LAYOUTS)[number]['id']
 export const MAX_IN_LAYOUT = 6
 
+/** The plain look: photos side by side in rows, each in its own shape (width by height), so nothing is cut. Answers how many
+ *  go in each row: rows about half as high as they are wide look best. */
+export function rows(ratios: number[], best = 0.5): number[] {
+  if (!ratios.length) return []
+  let least = Infinity, plan: number[] = []
+  for (let cut = 0; cut < 2 ** (ratios.length - 1); cut++) {
+    const sums = [ratios[0]], counts = [1]
+    ratios.slice(1).forEach((r, i) => (cut >> i) & 1 ? (sums.push(r), counts.push(1)) : (sums[sums.length - 1] += r, counts[counts.length - 1]++))
+    const off = sums.reduce((n, s) => n + Math.log(1 / s / best) ** 2, 0) / sums.length
+    if (off < least - 1e-9) [least, plan] = [off, counts]
+  }
+  return plan
+}
+
 const STEPS = 24
 const line = (f: (t: number) => Point): Shape => Array.from({ length: STEPS + 1 }, (_, i) => f(i / STEPS))
 const flip = (s: Shape) => [...s].reverse()

@@ -9,7 +9,7 @@ import { HomeHead } from '../components/HomeHead'
 import { Notices } from '../components/Notices'
 import { StreakCard } from '../components/StreakCard'
 import { Feed } from '../components/feed/Feed'
-import { ACTIONS } from '../components/navItems'
+import { ACTIONS, SHORTCUTS } from '../components/navItems'
 import { useMedia } from '../hooks/useMedia'
 import { useSession } from '../hooks/useSession'
 import { Sheet } from '../components/Sheet'
@@ -62,7 +62,7 @@ function Quick({ count, className }: { count: number; className: string }) {
 export default function Dashboard() {
   const { profile, circle } = useSession()
   const name = profile?.full_name?.split(' ')[0] ?? ''
-  const wide = useMedia('(min-width: 768px)') // phones have no quick buttons here (owner, 24 Dec): they are in Create and More
+  const wide = useMedia('(min-width: 768px)') // phones have no quick buttons here (owner, 24 Dec): they are in Create
   const side = useMedia('(min-width: 1280px)') // big PC windows: a side column, so the screen is not mostly empty margin
 
   return (
@@ -82,8 +82,21 @@ export default function Dashboard() {
 
       {side && (
         <aside aria-label={t('Shortcuts')} className="sticky top-20 space-y-4">
-          <Quick count={ACTIONS.length} className="grid grid-cols-2 gap-2" />
+          <Quick count={ACTIONS.length} className="grid grid-cols-2 gap-2 [&>:last-child:nth-child(odd)]:col-span-2" />
           <StreakCard />
+          {/* the pages the side bar has no room for; not on low windows, where it would end below the screen */}
+          <section className="hidden [@media(min-height:850px)]:block">
+            <h2 className="mb-1.5 px-1 text-[15px] font-semibold text-ink-950">{t('Shortcuts')}</h2>
+            <ul className="glass-lite grid grid-cols-2 gap-x-1 rounded-[18px] p-2">
+              {SHORTCUTS.filter((s) => !ACTIONS.some((a) => a.to === s.to)).map(({ to, label, icon, sec }) => (
+                <li key={to} className="last:odd:col-span-2">
+                  <Link to={to} className="flex h-11 items-center gap-2.5 rounded-[12px] px-2 text-[15px] font-medium text-ink-950 hover:bg-surface/60">
+                    <NavIcon icon={icon} sec={sec} /> <span className="truncate">{t(label)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         </aside>
       )}
     </div>

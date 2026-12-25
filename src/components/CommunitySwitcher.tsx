@@ -8,7 +8,7 @@ import { t } from '../lib/i18n'
 // Small chip showing the community in view. Tap it to switch to another community you belong to,
 // or to join / start one. (A "community" is a circle in the database; only the word changed.)
 // stronger blur than a bar, so the page text behind the list never shows through it
-export const POP_BLUR = {
+const POP_BLUR = {
   backdropFilter: 'blur(22px) saturate(170%)',
   WebkitBackdropFilter: 'blur(22px) saturate(170%)',
 }

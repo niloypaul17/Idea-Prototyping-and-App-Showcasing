@@ -1,5 +1,5 @@
-// The feed on Home: "What's on your mind?", a menu to switch the feed (a community, people I follow, public),
-// and the posts, newest first, ten at a time.
+// The feed on Home: "What's on your mind?", a switch (my community, people I follow, everyone) and the posts, newest first,
+// ten at a time. Which community is chosen in ONE place, the switcher in the bar (owner, 25 Dec); the feed follows it.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Clapperboard, PenLine, Play, RotateCw, Trophy, Users } from 'lucide-react'
@@ -21,10 +21,9 @@ const GAME_STARTS = [
 ] as const
 
 export function Feed() {
-  const { session, profile, circle, circles } = useSession()
+  const { session, profile, circle } = useSession()
   const me = session?.user.id ?? ''
-  // 'c:<community id>' | 'following' | 'public'
-  const [view, setView] = useState('')
+  const [view, setView] = useState<Scope>('community')
   const [rows, setRows] = useState<FeedRow[] | null>(null)
   const [more, setMore] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -41,11 +40,10 @@ export function Feed() {
     setParams({}, { replace: true })
   }, [wantsPost, circle, setParams])
 
-  const current = view || (circle ? `c:${circle.id}` : 'public')
-  const scope: Scope = current.startsWith('c:') ? 'community' : (current as Scope)
-  const circleId = current.startsWith('c:') ? current.slice(2) : null
-  const gaming = circles.find((c) => c.id === (circleId ?? circle?.id))?.kind === 'game'
-  const circleName = circles.find((c) => c.id === (circleId ?? circle?.id))?.name ?? circle?.name ?? 'your community'
+  const scope: Scope = circle || view !== 'community' ? view : 'public'
+  const circleId = scope === 'community' ? (circle?.id ?? null) : null
+  const gaming = circle?.kind === 'game'
+  const circleName = circle?.name ?? 'your community'
 
   const first = useCallback(async () => {
     setError('')
@@ -121,21 +119,28 @@ export function Feed() {
         </div>
       )}
 
-      <div className="mt-3 flex items-center justify-between gap-3">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
         <h2 className="flex items-center gap-1 text-[19px] font-semibold text-ink-950">
           {t('Feed')}
           <button type="button" onClick={refreshHome} aria-label={t('Refresh the feed')} title={t('Refresh the feed')} className="grid size-11 place-items-center rounded-[12px] text-ink-700 hover:bg-ink-100">
             <RotateCw key={round} size={18} className={round ? 'spin-once' : ''} aria-hidden />
           </button>
         </h2>
-        <label className="min-w-0">
-          <span className="sr-only">{t('Which feed')}</span>
-          <select value={current} onChange={(e) => setView(e.target.value)} className="h-11 max-w-[210px] truncate rounded-[10px] border border-ink-300 bg-surface px-2 text-sm font-medium text-ink-950">
-            {circles.map((c) => <option key={c.id} value={`c:${c.id}`}>{c.name}</option>)}
-            <option value="following">{t('Handshakes and following')}</option>
-            <option value="public">{t('Public')}</option>
-          </select>
-        </label>
+        <div role="radiogroup" aria-label={t('Which feed')} className="grid w-full grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] gap-1 rounded-[12px] bg-ink-100/70 p-1 md:ml-auto md:w-[430px]">
+          {([['community', circle?.name ?? t('Community')], ['following', t('Following')], ['public', t('Public')]] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={scope === id}
+              disabled={id === 'community' && !circle}
+              onClick={() => setView(id)}
+              className={`h-11 truncate rounded-[9px] px-2 text-sm font-medium transition-colors disabled:opacity-50 ${scope === id ? 'bg-surface text-ink-950 shadow-[0_1px_3px_rgb(0_0_0/0.15)]' : 'text-ink-700 hover:text-ink-950'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="mt-3 space-y-3">
@@ -166,7 +171,7 @@ export function Feed() {
         </p>
       </div>
 
-      {composing !== null && circle && <Composer start={composing} game={gaming} circle={circleId ?? circle.id} circleName={circleName} me={me} onClose={() => setComposing(null)} />}
+      {composing !== null && circle && <Composer start={composing} game={gaming} circle={circle.id} circleName={circleName} me={me} onClose={() => setComposing(null)} />}
     </section>
   )
 }

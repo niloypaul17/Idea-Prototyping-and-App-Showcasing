@@ -115,5 +115,19 @@ await until(() => has('delete_feed_post', cut) && has('remove files', cut), 'the
 await until(async () => (await page.evaluate((k) => localStorage.getItem(k), `hm-unfinished:${user.id}`)) === '{}', 'the note is cleared')
 upload.open()
 ok('closing the app in the middle leaves no half-made post')
+
+// ---- ten big photos: each sends a copy, its original and a small picture, but only 20 files fit
+const noisy = Buffer.from(await page.evaluate(() => { const c = Object.assign(document.createElement('canvas'), { width: 1600, height: 1200 }), x = c.getContext('2d'), d = x.createImageData(1600, 1200); let k = 7; for (let i = 0; i < d.data.length; i++) d.data[i] = i % 4 === 3 ? 255 : (k = (k * 48271) % 2147483647) & 255; x.putImageData(d, 0, 0); return c.toDataURL('image/jpeg', 0.95).split(',')[1] }), 'base64')
+assert.ok(noisy.length > 0.8 * 1048576, 'big enough to have an original')
+const names = []; let ten
+await page.route('**/storage/v1/object/feed-media/**', post((r) => (names.push(r.request().url().split('/').pop()), names.length > 20 ? reply(r, { message: 'new row violates row-level security policy' }, 400) : reply(r, { Key: 'x', Id: 'x' }))))
+await page.route('**/rpc/attach_feed_media', post((r) => ((ten = r.request().postDataJSON().p_media), reply(r, null))))
+await page.getByRole('button', { name: /What's on your mind/ }).first().click()
+await box.locator('input[type=file]').first().setInputFiles(Array.from({ length: 10 }, (_, i) => ({ name: `${i}.jpg`, mimeType: 'image/jpeg', buffer: noisy })))
+await box.getByRole('button', { name: 'Post', exact: true }).click()
+await card.getByText('Your post is live').waitFor({ timeout: 60000 })
+assert.equal(names.slice(0, 20).some((x) => x.includes('-s.')), false, `what the post needs goes first: ${names}`)
+assert.deepEqual([names.length, ten.length, ten.filter((m) => m.hd).length, ten.filter((m) => m.low).length], [30, 10, 10, 0])
+ok('ten big photos go up when only 20 files fit: the small pictures are what is left out')
 assert.deepEqual(errors, [])
 await browser.close()

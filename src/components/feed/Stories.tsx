@@ -2,9 +2,10 @@
 // followers and handshakes, depending on the audience chosen. Checked by Haatmilao AI like every post.
 import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Clapperboard, Eye, Plus, Trash2, Volume2, VolumeX, X } from 'lucide-react'
+import { ChevronDown, Clapperboard, Eye, Trash2, Volume2, VolumeX, X } from 'lucide-react'
 import { useSession } from '../../hooks/useSession'
-import { mediaPaths, removePost, signedUrls, videoSeconds, type FeedMedia } from '../../lib/feed'
+import { REACTIONS, mediaPaths, react, removePost, videoSeconds, type FeedMedia, type ReactionKind } from '../../lib/feed'
+import { signedUrls } from '../../lib/mediaLinks'
 import { best, hdrScreen, pickTypes } from '../../lib/media'
 import { isQuiet, type Extras, type Social } from '../../lib/extras'
 import { muteSongs, playSong, stopSong, useSong, wake } from '../../lib/song'
@@ -12,6 +13,9 @@ import { useMyPosts } from '../../lib/posting'
 import { timeAgo } from '../../lib/format'
 import { errorText, supabase } from '../../lib/supabase'
 import { Avatar } from '../ui'
+import { AddScene } from './AddScene'
+import { ReactionBar, ReactionBurst } from './ReactionBar'
+import { ReactionFace } from './ReactionFace'
 import { StoryStage } from './StoryStage'
 import { PostExtras } from './PostExtras'
 import { PairFace, PairNames } from './PairFace'
@@ -20,9 +24,11 @@ import { t } from '../../lib/i18n'
 
 const StoryEditor = lazy(() => import('./StoryEditor').then((m) => ({ default: m.StoryEditor })))
 
-type Story = { id: string; author_id: string; author_name: string; author_avatar: string | null; media: FeedMedia[]; body: string; created_at: string; expires_at: string; status: string; seen: boolean; extras?: Extras; social?: Social }
-type Viewer = { user_id: string; full_name: string; avatar: string | null }
+type Story = { id: string; author_id: string; author_name: string; author_avatar: string | null; media: FeedMedia[]; body: string; created_at: string; expires_at: string; status: string; seen: boolean; extras?: Extras; social?: Social; my_reaction?: string | null }
+type Viewer = { user_id: string; full_name: string; avatar: string | null; reaction?: string | null }
 const PHOTO_MS = 6000
+/** the picture on a ticket: the small one, of a video its first picture */
+const thumb = (m: FeedMedia) => m.low ?? (m.kind === 'photo' ? m.path : undefined)
 
 /** why a picked file cannot be a story, or null */
 async function storyProblem(f: File) {
@@ -77,7 +83,7 @@ export function Stories({ round = 0 }: { round?: number }) {
     const { data } = await supabase.rpc('stories_list')
     const rows = (data ?? []) as Story[]
     setList(rows)
-    setThumbs(await signedUrls(rows.flatMap((r) => r.media.filter((m) => m.kind === 'photo').map((m) => m.path))))
+    setThumbs(await signedUrls(rows.flatMap((r) => r.media.map(thumb).filter((p) => p !== undefined))))
   }, [])
   useEffect(() => {
     // remove the files of my expired stories, then load the live ones
@@ -97,7 +103,7 @@ export function Stories({ round = 0 }: { round?: number }) {
 
   const ticket = (name: string, photo: string | null, ss: Story[], line: string) => {
     const last = ss[ss.length - 1]
-    const pic = last?.media[0]?.path
+    const pic = last?.media[0] && thumb(last.media[0])
     return (
       <>
         <span className="st-stub bg-ink-100">
@@ -118,9 +124,9 @@ export function Stories({ round = 0 }: { round?: number }) {
         {/* always first, so new stories of others never push it away */}
         <li className="shrink-0">
           <AddStory label={t('Add to your story')} className={mine ? 'st-more' : 'st-ticket glass-lite'}>
-            {mine ? <Plus size={22} aria-hidden /> : (
+            {mine ? <AddScene /> : (
               <>
-                <span className="st-stub st-new"><span><Plus size={22} aria-hidden /></span></span>
+                <span className="st-stub st-new"><AddScene /></span>
                 <span className="st-face"><span className="truncate text-[15px] font-semibold text-ink-950">{t('My story')}</span><span className="truncate text-[13px] text-ink-700">{t('Photo or video')}</span></span>
               </>
             )}
@@ -148,16 +154,24 @@ let silent = false // the sound button of the last story; stays as it was for th
 
 function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClose: () => void }) {
   const [i, setI] = useState(0)
-  const [url, setUrl] = useState('')
-  const [copy, setCopy] = useState('') // shown when this browser cannot open the original
+  // The address of the file, and its copy for a browser that cannot open the original. It carries the id of its story: the
+  // next story must never be drawn with the address of the one before (a photo's address in a video counts as broken).
+  const [link, setLink] = useState({ id: '', url: '', copy: '' })
   const [shown, setShown] = useState('') // the address of the picture that is on the screen: only then its time runs
   const [viewers, setViewers] = useState<Viewer[] | null>(null)
   const [gone, setGone] = useState<Set<string>>(new Set())
   const [off, setOff] = useState(silent)
   const [blocked, setBlocked] = useState(false) // this phone did not let the video start with its sound
+  const [given, setGiven] = useState<Record<string, string | null>>({}) // my reactions since the list was loaded
+  const [burst, setBurst] = useState<{ kind: ReactionKind; n: number } | null>(null)
+  const [held, setHeld] = useState(false) // a finger is choosing a reaction
+  const [who, setWho] = useState(false) // my story: the list of people is open
+  const [failed, setFailed] = useState('')
+  const rest = held || who // the story waits
   const live = stories.filter((s) => !gone.has(s.id))
   const at = Math.min(i, live.length - 1)
   const s = live[at]
+  const { url, copy } = link.id === s?.id ? link : { url: '', copy: '' }
   const next = () => (at + 1 < live.length ? setI(at + 1) : onClose())
   const mine = s?.author_id === me
   const song = s?.extras?.song
@@ -174,16 +188,18 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
 
   useEffect(() => {
     if (!s) return onClose()
-    setUrl('')
     setViewers(null)
+    setWho(false)
+    setHeld(false)
+    setBurst(null)
+    setFailed('')
     const m = s.media[0]
     if (!m) return
     let here = true
     const first = hdrScreen() ? best(m) : m.path
     void signedUrls([m.path, first]).then((u) => {
       if (!here) return // the next story is open already
-      setCopy(u[m.path] ?? '')
-      setUrl(u[first] ?? u[m.path] ?? '')
+      setLink({ id: s.id, url: u[first] ?? u[m.path] ?? '', copy: u[m.path] ?? '' })
     })
     if (!mine) void supabase.rpc('record_story_view', { p_id: s.id }).then()
     else void supabase.rpc('story_viewers', { p_id: s.id }).then(({ data }) => here && setViewers((data ?? []) as Viewer[]))
@@ -195,11 +211,12 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   // time it was really on the screen (not while it loads, and not while the app is in the background).
   const ready = Boolean(url) && shown === url
   const over = useEffectEvent(next)
+  const waits = useEffectEvent(() => rest)
   useEffect(() => {
     if (!ready) return
     let before = performance.now(), ms = 0, frame = 0
     const step = (now: number) => {
-      ms += Math.min(100, now - before)
+      if (!waits()) ms += Math.min(100, now - before)
       before = now
       const v = box.current?.querySelector('video')
       const share = v ? (Number.isFinite(v.duration) ? v.currentTime / v.duration : 0) : ms / photoMs
@@ -210,6 +227,22 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
   }, [ready, s?.id, photoMs])
+  useEffect(() => {
+    const v = rest ? box.current?.querySelector('video') : null
+    if (!v) return
+    v.pause()
+    return () => void (v.isConnected && v.play().catch(() => undefined))
+  }, [rest])
+  useEffect(() => {
+    if (!held) return
+    const up = () => setHeld(false)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    return () => {
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+    }
+  }, [held])
   useEffect(() => {
     if (!song || !ready) return
     playSong(songKey, song)
@@ -240,6 +273,20 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
       if (song && sound !== 'on') playSong(songKey, song)
     }
   }
+  const mineNow = s && (s.id in given ? given[s.id] : (s.my_reaction ?? null))
+  async function give(kind: ReactionKind) {
+    const id = s.id, before = mineNow ?? null, now = before === kind ? null : kind
+    setFailed('')
+    setGiven((g) => ({ ...g, [id]: now }))
+    setBurst(now && ((b) => ({ kind, n: (b?.n ?? 0) + 1 }))(burst))
+    try {
+      await react(id, kind) // the same one again takes it back, like on posts
+    } catch (e) {
+      setGiven((g) => ({ ...g, [id]: before }))
+      setBurst(null)
+      setFailed(errorText(e))
+    }
+  }
   async function del() {
     if (!window.confirm(t('Delete this story?'))) return
     try {
@@ -253,7 +300,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   return createPortal(
     <div ref={box} role="dialog" aria-modal="true" aria-label={t('{author_name}\'s story', { author_name: s.author_name })} className="st-view">
       {url ? (
-        <StoryStage key={url} url={url} video={video} muted={quiet || off || blocked} extras={s.extras} tagged={s.social?.mentions} onShown={() => setShown(url)} onBlocked={() => setBlocked(true)} onVideoEnd={next} onBroken={() => (url !== copy ? setUrl(copy) : next())} />
+        <StoryStage key={url} url={url} video={video} muted={quiet || off || blocked} extras={s.extras} tagged={s.social?.mentions} onShown={() => setShown(url)} onBlocked={() => setBlocked(true)} onVideoEnd={next} onBroken={() => (url !== copy ? setLink({ ...link, url: copy }) : next())} />
       ) : (
         <div className="grid size-full place-items-center text-sm text-white/80">{s.status === 'pending' && mine ? t('Haatmilao AI is checking your story…') : t('Loading…')}</div>
       )}
@@ -271,18 +318,49 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
         </div>
       </div>
       {asks && <button type="button" onClick={switchSound} className="st-sound"><VolumeX size={18} aria-hidden /> {t('Turn sound on')}</button>}
+      {burst && <span key={burst.n} className="st-given" onAnimationEnd={(e) => e.target === e.currentTarget && setBurst(null)} aria-hidden><span className="rx-play"><ReactionFace kind={burst.kind} size={92} /></span><ReactionBurst kind={burst.kind} /></span>}
       <div className="st-info" data-scope="dark">
         {s.body && <p className="text-center text-[17px] leading-6">{s.body}</p>}
         <PostExtras key={s.id} post={s.id} extras={s.extras} social={s.social} me={me} />
         {song && <div className="pt-2"><SongCredit song={song} gone={sound === 'gone'} /></div>}
-        {mine && (
-          <div className="pt-2 text-sm">
-            <p className="flex items-center gap-1.5"><Eye size={16} aria-hidden /> {viewers === null ? '…' : t('{length} seen', { length: viewers.length })}{s.status === 'pending' ? t(' · being checked, only you see it') : s.status === 'rejected' ? t(' · not allowed') : ''}</p>
-            {viewers && viewers.length > 0 && <p className="mt-1 truncate text-white/80">{viewers.slice(0, 6).map((v) => v.full_name).join(', ')}</p>}
+        {/* the database without reactions on stories sends no my_reaction */}
+        {!mine && s.status === 'published' && s.my_reaction !== undefined && (
+          <div onPointerDown={() => setHeld(true)}>
+            <ReactionBar key={`${s.id}:${mineNow}`} mine={mineNow} onPick={(k) => void give(k)} className="st-react" />
+            {failed && <p role="alert" className="pt-1 text-center text-sm">{failed}</p>}
           </div>
         )}
+        {mine && <Seen viewers={viewers} open={who} onOpen={setWho} note={s.status === 'pending' ? t(' · being checked, only you see it') : s.status === 'rejected' ? t(' · not allowed') : ''} />}
       </div>
     </div>,
     document.body,
+  )
+}
+
+/** Under my own story: how many saw it, which reactions came, and (tapped open) who gave which. */
+function Seen({ viewers, open, onOpen, note }: { viewers: Viewer[] | null; open: boolean; onOpen: (open: boolean) => void; note: string }) {
+  const kinds = REACTIONS.filter((r) => viewers?.some((v) => v.reaction === r.kind))
+  return (
+    <div className="pt-1 text-sm">
+      <button type="button" disabled={!viewers?.length} aria-expanded={open} onClick={() => onOpen(!open)} className="flex min-h-11 w-full items-center gap-1.5 text-left">
+        <Eye size={16} aria-hidden /> <span>{viewers === null ? '…' : t('{length} seen', { length: viewers.length })}{note}</span>
+        <span className="ml-1 flex -space-x-1">{kinds.map((r) => <ReactionFace key={r.kind} kind={r.kind} size={20} label={t(r.label)} />)}</span>
+        {Boolean(viewers?.length) && <ChevronDown size={18} className={`ml-auto transition-transform ${open ? '' : 'rotate-180'}`} aria-hidden />}
+      </button>
+      {open && (
+        <ul className="st-people">
+          {viewers?.map((v) => {
+            const r = REACTIONS.find((x) => x.kind === v.reaction)
+            return (
+              <li key={v.user_id} className="flex min-h-11 items-center gap-2.5">
+                <Avatar name={v.full_name} photo={v.avatar} size={32} />
+                <span className="min-w-0 flex-1 truncate text-[15px]">{v.full_name}</span>
+                {r && <ReactionFace kind={r.kind} size={26} label={t(r.label)} />}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
   )
 }

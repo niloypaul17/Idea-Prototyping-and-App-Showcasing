@@ -216,33 +216,153 @@
   justify-content: center;
   padding: 0 11px;
 }
-/* add my own: the colours of the greeting above it */
+/* add my own: a small river scene (AddScene.tsx) */
 .st-new {
   border-bottom-style: dashed;
   border-bottom-width: 2px;
   border-bottom-color: #f5a623;
-  background: radial-gradient(120% 130% at 100% 0%, #11857b, #07433f 70%);
 }
-html[data-theme='dark'] .st-new {
-  background: radial-gradient(120% 130% at 100% 0%, #24469a, #13265a 70%);
-}
-.st-new > span {
+.add-scene {
+  position: relative;
   display: grid;
-  width: 44px;
-  height: 44px;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(#0f8a80, #0b6b66 55%, #07433f);
+}
+html[data-theme='dark'] .add-scene {
+  background: linear-gradient(#24469a, #1a3579 55%, #13265a);
+}
+.add-back {
+  position: absolute;
+  inset: 0;
+}
+.add-sun {
+  position: relative;
+  display: grid;
+  width: 40px;
+  height: 40px;
   place-items: center;
   border-radius: 50%;
   color: #12211f;
   background: #ffc23d;
 }
+.add-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 84px;
+  height: 84px;
+  margin: -42px;
+  animation: add-turn 16s linear infinite;
+}
+.add-kite {
+  position: absolute;
+  top: 100%;
+  translate: -20% 0;
+  animation: add-rise 10s linear infinite;
+}
+.add-kite > svg {
+  display: block;
+  animation: add-sway 2.4s ease-in-out infinite alternate;
+}
+.add-wave {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 240px;
+  height: 24px;
+  fill: #ffffff52;
+  animation: add-flow 5s linear infinite;
+}
+.add-wave.is-far {
+  bottom: 7px;
+  fill: #ffffff33;
+  animation-duration: 8s;
+  animation-direction: reverse;
+}
+.add-boat {
+  position: absolute;
+  left: 0;
+  bottom: 11px;
+  width: 100%;
+  animation: add-cross 11s linear -4s infinite;
+}
+.add-boat > svg {
+  display: block;
+  transform-origin: 50% 90%;
+  animation: add-rock 1.8s ease-in-out infinite alternate;
+}
+@keyframes add-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+/* they come out of the haze above the water */
+@keyframes add-rise {
+  0%,
+  12% {
+    opacity: 0;
+  }
+  24% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-250px);
+  }
+}
+@keyframes add-sway {
+  from {
+    transform: translateX(-5px) rotate(-12deg);
+  }
+  to {
+    transform: translateX(5px) rotate(12deg);
+  }
+}
+@keyframes add-flow {
+  to {
+    transform: translateX(-60px);
+  }
+}
+@keyframes add-cross {
+  from {
+    transform: translateX(-44px);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes add-rock {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg) translateY(1px);
+  }
+}
+/* standing still: the boat and two kites where they look good */
+@media (prefers-reduced-motion: reduce) {
+  .add-back * {
+    animation: none;
+  }
+  .add-boat {
+    transform: translateX(calc(50% - 18px));
+  }
+  .add-kite {
+    top: 8px;
+  }
+  .add-kite:nth-child(3) {
+    display: none;
+  }
+}
 .st-more {
-  display: grid;
-  width: 48px;
+  display: block;
+  width: 56px;
   height: 172px;
-  place-items: center;
-  border-radius: 18px;
-  color: var(--color-on-accent);
-  background: var(--color-accent);
+  overflow: hidden;
+  border-radius: 16px;
+  transition: transform 0.15s ease-out;
 }
 @media (min-width: 768px) {
   .st-ticket {
@@ -251,7 +371,7 @@ html[data-theme='dark'] .st-new {
     --name: 54px;
   }
   .st-more {
-    width: 56px;
+    width: 64px;
     height: 200px;
   }
 }
@@ -360,4 +480,49 @@ html[data-theme='dark'] .st-new {
 .full-strip:focus-visible {
   outline: 2px solid #fff;
   outline-offset: -4px;
+}
+
+/* reactions on a story: the row at the bottom, the one just given over the picture, the people under my own */
+.st-react {
+  max-width: 420px;
+  margin: 8px auto 0;
+}
+.st-given {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 46%;
+  margin: -46px;
+  width: 92px;
+  height: 92px;
+  pointer-events: none;
+  animation: st-given 1.3s ease-out both;
+}
+.st-given > .rx-burst {
+  scale: 2.4;
+}
+@keyframes st-given {
+  from {
+    transform: translateY(120px) scale(0.3);
+    opacity: 0;
+  }
+  22% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  32%,
+  78% {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-30px) scale(0.9);
+    opacity: 0;
+  }
+}
+.st-people {
+  max-height: 38dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
 }

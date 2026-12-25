@@ -3,7 +3,8 @@
 import { supabase } from '../../lib/supabase'
 import { useEffect, useRef, useState } from 'react'
 import { BadgeCheck, ChevronDown, MessageCircle, MoreHorizontal, RotateCw, Share2, ThumbsUp, Trash2 } from 'lucide-react'
-import { AUDIENCES, REACTIONS, react, removePost, scan, signedUrls, type FeedRow, type ReactionKind } from '../../lib/feed'
+import { AUDIENCES, REACTIONS, react, removePost, scan, type FeedRow, type ReactionKind } from '../../lib/feed'
+import { signedUrls } from '../../lib/mediaLinks'
 import { timeAgo } from '../../lib/format'
 import { errorText } from '../../lib/supabase'
 import { MediaLook } from './MediaLook'
@@ -63,7 +64,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
 
   useEffect(() => {
     let live = true
-    if (row.media.length) void signedUrls(row.media.map((m) => m.path)).then((u) => live && setUrls(u))
+    if (row.media.length) void signedUrls(row.media.flatMap((m) => (m.kind === 'video' && m.low ? [m.low, m.path] : [m.low ?? m.path]))).then((u) => live && setUrls(u))
     return () => {
       live = false
     }
@@ -178,7 +179,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
       {full >= 0 && <FullMedia media={row.media} start={full} places={row.extras?.places} filter={filterCss(row.extras?.filter)} onClose={() => setFull(-1)} />}
       {row.media.length > 0 && (
         <div className="mt-2.5">
-          <MediaLook media={row.media.map((m, i) => ({ key: m.path, kind: m.kind, url: urls[m.path], hd: Boolean(m.hd), place: row.extras?.places?.[i] || undefined }))} look={row.extras?.look} filter={filterCss(row.extras?.filter)} onOpen={setFull} />
+          <MediaLook media={row.media.map((m, i) => ({ key: m.path, kind: m.kind, url: urls[m.kind === 'photo' ? (m.low ?? m.path) : m.path], small: m.low && urls[m.low], w: m.w, h: m.h, hd: Boolean(m.hd), place: row.extras?.places?.[i] || undefined }))} look={row.extras?.look} filter={filterCss(row.extras?.filter)} onOpen={setFull} />
         </div>
       )}
       {row.extras?.song && <SongBar id={row.id} song={row.extras.song} />}

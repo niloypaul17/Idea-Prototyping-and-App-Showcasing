@@ -53,6 +53,7 @@ try {
   if (fromDist) await serveDist(context)
   const page = await context.newPage()
   page.on('pageerror', (e) => console.log(`  [page error] ${e.message}`))
+  page.setDefaultTimeout(12000)
   await page.goto(`${base}/login`)
   await page.getByRole('button', { name: 'I understand' }).click({ timeout: 4000 }).catch(() => {})
   await page.locator('button:has-text("with email"), input[type=email]').first().click() // laptop: a button opens the form
@@ -62,7 +63,7 @@ try {
   await page.waitForURL(`${base}/`)
   await page.evaluate((id) => localStorage.setItem(`hm-permissions-asked:${id}`, '1'), rafiId)
 
-  await page.goto(`${base}/settings`)
+  await page.goto(`${base}/settings/profile`)
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: /profile photo/ }).click()])
   await chooser.setFiles({ name: 'me.png', mimeType: 'image/png', buffer: png() })
   await page.getByRole('button', { name: 'Remove' }).waitFor({ timeout: 30000 })
@@ -77,8 +78,8 @@ try {
     img.src = src
     await img.decode()
     return [img.naturalWidth, img.naturalHeight]
-  }, await page.locator('header img').first().getAttribute('src'))
-  ok(size[0] === size[1] && size[0] <= 640, `square and at most 640 px (${size.join('x')}), shown in the top bar`)
+  }, await page.locator('.app-bottom-nav img').first().getAttribute('src'))
+  ok(size[0] === size[1] && size[0] <= 640, `square and at most 640 px (${size.join('x')}), shown in the bottom bar`)
 
   await page.getByRole('button', { name: 'Remove' }).click()
   await page.getByRole('button', { name: 'Add photo' }).waitFor({ timeout: 20000 })
@@ -102,6 +103,9 @@ try {
   ok((await post.locator('textarea').inputValue()) === 'I have a new profile photo.' && (await post.locator('ul img').count()) === 1, 'the post opens with the words and the photo, ready to change')
   await page.screenshot({ path: `${process.env.TEMP ?? '.'}/profile-post.png` })
   console.log('\nAll profile photo checks passed.')
+} catch (e) {
+  await browser.contexts()[0]?.pages()[0]?.screenshot({ path: `${process.env.TEMP ?? '.'}/profile-photo-failed.png` }).catch(() => {})
+  throw e
 } finally {
   const { data: left } = await rafi.storage.from('avatars').list(rafiId)
   if (left?.length) await rafi.storage.from('avatars').remove(left.map((f) => `${rafiId}/${f.name}`))

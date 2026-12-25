@@ -25,6 +25,7 @@ try {
     window.__long = []
     new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__long.push(Math.round(e.duration)))).observe({ type: 'longtask', buffered: true })
   })
+  page.setDefaultTimeout(12000)
   await page.goto(`${base}/login`)
   await page.getByRole('button', { name: 'I understand' }).click({ timeout: 4000 }).catch(() => {})
   await page.locator('button:has-text("with email"), input[type=email]').first().click() // laptop: a button opens the form
@@ -46,8 +47,8 @@ try {
     await page.evaluate(() => (window.__long = []))
     const t0 = Date.now()
     await page.mouse.wheel(0, 400)
-    await page.getByRole('link', { name: 'My way' }).last().click()
-    await page.waitForURL(`${base}/route`, { timeout: 5000 })
+    await page.locator('.app-bottom-nav a[href="/events"]').click()
+    await page.waitForURL(`${base}/events`, { timeout: 5000 })
     const took = Date.now() - t0
     const longest = Math.max(0, ...(await page.evaluate(() => window.__long)))
     worst = Math.max(worst, took)

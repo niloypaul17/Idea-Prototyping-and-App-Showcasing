@@ -1,14 +1,15 @@
 // The community feed on Home: loading pages, posting (text, photos, one short video), reactions, signed file links.
 // All writing goes through database functions (supabase/migrations/20261228090000_feed.sql); every new post is
-// "pending" until the feed-scan function has checked it. Files are private: links are signed and short-lived.
+// "pending" until the feed-scan function has checked it. Files are private: they open with signed links (mediaLinks.ts).
 import { getReady, videoRoom } from './media'
 import { Globe, HeartHandshake, Lock, Users } from 'lucide-react'
 import { supabase } from './supabase'
 import { hasExtras, isQuiet, type Extras, type Social, type Tagged } from './extras'
 
-export type FeedMedia = { path: string; kind: 'photo' | 'video'; hd?: string } // hd: the original file
+// hd: the original file; low: a small picture (of a video its first one), shown first; w, h: the size. Older posts have only path.
+export type FeedMedia = { path: string; kind: 'photo' | 'video'; hd?: string; low?: string; w?: number; h?: number }
 /** every stored file of these photos and videos */
-export const mediaPaths = (media: FeedMedia[]) => media.flatMap((m) => (m.hd ? [m.path, m.hd] : [m.path]))
+export const mediaPaths = (media: FeedMedia[]) => media.flatMap((m) => [m.path, m.hd, m.low].filter((p) => p !== undefined))
 export type Audience = 'public' | 'community' | 'handshake' | 'private'
 export type FeedRow = {
   id: string
@@ -99,18 +100,6 @@ export async function removePost(id: string) {
   if (paths.length) await supabase.storage.from('feed-media').remove(paths)
 }
 
-// short-lived signed links, kept for a while so scrolling back does not ask again
-const urls = new Map<string, { url: string; until: number }>()
-export async function signedUrls(paths: string[]): Promise<Record<string, string>> {
-  const now = Date.now()
-  const need = paths.filter((p) => !urls.has(p) || urls.get(p)!.until < now)
-  if (need.length) {
-    const { data } = await supabase.storage.from('feed-media').createSignedUrls(need, 3600)
-    for (const d of data ?? []) if (d.path && d.signedUrl) urls.set(d.path, { url: d.signedUrl, until: now + 3300_000 })
-  }
-  return Object.fromEntries(paths.filter((p) => urls.has(p)).map((p) => [p, urls.get(p)!.url]))
-}
-
 /** length of a video file in seconds (0 when the phone cannot read it) */
 export function videoSeconds(file: File): Promise<number> {
   return new Promise((resolve) => {
@@ -143,7 +132,7 @@ export type PostResult = { id: string; status: 'published' | 'rejected' | 'pendi
 async function upload(path: string, file: File, onShare: (share: number) => void): Promise<Error | null> {
   const { data } = await supabase.auth.getSession()
   const form = new FormData()
-  form.append('cacheControl', '3600')
+  form.append('cacheControl', '2592000') // 30 days: a file never changes under its name
   form.append('', file)
   return new Promise((done) => {
     const r = new XMLHttpRequest()
@@ -185,12 +174,13 @@ export async function createPost(a: { circle: string; body: string; audience: Au
   try {
     const media: FeedMedia[] = []
     const room = videoRoom(a.files)
+    const smalls: { of: FeedMedia; path: string; file: File }[] = []
     let kept = 0 // bytes of originals so far
     for (const [n, f] of a.files.entries()) {
       const part = (share: number) => a.onShare?.((n + share) / a.files.length) // every file counts the same
       part(0)
       const start = f.type.startsWith('video/') ? 0.4 : 0 // a video is made smaller first
-      const { shown, original: whole } = await getReady(f, (share) => part(share * start), room, isQuiet(a.extras))
+      const { shown, original: whole, small, w, h } = await getReady(f, (share) => part(share * start), room, isQuiet(a.extras))
       const original = whole && kept + whole.size <= ORIGINALS_MAX ? whole : undefined
       kept += original?.size ?? 0
       const at = `${a.me}/${id}/${n}`
@@ -206,8 +196,17 @@ export async function createPost(a: { circle: string; body: string; audience: Au
       if (bad) throw bad
       const hd = hdFits && `${at}-hd.${original.name.split('.').pop()}`
       const noHd = hd && (await send(hd, original, shown.size)) // no room for more originals: the copy is enough
-      media.push({ path, kind: f.type.startsWith('video/') ? 'video' : 'photo', ...(hd && !noHd ? { hd } : {}) })
+      const one: FeedMedia = { path, kind: f.type.startsWith('video/') ? 'video' : 'photo', ...(hd && !noHd ? { hd } : {}), ...(w && h ? { w, h } : {}) }
+      media.push(one)
+      if (small) smalls.push({ of: one, path: `${at}-s.jpg`, file: small })
     }
+    // The small pictures go last: the database counts the files of a post, and what the post needs must fit first. One that
+    // is refused is no loss, the feed then shows the copy.
+    await Promise.all(smalls.map(async (s) => {
+      if (await upload(s.path, s.file, () => undefined)) return
+      uploaded.push(s.path)
+      s.of.low = s.path
+    }))
     if (media.length) {
       const { error: e2 } = await supabase.rpc('attach_feed_media', { p_id: id, p_media: media })
       if (e2) throw e2

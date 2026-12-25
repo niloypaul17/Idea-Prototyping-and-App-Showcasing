@@ -30,8 +30,6 @@ import {
 export type NavRow = { to: string; label: string; icon: typeof House; sec?: string } // sec: the section's colour class (index.css)
 export type NavGroup = { title?: string; rows: NavRow[] }
 
-// One list for the laptop sidebar and the phone's slide-in side bar, so they never drift apart.
-// The phone bottom bar shows these five rows plus "More" (see AppShell.tsx).
 // To-let has its own page and its own button (not in the bottom bar)
 export const TO_LET = '/to-let'
 
@@ -43,7 +41,6 @@ export const MAIN_ROWS: NavRow[] = [
   { to: '/opportunities', label: 'Jobs', icon: BriefcaseBusiness, sec: 'sec-jobs' },
 ]
 
-// not in the phone's bottom bar (it lives in More); the laptop sidebar lists it after Jobs
 export const TO_LET_ROW: NavRow = { to: TO_LET, label: 'To-let', icon: Building2, sec: 'sec-tolet' }
 
 // The parts of the app, shown as marigold badges on the welcome page and on Home. The AI opens a panel, not a page.
@@ -65,31 +62,40 @@ export const ACTIONS: NavRow[] = [
   { to: '/scan', label: 'Scan a code', icon: ScanLine, sec: 'sec-ai' },
 ]
 
-export const MORE_GROUPS: NavGroup[] = [
-  {
-    title: 'You',
-    rows: [
-      { to: '/messages', label: 'Messages', icon: MessageCircle },
-      { to: '/notifications', label: 'Notifications', icon: Bell },
-      { to: '/me', label: 'Profile', icon: User },
-      { to: '/wallet', label: 'Points', icon: Wallet },
-      { to: '/history', label: 'History', icon: History },
-    ],
-  },
-  {
-    title: 'App',
-    rows: [
-      { to: '/settings', label: 'Settings', icon: SettingsIcon },
-      { to: '/about', label: 'About & impact', icon: Info },
-    ],
-  },
+const MESSAGES: NavRow = { to: '/messages', label: 'Messages', icon: MessageCircle, sec: 'sec-tolet' }
+const PROFILE: NavRow = { to: '/me', label: 'Profile', icon: User }
+const HISTORY: NavRow = { to: '/history', label: 'History', icon: History }
+const SETTINGS: NavRow = { to: '/settings', label: 'Settings', icon: SettingsIcon }
+const ABOUT: NavRow = { to: '/about', label: 'About & impact', icon: Info }
+
+// The phone's bottom bar (owner, 25 Dec): Messages beside Home, Profile at the far right
+export const BAR_ROWS: NavRow[] = [MAIN_ROWS[0], MESSAGES, ...MAIN_ROWS.slice(1, 4), PROFILE]
+
+// The laptop's side bar: what people open most comes first, then the parts of the app, then what is mine
+export const SIDE_GROUPS: NavGroup[] = [
+  { rows: [MAIN_ROWS[0], MESSAGES, PROFILE] },
+  { title: 'Community', rows: [...MAIN_ROWS.slice(1), TO_LET_ROW] },
+  { title: 'You', rows: [{ to: '/wallet', label: 'Points', icon: Wallet }, HISTORY, SETTINGS, ABOUT] },
 ]
 
+// The phone's side bar holds only what is NOT on Home and not in the top or bottom bar (owner, 25 Dec; tests/nav.test.ts)
+export const SHORTCUTS: NavRow[] = [
+  { to: '/people', label: 'Find people', icon: Users, sec: 'sec-home' },
+  { to: '/active', label: 'Active now', icon: Activity, sec: 'sec-help' },
+  { to: '/route', label: 'My way', icon: Route, sec: 'sec-jobs' },
+  { to: '/spare', label: 'Spare minutes', icon: Clock3, sec: 'sec-points' },
+  { to: '/scan', label: 'Quick scan', icon: ScanLine, sec: 'sec-ai' },
+  { to: '/games/daily', label: 'Daily games', icon: Dices, sec: 'sec-games' },
+  { to: '/tickets', label: 'Tickets', icon: Ticket, sec: 'sec-events' },
+  { to: '/stay', label: 'Hotels', icon: BedDouble, sec: 'sec-tolet' },
+]
+export const DRAWER_ROWS: NavRow[] = [HISTORY, SETTINGS, ABOUT]
+
+// every page of the lists above that is no part of the app of its own: for the search box and the page headers
+export const OWN_PAGES: NavRow[] = [MESSAGES, { to: '/notifications', label: 'Notifications', icon: Bell }, PROFILE, HISTORY, SETTINGS, ABOUT]
+
 // only for Haatmilao's main admins (the database decides who they are)
-export const ADMIN_GROUP: NavGroup = {
-  title: 'Admin',
-  rows: [{ to: '/admin', label: 'Admin panel', icon: ShieldCheck }],
-}
+export const ADMIN_ROW: NavRow = { to: '/admin', label: 'Admin panel', icon: ShieldCheck }
 
 // Which tab a path belongs to, so "Help" stays lit on Ask, a request page, Quick scan and so on.
 export function tabFor(path: string): string | null {
@@ -99,6 +105,8 @@ export function tabFor(path: string): string | null {
   if (/^\/(events|tours|tickets|stay)(\/|$)/.test(path)) return '/events'
   if (/^\/opportunities(\/|$)/.test(path)) return '/opportunities'
   if (/^\/to-let(\/|$)/.test(path)) return TO_LET
+  if (/^\/messages(\/|$)/.test(path)) return '/messages'
+  if (path === '/me') return '/me'
   return null
 }
 
@@ -107,6 +115,7 @@ export function parentOf(path: string): string {
   if (path.startsWith('/admin/')) return '/admin'
   if (path.startsWith('/circle-admin/')) return '/settings'
   if (path.startsWith('/messages/')) return '/messages'
+  if (path.startsWith('/settings/')) return '/settings'
   if (/^\/games\/(?!new|mine|daily|g\/)/.test(path)) return '/games/daily'
   const tab = tabFor(path)
   return tab && tab !== path ? tab : '/'
@@ -138,7 +147,7 @@ export const SECTION_TABS: Record<string, { to: string; label: string; icon: Luc
 export function placeOf(path: string): { icon: LucideIcon; sec: string } {
   const tab = tabFor(path)
   const part = PARTS.find((p) => p.to === tab)
-  const rows = [...Object.values(SECTION_TABS).flat(), ...PARTS, ...MORE_GROUPS.flatMap((g) => g.rows)]
+  const rows = [...Object.values(SECTION_TABS).flat(), ...PARTS, ...OWN_PAGES]
   const row = rows.filter((r) => path === r.to || path.startsWith(r.to + '/')).sort((a, b) => b.to.length - a.to.length)[0] as NavRow | undefined
-  return { icon: row?.icon ?? part?.icon ?? Users, sec: part?.sec ?? row?.sec ?? (path === '/wallet' ? 'sec-points' : 'sec-home') }
+  return { icon: row?.icon ?? part?.icon ?? Users, sec: part?.sec ?? (path === '/wallet' ? 'sec-points' : 'sec-home') }
 }

@@ -81,8 +81,8 @@ export const KB_CHUNKS = [
     "id": "home",
     "source": "features.md",
     "title": "Home",
-    "body": "Home (the first screen, /): a greeting, a turning ring of parts of the community (Help, Games, Daily games, Events, Jobs, To-let, AI, Points), small equal buttons (Ask, Scan, Alerts, Spare, Daily games, Events, To-let, My way), then the streak, Shabash points and helps, what is new in your community, what needs help near you and what is in progress. Phone bottom bar: Home, Help, Games, Events, Jobs, More. \"More\" (the 3-bar button) opens a small pop-up with quick actions: Ask for help, Quick scan, Active now, Spare minutes, My way, Daily games, To-let. Your profile photo (top left) opens the side bar: profile, community switcher, Create, points, history, settings, About, light/dark. The laptop sidebar lists Home, Help, Games, Events, Jobs, To-let, then You and App.",
-    "hash": "82de3a63b1809c25"
+    "body": "Home (the first screen, /): a greeting on a wave with a button for each part of the community (Help, Games, Events, Jobs, To-let, AI, Points), then stories and the community feed. Phone bottom bar: Home, Messages, Help, Games, Events, Profile (your photo, at the far right). Phone top bar: the 3-bar menu button (top left) opens the side bar, then the community switcher, search, notifications and AI. The phone side bar has what is not on Home: Create, Find people, Active now, My way, Spare minutes, Quick scan, Daily games, Tickets, Hotels, History, Settings, About, language and light/dark. The laptop side bar has Home, Messages and your profile first, then Community (Help, Games, Events, Jobs, To-let), then You (Points, History, Settings, About).",
+    "hash": "d56a9ee6a388c264"
   },
   {
     "id": "streak",
@@ -116,8 +116,8 @@ export const KB_CHUNKS = [
     "id": "kudos-page",
     "source": "features.md",
     "title": "Shabash points page",
-    "body": "Shabash points page (/wallet): your Shabash points, trust level, thank-you cards, the weekly board, the streak with its 12-week history, and what you earned. Profile (/me): who you are, helps, minutes, rating, Proof of Help, and a \"More\" list (Games, Shabash points and streak, Tours, Spare minutes, Opportunities, History, Settings). Settings (/settings): your information (name, skills, about), private details (date of birth, mobile, city; only you see them), your CV (one PDF for one-tap job applications), Look (Light, Dark or System; Light is soft ivory with midnight black and neon lime, Dark is indigo with celadon and gold), Notifications (on this device, and email updates), Sign-in (change email with a code, change password), Communities, Privacy, Terms, Contact us, Sign out, and far below in a separate \"Danger zone\": Delete my account. Notifications (/notifications): mentions and tour news. Contact us (/contact): a form that reaches the Haatmilao team.",
-    "hash": "a4a915c81085eb92"
+    "body": "Shabash points page (/wallet): your Shabash points, trust level, thank-you cards, the weekly board, the streak with its 12-week history, and what you earned. Profile (/me): who you are, helps, minutes, rating, Proof of Help, and a button to Settings. Settings (/settings) is a list in groups; tap a line to open its own page. Your account: Profile (photo, name, skills), Personal details (date of birth, mobile, city; only you see them), Email and password (change email with a code, change password), Your CV (one PDF for one-tap job applications). How the app works for you: Notifications (on this device, and email updates), Look and language (light, dark or automatic; English or Bangla), Permissions (location, camera, microphone). Privacy and safety: Who sees your posts (private account), Blocked people, Chat recovery code, Your data and account (download a copy, delete your account). Sign out is at the end of the list. Notifications (/notifications): mentions and tour news. Contact us (/contact): a form that reaches the Haatmilao team.",
+    "hash": "b2ed8de7828931d2"
   },
   {
     "id": "active-now",
@@ -137,36 +137,36 @@ export const KB_CHUNKS = [
     "id": "opportunities",
     "source": "features.md",
     "title": "Jobs and To-let",
-    "body": "Jobs (/opportunities; the Jobs button in the bottom bar and sidebar): jobs and internships. To-let (/to-let; its own page, in More on phones and in the laptop sidebar): rooms and flats to let. Filters: field, on-site/remote, paid only, rent, who a room is for. Applying is free: a short note, plus your CV for jobs and internships (one tap if you saved a CV in Settings; only the person who posted it can open it). Rooms to let need at least 1 photo and show up to 6. Asking about a room starts a private chat with the person who posted it (only the two of you can read it). If the poster ticked \"Let people call me\", a Call button shows their number only when you tap it. On a community game's page you can give 1 to 5 stars and write comments (no links). Anyone can post one for free (\"Post\"); you can delete your own ad at any time, and its photos are deleted with it.",
-    "hash": "ca9bd43b792b4dd7"
+    "body": "Jobs (/opportunities; the Jobs button on the wave of Home, or the laptop side bar): jobs and internships. To-let (/to-let; its own page: the To-let button on the wave of Home, or the laptop side bar): rooms and flats to let. Filters: field, on-site/remote, paid only, rent, who a room is for. Applying is free: a short note, plus your CV for jobs and internships (one tap if you saved a CV in Settings; only the person who posted it can open it). Rooms to let need at least 1 photo and show up to 6. Asking about a room starts a private chat with the person who posted it (only the two of you can read it). If the poster ticked \"Let people call me\", a Call button shows their number only when you tap it. On a community game's page you can give 1 to 5 stars and write comments (no links). Anyone can post one for free (\"Post\"); you can delete your own ad at any time, and its photos are deleted with it.",
+    "hash": "67bc7f5ee9d110ad"
   },
   {
     "id": "history",
     "source": "features.md",
     "title": "History",
-    "body": "History (/history; Profile -> More -> History, or the laptop sidebar): one timeline of what you asked, helped with, offered, relay legs you carried and applications you sent, with filters.",
-    "hash": "e34cc205d40e0901"
+    "body": "History (/history; the menu button at the top left on a phone, or the laptop side bar): one timeline of what you asked, helped with, offered, relay legs you carried and applications you sent, with filters.",
+    "hash": "c942e26db8d90831"
   },
   {
     "id": "download-my-data",
     "source": "features.md",
     "title": "Download my data",
-    "body": "In Settings tap \"Download my data as a PDF\" and confirm that it is you. The PDF has your profile, requests, posts, comments, shared trips and the chat messages you wrote yourself. Event and private chats are opened on your own phone or computer to make it, so use the device you chat on. What other people wrote, photos and files are not in it.",
-    "hash": "1beb35516bc73fee"
+    "body": "In Settings open \"Your data and account\", tap \"Download my data as a PDF\" and confirm that it is you. The PDF has your profile, requests, posts, comments, shared trips and the chat messages you wrote yourself. Event and private chats are opened on your own phone or computer to make it, so use the device you chat on. What other people wrote, photos and files are not in it.",
+    "hash": "76b6f86f0686b5a9"
   },
   {
     "id": "deleting-your-account",
     "source": "features.md",
     "title": "Deleting your account",
-    "body": "Deleting your account: Settings -> \"Danger zone\" at the very bottom -> \"Delete my account...\", type DELETE. It is permanent. It is refused while a help or relay you are part of is in progress. If the admins deactivate an account, the person sees why and can write to the admins from that screen.",
-    "hash": "ee23387ab125ccc4"
+    "body": "Deleting your account: Settings -> \"Your data and account\" -> \"Danger zone\" -> \"Delete my account...\", type DELETE. It is permanent. It is refused while a help or relay you are part of is in progress. If the admins deactivate an account, the person sees why and can write to the admins from that screen.",
+    "hash": "4225917718c16736"
   },
   {
     "id": "games",
     "source": "features.md",
     "title": "Games",
-    "body": "Games (/games; the \"Daily games\" card on Home, Explore in the sidebar, or Profile -> More): six short daily puzzles about Haatmilao's ideas: Relay Rush (pass a parcel rider to rider), Twin Trails (find matching trips), Spare Minutes Dash (fit the most help into 15 minutes), Safe or Not? (meet-up safety), How Far? (guess distances between Dhaka places) and Handshake Beat (tap when the hands meet). A new puzzle each day; the first play counts, later plays are practice. Wins and scores give points (+2 just for opening the app each day); winning at least one game a day keeps the one streak going (helping someone does too), with bonus points at 3, 7, 14 and 30 days and +1 Shabash points for every 7 days in a row, paid when you win a game (at most one a week). Badges and a weekly leaderboard per community. Scores are checked on the server.",
-    "hash": "6c0d6086f40483f5"
+    "body": "Games (/games; Games in the phone bottom bar, on the wave of Home or in the laptop side bar; \"Daily games\" in the phone side bar): six short daily puzzles about Haatmilao's ideas: Relay Rush (pass a parcel rider to rider), Twin Trails (find matching trips), Spare Minutes Dash (fit the most help into 15 minutes), Safe or Not? (meet-up safety), How Far? (guess distances between Dhaka places) and Handshake Beat (tap when the hands meet). A new puzzle each day; the first play counts, later plays are practice. Wins and scores give points (+2 just for opening the app each day); winning at least one game a day keeps the one streak going (helping someone does too), with bonus points at 3, 7, 14 and 30 days and +1 Shabash points for every 7 days in a row, paid when you win a game (at most one a week). Badges and a weekly leaderboard per community. Scores are checked on the server.",
+    "hash": "4e3a0700c005c8b9"
   },
   {
     "id": "spare-minutes",
@@ -186,8 +186,8 @@ export const KB_CHUNKS = [
     "id": "events",
     "source": "features.md",
     "title": "Events (tours, parties, study projects)",
-    "body": "Events (/events; the bottom bar or the laptop sidebar; it was called Tours before): plan something with friends. Tap New and choose what it is: Tour (tickets, hotels, map, day plan), Party (who is coming with how many guests, a food list that works out the amounts for everyone, budget per person), Study project (tasks with a person and a due date, links, many files at once, screen sharing in calls on a computer) or Something else (a place, a day, who is coming). Then share the invite link or 8-letter code; friends join with it (up to 30). Only members see an event. Every event has a locked group chat, calls, polls, a checklist, costs, files and games. Coming events and the lists inside can be dragged into another order (or tap the dots for arrows); something removed can be brought back with Undo for a few seconds.",
-    "hash": "27a435cf63e0650a"
+    "body": "Events (/events; the bottom bar or the laptop side bar; it was called Tours before): plan something with friends. Tap New and choose what it is: Tour (tickets, hotels, map, day plan), Party (who is coming with how many guests, a food list that works out the amounts for everyone, budget per person), Study project (tasks with a person and a due date, links, many files at once, screen sharing in calls on a computer) or Something else (a place, a day, who is coming). Then share the invite link or 8-letter code; friends join with it (up to 30). Only members see an event. Every event has a locked group chat, calls, polls, a checklist, costs, files and games. Coming events and the lists inside can be dragged into another order (or tap the dots for arrows); something removed can be brought back with Undo for a few seconds.",
+    "hash": "79d93121ba894baa"
   },
   {
     "id": "event-menu",
@@ -228,8 +228,8 @@ export const KB_CHUNKS = [
     "id": "private-chat",
     "source": "features.md",
     "title": "Messages and private chat",
-    "body": "The speech-bubble button in the top bar opens Messages (/messages): private chats and event chats, with a number when something is new. You can write privately only to people you shook hands with: open their profile and tap Message, or tap New message. A private chat has text, photos, files, voice notes, voice and video calls, polls, and two games (three in a row, four in a row: tap + then Play here). Hold a message, or on a computer press its three dots, to react, reply, edit, forward, pin, delete it for yourself or unsend it for everyone. You see when the other person is typing and when they have seen your message. Swipe a chat left, or tap its three dots, to mute or archive it. Everything is locked on the phone: only the two people can open it, and Haatmilao AI is not in private chats. When the handshake is removed or someone is blocked, the old messages stay readable but nobody can write.",
-    "hash": "d9c9bb1fa370c543"
+    "body": "Messages (/messages; the speech bubble beside Home in the phone bottom bar, or the laptop side bar) has private chats and event chats; its button shows a number when something is new. You can write privately only to people you shook hands with: open their profile and tap Message, or tap New message. A private chat has text, photos, files, voice notes, voice and video calls, polls, and two games (three in a row, four in a row: tap + then Play here). Hold a message, or on a computer press its three dots, to react, reply, edit, forward, pin, delete it for yourself or unsend it for everyone. You see when the other person is typing and when they have seen your message. Swipe a chat left, or tap its three dots, to mute or archive it. Everything is locked on the phone: only the two people can open it, and Haatmilao AI is not in private chats. When the handshake is removed or someone is blocked, the old messages stay readable but nobody can write.",
+    "hash": "da8c321368809be5"
   },
   {
     "id": "recovery-code",
@@ -242,8 +242,15 @@ export const KB_CHUNKS = [
     "id": "home-feed",
     "source": "features.md",
     "title": "Home feed, people and privacy",
-    "body": "The Home tab shows a greeting on a wave with buttons for each part of the app, then \"What's on your mind?\" and the community feed. People post text and up to 10 photos and videos (3 videos of up to 30 seconds; see Post looks), and others react (like, love, haha, wow, sad, care, angry) and comment. Photos, videos and stories are always checked by Haatmilao AI before anyone else can see them; for a post that is words only you choose (the box \"Check with Haatmilao AI\", on by default). Checked posts show a tick. The rules hold either way: community life, games, jobs, places, tours, memes and news are welcome; politics, abuse, nudity, violence, scams and other people's private details are not, and three reports hide a post until an admin looks. When creating a community you can pick Game community: its feed has quick buttons to find players, share a score or a clip, and play. A post can be seen by the public, by my community, by handshakes only, or only by me. A menu above the feed switches between my communities, handshakes and following, and public. Stories are photos or a short video that last 24 hours. The search button at the top (People) finds someone by name: you can follow anyone, and you can shake hands only with people in the same community. A private account shows its posts and stories only to handshakes and followers it approves (Settings, Private account).",
-    "hash": "eb1f42dcfac3630a"
+    "body": "The Home tab shows a greeting on a wave with buttons for each part of the app, then \"What's on your mind?\" and the community feed. People post text and up to 10 photos and videos (3 videos of up to 30 seconds; see Post looks), and others react (like, love, haha, wow, sad, care, angry) and comment. Photos, videos and stories are always checked by Haatmilao AI before anyone else can see them; for a post that is words only you choose (the box \"Check with Haatmilao AI\", on by default). Checked posts show a tick. The rules hold either way: community life, games, jobs, places, tours, memes and news are welcome; politics, abuse, nudity, violence, scams and other people's private details are not, and three reports hide a post until an admin looks. When creating a community you can pick Game community: its feed has quick buttons to find players, share a score or a clip, and play. A post can be seen by the public, by my community, by handshakes only, or only by me. Three buttons above the feed switch between your community, Following (handshakes and people you follow) and Public. Photos and videos in the feed are shown whole, in their own shape. Stories are photos or a short video that last 24 hours. The search button at the top (People) finds someone by name: you can follow anyone, and you can shake hands only with people in the same community. A private account shows its posts and stories only to handshakes and followers it approves (Settings, Who sees your posts).",
+    "hash": "98c9b3c02ebc1348"
+  },
+  {
+    "id": "story-reactions",
+    "source": "features.md",
+    "title": "React to a story, and change your community",
+    "body": "React to a story (like, love, haha, wow, sad, care, angry) with the row of faces at the bottom while you watch it; the same face again takes it back, and the person who posted it sees who gave what under \"seen\". Other people do not see who reacted.\n\nChange the community you look at (switch community): tap the community name at the top of the phone screen, or in the laptop side bar. The feed, help, games and jobs follow it; there is no second place to choose it. Above the feed you only choose between that community, Following and Public.",
+    "hash": "470a965149abccd9"
   },
   {
     "id": "profiles-stories",

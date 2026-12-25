@@ -348,7 +348,7 @@ function ApplyForm({
         </Button>
         {needsCv && !profileCv && (
           <p className="text-center text-xs text-ink-500">
-            {t('Save your CV in')} <Link to="/settings" className="text-accent-strong underline">{t('Settings')}</Link> {t('to apply with one tap next time.')}
+            {t('Save your CV in')} <Link to="/settings/cv" className="text-accent-strong underline">{t('Settings')}</Link> {t('to apply with one tap next time.')}
           </p>
         )}
       </form>

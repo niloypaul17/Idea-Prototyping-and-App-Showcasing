@@ -1,10 +1,12 @@
 // Gets a chosen photo or video ready for the feed. Every file becomes a copy that all browsers can show, and, when it
 // adds something, the untouched original (full quality, HDR) next to it. Only the place it was taken is blanked in it.
+// A small picture goes along too: the feed shows that one first (of a video its first picture), so nobody waits for megabytes.
 import imageCompression from 'browser-image-compression'
 import { dropPhotoPlace, dropVideoPlace } from './dropPlace'
 
-export type Ready = { shown: File; original?: File }
+export type Ready = { shown: File; original?: File; small?: File; w?: number; h?: number }
 const MB = 1024 * 1024
+const SMALL = 0.2 // MB
 const COPY_MAX = 9.5 * MB // for one video; the AI check reads the copies of one post in one go
 export const ORIGINAL_MAX = 49 * MB // the free storage takes 50 MB a file
 
@@ -119,13 +121,41 @@ async function video(f: File, onProgress: (share: number) => void, max: number):
   throw new Error('This phone cannot make that video smaller. Trim it, or record it in 1080p.')
 }
 
-export const getReady = async (f: File, onProgress: (share: number) => void = () => undefined, max = COPY_MAX, quiet = false): Promise<Ready> =>
-  isVideo(f) ? video(quiet ? await withoutSound(f) : f, onProgress, max) : photo(f)
+/** The small picture and the size of a copy; empty when this phone cannot read it: then the feed shows the copy itself. */
+async function smallOf(f: File): Promise<Pick<Ready, 'small' | 'w' | 'h'>> {
+  try {
+    if (!isVideo(f)) {
+      const { width: w, height: h } = await createImageBitmap(f)
+      return f.size <= SMALL * MB ? { w, h } : { w, h, small: await redraw(f, SMALL, 1280) }
+    }
+    const { ALL_FORMATS, BlobSource, CanvasSink, Input } = await import('mediabunny')
+    const input = new Input({ source: new BlobSource(f), formats: ALL_FORMATS })
+    try {
+      const track = (await input.getPrimaryVideoTrack())!
+      const [w, h] = [await track.getDisplayWidth(), await track.getDisplayHeight()]
+      const scale = Math.min(1, 1280 / Math.max(w, h))
+      const c = (await new CanvasSink(track, { width: Math.round(w * scale) }).getCanvas(await track.getFirstTimestamp()))!.canvas
+      const first = 'convertToBlob' in c ? await c.convertToBlob({ type: 'image/jpeg', quality: 0.9 }) : await new Promise<Blob | null>((done) => c.toBlob(done, 'image/jpeg', 0.9))
+      return { w, h, small: await redraw(named(first!, 'jpg', 'image/jpeg'), SMALL, 1280) }
+    } finally {
+      input.dispose()
+    }
+  } catch (e) {
+    console.warn('small picture:', e)
+    return {}
+  }
+}
 
-/** How big the copy of each video may get, so all copies of one post fit in one AI check (14 MB; photos take up to 0.8). */
+export async function getReady(f: File, onProgress: (share: number) => void = () => undefined, max = COPY_MAX, quiet = false): Promise<Ready> {
+  const ready = isVideo(f) ? await video(quiet ? await withoutSound(f) : f, onProgress, max) : await photo(f)
+  return { ...ready, ...(await smallOf(ready.shown)) }
+}
+
+/** How big the copy of each video may get, so everything of one post fits in one AI check (14 MB; a photo takes up to 0.8,
+ *  a small picture up to 0.2). */
 export function videoRoom(files: File[]) {
   const videos = files.filter(isVideo).length
-  return Math.min(COPY_MAX, ((13 - 0.8 * (files.length - videos)) * MB) / Math.max(1, videos))
+  return Math.min(COPY_MAX, ((13 - 0.8 * (files.length - videos) - SMALL * files.length) * MB) / Math.max(1, videos))
 }
 
 /** The best file this browser can open: the original, or the copy. */

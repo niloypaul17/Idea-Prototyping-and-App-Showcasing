@@ -17,7 +17,7 @@ export function FinishDetails() {
       <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-accent-tint text-accent-strong">
         <Smartphone size={19} strokeWidth={1.8} aria-hidden />
       </span>
-      <Link to="/settings#private" className="min-w-0 flex-1">
+      <Link to="/settings/personal" className="min-w-0 flex-1">
         <span className="block text-sm font-medium text-ink-950">{privateProfile.city ? t('Add your mobile number') : t('Add your mobile number and city')}</span>
         <span className="block text-xs leading-4 text-ink-500">
           {t('So the people you help can reach you. Only you see it.')}

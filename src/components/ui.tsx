@@ -6,7 +6,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { parentOf, placeOf } from './navItems'
 import { PetalBadge } from './PetalBadge'
 import { initials } from '../lib/format'
-import { t } from '../lib/i18n'
+import { num, t } from '../lib/i18n'
 
 type ButtonKind = 'primary' | 'secondary' | 'quiet' | 'danger'
 
@@ -164,6 +164,16 @@ export function Avatar({ name, size = 40, photo }: { name: string; size?: number
       aria-hidden
     >
       {initials(name)}
+    </span>
+  )
+}
+
+/** The red number of unread things in the corner of an icon; the button's own label says it in words. */
+export function Unread({ n, className = 'right-0 top-0' }: { n: number; className?: string }) {
+  if (n < 1) return null
+  return (
+    <span aria-hidden className={`absolute ${className} flex h-4 min-w-4 items-center justify-center rounded-full bg-urgent px-1 text-[11px] font-semibold leading-none text-white tabular-nums`}>
+      {n > 9 ? num('9+') : num(n)}
     </span>
   )
 }

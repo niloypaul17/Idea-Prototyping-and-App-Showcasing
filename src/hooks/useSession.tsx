@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { PUBLIC_PROFILE, supabase } from '../lib/supabase'
+import { forgetLinks } from '../lib/mediaLinks'
 import type { Circle, Profile } from '../types'
 import { TERMS_VERSION } from '../lib/validate'
 
@@ -113,6 +114,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     })
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s)
+      if (event === 'SIGNED_OUT') forgetLinks()
       // Supabase advises not to call it from inside this callback, so load right after
       if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED')
         setTimeout(() => void load(s), 0)

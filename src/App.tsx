@@ -122,7 +122,7 @@ export default function App() {
         <Route path="/cookies" element={<Cookies />} />
         <Route path="/contact" element={<Contact />} />
         {/* older links: details are added in Settings now */}
-        <Route path="/complete-profile" element={<Navigate to="/settings#private" replace />} />
+        <Route path="/complete-profile" element={<Navigate to="/settings/personal" replace />} />
         <Route
           path="/reset-password"
           element={
@@ -158,7 +158,7 @@ export default function App() {
           <Route path="u/:id" element={<Profile />} />
           <Route path="me" element={<Me />} />
           <Route path="profile" element={<Navigate to="/me" replace />} />
-          <Route path="settings" element={<Settings />} />
+          <Route path="settings/:topic?" element={<Settings />} />
           <Route path="active" element={<Active />} />
           <Route path="scan" element={<Scan />} />
           <Route path="opportunities" element={<Opportunities />} />

@@ -5,7 +5,7 @@ import { Compass, CalendarHeart, Users, X, Zap } from 'lucide-react'
 import '../lib/plainGlass'
 import { GlassSearch, type GlassSearchLayer } from '@/components/liquid-glass/glass-search'
 import { openAssistant } from './Assistant'
-import { ACTIONS, MORE_GROUPS, PARTS, SECTION_TABS, type NavRow } from './navItems'
+import { ACTIONS, OWN_PAGES, PARTS, SECTION_TABS, type NavRow } from './navItems'
 import { Avatar } from './ui'
 import { peopleRequests, searchPeople } from '../lib/people'
 import { supabase } from '../lib/supabase'
@@ -46,7 +46,7 @@ export default function SearchGlass({ arrive = false, onClose }: { arrive?: bool
 
   const layers = useMemo<GlassSearchLayer[]>(() => {
     const tabs = Object.values(SECTION_TABS).flat()
-    const pages = [{ to: '/', label: 'Home' }, ...PARTS, ...MORE_GROUPS.flatMap((g) => g.rows), ...tabs]
+    const pages = [{ to: '/', label: 'Home' }, ...PARTS, ...OWN_PAGES, ...tabs]
     return [
       {
         value: 'people',

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { LAYOUTS, boxOf, clipOf, shapes, type Point, type Shape } from '../src/lib/shapes.ts'
+import { LAYOUTS, rows, boxOf, clipOf, shapes, type Point, type Shape } from '../src/lib/shapes.ts'
 
 const inside = ([x, y]: Point, s: Shape) => {
   let hit = false
@@ -32,4 +32,19 @@ for (const { id } of LAYOUTS)
 test('clipOf: the shape inside its own box', () => {
   const s: Shape = [[0.5, 0], [1, 0], [1, 0.5]]
   assert.equal(clipOf(s, boxOf(s)), 'polygon(0.00% 0.00%,100.00% 0.00%,100.00% 100.00%)')
+})
+
+test('rows: nothing is cut, the order stays, and no row is a thin strip', () => {
+  assert.deepEqual(rows([]), [])
+  assert.deepEqual(rows([0.75, 0.75]), [2], 'two upright photos stand side by side')
+  assert.deepEqual(rows([1.78, 1.78]), [1, 1], 'two wide ones lie under each other')
+  for (const list of [[0.75, 1.5, 1.5], [0.46, 0.46, 0.46, 0.46], [1.78, 0.75, 1.33, 1, 0.56], [1, 1, 1, 1, 1], [4, 0.4, 4]]) {
+    const plan = rows(list)
+    assert.equal(plan.reduce((a, b) => a + b, 0), list.length)
+    let at = 0
+    for (const n of plan) {
+      const high = 1 / list.slice(at, (at += n)).reduce((a, b) => a + b, 0) // height of the row for a width of 1
+      assert.ok(high >= 0.2 && high <= 1.35, `${list} in ${plan}: a row of ${high.toFixed(2)}`)
+    }
+  }
 })

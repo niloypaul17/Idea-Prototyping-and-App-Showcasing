@@ -53,14 +53,16 @@ async function share(files) {
 }
 ready = false
 await share([jpg])
-assert.deepEqual([Object.keys(sent), attached.map((m) => m.hd)], [['0.jpg'], [undefined]])
-console.log('✔ without the new database rules only the copy is sent')
+assert.deepEqual([Object.keys(sent), attached.map((m) => m.hd)], [['0.jpg', '0-s.jpg'], [undefined]])
+console.log('✔ without the new database rules only the copy and the small picture are sent')
 ready = true
 t0 = Date.now()
 await share([jpg, mov])
 console.log(`  ready and sent in ${((Date.now() - t0) / 1000).toFixed(1)} s:`, Object.entries(sent).map(([n, b]) => `${n} ${(b.length / 1048576).toFixed(2)} MB`).join(', '))
 assert.deepEqual(errors, [])
-assert.deepEqual(Object.keys(sent).sort(), ['0-hd.jpg', '0.jpg', '1-hd.mov', '1.mp4'])
+assert.deepEqual(Object.keys(sent).sort(), ['0-hd.jpg', '0-s.jpg', '0.jpg', '1-hd.mov', '1-s.jpg', '1.mp4'])
+assert.deepEqual(attached.map((m) => [m.low.split('/').pop(), m.w, m.h]), [['0-s.jpg', 2048, 1536], ['1-s.jpg', 1920, 1080]])
+for (const n of ['0-s.jpg', '1-s.jpg']) assert.ok(sent[n].length < 0.22 * 1048576 && sent[n].length > 5000, `${n}: ${Math.round(sent[n].length / 1024)} KB`)
 assert.deepEqual(attached.map((m) => [m.kind, m.path.split('/').pop(), m.hd?.split('/').pop()]), [['photo', '0.jpg', '0-hd.jpg'], ['video', '1.mp4', '1-hd.mov']])
 for (const [n, from] of [['0-hd.jpg', jpg], ['1-hd.mov', mov]]) {
   const was = readFileSync(from)

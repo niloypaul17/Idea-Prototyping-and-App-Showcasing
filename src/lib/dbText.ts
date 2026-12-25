@@ -17,7 +17,7 @@ const TEMPLATES = [
 const NOTES = [
   'Cancelled: {title}', 'Tour cancelled: {title}', 'You are now the admin of {title}', 'You were added to {title}.', 'New message about {title}',
   '{name} wrote to everyone in {title}', '{name} mentioned you in {title}', '{name} wants to join {title}.',
-  '{name} tagged you.', '{name} wants to follow you.', '{name} wants to shake hands.', '{name} reacted to your post.', '{name} follows you.', '{name} shared your post.',
+  '{name} tagged you.', '{name} wants to follow you.', '{name} wants to shake hands.', '{name} reacted to your post.', '{name} reacted to your story.', '{name} follows you.', '{name} shared your post.',
 ]
 
 /** Which template a sentence was made from, and what was filled in. */
