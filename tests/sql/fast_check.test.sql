@@ -5,7 +5,7 @@ declare
   mitu uuid := (select id from auth.users where email = 'mitu.demo@haatmilao.test');
   rafi uuid := (select id from auth.users where email = 'rafi.demo@haatmilao.test');
   circ uuid := gen_random_uuid();
-  p uuid; base text; whole jsonb; seen integer;
+  p uuid; base text; whole jsonb; seen integer; locked boolean := false;
 begin
   insert into public.circles (id, name) values (circ, 'Fast check test');
   insert into public.circle_members (circle_id, user_id) values (circ, mitu), (circ, rafi);
@@ -22,7 +22,13 @@ begin
   assert public.clean_studio('{"mute": "yes", "fit": "<b>"}', 1) = '{}'::jsonb, 'unknown values are dropped';
 
   -- 2. published without the original: others open the copies only, not a file that is not in the post
+  perform public.start_feed_scan(p, mitu); -- as in real life: from here on the post is locked for its author
+  begin update public.feed_posts set media = '[]' where id = p; exception when others then locked := true; end;
+  assert locked, 'no other file can be put in while it is checked';
   perform public.hold_originals(p);
+  locked := false;
+  begin update public.feed_posts set media = '[]' where id = p; exception when others then locked := true; end;
+  assert locked, 'and it is locked again after the checker took the original off';
   perform public.set_feed_status(p, 'published', '');
   assert (select media = jsonb_build_array((whole -> 0) - 'hd', whole -> 1) from public.feed_posts where id = p), 'the original is off the post';
   perform set_config('request.jwt.claims', json_build_object('sub', rafi, 'role', 'authenticated')::text, true);
