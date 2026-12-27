@@ -1,0 +1,105 @@
+# Handoff
+
+Read this first. Update it after every step. Keep it short: move old lines out of "What changed" when a release is finished (STATUS.md keeps the history).
+
+Last updated: 27 Dec 2026
+
+## Goal
+
+**Now: the owner's list of 27 Dec 2026, PLANNED, NOT STARTED.** Ten releases: feel of the app, real notifications with a job queue, communities everywhere, any-length untouched video, sharing and private events, tuition and story fun, speed, one look, safety, critic and second pass. Plan with tick boxes: `planning/plans/2026-12-27-communities-push-private-events.md`. Start only when the owner says so or pastes the prompt at the top of `planning/TOMORROWS_PROMPT.txt`.
+
+Before that (done):
+
+Fix everything on the owner's 24 Dec list (PC, phone, other), add the games manager and the 3D trip map, give Haatmilao AI its new look, and finish the older leftovers. Everything free and safe.
+
+Full plan with tick boxes: `planning/plans/2026-12-24-pc-games-trips-ai.md`
+
+| Release | What | State |
+|---|---|---|
+| 1 | Quick fixes: search box, side bar, Create button, stories, Active now | DONE, live 24 Dec |
+| 2 | PC layout, back button, SDG icons, skeletons | DONE, live 24 Dec (754a55c) |
+| 3 | Events: order, tools per type, hold menu with pin | DONE, live 24 Dec |
+| 4 | Games: links, upload page, My games, drafts, look options | DONE, live 24 Dec |
+| 5 | Haatmilao AI: edge light and new panel | DONE, live 24 Dec |
+| 6 | 3D trip map for tours | DONE, live 24 Dec |
+| 7 | Umami and leftovers | DONE except Umami (owner), live 24 Dec |
+| 8 | Last check of every page | DONE, live 24 Dec (95e7f21) |
+
+## Where we are now
+
+- **27 Dec: only the plan was written. No app code, database or deploy was touched.** A fresh reviewer checked the plan against the code (15 findings, all worked in). Bugs found while planning, still live: pushes go out only after chat messages; the push icon `icon-192-v3.png` is missing; a failed push is lost; a phone stays subscribed after signing out; the clean-up deletes the oldest originals above 500 MB together.
+
+- **25 Dec: bars, side bars, settings, fast and whole photos, story reactions: LIVE and pushed (last commit 9f65ed6).** Checked on live after it: check-site passed (115 pages), a11y-check 0 findings. feed-scan, both migrations, website and kb-sync are deployed. Plan: `planning/plans/2026-12-25-bars-settings-media.md`. Nothing is half done.
+- Measured on live, 25 Dec (phone, 10 Mbit): second visit 0 KB and at once (before: everything again, 1.3 to 2.4 s). AI check: words 6.4 s, photo 3.4 s, photo with small picture 4.6 s, video 12.3 s, photo with original 7.6 s (original joins at 19 s), video with original 12.5 s (33 s).
+
+- Release 1 is live, checked on the live address (all pages, 5 widths, light and dark) and pushed. Release 2 is live too (one back button on every PC page, icons load, 500 looks without findings when run alone). Release 3 is live (menu test passes on the live address). Release 4 is live. Release 5 is live. Release 6 is live. Release 7 is live except Umami. Release 8 is live. All 8 releases are done except Umami, which waits for the owner.
+
+- After the releases: photos and videos in full quality, the AI pop-up, then the post studio (06e96ff) and posting in the background (88be830). All live.
+- Owner's findings of 24 Dec, evening (a3d7b4e, website live): time bar, sound on/off, full screen stories, solid posting card, 61 more songs. The faster AI check is live since 25 Dec.
+
+## Files we are working on
+
+25 Dec: `feed/{MediaLook,Stories,AddScene,Feed}.tsx`, `lib/{feed,media,mediaLinks,shapes}.ts`, `navItems.ts`, `AppShell.tsx`, `SideDrawer.tsx`, `pages/Settings.tsx` with `SettingsParts.tsx`, `supabase/functions/feed-scan`.
+
+The live functions are the same as the repo (25 Dec).
+
+## What changed
+
+- 25 Dec, bars: `BAR_ROWS`, `SIDE_GROUPS`, `SHORTCUTS`, `DRAWER_ROWS` in `navItems.ts` say what is where; `tests/nav.test.ts` fails when the phone side bar repeats something from Home or a bar. The top bar is `position: fixed`.
+- 25 Dec, settings: a list in groups, one address per topic (`/settings/profile`, `/settings/data`...). From 1024 px the list stays on the left. Old links (`#private`, `#emails`) still work.
+- 25 Dec, photos: `rows()` in `lib/shapes.ts` gives every photo of a mosaic its own shape. New posts carry a small picture (`n-s.jpg`, field `low`) and the size (`w`, `h`); a video waits for Play. `lib/mediaLinks.ts` keeps signed links 12 hours on the device, so the second visit uses the browser's own copy; signing out forgets them. Small pictures are sent last: the database counts files, and what the post needs must fit first.
+- 25 Dec, stories: reactions while watching (the story waits while a finger chooses), the author sees who gave what. In `Viewer` the address now carries the id of its story: before, a video story was first drawn with the address of the photo before it.
+- 25 Dec, test: `node scripts/e2e-feed-look.mjs [dist|url]` (whole photos, small copies, bars, reactions, sign-out). `e2e-posting.mjs` has a post of ten big photos.
+
+- Release 1: search closes on an outside press and has an X; Create menu is clear glass (140 ms); stories 104x156 / 132x200; Active now shows help and relay only; no AI row in the side bar; the side bar stays solid for the half second a theme switch takes.
+- Release 2: `BackButton` in ui.tsx (goes back, or to `parentOf(path)`); `Spinner shape=rows|post|card|chat|profile`, `PageLoading` while a page downloads; About is a PC page with the 17 official UN icons (`public/sdg/`). UN rules: nothing on, inside or faded on the wheel, so the icons sit beside it; `SdgWheel.tsx` says why.
+- Release 3: hold, right-click or "…" on an event opens `components/tour/EventMenu.tsx`; `hooks/useHold.ts` is shared with the chat and swallows the tap when the finger is lifted (it used to press the row under it); leave/cancel/delete/share live in `lib/eventActions.ts`; examples per type in `lib/events.ts`; pins in `chat_prefs.pinned_at` (migration 20270104090000). Test: `node scripts/e2e-event-menu.mjs [dist|url]`.
+- Release 4: `components/GameFace.tsx` draws a game page for both the live page and the upload preview; an edit of a live game is a row in `hub_drafts` until an admin approves it (migration 20270105090000); look = fixed choices, live at once through `set_game_look`; a phone sends `p_extra: null` so computer-only values stay; `game-scan` scans a draft's file (deployed). Tests: `node scripts/e2e-game-drafts.mjs` and `scripts/e2e-game-hub.mjs [dist|url]`.
+- Found on the way: the site's CSP had blocked `/play-frame.html` since 15 Dec, so no browser game could start. Fixed with `frame-src 'self'`; `scripts/lib/dist.mjs` now uses per-page headers, so the local check sees it too.
+- Release 5: the light is bars that grow (`lib/edge.ts`), the first questions follow the page (`lib/starters.ts`), test `node scripts/e2e-ai-panel.mjs [dist|url]`. The AI's knowledge (`supabase/kb/*.md`, then `npm run kb`, deploy `kb-sync`, `node scripts/kb-sync.mjs`) now covers pins, My games, new links, data download, fake jobs, renting and who can read messages; every first question was asked live. On this PC a phone slowed 4 times still drops some frames while the panel rises: only a real phone can tell.
+- Release 6: tours have a 3D trip map (`TripMap.tsx`, maths in `lib/trip.ts`, recording in `lib/tripRecorder.ts` on the phone only, picture in `lib/tripPicture.ts`, table `tour_trips`). The group never gets the first and last 200 m. Test: `node scripts/e2e-trip-map.mjs [dist|url] [pictures]` (pretend position); SQL test `tour_trips.test.sql`. Real GPS on a real phone is still to be tried.
+- Release 7: SQL tests run on a throwaway local database (`npm run test:sql`, 5 s), never on the live one. `clean-up` (Edge Function, called daily by pg_cron) deletes what `stale_files()` lists. People search 120 an hour. Game comments can be reported. The data copy holds own chat messages (`lib/myMessages.ts`).
+- Release 8: 1,400 looks at 50 pages, 7 widths, light and dark, English and Bangla. Fixed: last English words on Bangla pages ("Safe or Not?", notification tabs, ratings, distances, Spare Dash), old "credits" wording in the quiz, one heading level. `a11y-check.mjs` now visits 23 current pages (0 findings).
+- After the releases (207c0b9, live): owner found the AI chat boring and "Going somewhere?" on Events a repeat of the Tickets and Hotels tabs. The card is gone. The chat is solid paper (not glass) with the painted wave, a marigold that opens with the voice and turns faster while thinking, and question cards with icon and section colour (`lib/starters.ts`). Opening is as smooth as before (measured old against new on a slowed phone: about 23 frames in 0.9 s both).
+- Stories (5e6732c, live): the full-width "My story" banner shown when nobody had a story is gone; it is always a card. Cards are 31vw wide (112 to 132 px), 2.8 show on a phone, the row scrolls sideways. Test the row with 0 and 5 stories, not only with what is live.
+- Photos and videos, iPhone first (33d3456, app live). Plan: `planning/plans/2026-12-24-original-media.md`. `lib/media.ts` makes a copy every browser shows (JPEG 2048 px, H.264 1080p made on the phone by mediabunny, loaded only when needed); `lib/dropPlace.ts` blanks the GPS place inside files; `FullMedia.tsx` is the full-screen view; stories start silent when an iPhone refuses sound; CVs open through `lib/openTab.ts`.
+- Originals with HDR are ON (cfa8a0e, live): feed-scan deployed by the owner, migration 20270108090000 applied. Tested live: HEIC, HDR MOV and a 43 MB MOV are read by the AI and kept; the check takes 35 to 70 s with an original. Open: a real iPhone.
+- AI pop-up, fifth version (1e51c23, live). The CSS versions looked cheap to the owner; the light is now `src/lib/aiWave.ts`: a WebGL2 shader redraws a picture of the page (`liquid-glass/dom-snapshot.ts`) bent, blurred and lit, after the owner's AirDrop recording, in 1.35 s (recording about 2.2). Loaded 1.2 s after the page and tried once unseen (`warm`); an earlier press waits up to 0.4 s for it. Maps, videos and iframes are holes in the picture: they stay real, with only the light on them. No WebGL2, or reduce motion: the chat opens without the light. View transitions are no longer used here.
+- The chat (max 360 x 440 px, warm paper in light, plum in dark) is held by a small face, `Pal` in `Assistant.tsx`, drawn for this app: blinks, reads along while you type, sways while thinking, its mouth moves while it answers and with your voice. Questions are three cards in section colours.
+- The AI no longer leaves the page after a question: `toldToOpen()` in `lib/voice.ts` decides. "open games" goes at once; a question gets its whole answer and an "Open ..." button.
+- Edit profile has the profile photo (`components/PhotoPicker.tsx`, shared with Settings; it was only in Settings before). After a change, "Also post this update" (off by default) opens the normal post box filled in (`feed/SharePost.tsx`); Settings has "Post it too" after a new photo or new skills. Nothing is posted until Post is pressed. Tests: `e2e-ai-panel.mjs`, `e2e-profile-photo.mjs`.
+- Post studio (06e96ff, live). Plan: `planning/plans/2026-12-24-post-studio.md`. Post looks (`feed/MediaLook.tsx`, `looks.css`, shapes in `lib/shapes.ts`), swipe view (`FullMedia.tsx`), story layouts drawn into one picture (`lib/collage.ts`, `CollageStage.tsx`), songs (table `songs`, `lib/song.ts`, `SongPicker.tsx`; the list is made by `scripts/songs.mjs`), both faces for a tag (`PairFace.tsx`), a place per photo. Setup guide for another PC: `docs/SETUP.md` (followed once in a fresh clone: install, build, 250 tests, SQL tests pass). Test: `scripts/e2e-studio.mjs`.
+- Posting in the background (88be830, live): `lib/posting.ts` sends one after the other, `feed/PostingBar.tsx` is the card. Upload goes through our own XMLHttpRequest in `lib/feed.ts` because the Supabase client gives no progress. What is cut off is noted in localStorage (`hm-unfinished:<user>`) and removed or checked at the next start (`recover`). `lib/pwa.ts` waits with its reload while a dialog or the card is open. The + is always first in the stories. `.home-head` has a 16 px gap below (the phone-number card and admin notices were glued to it). Test: `scripts/e2e-posting.mjs [dist|url] [chrome|webkit]`. Checked live 24 Dec: a real post and a real story (removed again), check-site passed, wide-check 0 findings.
+- Stories and sound (a3d7b4e, live). `Viewer` in `feed/Stories.tsx`: one clock (requestAnimationFrame) moves the line and goes on: a video by its own time, a photo by the time it was on the screen. `StoryStage.tsx`: always 9:16 (`.st-room` > `.st-stage` in `stories.css`), the rest is a tiny blurred copy of the picture; `extras.fit` = fill or whole. `extras.mute`: `withoutSound()` in `lib/media.ts` takes the sound out of the copy and the original on the phone (picture untouched, HDR stays); if that fails the post is not sent. A song on a story sets mute. A file can be ready before React listens: `StoryStage` looks at `readyState` once (the editor's preview was black). Test: `node scripts/e2e-story-view.mjs [dist|url]`, ONLY=view|send.
+- Database (20270110090000, live): `hold_originals` / `settle_originals` for the faster check; others can only open files that are listed in a published post; `mute` and `fit` are kept.
+- Songs (20270110090100, live, 397 in all): `scripts/songs-more.mjs` takes only a checked licence or an age that makes it free. Not taken: film songs, Nazrul (protected until 2036), Purrple Cat (their pages name two licences), unchecked Free Music Archive files. Raags are 4 to 15 minutes long: no sound bars for them (the whole file would be downloaded), and they start at a third.
+- New page check: `node scripts/wide-check.mjs [dist|url]` (overlaps, gaps, cut text, past the edge, errors; 50 seconds). Shared browser helper: `scripts/lib/look.mjs`.
+
+## What failed
+
+- FIXED 25 Dec: posts with an original (every iPhone photo or video) stayed "being checked" since 24 Dec. `lock_scanned_post` also locked out the checker. Migration 20270111100000: only `hold_originals` and `settle_originals` pass, by a mark that exists during their own update. The SQL test had not started a check first, so it never saw the lock.
+- `gemini-flash-latest` answers 429 (its free limit is used up) on every check seen on 25 Dec; the second model answers instead. It works, but costs 0.1 to 0.3 s each time.
+
+- 25 Dec: posts from before this change have no small picture. They gain from the kept links, but the old video still loads about 1.7 MB before Play. Posting it again fixes it.
+- 25 Dec: some scripts test the LIVE site when no target is given (e2e-home-back, e2e-profile-photo, e2e-private-chat, data-pdf-check, a11y-check, check-site). Say `dist` for the build on this PC. a11y-check takes an address only.
+
+- Nothing is broken. Running several live checks at once gives false alarms (slow loading): run a live check alone. `npm run security`: the Gitleaks hit in dist is the public Supabase key (meant to be public); 4 moderate npm findings are in build tools only.
+- kb-sync is WAITING again (62 chunks, 1 new: sound of a video): `npx supabase functions deploy kb-sync --no-verify-jwt --use-api --yes`, then `node scripts/kb-sync.mjs`.
+- One browser run at 1440 dark failed once with two browsers open and passed five times after; the message was not caught.
+- kb-sync DONE 24 Dec (61 chunks, 3 new); the live AI answers right about background posting, story layouts and songs.
+- Browser tests: this PC has about 1.8 GB of memory free. Run one or two browsers at a time; more gives "Page crashed" (seen in check-site, 24 Dec), which is not an app fault.
+- Wikimedia answers scripts with 429 (their robot policy): never fetch the songs by script. Tests use a made-up sound.
+- A test from the build on this PC (`dist`) against the real check function ends with "Still being checked": the function only answers the live address. Test that part on the live site.
+- wide-check reports "Chat settings + Back to chat settings" on event tabs at 768 px: false alarm, the open panel covers the chat. A script that holds a finger down must also lift it, or the app swallows its next tap (fixed in e2e-tour-chat). e2e-game-upload-ui timed out once and passed on the second run.
+- Not confirmed: whether Cloudflare R2 asks for a card, and Umami's exact free limits. Check before using either.
+
+## What comes next
+
+**27 Dec: Release 1 of the new plan, when the owner says start.** New migrations must be named `20270112...` or later. Older points:
+
+Day closed 24 Dec. The owner's list with steps is in `planning/TOMORROWS_PROMPT.txt`; start there.
+
+0. Owner: real iPhone: songs, layouts with two fingers, a post on mobile data with the app put away for a moment, a tag between two real handshakes.
+1. Owner: free Umami account, then send the website id. Stop if it asks for a card. Then: address patterns only, CSP in `vercel.json`, new Privacy and Cookies text.
+2. **Ask the owner: stay on Vercel or move to Cloudflare?** Vercel's free plan is for non-commercial use only.
+3. Owner: real phones (AI panel, recorded trip outdoors with the screen off, private chat, calls, push), real admin emails, a native Bangla reader, HawkScan key (optional).

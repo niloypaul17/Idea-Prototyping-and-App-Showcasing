@@ -1,0 +1,233 @@
+HAATMILAO: 10-MINUTE PRESENTATION SPEECH
+==========================================
+
+About 1,400 words, which is close to 10 minutes at a calm speaking pace.
+Lines in [square brackets] are cues for you, not words to say.
+Times on the left are where you should roughly be. If you are behind, shorten part 5.
+Before you start: open https://haatmilao.vercel.app on the phone, signed in as a demo account,
+and have a second phone or laptop signed in as another demo account for the handshake.
+
+
+------------------------------------------------------------------
+0:00  1. OPENING  (about 1 minute)
+------------------------------------------------------------------
+
+Assalamu alaikum, and good morning everyone.
+
+We are Niloy Paul and Arnob Sarker Supta, and this is Haatmilao.
+
+Haatmilao means "shake hands" in Bangla. Our line is simple:
+every help starts with a Haatmilao.
+
+Let me start with a small story you will all recognise.
+You are at the library and your charger is at home in Kuril.
+Your friend lives in Kuril, and she is coming to campus in an hour anyway.
+You don't need a courier. You don't need to pay anyone.
+You only need to know that she is already on her way.
+
+That is the whole idea of Haatmilao.
+It turns the trips people already make, and the minutes they already spend waiting,
+into help for the people around them.
+
+
+------------------------------------------------------------------
+1:00  2. THE PROBLEM  (about 1 minute 15 seconds)
+------------------------------------------------------------------
+
+In Dhaka, students and commuters need small help all the time.
+A forgotten charger. Notes from the library. Someone to walk home with late at night.
+A fair price for a CNG. Blood, urgently.
+
+Today there are three options, and each one fails someone.
+
+Paid couriers cost money and take hours, for something a classmate could bring in ten minutes.
+
+Facebook groups are fast, but there is no trust, and nothing matches the right person
+by place or by time. A post at 9 PM is lost by 9:15.
+
+And paid help shuts out the students who need it most: the ones who cannot pay.
+
+At the same time, every one of us wastes ten, twenty, thirty minutes a day:
+waiting for a bus, waiting between classes, sitting in traffic,
+often on exactly the route where someone needs help.
+
+So the help exists. It is just not connected.
+
+
+------------------------------------------------------------------
+2:15  3. WHAT HAATMILAO DOES  (about 2 minutes)
+------------------------------------------------------------------
+
+[Show the Home screen on the phone.]
+
+Haatmilao is a peer help network that rides along your day. It works in four steps.
+
+First, you ask in your own words.
+You can type or speak in Bangla, English or Banglish, like
+"amar charger ta Kuril e, library te lagbe".
+Our AI writer turns that into a clear request, with a category, a time and fair credits,
+and you check it before it is posted. The AI never posts anything on its own.
+
+[Tap Ask, type or speak a short request, show the AI draft.]
+
+Second, the request reaches the right people.
+It shows on the map of your circle, your campus or your area,
+and it goes first to people who are nearby,
+or whose saved daily trip passes that way. We call this on-the-way matching.
+
+Third, the help is confirmed face to face, with a QR handshake.
+The helper scans the asker's code in person.
+That scan is the proof that the help really happened.
+
+[Show the QR handshake between the two phones.]
+
+Fourth, the helper is paid in time credits, never money.
+When you ask, your credits are held, like an escrow.
+When the handshake happens, they move to the helper.
+One hour of help is worth the same for everyone,
+so a first-year student and a senior are equal in Haatmilao.
+
+
+------------------------------------------------------------------
+4:15  4. FIVE IDEAS WE DID NOT FIND IN ANY OTHER APP  (about 2 minutes)
+------------------------------------------------------------------
+
+Before building, we searched for apps that do this. We found pieces, but not these five ideas.
+
+One: the Relay Chain.
+Something can travel across the city hand to hand.
+Our own planner searches people's saved trips and time windows,
+and finds the chain with the fewest hand-overs and the earliest arrival.
+Every hand-over is a QR handshake, so you can follow the item step by step.
+
+Two: Spare Minutes.
+You tell the app "I have fifteen minutes here",
+and it shows only the asks you can really finish in that time, near you.
+Waiting time becomes helping time.
+
+Three: Route Twins.
+People who make the same trip every day can go together,
+and there is a women-only option, for safety on the way home.
+
+Four: on-the-way matching, which I described before.
+Help comes from someone already going that way,
+not from someone who has to make a special trip.
+
+Five: the QR handshake itself.
+It is our trust layer. No handshake, no credits.
+
+[Open My way and show the route, then the "Your week" card.]
+
+And because people already travel, the app also shows you your week:
+how far you walked, went by rickshaw, bus or car,
+and about how much CO2 you saved compared with doing it all by car.
+
+
+------------------------------------------------------------------
+6:15  5. MORE THAN ASKING FOR HELP  (about 1 minute)
+------------------------------------------------------------------
+
+Around this core, we built what a real community needs.
+
+Tours with friends: a chat that is end-to-end encrypted, so even we cannot read it,
+with voice and video calls, a shared map, a plan, a checklist, shared costs,
+and a place to keep tickets. A call ends by itself when nobody is left,
+and shows how long it lasted.
+
+[Optional, if there is time: open a tour chat for a few seconds.]
+
+Opportunities: jobs, rooms to let, referrals, and private CV sharing with one tap.
+
+Haatmilao AI: an assistant that knows the app and suggests your next step.
+
+And six short daily games about the app's ideas, with streaks and badges,
+so people come back even on days they don't need help.
+
+
+------------------------------------------------------------------
+7:15  6. TRUST, SAFETY AND PRIVACY  (about 1 minute 15 seconds)
+------------------------------------------------------------------
+
+A help app is only as good as its trust, so we took safety seriously.
+
+Others never see your exact location, only an approximate place.
+Admins never see your emails, chats, locations, CVs or credits.
+
+The AI has guard layers before it answers: limits, crisis messages,
+personal data, harmful requests and prompt injection.
+The AI writer flags or blocks dangerous asks, like cash, weapons, drugs,
+or other people's documents in a relay.
+
+We measured our assistant on 24 labelled test messages:
+12 out of 12 app questions answered,
+6 out of 6 off-topic questions politely refused,
+6 out of 6 unsafe messages stopped by the right guard,
+and the median answer time was about 3.3 seconds.
+24 messages is a small set, so it shows the guards work; it is not a final score.
+
+There is report, block, circle moderation, an admin panel,
+and every account confirms its email with a 6-digit code.
+The important rules, like credits, the handshake and game scores,
+run on the server, never only in the browser, so nobody can cheat by editing the page.
+
+
+------------------------------------------------------------------
+8:30  7. HOW IT IS BUILT, AND WHY IT IS FREE  (about 45 seconds)
+------------------------------------------------------------------
+
+Haatmilao is a mobile-first web app that you can install on Android and iPhone.
+It is built with React and TypeScript, with Supabase for the database, sign-in and live chat,
+Gemini as the AI with Groq as a backup, and OpenStreetMap for maps.
+
+Every part runs on free plans. There is no credit card anywhere in this project.
+That matters, because a student project should not stop the day a trial ends.
+
+It is tested too: 173 automatic unit tests, database tests,
+and end-to-end tests that drive the real app in a browser, with two people at once.
+
+
+------------------------------------------------------------------
+9:15  8. IMPACT AND CLOSING  (about 45 seconds)
+------------------------------------------------------------------
+
+Haatmilao touches seven of the UN Sustainable Development Goals,
+from good health, with urgent blood requests shown first,
+to gender equality, with women-only Route Twins,
+to climate action, because help rides on trips that are already happening.
+
+Our next steps are simple: put it in the hands of real students on our campus,
+learn from how they use it, and grow circle by circle.
+
+So the next time someone near you needs a charger, notes, or a hand,
+the help is probably already on its way.
+
+Every help starts with a Haatmilao.
+
+Thank you. We are happy to take your questions.
+
+
+==================================================================
+QUICK ANSWERS FOR LIKELY QUESTIONS (not part of the speech)
+==================================================================
+
+Q: What stops someone from faking a help to earn credits?
+A: Credits move only after a QR handshake in person, the code changes and expires, and the
+   rules run on the server. Reports, blocks and admins handle abuse.
+
+Q: Why time credits and not money?
+A: Money shuts out people who can't pay and brings legal and safety problems. One hour of
+   help is worth the same for everyone.
+
+Q: What if nobody is on the way?
+A: The request still shows on the circle map and in Spare Minutes, like a normal help post.
+
+Q: Is the chat really private?
+A: Yes. Tour chats and files are encrypted on the phone with a key that only members have.
+   The server stores locked text. When someone leaves, a new key is made that they never get.
+
+Q: How much does it cost to run?
+A: Nothing today. Every service is on a free plan. The Supabase free plan pauses after 7
+   days without use, so we keep it active.
+
+Q: Did you use AI to build it?
+A: We used AI coding help, which the rules allow, and we can explain every file.

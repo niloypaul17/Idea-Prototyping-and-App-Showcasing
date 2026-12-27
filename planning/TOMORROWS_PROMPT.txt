@@ -1,0 +1,86 @@
+=== START PROMPT: do everything planned on 27 Dec 2026 (paste this to start) ===
+Do everything in planning/plans/2026-12-27-communities-push-private-events.md now, Releases 1 to 10 in order, without asking in between.
+First: read CLAUDE.md, planning/HANDOFF.md, the top of planning/STATUS.md and that plan. git pull.
+Rules: 100% free, stop if something wants a card. Test first for logic and SQL. New migrations are named 20270112... or later.
+Each release: build, tests, 375/414/768/1280/1440/1920 px in light, dark and Bangla, deploy (functions, database, website), check live, commit, pull, push, update the notes.
+You may deploy and push. If a deploy is refused, write down the command, go on with what does not need it, and tell me.
+No emails or codes on the live project. Two test browsers at most. Never write a password into a file that git keeps.
+Then do what is left from before: the owner's list below, as far as it does not need me.
+When you think you are done, treat it as a first draft: a fresh subagent criticises it like a picky expert, then you do another full pass.
+At the end tell me what you could not check.
+=== END OF START PROMPT ===
+
+=== WHAT I HAVE TO DO (owner, in this order) ===
+
+[ ] 1. Test on a real iPhone (most important; about 20 minutes). Open https://haatmilao.vercel.app in Safari.
+     [ ] a. Post: "What's on your mind?" > Photo or video > pick 4 or 5 photos and one video > try 3 looks > add a pin (place) to one photo > Post.
+            Right: the window closes at once, the small card shows the progress, and you can scroll meanwhile.
+     [ ] b. Open that post, tap a photo, swipe sideways.
+     [ ] c. Story: + > pick 3 photos > choose a layout > move a photo with one finger, make it bigger with two > add a song > Share.
+     [ ] c2. Watch a story: does the line at the top move evenly, is the screen full, does the speaker button work? Make one with a video and turn its sound off.
+     [ ] d. Listen to 3 or 4 songs, also from Bangla, Hindi, Raag and Old records. Does the sound start, and is it the right part of the song?
+     [ ] e. An HDR photo and an iPhone video (MOV): are they sharp and bright in full screen?
+     [ ] f. Post on mobile data, put the app away for some seconds in the middle, come back. Does it go on by itself?
+     [ ] g. The Haatmilao AI button: is the opening light smooth?
+     Wrong or ugly: take a screenshot or a screen recording and send it to Claude.
+[ ] 2. Tag a real handshake: shake hands with a second account (a friend), tag them in a post and a story. Do both profile pictures show together?
+[ ] 3. With that second phone: private chat, a voice and a video call (does it ring?), a notification, the recovery code.
+[ ] 4. Outdoors: record a trip on the 3D trip map of a tour, with the screen off for a while.
+[ ] 5. Umami (visitor counts): make a free account at umami.is, add the website haatmilao.vercel.app, send Claude the "website id". STOP if it asks for a card.
+[ ] 6. Send Claude the real email addresses of the main admins. Until then only demo accounts are admins.
+[ ] 7. Ask someone who reads Bangla well to look through the app in Bangla and note strange words.
+[ ] 8. A teammate on another PC: GitHub > the repository > Settings > Collaborators > add them. Send them the two values of .env.local in a private message, never in git. They follow docs/SETUP.md.
+[ ] 9. Only if you want: a HawkScan key for the security scan (stop if it asks for a card).
+[ ] 10. On the iPhone (the 25 Dec version is live): does the top bar stand still when you scroll past the end? React to a story of a friend, and look at who reacted to yours. Are photos there at once the second time you open the app?
+[ ] 11. Supabase dashboard > Authentication: is "Detect and revoke potentially compromised refresh tokens" on, with a reuse interval of 10 seconds? Email link life 3600 seconds or less. (Release 9)
+[ ] 12. UptimeRobot: free account and its phone app, after Claude has made /api/health (Release 9). STOP if it asks for a card.
+Nothing to do now: Vercel or Cloudflare (stay on Vercel; decide again before ads or fees). kb-sync is done.
+
+Everything below is older.
+
+23 Dec (newest, read first): the new look is finished, all 4 releases are LIVE (d4384a1). Nothing is half done. kb-sync is done. Owner: test private chat, calls and the recovery code on two real phones; a native reader should check the Bangla; decide about location for "helpers nearby". Next work: whatever the owner finds. The lines below are older.
+23 Dec (newest): new-look Releases 1, 2 and 3 (Events) are LIVE. Continue with Release 4 (private chat, recovery code) from planning/plans/2026-12-23-new-look-events-private-chat.md without asking. Owner: try calls, drag and the pull gesture on a real phone.
+23 Dec (newest): new-look Release 1 is LIVE. Continue with Release 2, then 3 and 4, from planning/plans/2026-12-23-new-look-events-private-chat.md, without asking. Owner: try it on a real phone; a native reader should check the Bangla.
+22 Dec (newest): phones have one page for welcome + sign in + sign up (PhoneAuth.tsx), LIVE and pushed. Next: owner looks at it on a real phone.
+22 Dec (latest): links fill in the trip, new phone welcome with ribbons, Apple "coming soon" button: LIVE and pushed. Next: owner checks it on a real phone.
+22 Dec: PC full-width layout and tour members/leave/delete buttons are LIVE; two local commits still need git push.
+16 Dec (round 2, LIVE, commit e339a60): ring folds as one animation and no longer sticks on phones, smaller ring/buttons, typed date boxes, profile photo mid-cover, bell + notification sections, share button. DONE: db push, SQL test passed, kb-sync. LEFT: test on real phones.
+DONE 16 Dec: feed-scan deployed, both migrations applied, SQL test passed. kb-sync done too (47 chunks). LEFT: two-phone test. Ignore steps 1-3 below.
+UPDATE 16 Dec (read first): all 4 feedback phases are pushed (fd30186). Waiting for the owner to run, in this order:
+  1. npx supabase functions deploy feed-scan --no-verify-jwt --use-api --yes     (FIRST: it is what checks the new words)
+  2. npx supabase db push --remote --yes
+  3. npx supabase db query --linked --yes -f tests/sql/passport_extras.test.sql  (rolls itself back)
+  4. npx supabase functions deploy kb-sync --no-verify-jwt --use-api --yes ; node scripts/kb-sync.mjs
+Then: test the new profile, Edit profile, story editor, a post with tag + place + each event kind, hashtag page and tour join request with two demo users; fix what breaks (a failed SQL test needs a fix before or in a new migration).
+
+00b. Owner: run `npx supabase db push --remote --yes` for 20261226090000_theme_orange_default.sql (orange for everyone). Still not built: rubber band, expand-same-element, stage focus; per-screen Fitts/Hick review; hold-to-record on a real phone.
+=== NEXT SESSION PROMPT (paste this to start the next session) ===
+Written: Sun 13 Dec 2026. Haatmilao is for real-life use (no deadline). 100% free and safe. Keep replies short.
+Project: "C:\Compitation\JARVIS 5.0 and ICRPSET\jarvis-project"   Live: https://haatmilao.vercel.app
+Bash: export PATH="/c/Program Files/nodejs:$PATH"   First: read CLAUDE.md, top of planning/STATUS.md, git pull, git log -5.
+
+STATE: v3 community app is LIVE; welcome, sign-in ring, About, Privacy, Terms and meta text were updated to match (13 Dec, round 4). README sections below its intro may still be help-only wording.
+STATE: v3 community app is LIVE (6-button bar, side bar, community switcher, community games/jobs, clean Home). See STATUS.md top.
+
+NEXT
+00. 15 Dec round 5 shipped (see STATUS.md top): ring, orange/ivory/obsidian themes, design rules, /cookies, Stay hotel map, join-link chat keys, hold-to-record voice. Owner must run the db push + kb-sync lines under "Owner to-do (15 Dec)". Then re-check: phone look (375/414) of every screen in the new colours (/unslop), two-phone test of joining by link (history readable at once) and hold-to-record, Stay with a real tour, the logo/favicon are still green (owner decision: recolour or keep).
+0. v3 is finished and live. Next: owner tests the community picker with a real upload (game + job under AIUB Campus) and tells us what feels wrong.
+1. Owner tests the games hub with demo-games/firefly-jar.html (upload, approve as admin.one@haatmilao.test, play, report). Fix what looks wrong.
+2. Phone-size look (375 and 414 px) + /unslop on: Points page, thank-you card, relay item form, admin vouch, game store, game page, upload page, poll.
+3. Owner gives real admin emails -> add to app_admins, delete the demo admins.
+4. Check VirusTotal scan works on a real .zip upload (VT_API_KEY is set by the owner).
+5. Storage cleanup (relay photos after 30 days, rejected game files) before the free 1 GB fills.
+6. Investigate tests/sql/tour_e2ee failure; rewrite scripts/e2e-relay.mjs.
+7. When features change: edit supabase/kb/*.md, npm run kb, deploy kb-sync, node scripts/kb-sync.mjs.
+
+--- 15 Dec update ---
+Owner to-do first: npx supabase db push --remote --yes (3 new migrations: game comments, to-let chat + call, enquiry notifications), then node scripts/kb-sync.mjs. Then run tests/sql/game_comments_to_let.test.sql (npx supabase db query --remote --yes -f ...). New colours are live (see STATUS). Still open: comment reporting, comments/chats in Download my data, real phone call test, live check of post-a-room with photo + chat + Call as two demo users.
+
+--- 22 Dec update ---
+Leave/delete tour migration and PC Home side column shipped. Test leave, remove and delete with two real accounts; check Home at 1280/1900 px live.
+
+## 24 Dec 2026: owner's 7 fixes, live (commit 49ddc01)
+- Done: PC welcome theme switch, no quick buttons on phone Home, big stories, own fast Create menu, hold-and-slide reactions with own animations, icon-only phone bar, shorter animations, lists open above the next card.
+- Decision: the glass kit's WebGL engine is off (src/lib/plainGlass.ts); it slowed every wide page. The kit keeps its CSS look.
+- Checked 24 Dec: all pages (except /stay in dark, 414, 1024 and Bangla) for overlaps in English, Bangla, dark; every box and menu; private chat test on two browsers; axe on the boxes. NOT checked: real phones, HawkScan (no key).
+- Last commit 58f3646 (community list for screen readers), live. Nothing is half done. Owner: try hold-and-slide reactions on a real phone.

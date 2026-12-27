@@ -1,0 +1,74 @@
+HAATMILAO: HOW TO RUN AND WORK ON IT FROM ANOTHER COMPUTER
+==========================================================
+
+WHAT IS IN THE ZIP
+- jarvis-project/            the whole project: code, database migrations, tests, scripts, brand files,
+                             docs, planning notes (with the speech), the git history (.git) and your
+                             private settings file .env.local (Supabase address and key, demo password).
+- claude-memory/             the notes Claude keeps about how you like to work (copy them back, see step 8).
+- SETUP_ON_NEW_PC.txt        this file.
+
+NOT in the zip, on purpose: node_modules (424 MB of downloaded packages) and dist (the built app). They are
+rebuilt exactly the same with one command (step 3), and node_modules from Windows does not work on a Mac.
+
+KEEP THE ZIP PRIVATE. .env.local is inside. Never upload the zip to the shared Google Drive folder, GitHub
+or a chat. The Gemini/Groq keys, Gmail password and other secrets are NOT in it; they live only in Supabase.
+
+
+1. INSTALL (free, once per computer)
+   - Node.js LTS: https://nodejs.org  (the installer also installs npm)
+   - Git: https://git-scm.com
+   - Google Chrome (the test scripts use it; Microsoft Edge also works)
+   - Optional: VS Code https://code.visualstudio.com and Claude Code
+
+2. UNZIP
+   Copy the zip from the pen drive to the computer, right-click it, Extract All.
+   Put the jarvis-project folder somewhere simple, for example C:\Haatmilao\jarvis-project
+   (Do not work directly on the pen drive: it is slow and can corrupt files.)
+
+3. INSTALL THE PACKAGES
+   Open a terminal in the jarvis-project folder (in File Explorer: click the address bar, type powershell, Enter):
+       npm ci
+   This downloads the exact same package versions as before (package-lock.json). Needs internet once.
+
+4. RUN IT
+       npm run dev          then open http://localhost:5173
+   It uses the same live Supabase database as the real app (from .env.local), so the demo accounts work.
+   Other commands:
+       npm run build        check types and build the app
+       npm test             173 unit tests
+       npm run lint         style checks
+
+5. GIT AND GITHUB (to keep working on the same code)
+   The .git folder is included, so the history and the link to GitHub are already there.
+       git config --global user.name "Arnob-HRes"
+       git config --global user.email "<the email of your GitHub account>"
+       git pull             (sign in to GitHub in the window that opens)
+   Always git pull before you start and before you push.
+
+6. PUBLISH THE APP (Vercel, free)
+       npx vercel login     (sign in with the arnob-hres account)
+       npx vercel deploy --prod --yes
+   The .vercel folder is included, so it already knows the project "haatmilao".
+
+7. DATABASE AND SERVER FUNCTIONS (Supabase, free) - only when you change them
+       npx supabase login
+       npx supabase link --project-ref hgvqfpjllyqdpzcursum
+       npx supabase db push --remote --yes                       (new migrations)
+       npx supabase functions deploy <name> --no-verify-jwt --use-api --yes
+   Secrets (Gemini, Groq, push keys) are already stored in Supabase; nothing to copy.
+   Gmail SMTP (code emails): only if you ever push the auth config again, set SMTP_USER and SMTP_PASS in the
+   same PowerShell window first (the guide is in the chat history / planning notes). Do not test emails.
+
+8. CLAUDE CODE ON THE NEW COMPUTER (optional)
+   Open Claude Code in the jarvis-project folder. CLAUDE.md (in the folder) has the project rules.
+   To bring back Claude's notes about how you work, copy the files from claude-memory/ into:
+       C:\Users\<your user>\.claude\projects\<the folder name Claude creates for this project>\memory\
+   (start Claude Code in the project once, then that folder exists.)
+   To continue: paste planning/TOMORROWS_PROMPT.txt as the first message.
+
+9. IF SOMETHING DOES NOT WORK
+   - "npm is not recognized": restart the computer after installing Node.js.
+   - The app opens but nothing loads: the free Supabase project may be paused after 7 days without use.
+     Open https://supabase.com/dashboard, pick the project and press Restore (free).
+   - Port 5173 busy: npm run dev picks the next free port; use the address it prints.
