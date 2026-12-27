@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "liquid-glass": {
+      "commit": "eb79ea775ff7f099145a2731c4468dc756337fbf",
+      "computedHash": "10482c48910afc98a3dde724ad2bc4510db19c51f8d133a20d663f05d36c51f9",
+      "skillPath": "skills/liquid-glass/SKILL.md",
+      "source": "bilalgursen/liquid-glass",
+      "sourceType": "github"
+    },
+    "reverse-api-engineer": {
+      "commit": "328823bebceb6a199b29fe28f2536619d6706b47",
+      "computedHash": "e4b71a6fd4e9fc613392334eddb811612519c2fa1e20f8b41039c649fdaa149b",
+      "skillPath": "skills/reverse-api-engineer/SKILL.md",
+      "source": "kalil0321/reverse-api-engineer",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
