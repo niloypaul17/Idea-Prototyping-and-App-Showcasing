@@ -27,7 +27,7 @@ Full plan with tick boxes: `planning/plans/2026-12-24-pc-games-trips-ai.md`
 
 ## Where we are now
 
-- **28 Dec, evening: owner's five wishes are built and tested, NOT LIVE.** To put it live: `npx supabase db push --remote --yes`, then `npx vercel deploy --prod --yes`, then `npx supabase functions deploy feed-scan worker kb-sync --no-verify-jwt --use-api --yes`, then `node scripts/kb-sync.mjs`. The website goes before the functions: an old website does not know the blur and would show marked posts openly.
+- **28 Dec, evening: owner's five wishes are LIVE** (database, website, feed-scan, worker, kb-sync) and checked there with the real AI. Open: a real phone.
   - Blur: `extras.blur` = why (`BLUR` in `lib/extras.ts`), set only by `blur_post` (migration 20270113090000). `feed/Veil.tsx` for posts, `.st-veil` in the story viewer. After 3 failed tries of a busy AI the post goes up blurred as "Could not be checked" (`goUpUnread`). Still refused: a file that is no photo or video at all, and profiles (words and cover) as before. Posts refused earlier stay refused.
   - Crop: `CropPhoto.tsx` and `lib/crop.ts`. The cover is 2:1 everywhere now (it was saved 3:1 and shown about 2:1, so its sides were lost).
   - Swipe: `hooks/useSwipeDown.ts` (FullMedia and the story viewer). Bounce: `lib/elastic.ts`.

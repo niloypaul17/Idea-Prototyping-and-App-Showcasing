@@ -252,4 +252,5 @@ The competition days are over. From 9 Dec the app is built for real-life use: po
 
 ## Owner, 28 Dec evening
 - [x] Built: blur instead of stopping, crop window, swipe down to close, smooth bounce, centred story scene
-- [ ] Put it live (steps in planning/HANDOFF.md), then run feed-live-check and pen-check
+- [x] Live, feed-live-check and pen-check pass
+- [ ] Try crop, swipe down and the bounce on a real phone
