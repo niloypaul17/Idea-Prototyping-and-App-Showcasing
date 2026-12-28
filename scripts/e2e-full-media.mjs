@@ -15,7 +15,8 @@ page.on('pageerror', (e) => errors.push(e.message))
 const cors = { 'access-control-allow-origin': '*' }
 const reply = (r, body) => r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(body) })
 const post = (fn) => (r) => (r.request().method() === 'OPTIONS' ? r.fallback() : fn(r))
-const row = (id, media) => ({ id, author_id: 'someone', author_name: 'Test Person', author_avatar: null, circle_id: 'c', body: id, audience: 'public', status: 'published', reject_reason: '', media,
+// sizes as every post since 25 Dec has them: without them the rows regroup once the photos are measured
+const row = (id, all) => ({ id, author_id: 'someone', author_name: 'Test Person', author_avatar: null, circle_id: 'c', body: id, audience: 'public', status: 'published', reject_reason: '', media: all.map((m) => ({ w: 1600, h: 1200, ...m })),
   created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 8e7).toISOString(), seen: false, reactions: {}, my_reaction: null, comment_count: 0, extras: {}, social: { mentions: [], going: 0, im_going: false, tour: null } })
 const photo = { path: 'p/0.jpg', kind: 'photo', hd: 'p/0-hd.jpg' }, video = { path: 'p/1.mp4', kind: 'video', hd: 'p/1-hd.mov' }
 const gone = { path: 'p/2.jpg', kind: 'photo', hd: 'p/2-hd.jpg' }, broken = { path: 'p/3.jpg', kind: 'photo', hd: 'p/3-hd.jpg' }

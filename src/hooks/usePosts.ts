@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { supabase, errorText } from '../lib/supabase'
 import type { Post } from '../types'
 
 // Open posts in a circle, kept live with Supabase Realtime:
@@ -19,8 +19,8 @@ export function useOpenPosts(circleId: string | undefined) {
       .gt('expires_at', new Date().toISOString())
       .order('created_at', { ascending: false })
       .limit(100)
-    setError(error ? 'Could not load requests. Pull down to retry.' : '')
-    setPosts(data ?? [])
+    setError(error ? errorText(error) : '')
+    if (data) setPosts(data) // after a lost line the last list stays
     setLoading(false)
   }, [circleId])
 

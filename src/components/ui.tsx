@@ -159,7 +159,7 @@ function Slow() {
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="px-6 py-12 text-center">
+    <div data-empty className="px-6 py-12 text-center">
       <p className="text-base font-semibold text-ink-950">{title}</p>
       {children && <div className="mx-auto mt-1 max-w-[44ch] text-base leading-6 text-ink-700">{children}</div>}
     </div>

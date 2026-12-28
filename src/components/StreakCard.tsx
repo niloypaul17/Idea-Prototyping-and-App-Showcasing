@@ -110,7 +110,7 @@ export function StreakChip({ className = '' }: { className?: string }) {
     <Link
       to="/wallet"
       className={`flex h-11 items-center gap-1 rounded-xl bg-ink-100/70 px-2 text-sm font-semibold tabular-nums text-ink-950 ${className}`}
-      aria-label={t('Streak: {streak} days in a row', { streak: s.streak })}
+      aria-label={s.streak === 1 ? t('Streak: 1 day') : t('Streak: {streak} days in a row', { streak: s.streak })}
     >
       <Flame
         size={15}

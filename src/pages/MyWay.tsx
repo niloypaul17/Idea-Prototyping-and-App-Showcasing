@@ -8,6 +8,7 @@ import { MapView } from '../components/MapView'
 import { PostCard } from '../components/PostCard'
 import {
   Button,
+  LoadFailed,
   Card,
   EmptyState,
   Field,
@@ -60,13 +61,15 @@ export default function MyWay() {
   }, [])
 
   const load = useCallback(async () => {
-    const { data } = await supabase
+    setError('')
+    const { data, error } = await supabase
       .from('trips')
       .select('*')
       .eq('active', true)
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle()
+    if (error) return setError(errorText(error)) // the form for a new trip would end the one that did not load
     setTrip(data ?? null)
     setLoading(false)
     if (data) await loadAlong(data)
@@ -103,13 +106,13 @@ export default function MyWay() {
       />
       {error && (
         <div className="px-4 pb-4 md:px-6">
-          <Notice>{error}</Notice>
+          <LoadFailed error={error} again={load} />
         </div>
       )}
       <MyRelays />
       <div className="space-y-4 px-4 md:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,440px)] lg:items-start lg:gap-6 lg:space-y-0">
         {loading ? (
-          <Spinner shape="profile" rows={1} />
+          !error && <Spinner shape="profile" rows={1} />
         ) : trip ? (
           <div className="rise-in space-y-4">
             <div>
@@ -135,7 +138,7 @@ export default function MyWay() {
                 {tr('Requests within 600 m of your route')}
               </p>
               {along === null ? (
-                <Spinner label={tr('Checking your route')} />
+                !error && <Spinner label={tr('Checking your route')} />
               ) : along.length === 0 ? (
                 <EmptyState title={tr('Nothing on your way yet')}>
                   {tr('New requests along this route will show up here.')}

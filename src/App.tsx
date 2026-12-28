@@ -84,7 +84,10 @@ function Protected({
   }
   if (banned) return <Suspended /> // a main admin deactivated this account
   if (needsEmailCode) return <EmailCodeGate /> // a new Google account: the 6-digit code from the email first
-  if (needCircle && circles.length === 0) return <Navigate to="/join" replace />
+  if (needCircle && circles.length === 0) {
+    rememberPath(pathname + window.location.hash) // an event link: on to it after joining a community
+    return <Navigate to="/join" replace />
+  }
   return children
 }
 

@@ -72,6 +72,7 @@ export default function History() {
     ]).then(([posts, hops, apps]) => {
       const failed = posts.error ?? hops.error ?? apps.error
       setError(failed ? errorText(failed) : '')
+      if (failed) return
       setItems(
         buildHistory(me, {
           posts: (posts.data as HistoryPost[]) ?? [],
@@ -133,7 +134,7 @@ export default function History() {
       <div className="mt-4 px-4 md:px-6">
         {error && <LoadFailed error={error} again={load} />}
         {items === null ? (
-          <Spinner />
+          !error && <Spinner />
         ) : shown.length === 0 ? (
           <EmptyState title={t('Nothing here yet')}>
             {t('When you ask, help, carry a relay or apply, it shows up here.')}

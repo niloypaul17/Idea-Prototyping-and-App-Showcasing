@@ -165,7 +165,7 @@ try {
   ok((await pm.locator('audio.chat-voice').count()) === before, 'a quick tap does not send a voice note')
   await pm.goto(`${base}/events/${tourId}?tab=look`)
   await pm.getByRole('radio', { name: 'Dusk' }).click()
-  await pm.getByRole('button', { name: 'Back to chat settings' }).click()
+  await pm.getByRole('button', { name: 'Back to event settings' }).click()
   await pm.screenshot({ path: `${shots}/tour-chat-settings.png` })
   await pm.getByRole('button', { name: 'Back to the chat' }).click()
   await pr.waitForFunction(() => getComputedStyle(document.querySelector('.chat-thread')).backgroundImage.includes('gradient'), null, { timeout: 20000 })

@@ -1,11 +1,11 @@
 import { NeedCommunity } from '../components/NeedCommunity'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { supabase } from '../lib/supabase'
+import { supabase, errorText } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { useStreak } from '../hooks/useStreak'
 import { timeAgo } from '../lib/format'
-import { Card, EmptyState, PageHeader, Spinner } from '../components/ui'
+import { Card, EmptyState, LoadFailed, PageHeader, Spinner } from '../components/ui'
 import { StreakCard, StreakHistoryCard } from '../components/StreakCard'
 import { BadgeRow, KudosBoard, KudosCards, TrustCard, useKudos, useTrust } from '../components/KudosParts'
 import type { LedgerRow } from '../types'
@@ -30,15 +30,18 @@ export default function Wallet() {
   const kudos = useKudos(session?.user.id)
   const streak = useStreak()
 
-  useEffect(() => {
+  const [error, setError] = useState('')
+  const load = useCallback(() => {
+    setError('')
     supabase
       .from('credit_ledger')
       .select('*')
       .gt('amount', 0)
       .order('created_at', { ascending: false })
       .limit(50)
-      .then(({ data }) => setRows(data ?? []))
-  }, [profile?.credits])
+      .then(({ data, error: e }) => (e ? setError(errorText(e)) : setRows(data)))
+  }, [])
+  useEffect(load, [load, profile?.credits])
 
   return (
     <div className="page-wide md:pt-4">
@@ -76,8 +79,9 @@ export default function Wallet() {
 
         <section>
           <p className="mb-2 text-sm font-medium text-ink-700">{t('What you earned')}</p>
+          {error && <LoadFailed error={error} again={load} />}
           {rows === null ? (
-            <Spinner />
+            !error && <Spinner />
           ) : rows.length === 0 ? (
             <EmptyState title={t('Nothing yet')} />
           ) : (

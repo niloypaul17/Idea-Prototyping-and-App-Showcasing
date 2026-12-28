@@ -11,12 +11,12 @@ import { MuteRow } from '../components/tour/MuteRow'
 import { TourChat, useTourLock } from '../components/tour/TourChat'
 import { TourFiles } from '../components/tour/TourFiles'
 import { useSafetyCodes } from '../components/tour/useSafetyCodes'
-import { Avatar, Button, EmptyState, Spinner } from '../components/ui'
+import { Avatar, Button, EmptyState, LoadFailed, Spinner } from '../components/ui'
 import { useSession } from '../hooks/useSession'
 import type { CallKind } from '../lib/call'
 import { useGoUp } from '../lib/trail'
 import { myChats, useChatsChanged } from '../lib/chats'
-import { supabase } from '../lib/supabase'
+import { badId, errorText, supabase } from '../lib/supabase'
 import { t } from '../lib/i18n'
 import type { Tour, TourMember } from '../types'
 
@@ -37,14 +37,21 @@ export default function Chat() {
   const callRef = useRef<((k: CallKind) => void) | null>(null)
   const open = (p: string | null) => setParams(p && p !== 'chat' ? { tab: p } : {}, { replace: Boolean(tab) })
 
-  useEffect(() => {
+  const [failed, setFailed] = useState('')
+  const load = useCallback(() => {
+    setFailed('')
     void Promise.all([
       supabase.from('tours').select('*').eq('id', id).maybeSingle(),
       supabase.from('tour_members').select('*, profiles(full_name, avatar)').eq('tour_id', id),
     ]).then(([c, m]) => {
+      const e = c.error ?? m.error
+      if (e && !badId(e)) return setFailed(errorText(e))
       setMembers((m.data as TourMember[]) ?? [])
       setChat((c.data as Tour) ?? null)
     })
+  }, [id])
+  useEffect(() => {
+    load()
     // the theme or the one-tap emoji changed on the other phone
     const ch = supabase
       .channel(`tour-row:${id}`)
@@ -84,7 +91,7 @@ export default function Chat() {
             <span className="skeleton size-9 rounded-full" />
             <span className="skeleton ml-2 h-4 w-32 rounded-lg" />
           </header>
-          <div className="p-4"><Spinner shape="chat" rows={7} /></div>
+          <div className="p-4">{failed ? <LoadFailed error={failed} again={load} /> : <Spinner shape="chat" rows={7} />}</div>
         </div>
       </div>
     )

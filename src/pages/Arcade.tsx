@@ -54,7 +54,7 @@ export default function Arcade() {
     void supabase.from('hub_games').select('*').eq('status', 'approved').order('approved_at', { ascending: false }).limit(60)
       .then(({ data, error: e }) => {
         setError(e ? errorText(e) : '')
-        setGames((l) => (e ? (l ?? []) : (data as HubGame[])))
+        if (!e) setGames(data as HubGame[])
       })
     void supabase.from('hub_games').select('*').eq('owner_id', me).order('updated_at', { ascending: false })
       .then(({ data: m }) => setMine((m ?? []) as HubGame[]))
@@ -114,7 +114,7 @@ export default function Arcade() {
 
         {error && <LoadFailed error={error} again={load} />}
       {games === null ? (
-          <Spinner shape="card" />
+          !error && <Spinner shape="card" />
         ) : list.length === 0 ? (
           <EmptyState title={games.length ? t('No games match') : t('No games yet')}>
             {games.length ? t('Try another platform or search.') : t('Be the first: upload a game you made.')}

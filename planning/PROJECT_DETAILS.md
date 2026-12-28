@@ -335,3 +335,6 @@ Never paste keys into chat or commit them.
 - 28 Dec, decision: layers (z-index) are written down in DESIGN_GUIDE.md, not renumbered; a few big figures are allowed off the scale.
 - 28 Dec, decision: the hourly and daily limits of `at_most` are far above normal use (20 requests, 10 ads, 300 messages an hour); they stop scripts, not people.
 - 28 Dec, decision: a new password signs out every other device.
+- 28 Dec, decision: a block counts everywhere (events, ads, chats of ads, story answers); the blocked person is only told that it is over or not there.
+- 28 Dec, decision: answers to a story's question get the check of a comment (length, no links), not an AI check; only the author reads them. The owner may still change this.
+- 28 Dec, decision: the spare AI model is `gemini-3.5-flash-lite` (free); Google closed 2.5.

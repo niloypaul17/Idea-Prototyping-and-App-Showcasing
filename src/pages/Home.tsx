@@ -8,7 +8,7 @@ import { useLocation } from '../hooks/useLocation'
 import { DEFAULT_CENTER, distanceM } from '../lib/geo'
 import { MapView } from '../components/MapView'
 import { PostCard } from '../components/PostCard'
-import { EmptyState, Notice, PageHeader, Spinner } from '../components/ui'
+import { EmptyState, LoadFailed, PageHeader, Spinner } from '../components/ui'
 import type { LatLng } from '../types'
 import { t } from '../lib/i18n'
 
@@ -23,7 +23,7 @@ const FILTERS = [
 // The streak and the other parts of the app are on the Home dashboard (Dashboard.tsx).
 export default function Home() {
   const { circle, session } = useSession()
-  const { posts, loading, error } = useOpenPosts(circle?.id)
+  const { posts, loading, error, reload } = useOpenPosts(circle?.id)
   const { position } = useLocation(true)
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['key']>('all')
   const [center, setCenter] = useState<LatLng | null>(null)
@@ -114,10 +114,10 @@ export default function Home() {
           </div>
 
           <section className="space-y-2 px-4 pt-4 md:px-6" aria-label={t('Open requests')}>
-            {error && <Notice>{error}</Notice>}
+            {error && <LoadFailed error={error} again={reload} />}
             {loading ? (
               <Spinner label={t('Loading requests')} />
-            ) : shown.length === 0 ? (
+            ) : shown.length === 0 ? !error && (
               <EmptyState title={t('Nothing open here right now')}>
                 {t('Ask for something, or set')}{' '}
                 <Link to="/route" className="font-medium text-accent-strong">

@@ -1895,7 +1895,6 @@ const bn: Record<string, string> = {
   "Share this place": "জায়গাটি শেয়ার করুন",
 
   // pages/Tag.tsx
-  "Hashtag pages are not ready yet. Please try again later.": "হ্যাশট্যাগের পাতা এখনো তৈরি হয়নি। পরে আবার দেখুন।",
   "Nothing with this hashtag that you can see.": "এই হ্যাশট্যাগে আপনার দেখার মতো কিছু নেই।",
 
   // pages/Terms.tsx
@@ -2218,7 +2217,6 @@ const bn: Record<string, string> = {
   "You may have left it, or it was deleted.": "হয়তো আপনি বেরিয়ে গেছেন, অথবা এটি মুছে ফেলা হয়েছে।",
   "Back to events": "আয়োজনে ফিরুন",
   "Back to Events": "আয়োজনে ফিরুন",
-  "Chat settings": "চ্যাটের সেটিংস",
   "1 person": "১ জন",
   "{length} people": "{length} জন",
   "{n} people": "{n} জন",
@@ -2227,7 +2225,6 @@ const bn: Record<string, string> = {
   "Video call": "ভিডিও কল",
   "Undo": "ফিরিয়ে আনুন",
   "Back to the chat": "চ্যাটে ফিরুন",
-  "Back to chat settings": "চ্যাটের সেটিংসে ফিরুন",
   "Friends type this code in Events, or open the link.": "বন্ধুরা আয়োজন পাতায় এই কোড লিখবে, অথবা লিংকটি খুলবে।",
   "Code copied": "কোড কপি হয়েছে",
   "Copy code": "কোড কপি করুন",
@@ -3485,5 +3482,8 @@ const bn: Record<string, string> = {
   "This part could not be shown. The rest still works.": "এই অংশটি দেখানো গেল না। বাকি সব ঠিক আছে।",
   "Skip to the page": "সরাসরি পাতায় যান",
   "That is a lot at once. Try again later.": "একসঙ্গে অনেক হয়ে গেছে। একটু পরে আবার চেষ্টা করুন।",
+  "Streak: 1 day": "টানা ১ দিন",
+  "Event settings": "ইভেন্টের সেটিংস",
+  "Back to event settings": "ইভেন্টের সেটিংসে ফিরুন",
 }
 export default bn

@@ -86,12 +86,15 @@ async function lend(url: string, mime: string, until: number): Promise<{ name: s
 const giveBack = (name: string) =>
   fetch(`${GEMINI}/v1beta/${name}`, { method: 'DELETE', headers: { 'x-goog-api-key': Deno.env.get('GEMINI_API_KEY') ?? '' } }).then((r) => r.body?.cancel()).catch(() => undefined)
 
-// Free models, the most careful one first. Thinking costs seconds, so each gets the least it accepts.
+// Free models, the most careful one first. The last one has a fixed name (2.5 was closed in Dec 2026: look at the log for 404). Thinking costs seconds, so each gets the least it accepts.
 const MODELS = [
   ['gemini-flash-latest', { thinkingLevel: 'low' }],
   ['gemini-flash-lite-latest', { thinkingLevel: 'minimal' }],
-  ['gemini-2.5-flash-lite', { thinkingBudget: 0 }],
+  ['gemini-3.5-flash-lite', { thinkingLevel: 'minimal' }],
 ] as const
+
+// a post has at most 2000 letters; its place, event, stickers and names come after them: all of it is read
+const quoted = (text: string) => `<post_text>\n${text.replace(/<\/?post_text>/gi, '').slice(0, 20_000)}\n</post_text>`
 
 /** `tried` notes each model, its answer and its time, for the log and for scripts/scan-time.mjs. */
 async function ask([model, thinkingConfig]: (typeof MODELS)[number], system: string, text: string, files: Media[], tried: string[]): Promise<Verdict> {
@@ -104,7 +107,7 @@ async function ask([model, thinkingConfig]: (typeof MODELS)[number], system: str
       signal: AbortSignal.timeout(files.some((f) => f.uri) ? 60000 : files.some((f) => f.mime.startsWith('video/')) ? 40000 : 15000),
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: 'user', parts: [{ text: `<post_text>\n${text.slice(0, 2000)}\n</post_text>` }, ...files.map((f) => (f.uri ? { fileData: { mimeType: f.mime, fileUri: f.uri } } : { inlineData: { mimeType: f.mime, data: f.data } }))] }],
+        contents: [{ role: 'user', parts: [{ text: quoted(text) }, ...files.map((f) => (f.uri ? { fileData: { mimeType: f.mime, fileUri: f.uri } } : { inlineData: { mimeType: f.mime, data: f.data } }))] }],
         // the limit counts the thinking too: 80 was used up before the answer came
         generationConfig: { temperature: 0, maxOutputTokens: 1000, responseMimeType: 'application/json', responseSchema: SCHEMA, thinkingConfig, ...(files.some((f) => f.uri && f.mime.startsWith('video/')) ? { mediaResolution: 'MEDIA_RESOLUTION_LOW' } : {}) },
       }),
@@ -134,7 +137,7 @@ export async function check(text: string, files: Media[], system = SYSTEM, tried
   } catch (e) {
     if (files.length > 0) throw e // photos and videos need Gemini; wait and try again later
     const g = (await groqJson(system + '\nAnswer as {"ok": boolean, "category": one of fine, politics, abuse, sexual, violence, self_harm, scam_spam, private_info, illegal, other}.', [
-      { role: 'user', text: `<post_text>\n${text.slice(0, 4000)}\n</post_text>` },
+      { role: 'user', text: quoted(text) },
     ])).data as Verdict
     if (typeof g.ok !== 'boolean') throw e
     return g

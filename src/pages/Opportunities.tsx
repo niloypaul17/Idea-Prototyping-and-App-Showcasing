@@ -85,7 +85,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
       .limit(200)
       .then(({ data, error }) => {
         setError(error ? errorText(error) : '')
-        if (error) return setAll((l) => l ?? [])
+        if (error) return
         setAll(data as Listing[])
         keep(me, 'listings', data)
       })
@@ -283,7 +283,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
           </p>
         )}
         {all === null ? (
-          <Spinner />
+          !error && <Spinner />
         ) : list.length === 0 ? (
           <EmptyState title={t('Nothing matches yet')}>
             {t('Try fewer filters, or post one yourself. It’s free.')}

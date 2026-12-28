@@ -133,9 +133,9 @@ Then `npm run security`. HawkScan needs the owner's key; without it, say so.
 
 ## Release 10: first draft, critic, second pass
 
-1. [ ] A fresh subagent that has not seen the work judges the live app and the code as a picky expert: every point of the list, 375 and 1440 px, both themes, Bangla, keyboard, slow network, privacy.
-2. [ ] Fix everything serious, then one more full pass over all pages by myself and a second look by the critic.
-3. [ ] Final message: what is done, and an honest list of **what could not be checked**.
+1. [x] A fresh subagent that has not seen the work judges the live app and the code as a picky expert: every point of the list, 375 and 1440 px, both themes, Bangla, keyboard, slow network, privacy.
+2. [x] Fix everything serious, then one more full pass over all pages by myself and a second look by the critic.
+3. [x] Final message: what is done, and an honest list of **what could not be checked**.
 
 ## Also waiting from before
 

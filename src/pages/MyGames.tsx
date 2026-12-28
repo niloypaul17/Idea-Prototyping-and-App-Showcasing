@@ -7,7 +7,7 @@ import { supabase, errorText } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { mediaUrl } from '../lib/gameHubApi'
 import { platformLabel, rating, STATUS_LABEL, type GameDraft, type HubGame } from '../lib/gameHub'
-import { Card, EmptyState, Notice, PageHeader, Spinner } from '../components/ui'
+import { Card, EmptyState, LoadFailed, Notice, PageHeader, Spinner } from '../components/ui'
 import { num, t } from '../lib/i18n'
 
 const SCAN = {
@@ -26,7 +26,7 @@ export default function MyGames() {
   const load = useCallback(async () => {
     if (!me) return
     const { data, error: e } = await supabase.from('hub_games').select('*').eq('owner_id', me).order('updated_at', { ascending: false })
-    if (e) setError(errorText(e))
+    if (e) return setError(errorText(e))
     const mine = (data ?? []) as HubGame[]
     const { data: d } = await supabase.from('hub_drafts').select('*').in('game_id', mine.map((g) => g.id))
     setDrafts(Object.fromEntries(((d ?? []) as GameDraft[]).map((x) => [x.game_id, x])))
@@ -50,8 +50,8 @@ export default function MyGames() {
         <Link to="/games/new" className="btn-primary"><Plus size={18} aria-hidden /> {t('Add')}</Link>
       } />
       <div className="space-y-4 px-4 md:px-6">
-        {error && <Notice tone="caution">{error}</Notice>}
-        {!games ? <Spinner shape="card" /> : games.length === 0 ? (
+        {error && (games ? <Notice tone="caution">{error}</Notice> : <LoadFailed error={error} again={() => (setError(''), void load())} />)}
+        {!games ? !error && <Spinner shape="card" /> : games.length === 0 ? (
           <EmptyState title={t('No games yet')}>{t('Upload a game you made. An admin checks it, then everyone can play it.')}</EmptyState>
         ) : (
           <div className="pc-cols space-y-4">

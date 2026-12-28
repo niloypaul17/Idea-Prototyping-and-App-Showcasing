@@ -72,7 +72,7 @@ export default function Tours() {
       .order('start_date', { nullsFirst: false })
       .then(({ data, error }) => {
         setError(error ? errorText(error) : '')
-        if (error) return setTours((l) => l ?? [])
+        if (error) return
         const rows = (data as Row[]).map((t) => ({ ...t, position: t.tour_members.find((m) => m.user_id === me)?.position }))
         setTours(rows)
         keep(me, 'events', rows)
@@ -136,7 +136,7 @@ export default function Tours() {
         <Happening key={round} />
 
         {tours === null ? (
-          <Spinner />
+          !error && <Spinner />
         ) : tours.length === 0 ? (
           <EmptyState title={tr('No events yet')}>{tr('Plan a tour, a party or a study project, then send your friends the link. Everyone gets one group chat with its lists, files and calls.')}</EmptyState>
         ) : (

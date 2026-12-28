@@ -750,6 +750,13 @@ html.kb-open .chat-bottom {
   background: var(--color-paper);
   animation: chat-panel-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
+/* below 1024 px the panel covers the chat: nothing under it may be reached with Tab or a screen reader */
+@media (max-width: 63.99rem) {
+  .chat-screen:has(.chat-panel) .chat-main {
+    visibility: hidden;
+    transition: visibility 0s 0.2s;
+  }
+}
 @keyframes chat-panel-in {
   from {
     transform: translateX(36px);
@@ -760,7 +767,7 @@ html.kb-open .chat-bottom {
   .chat-panel {
     inset: 12px 12px 12px auto;
     top: 12px;
-    width: min(440px, calc(100% - 24px));
+    left: 240px; /* the whole column next to the side bar: a strip of the chat beside it looked cut off */
     height: auto;
   }
 }

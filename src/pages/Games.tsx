@@ -4,7 +4,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { Award, Check, ChevronRight, Crown, Flame, Lock, Trophy } from 'lucide-react'
-import { PageHeader, Notice, Spinner } from '../components/ui'
+import { PageHeader, LoadFailed, Spinner } from '../components/ui'
 import { useGames } from '../hooks/useGames'
 import { useSession } from '../hooks/useSession'
 import { GAME_LIST } from '../games/meta'
@@ -22,7 +22,7 @@ import { dayLetters } from '../lib/format'
 import { num, t } from '../lib/i18n'
 
 export default function Games() {
-  const { summary, error } = useGames()
+  const { summary, error, reload } = useGames()
   return (
     <div className="page-wide pb-8">
       <PageHeader
@@ -30,7 +30,7 @@ export default function Games() {
         subtitle={t('A new puzzle every day. One streak for games and helping.')}
       />
       <div className="space-y-4 px-4 md:px-6">
-        {error && <Notice>{error}</Notice>}
+        {error && <LoadFailed error={error} again={reload} />}
         {!summary && !error && <Spinner />}
         {summary && (
           <>

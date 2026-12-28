@@ -37,24 +37,20 @@ export type FeedRow = {
 }
 export type Scope = 'handshake' | 'following' | 'public' | 'author' | 'tag'
 
+/** Only the answer "no such function" means the database is older; a lost line must not hide things until the next start. */
+const has = (fn: string, args: object) => Promise.resolve(supabase.rpc(fn, args)).then(({ error }) => error?.code !== 'PGRST202', () => true)
+
 /** True once the database has the passport and extras migrations. Until then the app hides those parts. */
 let ready: Promise<boolean> | undefined
 export function extrasReady() {
-  ready ??= Promise.resolve(supabase.rpc('remove_my_tag', { p_post: '00000000-0000-0000-0000-000000000000' })).then(
-    ({ error }) => !error,
-    () => false,
-  )
+  ready ??= has('remove_my_tag', { p_post: '00000000-0000-0000-0000-000000000000' })
   return ready
 }
 
 /** True once posts can go up without the AI check (migration 20261230110000). */
 let optional: Promise<boolean> | undefined
 export function checkOptional() {
-  // a made-up id: "Post not found" means the function is there
-  optional ??= Promise.resolve(supabase.rpc('publish_unchecked', { p_id: '00000000-0000-0000-0000-000000000000' })).then(
-    ({ error }) => error?.message === 'Post not found',
-    () => false,
-  )
+  optional ??= has('publish_unchecked', { p_id: '00000000-0000-0000-0000-000000000000' }) // a made-up id
   return optional
 }
 

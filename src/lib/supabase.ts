@@ -34,6 +34,9 @@ export const PUBLIC_PROFILE =
   'id, full_name, bio, skills, verified, helps_given, rating_sum, rating_count, created_at, avatar'
 
 // Supabase errors carry a readable message (our SQL functions raise friendly ones).
+/** An address with an id that cannot exist: that is "not found", not a failed load. */
+export const badId = (e: unknown) => (e as { code?: string } | null)?.code === '22P02'
+
 export function errorText(error: unknown): string {
   if (!error) return ''
   if (/Failed to fetch|NetworkError|Load failed|did not answer/i.test(String((error as Error).message ?? error))) return t('No connection. Check your internet and try again.')

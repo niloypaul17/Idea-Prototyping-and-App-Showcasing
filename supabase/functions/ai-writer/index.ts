@@ -181,7 +181,7 @@ async function askGemini(text: string): Promise<{ card: Card; model: string }> {
       [
         Deno.env.get('GEMINI_MODEL'),
         'gemini-flash-latest',
-        'gemini-2.5-flash',
+        'gemini-3.5-flash-lite',
         'gemini-flash-lite-latest',
       ].filter(Boolean),
     ),

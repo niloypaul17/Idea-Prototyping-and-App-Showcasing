@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { BadgeCheck, Briefcase, CalendarDays, Link as LinkIcon, Lock, MapPin, PenLine, Plus, Settings as SettingsIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { useSession } from '../hooks/useSession'
-import { Avatar, EmptyState, Spinner } from './ui'
+import { Avatar, EmptyState, LoadFailed, Spinner } from './ui'
 import { PersonActions } from './PersonActions'
 import { PostCard } from './feed/PostCard'
 import { Composer } from './feed/Composer'
@@ -20,7 +20,7 @@ import { addMyPost, useMyPosts } from '../lib/posting'
 import { getProfile, type ProfileView } from '../lib/people'
 import { avatarUrl } from '../lib/avatars'
 import { CATEGORIES } from '../lib/categories'
-import { errorText, supabase } from '../lib/supabase'
+import { badId, errorText, supabase } from '../lib/supabase'
 import { plural } from '../lib/format'
 import { locale, num, t } from '../lib/i18n'
 
@@ -40,9 +40,10 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
   const [share, setShare] = useState<Share | null>(null) // a change of my profile, ready to post
   const [points, setPoints] = useState<number | null>(null)
   const [helps, setHelps] = useState<Help[]>([])
+  const [gone, setGone] = useState('') // the profile itself did not load
   const own = id === me
 
-  const who = useCallback(() => getProfile(id).then(setP, () => setP(null)), [id])
+  const who = useCallback(() => getProfile(id).then((x) => (setP(x), setGone('')), (e) => (badId(e) ? setP(null) : setGone(errorText(e)))), [id])
   useEffect(() => {
     void who()
     void extrasReady().then(setReady)
@@ -56,9 +57,9 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
       const page = await loadFeed('author', null, before, id)
       setRows((r) => (before ? [...(r ?? []), ...page] : page))
       setMore(page.length === 10)
+      setError('')
     } catch (e) {
       setError(errorText(e))
-      setRows([])
     }
   }, [id])
   useEffect(() => {
@@ -72,6 +73,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows])
 
+  if (p === undefined && gone) return <LoadFailed error={gone} again={() => (setGone(''), void who())} />
   if (p === undefined) return <Spinner label={t('Loading the profile')} rows={1} shape="profile" />
   if (p === null) return <EmptyState title={t('Person not found')}>{t('They may have left, or you may not be able to see them.')}</EmptyState>
 
@@ -175,7 +177,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
           <section>
             <h2 className={heading}>{t('Posts')}</h2>
             <div className="space-y-4">
-              {rows === null ? <Spinner label={t('Loading posts')} rows={2} shape="post" /> : rows.length === 0 ? <EmptyState title={t('No posts yet')}>{own ? t('Share something with the button above.') : t('Nothing posted yet.')}</EmptyState> : rows.map((r) => <Windowed key={r.id}><ErrorBoundary part={r.id}><PostCard post={r} me={me} onGone={(x) => setRows((l) => (l ?? []).filter((y) => y.id !== x))} /></ErrorBoundary></Windowed>)}
+              {rows === null ? !error && <Spinner label={t('Loading posts')} rows={2} shape="post" /> : rows.length === 0 ? <EmptyState title={t('No posts yet')}>{own ? t('Share something with the button above.') : t('Nothing posted yet.')}</EmptyState> : rows.map((r) => <Windowed key={r.id}><ErrorBoundary part={r.id}><PostCard post={r} me={me} onGone={(x) => setRows((l) => (l ?? []).filter((y) => y.id !== x))} /></ErrorBoundary></Windowed>)}
               {more && rows && <button type="button" onClick={() => void load(rows[rows.length - 1].created_at)} className="btn-glass mx-auto h-11 px-4 text-sm">{t('Show more')}</button>}
             </div>
           </section>

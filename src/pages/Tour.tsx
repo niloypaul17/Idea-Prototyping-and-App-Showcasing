@@ -78,7 +78,7 @@ import { locale, moneyLocale, num, t as tr } from '../lib/i18n'
 type Panel = TourTabId | 'pinned' | 'settings' | 'look' | 'search'
 const PANELS: readonly string[] = [...TOUR_TABS, 'pinned', 'settings', 'look', 'search']
 const TITLES: Record<Exclude<Panel, 'chat' | 'pinned' | 'search'>, string> = {
-  settings: 'Chat settings',
+  settings: 'Event settings',
   plan: 'Plan',
   check: 'Checklist',
   costs: 'Costs',
@@ -252,7 +252,7 @@ export default function Tour() {
           <button type="button" className="chat-head-btn" aria-label={tr('Back to events')} onClick={up}>
             <ArrowLeft size={22} strokeWidth={2} />
           </button>
-          <button type="button" className="chat-head-title" onClick={() => open('settings')} aria-label={tr('Chat settings')}>
+          <button type="button" className="chat-head-title" onClick={() => open('settings')} aria-label={tr('Event settings')}>
             <span className="chat-badge" aria-hidden style={groupPic ? { background: `url("${groupPic}") center / cover` } : undefined}>
               {!groupPic && tour.title.trim().charAt(0).toUpperCase()}
             </span>
@@ -281,7 +281,7 @@ export default function Tour() {
           <button
             type="button"
             className={`chat-head-btn ${panel === 'settings' ? 'is-on' : ''}`}
-            aria-label={tr('Chat settings')}
+            aria-label={tr('Event settings')}
             onClick={() => open(panel === 'settings' ? null : 'settings')}
           >
             <Info size={21} strokeWidth={1.9} />
@@ -312,7 +312,7 @@ export default function Tour() {
             <button
               type="button"
               className="chat-head-btn"
-              aria-label={panel === 'settings' ? tr('Back to the chat') : tr('Back to chat settings')}
+              aria-label={panel === 'settings' ? tr('Back to the chat') : tr('Back to event settings')}
               onClick={() => (panel === 'settings' ? open(null) : open('settings'))}
             >
               <ArrowLeft size={22} strokeWidth={2} />

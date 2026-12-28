@@ -16,7 +16,7 @@ import { currentPosition, DEFAULT_CENTER, distanceM, formatDistance } from '../l
 import { SPARE_CHOICES, fitSpareMinutes } from '../lib/spare'
 import { timeAgo } from '../lib/format'
 import { PostCard } from '../components/PostCard'
-import { Button, Card, EmptyState, Field, Notice, PageHeader, inputClass } from '../components/ui'
+import { Button, Card, EmptyState, Field, LoadFailed, Notice, PageHeader, Spinner, inputClass } from '../components/ui'
 import type { LatLng } from '../types'
 import { num, t as tr } from '../lib/i18n'
 
@@ -51,7 +51,7 @@ export default function Spare() {
   const [spare, setSpare] = useState<number>(15)
   const [here, setHere] = useState<LatLng | null>(null)
   const { posts } = useOpenPosts(circle?.id)
-  const [questions, setQuestions] = useState<Question[]>([])
+  const [questions, setQuestions] = useState<Question[] | null>(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -75,8 +75,8 @@ export default function Spare() {
       .gt('expires_at', new Date().toISOString())
       .order('created_at', { ascending: false })
       .limit(40)
-    if (error) setError(errorText(error))
-    setQuestions((data as Question[]) ?? [])
+    setError(error ? errorText(error) : '')
+    if (!error) setQuestions(data as Question[])
   }, [circle])
 
   useEffect(() => {
@@ -90,7 +90,7 @@ export default function Spare() {
   const nearbyQuestions = useMemo(
     () =>
       here
-        ? questions
+        ? (questions ?? [])
             .map((q) => ({ q, d: distanceM(here, { lat: q.lat, lng: q.lng }) }))
             .sort((a, b) => a.d - b.d)
         : [],
@@ -126,7 +126,7 @@ export default function Spare() {
 
       {error && (
         <div className="mt-4 px-4 md:px-6">
-          <Notice>{error}</Notice>
+          <LoadFailed error={error} again={loadQuestions} />
         </div>
       )}
 
@@ -150,7 +150,7 @@ export default function Spare() {
 
       <section className="mt-6 px-4 md:px-6">
         <h2 className="mb-2 px-1 text-sm font-semibold text-ink-950">{tr('Quick questions nearby')}</h2>
-        {nearbyQuestions.length === 0 ? (
+        {questions === null ? !error && circle && <Spinner rows={2} /> : nearbyQuestions.length === 0 ? (
           <EmptyState title={tr('No questions right now')}>
             {tr('Ask one below, like “Is the library full?”')}
           </EmptyState>

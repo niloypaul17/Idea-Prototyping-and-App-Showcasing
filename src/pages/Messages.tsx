@@ -19,7 +19,7 @@ export default function Messages() {
   const [error, setError] = useState('')
   const [old, setOld] = useState(false) // the archived ones
   const [writing, setWriting] = useState(false)
-  const load = useCallback(() => void myChats().then((r) => (setChats(r), setError('')), (e) => (setChats((c) => c ?? []), setError(errorText(e)))), [])
+  const load = useCallback(() => void myChats().then((r) => (setChats(r), setError('')), (e) => setError(errorText(e))), [])
   useEffect(load, [load])
   useChatsChanged(load)
 
@@ -34,7 +34,7 @@ export default function Messages() {
         <Button className="w-full" onClick={() => setWriting(true)}><PenLine size={18} aria-hidden /> {t('New message')}</Button>
         {error && <LoadFailed error={error} again={load} />}
         {chats && chats.length > 0 && <RecoveryCard quiet />}
-        {!chats ? <Spinner /> : shown.length === 0 ? (
+        {!chats ? !error && <Spinner /> : shown.length === 0 ? (
           <EmptyState title={t('No chats yet')}>{t('Shake hands with someone in your community, then write to them here.')}</EmptyState>
         ) : (
           <ul className="space-y-2">
@@ -81,19 +81,23 @@ function PickPerson({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
   const [people, setPeople] = useState<Friend[] | null>(null)
   const [error, setError] = useState('')
-  useEffect(() => {
+  const load = useCallback(() => {
+    setError('')
     void (async () => {
-      const [{ data: links }, { data: auth }] = await Promise.all([supabase.from('handshake_links').select('a_id, b_id').eq('status', 'accepted'), supabase.auth.getSession()])
+      const [{ data: links, error: e }, { data: auth }] = await Promise.all([supabase.from('handshake_links').select('a_id, b_id').eq('status', 'accepted'), supabase.auth.getSession()])
+      if (e) return setError(errorText(e))
       const me = auth.session?.user.id
       const ids = (links ?? []).map((l) => (l.a_id === me ? l.b_id : l.a_id) as string)
-      const { data } = ids.length ? await supabase.from('profiles').select('id, full_name, avatar').in('id', ids).order('full_name') : { data: [] }
+      const { data, error: e2 } = ids.length ? await supabase.from('profiles').select('id, full_name, avatar').in('id', ids).order('full_name') : { data: [], error: null }
+      if (e2) return setError(errorText(e2))
       setPeople((data ?? []) as Friend[])
     })()
   }, [])
+  useEffect(load, [load])
   return (
     <Sheet title={t('New message')} subtitle={t('You can write to people you shook hands with.')} onClose={onClose}>
-      {error && <Notice>{error}</Notice>}
-      {!people ? <Spinner /> : people.length === 0 ? (
+      {error && (people ? <Notice>{error}</Notice> : <LoadFailed error={error} again={load} />)}
+      {!people ? !error && <Spinner /> : people.length === 0 ? (
         <EmptyState title={t('No handshakes yet')}>{t('Find someone in your community and shake hands first.')}</EmptyState>
       ) : (
         <ul className="chat-menu">

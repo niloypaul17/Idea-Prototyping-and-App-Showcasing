@@ -1,14 +1,9 @@
-=== START PROMPT: do everything planned on 27 Dec 2026 (paste this to start) ===
-Do everything in planning/plans/2026-12-27-communities-push-private-events.md now, Releases 1 to 10 in order, without asking in between.
-First: read CLAUDE.md, planning/HANDOFF.md, the top of planning/STATUS.md and that plan. git pull.
-Rules: 100% free, stop if something wants a card. Test first for logic and SQL. New migrations are named 20270112... or later.
-Each release: build, tests, 375/414/768/1280/1440/1920 px in light, dark and Bangla, deploy (functions, database, website), check live, commit, pull, push, update the notes.
-You may deploy and push. If a deploy is refused, write down the command, go on with what does not need it, and tell me.
-No emails or codes on the live project. Two test browsers at most. Never write a password into a file that git keeps.
-Then do what is left from before: the owner's list below, as far as it does not need me.
-When you think you are done, treat it as a first draft: a fresh subagent criticises it like a picky expert, then you do another full pass.
-At the end tell me what you could not check.
-=== END OF START PROMPT ===
+=== NEXT SESSION PROMPT (paste this to start) ===
+Written 28 Dec 2026. All ten releases of the 27 Dec list are LIVE and pushed. Nothing is half done.
+Read CLAUDE.md, planning/HANDOFF.md and the top of planning/STATUS.md. git pull.
+Then fix what I found on the real phone (I write it here): ...
+Rules as always: 100% free, stop if something wants a card. No emails or codes on the live project. Two test browsers at most.
+=== END ===
 
 === WHAT I HAVE TO DO (owner, in this order) ===
 
@@ -32,8 +27,14 @@ At the end tell me what you could not check.
 [ ] 8. A teammate on another PC: GitHub > the repository > Settings > Collaborators > add them. Send them the two values of .env.local in a private message, never in git. They follow docs/SETUP.md.
 [ ] 9. Only if you want: a HawkScan key for the security scan (stop if it asks for a card).
 [ ] 10. On the iPhone (the 25 Dec version is live): does the top bar stand still when you scroll past the end? React to a story of a friend, and look at who reacted to yours. Are photos there at once the second time you open the app?
-[ ] 11. Supabase dashboard > Authentication: is "Detect and revoke potentially compromised refresh tokens" on, with a reuse interval of 10 seconds? Email link life 3600 seconds or less. (Release 9)
-[ ] 12. UptimeRobot: free account and its phone app, after Claude has made /api/health (Release 9). STOP if it asks for a card.
+[ ] 11. (ready now) Supabase dashboard > Authentication: is "Detect and revoke potentially compromised refresh tokens" on, with a reuse interval of 10 seconds? Email link life 3600 seconds or less. (Release 9)
+[ ] 12. (ready now) UptimeRobot: free account and its phone app, watch https://haatmilao.vercel.app/api/health. STOP if it asks for a card.
+[ ] 13. New since 28 Dec, on the iPhone (add the app to the Home Screen first, iOS sends notifications only then): Settings > Notifications > test button; put a phone away and let somebody write to you; sign out, then no more notifications may come.
+[ ] 14. A long video (3 minutes or more) from the iPhone as a post: does it play through without a gap, with sound?
+[ ] 15. In a story: turn and enlarge words with two fingers, drag one into the bin, draw, make a poll. A friend votes.
+[ ] 16. A private event: a friend asks to join, you approve in the notification. Then block somebody: they must not get in with the code.
+[ ] 17. Change your password once by "Forgot password": does the email come, and is the other device signed out?
+[ ] 18. Decide: should the AI also read the answers to a story's question? Now they are checked like comments (length, no links).
 Nothing to do now: Vercel or Cloudflare (stay on Vercel; decide again before ads or fees). kb-sync is done.
 
 Everything below is older.

@@ -4,11 +4,10 @@
 export type Turn = { role: 'user' | 'assistant'; text: string }
 
 export class ProviderError extends Error {
-  constructor(
-    message: string,
-    public status = 0,
-  ) {
+  status: number
+  constructor(message: string, status = 0) {
     super(message)
+    this.status = status
   }
 }
 
@@ -26,8 +25,8 @@ export async function geminiJson(
       [
         Deno.env.get('GEMINI_MODEL'),
         ...(prefer === 'fast'
-          ? ['gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash']
-          : ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest']),
+          ? ['gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-3.5-flash-lite']
+          : ['gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest']),
       ].filter(Boolean),
     ),
   ] as string[]
@@ -135,7 +134,7 @@ export async function geminiTranscribe(audioBase64: string, mime: string): Promi
     'in one sentence (Banglish). Write Bangla words in Bangla script and English words in English ' +
     'letters, as spoken. Do not translate, answer or add anything. If nobody speaks, return an empty text.'
   let last: ProviderError | null = null
-  for (const model of ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest']) {
+  for (const model of ['gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest']) {
     // a slow model must not end the whole try: catch its timeout and go on to the next one
     let res: Response
     try {

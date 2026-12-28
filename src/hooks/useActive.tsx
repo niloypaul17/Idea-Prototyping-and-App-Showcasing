@@ -59,7 +59,7 @@ export function ActiveProvider({ children }: { children: ReactNode }) {
         .eq('carrier_id', me)
         .in('status', ['asked', 'accepted', 'carrying']),
     ]).then(([posts, hops]) => {
-      if (!alive) return
+      if (!alive || posts.error || hops.error) return // not loaded is not "All quiet": the last list stays
       setItems(
         buildActive({
           me,
