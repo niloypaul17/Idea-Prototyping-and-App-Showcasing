@@ -4,15 +4,17 @@ import { useSession } from '../hooks/useSession'
 import { removeAvatar, setAvatar } from '../lib/avatars'
 import { errorText } from '../lib/supabase'
 import { t as tr } from '../lib/i18n'
+import { CropPhoto } from './CropPhoto'
 import { Avatar } from './ui'
 
-// Profile photo: tap to pick one (cut to a square and made small on the phone), or remove it. Saved at once.
+// Profile photo: tap to pick one, choose the part inside the circle (made small on the phone), or remove it. Saved at once.
 // Used in Settings and in Edit profile. `onPicked` gets the new photo (or null) after it is saved.
 export function PhotoPicker({ onPicked }: { onPicked?: (photo: File | null) => void }) {
   const { profile, refresh } = useSession()
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [picked, setPicked] = useState<File | null>(null) // being cropped
   if (!profile) return null
 
   async function run(job: () => Promise<unknown>, photo: File | null) {
@@ -71,9 +73,10 @@ export function PhotoPicker({ onPicked }: { onPicked?: (photo: File | null) => v
         onChange={(e) => {
           const f = e.target.files?.[0]
           e.target.value = ''
-          if (f) void run(() => setAvatar(profile.id, profile.avatar, f), f)
+          if (f) setPicked(f)
         }}
       />
+      {picked && <CropPhoto file={picked} round onClose={() => setPicked(null)} onDone={(f) => (setPicked(null), void run(() => setAvatar(profile.id, profile.avatar, f), f))} />}
     </div>
   )
 }

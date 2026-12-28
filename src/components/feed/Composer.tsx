@@ -165,7 +165,7 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
           files.length > 0 && <p className="text-xs leading-5 text-ink-700">{t('Photos and videos are always checked by Haatmilao AI.')}</p>
         )}
         <p className="rounded-xl bg-ink-100/60 px-4 py-2 text-xs leading-5 text-ink-700">
-          {t('The rules hold for every post: no politics, abuse, nudity, violence, scams or other people\'s private details.')}
+          {t('Haatmilao AI stops nothing. Politics, abuse, nudity, violence, scams and other people\'s private details are blurred until somebody taps.')}
         </p>
         {error && <p role="alert" className="text-sm text-urgent">{error}</p>}
         <Button className="w-full" disabled={!text.trim() && files.length === 0} onClick={post}>

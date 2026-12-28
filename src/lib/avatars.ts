@@ -1,5 +1,5 @@
 // Profile photos: one per person, in the public "avatars" bucket at <my id>/<random>.jpg.
-// The photo is cut to a square and made small on the phone (640 px JPEG, under 200 KB) before upload,
+// The photo is cut to a square (CropPhoto.tsx) and made small on the phone (640 px JPEG, under 200 KB) before upload,
 // so it costs almost nothing of the free storage. The old photo is deleted when a new one is set.
 import imageCompression from 'browser-image-compression'
 import { supabase } from './supabase'
@@ -16,22 +16,10 @@ export function avatarFileName(random: string) {
   return `${tail}.jpg`
 }
 
-// the middle square of the picture, so faces are not squashed
-async function square(file: File): Promise<File> {
-  const bmp = await createImageBitmap(file)
-  const side = Math.min(bmp.width, bmp.height)
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = side
-  canvas.getContext('2d')!.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, side, side)
-  bmp.close()
-  const blob = await new Promise<Blob>((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error('Could not read the photo'))), 'image/jpeg', 0.92))
-  return new File([blob], 'photo.jpg', { type: 'image/jpeg' })
-}
-
-/** Set my profile photo; returns the new path. */
+/** Set my profile photo, a square one from CropPhoto.tsx; returns the new path. */
 export async function setAvatar(me: string, old: string | null | undefined, file: File): Promise<string> {
   if (!file.type.startsWith('image/')) throw new Error('Pick a photo (JPG, PNG or WebP).')
-  const small = await imageCompression(await square(file), {
+  const small = await imageCompression(file, {
     maxSizeMB: 0.19,
     maxWidthOrHeight: 640,
     initialQuality: 0.9,

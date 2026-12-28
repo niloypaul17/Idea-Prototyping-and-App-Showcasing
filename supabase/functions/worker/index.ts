@@ -6,7 +6,7 @@
 // At most 10 jobs at a time. After 40 seconds it takes nothing new; what is
 // unfinished when it is stopped goes back to the queue. A job that fails is tried again later by the database (fail_job).
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { firstBytes, firstLook, readGroup } from '../_shared/postCheck.ts'
+import { firstBytes, firstLook, goUpUnread, readGroup } from '../_shared/postCheck.ts'
 import { looksLike } from '../_shared/fileType.ts'
 import { pushOne } from './push.ts'
 
@@ -18,10 +18,11 @@ const STOP_AFTER = 40_000 // reading a film takes up to 100 seconds, and Supabas
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 const holding = new Set<string>()
 
-const KINDS: Record<string, (payload: Record<string, unknown>) => Promise<Outcome>> = {
+const KINDS: Record<string, (payload: Record<string, unknown>, tries: number) => Promise<Outcome>> = {
   push: (p) => pushOne(admin, p),
-  scan: async (p) => {
-    if (p.stage === 'first') await firstLook(admin, String(p.post), [], true)
+  scan: async (p, tries) => {
+    if (tries > 3 && p.stage !== 'original') await goUpUnread(admin, String(p.post))
+    else if (p.stage === 'first') await firstLook(admin, String(p.post), [], true)
     else await readGroup(admin, String(p.post), p.stage as 'copy' | 'original', p.paths as string[])
     return { ok: true }
   },
@@ -41,7 +42,7 @@ async function one(job: Job) {
   holding.add(job.id)
   let r: Outcome
   try {
-    r = await (KINDS[job.kind]?.(job.payload) ?? Promise.resolve({ ok: false as const, error: `Unknown kind ${job.kind}`, dead: true }))
+    r = await (KINDS[job.kind]?.(job.payload, job.tries) ?? Promise.resolve({ ok: false as const, error: `Unknown kind ${job.kind}`, dead: true }))
   } catch (e) {
     r = { ok: false, error: e instanceof Error ? e.message : String(e) }
   }

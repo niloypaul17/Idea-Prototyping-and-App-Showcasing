@@ -8,7 +8,7 @@
 .parts-bar input { flex: 1; min-width: 0; height: 44px; margin: 0; appearance: none; background: none; cursor: pointer; }
 .parts-bar input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, #fff var(--share, 0%), rgb(255 255 255 / 0.35) 0); }
 .parts-bar input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, #fff var(--share, 0%), rgb(255 255 255 / 0.35) 0); }
-.parts-bar input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -4px; border-radius: 50%; background: #fff; }
+.parts-bar input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: calc((4px - 14px) / 2); border-radius: 50%; background: #fff; }
 .parts-bar input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; }
 .parts-time { flex: none; padding: 0 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
 @media (hover: hover) { .parts.has-bar[data-playing]:not(:hover, :focus-within) .parts-bar { opacity: 0; } }

@@ -7,7 +7,7 @@ import { useSession } from '../../hooks/useSession'
 import { REACTIONS, mediaPaths, react, removePost, playList, type FeedMedia, type ReactionKind } from '../../lib/feed'
 import { signedUrls } from '../../lib/mediaLinks'
 import { best, hdrScreen, pickTypes } from '../../lib/media'
-import { isQuiet, type Extras, type Social } from '../../lib/extras'
+import { blurWhy, isQuiet, type Extras, type Social } from '../../lib/extras'
 import { muteSongs, playSong, stopSong, useSong, wake } from '../../lib/song'
 import { useMyPosts } from '../../lib/posting'
 import { timeAgo } from '../../lib/format'
@@ -18,6 +18,8 @@ import { ReactionBar, ReactionBurst } from './ReactionBar'
 import { ReactionFace } from './ReactionFace'
 import { StoryLive, isLive } from './StoryLive'
 import { StoryStage } from './StoryStage'
+import { VeilButton } from './Veil'
+import { useSwipeDown } from '../../hooks/useSwipeDown'
 import { shareOf, videoIn, type Piece } from './PartsPlayer'
 import { PostExtras } from './PostExtras'
 import { PairFace, PairNames } from './PairFace'
@@ -102,7 +104,7 @@ export function Stories({ round = 0 }: { round?: number }) {
     return (
       <>
         <span className="st-stub bg-ink-100">
-          {pic && thumbs[pic] ? <img src={thumbs[pic]} alt="" className="size-full object-cover" /> : last?.media[0]?.kind === 'video' ? <Clapperboard size={24} aria-hidden /> : <Avatar name={name} photo={photo} size={52} />}
+          {pic && thumbs[pic] ? <img src={thumbs[pic]} alt="" className={`size-full object-cover ${last.extras?.blur && last.author_id !== me ? 'blur-xl' : ''}`} /> : last?.media[0]?.kind === 'video' ? <Clapperboard size={24} aria-hidden /> : <Avatar name={name} photo={photo} size={52} />}
           {last?.social?.mentions.length ? <span className="st-pair"><PairFace author={{ name, photo }} tagged={last.social.mentions} size={28} /></span> : null}
         </span>
         <span className="st-face">
@@ -151,7 +153,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   const [i, setI] = useState(0)
   // The address of the file, and its copy for a browser that cannot open the original. It carries the id of its story: the
   // next story must never be drawn with the address of the one before (a photo's address in a video counts as broken).
-  const [link, setLink] = useState<{ id: string; url: string; copy: string; pieces?: Piece[]; copies?: Piece[] }>({ id: '', url: '', copy: '' })
+  const [link, setLink] = useState<{ id: string; url: string; copy: string; still?: string; pieces?: Piece[]; copies?: Piece[] }>({ id: '', url: '', copy: '' })
   const [shown, setShown] = useState('') // the address of the picture that is on the screen: only then its time runs
   const [viewers, setViewers] = useState<Viewer[] | null>(null)
   const [gone, setGone] = useState<Set<string>>(new Set())
@@ -162,6 +164,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   const [held, setHeld] = useState(false) // a finger is choosing a reaction
   const [who, setWho] = useState(false) // my story: the list of people is open
   const [failed, setFailed] = useState('')
+  const [opened, setOpened] = useState<Set<string>>(new Set()) // marked by the AI, and tapped
   const [writing, setWriting] = useState(false) // an answer to a question on the story
   const rest = held || who || writing // the story waits
   const live = stories.filter((s) => !gone.has(s.id))
@@ -170,6 +173,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   const { url, copy, pieces, copies } = link.id === s?.id ? link : { url: '', copy: '', pieces: undefined, copies: undefined }
   const next = () => (at + 1 < live.length ? setI(at + 1) : onClose())
   const mine = s?.author_id === me
+  const veil = !mine && s && !opened.has(s.id) ? s.extras?.blur : undefined // nothing of it plays or counts before the tap
   const song = s?.extras?.song
   const songKey = `story:${s?.id}`
   const sound = useSong(songKey)
@@ -181,6 +185,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   const photoMs = song ? Math.min(15, song.len) * 1000 : PHOTO_MS
   const box = useRef<HTMLDivElement>(null)
   const bar = useRef<HTMLElement>(null)
+  useSwipeDown(box, onClose)
 
   useEffect(() => {
     if (!s) return onClose()
@@ -194,13 +199,13 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
     if (!m) return
     let here = true
     const first = hdrScreen() ? best(m) : m.path
-    void signedUrls([...playList(m), ...playList(m, first)].map((x) => x.p)).then((u) => {
+    void signedUrls([...playList(m), ...playList(m, first)].map((x) => x.p).concat(m.low ?? [])).then((u) => {
       if (!here) return // the next story is open already
       const film = (path: string) => {
         const list = playList(m, path)
         return list.length > 1 && list.every((x) => u[x.p]) ? list.map((x) => ({ url: u[x.p], s: x.s })) : undefined
       }
-      setLink({ id: s.id, url: u[first] ?? u[m.path] ?? '', copy: u[m.path] ?? '', pieces: film(u[first] ? first : m.path), copies: film(m.path) })
+      setLink({ id: s.id, url: u[first] ?? u[m.path] ?? '', copy: u[m.path] ?? '', still: m.low ? u[m.low] : m.kind === 'photo' ? u[m.path] : undefined, pieces: film(u[first] ? first : m.path), copies: film(m.path) })
     })
     if (!mine) void supabase.rpc('record_story_view', { p_id: s.id }).then()
     else void supabase.rpc('story_viewers', { p_id: s.id }).then(({ data }) => here && setViewers((data ?? []) as Viewer[]))
@@ -210,7 +215,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
 
   // The line at the top and the change to the next story follow one clock: the time of the video itself, or for a photo the
   // time it was really on the screen (not while it loads, and not while the app is in the background).
-  const ready = Boolean(url) && shown === url
+  const ready = Boolean(url) && shown === url && !veil
   const over = useEffectEvent(next)
   const waits = useEffectEvent(() => rest)
   useEffect(() => {
@@ -300,7 +305,12 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   if (!s) return null
   return createPortal(
     <div ref={box} role="dialog" aria-modal="true" aria-label={t('{author_name}\'s story', { author_name: s.author_name })} className="st-view">
-      {url ? (
+      {veil ? (
+        <div className="st-veil">
+          {link.id === s.id && link.still && <img src={link.still} alt="" />}
+          <VeilButton why={veil} onOpen={() => setOpened(new Set(opened).add(s.id))} />
+        </div>
+      ) : url ? (
         <StoryStage key={url} url={url} pieces={pieces} video={video} muted={quiet || off || blocked} extras={s.extras} tagged={s.social?.mentions} onShown={() => setShown(url)} onBlocked={() => setBlocked(true)} onVideoEnd={next} onBroken={() => (url !== copy ? setLink({ ...link, url: copy, pieces: copies }) : next())} />
       ) : (
         <div className="grid size-full place-items-center text-sm text-white/80">{s.status === 'pending' && mine ? t('Haatmilao AI is checking your story…') : t('Loading…')}</div>
@@ -314,16 +324,17 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
         <div className="flex items-center gap-2 pt-2">
           <PairFace key={s.id} author={{ name: s.author_name, photo: s.author_avatar }} tagged={s.social?.mentions} size={36} />
           <p className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold leading-5"><PairNames author={s.author_name} tagged={s.social?.mentions} /> <Age iso={s.created_at} /></p>
-          {canHear && !asks && <button type="button" onClick={switchSound} aria-label={noSound ? t('Turn sound on') : t('Turn sound off')} className="grid size-11 place-items-center">{noSound ? <VolumeX size={20} aria-hidden /> : <Volume2 size={20} aria-hidden />}</button>}
+          {canHear && !asks && !veil && <button type="button" onClick={switchSound} aria-label={noSound ? t('Turn sound on') : t('Turn sound off')} className="grid size-11 place-items-center">{noSound ? <VolumeX size={20} aria-hidden /> : <Volume2 size={20} aria-hidden />}</button>}
           {mine && <button type="button" onClick={() => void del()} aria-label={t('Delete this story')} className="grid size-11 place-items-center"><Trash2 size={18} aria-hidden /></button>}
           <button type="button" onClick={onClose} aria-label={t('Close')} className="grid size-11 place-items-center"><X size={22} aria-hidden /></button>
         </div>
       </div>
-      {asks && <button type="button" onClick={switchSound} className="st-sound"><VolumeX size={18} aria-hidden /> {t('Turn sound on')}</button>}
+      {asks && !veil && <button type="button" onClick={switchSound} className="st-sound"><VolumeX size={18} aria-hidden /> {t('Turn sound on')}</button>}
       {burst && <span key={burst.n} className="st-given" onAnimationEnd={(e) => e.target === e.currentTarget && setBurst(null)} aria-hidden><span className="rx-play"><ReactionFace kind={burst.kind} size={92} /></span><ReactionBurst kind={burst.kind} /></span>}
       <div className="st-info" data-scope="dark">
-        {s.body && <p className="text-center text-base leading-6">{s.body}</p>}
-        <PostExtras key={s.id} post={s.id} extras={s.extras} social={s.social} me={me} />
+        {mine && s.extras?.blur && <p className="text-center text-sm leading-5">{t('Others see this blurred until they tap it: {why}.', { why: t(blurWhy(s.extras.blur)) })}</p>}
+        {s.body && !veil && <p className="text-center text-base leading-6">{s.body}</p>}
+        {!veil && <PostExtras key={s.id} post={s.id} extras={s.extras} social={s.social} me={me} />}
         {song && <div className="pt-2"><SongCredit song={song} gone={sound === 'gone'} /></div>}
         {/* the database without reactions on stories sends no my_reaction */}
         {!mine && s.status === 'published' && s.my_reaction !== undefined && (

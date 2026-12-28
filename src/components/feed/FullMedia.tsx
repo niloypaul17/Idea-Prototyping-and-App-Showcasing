@@ -8,6 +8,7 @@ import { playList, type FeedMedia } from '../../lib/feed'
 import { signedUrls } from '../../lib/mediaLinks'
 import { best } from '../../lib/media'
 import { stopSong } from '../../lib/song'
+import { useSwipeDown } from '../../hooks/useSwipeDown'
 import { t } from '../../lib/i18n'
 import { CannotPlay } from './CannotPlay'
 import { PartsPlayer } from './PartsPlayer'
@@ -18,6 +19,7 @@ export function FullMedia({ media, start, filter, places, onClose }: { media: Fe
   const strip = useRef<HTMLDivElement>(null)
   const go = (by: number) => strip.current?.scrollTo({ left: (at + by) * strip.current.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 
+  useSwipeDown(box, () => box.current?.close())
   useLayoutEffect(() => {
     box.current?.showModal()
     strip.current?.scrollTo({ left: start * strip.current.clientWidth })

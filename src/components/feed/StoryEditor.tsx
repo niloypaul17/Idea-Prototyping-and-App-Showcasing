@@ -296,7 +296,7 @@ export function StoryEditor({ files, me, event, onClose }: {
         <Button className="shrink-0 px-6!" busy={busy} onClick={share}>{tr('Share')}</Button>
       </div>
       {streak && streak.days > 0 && <Streak days={streak.days} today={streak.today} />}
-      <p role="status" className="text-center text-xs text-white/70">{note || (penFull(drawn) && tool === 'pen' ? tr('The drawing is full. Take a line away to go on.') : tr('Haatmilao AI checks stories before others see them.'))}</p>
+      <p role="status" className="text-center text-xs text-white/70">{note || (penFull(drawn) && tool === 'pen' ? tr('The drawing is full. Take a line away to go on.') : tr('Haatmilao AI looks at stories first. What may not suit everyone is blurred until somebody taps.'))}</p>
     </div>,
     document.body,
   )

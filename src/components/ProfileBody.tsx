@@ -67,7 +67,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
   }, [p?.can_view, load])
   useMyPosts(useCallback((post: string, story: boolean) => void (own && !story && addMyPost(post, setRows, () => true)), [own]))
 
-  const photos = (rows ?? []).flatMap((r) => r.media.filter((m) => m.kind === 'photo').map((m) => m.low ?? m.path))
+  const photos = (rows ?? []).filter((r) => own || !r.extras?.blur).flatMap((r) => r.media.filter((m) => m.kind === 'photo').map((m) => m.low ?? m.path))
   useEffect(() => {
     if (photos.length) void signedUrls(photos).then(setPics)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -89,9 +89,9 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
       <div>
         {/* only the cover is shifted right, to leave room for the photo half outside it; the rest stays full width */}
         <div className="relative ml-8">
-          <span className="absolute -left-11 top-9 z-10 rounded-full"><Avatar name={p.full_name} photo={p.avatar} size={88} /></span>
+          <span className="absolute -left-11 top-1/2 z-10 -translate-y-1/2 rounded-full"><Avatar name={p.full_name} photo={p.avatar} size={88} /></span>
           {/* the cover's side curves round the photo like a bubble */}
-          <div className="h-40 overflow-hidden rounded-t-2xl bg-gradient-to-br from-accent-strong/30 to-accent-tint" style={{ mask: 'radial-gradient(circle 52px at 0 50%, #0000 98%, #000)' }}>
+          <div className="aspect-[2/1] max-h-48 w-full overflow-hidden rounded-t-2xl bg-gradient-to-br from-accent-strong/30 to-accent-tint" style={{ mask: 'radial-gradient(circle 52px at 0 50%, #0000 98%, #000)' }}>
             {cover && <img src={cover} alt="" className="size-full object-cover" />}
           </div>
         </div>

@@ -7,22 +7,15 @@ import { avatarUrl } from '../lib/avatars'
 import { supabase } from '../lib/supabase'
 import type { ProfileView } from '../lib/people'
 import { Button, inputClass } from './ui'
+import { CropPhoto } from './CropPhoto'
 import { PhotoPicker } from './PhotoPicker'
 import type { Share } from './feed/SharePost'
 import { Sheet } from './Sheet'
 import { t } from '../lib/i18n'
 
-// the middle 3:1 strip of the photo, small enough for the free storage
+// the cropped cover, small enough for the free storage
 async function coverData(file: File): Promise<string> {
-  const bmp = await createImageBitmap(file)
-  const w = Math.min(bmp.width, bmp.height * 3)
-  const canvas = document.createElement('canvas')
-  canvas.width = 1500
-  canvas.height = 500
-  canvas.getContext('2d')!.drawImage(bmp, (bmp.width - w) / 2, (bmp.height - w / 3) / 2, w, w / 3, 0, 0, 1500, 500)
-  bmp.close()
-  const blob = await new Promise<Blob>((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error('Could not read the photo'))), 'image/jpeg', 0.9))
-  const small = await imageCompression(new File([blob], 'cover.jpg', { type: 'image/jpeg' }), { maxSizeMB: 0.28, maxWidthOrHeight: 1500, fileType: 'image/jpeg', useWebWorker: false })
+  const small = await imageCompression(file, { maxSizeMB: 0.28, maxWidthOrHeight: 1500, fileType: 'image/jpeg', useWebWorker: false })
   const url = await imageCompression.getDataUrlFromFile(small)
   return url.slice(url.indexOf(',') + 1)
 }
@@ -35,6 +28,7 @@ export function ProfileEdit({ p, onClose, onSaved }: { p: ProfileView; onClose: 
   const [cover, setCover] = useState<string | null>(null) // null keep, '' remove, else new JPEG
   const [photo, setPhoto] = useState<File | null>(null) // the new profile photo, already saved
   const [coverFile, setCoverFile] = useState<File | null>(null)
+  const [picked, setPicked] = useState<File | null>(null) // a cover being cropped
   const [post, setPost] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -67,14 +61,15 @@ export function ProfileEdit({ p, onClose, onSaved }: { p: ProfileView; onClose: 
 
   return (
     <Sheet title={t('Edit profile')} onClose={onClose}>
+      {picked && <CropPhoto file={picked} onClose={() => setPicked(null)} onDone={(f) => (setPicked(null), void coverData(f).then((c) => (setCover(c), setCoverFile(f)), () => setError(t('That photo could not be read.'))))} />}
       <div className="space-y-4">
         <PhotoPicker onPicked={setPhoto} />
         <div>
-          <div className="aspect-[3/1] overflow-hidden rounded-xl bg-ink-100">{preview && <img src={preview} alt={t('Your cover')} className="size-full object-cover" />}</div>
+          <div className="aspect-[2/1] overflow-hidden rounded-xl bg-ink-100">{preview && <img src={preview} alt={t('Your cover')} className="size-full object-cover" />}</div>
           <div className="mt-2 flex gap-2">
             <label className="btn-glass h-11 flex-1 cursor-pointer gap-2 text-sm">
               <ImagePlus size={16} aria-hidden /> {t('Cover photo')}
-              <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void coverData(f).then((c) => (setCover(c), setCoverFile(f)), () => setError(t('That photo could not be read.'))) }} />
+              <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setPicked(f) }} />
             </label>
             {preview && <button type="button" className="btn-glass h-11 px-4 text-sm" onClick={() => setCover('')}>{t('Remove')}</button>}
           </div>

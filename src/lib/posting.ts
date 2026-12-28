@@ -10,7 +10,7 @@ import { errorText } from './supabase'
 
 /** `files` may be a function: work such as drawing a photo layout then happens in the background too */
 type Args = Omit<Parameters<typeof createPost>[0], 'files' | 'way' | 'onShare' | 'onCheck' | 'onId'> & { files: File[] | (() => Promise<File[]>) }
-export type Job = { key: number; args: Args; state: 'waiting' | 'sending' | 'checking' | 'live' | 'rejected' | 'busy' | 'long' | 'failed'; share: number; reason: string; unchecked?: boolean; picture?: string; way: Way }
+export type Job = { key: number; args: Args; state: 'waiting' | 'sending' | 'checking' | 'live' | 'rejected' | 'busy' | 'long' | 'failed'; share: number; reason: string; unchecked?: boolean; blur?: string; picture?: string; way: Way }
 
 let jobs: Job[] = []
 let last = 0
@@ -112,8 +112,8 @@ async function send({ key, args, way }: Job, sent: () => void) {
           sent()
         },
       })
-      const tell = ({ status, reason, checked, queued }: Omit<PostResult, 'id'>) => {
-        change(key, { state: status === 'published' ? 'live' : status === 'rejected' ? 'rejected' : queued ? 'long' : 'busy', reason, unchecked: checked === false })
+      const tell = ({ status, reason, checked, queued, blur }: Omit<PostResult, 'id'>) => {
+        change(key, { state: status === 'published' ? 'live' : status === 'rejected' ? 'rejected' : queued ? 'long' : 'busy', reason, unchecked: checked === false, blur })
         news(r.id)
       }
       tell(r)

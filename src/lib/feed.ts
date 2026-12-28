@@ -108,7 +108,7 @@ export function fileProblem(file: File, videos: number): string | null {
   return null
 }
 
-export type PostResult = { id: string; status: 'published' | 'rejected' | 'pending'; reason: string; checked?: false; queued?: boolean }
+export type PostResult = { id: string; status: 'published' | 'rejected' | 'pending'; reason: string; checked?: false; queued?: boolean; blur?: string }
 
 /** The line broke. What is up already stays, and the next try goes on from there. */
 export class Lost extends Error {}
@@ -247,5 +247,5 @@ export async function createPost(a: { circle: string | null; body: string; audie
 export async function scan(id: string): Promise<Omit<PostResult, 'id' | 'checked'>> {
   const { data, error } = await supabase.functions.invoke('feed-scan', { body: { post_id: id } })
   if (error || !data) return { status: 'pending', reason: '' }
-  return { status: data.status === 'published' || data.status === 'rejected' ? data.status : 'pending', reason: data.reason ?? '', queued: data.queued === true }
+  return { status: data.status === 'published' || data.status === 'rejected' ? data.status : 'pending', reason: data.reason ?? '', queued: data.queued === true, blur: data.blur }
 }

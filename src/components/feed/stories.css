@@ -51,6 +51,7 @@
   inset: 0;
   background: #000;
   color: #fff;
+  touch-action: none; /* a swipe down closes it (useSwipeDown); lists inside still scroll */
 }
 .st-view .st-room {
   border-radius: 0;
@@ -529,7 +530,7 @@ html[data-theme='dark'] .add-scene {
   top: 50%;
   width: 84px;
   height: 84px;
-  margin: -48px;
+  translate: -50% -50%; /* its own middle, whatever the size */
   animation: add-turn 16s linear infinite;
 }
 .add-kite {
@@ -688,6 +689,7 @@ html[data-theme='dark'] .add-scene {
   height: 100%;
   overflow: auto hidden;
   overscroll-behavior: contain;
+  touch-action: pan-x pinch-zoom; /* down is ours: it closes (useSwipeDown) */
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
@@ -747,6 +749,24 @@ html[data-theme='dark'] .add-scene {
 .full-steps button:disabled {
   opacity: 0.35;
 }
+/* a story the AI marked, before the tap */
+.st-veil {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.st-veil > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(36px) brightness(0.6);
+  scale: 1.2;
+}
 /* a tagged story in the tray: both people on the picture */
 .st-stub {
   position: relative;
@@ -771,9 +791,9 @@ html[data-theme='dark'] .add-scene {
   z-index: 2;
   left: 50%;
   top: 46%;
-  margin: -48px;
   width: 92px;
   height: 92px;
+  translate: -50% -50%;
   pointer-events: none;
   animation: st-given 1.3s ease-out both;
 }

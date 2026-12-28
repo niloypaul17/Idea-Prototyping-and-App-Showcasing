@@ -1,8 +1,8 @@
 // feed-scan: the first look at a new feed post BEFORE it can be seen by anyone but its author (_shared/postCheck.ts), and
 // the check of a changed profile. The caller must be the post's author; each post gets at most 4 tries. What takes long (big
 // videos, originals) or fails because the AI is busy goes on in the job queue, so nobody has to wait or come back.
-// Allowed: community life, games, jobs, places, tours, memes, sharing news. Not allowed: politics, hate or abuse, sexual
-// content, violence, self-harm, scams or spam, other people's private details, illegal goods.
+// No post is stopped: politics, hate or abuse, sexual content, violence, self-harm, scams or spam, other people's private
+// details and illegal goods go up blurred, and people tap to see them. A profile with such things is not saved.
 // Uses the secrets GEMINI_API_KEY (and GROQ_API_KEY for words when Gemini is busy).
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { allowOrigin, withCors } from '../_shared/cors.ts'
@@ -80,8 +80,8 @@ Deno.serve(withCors(async (req) => {
   const { data: started, error: startErr } = await admin.rpc('start_feed_scan', { p_id: id, p_user: auth.user.id })
   if (startErr) return json({ error: startErr.message }, 429, origin)
   if (!(Array.isArray(started) ? started[0] : started)) {
-    const { data: now } = await admin.from('feed_posts').select('status, reject_reason').eq('id', id).eq('author_id', auth.user.id).maybeSingle()
-    return json({ status: now?.status ?? 'missing', reason: now?.reject_reason ?? '', queued: now?.status === 'pending' }, 200, origin)
+    const { data: now } = await admin.from('feed_posts').select('status, reject_reason, extras').eq('id', id).eq('author_id', auth.user.id).maybeSingle()
+    return json({ status: now?.status ?? 'missing', reason: now?.reject_reason ?? '', queued: now?.status === 'pending', blur: now?.extras?.blur }, 200, origin)
   }
   const tried: string[] = []
   try {

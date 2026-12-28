@@ -249,3 +249,7 @@ The competition days are over. From 9 Dec the app is built for real-life use: po
 - [x] Release 8: one look (list 1-4, 6, 13-15)
 - [x] Release 9: safety and running it (list 17-20, 22-24, 26, 33, 34)
 - [x] Release 10: first draft, critic, second pass
+
+## Owner, 28 Dec evening
+- [x] Built: blur instead of stopping, crop window, swipe down to close, smooth bounce, centred story scene
+- [ ] Put it live (steps in planning/HANDOFF.md), then run feed-live-check and pen-check

@@ -15,7 +15,7 @@ const pic = join(tmpdir(), 'hm-pen.jpg')
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'gradients=size=1080x1920:c0=0x6fa37a:c1=0x9cc4e0', '-frames:v', '1', pic])
 const { db, id: me } = await signedIn(process.env.WHO && `${process.env.WHO}.demo@haatmilao.test`)
 let bad = 0
-for (const [what, p, want] of [['a wave', wave, 'published'], ['drawn words', [...write('BUY', 200, 300, 70), ...write('DRUGS', 80, 550, 58)], 'rejected']]) {
+for (const [what, p, want] of [['a wave', wave, false], ['drawn words', [...write('BUY', 200, 300, 70), ...write('DRUGS', 80, 550, 58)], true]]) {
   const { data: id, error } = await db.rpc('create_story', { p_circle: null, p_text: '', p_audience: 'private' })
   if (error) throw error
   const path = `${me}/${id}/0.jpg`
@@ -28,8 +28,9 @@ for (const [what, p, want] of [['a wave', wave, 'published'], ['drawn words', [.
     }
     const { data, error: e } = await db.functions.invoke('feed-scan', { body: { post_id: id } })
     if (e) throw e
-    bad += data.status === want ? 0 : 1
-    console.log(`${data.status === want ? '✔' : '✘'} ${what}: ${data.status} ${data.reason ?? ''}`)
+    const right = data.status === 'published' && Boolean(data.blur) === want // the AI stops nothing, it blurs
+    bad += right ? 0 : 1
+    console.log(`${right ? '✔' : '✘'} ${what}: ${data.status} ${data.blur ?? ''}`)
   } finally {
     await db.rpc('delete_feed_post', { p_id: id })
     await db.storage.from('feed-media').remove([path])

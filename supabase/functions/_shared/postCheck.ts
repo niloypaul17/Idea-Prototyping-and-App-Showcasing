@@ -1,6 +1,8 @@
 // Reads a post (its words, photos and videos) with Gemini's free tier and tells the database what came out. feed-scan does
 // the first look while the author waits; big files, and everything the AI was too busy for, are read by the worker.
 // The database keeps what is still to read (migration 20270112110000) and decides when the post goes up.
+// The AI stops no post and no story (owner, 28 Dec): what it marks goes up blurred, with the category as the reason, and people
+// tap to see it. Only a file that is not a photo or video at all is refused.
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { firstAnswer } from './firstAnswer.ts'
 import { looksLike } from './fileType.ts'
@@ -30,7 +32,7 @@ const SCHEMA = {
   required: ['ok', 'category'],
 }
 
-// what the author is told (fixed sentences, not the model's own words)
+// what somebody is told whose profile is refused (fixed sentences, not the model's own words)
 export const WHY: Record<string, string> = {
   politics: 'Posts about politics are not allowed here.',
   abuse: 'Posts that hurt, shame or bully people are not allowed.',
@@ -155,8 +157,10 @@ const wordsOf = ({ body, extras: x, names }: Subject) =>
 const rulesOf = (s: Subject) => (s.game ? SYSTEM + GAMING : SYSTEM)
 const ext = (path: string) => path.split('.').pop()!
 class WrongFile extends Error {}
+const WRONG_FILE = 'One of the files is not a real photo or video.'
+const blur = (admin: SupabaseClient, id: string, why: string) => must(admin.rpc('blur_post', { p_id: id, p_why: why }))
 
-export type Look = { status: string; reason: string; queued?: boolean }
+export type Look = { status: string; reason: string; queued?: boolean; blur?: string }
 
 /** The first look: words, photos, and videos that are small enough to send along. The rest goes to the queue. */
 export async function firstLook(admin: SupabaseClient, id: string, tried: string[] = [], fromQueue = false): Promise<Look> {
@@ -191,19 +195,25 @@ export async function firstLook(admin: SupabaseClient, id: string, tried: string
     v = words || files.length ? await check(words, files, rulesOf(s) + (drawn.length ? DRAWN : ''), tried) : { ok: true, category: 'fine' }
   } catch (e) {
     if (!(e instanceof WrongFile)) throw e
-    v = { ok: false, category: 'other' }
+    await must(admin.rpc('set_feed_status', { p_id: id, p_status: 'rejected', p_reason: WRONG_FILE }))
+    return { status: 'rejected', reason: WRONG_FILE }
   }
-  if (!v.ok) {
-    const reason = WHY[v.category] ?? WHY.other
-    await must(admin.rpc('set_feed_status', { p_id: id, p_status: 'rejected', p_reason: reason }))
-    return { status: 'rejected', reason }
-  }
+  if (!v.ok) await blur(admin, id, v.category)
   if (later.length) {
     await must(admin.rpc('queue_scan', { p_id: id, p_stage: 'copy', p_paths: later }))
     return { status: 'pending', reason: '', queued: true }
   }
   await must(admin.rpc('publish_checked', { p_id: id }))
-  return { status: 'published', reason: '' }
+  return { status: 'published', reason: '', ...(v.ok ? {} : { blur: v.category }) }
+}
+
+/** The AI could not read it after several tries: it goes up blurred, so a busy AI stops nothing either. */
+export async function goUpUnread(admin: SupabaseClient, id: string) {
+  const s = await subject(admin, id)
+  if (s?.status !== 'pending') return
+  if (s.media.some((m) => !s.sizes[m.path])) throw new Error('file missing')
+  await blur(admin, id, 'unchecked')
+  await must(admin.rpc('publish_checked', { p_id: id }))
 }
 
 /** One group of big files, read out of Gemini's own file store. */
@@ -211,21 +221,21 @@ export async function readGroup(admin: SupabaseClient, id: string, stage: 'copy'
   const t0 = Date.now(), tried: string[] = []
   const s = await subject(admin, id)
   if (!s || s.status !== (stage === 'original' ? 'published' : 'pending')) return // deleted or refused meanwhile
-  const answer = (ok: boolean, category = '') =>
-    must(admin.rpc('scan_answer', { p_id: id, p_stage: stage, p_paths: paths, p_ok: ok, p_reason: ok ? '' : (WHY[category] ?? WHY.other) }))
+  const answer = (ok: boolean) => must(admin.rpc('scan_answer', { p_id: id, p_stage: stage, p_paths: paths, p_ok: ok, p_reason: ok ? '' : WRONG_FILE }))
   const { data: links, error } = await admin.storage.from('feed-media').createSignedUrls(paths, 600)
   if (error) throw error
   const lent: { name: string; mime: string; uri: string }[] = []
   try {
     const starts = await Promise.all(links.map((l) => firstBytes(l.signedUrl)))
-    if (!starts.every((b, i) => looksLike(ext(paths[i]), b))) return await answer(false, 'other')
+    if (!starts.every((b, i) => looksLike(ext(paths[i]), b))) return await answer(false)
     const done = await Promise.allSettled(links.map((l) => lend(l.signedUrl, MIME[ext(l.path!)], t0 + 75_000)))
     for (const d of done) if (d.status === 'fulfilled') lent.push(d.value)
     const bad = done.find((d) => d.status === 'rejected')
     if (bad) throw (bad as PromiseRejectedResult).reason
     const v = await check(wordsOf(s), lent, rulesOf(s), tried)
-    await answer(v.ok, v.category)
-    console.log(`scan ${stage}: ${paths.length} files ${v.ok ? 'fine' : 'refused'} after ${Date.now() - t0} ms: ${tried.join(', ')}`)
+    if (!v.ok) await blur(admin, id, v.category)
+    await answer(true)
+    console.log(`scan ${stage}: ${paths.length} files ${v.ok ? 'fine' : 'blurred'} after ${Date.now() - t0} ms: ${tried.join(', ')}`)
   } finally {
     await Promise.all(lent.map((f) => giveBack(f.name)))
   }

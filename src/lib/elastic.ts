@@ -35,8 +35,8 @@ export function useElastic(ref: RefObject<HTMLElement | null>, on: boolean) {
     const spring = (y: number) => {
       draw(0)
       if (!y) return
-      const frames = calm() ? [y, 0] : [y, -y * 0.08, 0]
-      el()?.animate(frames.map((v) => ({ transform: `translateY(${v}px)` })), { duration: calm() ? 120 : 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+      // 'add': it lies on top of the pull, so a finger that comes back in the middle of it takes over without a jump
+      el()?.animate([{ transform: `translateY(${y}px)` }, { transform: 'translateY(0)' }], { duration: calm() ? 120 : 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', composite: 'add' })
     }
     const start = (e: TouchEvent) => {
       if (offset) spring(offset)
@@ -52,6 +52,10 @@ export function useElastic(ref: RefObject<HTMLElement | null>, on: boolean) {
         if (Math.abs(clientX - from.x) > Math.abs(dy)) return void (from = null) // a sideways row
         if (Math.abs(dy) < 6) return
         started = true
+        // count from here: phones send the first move only after some 15 px, and the page would jump by them
+        from = { x: clientX, y: clientY }
+        if (e.cancelable && ((dy > 0 && atTop()) || (dy < 0 && atEnd()))) e.preventDefault()
+        return
       }
       const pulls = offset ? Math.sign(offset) === Math.sign(dy) : (dy > 0 && atTop()) || (dy < 0 && atEnd())
       if (!pulls) {
@@ -76,7 +80,12 @@ export function useElastic(ref: RefObject<HTMLElement | null>, on: boolean) {
       // only a scroll by hand: not a new page, not "go to top"
       if (reached && !offset && now - used < 1200 && !calm()) {
         const k = -kickOf(speed)
-        if (k) el()?.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${k}px)`, offset: 0.3 }, { transform: 'translateY(0)' }], { duration: 360, easing: 'ease-out' })
+        if (k) el()?.animate([
+          // each half has its own curve, and both stand still at the turn: no corner in the movement
+          { transform: 'translateY(0)', easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
+          { transform: `translateY(${k}px)`, offset: 0.32, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
+          { transform: 'translateY(0)' },
+        ], { duration: 520, composite: 'add' })
       }
     }
     window.addEventListener('touchstart', start, { passive: true })
