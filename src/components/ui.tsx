@@ -1,6 +1,6 @@
 // Small building blocks shared by every screen, so spacing, radius and colour stay consistent.
 import { avatarUrl } from '../lib/avatars'
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { ArrowLeft, LoaderCircle, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { useLocation } from 'react-router'
 import { placeOf } from './navItems'
@@ -83,10 +83,13 @@ export function Spinner({ label = t('Loading'), rows = 3, shape = 'rows' }: { la
     )
   }
   return (
-    <div className={shape === 'card' ? 'grid gap-3 py-4 sm:grid-cols-2 xl:grid-cols-3' : 'space-y-3 px-1 py-4'} role="status" aria-busy="true">
-      <span className="sr-only">{label}</span>
-      {Array.from({ length: rows }, (_, i) => one(i))}
-    </div>
+    <>
+      <div className={shape === 'card' ? 'grid gap-3 py-4 sm:grid-cols-2 xl:grid-cols-3' : 'space-y-3 px-1 py-4'} role="status" aria-busy="true">
+        <span className="sr-only">{label}</span>
+        {Array.from({ length: rows }, (_, i) => one(i))}
+      </div>
+      <Slow />
+    </>
   )
 }
 
@@ -132,6 +135,26 @@ export function Notice({
       <div>{typeof children === 'string' ? t(children) : children}</div>
     </div>
   )
+}
+
+/** Something did not load: why, and a button to try again. */
+export function LoadFailed({ error, again }: { error: string; again: () => void }) {
+  return (
+    <Notice>
+      <p>{t(error)}</p>
+      <button type="button" onClick={again} className="btn-glass mt-2 h-11 px-4 text-sm text-ink-950">{t('Try again')}</button>
+    </Notice>
+  )
+}
+
+/** After 15 seconds of waiting */
+function Slow() {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 15_000)
+    return () => clearTimeout(timer)
+  }, [])
+  return slow && <LoadFailed error="This takes longer than usual." again={() => location.reload()} />
 }
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {

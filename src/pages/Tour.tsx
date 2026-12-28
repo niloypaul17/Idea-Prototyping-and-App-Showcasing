@@ -9,6 +9,7 @@
 //   pinned    pinned messages                       look    chat background and one-tap emoji
 // The chat is end-to-end encrypted (components/tour/TourChat.tsx), so are calls (lib/call.ts).
 // The database decides who may see or change what (RLS) and pays the credits (confirm_tour_done).
+import { ErrorBoundary } from '../components/ErrorBoundary'
 import { JoinRequests } from '../components/JoinRequests'
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -61,7 +62,7 @@ import { supabase, errorText } from '../lib/supabase'
 import { ReportButton } from '../components/ReportSheet'
 import { useSession } from '../hooks/useSession'
 import { datesLabel, dayLabel, dhakaToday, settleUp, tourPhase } from '../lib/tours'
-import { Avatar, Button, Card, EmptyState, Notice, Spinner, inputClass } from '../components/ui'
+import { Avatar, Button, Card, EmptyState, Notice, Spinner, inputClass, LoadFailed } from '../components/ui'
 import { examplesFor, hasTool, headCount, inOrder } from '../lib/events'
 import { END_ASK, END_BUTTON, endAction, shareInvite, type EndAction } from '../lib/eventActions'
 import { Faces, TickBox } from '../components/Motion'
@@ -139,7 +140,7 @@ export default function Tour() {
       supabase.from('tour_costs').select('*').eq('tour_id', id).order('created_at'),
     ])
     const err = t.error ?? m.error ?? i.error ?? c.error
-    if (err) setError(errorText(err))
+    if (err) return setError(errorText(err)) // what is on the screen stays
     setTour((t.data as TourT) ?? null)
     setMembers((m.data as TourMember[]) ?? [])
     setItems((i.data as TourItem[]) ?? [])
@@ -208,7 +209,7 @@ export default function Tour() {
             <span className="skeleton size-9 rounded-full" />
             <span className="skeleton ml-2 h-4 w-32 rounded-md" />
           </header>
-          <div className="p-3"><Spinner shape="chat" rows={7} /></div>
+          <div className="p-3">{error ? <LoadFailed error={error} again={() => (setError(''), void load())} /> : <Spinner shape="chat" rows={7} />}</div>
         </div>
       </div>
     )
@@ -287,7 +288,7 @@ export default function Tour() {
           </button>
         </header>
 
-        <TourChat
+        <ErrorBoundary part="chat"><TourChat
           tour={tour}
           members={members}
           me={me}
@@ -302,7 +303,7 @@ export default function Tour() {
           onCall={(kind, joining) => setCall({ kind, joining })}
           callRef={callRef}
           draft={draft}
-        />
+        /></ErrorBoundary>
       </div>
 
       {panel !== 'chat' && panel !== 'pinned' && panel !== 'search' && (

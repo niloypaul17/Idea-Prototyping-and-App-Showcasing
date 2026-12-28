@@ -1,4 +1,6 @@
 // Posts with one hashtag (/tag/:tag). Only posts I may see, the same rule as the feed.
+import { ErrorBoundary } from '../components/ErrorBoundary'
+import { Windowed } from '../components/Windowed'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { Hash } from 'lucide-react'
@@ -28,7 +30,7 @@ export default function Tag() {
         <PageHeader title={`#${tag}`} icon={Hash} back />
       </div>
       {error && <Notice>{error}</Notice>}
-      {rows === null ? <Spinner label={t('Loading posts')} rows={2} shape="post" /> : rows.length === 0 && !error ? <EmptyState title={t('No posts yet')}>{t('Nothing with this hashtag that you can see.')}</EmptyState> : <div className="pc-cols space-y-3">{rows.map((r) => <PostCard key={r.id} post={r} me={session?.user.id ?? ''} onGone={(x) => setRows((l) => (l ?? []).filter((y) => y.id !== x))} />)}</div>}
+      {rows === null ? <Spinner label={t('Loading posts')} rows={2} shape="post" /> : rows.length === 0 && !error ? <EmptyState title={t('No posts yet')}>{t('Nothing with this hashtag that you can see.')}</EmptyState> : <div className="pc-cols space-y-3">{rows.map((r) => <Windowed key={r.id}><ErrorBoundary part={r.id}><PostCard post={r} me={session?.user.id ?? ''} onGone={(x) => setRows((l) => (l ?? []).filter((y) => y.id !== x))} /></ErrorBoundary></Windowed>)}</div>}
     </div>
   )
 }

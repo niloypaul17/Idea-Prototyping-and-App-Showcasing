@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { Users } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
+import { keyFor, once } from '../lib/once'
 import { afterLoginPath } from '../lib/afterLogin'
 import { currentPosition } from '../lib/geo'
 import { checkOptional } from '../lib/feed'
@@ -40,16 +41,13 @@ export default function Join() {
     setBusy('create')
     setError('')
     const here = await currentPosition().catch(() => null)
-    const { data, error } = await supabase.rpc('create_circle', {
-      p_name: name,
-      p_kind: kind,
-      p_lat: here?.lat ?? null,
-      p_lng: here?.lng ?? null,
-    })
+    const { data, error } = await once(keyFor(['circle', name, kind]), (key) =>
+      supabase.rpc('create_circle', { p_name: name, p_kind: kind, p_lat: here?.lat ?? null, p_lng: here?.lng ?? null }).setHeader('x-client-key', key),
+    )
     setBusy(null)
     if (error) return setError(errorText(error))
     await refresh()
-    setCircleId(data)
+    setCircleId(data!)
     navigate('/me', { replace: true })
   }
 

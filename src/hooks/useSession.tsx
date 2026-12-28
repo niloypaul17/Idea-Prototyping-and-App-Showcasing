@@ -5,6 +5,7 @@ import { forgetLinks } from '../lib/mediaLinks'
 import type { Circle, Profile } from '../types'
 import { TERMS_VERSION } from '../lib/validate'
 import { forgetDevice } from '../lib/push'
+import { forgetKept, keep, kept } from '../lib/kept'
 import { NEED_KEY, VIEW_KEY, chosenOf, neededOf, readNeed, type Need, type Rank } from '../lib/community'
 
 // Everything the app needs to know about "me": login, profile, circles and the circle in view.
@@ -51,6 +52,7 @@ interface AdminStatus {
   circles: string[]
   banned: boolean
 }
+type Me = { profile: Profile; circles: Circle[]; ranks: Rank[]; admin: AdminStatus; priv: PrivateProfile }
 const NO_ADMIN: AdminStatus = { app_admin: false, circles: [], banned: false }
 
 const SessionContext = createContext<SessionState | null>(null)
@@ -70,7 +72,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [ranks, setRanks] = useState<Rank[]>([])
   const [need, setNeedState] = useState<Need | null>(readNeed)
 
-  const load = useCallback(async (s: Session | null) => {
+  const load = useCallback(async (s: Session | null, first = false) => {
     if (!s) {
       setProfile(null)
       setCircles([])
@@ -79,6 +81,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setPrivateProfile(null)
       setLoadedFor(null)
       return
+    }
+    // what this device knows from last time, at once
+    const old = kept<Me>(s.user.id, 'me')
+    if (old && first) {
+      setProfile(old.profile)
+      setCircles(old.circles)
+      setRanks(old.ranks)
+      setAdmin(old.admin)
+      setPrivateProfile(old.priv)
+      setLoadedFor(s.user.id)
     }
     const [p, credits, c, a, pp, top] = await Promise.all([
       supabase.from('profiles').select(PUBLIC_PROFILE).eq('id', s.user.id).single(),
@@ -99,7 +111,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         .maybeSingle(),
       supabase.rpc('my_top_community'),
     ])
-    setProfile(p.data ? { ...p.data, credits: credits.data ?? 0 } : null)
+    // no answer: what is on the screen stays. An empty answer would look like a person without communities
+    if ([p, c, a, pp].some((r) => r.error && (r.status === 0 || r.status >= 500))) return
+    const mine = p.data ? ({ ...p.data, credits: credits.data ?? 0 } as Profile) : null
+    setProfile(mine)
     setCircles(c.data ?? [])
     setRanks((top.data ?? []) as Rank[])
     setAdmin((a.data as AdminStatus | null) ?? NO_ADMIN)
@@ -117,18 +132,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
     setPrivateProfile(priv)
     setLoadedFor(s.user.id)
+    if (mine && priv) keep(s.user.id, 'me', { profile: mine, circles: c.data ?? [], ranks: (top.data ?? []) as Rank[], admin: (a.data as AdminStatus | null) ?? NO_ADMIN, priv } satisfies Me)
   }, [])
 
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data }) => {
       setSession(data.session)
-      await load(data.session)
       setReady(true)
+      await load(data.session, true)
     })
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s)
       if (event === 'SIGNED_OUT') {
         forgetLinks()
+        forgetKept()
         void forgetDevice().catch(() => undefined) // also when the session simply ran out
       }
       // Supabase advises not to call it from inside this callback, so load right after

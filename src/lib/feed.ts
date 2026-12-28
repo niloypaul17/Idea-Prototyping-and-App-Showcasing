@@ -4,6 +4,7 @@
 import { getReady, videoRoom, type Parts, type Ready } from './media'
 import { Globe, HeartHandshake, Lock, Users } from 'lucide-react'
 import { supabase } from './supabase'
+import { once } from './once'
 import { hasExtras, isQuiet, type Extras, type Social, type Tagged } from './extras'
 
 /** one file of a long video, and how many seconds it holds */
@@ -154,8 +155,8 @@ export async function dropPost(id: string, me: string): Promise<boolean> {
 }
 
 /** How far a post is. createPost fills it in, so a second try goes on where the first one stopped. */
-export type Way = { id: string; media: FeedMedia[]; parts: Record<string, FilePart[]>; ready?: Ready; attached: boolean }
-export const newWay = (): Way => ({ id: '', media: [], parts: {}, attached: false })
+export type Way = { key: string; id: string; media: FeedMedia[]; parts: Record<string, FilePart[]>; ready?: Ready; attached: boolean }
+export const newWay = (): Way => ({ key: crypto.randomUUID(), id: '', media: [], parts: {}, attached: false })
 
 /** Create the post (pending), upload the files, then have the AI check it. When a step fails nothing is left behind, except
  *  after a broken line (Lost): then `way` knows what is up. */
@@ -166,11 +167,14 @@ export async function createPost(a: { circle: string | null; body: string; audie
     if (typeof room === 'number' && a.files.reduce((n, f) => n + f.size, 0) > room) throw new Error('Storage is full. Nobody can add files until an admin makes room.')
   }
   if (!way.id) {
-    const { data, error } = a.story
-      ? await supabase.rpc('create_story', { p_circle: a.circle, p_text: a.body, p_audience: a.audience })
-      : await supabase.rpc('create_feed_post', { p_circle: a.circle, p_body: a.body, p_audience: a.audience })
+    const { data, error } = await once(way.key, (key) =>
+      (a.story
+        ? supabase.rpc('create_story', { p_circle: a.circle, p_text: a.body, p_audience: a.audience })
+        : supabase.rpc('create_feed_post', { p_circle: a.circle, p_body: a.body, p_audience: a.audience })
+      ).setHeader('x-client-key', key),
+    )
     if (error) throw error
-    way.id = data
+    way.id = data!
   }
   const id = way.id
   a.onId?.(id)

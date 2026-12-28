@@ -1,13 +1,13 @@
 // Notifications in parts: reactions, comments, shares and tags; follow and handshake requests; chats (with
 // what is going on right now); and news. Opening the page marks them read. Phones and browsers can also get
 // them as push notifications (the switch at the bottom).
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { Link } from 'react-router'
 import { AtSign, Bell, BriefcaseBusiness, CalendarClock, Gamepad2, HeartHandshake, PhoneMissed, Megaphone, MessageCircle, Share2, ShieldCheck, ThumbsUp, Trash2, UserPlus, Users } from 'lucide-react'
-import { supabase } from '../lib/supabase'
+import { supabase, errorText } from '../lib/supabase'
 import { timeAgo } from '../lib/format'
 import { useActive } from '../hooks/useActive'
-import { EmptyState, PageHeader, Spinner } from '../components/ui'
+import { EmptyState, PageHeader, Spinner, LoadFailed } from '../components/ui'
 import { PushToggle } from '../components/PushToggle'
 import { noteText } from '../lib/dbText'
 import { SwipeRow } from '../components/SwipeRow'
@@ -44,18 +44,21 @@ export default function Notifications() {
   const [tab, setTab] = useState<Tab>('All')
   const { items } = useActive()
 
-  useEffect(() => {
+  const [error, setError] = useState('')
+  const load = useCallback(() => {
     void supabase
       .from('notifications')
       .select('id, kind, title, body, link, read_at, created_at, actor_id')
       .neq('kind', 'message') // private messages are on the Messages page
       .order('created_at', { ascending: false })
       .limit(60)
-      .then(({ data }) => {
-        setNotes((data as Note[]) ?? [])
-        void supabase.rpc('mark_notifications_read').then()
+      .then(({ data, error: e }) => {
+        setError(e ? errorText(e) : '')
+        setNotes((l) => (e ? (l ?? []) : (data as Note[])))
+        if (!e) void supabase.rpc('mark_notifications_read').then()
       })
   }, [])
+  useEffect(load, [load])
 
   function remove(id: string) {
     setNotes((l) => (l ?? []).filter((x) => x.id !== id))
@@ -92,9 +95,10 @@ export default function Notifications() {
           </ul>
         </section>
       )}
+      {error && <LoadFailed error={error} again={load} />}
       {notes === null ? (
         <Spinner />
-      ) : shown.length === 0 && active.length === 0 ? (
+      ) : shown.length === 0 && active.length === 0 ? (!error &&
         <EmptyState title={tr('Nothing here yet')}>{tr('Reactions, requests, chats and news show up here.')}</EmptyState>
       ) : (
         <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2 2xl:grid-cols-3">

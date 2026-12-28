@@ -2,6 +2,7 @@
 // order, and "We're here" check-ins. Tours get the 3D map with recorded trips (TripMap.tsx) and "Where we went", a
 // picture of the stops drawn on this phone. Parties and other events keep this simple map, with no tracking.
 // The admin and moderators choose the destination and checkpoints; everyone can check in.
+import { ErrorBoundary } from '../ErrorBoundary'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from 'react-leaflet'
 import L from 'leaflet'
@@ -215,9 +216,9 @@ export function TourMap({
       {isTour ? (
         // tours: a 3D map that can record a trip
         <Suspense fallback={<Spinner shape="card" rows={1} />}>
-          <TripMap tour={tour} me={me} names={names} dest={destSpot} stops={points} here={here} reached={reached}>
+          <ErrorBoundary part="map"><TripMap tour={tour} me={me} names={names} dest={destSpot} stops={points} here={here} reached={reached}>
             {glance}
-          </TripMap>
+          </TripMap></ErrorBoundary>
         </Suspense>
       ) : (
         <Card className="overflow-hidden p-0">

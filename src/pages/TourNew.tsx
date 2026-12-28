@@ -6,6 +6,7 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { DateBoxes } from '../components/DateBoxes'
 import { EventBadge } from '../components/EventBadge'
 import { supabase, errorText } from '../lib/supabase'
+import { keyFor, once } from '../lib/once'
 import { dhakaToday } from '../lib/tours'
 import { EVENT_TYPES } from '../lib/events'
 import { PlaceSearch, type Place } from '../components/PlaceSearch'
@@ -47,9 +48,9 @@ export default function TourNew() {
     if (start && end && end < start) return setError(t('The last day can’t be before the first day.'))
     setBusy(true)
     setError('')
-    const { data, error } =
+    const [make, plan] =
       kind === 'tour'
-        ? await supabase.rpc('create_tour', {
+        ? ['create_tour', {
             p_title: title.trim(),
             p_destination: destination!.name,
             p_start: start,
@@ -58,8 +59,8 @@ export default function TourNew() {
             p_meet_lat: meet?.point.lat ?? null,
             p_meet_lng: meet?.point.lng ?? null,
             p_meet_at: meetAt ? new Date(meetAt).toISOString() : null,
-          })
-        : await supabase.rpc('create_event', {
+          }]
+        : ['create_event', {
             p_type: kind,
             p_title: title.trim(),
             p_destination: venue?.label.slice(0, 80) ?? null,
@@ -70,7 +71,8 @@ export default function TourNew() {
             p_lng: venue?.point.lng ?? null,
             p_meet_at: start && time ? new Date(`${start}T${time}:00+06:00`).toISOString() : null,
             p_budget: budget ? Number(budget) : null,
-          })
+          }]
+    const { data, error } = await once(keyFor(plan), (key) => supabase.rpc(make as string, plan as object).setHeader('x-client-key', key))
     if (error) {
       setBusy(false)
       return setError(errorText(error))

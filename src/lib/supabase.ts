@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { t } from './i18n'
 import { dbText } from './dbText'
+import { makeFetch } from './net'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -14,6 +15,8 @@ export const supabase = createClient(
   isSupabaseConfigured ? url : 'https://placeholder.supabase.co',
   isSupabaseConfigured ? anonKey : 'placeholder',
   {
+    global: { fetch: makeFetch((...a) => fetch(...a)) },
+    db: { retry: false }, // net.ts tries again itself
     auth: {
       // Stay signed in: the session is kept in this browser (localStorage) and its token renewed
       // in the background, so people stay logged in on phone and laptop until they press Sign out.
@@ -33,6 +36,7 @@ export const PUBLIC_PROFILE =
 // Supabase errors carry a readable message (our SQL functions raise friendly ones).
 export function errorText(error: unknown): string {
   if (!error) return ''
+  if (/Failed to fetch|NetworkError|Load failed|did not answer/i.test(String((error as Error).message ?? error))) return t('No connection. Check your internet and try again.')
   if (typeof error === 'string') return dbText(error)
   if (typeof error === 'object' && 'message' in error) return dbText(String(error.message))
   return t('Something went wrong. Try again.')

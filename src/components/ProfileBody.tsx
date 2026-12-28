@@ -1,6 +1,8 @@
 // A profile as a "community passport": cover with the photo in a bubble on its left, who you are and your links,
 // a ticket stub with your numbers, Proof of Help as a route line, then posts and photos.
 // Private accounts show only the top to people who are not handshakes or approved followers.
+import { ErrorBoundary } from './ErrorBoundary'
+import { Windowed } from './Windowed'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { BadgeCheck, Briefcase, CalendarDays, Link as LinkIcon, Lock, MapPin, PenLine, Plus, Settings as SettingsIcon } from 'lucide-react'
 import { Link } from 'react-router'
@@ -173,7 +175,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
           <section>
             <h2 className={heading}>{t('Posts')}</h2>
             <div className="space-y-3">
-              {rows === null ? <Spinner label={t('Loading posts')} rows={2} shape="post" /> : rows.length === 0 ? <EmptyState title={t('No posts yet')}>{own ? t('Share something with the button above.') : t('Nothing posted yet.')}</EmptyState> : rows.map((r) => <PostCard key={r.id} post={r} me={me} onGone={(x) => setRows((l) => (l ?? []).filter((y) => y.id !== x))} />)}
+              {rows === null ? <Spinner label={t('Loading posts')} rows={2} shape="post" /> : rows.length === 0 ? <EmptyState title={t('No posts yet')}>{own ? t('Share something with the button above.') : t('Nothing posted yet.')}</EmptyState> : rows.map((r) => <Windowed key={r.id}><ErrorBoundary part={r.id}><PostCard post={r} me={me} onGone={(x) => setRows((l) => (l ?? []).filter((y) => y.id !== x))} /></ErrorBoundary></Windowed>)}
               {more && rows && <button type="button" onClick={() => void load(rows[rows.length - 1].created_at)} className="btn-glass mx-auto h-11 px-5 text-sm">{t('Show more')}</button>}
             </div>
           </section>

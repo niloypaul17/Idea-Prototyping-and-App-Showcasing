@@ -1,10 +1,11 @@
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { Menu } from 'lucide-react'
 import { LogoAssemble } from './LogoAssemble'
 import { PermissionsSheet } from './PermissionsSheet'
 import { StreakChip } from './StreakCard'
 import { Backdrop } from './Backdrop'
+import { ErrorBoundary } from './ErrorBoundary'
 import { AiLauncher, Assistant } from './Assistant'
 import { BellLink } from './BellLink'
 import { ChatWatch } from './ChatWatch'
@@ -40,7 +41,8 @@ export function AppShell() {
   // keyboard-aware screen height for every page (see the hook)
   useViewportHeight()
   // an open tour chat fills the phone screen like Messenger: no top or bottom bar
-  const inChat = /^\/(events|messages)\/[0-9a-f-]{36}$/.test(useLocation().pathname)
+  const { pathname } = useLocation()
+  const inChat = /^\/(events|messages)\/[0-9a-f-]{36}$/.test(pathname)
   // pulled past its ends the page gives a little; the bars are outside of it and stand still
   const page = useRef<HTMLDivElement>(null)
   useElastic(page, !inChat)
@@ -71,9 +73,12 @@ export function AppShell() {
           <SectionTabs />
           {/* a page that is still being downloaded: the bars stay */}
           <div ref={page}>
-            <Suspense fallback={<PageLoading />}>
-              <Outlet />
-            </Suspense>
+            <Offline />
+            <ErrorBoundary part={pathname}>
+              <Suspense fallback={<PageLoading />}>
+                <Outlet />
+              </Suspense>
+            </ErrorBoundary>
           </div>
         </main>
         {!inChat && <BottomNav />}
@@ -87,6 +92,11 @@ export function AppShell() {
       </div>
     </ActiveProvider>
   )
+}
+
+function Offline() {
+  const on = useSyncExternalStore((f) => (window.addEventListener('online', f), window.addEventListener('offline', f), () => (window.removeEventListener('online', f), window.removeEventListener('offline', f))), () => navigator.onLine)
+  return <div role="status">{!on && <p className="px-4 pt-3 text-sm text-ink-700 md:px-6">{t('You are offline. What you see may be old.')}</p>}</div>
 }
 
 // Tablets and laptops: search, language, light or dark, and the bell, at the top right of every page

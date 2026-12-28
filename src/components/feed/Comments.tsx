@@ -16,13 +16,14 @@ export function Comments({ postId, postAuthor, me, onCount }: { postId: string; 
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
-    const { data } = await supabase
+    const { data, error: e } = await supabase
       .from('feed_comments')
       .select('id, author_id, body, created_at, author:profiles!author_id(full_name, avatar)')
       .eq('post_id', postId)
       .order('created_at')
       .limit(100)
-    const rows = (data as unknown as Comment[] | null) ?? []
+    if (e) return (setError(errorText(e)), setList((l) => l ?? []))
+    const rows = data as unknown as Comment[]
     setList(rows)
     onCount(rows.length)
   }, [postId, onCount])

@@ -8,6 +8,7 @@ import { writeRequest } from '../lib/ai'
 import { CATEGORIES, CATEGORY_KEYS } from '../lib/categories'
 import { DEFAULT_CENTER, currentPosition, placeName } from '../lib/geo'
 import { supabase, errorText } from '../lib/supabase'
+import { keyFor, once } from '../lib/once'
 import { MapView } from '../components/MapView'
 import { Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
 import { PlaceSearch, type Place } from '../components/PlaceSearch'
@@ -127,7 +128,7 @@ export default function NewPost() {
     if (!card || !circle || !spot) return
     setBusy('post')
     setError('')
-    const { data, error } = await supabase.rpc('create_post', {
+    const ask = {
       p_circle: circle.id,
       p_type: card.type,
       p_category: card.category,
@@ -146,7 +147,8 @@ export default function NewPost() {
       p_meet_label: meet?.label ?? '',
       p_meet_lat: meet?.point.lat ?? null,
       p_meet_lng: meet?.point.lng ?? null,
-    })
+    }
+    const { data, error } = await once(keyFor(ask), (key) => supabase.rpc('create_post', ask).setHeader('x-client-key', key))
     if (!error && card.category === 'relay' && dest) {
       // a relay also needs its drop-off; the chain is planned on the request page
       const res = await supabase.rpc('set_relay_destination', {

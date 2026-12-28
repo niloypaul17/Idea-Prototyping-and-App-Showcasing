@@ -2,12 +2,13 @@
 // Tabs pick the kind; filters narrow the list (filterListings in src/lib/opportunities.ts).
 // Featured listings sit in a swipeable cover-flow row at the top.
 // Demo listings use made-up organisations and carry a "Demo" badge.
+import { keep, kept } from '../lib/kept'
 import '../lib/plainGlass'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { ShowAll } from '../components/CommunityPick'
 import { useSession } from '../hooks/useSession'
 import { CommunityTag } from '../components/CommunityTag'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useCallback } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import {
   BookOpenText,
@@ -40,7 +41,7 @@ import {
   type Side,
   type WorkMode,
 } from '../lib/opportunities'
-import { EmptyState, Notice, PageHeader, Spinner } from '../components/ui'
+import { EmptyState, PageHeader, Spinner, LoadFailed } from '../components/ui'
 import './opportunities.css'
 import { moneyLocale, t } from '../lib/i18n'
 
@@ -70,10 +71,12 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
   const [level, setLevel] = useState<Level | ''>('')
   const [minPay, setMinPay] = useState<number | ''>('')
   const tuition = kind === 'tuition'
-  const { chosen } = useSession()
+  const { chosen, session } = useSession()
+  const me = session?.user.id ?? ''
   const communityId = chosen?.id
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setAll((l) => l ?? kept(me, 'listings'))
     supabase
       .from('listings')
       .select('*')
@@ -81,10 +84,13 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
       .order('created_at', { ascending: false })
       .limit(200)
       .then(({ data, error }) => {
-        if (error) setError(errorText(error))
-        setAll((data as Listing[]) ?? [])
+        setError(error ? errorText(error) : '')
+        if (error) return setAll((l) => l ?? [])
+        setAll(data as Listing[])
+        keep(me, 'listings', data)
       })
-  }, [])
+  }, [me])
+  useEffect(load, [load])
 
   const list = useMemo(
     () =>
@@ -270,7 +276,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
       </div>
 
       <div className="mt-3 grid grid-cols-[minmax(0,1fr)] content-start gap-2.5 px-4 md:px-6 lg:grid-cols-2 2xl:grid-cols-3 [&>:not(a)]:col-span-full">
-        {error && <Notice>{error}</Notice>}
+        {error && <LoadFailed error={error} again={load} />}
         {hasDemo && (
           <p className="text-xs leading-5 text-ink-500">
             {t('Listings marked')} <span className="opp-demo">{t('Demo')}</span> {t('are examples with made-up organisations, to show how it works. Real ones appear as members post them.')}
@@ -296,7 +302,7 @@ function ListingRow({ l }: { l: Listing }) {
   return (
     <Link
       to={listingPath(l)}
-      className="glass-lite flex gap-3 rounded-2xl p-4 transition-colors hover:bg-surface"
+      className="cv glass-lite flex gap-3 rounded-2xl p-4 transition-colors hover:bg-surface"
     >
       {l.photos?.length ? (
         // a room with photos shows the first one

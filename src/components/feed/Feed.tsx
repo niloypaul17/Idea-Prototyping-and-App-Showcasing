@@ -7,7 +7,10 @@ import { useSession } from '../../hooks/useSession'
 import { loadFeed, type FeedRow, type Scope } from '../../lib/feed'
 import { addMyPost, useMyPosts } from '../../lib/posting'
 import { errorText } from '../../lib/supabase'
-import { Avatar, EmptyState, Notice, Spinner } from '../ui'
+import { Avatar, EmptyState, LoadFailed, Spinner } from '../ui'
+import { ErrorBoundary } from '../ErrorBoundary'
+import { Windowed } from '../Windowed'
+import { keep, kept } from '../../lib/kept'
 import { Composer } from './Composer'
 import { PostCard } from './PostCard'
 import { Stories } from './Stories'
@@ -43,6 +46,7 @@ export function Feed() {
 
   const circleId = chosen?.id ?? null
   const gaming = chosen?.kind === 'game'
+  const place = `feed:${scope}:${circleId ?? ''}`
 
   const first = useCallback(async () => {
     setError('')
@@ -50,17 +54,19 @@ export function Feed() {
       const page = await loadFeed(scope, circleId)
       setRows(page)
       setMore(page.length === 10)
+      keep(me, place, page)
     } catch (e) {
       setError(errorText(e))
-      setRows([])
+      setRows((r) => r ?? [])
     }
-  }, [scope, circleId])
+  }, [scope, circleId, me, place])
 
   useEffect(() => {
-    setRows(null)
+    setRows(kept(me, place)) // what was here last time, until the new posts are in
+    setMore(false)
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void first()
-  }, [first])
+  }, [first, me, place])
 
   useMyPosts(
     useCallback((id: string, story: boolean) => void (!story && addMyPost(id, setRows, (r) => scope === 'public' && (!circleId || r.circle_id === circleId))), [scope, circleId]),
@@ -96,7 +102,7 @@ export function Feed() {
           return first()
         }}
       />
-      <Stories round={round} />
+      <ErrorBoundary part="stories"><Stories round={round} /></ErrorBoundary>
       <div className="glass-strong flex items-center gap-2 rounded-[14px] p-1.5">
         <Avatar name={profile?.full_name ?? ''} photo={profile?.avatar} size={36} />
         <button type="button" onClick={() => setComposing('')} className="glass-lite flex h-11 min-w-0 flex-1 items-center gap-2 rounded-[10px] px-3 text-left text-[15px] text-ink-700">
@@ -142,7 +148,7 @@ export function Feed() {
       </div>
 
       <div className="mt-3 space-y-3">
-        {error && <Notice>{error}</Notice>}
+        {error && <LoadFailed error={error} again={() => void first()} />}
         {rows === null ? (
           <Spinner label={t('Loading the feed')} rows={2} shape="post" />
         ) : rows.length === 0 && !error ? (
@@ -157,7 +163,7 @@ export function Feed() {
             <ShowAll />
           </EmptyState>
         ) : (
-          rows.map((r) => <PostCard key={r.id} post={r} me={me} onGone={(id) => setRows((l) => (l ?? []).filter((x) => x.id !== id))} />)
+          rows.map((r) => <Windowed key={r.id}><ErrorBoundary part={r.id}><PostCard post={r} me={me} onGone={(id) => setRows((l) => (l ?? []).filter((x) => x.id !== id))} /></ErrorBoundary></Windowed>)
         )}
         {more && (
           <div ref={end} className="py-2 text-center">

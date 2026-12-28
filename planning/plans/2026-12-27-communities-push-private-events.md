@@ -98,13 +98,13 @@ The owner gave 7 main wishes plus a numbered list of 33 (1-34, there is no 5) on
 
 ## Release 7: speed and staying up (list 7-11, 25, 29)
 
-- [ ] **`src/lib/net.ts`**, given to `createClient` as `global.fetch`: same read already on its way → shared (**no duplicates**); at most 6 at once; reads retried 3 times with growing, random waits and `Retry-After`. Writes are never repeated by themselves. "Reads" are GET plus a named list of read-only functions (feed, stories and chats are POST calls). Sign-in, file and Edge Function calls pass through untouched. Shared answers are cloned, and one caller stopping does not stop the others. The Supabase client already retries some reads: switch that off or leave it to it, not both.
-- [ ] Double taps cannot post twice: `busy` guards, and a `client_key` (unique) on create functions.
-- [ ] **Parallel:** find calls that wait for each other without need (Home, Tour, Profile, Opportunity) and use `Promise.all`; measure before and after.
-- [ ] **Browser caching:** first take `/assets/` out of the catch-all rewrite in `vercel.json` (today a missing file answers with the start page, which could then be kept for a year as a script); then app files with a hash get one year `immutable` in `vercel.json`; the last feed, profile and lists are shown at once from the device and then refreshed. Per person, cleared at sign-out, never private chats.
-- [ ] **Virtual lists:** one part `Windowed.tsx` keeps about 3 screens of cards and leaves measured empty space for the rest: feed, comments, notifications, people, listings, games, chat. Keep focus, screen-reader order, scroll place, a playing video.
-- [ ] **Errors with Try again:** one `LoadFailed` part instead of a bare `Notice` or an endless spinner on every page that loads; offline line; after 15 s of waiting for a list, Try again appears.
-- [ ] **Error boundaries** around each page and each card, map, story and chat, so bars and other posts stay (`ErrorBoundary.tsx` exists for the whole app).
+- [x] **`src/lib/net.ts`**, given to `createClient` as `global.fetch`: same read already on its way → shared (**no duplicates**); at most 6 at once; reads retried 3 times with growing, random waits and `Retry-After`. Writes are never repeated by themselves. "Reads" are GET plus a named list of read-only functions (feed, stories and chats are POST calls). Sign-in, file and Edge Function calls pass through untouched. Shared answers are cloned, and one caller stopping does not stop the others. The Supabase client already retries some reads: switch that off or leave it to it, not both.
+- [x] Double taps cannot post twice: `busy` guards, and a `client_key` (unique) on create functions.
+- [x] **Parallel:** find calls that wait for each other without need (Home, Tour, Profile, Opportunity) and use `Promise.all`; measure before and after.
+- [x] **Browser caching:** first take `/assets/` out of the catch-all rewrite in `vercel.json` (today a missing file answers with the start page, which could then be kept for a year as a script); then app files with a hash get one year `immutable` in `vercel.json`; the last feed, profile and lists are shown at once from the device and then refreshed. Per person, cleared at sign-out, never private chats.
+- [x] **Virtual lists:** one part `Windowed.tsx` keeps about 3 screens of cards and leaves measured empty space for the rest: feed, comments, notifications, people, listings, games, chat. Keep focus, screen-reader order, scroll place, a playing video.
+- [x] **Errors with Try again:** one `LoadFailed` part instead of a bare `Notice` or an endless spinner on every page that loads; offline line; after 15 s of waiting for a list, Try again appears.
+- [x] **Error boundaries** around each page and each card, map, story and chat, so bars and other posts stay (`ErrorBoundary.tsx` exists for the whole app).
 
 ## Release 8: one look (list 1-4, 6, 13-15)
 

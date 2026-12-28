@@ -6,6 +6,7 @@
 import { Component, type ReactNode } from 'react'
 import { RefreshCw, Home } from 'lucide-react'
 import { t } from '../lib/i18n'
+import { LoadFailed } from './ui'
 
 const RELOAD_KEY = 'hm-reloaded-for-update'
 
@@ -14,11 +15,16 @@ function isOldVersionError(error: unknown) {
   return /dynamically imported module|Importing a module script failed|Loading chunk|error loading dynamically/i.test(text)
 }
 
-export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+/** With `part` (a page's address, a post's id) only this part shows the problem, and it is fresh again when `part` changes. */
+export class ErrorBoundary extends Component<{ children: ReactNode; part?: string }, { failed: boolean }> {
   state = { failed: false }
 
   static getDerivedStateFromError() {
     return { failed: true }
+  }
+
+  componentDidUpdate(before: { part?: string }) {
+    if (this.state.failed && before.part !== this.props.part) this.setState({ failed: false })
   }
 
   componentDidCatch(error: unknown) {
@@ -34,6 +40,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
 
   render() {
     if (!this.state.failed) return this.props.children
+    if (this.props.part) return <div className="p-4"><LoadFailed error="This part could not be shown. The rest still works." again={() => this.setState({ failed: false })} /></div>
     return (
       <main className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col items-center justify-center px-6 text-center">
         <h1 className="text-[24px] font-semibold leading-8 tracking-tight text-ink-950">{t('Something went wrong on this screen')}</h1>

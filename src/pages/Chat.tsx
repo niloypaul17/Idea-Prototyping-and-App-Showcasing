@@ -1,6 +1,7 @@
 // A private chat between two people who shook hands (/messages/:id). It is the event chat (TourChat) with a
 // smaller frame: who it is, calls, and a panel with mute, search, files and theme. Everything in it is
 // end-to-end encrypted; the database lets only these two in and stops writing when the handshake is removed.
+import { ErrorBoundary } from '../components/ErrorBoundary'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, Check, ChevronRight, FolderOpen, Info, Palette, Phone, Pin, Search, ShieldCheck, User, Video, X } from 'lucide-react'
@@ -122,11 +123,11 @@ export default function Chat() {
           <button type="button" className="chat-head-btn" aria-label={t('Video call')} disabled={!canCall} onClick={() => start('video')}><Video size={23} strokeWidth={1.9} /></button>
           <button type="button" className={`chat-head-btn ${tab === 'settings' ? 'is-on' : ''}`} aria-label={t('About this chat')} onClick={() => open(tab === 'settings' ? null : 'settings')}><Info size={21} strokeWidth={1.9} /></button>
         </header>
-        <TourChat
+        <ErrorBoundary part="chat"><TourChat
           tour={chat} members={members} me={me} role="member" lock={lock} lockError={lockError} keysTick={tick}
           pinnedOpen={tab === 'pinned'} searchOpen={tab === 'search'} canWrite={canWrite}
           onOpen={open} onTray={() => {}} onCall={(kind, joining) => setCall({ kind, joining })} callRef={callRef} onCallEnded={() => setEnded(true)}
-        />
+        /></ErrorBoundary>
       </div>
 
       {tab && tab in TITLES && (

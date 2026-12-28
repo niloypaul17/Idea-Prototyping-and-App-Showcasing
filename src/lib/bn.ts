@@ -3480,5 +3480,8 @@ const bn: Record<string, string> = {
   "Something you made yourself": "নিজের হাতে বানানো কিছু",
   "Sunrise or sunset?": "সূর্যোদয় নাকি সূর্যাস্ত?",
   "What do you miss from school?": "স্কুলের কী মনে পড়ে?",
+  "You are offline. What you see may be old.": "আপনি অফলাইনে আছেন। যা দেখছেন তা পুরোনো হতে পারে।",
+  "This takes longer than usual.": "স্বাভাবিকের চেয়ে বেশি সময় লাগছে।",
+  "This part could not be shown. The rest still works.": "এই অংশটি দেখানো গেল না। বাকি সব ঠিক আছে।",
 }
 export default bn

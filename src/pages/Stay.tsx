@@ -2,6 +2,7 @@
 // tour's place and dates) or on its own. Steps: ask where -> a loading screen while hotels are found ->
 // the map (flat, 3D when you zoom in) with pins and a list of picks -> tap a pin for details and booking links.
 // Real hotels come from OpenStreetMap; prices and deals live on the booking sites, so we only link to them.
+import { ErrorBoundary } from '../components/ErrorBoundary'
 import { DateBoxes } from '../components/DateBoxes'
 import { flushSync } from 'react-dom'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -108,7 +109,7 @@ export default function Stay() {
       {step === 'map' && place && (
         <div className="relative min-h-0 flex-1">
           <Suspense fallback={<div className="absolute inset-0" aria-busy />}>
-            <StayMap
+            <ErrorBoundary part="map"><StayMap
               centre={place}
               hotels={ranked}
               focus={tab}
@@ -119,7 +120,7 @@ export default function Stay() {
               onMoved={(b, c) => setView({ b, c })}
               dropping={dropping}
               onDrop={(p) => { setDropping(false); void search({ name: 'your pin', ...p }) }}
-            />
+            /></ErrorBoundary>
           </Suspense>
 
           <div className="absolute inset-x-0 top-0 flex items-center gap-2 p-3" style={{ paddingTop: 'max(12px, env(safe-area-inset-top))' }}>

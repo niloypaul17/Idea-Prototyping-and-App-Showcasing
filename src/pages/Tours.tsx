@@ -2,6 +2,7 @@
 // my events (coming up first, then past ones), with "New event" and "Join with a code". Coming ones can be
 // dragged into my own order (saved for me only); pinned ones stay on top. Hold a card (computer: right-click or
 // "…") for its menu, EventMenu.tsx. One event: Tour.tsx. What each kind has: lib/events.ts.
+import { keep, kept } from '../lib/kept'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ArrowDownUp, BellOff, CalendarDays, MapPin, MoreHorizontal, Pin, Plus } from 'lucide-react'
@@ -15,7 +16,7 @@ import { EventBadge } from '../components/EventBadge'
 import { Faces } from '../components/Motion'
 import { Happening } from '../components/tour/Happening'
 import { ReorderList } from '../components/ReorderList'
-import { Card, EmptyState, Spinner, Notice, PageHeader, inputClass } from '../components/ui'
+import { Card, EmptyState, Spinner, PageHeader, inputClass, LoadFailed } from '../components/ui'
 import { useSession } from '../hooks/useSession'
 import { num, t as tr } from '../lib/i18n'
 import type { Tour } from '../types'
@@ -62,6 +63,7 @@ export default function Tours() {
 
   const load = useCallback(() => {
     if (!me) return
+    setTours((l) => l ?? kept(me, 'events'))
     void myChats().then((r) => setChats(Object.fromEntries(r.map((c) => [c.id, c]))), () => {})
     void supabase
       .from('tours')
@@ -69,8 +71,11 @@ export default function Tours() {
       .neq('event_type', 'direct')
       .order('start_date', { nullsFirst: false })
       .then(({ data, error }) => {
-        if (error) setError(errorText(error))
-        setTours(((data as Row[]) ?? []).map((t) => ({ ...t, position: t.tour_members.find((m) => m.user_id === me)?.position })))
+        setError(error ? errorText(error) : '')
+        if (error) return setTours((l) => l ?? [])
+        const rows = (data as Row[]).map((t) => ({ ...t, position: t.tour_members.find((m) => m.user_id === me)?.position }))
+        setTours(rows)
+        keep(me, 'events', rows)
       })
   }, [me])
   useEffect(load, [load])
@@ -116,7 +121,7 @@ export default function Tours() {
       />
 
       <div className="space-y-5 px-4 md:px-6">
-        {error && <Notice>{error}</Notice>}
+        {error && <LoadFailed error={error} again={load} />}
 
         <Card className="p-4 md:flex md:items-center md:justify-between md:gap-6">
           <p className="text-base font-medium text-ink-950">{tr('Have an invite code?')}</p>

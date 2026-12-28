@@ -3,13 +3,13 @@
 import { useSession } from '../hooks/useSession'
 import { ShowAll } from '../components/CommunityPick'
 import { CommunityTag } from '../components/CommunityTag'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useCallback } from 'react'
 import { Link } from 'react-router'
 import { Gamepad2, Plus, Star } from 'lucide-react'
-import { supabase } from '../lib/supabase'
+import { supabase, errorText } from '../lib/supabase'
 import { mediaUrl } from '../lib/gameHubApi'
 import { PLATFORMS, platformLabel, rating, STATUS_LABEL, type HubGame } from '../lib/gameHub'
-import { EmptyState, PageHeader, Spinner } from '../components/ui'
+import { EmptyState, PageHeader, Spinner, LoadFailed } from '../components/ui'
 import { t } from '../lib/i18n'
 
 export function GameCard({ g }: { g: HubGame }) {
@@ -45,18 +45,21 @@ export default function Arcade() {
   const [mine, setMine] = useState<HubGame[]>([])
   const [platform, setPlatform] = useState('all')
   const [q, setQ] = useState('')
-  const { chosen } = useSession()
+  const { chosen, session } = useSession()
+  const me = session?.user.id ?? ''
   const communityId = chosen?.id
 
-  useEffect(() => {
+  const [error, setError] = useState('')
+  const load = useCallback(() => {
     void supabase.from('hub_games').select('*').eq('status', 'approved').order('approved_at', { ascending: false }).limit(60)
-      .then(({ data }) => setGames((data ?? []) as HubGame[]))
-    void supabase.auth.getUser().then(({ data }) => {
-      if (data.user)
-        void supabase.from('hub_games').select('*').eq('owner_id', data.user.id).order('updated_at', { ascending: false })
-          .then(({ data: m }) => setMine((m ?? []) as HubGame[]))
-    })
-  }, [])
+      .then(({ data, error: e }) => {
+        setError(e ? errorText(e) : '')
+        setGames((l) => (e ? (l ?? []) : (data as HubGame[])))
+      })
+    void supabase.from('hub_games').select('*').eq('owner_id', me).order('updated_at', { ascending: false })
+      .then(({ data: m }) => setMine((m ?? []) as HubGame[]))
+  }, [me])
+  useEffect(load, [load])
 
   const list = useMemo(
     () =>
@@ -109,7 +112,8 @@ export default function Arcade() {
           ))}
         </div>
 
-        {games === null ? (
+        {error && <LoadFailed error={error} again={load} />}
+      {games === null ? (
           <Spinner shape="card" />
         ) : list.length === 0 ? (
           <EmptyState title={games.length ? t('No games match') : t('No games yet')}>

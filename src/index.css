@@ -1225,3 +1225,9 @@ html[data-working] #root {
 html[data-working] .backdrop {
   visibility: hidden;
 }
+
+/* Rows of long lists: the browser leaves out what is far off the screen and remembers its height (posts: Windowed.tsx) */
+.cv {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
+}

@@ -8,6 +8,7 @@ import { ImagePlus, X } from 'lucide-react'
 import { addPhotos } from '../lib/listingPhotos'
 import { Link, useNavigate } from 'react-router'
 import { supabase, errorText } from '../lib/supabase'
+import { keyFor, once } from '../lib/once'
 import {
   FIELDS,
   FOR_WHOM,
@@ -76,9 +77,7 @@ export default function PostOpportunity() {
     if (room && photos.length === 0) return setError(t('Add at least one photo of the room, so people can see the place.'))
     setBusy(true)
     setError('')
-    const { data, error } = await supabase
-      .from('listings')
-      .insert({
+    const ad = {
         circle_id: communityId || null,
         kind,
         title: title.trim(),
@@ -96,25 +95,27 @@ export default function PostOpportunity() {
               paid,
               pay_label: payLabel.trim() || (paid ? '' : 'Unpaid'),
             }),
-      })
-      .select('id')
-      .single()
+    }
+    const { data: id, error } = await once(keyFor(ad), async (key) => {
+      const r = await supabase.from('listings').insert(ad as object).select('id').single().setHeader('x-client-key', key)
+      return { data: (r.data?.id as string) ?? null, error: r.error }
+    })
     if (error) {
       setBusy(false)
       return setError(errorText(error))
     }
     if (room) {
       try {
-        await addPhotos({ id: data.id, photos: [] } as unknown as Listing, photos)
+        await addPhotos({ id, photos: [] } as unknown as Listing, photos)
       } catch (err) {
         // a room ad without photos must not stay live: remove it and let the person try again
-        await supabase.from('listings').delete().eq('id', data.id)
+        await supabase.from('listings').delete().eq('id', id)
         setBusy(false)
         return setError(t('The photos did not upload, so the ad was not posted. {v1}', { v1: errorText(err) }))
       }
     }
     setBusy(false)
-    navigate(`${room ? '/to-let' : '/opportunities'}/${data.id}`, { replace: true, state: { share: 'new' } })
+    navigate(`${room ? '/to-let' : '/opportunities'}/${id}`, { replace: true, state: { share: 'new' } })
   }
 
   return (

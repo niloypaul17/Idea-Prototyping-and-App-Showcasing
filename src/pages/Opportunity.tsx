@@ -41,8 +41,7 @@ import {
   Notice,
   BackButton,
   Spinner,
-  inputClass,
-} from '../components/ui'
+  inputClass, LoadFailed } from '../components/ui'
 import './opportunities.css'
 import { locale, t } from '../lib/i18n'
 
@@ -56,41 +55,25 @@ export default function Opportunity() {
   const [mine, setMine] = useState<Application | null>(null)
   const [applicants, setApplicants] = useState<Applicant[]>([])
   const photoError = (useLocation().state as { photoError?: string } | null)?.photoError ?? ''
-  const [error, setError] = useState(photoError ? `The ad is posted, but a photo did not upload: ${photoError}` : '')
+  const [error] = useState(photoError ? `The ad is posted, but a photo did not upload: ${photoError}` : '')
 
+  const [failed, setFailed] = useState('')
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from('listings').select('*').eq('id', id).maybeSingle()
-    if (error) setError(errorText(error))
+    // both at once; of the applications I may read my own, and the poster all of them
+    const [{ data, error }, { data: apps }] = await Promise.all([
+      supabase.from('listings').select('*').eq('id', id).maybeSingle(),
+      supabase.from('applications').select('*').eq('listing_id', id).order('created_at', { ascending: false }),
+    ])
+    if (error) return setFailed(errorText(error))
+    setFailed('')
     const listing = data as Listing | null
     setL(listing)
-    if (!listing) return
-    if (listing.poster_id === me) {
-      const { data: apps } = await supabase
-        .from('applications')
-        .select('*')
-        .eq('listing_id', id)
-        .order('created_at', { ascending: false })
-      const rows = (apps as Application[]) ?? []
-      const { data: people } = rows.length
-        ? await supabase
-            .from('profiles')
-            .select('id, full_name')
-            .in(
-              'id',
-              rows.map((r) => r.applicant_id),
-            )
-        : { data: [] }
-      const names = new Map((people ?? []).map((p) => [p.id, p.full_name as string]))
-      setApplicants(rows.map((r) => ({ ...r, name: names.get(r.applicant_id) || 'Member' })))
-    } else {
-      const { data: app } = await supabase
-        .from('applications')
-        .select('*')
-        .eq('listing_id', id)
-        .eq('applicant_id', me)
-        .maybeSingle()
-      setMine(app as Application | null)
-    }
+    const rows = (apps as Application[]) ?? []
+    setMine(rows.find((r) => r.applicant_id === me) ?? null)
+    if (listing?.poster_id !== me || !rows.length) return setApplicants([])
+    const { data: people } = await supabase.from('profiles').select('id, full_name').in('id', rows.map((r) => r.applicant_id))
+    const names = new Map((people ?? []).map((p) => [p.id, p.full_name as string]))
+    setApplicants(rows.map((r) => ({ ...r, name: names.get(r.applicant_id) || 'Member' })))
   }, [id, me])
 
   useEffect(() => {
@@ -101,7 +84,7 @@ export default function Opportunity() {
     return (
       <div className="page px-4 pt-4 pb-8 md:px-6">
         <BackButton />
-        <Spinner shape="post" rows={1} />
+        {failed ? <LoadFailed error={failed} again={() => void load()} /> : <Spinner shape="post" rows={1} />}
       </div>
     )
   if (l === null)

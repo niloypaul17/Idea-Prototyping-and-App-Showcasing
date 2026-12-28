@@ -1,7 +1,7 @@
 // History: everything I have done in Haatmilao, newest first: requests I asked, helps I gave,
 // offers I posted, relay legs I carried and applications I sent. The merge is buildHistory()
 // in src/lib/history.ts (unit-tested); this page only loads the rows and draws the list.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useCallback } from 'react'
 import { Link } from 'react-router'
 import {
   BriefcaseBusiness,
@@ -23,7 +23,7 @@ import {
   type HistoryKind,
   type HistoryPost,
 } from '../lib/history'
-import { EmptyState, Notice, PageHeader, Spinner } from '../components/ui'
+import { EmptyState, PageHeader, Spinner, LoadFailed } from '../components/ui'
 import { num, t } from '../lib/i18n'
 
 const KIND: Record<HistoryKind, { label: string; icon: LucideIcon }> = {
@@ -48,7 +48,7 @@ export default function History() {
   const [error, setError] = useState('')
   const [filter, setFilter] = useState<'all' | HistoryKind>('all')
 
-  useEffect(() => {
+  const load = useCallback(() => {
     if (!me) return
     const postCols =
       'id, title, type, status, author_id, requester_id, helper_id, created_at, matched_at, done_at'
@@ -71,7 +71,7 @@ export default function History() {
         .limit(100),
     ]).then(([posts, hops, apps]) => {
       const failed = posts.error ?? hops.error ?? apps.error
-      if (failed) setError(errorText(failed))
+      setError(failed ? errorText(failed) : '')
       setItems(
         buildHistory(me, {
           posts: (posts.data as HistoryPost[]) ?? [],
@@ -81,6 +81,7 @@ export default function History() {
       )
     })
   }, [me])
+  useEffect(load, [load])
 
   const shown = useMemo(
     () =>
@@ -130,7 +131,7 @@ export default function History() {
       </div>
 
       <div className="mt-3 px-4 md:px-6">
-        {error && <Notice>{error}</Notice>}
+        {error && <LoadFailed error={error} again={load} />}
         {items === null ? (
           <Spinner />
         ) : shown.length === 0 ? (

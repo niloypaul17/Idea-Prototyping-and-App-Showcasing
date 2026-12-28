@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Archive, ArchiveRestore, Bell, BellOff, PenLine } from 'lucide-react'
-import { Avatar, Button, EmptyState, Notice, PageHeader, Spinner } from '../components/ui'
+import { Avatar, Button, EmptyState, Notice, PageHeader, Spinner, LoadFailed } from '../components/ui'
 import { EventBadge } from '../components/EventBadge'
 import { foldAway } from '../components/Motion'
 import { RecoveryCard } from '../components/RecoveryCard'
@@ -32,7 +32,7 @@ export default function Messages() {
       <PageHeader title={t('Messages')} subtitle={t('Private chats with people you shook hands with, and your event chats.')} />
       <div className="mx-auto max-w-[760px] space-y-3 px-4 md:px-6">
         <Button className="w-full" onClick={() => setWriting(true)}><PenLine size={18} aria-hidden /> {t('New message')}</Button>
-        {error && <Notice>{error}</Notice>}
+        {error && <LoadFailed error={error} again={load} />}
         {chats && chats.length > 0 && <RecoveryCard quiet />}
         {!chats ? <Spinner /> : shown.length === 0 ? (
           <EmptyState title={t('No chats yet')}>{t('Shake hands with someone in your community, then write to them here.')}</EmptyState>

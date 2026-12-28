@@ -11,7 +11,7 @@ import { clock, timeAgo } from '../lib/format'
 import { MapView } from '../components/MapView'
 import { RouteLine } from '../components/RouteLine'
 import { QrScan, QrShow, handshakePayload } from '../components/Qr'
-import { Avatar, BackButton, Button, Card, Notice, Spinner } from '../components/ui'
+import { Avatar, BackButton, Button, Card, Notice, Spinner, LoadFailed } from '../components/ui'
 import { RelayPanel } from '../components/RelayPanel'
 import { ShareAfter } from '../components/ShareAfter'
 import { SpotShare } from '../components/SpotShare'
@@ -37,7 +37,8 @@ export default function PostDetail() {
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('posts').select('*').eq('id', id).single()
     if (error || !data) {
-      setError(tr('This request is not available. It may be in a community you have not joined.'))
+      const gone = error?.code === 'PGRST116' // the database answered: there is none
+      setError(gone ? tr('This request is not available. It may be in a community you have not joined.') : errorText(error))
       setLoading(false)
       return
     }
@@ -95,8 +96,9 @@ export default function PostDetail() {
     )
   if (!post)
     return (
-      <div className="p-4">
-        <Notice>{error}</Notice>
+      <div className="space-y-3 p-4">
+        <BackButton />
+        <LoadFailed error={error} again={() => (setLoading(true), setError(''), void load())} />
       </div>
     )
 
