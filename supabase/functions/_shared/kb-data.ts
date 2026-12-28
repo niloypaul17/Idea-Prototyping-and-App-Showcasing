@@ -53,8 +53,8 @@ export const KB_CHUNKS = [
     "id": "circles",
     "source": "features.md",
     "title": "Communities",
-    "body": "Communities: join with a code; posts are seen only inside your community.",
-    "hash": "e6b23d03e2f9f625"
+    "body": "Communities: join with a code. At the top of every page you choose one community or \"All communities\"; the feed, help, games, jobs and events follow it. When you write something you choose who can see it: the public, one community, your handshakes, or only you.",
+    "hash": "9772f9fba9e8dd8e"
   },
   {
     "id": "ask",
@@ -116,8 +116,8 @@ export const KB_CHUNKS = [
     "id": "kudos-page",
     "source": "features.md",
     "title": "Shabash points page",
-    "body": "Shabash points page (/wallet): your Shabash points, trust level, thank-you cards, the weekly board, the streak with its 12-week history, and what you earned. Profile (/me): who you are, helps, minutes, rating, Proof of Help, and a button to Settings. Settings (/settings) is a list in groups; tap a line to open its own page. Your account: Profile (photo, name, skills), Personal details (date of birth, mobile, city; only you see them), Email and password (change email with a code, change password), Your CV (one PDF for one-tap job applications). How the app works for you: Notifications (on this device, and email updates), Look and language (light, dark or automatic; English or Bangla), Permissions (location, camera, microphone). Privacy and safety: Who sees your posts (private account), Blocked people, Chat recovery code, Your data and account (download a copy, delete your account). Sign out is at the end of the list. Notifications (/notifications): mentions and tour news. Contact us (/contact): a form that reaches the Haatmilao team.",
-    "hash": "b2ed8de7828931d2"
+    "body": "Shabash points page (/wallet): your Shabash points, trust level, thank-you cards, the weekly board, the streak with its 12-week history, and what you earned. Profile (/me): who you are, helps, minutes, rating, Proof of Help, and a button to Settings. Settings (/settings) is a list in groups; tap a line to open its own page. Your account: Profile (photo, name, skills), Personal details (date of birth, mobile, city; only you see them), Email and password (change email with a code, change password; a new password signs out your other devices), Your CV (one PDF for one-tap job applications). How the app works for you: Notifications (on this device, and email updates), Look and language (light, dark or automatic; English or Bangla), Permissions (location, camera, microphone). Privacy and safety: Who sees your posts (private account), Blocked people, Chat recovery code, Your data and account (download a copy, delete your account). Sign out is at the end of the list. Notifications (/notifications): mentions and tour news. Contact us (/contact): a form that reaches the Haatmilao team.",
+    "hash": "8de254b280c19dba"
   },
   {
     "id": "active-now",
@@ -136,9 +136,16 @@ export const KB_CHUNKS = [
   {
     "id": "opportunities",
     "source": "features.md",
-    "title": "Jobs and To-let",
-    "body": "Jobs (/opportunities; the Jobs button on the wave of Home, or the laptop side bar): jobs and internships. To-let (/to-let; its own page: the To-let button on the wave of Home, or the laptop side bar): rooms and flats to let. Filters: field, on-site/remote, paid only, rent, who a room is for. Applying is free: a short note, plus your CV for jobs and internships (one tap if you saved a CV in Settings; only the person who posted it can open it). Rooms to let need at least 1 photo and show up to 6. Asking about a room starts a private chat with the person who posted it (only the two of you can read it). If the poster ticked \"Let people call me\", a Call button shows their number only when you tap it. On a community game's page you can give 1 to 5 stars and write comments (no links). Anyone can post one for free (\"Post\"); you can delete your own ad at any time, and its photos are deleted with it.",
-    "hash": "67bc7f5ee9d110ad"
+    "title": "Jobs, tuition and To-let",
+    "body": "Jobs (/opportunities; the Jobs button on the wave of Home, or the laptop side bar): jobs, internships and tuition. To-let (/to-let; its own page: the To-let button on the wave of Home, or the laptop side bar): rooms and flats to let. Filters: field, on-site/remote, paid only, rent, who a room is for. Applying is free: a short note, plus your CV for jobs and internships (one tap if you saved a CV in Settings; only the person who posted it can open it). Rooms to let need at least 1 photo and show up to 6. Asking about a room starts a private chat with the person who posted it (only the two of you can read it). If the poster ticked \"Let people call me\", a Call button shows their number only when you tap it. On a community game's page you can give 1 to 5 stars and write comments (no links). Anyone can post one for free (\"Post\"); you can delete your own ad at any time, and its photos are deleted with it.",
+    "hash": "cb8edead2bfe1536"
+  },
+  {
+    "id": "tuition",
+    "source": "features.md",
+    "title": "Tuition (find a tutor or a student)",
+    "body": "Tuition is on the Jobs page (/opportunities, tap Tuition). Post for free that you look for a tutor or that you teach: class, subjects (up to 8), medium, days a week, pay per month in taka and the area. Filters: tutor or student wanted, class, pay, area and subject. Asking about an ad starts a private chat with the person who posted it. Stay safe: never pay in advance, not even a \"registration fee\"; meet the first time in a public place and take someone with you; do not write a child's name, school or exact address in the ad.",
+    "hash": "2c9dfa986bddafd0"
   },
   {
     "id": "history",
@@ -186,8 +193,15 @@ export const KB_CHUNKS = [
     "id": "events",
     "source": "features.md",
     "title": "Events (tours, parties, study projects)",
-    "body": "Events (/events; the bottom bar or the laptop side bar; it was called Tours before): plan something with friends. Tap New and choose what it is: Tour (tickets, hotels, map, day plan), Party (who is coming with how many guests, a food list that works out the amounts for everyone, budget per person), Study project (tasks with a person and a due date, links, many files at once, screen sharing in calls on a computer) or Something else (a place, a day, who is coming). Then share the invite link or 8-letter code; friends join with it (up to 30). Only members see an event. Every event has a locked group chat, calls, polls, a checklist, costs, files and games. Coming events and the lists inside can be dragged into another order (or tap the dots for arrows); something removed can be brought back with Undo for a few seconds.",
-    "hash": "79d93121ba894baa"
+    "body": "Events (/events; the bottom bar or the laptop side bar; it was called Tours before): plan something with friends. Tap New and choose what it is: Tour (tickets, hotels, map, day plan), Party (who is coming with how many guests, a food list that works out the amounts for everyone, budget per person), Study project (tasks with a person and a due date, links, many files at once, screen sharing in calls on a computer) or Something else (a place, a day, who is coming). Then share the invite link or 8-letter code, or show it in a post or story (up to 30 people). What is written inside an event is seen only by its members. Every event has a locked group chat, calls, polls, a checklist, costs, files and games. Coming events and the lists inside can be dragged into another order (or tap the dots for arrows); something removed can be brought back with Undo for a few seconds.",
+    "hash": "173924373757a734"
+  },
+  {
+    "id": "event-entry",
+    "source": "features.md",
+    "title": "Open and private events",
+    "body": "Under \"Who can join?\" the admin chooses Open (anyone with the link, or who sees the post, joins with one tap) or Private (everyone asks first; until the admin says yes they see only the name, the date and the admin's first name). An open event can also be shown on the Events page of one community. After a \"no\" a person can ask again after 24 hours, three times at most.",
+    "hash": "3af1303c941b1cf8"
   },
   {
     "id": "event-menu",
@@ -242,15 +256,22 @@ export const KB_CHUNKS = [
     "id": "home-feed",
     "source": "features.md",
     "title": "Home feed, people and privacy",
-    "body": "The Home tab shows a greeting on a wave with buttons for each part of the app, then \"What's on your mind?\" and the community feed. People post text and up to 10 photos and videos (3 videos of up to 30 seconds; see Post looks), and others react (like, love, haha, wow, sad, care, angry) and comment. Photos, videos and stories are always checked by Haatmilao AI before anyone else can see them; for a post that is words only you choose (the box \"Check with Haatmilao AI\", on by default). Checked posts show a tick. The rules hold either way: community life, games, jobs, places, tours, memes and news are welcome; politics, abuse, nudity, violence, scams and other people's private details are not, and three reports hide a post until an admin looks. When creating a community you can pick Game community: its feed has quick buttons to find players, share a score or a clip, and play. A post can be seen by the public, by my community, by handshakes only, or only by me. Three buttons above the feed switch between your community, Following (handshakes and people you follow) and Public. Photos and videos in the feed are shown whole, in their own shape. Stories are photos or a short video that last 24 hours. The search button at the top (People) finds someone by name: you can follow anyone, and you can shake hands only with people in the same community. A private account shows its posts and stories only to handshakes and followers it approves (Settings, Who sees your posts).",
-    "hash": "98c9b3c02ebc1348"
+    "body": "The Home tab shows a greeting on a wave with buttons for each part of the app, then \"What's on your mind?\" and the community feed. People post text and up to 10 photos and videos (3 of them videos, of any length; see Post looks), and others react (like, love, haha, wow, sad, care, angry) and comment. Photos, videos and stories are always checked by Haatmilao AI before anyone else can see them; for a post that is words only you choose (the box \"Check with Haatmilao AI\", on by default). Checked posts show a tick. The rules hold either way: community life, games, jobs, places, tours, memes and news are welcome; politics, abuse, nudity, violence, scams and other people's private details are not, and three reports hide a post until an admin looks. When creating a community you can pick Game community: its feed has quick buttons to find players, share a score or a clip, and play. A post can be seen by the public, by my community, by handshakes only, or only by me. Stories are photos or a short video that last 24 hours. The search button at the top (People) finds someone by name: you can follow anyone, and you can shake hands only with people in the same community. A private account shows its posts and stories only to handshakes and followers it approves (Settings, Who sees your posts).",
+    "hash": "f1b3e1e71ba8bfdc"
+  },
+  {
+    "id": "feed-tabs",
+    "source": "features.md",
+    "title": "The tabs of the feed, and photos and videos in it",
+    "body": "Three buttons above the feed: Handshakes (people you shook hands with), Following (people you follow) and Public. They show the community chosen at the top, or everything with \"All communities\". Photos and videos in the feed are shown whole, in their own shape. The untouched original is kept too and opens in full screen; long videos are checked in the background, so they can take a few minutes to appear.",
+    "hash": "736e8386fe63cee8"
   },
   {
     "id": "story-reactions",
     "source": "features.md",
     "title": "React to a story, and change your community",
-    "body": "React to a story (like, love, haha, wow, sad, care, angry) with the row of faces at the bottom while you watch it; the same face again takes it back, and the person who posted it sees who gave what under \"seen\". Other people do not see who reacted.\n\nChange the community you look at (switch community): tap the community name at the top of the phone screen, or in the laptop side bar. The feed, help, games and jobs follow it; there is no second place to choose it. Above the feed you only choose between that community, Following and Public.",
-    "hash": "470a965149abccd9"
+    "body": "React to a story (like, love, haha, wow, sad, care, angry) with the row of faces at the bottom while you watch it; the same face again takes it back, and the person who posted it sees who gave what under \"seen\". Other people do not see who reacted.\n\nChange the community you look at (switch community): tap the community name at the top of the phone screen, or in the laptop side bar, and pick one, or \"All communities\" to see all of yours together. The feed, help, games, jobs and events follow it.",
+    "hash": "a2d19012eca1eab8"
   },
   {
     "id": "profiles-stories",
@@ -265,6 +286,27 @@ export const KB_CHUNKS = [
     "title": "Post looks, story layouts, music, tags and places",
     "body": "A post: tap \"What's on your mind?\", then \"Photo or video\" and pick up to 10. Under them choose a look: Mosaic, Swipe, Pile, Ribbon, Kite, Marigold, Fan, Stairs, Weave, Scrapbook or Film; one photo can also be a Ticket. The preview shows how it will look. In the feed, tap a photo to see it full screen and swipe sideways to the next one. A place for one photo: tap the small pin on its picture. Place, Tag, Music and Event are below the filters; tagging lists your handshakes first, and both profile pictures then show together on the post or story.\n\nA story with several photos: tap My story, pick 2 to 6 photos, open Layout and choose Ribbon, Stairs, Weave, Kite, Marigold or Fan (Separate makes one story of each). Tap a photo to choose it, drag to move it, pinch or use + and - for its size, the arrows to change places. Music, tag adds a song, people and as many places as you like; drag each place onto its photo.\n\nMusic: search by song, artist or mood, listen, then slide the window to the part you want (10, 15 or, in posts, 30 seconds). The songs are free ones from Wikimedia Commons, with the artist and licence shown: Bangla (Rabindra Sangeet and records of 1902 to 1904), Hindi (records of 1904 and 1905), raags, lofi, piano, calm and more; tap a group or type a word. Famous film and pop songs are not there because they are protected by copyright. On a phone, songs start with a tap.",
     "hash": "7297741835eac1d3"
+  },
+  {
+    "id": "story-tools",
+    "source": "features.md",
+    "title": "Draw, ask and count down in a story",
+    "body": "When you make a story you can pinch and turn photos, words and stickers with two fingers. More has the pen (three thicknesses, the last line can be taken away), a poll (people see the votes after answering), a question (only you read the answers), a countdown to a day and time, the prompt of the day and your streak.",
+    "hash": "a431c16b06989d19"
+  },
+  {
+    "id": "share-after",
+    "source": "features.md",
+    "title": "Share what you made",
+    "body": "After you make a request, an event, a job, a room, a tuition ad, a game or a trip picture the app asks \"Share it?\": choose Post or Story, or Not now. You can change the words and choose who sees it before it goes up. The card in the post always shows how the thing is now, for example that a job is closed, and has a button to open, join or play it.",
+    "hash": "c1a12919aacc9ee4"
+  },
+  {
+    "id": "notifications",
+    "source": "features.md",
+    "title": "Notifications on your phone or computer",
+    "body": "Settings > Notifications > \"Notifications on this device\" turns them on, \"Send me a test\" shows one. They come also when the app is closed: messages and calls, help, comments, reactions, shares, follows and handshakes, events, games, jobs and rooms. \"What your devices tell you about\" turns each kind off; the list behind the bell always keeps everything. On an iPhone (iOS 16.4 or newer) first add Haatmilao to the Home Screen: Share button in Safari, then \"Add to Home Screen\". After signing out a device gets none.",
+    "hash": "82c55203caadbebb"
   },
   {
     "id": "video-sound",
