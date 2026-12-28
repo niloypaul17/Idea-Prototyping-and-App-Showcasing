@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowRightLeft, Camera, ImagePlus, LayoutTemplate, Minus, Palette, Plus, Split, Sticker, Trash2, Type, Volume2, VolumeX, Wand2, X } from 'lucide-react'
-import { AUDIENCES, extrasReady, type Audience } from '../../lib/feed'
+import { extrasReady } from '../../lib/feed'
 import { postLater } from '../../lib/posting'
 import { FILTERS, STICKERS, TEXT_COLOURS, clampOverlay, filterCss, type Overlay } from '../../lib/extras'
 import { COLOURS, cellsFrom, collageFile, zoomTo, type Collage } from '../../lib/collage'
 import { LAYOUTS, MAX_IN_LAYOUT, type LayoutId } from '../../lib/shapes'
 import { pickTypes } from '../../lib/media'
 import { Button } from '../ui'
+import { AudiencePick, useAudience } from './AudiencePick'
 import { Attach, type Attached } from './Attach'
 import { CollageStage } from './CollageStage'
 import { LookIcon } from './MediaLook'
@@ -22,9 +23,8 @@ const item = (file: File): Item => ({ file, url: URL.createObjectURL(file), capt
 type Tool = '' | 'text' | 'sticker' | 'filter' | 'layout' | 'more'
 const isPhoto = (i: Item) => !i.sheet && i.file.type.startsWith('image/')
 
-export function StoryEditor({ files, circle, me, problem, onClose }: {
+export function StoryEditor({ files, me, problem, onClose }: {
   files: File[]
-  circle: string
   me: string
   problem: (f: File) => Promise<string | null>
   onClose: () => void
@@ -35,7 +35,7 @@ export function StoryEditor({ files, circle, me, problem, onClose }: {
   // two or more photos: the layouts are offered straight away
   const [tool, setTool] = useState<Tool>(() => (files.filter((f) => f.type.startsWith('image/')).length > 1 ? 'layout' : ''))
   const [cell, setCell] = useState(-1) // the chosen photo on a sheet
-  const [audience, setAudience] = useState<Audience>('community')
+  const seen = useAudience()
   const [ready, setReady] = useState(false)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
@@ -134,7 +134,7 @@ export function StoryEditor({ files, circle, me, problem, onClose }: {
     for (const { sheet, file, extras, tagged, caption } of items) {
       const words = (extras.overlays ?? []).filter((o) => o.t !== 'text' || o.v?.trim())
       const places = [...new Set(words.flatMap((o) => (o.t === 'location' && o.v ? [o.v] : [])))].join(' · ')
-      postLater({ circle, body: ready ? '' : caption, audience, files: sheet ? async () => [await collageFile(sheet)] : [file], me, story: true, extras: { ...extras, location: places || undefined, overlays: words.length ? words : undefined }, tagged })
+      postLater({ circle: seen.circleId, body: ready ? '' : caption, audience: seen.value.audience, files: sheet ? async () => [await collageFile(sheet)] : [file], me, story: true, extras: { ...extras, location: places || undefined, overlays: words.length ? words : undefined }, tagged })
     }
     onClose()
   }
@@ -255,12 +255,7 @@ export function StoryEditor({ files, circle, me, problem, onClose }: {
       )}
 
       <div className="flex gap-2">
-        <label className="min-w-0 flex-1">
-          <span className="sr-only">{tr('Who can see it')}</span>
-          <select value={audience} onChange={(e) => setAudience(e.target.value as Audience)} className="h-12 w-full rounded-[12px] bg-white/15 px-3 text-sm text-white [&>option]:text-black">
-            {AUDIENCES.filter((a) => a.id !== 'private').map((a) => <option key={a.id} value={a.id}>{tr(a.label)}</option>)}
-          </select>
-        </label>
+        <AudiencePick dark value={seen.value} onChange={seen.change} />
         <Button className="shrink-0 px-6!" busy={busy} onClick={share}>{tr('Share')}</Button>
       </div>
       <p role="status" className="text-center text-xs text-white/70">{note || tr('Haatmilao AI checks stories before others see them.')}</p>

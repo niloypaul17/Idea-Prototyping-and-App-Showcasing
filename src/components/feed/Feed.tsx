@@ -1,5 +1,5 @@
-// The feed on Home: "What's on your mind?", a switch (my community, people I follow, everyone) and the posts, newest first,
-// ten at a time. Which community is chosen in ONE place, the switcher in the bar (owner, 25 Dec); the feed follows it.
+// The feed on Home: "What's on your mind?", a switch (handshakes, people I follow, everything I may see) and the posts,
+// newest first, ten at a time. The switcher in the bar (one community, or All) limits all three (owner, 27 Dec).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Clapperboard, PenLine, Play, RotateCw, Trophy, Users } from 'lucide-react'
@@ -11,6 +11,7 @@ import { Avatar, EmptyState, Notice, Spinner } from '../ui'
 import { Composer } from './Composer'
 import { PostCard } from './PostCard'
 import { Stories } from './Stories'
+import { ShowAll } from '../CommunityPick'
 import { PullRefresh, refreshHome } from '../PullRefresh'
 import { t } from '../../lib/i18n'
 
@@ -21,9 +22,9 @@ const GAME_STARTS = [
 ] as const
 
 export function Feed() {
-  const { session, profile, circle } = useSession()
+  const { session, profile, chosen } = useSession()
   const me = session?.user.id ?? ''
-  const [view, setView] = useState<Scope>('community')
+  const [scope, setView] = useState<Scope>('public')
   const [rows, setRows] = useState<FeedRow[] | null>(null)
   const [more, setMore] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -35,15 +36,13 @@ export function Feed() {
   const [params, setParams] = useSearchParams()
   const wantsPost = params.has('post')
   useEffect(() => {
-    if (!wantsPost || !circle) return
+    if (!wantsPost) return
     setComposing('')
     setParams({}, { replace: true })
-  }, [wantsPost, circle, setParams])
+  }, [wantsPost, setParams])
 
-  const scope: Scope = circle || view !== 'community' ? view : 'public'
-  const circleId = scope === 'community' ? (circle?.id ?? null) : null
-  const gaming = circle?.kind === 'game'
-  const circleName = circle?.name ?? 'your community'
+  const circleId = chosen?.id ?? null
+  const gaming = chosen?.kind === 'game'
 
   const first = useCallback(async () => {
     setError('')
@@ -64,7 +63,7 @@ export function Feed() {
   }, [first])
 
   useMyPosts(
-    useCallback((id: string, story: boolean) => void (!story && addMyPost(id, setRows, (r) => (scope === 'public' ? r.audience === 'public' : scope === 'community' && r.circle_id === circleId))), [scope, circleId]),
+    useCallback((id: string, story: boolean) => void (!story && addMyPost(id, setRows, (r) => scope === 'public' && (!circleId || r.circle_id === circleId))), [scope, circleId]),
   )
 
   const next = useCallback(async () => {
@@ -100,7 +99,7 @@ export function Feed() {
       <Stories round={round} />
       <div className="glass-strong flex items-center gap-2 rounded-[14px] p-1.5">
         <Avatar name={profile?.full_name ?? ''} photo={profile?.avatar} size={36} />
-        <button type="button" onClick={() => circle && setComposing('')} disabled={!circle} className="glass-lite flex h-11 min-w-0 flex-1 items-center gap-2 rounded-[10px] px-3 text-left text-[15px] text-ink-700">
+        <button type="button" onClick={() => setComposing('')} className="glass-lite flex h-11 min-w-0 flex-1 items-center gap-2 rounded-[10px] px-3 text-left text-[15px] text-ink-700">
           <PenLine size={17} aria-hidden className="shrink-0" /> <span className="truncate">{gaming ? t('Share a score, a clip or find teammates') : t('What\'s on your mind?')}</span>
         </button>
       </div>
@@ -126,16 +125,15 @@ export function Feed() {
             <RotateCw key={round} size={18} className={round ? 'spin-once' : ''} aria-hidden />
           </button>
         </h2>
-        <div role="radiogroup" aria-label={t('Which feed')} className="grid w-full grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] gap-1 rounded-[12px] bg-ink-100/70 p-1 md:ml-auto md:w-[430px]">
-          {([['community', circle?.name ?? t('Community')], ['following', t('Following')], ['public', t('Public')]] as const).map(([id, label]) => (
+        <div role="radiogroup" aria-label={t('Which feed')} className="grid w-full grid-cols-3 gap-1 rounded-[12px] bg-ink-100/70 p-1 md:ml-auto md:w-[430px]">
+          {([['handshake', t('Handshakes')], ['following', t('Following')], ['public', t('Public')]] as const).map(([id, label]) => (
             <button
               key={id}
               type="button"
               role="radio"
               aria-checked={scope === id}
-              disabled={id === 'community' && !circle}
               onClick={() => setView(id)}
-              className={`h-11 truncate rounded-[9px] px-2 text-sm font-medium transition-colors disabled:opacity-50 ${scope === id ? 'bg-surface text-ink-950 shadow-[0_1px_3px_rgb(0_0_0/0.15)]' : 'text-ink-700 hover:text-ink-950'}`}
+              className={`h-11 truncate rounded-[9px] px-2 text-sm font-medium transition-colors ${scope === id ? 'bg-surface text-ink-950 shadow-[0_1px_3px_rgb(0_0_0/0.15)]' : 'text-ink-700 hover:text-ink-950'}`}
             >
               {label}
             </button>
@@ -149,11 +147,14 @@ export function Feed() {
           <Spinner label={t('Loading the feed')} rows={2} shape="post" />
         ) : rows.length === 0 && !error ? (
           <EmptyState title={t('No posts yet')}>
-            {scope === 'following' ? (
-              <>{t('People you follow or shake hands with will show up here. Find people with the search button at the top.')}</>
-            ) : (
-              <>{t('Be the first to post something for')} {scope === 'public' ? t('everyone') : circleName}.</>
-            )}
+            {scope === 'handshake'
+              ? t('Posts of people you shook hands with show up here.')
+              : scope === 'following'
+                ? t('Posts of people you follow show up here. Find people with the search button at the top.')
+                : chosen
+                  ? t('Be the first to post something in {name}.', { name: chosen.name })
+                  : t('Be the first to post something.')}
+            <ShowAll />
           </EmptyState>
         ) : (
           rows.map((r) => <PostCard key={r.id} post={r} me={me} onGone={(id) => setRows((l) => (l ?? []).filter((x) => x.id !== id))} />)
@@ -171,7 +172,7 @@ export function Feed() {
         </p>
       </div>
 
-      {composing !== null && circle && <Composer start={composing} game={gaming} circle={circle.id} circleName={circleName} me={me} onClose={() => setComposing(null)} />}
+      {composing !== null && <Composer start={composing} game={gaming} me={me} onClose={() => setComposing(null)} />}
     </section>
   )
 }

@@ -1,3 +1,4 @@
+import { NeedCommunity } from '../components/NeedCommunity'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { supabase } from '../lib/supabase'
@@ -66,6 +67,7 @@ export default function Wallet() {
 
         <Card className="space-y-2 p-4">
           <p className="text-[15px] font-medium text-ink-950">{t('Most thanked this week')}{circle ? t(' in {name}', { name: circle.name }) : ''}</p>
+          <NeedCommunity />
           <KudosBoard circleId={circle?.id} />
         </Card>
 

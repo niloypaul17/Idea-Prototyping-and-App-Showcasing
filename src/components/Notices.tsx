@@ -22,10 +22,11 @@ interface Item {
   body: string
   created_at: string
   from: 'app' | 'community'
+  circle_id?: string
 }
 
 export function Notices() {
-  const { circle } = useSession()
+  const { chosen, circles } = useSession()
   const [items, setItems] = useState<Item[]>([])
 
   useEffect(() => {
@@ -33,11 +34,11 @@ export function Notices() {
     const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString()
     void Promise.all([
       supabase.from('app_notices').select('id, body, created_at').eq('active', true).limit(1),
-      circle
+      circles.length
         ? supabase
             .from('circle_announcements')
-            .select('id, body, created_at')
-            .eq('circle_id', circle.id)
+            .select('id, body, created_at, circle_id')
+            .in('circle_id', chosen ? [chosen.id] : circles.map((c) => c.id))
             .gte('created_at', weekAgo)
             .order('created_at', { ascending: false })
             .limit(1)
@@ -55,7 +56,7 @@ export function Notices() {
     return () => {
       live = false
     }
-  }, [circle])
+  }, [chosen, circles])
 
   function close(id: string) {
     localStorage.setItem(CLOSED_KEY, JSON.stringify([...closedIds(), id].slice(-30)))
@@ -74,7 +75,7 @@ export function Notices() {
             </span>
             <div className="min-w-0 flex-1 py-0.5">
               <p className="text-xs text-ink-500">
-                {n.from === 'app' ? t('From Haatmilao') : t('{v1} admins', { v1: circle?.name ?? 'Your community' })} ·{' '}
+                {n.from === 'app' ? t('From Haatmilao') : t('{v1} admins', { v1: circles.find((c) => c.id === n.circle_id)?.name ?? t('Your community') })} ·{' '}
                 {timeAgo(n.created_at)}
               </p>
               <p className="text-base leading-6 text-ink-950">{n.body}</p>

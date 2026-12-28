@@ -4,7 +4,8 @@
 // Demo listings use made-up organisations and carry a "Demo" badge.
 import '../lib/plainGlass'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
-import { CommunityChips } from '../components/CommunityPick'
+import { ShowAll } from '../components/CommunityPick'
+import { useSession } from '../hooks/useSession'
 import { CommunityTag } from '../components/CommunityTag'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
@@ -57,7 +58,8 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
   const [paidOnly, setPaidOnly] = useState(false)
   const [maxRent, setMaxRent] = useState<number | ''>('')
   const [forWhom, setForWhom] = useState<ForWhom | ''>('')
-  const [communityId, setCommunityId] = useState('') // '' = all
+  const { chosen } = useSession()
+  const communityId = chosen?.id
 
   useEffect(() => {
     supabase
@@ -102,10 +104,6 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
           </Link>
         }
       />
-
-      <div className="px-4 pb-2 md:px-6">
-        <CommunityChips value={communityId} onChange={setCommunityId} />
-      </div>
 
       {!toLet && (
         <div className="px-4 md:px-6">
@@ -248,6 +246,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
         ) : list.length === 0 ? (
           <EmptyState title={t('Nothing matches yet')}>
             {t('Try fewer filters, or post one yourself. It’s free.')}
+            <ShowAll />
           </EmptyState>
         ) : (
           list.map((l) => <ListingRow key={l.id} l={l} />)

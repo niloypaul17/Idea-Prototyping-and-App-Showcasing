@@ -325,3 +325,5 @@ Never paste keys into chat or commit them.
 - 27 Dec, decision: read replicas and database auto scaling need a paid plan, so they are not built; free substitutes and docs/SCALING.md instead.
 - 27 Dec, decision (owner): planning/ and CLAUDE.md are in the public GitHub repository again (replaces the 7 Dec rule). Never write a password or key in them.
 - 27 Dec, decision: events that exist today keep asking before someone joins from a post, until their admin chooses Open.
+- 28 Dec, decision: someone who never chose a community starts on "All communities". People you shook hands with are only in the Handshakes tab, also when you follow them.
+- 28 Dec, decision: deleting a community deletes only the posts made for that community; posts for others too stay, without a community.

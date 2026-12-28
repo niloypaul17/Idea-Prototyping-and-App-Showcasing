@@ -5,6 +5,7 @@ import { forgetLinks } from '../lib/mediaLinks'
 import type { Circle, Profile } from '../types'
 import { TERMS_VERSION } from '../lib/validate'
 import { forgetDevice } from '../lib/push'
+import { NEED_KEY, VIEW_KEY, chosenOf, neededOf, readNeed, type Need, type Rank } from '../lib/community'
 
 // Everything the app needs to know about "me": login, profile, circles and the circle in view.
 interface SessionState {
@@ -12,8 +13,15 @@ interface SessionState {
   session: Session | null
   profile: Profile | null
   circles: Circle[]
+  /** what the chooser at the top stands on: one of my communities, or null for All */
+  chosen: Circle | null
+  /** the community to use where one is needed, also when All is chosen (lib/community.ts) */
   circle: Circle | null
+  circleByAi: boolean
+  circleUnsure: boolean
   setCircleId: (id: string) => void
+  /** the community for screens that need one, while the chooser stays on All */
+  setNeed: (id: string, by: 'me' | 'ai') => void
   refresh: () => Promise<void>
   // admin rights, decided by the database (my_admin_status); the app only uses them to show screens
   isAppAdmin: boolean
@@ -46,7 +54,6 @@ interface AdminStatus {
 const NO_ADMIN: AdminStatus = { app_admin: false, circles: [], banned: false }
 
 const SessionContext = createContext<SessionState | null>(null)
-const CIRCLE_KEY = 'haatmilao.circle'
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
@@ -58,19 +65,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [admin, setAdmin] = useState<AdminStatus>(NO_ADMIN)
   const [privateProfile, setPrivateProfile] = useState<PrivateProfile | null>(null)
   const [circleId, setCircleIdState] = useState<string | null>(() =>
-    localStorage.getItem(CIRCLE_KEY),
+    localStorage.getItem(VIEW_KEY),
   )
+  const [ranks, setRanks] = useState<Rank[]>([])
+  const [need, setNeedState] = useState<Need | null>(readNeed)
 
   const load = useCallback(async (s: Session | null) => {
     if (!s) {
       setProfile(null)
       setCircles([])
+      setRanks([])
       setAdmin(NO_ADMIN)
       setPrivateProfile(null)
       setLoadedFor(null)
       return
     }
-    const [p, credits, c, a, pp] = await Promise.all([
+    const [p, credits, c, a, pp, top] = await Promise.all([
       supabase.from('profiles').select(PUBLIC_PROFILE).eq('id', s.user.id).single(),
       // my balance is private to me: only this function returns it
       supabase.rpc('my_credits'),
@@ -87,9 +97,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         .select('birth_date, phone, city, terms_version, cv_path, theme, email_updates, email_code_at')
         .eq('user_id', s.user.id)
         .maybeSingle(),
+      supabase.rpc('my_top_community'),
     ])
     setProfile(p.data ? { ...p.data, credits: credits.data ?? 0 } : null)
     setCircles(c.data ?? [])
+    setRanks((top.data ?? []) as Rank[])
     setAdmin((a.data as AdminStatus | null) ?? NO_ADMIN)
     let priv = (pp.data as PrivateProfile | null) ?? null
     if (!priv && p.data) {
@@ -127,15 +139,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [load])
 
   const setCircleId = (id: string) => {
-    localStorage.setItem(CIRCLE_KEY, id)
+    localStorage.setItem(VIEW_KEY, id)
     setCircleIdState(id)
   }
+
+  const setNeed = useCallback((id: string, by: 'me' | 'ai') => {
+    const next = { id, by, at: Date.now() }
+    localStorage.setItem(NEED_KEY, JSON.stringify(next))
+    setNeedState(next)
+  }, [])
 
   const loading = !ready || (session !== null && loadedFor !== session.user.id)
   // Google-only accounts confirm their email with a code once (email sign-ups did it when they signed up)
   const providers = (session?.user.app_metadata?.providers as string[] | undefined) ?? []
   const needsEmailCode = Boolean(session && privateProfile && !privateProfile.email_code_at && !providers.includes('email'))
-  const circle = circles.find((c) => c.id === circleId) ?? circles[0] ?? null
+  const chosen = chosenOf(circles, circleId)
+  const { circle, byAi: circleByAi, unsure: circleUnsure } = neededOf(circles, circleId, need, ranks)
 
   return (
     <SessionContext.Provider
@@ -144,8 +163,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         session,
         profile,
         circles,
+        chosen,
         circle,
+        circleByAi,
+        circleUnsure,
         setCircleId,
+        setNeed,
         refresh: () => load(session),
         isAppAdmin: admin.app_admin,
         adminCircleIds: admin.circles,

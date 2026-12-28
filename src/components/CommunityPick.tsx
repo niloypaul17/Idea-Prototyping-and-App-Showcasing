@@ -19,26 +19,13 @@ export function PostTo({ value, onChange }: { value: string; onChange: (id: stri
   )
 }
 
-// A row of chips to show everything or only what one of my communities made.
-export function CommunityChips({ value, onChange }: { value: string; onChange: (id: string) => void }) {
-  const { circles } = useSession()
-  if (circles.length === 0) return null
-  const chips = [{ id: '', name: t('All') }, ...circles.map((c) => ({ id: c.id, name: t('Made in {name}', { name: c.name }) }))]
+/** Under an empty list: it may only be empty because one community is chosen at the top. */
+export function ShowAll() {
+  const { chosen, setCircleId } = useSession()
+  if (!chosen) return null
   return (
-    <div className="no-scrollbar flex gap-1.5 overflow-x-auto" role="group" aria-label={t('Community')}>
-      {chips.map((c) => (
-        <button
-          key={c.id}
-          type="button"
-          aria-pressed={value === c.id}
-          onClick={() => onChange(c.id)}
-          className={`h-11 shrink-0 rounded-[10px] px-3 text-sm font-medium transition-colors ${
-            value === c.id ? 'bg-ink-900 text-paper' : 'glass-lite text-ink-700 hover:text-ink-950'
-          }`}
-        >
-          {c.name}
-        </button>
-      ))}
-    </div>
+    <button type="button" onClick={() => setCircleId('all')} className="btn-glass mx-auto mt-3 h-11 px-4 text-sm">
+      {t('Look in all communities')}
+    </button>
   )
 }

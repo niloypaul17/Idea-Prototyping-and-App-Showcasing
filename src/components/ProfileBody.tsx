@@ -26,7 +26,7 @@ type Help = { category: keyof typeof CATEGORIES; minutes: number; done_at: strin
 const chip = 'inline-flex min-h-8 items-center gap-1.5 rounded-[10px] bg-surface/70 px-2.5 text-sm text-ink-900'
 
 export function ProfileBody({ id, me, proof, footer }: { id: string; me: string; proof?: ReactNode; footer?: ReactNode }) {
-  const { circle, profile: mine } = useSession()
+  const { profile: mine } = useSession()
   const [p, setP] = useState<ProfileView | null | undefined>(undefined)
   const [rows, setRows] = useState<FeedRow[] | null>(null)
   const [more, setMore] = useState(false)
@@ -123,7 +123,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
             </ul>
           )}
           {!own && <div className="mt-3"><PersonActions id={p.id} relation={p.relation} sameCommunity={p.same_community} onChange={(relation) => setP({ ...p, relation })} /></div>}
-          {own && circle && (
+          {own && (
             <div className="mt-3 flex gap-2">
               <AddStory label={t('Add to your story')} className="btn-glass h-11 flex-1 gap-1.5 text-sm"><Plus size={16} aria-hidden /> {t('Add story')}</AddStory>
               <button type="button" onClick={() => setComposing(true)} className="btn-glass h-11 flex-1 gap-1.5 text-sm"><PenLine size={16} aria-hidden /> {t('New post')}</button>
@@ -184,7 +184,7 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
       </div>
       {editing && <ProfileEdit p={p} onClose={() => (setEditing(false), void who())} onSaved={(news) => (setEditing(false), setShare(news ?? null), void who())} />}
       {share && <SharePost share={share} onClose={() => setShare(null)} />}
-      {composing && circle && <Composer circle={circle.id} circleName={circle.name} me={me} onClose={() => setComposing(false)} />}
+      {composing && <Composer me={me} onClose={() => setComposing(false)} />}
     </div>
   )
 }

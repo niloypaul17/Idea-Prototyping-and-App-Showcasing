@@ -67,6 +67,6 @@ begin
   failed := false;
   begin perform public.react_feed(st, 'love'); exception when others then failed := true; end;
   assert failed, 'the story is over';
-  assert not has_function_privilege('anon', 'public.stories_list()', 'execute') and not has_function_privilege('anon', 'public.story_viewers(uuid)', 'execute'), 'not for visitors';
+  assert not has_function_privilege('anon', 'public.stories_list(uuid)', 'execute') and not has_function_privilege('anon', 'public.story_viewers(uuid)', 'execute'), 'not for visitors';
 end $$;
 rollback;

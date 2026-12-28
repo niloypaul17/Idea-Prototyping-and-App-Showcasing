@@ -4,6 +4,8 @@
 //   thanks    -> a short thank-you note for a thank-you card (reads the post title only if you are in it)
 //   job_tip   -> a fit tip and a first line for an application (public ad + your own skills)
 //   translate -> English <-> Bangla for one chat line you can already see
+//   pick_community -> which of my communities suits me most, when I was not active in any yet (the one task that
+//             starts by itself: once, on a screen that needs a community, while "All" is chosen)
 // Same layers as ai-assistant: sign-in, hourly budget, input filter (no phone numbers, tricks or harm),
 // data diet (only what the task needs, read as the person so Row Level Security applies), output check.
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -12,7 +14,7 @@ import { geminiJson, groqJson, sha256 } from '../_shared/llm.ts'
 import { withCors } from '../_shared/cors.ts'
 
 const HOURLY_LIMIT = 30 // all tasks together, on top of the 20 an hour for the chat assistant
-const TASKS = ['thanks', 'job_tip', 'translate'] as const
+const TASKS = ['thanks', 'job_tip', 'translate', 'pick_community'] as const
 type Task = (typeof TASKS)[number]
 const STICKERS = ['thanks', 'lifesaver', 'speedy', 'kind', 'genius', 'teamwork']
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -114,6 +116,18 @@ Deno.serve(
       }
       maxTokens = 300
       shape = (d) => ({ fit: tidy(d.fit, 280), opener: tidy(d.opener, 220) })
+    } else if (task === 'pick_community') {
+      const [{ data: mine }, { data: me }] = await Promise.all([
+        db.from('circles').select('id, name, kind, circle_members!inner(user_id)').eq('circle_members.user_id', auth.user.id).order('id').limit(20),
+        db.from('profiles').select('skills, bio').eq('id', auth.user.id).single(),
+      ])
+      const about = [(me?.skills ?? []).join(', ').slice(0, 150), String(me?.bio ?? '').slice(0, 150)].filter(Boolean).join('. ')
+      if (!mine?.length || mine.length < 2 || !about) return json({ error: 'Nothing to go by' }, 400)
+      system = `Which community suits this person most? Reply with JSON {"n": ...}, the number of the line. ${DATA_RULE}`
+      userText = `PERSON: <<<${about}>>>\nCOMMUNITIES:\n${mine.map((c, i) => `${i + 1}. <<<${c.name} (${c.kind})>>>`).join('\n')}`
+      schema = { type: 'OBJECT', properties: { n: { type: 'INTEGER' } }, required: ['n'] }
+      maxTokens = 60
+      shape = (d) => ({ circle_id: mine[Number(d.n) - 1]?.id ?? '' }) // only ever one of mine
     } else {
       const text = String(body.text ?? '')
       const to = body.to === 'en' ? 'English' : 'Bangla (Bengali script)'

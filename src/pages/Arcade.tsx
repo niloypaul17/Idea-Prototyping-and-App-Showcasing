@@ -1,6 +1,7 @@
 // Community games (/games): games people made, to play in the browser or download. Inspired by itch.io's
 // browse page: a grid of cover cards, filtered by platform. The daily Haatmilao games are a small tab.
-import { CommunityChips } from '../components/CommunityPick'
+import { useSession } from '../hooks/useSession'
+import { ShowAll } from '../components/CommunityPick'
 import { CommunityTag } from '../components/CommunityTag'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
@@ -44,7 +45,8 @@ export default function Arcade() {
   const [mine, setMine] = useState<HubGame[]>([])
   const [platform, setPlatform] = useState('all')
   const [q, setQ] = useState('')
-  const [communityId, setCommunityId] = useState('') // '' = all games
+  const { chosen } = useSession()
+  const communityId = chosen?.id
 
   useEffect(() => {
     void supabase.from('hub_games').select('*').eq('status', 'approved').order('approved_at', { ascending: false }).limit(60)
@@ -73,8 +75,6 @@ export default function Arcade() {
         <Link to="/games/new" className="btn-primary"><Plus size={18} aria-hidden /> {t('Add')}</Link>
       } />
       <div className="space-y-4 px-4 md:px-6">
-        <CommunityChips value={communityId} onChange={setCommunityId} />
-
         {mine.length > 0 && (
           <section className="space-y-2 lg:hidden">
             <p className="text-sm font-medium text-ink-700">{t('Your games')}</p>
@@ -114,6 +114,7 @@ export default function Arcade() {
         ) : list.length === 0 ? (
           <EmptyState title={games.length ? t('No games match') : t('No games yet')}>
             {games.length ? t('Try another platform or search.') : t('Be the first: upload a game you made.')}
+            <ShowAll />
           </EmptyState>
         ) : (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">

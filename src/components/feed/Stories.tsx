@@ -1,5 +1,5 @@
-// Stories: a photo or a short video (up to 15 s) that lasts 24 hours. Seen by people in the same community, and by
-// followers and handshakes, depending on the audience chosen. Checked by Haatmilao AI like every post.
+// Stories: a photo or a short video (up to 15 s) that lasts 24 hours. Who sees it is chosen each time
+// (AudiencePick); the row follows the community chosen at the top. Checked by Haatmilao AI like every post.
 import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown, Clapperboard, Eye, Trash2, Volume2, VolumeX, X } from 'lucide-react'
@@ -40,7 +40,7 @@ async function storyProblem(f: File) {
 
 /** A button that opens the phone's own gallery, then the story editor. `children` is what the button looks like. */
 export function AddStory({ className, label, children }: { className: string; label: string; children: ReactNode }) {
-  const { session, circle } = useSession()
+  const { session } = useSession()
   const [files, setFiles] = useState<File[] | null>(null)
   const [error, setError] = useState('')
   const pick = useRef<HTMLInputElement>(null)
@@ -58,13 +58,13 @@ export function AddStory({ className, label, children }: { className: string; la
   return (
     <>
       <input ref={pick} type="file" accept={pickTypes()} multiple hidden onChange={(e) => void choose(e.target.files)} />
-      <button type="button" aria-label={label} className={className} disabled={!circle} onClick={() => pick.current?.click()}>
+      <button type="button" aria-label={label} className={className} onClick={() => pick.current?.click()}>
         {children}
       </button>
       {error && <p role="alert" className="text-xs text-urgent">{error}</p>}
-      {files && circle && (
+      {files && (
         <Suspense fallback={null}>
-          <StoryEditor files={files} circle={circle.id} me={session?.user.id ?? ''} problem={storyProblem} onClose={() => setFiles(null)} />
+          <StoryEditor files={files} me={session?.user.id ?? ''} problem={storyProblem} onClose={() => setFiles(null)} />
         </Suspense>
       )}
     </>
@@ -73,18 +73,19 @@ export function AddStory({ className, label, children }: { className: string; la
 
 /** `round` goes up when the feed is loaded again, and the stories with it */
 export function Stories({ round = 0 }: { round?: number }) {
-  const { session, profile } = useSession()
+  const { session, profile, chosen } = useSession()
+  const circle = chosen?.id ?? null
   const me = session?.user.id ?? ''
   const [list, setList] = useState<Story[]>([])
   const [thumbs, setThumbs] = useState<Record<string, string>>({})
   const [open, setOpen] = useState<string | null>(null) // author id being watched
 
   const load = useCallback(async () => {
-    const { data } = await supabase.rpc('stories_list')
+    const { data } = await supabase.rpc('stories_list', circle ? { p_circle: circle } : {})
     const rows = (data ?? []) as Story[]
     setList(rows)
     setThumbs(await signedUrls(rows.flatMap((r) => r.media.map(thumb).filter((p) => p !== undefined))))
-  }, [])
+  }, [circle])
   useEffect(() => {
     // remove the files of my expired stories, then load the live ones
     void supabase.rpc('cleanup_my_expired_stories').then(({ data }) => {

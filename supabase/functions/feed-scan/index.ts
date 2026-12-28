@@ -156,7 +156,7 @@ async function check(text: string, files: Media[], system = SYSTEM, tried: strin
   }
 }
 
-type Row = { circle_id?: string; extras?: { location?: string; event?: { title?: string; place?: string }; overlays?: { v?: string }[] }; social?: { mentions?: { name: string }[] } }
+type Row = { circle_id?: string | null; extras?: { location?: string; event?: { title?: string; place?: string }; overlays?: { v?: string }[] }; social?: { mentions?: { name: string }[] } }
 // hashtags need no list of their own: they are already inside the post's words and the story's words
 const extraWords = ({ extras: x, social }: Row) =>
   [x?.location, x?.event?.title, x?.event?.place, ...(x?.overlays ?? []).map((o) => o.v), ...(social?.mentions ?? []).map((m) => m.name)].filter(Boolean).join('\n')
@@ -244,7 +244,7 @@ Deno.serve(async (req) => {
     if (files.reduce((n, f) => n + f.data!.length * 0.75, 0) > MAX_INLINE) throw new Error('media too big')
     const row = (rows as Row[] | null)?.[0]
     if (rowErr || !row) throw new Error(rowErr?.message ?? 'post not readable') // never publish with words unread
-    const { data: circle } = await user.from('circles').select('kind').eq('id', row.circle_id).maybeSingle()
+    const { data: circle } = row.circle_id ? await user.from('circles').select('kind').eq('id', row.circle_id).maybeSingle() : { data: null }
     const words = [post.body ?? '', extraWords(row)].filter(Boolean).join('\n')
     const rules = circle?.kind === 'game' ? SYSTEM + GAMING : SYSTEM
 

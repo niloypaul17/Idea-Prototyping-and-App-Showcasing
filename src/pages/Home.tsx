@@ -1,3 +1,4 @@
+import { NeedCommunity } from '../components/NeedCommunity'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { LocateFixed, Plus } from 'lucide-react'
@@ -70,6 +71,7 @@ export default function Home() {
         }
       />
 
+      <NeedCommunity className="px-4 pb-2 md:px-6" />
       <div className="lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[400px_minmax(0,1fr)] xl:grid-cols-[460px_minmax(0,1fr)]">
         <div className="relative px-4 pt-1 md:px-6 lg:order-2 lg:h-full lg:pb-6 lg:pl-0 lg:pt-0">
           <MapView

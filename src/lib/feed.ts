@@ -16,7 +16,7 @@ export type FeedRow = {
   author_id: string
   author_name: string
   author_avatar: string | null
-  circle_id: string
+  circle_id: string | null // null: posted without a community
   body: string
   audience: Audience
   status: 'pending' | 'published' | 'rejected' | 'hidden'
@@ -29,7 +29,7 @@ export type FeedRow = {
   extras?: Extras // missing until the database has migration 20261229100000
   social?: Social
 }
-export type Scope = 'community' | 'following' | 'public' | 'author' | 'tag'
+export type Scope = 'handshake' | 'following' | 'public' | 'author' | 'tag'
 
 /** True once the database has the passport and extras migrations. Until then the app hides those parts. */
 let ready: Promise<boolean> | undefined
@@ -53,8 +53,8 @@ export function checkOptional() {
 }
 
 export const AUDIENCES = [
-  { id: 'community', label: 'My community', note: 'People in this community', icon: Users },
   { id: 'public', label: 'Public', note: 'Anyone on Haatmilao', icon: Globe },
+  { id: 'community', label: 'My community', note: 'People in this community', icon: Users },
   { id: 'handshake', label: 'Handshakes only', note: 'People you shook hands with', icon: HeartHandshake },
   { id: 'private', label: 'Only me', note: 'Saved for you, nobody else sees it', icon: Lock },
 ] as const
@@ -164,7 +164,7 @@ export async function dropPost(id: string, me: string): Promise<boolean> {
 }
 
 /** Create the post (pending), upload the files, then have the AI check it. Nothing is left behind if a step fails. */
-export async function createPost(a: { circle: string; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[]; check?: boolean; onId?: (id: string) => void; onShare?: (share: number) => void; onCheck?: () => void }): Promise<PostResult> {
+export async function createPost(a: { circle: string | null; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[]; check?: boolean; onId?: (id: string) => void; onShare?: (share: number) => void; onCheck?: () => void }): Promise<PostResult> {
   const { data: id, error } = a.story
     ? await supabase.rpc('create_story', { p_circle: a.circle, p_text: a.body, p_audience: a.audience })
     : await supabase.rpc('create_feed_post', { p_circle: a.circle, p_body: a.body, p_audience: a.audience })

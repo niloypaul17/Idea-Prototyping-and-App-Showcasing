@@ -5,7 +5,7 @@ import { Check, ChevronDown, Plus } from 'lucide-react'
 import { useSession } from '../hooks/useSession'
 import { t } from '../lib/i18n'
 
-// Small chip showing the community in view. Tap it to switch to another community you belong to,
+// Small chip showing the community in view, or All of them. Tap it to switch to another community you belong to,
 // or to join / start one. (A "community" is a circle in the database; only the word changed.)
 // stronger blur than a bar, so the page text behind the list never shows through it
 const POP_BLUR = {
@@ -14,7 +14,7 @@ const POP_BLUR = {
 }
 
 export function CommunitySwitcher({ className = '' }: { className?: string }) {
-  const { circle, circles, setCircleId } = useSession()
+  const { chosen, circles, setCircleId } = useSession()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLUListElement>(null)
@@ -45,7 +45,7 @@ export function CommunitySwitcher({ className = '' }: { className?: string }) {
         aria-expanded={open}
         className="flex h-9 max-w-full items-center gap-1 rounded-[10px] px-2.5 text-[14px] font-semibold text-ink-950 hover:bg-surface/60"
       >
-        <span className="truncate">{circle?.name ?? t('Community')}</span>
+        <span className="truncate">{chosen?.name ?? (circles.length ? t('All communities') : t('Community'))}</span>
         <ChevronDown
           size={15}
           strokeWidth={2}
@@ -64,11 +64,11 @@ export function CommunitySwitcher({ className = '' }: { className?: string }) {
             }}
             className="glass-strong fixed z-[1400] w-64 max-w-[80vw] rounded-[14px] p-1.5"
           >
-            {circles.map((c) => (
+            {(circles.length ? [{ id: 'all', name: t('All communities') }, ...circles] : []).map((c) => (
               <li key={c.id}>
                 <button
                   type="button"
-                  aria-current={c.id === circle?.id}
+                  aria-current={c.id === (chosen?.id ?? 'all')}
                   onClick={() => {
                     setCircleId(c.id)
                     setOpen(false)
@@ -76,7 +76,7 @@ export function CommunitySwitcher({ className = '' }: { className?: string }) {
                   className="flex h-10 w-full items-center gap-2 rounded-[10px] px-2.5 text-left text-[14px] text-ink-900 hover:bg-ink-100/70"
                 >
                   <span className="min-w-0 flex-1 truncate">{c.name}</span>
-                  {c.id === circle?.id && (
+                  {c.id === (chosen?.id ?? 'all') && (
                     <Check size={16} className="shrink-0 text-accent-strong" />
                   )}
                 </button>

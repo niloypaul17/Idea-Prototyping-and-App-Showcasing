@@ -5,6 +5,7 @@
 //     Answers fade as they get older, and questions close after 3 hours: a live pulse of the place.
 //  3. Ask your own quick question about a place.
 // Rules (answer once, not your own, max 5 open questions): migration 20261204130000_spare_minutes.sql
+import { NeedCommunity } from '../components/NeedCommunity'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { MapPin, MessageCircleQuestion, Send, Timer } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
@@ -162,8 +163,9 @@ export default function Spare() {
         )}
       </section>
 
+      <NeedCommunity className="mt-6 px-4 md:px-6" />
       {circle && here && (
-        <section className="mt-6 px-4 md:px-6">
+        <section className="mt-3 px-4 md:px-6">
           <AskQuestion circleId={circle.id} here={here} onAsked={loadQuestions} />
         </section>
       )}

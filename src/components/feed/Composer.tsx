@@ -3,22 +3,23 @@
 import { pickTypes } from '../../lib/media'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Clapperboard, ImagePlus, MapPin, Volume2, VolumeX, X } from 'lucide-react'
-import { AUDIENCES, MAX_FILES, checkOptional, extrasReady, fileProblem, type Audience } from '../../lib/feed'
+import { MAX_FILES, checkOptional, extrasReady, fileProblem } from '../../lib/feed'
 import { postLater } from '../../lib/posting'
 import { FILTERS, filterCss, looksFor } from '../../lib/extras'
 import { Attach, PlacePanel, type Attached } from './Attach'
 import { LookIcon, MediaLook } from './MediaLook'
+import { AudiencePick, useAudience } from './AudiencePick'
 import { Button } from '../ui'
 import { Sheet } from '../Sheet'
 import { num, t } from '../../lib/i18n'
 
-export function Composer({ circle, circleName, me, start = '', photos = [], game, onClose, onPosted }: { circle: string; circleName: string; me: string; start?: string; photos?: File[]; game?: boolean; onClose: () => void; onPosted?: () => void }) {
+export function Composer({ me, start = '', photos = [], game, onClose, onPosted }: { me: string; start?: string; photos?: File[]; game?: boolean; onClose: () => void; onPosted?: () => void }) {
   const [text, setText] = useState(start)
   const [check, setCheck] = useState(true)
   const [canSkip, setCanSkip] = useState(false)
   useEffect(() => void checkOptional().then(setCanSkip), [])
   const [files, setFiles] = useState<File[]>(photos)
-  const [audience, setAudience] = useState<Audience>('community')
+  const seen = useAudience()
   const [error, setError] = useState('')
   const [attached, setAttached] = useState<Attached>({ extras: {}, tagged: [] })
   const [ready, setReady] = useState(false)
@@ -57,13 +58,13 @@ export function Composer({ circle, circleName, me, start = '', photos = [], game
   function post() {
     if (!text.trim() && files.length === 0) return
     const extras = { ...attached.extras, mute: films ? attached.extras.mute : undefined, look: look || undefined, places: files.some((f) => places.get(f)) ? files.map((f) => places.get(f) ?? '') : undefined }
-    postLater({ circle, body: text, audience, files, me, extras, tagged: attached.tagged, check })
+    postLater({ circle: seen.circleId, body: text, audience: seen.value.audience, files, me, extras, tagged: attached.tagged, check })
     onPosted?.()
     onClose()
   }
 
   return (
-    <Sheet title={t('Create a post')} subtitle={t('In {circleName}', { circleName })} onClose={onClose}>
+    <Sheet title={t('Create a post')} onClose={onClose}>
       <div className="space-y-3">
         <label className="block">
           <span className="sr-only">{t('What is on your mind?')}</span>
@@ -150,20 +151,7 @@ export function Composer({ circle, circleName, me, start = '', photos = [], game
         )}
         {ready && <Attach value={attached} onChange={setAttached} />}
 
-        <fieldset>
-          <legend className="mb-1.5 text-sm font-medium text-ink-700">{t('Who can see this?')}</legend>
-          <div className="space-y-1.5">
-            {AUDIENCES.map((a) => (
-              <button key={a.id} type="button" aria-pressed={audience === a.id} onClick={() => setAudience(a.id)} className={`flex min-h-12 w-full items-center gap-3 rounded-[12px] px-3 py-2 text-left ${audience === a.id ? 'bg-accent-tint text-accent-strong ring-1 ring-accent-strong/50' : 'glass-lite text-ink-900'}`}>
-                <a.icon size={18} aria-hidden className="shrink-0" />
-                <span className="min-w-0">
-                  <span className="block text-[15px] font-medium">{t(a.label)}</span>
-                  <span className="block text-xs text-ink-700">{t(a.note)}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        <AudiencePick value={seen.value} onChange={seen.change} />
 
         {canSkip && files.length === 0 ? (
           <label className="glass-lite flex min-h-12 items-center gap-3 rounded-[12px] px-3 py-2">

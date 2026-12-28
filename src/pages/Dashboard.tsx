@@ -60,7 +60,7 @@ function Quick({ count, className }: { count: number; className: string }) {
 }
 
 export default function Dashboard() {
-  const { profile, circle } = useSession()
+  const { profile, chosen } = useSession()
   const name = profile?.full_name?.split(' ')[0] ?? ''
   const wide = useMedia('(min-width: 768px)') // phones have no quick buttons here (owner, 24 Dec): they are in Create
   const side = useMedia('(min-width: 1280px)') // big PC windows: a side column, so the screen is not mostly empty margin
@@ -68,7 +68,7 @@ export default function Dashboard() {
   return (
     <div className={`mx-auto px-4 pt-3 pb-8 md:px-6 md:pt-2 ${side ? 'grid max-w-[1760px] grid-cols-[minmax(0,1fr)_clamp(320px,24vw,440px)] items-start gap-6' : 'max-w-[720px] lg:max-w-[1000px]'}`}>
       <div className="min-w-0">
-        <HomeHead hello={circle ? `${greeting()} · ${circle.name}` : greeting()} name={name ? t('Hi, {name}', { name }) : t('Welcome')} />
+        <HomeHead hello={chosen ? `${greeting()} · ${chosen.name}` : greeting()} name={name ? t('Hi, {name}', { name }) : t('Welcome')} />
 
         {/* a notice from Haatmilao's admins and my community's newest announcement, if any */}
         <Notices />

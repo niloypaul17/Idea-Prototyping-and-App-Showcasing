@@ -238,10 +238,10 @@ The competition days are over. From 9 Dec the app is built for real-life use: po
 - [ ] Umami, if the website id is there
 - [ ] Real admin emails, if they are there
 
-## Owner's list of 27 Dec 2026 (planned, waits for "start"; plan: planning/plans/2026-12-27-communities-push-private-events.md)
-- [ ] Release 1: feel of the app (main 3, 5; list 12, 16)
-- [ ] Release 2: real notifications and the job queue (main 7; list 25, 27, 28, 30)
-- [ ] Release 3: communities everywhere (main 1)
+## Owner's list of 27 Dec 2026 (being built since 28 Dec; plan: planning/plans/2026-12-27-communities-push-private-events.md)
+- [x] Release 1: feel of the app (main 3, 5; list 12, 16)
+- [x] Release 2: real notifications and the job queue (main 7; list 25, 27, 28, 30)
+- [x] Release 3: communities everywhere (main 1)
 - [ ] Release 4: any video, untouched (main 2; list 21)
 - [ ] Release 5: share what you made, private events (main 4, 6)
 - [ ] Release 6: tuition and stories people want to post (list 31, 32)

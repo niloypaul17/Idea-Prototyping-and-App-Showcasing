@@ -1,3 +1,4 @@
+import { NeedCommunity } from '../components/NeedCommunity'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { ChevronRight, Mic, MicOff } from 'lucide-react'
@@ -182,6 +183,7 @@ export default function NewPost() {
         subtitle={tr('In {v1} · asking is always free', { v1: circle?.name ?? 'your community' })}
       />
 
+      <NeedCommunity className="px-4 pb-3 md:px-6" />
       <div className="rise-in pc-cols space-y-4 px-4 pb-8 md:px-6">
         {/* Quick scan moved here from the top bar (owner, 6 Dec): the other side of asking is helping */}
         <Link

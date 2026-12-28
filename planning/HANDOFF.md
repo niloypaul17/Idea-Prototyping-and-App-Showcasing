@@ -27,9 +27,10 @@ Full plan with tick boxes: `planning/plans/2026-12-24-pc-games-trips-ai.md`
 
 ## Where we are now
 
-- **28 Dec: Releases 1 and 2 of the 27 Dec plan are LIVE.** Tests: `node scripts/e2e-feel.mjs [dist|url]`, `node scripts/e2e-push.mjs` (live only, real pushes).
+- **28 Dec: Releases 1 to 3 of the 27 Dec plan are LIVE.** Tests: `node scripts/e2e-feel.mjs [dist|url]`, `node scripts/e2e-communities.mjs [dist|url]`, `node scripts/e2e-push.mjs` (live only, real pushes).
   - Release 1: `lib/elastic.ts` (pages give, bars stand still), `lib/trail.ts` (back = one level up), `lib/press.ts`.
   - Release 2: table `jobs`, Edge Function `worker` (woken by the database through pg_net and each minute by pg_cron), `_shared/notes.ts` (Bangla of notifications, one list for app and pushes), `lib/push.ts` (`signOutHere`, `keepDevice`), Admin > Inbox shows failed jobs.
+  - Release 3: `lib/community.ts` (which community counts), `useSession` gives `chosen` (null = All) and `circle` (one for screens that need one), `NeedCommunity.tsx`, `feed/AudiencePick.tsx`, migration 20270112100000. The live project has only one community, so the browser test adds a second one inside the browser.
   - **Found: pushes had never worked at all.** The Edge Functions' role had no rights on `notifications`; the error was swallowed. Rights added (20270112092000). The local test database gave every right by itself and hid it; it no longer does (`scripts/sql-tests.mjs`). A new table needs its own `grant ... to service_role`.
 
 - **27 Dec: only the plan was written. No app code, database or deploy was touched.** A fresh reviewer checked the plan against the code (15 findings, all worked in). Bugs found while planning, still live: pushes go out only after chat messages; the push icon `icon-192-v3.png` is missing; a failed push is lost; a phone stays subscribed after signing out; the clean-up deletes the oldest originals above 500 MB together.

@@ -166,7 +166,8 @@ function GameGrid({ s }: { s: GameSummary }) {
 
 function Leaderboard() {
   const { circles, circle, session } = useSession()
-  const [circleId, setCircleId] = useState(circle?.id ?? '')
+  const [pick, setCircleId] = useState('')
+  const circleId = pick || circle?.id || ''
   const [rows, setRows] = useState<BoardRow[] | null>(null)
   const [failed, setFailed] = useState(false)
   useEffect(() => {

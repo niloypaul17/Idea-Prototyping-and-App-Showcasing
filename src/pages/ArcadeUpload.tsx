@@ -34,14 +34,14 @@ const LOOK_NAMES = [
 export default function ArcadeUpload() {
   const { id } = useParams()
   const part = useSearchParams()[0].get('part')
-  const { session, circle } = useSession()
+  const { session, chosen } = useSession()
   const me = session?.user.id ?? ''
   const navigate = useNavigate()
   const pc = useMedia('(min-width: 1024px)')
   const [old, setOld] = useState<HubGame | null>(null) // as saved, with a waiting edit on top
   const [draft, setDraft] = useState<GameDraft | null>(null)
   const [ready, setReady] = useState(!id)
-  const [g, setG] = useState<HubGame>({ ...NEW, circle_id: circle?.id ?? null }) // what the form says now
+  const [g, setG] = useState<HubGame>({ ...NEW, circle_id: chosen?.id ?? null }) // what the form says now
   const [tags, setTags] = useState('')
   const [features, setFeatures] = useState('')
   const [cover, setCover] = useState<File[]>([])
