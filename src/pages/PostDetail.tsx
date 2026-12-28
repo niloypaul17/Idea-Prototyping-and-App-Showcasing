@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useParams, useSearchParams } from 'react-router'
-import { BadgeCheck, CircleCheck, ImagePlus, Send, Share2, Star } from 'lucide-react'
+import { BadgeCheck, CircleCheck, ImagePlus, Send, Share2, SquarePen, Star } from 'lucide-react'
 import imageCompression from 'browser-image-compression'
 import { PUBLIC_PROFILE, supabase, errorText } from '../lib/supabase'
 import { useGoUp } from '../lib/trail'
@@ -13,6 +13,7 @@ import { RouteLine } from '../components/RouteLine'
 import { QrScan, QrShow, handshakePayload } from '../components/Qr'
 import { Avatar, BackButton, Button, Card, Notice, Spinner } from '../components/ui'
 import { RelayPanel } from '../components/RelayPanel'
+import { ShareAfter } from '../components/ShareAfter'
 import { SpotShare } from '../components/SpotShare'
 import { GiveKudos } from '../components/KudosParts'
 import { Translate } from '../components/Translate'
@@ -117,6 +118,11 @@ export default function PostDetail() {
         <BackButton />
         <span className="text-sm text-ink-500">{tr(cat.label)}</span>
         <span className="ml-auto flex items-center">
+          {post.status === 'open' && isAuthor && (
+            <ShareAfter auto="new" className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100" item={{ event: { kind: 'help', ref: post.id, title: post.title }, title: post.title, words: post.type === 'offer' ? tr('I can help with this: {title}', { title: post.title }) : tr('Can you help? {title}', { title: post.title }) }}>
+              <SquarePen size={18} strokeWidth={1.5} aria-label={tr('Share it in a post or story')} />
+            </ShareAfter>
+          )}
           {post.status === 'open' && (
             <button
               className="flex size-11 items-center justify-center rounded-[10px] text-ink-700 hover:bg-ink-100"

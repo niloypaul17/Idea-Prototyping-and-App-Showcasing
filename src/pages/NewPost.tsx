@@ -166,7 +166,7 @@ export default function NewPost() {
     if (error) return setError(errorText(error))
     void refresh()
     didSomething()
-    navigate(`/post/${data}`, { replace: true })
+    navigate(`/post/${data}`, { replace: true, state: { share: 'new' } })
   }
 
   const set = <K extends keyof AiCard>(key: K, value: AiCard[K]) =>

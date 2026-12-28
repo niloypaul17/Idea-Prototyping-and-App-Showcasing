@@ -13,6 +13,7 @@ import { useHold } from '../hooks/useHold'
 import { EventMenu } from '../components/tour/EventMenu'
 import { EventBadge } from '../components/EventBadge'
 import { Faces } from '../components/Motion'
+import { Happening } from '../components/tour/Happening'
 import { ReorderList } from '../components/ReorderList'
 import { Card, EmptyState, Spinner, Notice, PageHeader, inputClass } from '../components/ui'
 import { useSession } from '../hooks/useSession'
@@ -28,19 +29,18 @@ type Row = Tour & {
 export function TourStatus({ tour }: { tour: Pick<Tour, 'start_date' | 'end_date' | 'status'> }) {
   const today = dhakaToday()
   const phase = tourPhase(tour.start_date, tour.end_date, today)
+  if (phase === 'open' && tour.status === 'planning') return null // no date: the line with the dates says so
   const days = Math.round((Date.parse(`${tour.start_date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000)
   const [text, strong] =
     tour.status === 'cancelled'
       ? [tr('Cancelled'), false]
       : tour.status === 'done'
         ? [tr('Completed'), true]
-        : phase === 'open'
-          ? [tr('Open now'), true]
-          : phase === 'on'
-            ? [tr('On now'), true]
-            : phase === 'ended'
-              ? [tr('Ended'), false]
-              : [days === 1 ? tr('Tomorrow') : tr('In {n} days', { n: days }), false]
+        : phase === 'on'
+          ? [tr('On now'), true]
+          : phase === 'ended'
+            ? [tr('Ended'), false]
+            : [days === 1 ? tr('Tomorrow') : tr('In {n} days', { n: days }), false]
   return (
     <span className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold ${strong ? 'bg-accent-tint text-accent-strong' : 'bg-ink-100 text-ink-700'}`}>
       {text}
@@ -57,6 +57,7 @@ export default function Tours() {
   const [menuFor, setMenuFor] = useState<string | null>(null)
   const [note, setNote] = useState('')
   const hold = useHold(setMenuFor)
+  const round = tours?.length ?? 0 // the list of open events is asked again when my own list changes
   const navigate = useNavigate()
 
   const load = useCallback(() => {
@@ -126,6 +127,8 @@ export default function Tours() {
             </button>
           </form>
         </Card>
+
+        <Happening key={round} />
 
         {tours === null ? (
           <Spinner />

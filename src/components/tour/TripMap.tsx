@@ -3,7 +3,8 @@
 // how each part was travelled, a 3D replay, the numbers, a picture to share, and "Share with the group".
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { GeoJSONSource, Map as GlMap, Marker } from 'maplibre-gl'
-import { Bike, Bus, Car, CarTaxiFront, CirclePlay, Footprints, Image, Pause, Play, Repeat2, Sailboat, Send, Square, TrainFront, Trash2, Zap, type LucideIcon } from 'lucide-react'
+import { Bike, Bus, Car, CarTaxiFront, CirclePlay, Footprints, Image, Pause, Play, Repeat2, Sailboat, Send, Square, SquarePen, TrainFront, Trash2, Zap, type LucideIcon } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router'
 import { firstName, MAP_STYLE, maplibregl } from '../../lib/mapLibre'
 import { supabase, errorText } from '../../lib/supabase'
 import { hideEnds, MODES, modeOf, simplify, stats, upTo, visited, type Mode, type Part } from '../../lib/trip'
@@ -11,6 +12,7 @@ import { deleteLocalTrip, goTrip, localTrips, openTrip, pauseTrip, stopTrip, tri
 import { locale, num, t as tr } from '../../lib/i18n'
 import { sharePicture } from '../../lib/sharePicture'
 import { useMedia } from '../../hooks/useMedia'
+import { ShareAfter } from '../ShareAfter'
 import { Button, Card, Notice } from '../ui'
 import type { Tour } from '../../types'
 import { DEST_HTML } from './TourMap'
@@ -76,6 +78,8 @@ export default function TripMap({ tour, me, names, dest, stops, here, reached, c
   /** the line under the map: the place, the days, the stops */
   children: ReactNode
 }) {
+  const navigate = useNavigate()
+  const loc = useLocation()
   const key = tripKey(me, tour.id)
   const all = useLiveTrip()
   const live = all?.key === key ? all : null
@@ -285,6 +289,7 @@ export default function TripMap({ tour, me, names, dest, stops, here, reached, c
     setBusy('')
     setOpenId(data as string)
     setInfo(tr('Shared. The people in this tour can see it now.'))
+    void navigate(`${loc.pathname}${loc.search}`, { replace: true, state: { share: 'trip' } }) // offers a post or a story
   }
   async function remove(trip: Trip) {
     setSure('')
@@ -296,23 +301,27 @@ export default function TripMap({ tour, me, names, dest, stops, here, reached, c
     setOpenId(null)
     await load()
   }
-  async function picture(trip: Trip, height: 1350 | 1920) {
+  async function draw(trip: Trip, height: 1350 | 1920): Promise<Blob> {
     const parts = trip.local && hide ? simplify(hideEnds(trip.parts)) : drawn
-    if (!parts.length) return setError(tr('This trip is too short to share: the first and last 200 m stay hidden.'))
+    if (!parts.length) throw new Error(tr('This trip is too short to share: the first and last 200 m stay hidden.'))
+    const { tripPicture } = await import('../../lib/tripPicture')
+    const n = total(trip)
+    return tripPicture({
+      parts, height, title: tour.title, under: [tour.destination, dayOf(trip)].filter(Boolean).join(' · '),
+      numbers: [[km(n.metres), tr('Distance')], [time(n.seconds), tr('Time')], ...(places.length ? [[num(places.length), places.length === 1 ? tr('Place') : tr('Places')] as [string, string]] : [])],
+      ways: trip.summary.map((s) => ({ color: modeOf(s.mode).color, text: `${tr(modeOf(s.mode).label)} ${km(s.metres)}` })),
+      made: tr('made with Haatmilao'),
+    }).catch(() => {
+      throw new Error(tr('Could not make the picture. Check your internet and try again.'))
+    })
+  }
+  async function picture(trip: Trip, height: 1350 | 1920) {
     setBusy(String(height))
     setError('')
     try {
-      const { tripPicture } = await import('../../lib/tripPicture')
-      const n = total(trip)
-      const blob = await tripPicture({
-        parts, height, title: tour.title, under: [tour.destination, dayOf(trip)].filter(Boolean).join(' · '),
-        numbers: [[km(n.metres), tr('Distance')], [time(n.seconds), tr('Time')], ...(places.length ? [[num(places.length), places.length === 1 ? tr('Place') : tr('Places')] as [string, string]] : [])],
-        ways: trip.summary.map((s) => ({ color: modeOf(s.mode).color, text: `${tr(modeOf(s.mode).label)} ${km(s.metres)}` })),
-        made: tr('made with Haatmilao'),
-      })
-      await sharePicture(blob, `trip-${height}.jpg`, tour.title, tour.title)
-    } catch {
-      setError(tr('Could not make the picture. Check your internet and try again.'))
+      await sharePicture(await draw(trip, height), `trip-${height}.jpg`, tour.title, tour.title)
+    } catch (e) {
+      setError(errorText(e))
     }
     setBusy('')
   }
@@ -427,6 +436,13 @@ export default function TripMap({ tour, me, names, dest, stops, here, reached, c
                       <Button kind="secondary" className="h-11! px-2! text-sm!" busy={busy === '1350'} disabled={Boolean(busy)} onClick={() => void picture(trip, 1350)}><Image size={16} aria-hidden /> {tr('Post picture')}</Button>
                       <Button kind="secondary" className="h-11! px-2! text-sm!" busy={busy === '1920'} disabled={Boolean(busy)} onClick={() => void picture(trip, 1920)}><Image size={16} aria-hidden /> {tr('Story picture')}</Button>
                     </div>
+                    <ShareAfter
+                      auto="trip"
+                      className="btn-glass h-11 w-full gap-2 text-sm"
+                      item={{ title: tour.title, words: `${tour.title}, ${km(n.metres)}`, picture: async (kind) => new File([await draw(trip, kind === 'post' ? 1350 : 1920)], 'trip.jpg', { type: 'image/jpeg' }) }}
+                    >
+                      <SquarePen size={16} aria-hidden /> {tr('Put it in a post or story')}
+                    </ShareAfter>
                     {trip.local && (
                       <>
                         <label className="flex min-h-11 items-center gap-3 text-sm leading-5 text-ink-900">

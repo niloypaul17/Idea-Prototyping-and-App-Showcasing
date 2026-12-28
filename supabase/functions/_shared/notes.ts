@@ -20,6 +20,8 @@ export const NOTE_TEMPLATES: Record<string, string> = {
   'New message about {title}': '"{title}" নিয়ে নতুন মেসেজ',
   '{name} wrote to everyone in {title}': '{name} "{title}"-এ সবাইকে লিখেছেন',
   '{name} mentioned you in {title}': '{name} "{title}"-এ আপনার নাম নিয়েছেন',
+  'The admin of {title} said no. You can ask again after 24 hours.': '"{title}"-এর অ্যাডমিন না বলেছেন। ২৪ ঘণ্টা পর আবার অনুরোধ করতে পারবেন।',
+  'The admin of {title} said no.': '"{title}"-এর অ্যাডমিন না বলেছেন।',
   '{name} wants to join {title}.': '{name} "{title}"-এ যোগ দিতে চান।',
   '{name} tagged you.': '{name} আপনাকে ট্যাগ করেছেন।',
   '{name} wants to follow you.': '{name} আপনাকে অনুসরণ করতে চান।',

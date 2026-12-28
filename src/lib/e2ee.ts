@@ -230,7 +230,7 @@ export async function openTour(tourId: string, userId: string): Promise<TourLock
 
   /** Joined with a link that carried the invite secret: open the locked keys now, so history reads at once. */
   async function redeemInvite() {
-    const secret = sessionStorage.getItem(inviteStoreKey(tourId))
+    const secret = sessionStorage.getItem(inviteStoreKey(tourId)) ?? localStorage.getItem(inviteStoreKey(tourId)) // the second: kept while a private event had to approve me
     if (!secret) return
     const { data } = await supabase.from('tour_invite_keys').select('version, wrapped').eq('tour_id', tourId)
     const rows: { version: number; device_id: string; wrapped: string }[] = []
@@ -244,7 +244,7 @@ export async function openTour(tourId: string, userId: string): Promise<TourLock
       }
     }
     if (rows.length) await supabase.rpc('share_tour_key', { p_tour: tourId, p_by: device.id, p_rows: rows })
-    if (rows.length || !data?.length) sessionStorage.removeItem(inviteStoreKey(tourId))
+    if (rows.length || !data?.length) [sessionStorage, localStorage].forEach((s) => s.removeItem(inviteStoreKey(tourId)))
   }
 
   async function inviteSecret(): Promise<string> {

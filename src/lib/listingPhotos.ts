@@ -3,11 +3,20 @@
 // and deleted when the ad is deleted or closed, so nothing is left behind.
 import imageCompression from 'browser-image-compression'
 import { supabase } from './supabase'
+import { t } from './i18n'
 import { MAX_PHOTOS, photoPath, photoSlots, type Listing } from './opportunities'
 
 const BUCKET = 'listing-photos'
 
 export const photoUrl = (path: string) => supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
+
+/** a photo of an ad as a file, for a post or story about it */
+export async function photoFile(path: string): Promise<File> {
+  const r = await fetch(photoUrl(path))
+  if (!r.ok) throw new Error(t('Could not make the picture. Check your internet and try again.'))
+  const b = await r.blob()
+  return new File([b], path.split('/').pop()!, { type: b.type })
+}
 
 /** Add photos to my to-let ad; returns the ad's new photo list. Extra photos beyond 6 are skipped. */
 export async function addPhotos(l: Listing, files: File[]): Promise<string[]> {

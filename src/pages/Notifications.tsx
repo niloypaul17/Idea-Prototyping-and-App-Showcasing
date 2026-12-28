@@ -11,6 +11,7 @@ import { EmptyState, PageHeader, Spinner } from '../components/ui'
 import { PushToggle } from '../components/PushToggle'
 import { noteText } from '../lib/dbText'
 import { SwipeRow } from '../components/SwipeRow'
+import { AnswerJoin } from '../components/JoinRequests'
 import { foldAway } from '../components/Motion'
 import { t as tr } from '../lib/i18n'
 
@@ -22,6 +23,7 @@ interface Note {
   link: string
   read_at: string | null
   created_at: string
+  actor_id: string | null
 }
 
 const ICON = { mention: AtSign, everyone: Users, tour: Megaphone, admin: Bell, enquiry: MessageCircle, feed_comment: MessageCircle, people: UserPlus, like: ThumbsUp, share: Share2, help: HeartHandshake, job: BriefcaseBusiness, game: Gamepad2, event_soon: CalendarClock, call: PhoneMissed, post: ShieldCheck }
@@ -45,7 +47,7 @@ export default function Notifications() {
   useEffect(() => {
     void supabase
       .from('notifications')
-      .select('id, kind, title, body, link, read_at, created_at')
+      .select('id, kind, title, body, link, read_at, created_at, actor_id')
       .neq('kind', 'message') // private messages are on the Messages page
       .order('created_at', { ascending: false })
       .limit(60)
@@ -101,7 +103,7 @@ export default function Notifications() {
             return (
               <li key={n.id}>
                 <SwipeRow label={noteText(n.title)} actions={[{ label: tr('Delete'), icon: Trash2, danger: true, run: (r) => void foldAway(r).then(() => remove(n.id)) }]}>
-                <Link to={n.link} className={`flex gap-3 p-3.5 pr-1 ${n.read_at ? '' : 'border-l-4 border-accent-strong'}`}>
+                <Link to={n.link} state={n.title === 'Your game is live' ? { share: 'new' } : undefined} className={`flex gap-3 p-3.5 pr-1 ${n.read_at ? '' : 'border-l-4 border-accent-strong'}`}>
                   <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-tint text-accent-strong">
                     <Icon size={17} strokeWidth={1.8} aria-hidden />
                   </span>
@@ -111,6 +113,7 @@ export default function Notifications() {
                     <span className="mt-1 block text-[13px] text-ink-700">{timeAgo(n.created_at)}</span>
                   </span>
                 </Link>
+                {n.title === 'Join request' && n.actor_id && <AnswerJoin tour={n.link.split('/')[2]} user={n.actor_id} />}
                 </SwipeRow>
               </li>
             )

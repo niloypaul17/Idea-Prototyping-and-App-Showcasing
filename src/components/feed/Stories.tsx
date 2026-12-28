@@ -31,24 +31,17 @@ const PHOTO_MS = 6000
 /** the picture on a ticket: the small one, of a video its first picture */
 const thumb = (m: FeedMedia) => m.low ?? (m.kind === 'photo' ? m.path : undefined)
 
-/** why a picked file cannot be a story, or null */
-async function storyProblem(f: File) {
-  if (f.type.startsWith('image/')) return null
-  if (!f.type.startsWith('video/')) return 'Use a photo or a video.'
-  return null
-}
-
 /** A button that opens the phone's own gallery, then the story editor. `children` is what the button looks like. */
 export function AddStory({ className, label, children }: { className: string; label: string; children: ReactNode }) {
   const { session } = useSession()
   const [files, setFiles] = useState<File[] | null>(null)
   const [error, setError] = useState('')
   const pick = useRef<HTMLInputElement>(null)
-  async function choose(list: FileList | null) {
+  function choose(list: FileList | null) {
     setError('')
     const good: File[] = []
     for (const f of Array.from(list ?? []).slice(0, 10)) {
-      const bad = await storyProblem(f)
+      const bad = /^(image|video)\//.test(f.type) ? null : 'Use a photo or a video.'
       if (bad) setError(t(bad))
       else good.push(f)
     }
@@ -57,14 +50,14 @@ export function AddStory({ className, label, children }: { className: string; la
   }
   return (
     <>
-      <input ref={pick} type="file" accept={pickTypes()} multiple hidden onChange={(e) => void choose(e.target.files)} />
+      <input ref={pick} type="file" accept={pickTypes()} multiple hidden onChange={(e) => choose(e.target.files)} />
       <button type="button" aria-label={label} className={className} onClick={() => pick.current?.click()}>
         {children}
       </button>
       {error && <p role="alert" className="text-xs text-urgent">{error}</p>}
       {files && (
         <Suspense fallback={null}>
-          <StoryEditor files={files} me={session?.user.id ?? ''} problem={storyProblem} onClose={() => setFiles(null)} />
+          <StoryEditor files={files} me={session?.user.id ?? ''} onClose={() => setFiles(null)} />
         </Suspense>
       )}
     </>

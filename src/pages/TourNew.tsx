@@ -10,6 +10,7 @@ import { dhakaToday } from '../lib/tours'
 import { EVENT_TYPES } from '../lib/events'
 import { PlaceSearch, type Place } from '../components/PlaceSearch'
 import { DestinationPicker, type Destination } from '../components/tour/DestinationPicker'
+import { EventEntry, type Entry } from '../components/tour/EventEntry'
 import { Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
 import { t } from '../lib/i18n'
 import { didSomething } from '../lib/push'
@@ -31,6 +32,7 @@ export default function TourNew() {
   const [meetAt, setMeetAt] = useState('')
   const [time, setTime] = useState('')
   const [budget, setBudget] = useState('')
+  const [entry, setEntry] = useState<Entry>({ entry: 'open', circle: '' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
@@ -76,9 +78,11 @@ export default function TourNew() {
     if (kind === 'tour')
       // the spot on the map
       await supabase.rpc('set_tour_destination', { p_tour: data, p_name: destination!.name, p_lat: destination!.lat, p_lng: destination!.lng })
+    // if this fails the event keeps the careful setting: a post asks first. The admin sees and changes it in the settings
+    await supabase.rpc('set_event_entry', { p_tour: data, p_entry: entry.entry, p_circle: entry.circle || null })
     setBusy(false)
     didSomething()
-    navigate(`/events/${data}`, { replace: true })
+    navigate(`/events/${data}`, { replace: true, state: { share: 'new' } })
   }
 
   return (
@@ -165,6 +169,11 @@ export default function TourNew() {
                   <DateBoxes label={t('Due date')} min={today} value={end} onChange={setEnd} />
                 </div>
               )}
+
+              <div>
+                <span className={label}>{t('Who can join?')}</span>
+                <EventEntry value={entry} onChange={setEntry} />
+              </div>
 
               {error && <Notice>{error}</Notice>}
               <Button type="submit" busy={busy} className="w-full">

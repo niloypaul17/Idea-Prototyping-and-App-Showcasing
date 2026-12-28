@@ -182,6 +182,8 @@ export interface Tour {
   id: string
   created_by: string | null
   title: string
+  entry?: 'old' | 'open' | 'private' // who may come in (EventEntry.tsx)
+  circle_id?: string | null // an open event shows on this community's Events page
   event_type?: 'tour' | 'party' | 'study' | 'other' | 'direct'
   destination: string | null // always there for a tour
   start_date: string | null // 'YYYY-MM-DD'

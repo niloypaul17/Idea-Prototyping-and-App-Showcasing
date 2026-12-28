@@ -2,13 +2,14 @@
 // While an edit waits for review, its maker and the admins can switch between the live page and the new one (?new=1).
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { Flag, Pencil, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
+import { Flag, Pencil, ShieldAlert, ShieldCheck, SquarePen, Trash2 } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { downloadUrl } from '../lib/gameHubApi'
 import { rating, withDraft, type GameDraft, type HubGame } from '../lib/gameHub'
 import { GameFace } from '../components/GameFace'
 import { SandboxPlayer } from '../components/SandboxPlayer'
+import { ShareAfter } from '../components/ShareAfter'
 import { BackButton, Notice, Spinner } from '../components/ui'
 import { GameComments } from '../components/GameComments'
 import { t as tr } from '../lib/i18n'
@@ -139,6 +140,11 @@ export default function ArcadeGame() {
               <p>{tr('Version')} {g.version} · {tr(g.genre)}</p>
               <p>{g.plays} {g.plays === 1 ? tr('player') : tr('players')}{r ? tr(' · {r} of 5 ({rating_count})', { r, rating_count: g.rating_count }) : ''}</p>
               {g.tags.length > 0 && <p className="opacity-80">{g.tags.map((x) => `#${x}`).join(' ')}</p>}
+              {live && (
+                <ShareAfter auto="new" className="flex min-h-11 items-center gap-1 underline" item={{ event: { kind: 'game', ref: g.id, title: g.title }, title: g.title, words: tr('Try this game: {title}', { title: g.title }), under: [g.tagline] }}>
+                  <SquarePen size={14} aria-hidden /> {tr('Share it in a post or story')}
+                </ShareAfter>
+              )}
               <div className="flex flex-wrap gap-3 pt-1">
                 {isOwner && (
                   <>

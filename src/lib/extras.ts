@@ -1,6 +1,6 @@
 // What can be added to a post or story besides words and photos: a place, tagged people, an event, a photo
 // filter and things placed on a story. The database checks all of it again (20261229100000_post_extras.sql).
-export type EventKind = 'tour' | 'game' | 'date'
+export type EventKind = 'tour' | 'game' | 'date' | 'help' | 'job' | 'to_let'
 export type PostEvent = { kind: EventKind; ref?: string; title: string; at?: string; place?: string }
 export type Overlay = { t: 'text' | 'sticker' | 'location' | 'people' | 'event'; x: number; y: number; s: number; v?: string; c?: string }
 /** a song from our own list of free music, and the part of it that plays (from, len: seconds; own: the video keeps its sound, the opposite of `mute`) */
@@ -17,7 +17,12 @@ export type Extras = {
 /** the videos of this post or story have no sound of their own (stories from before `mute` only say it with the song) */
 export const isQuiet = (x?: Extras) => Boolean(x?.mute || (x?.song && x.song.own === false))
 export type Tagged = { id: string; name: string; avatar?: string | null; shook?: boolean }
-export type Social = { mentions: Tagged[]; going: number; im_going: boolean; tour: 'member' | 'asked' | 'none' | null }
+export type Social = { mentions: Tagged[]; going: number; im_going: boolean; card?: Card | null }
+/** what the card in a post shows, read from the real row each time (event_card in the database) */
+export type Card = {
+  state: 'closed' | 'member' | 'asked' | 'join' | 'ask' | 'mine' | 'open' | 'members'
+  title?: string; at?: string; type?: string; place?: string; by?: string; pay?: string; rent?: number; community?: string
+}
 
 export const FILTERS = [
   { id: '', label: 'None', css: '' },

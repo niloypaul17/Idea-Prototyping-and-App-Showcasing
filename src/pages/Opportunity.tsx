@@ -11,11 +11,12 @@ import { didSomething } from '../lib/push'
 import { openTab } from '../lib/openTab'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { CalendarClock, Check, FileText, ImagePlus, MapPin, Phone, Trash2, Upload, X } from 'lucide-react'
+import { CalendarClock, Check, FileText, ImagePlus, MapPin, Phone, SquarePen, Trash2, Upload, X } from 'lucide-react'
 import { Sparkles } from 'lucide-react'
 import { aiTask } from '../lib/aiTask'
 import { EnquiryChat } from '../components/EnquiryChat'
-import { addPhotos, closeListing, deleteListing, photoUrl, removePhoto } from '../lib/listingPhotos'
+import { ShareAfter } from '../components/ShareAfter'
+import { addPhotos, closeListing, deleteListing, photoFile, photoUrl, removePhoto } from '../lib/listingPhotos'
 import { supabase, errorText } from '../lib/supabase'
 import { ReportButton } from '../components/ReportSheet'
 import { useSession } from '../hooks/useSession'
@@ -123,6 +124,21 @@ export default function Opportunity() {
     <div className="page px-4 pt-4 pb-8 md:px-6">
       <div className="mb-3 flex items-center justify-between">
         <BackButton />
+        {l.active && !l.is_demo && (
+          <ShareAfter
+            auto="new"
+            className="btn-glass ml-auto h-11 gap-2 px-3 text-sm"
+            item={{
+              event: { kind: l.kind === 'to_let' ? 'to_let' : 'job', ref: l.id, title: l.title },
+              title: l.title,
+              words: l.kind === 'to_let' ? t('Room to let: {title}', { title: l.title }) : t('Job: {title}', { title: l.title }),
+              under: [t(priceLine(l)), l.area],
+              picture: l.photos?.length ? () => photoFile(l.photos![0]) : undefined,
+            }}
+          >
+            <SquarePen size={16} aria-hidden /> {t('Share')}
+          </ShareAfter>
+        )}
         {!isPoster && <ReportButton kind="listing" target={l.id} targetUser={l.poster_id} />}
       </div>
 

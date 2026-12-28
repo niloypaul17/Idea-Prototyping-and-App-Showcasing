@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { ArrowRightLeft, Camera, ImagePlus, LayoutTemplate, Minus, Palette, Plus, Split, Sticker, Trash2, Type, Volume2, VolumeX, Wand2, X } from 'lucide-react'
 import { extrasReady } from '../../lib/feed'
 import { postLater } from '../../lib/posting'
-import { FILTERS, STICKERS, TEXT_COLOURS, clampOverlay, filterCss, type Overlay } from '../../lib/extras'
+import { FILTERS, STICKERS, TEXT_COLOURS, clampOverlay, filterCss, type Overlay, type PostEvent } from '../../lib/extras'
 import { COLOURS, cellsFrom, collageFile, zoomTo, type Collage } from '../../lib/collage'
 import { LAYOUTS, MAX_IN_LAYOUT, type LayoutId } from '../../lib/shapes'
 import { pickTypes } from '../../lib/media'
@@ -21,15 +21,17 @@ import { t as tr } from '../../lib/i18n'
 type Item = Attached & { file: File; url: string; caption: string; parts?: File[]; sheet?: Collage }
 const item = (file: File): Item => ({ file, url: URL.createObjectURL(file), caption: '', extras: { overlays: [] }, tagged: [] })
 type Tool = '' | 'text' | 'sticker' | 'filter' | 'layout' | 'more'
+/** why a picked file cannot be a story, or null */
+const storyProblem = (f: File) => (/^(image|video)\//.test(f.type) ? null : 'Use a photo or a video.')
 const isPhoto = (i: Item) => !i.sheet && i.file.type.startsWith('image/')
 
-export function StoryEditor({ files, me, problem, onClose }: {
+export function StoryEditor({ files, me, event, onClose }: {
   files: File[]
   me: string
-  problem: (f: File) => Promise<string | null>
+  event?: PostEvent // something from the app that this story shares: its button shows under the story
   onClose: () => void
 }) {
-  const [items, setItems] = useState<Item[]>(() => files.map(item))
+  const [items, setItems] = useState<Item[]>(() => files.map((f) => ({ ...item(f), extras: { overlays: [], ...(event ? { event } : {}) } })))
   const [at, setAt] = useState(0)
   const [selected, setSelected] = useState(-1)
   // two or more photos: the layouts are offered straight away
@@ -121,9 +123,9 @@ export function StoryEditor({ files, me, problem, onClose }: {
     patch((i) => ({ ...i, tagged: a.tagged, extras: { ...a.extras, mute, overlays: next } }))
   }
 
-  async function more(list: FileList | null) {
+  function more(list: FileList | null) {
     for (const f of Array.from(list ?? [])) {
-      const bad = await problem(f)
+      const bad = storyProblem(f)
       if (bad) setNote(tr(bad))
       else setItems((l) => [...l, item(f)].slice(0, 10))
     }
@@ -151,7 +153,7 @@ export function StoryEditor({ files, me, problem, onClose }: {
       <div className="flex items-center justify-between gap-2">
         <button type="button" onClick={onClose} aria-label={tr('Close without sharing')} className={small}><X size={20} aria-hidden /></button>
         <p className="text-sm font-semibold">{tr('New story{v1}', { v1: items.length > 1 ? tr(' ({v1} of {length})', { v1: at + 1, length: items.length }) : '' })}</p>
-        <input ref={camera} type="file" accept={pickTypes()} capture="environment" hidden onChange={(e) => void more(e.target.files)} />
+        <input ref={camera} type="file" accept={pickTypes()} capture="environment" hidden onChange={(e) => more(e.target.files)} />
         <button type="button" onClick={() => camera.current?.click()} aria-label={tr('Take another with the camera')} className={small}><Camera size={20} aria-hidden /></button>
       </div>
 

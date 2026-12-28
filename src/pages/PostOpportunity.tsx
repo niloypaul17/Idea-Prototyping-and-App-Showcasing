@@ -104,7 +104,7 @@ export default function PostOpportunity() {
       }
     }
     setBusy(false)
-    navigate(`${room ? '/to-let' : '/opportunities'}/${data.id}`, { replace: true })
+    navigate(`${room ? '/to-let' : '/opportunities'}/${data.id}`, { replace: true, state: { share: 'new' } })
   }
 
   return (

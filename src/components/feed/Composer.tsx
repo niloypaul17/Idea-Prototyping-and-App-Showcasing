@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Clapperboard, ImagePlus, MapPin, Volume2, VolumeX, X } from 'lucide-react'
 import { MAX_FILES, checkOptional, extrasReady, fileProblem } from '../../lib/feed'
 import { postLater } from '../../lib/posting'
-import { FILTERS, filterCss, looksFor } from '../../lib/extras'
+import { FILTERS, filterCss, looksFor, type PostEvent } from '../../lib/extras'
 import { Attach, PlacePanel, type Attached } from './Attach'
 import { LookIcon, MediaLook } from './MediaLook'
 import { AudiencePick, useAudience } from './AudiencePick'
@@ -13,7 +13,7 @@ import { Button } from '../ui'
 import { Sheet } from '../Sheet'
 import { num, t } from '../../lib/i18n'
 
-export function Composer({ me, start = '', photos = [], game, onClose, onPosted }: { me: string; start?: string; photos?: File[]; game?: boolean; onClose: () => void; onPosted?: () => void }) {
+export function Composer({ me, start = '', photos = [], game, event, onClose, onPosted }: { me: string; start?: string; photos?: File[]; game?: boolean; event?: PostEvent; onClose: () => void; onPosted?: () => void }) {
   const [text, setText] = useState(start)
   const [check, setCheck] = useState(true)
   const [canSkip, setCanSkip] = useState(false)
@@ -21,7 +21,7 @@ export function Composer({ me, start = '', photos = [], game, onClose, onPosted 
   const [files, setFiles] = useState<File[]>(photos)
   const seen = useAudience()
   const [error, setError] = useState('')
-  const [attached, setAttached] = useState<Attached>({ extras: {}, tagged: [] })
+  const [attached, setAttached] = useState<Attached>({ extras: event ? { event } : {}, tagged: [] })
   const [ready, setReady] = useState(false)
   const [places, setPlaces] = useState<Map<File, string>>(new Map()) // a place of its own for a photo
   const [placing, setPlacing] = useState<File | null>(null)

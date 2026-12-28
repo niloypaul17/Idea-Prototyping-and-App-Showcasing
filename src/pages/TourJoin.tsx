@@ -1,8 +1,8 @@
 // Opening an invite link (/events/join/CODE): see what the tour is, then join it.
-// Only basic facts are shown before joining (tour_preview); the rest is for members.
+// Only basic facts are shown before joining (tour_preview); the rest is for members. A private event asks its admin first.
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { CalendarDays, MapPin, UsersRound } from 'lucide-react'
+import { CalendarDays, Lock, MapPin, UsersRound } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { datesLabel } from '../lib/tours'
 import { EventBadge } from '../components/EventBadge'
@@ -21,7 +21,9 @@ type Preview = {
   start_date: string | null
   end_date: string | null
   event_type: Tour['event_type']
-  members: number
+  members: number | null // null: private
+  entry: 'old' | 'open' | 'private'
+  asked: boolean
   owner_first_name: string | null
   joined: boolean
 }
@@ -44,14 +46,24 @@ export default function TourJoin() {
   async function join() {
     setBusy(true)
     setError('')
-    const { data, error } = await supabase.rpc('join_tour', { p_code: code })
+    const { data, error } = await supabase.rpc('join_event', { p_code: code })
     setBusy(false)
     if (error) return setError(errorText(error))
+    const { id, state } = data as { id: string; state: 'joined' | 'asked' }
     // the link's secret (after the #) opens the old chat keys on this phone as soon as the tour opens
     const secret = secretFromHash(window.location.hash)
-    if (secret) sessionStorage.setItem(inviteStoreKey(String(data)), secret)
+    if (secret) (state === 'joined' ? sessionStorage : localStorage).setItem(inviteStoreKey(id), secret)
     didSomething()
-    navigate(`/events/${data}`, { replace: true })
+    if (state === 'asked') return setTour((x) => x && { ...x, asked: true })
+    navigate(`/events/${id}`, { replace: true })
+  }
+  async function takeBack() {
+    setBusy(true)
+    const { error } = await supabase.rpc('withdraw_join', { p_tour: tour?.id })
+    setBusy(false)
+    if (error) return setError(errorText(error))
+    localStorage.removeItem(inviteStoreKey(tour?.id ?? ''))
+    setTour((x) => x && { ...x, asked: false })
   }
 
   return (
@@ -84,19 +96,33 @@ export default function TourJoin() {
                 <CalendarDays size={16} strokeWidth={1.7} className="text-accent-strong" />
                 {datesLabel(tour)}
               </p>
-              <p className="flex items-center gap-2">
-                <UsersRound size={16} strokeWidth={1.7} className="text-accent-strong" />
-                {tour.members === 1 ? t('1 person so far') : t('{n} people so far', { n: tour.members })}
-              </p>
+              {tour.members !== null && (
+                <p className="flex items-center gap-2">
+                  <UsersRound size={16} strokeWidth={1.7} className="text-accent-strong" />
+                  {tour.members === 1 ? t('1 person so far') : t('{n} people so far', { n: tour.members })}
+                </p>
+              )}
+              {tour.entry === 'private' && !tour.joined && (
+                <p className="flex items-center gap-2">
+                  <Lock size={16} strokeWidth={1.7} className="text-accent-strong" />
+                  {t('Private: the admin says yes first, then you see the rest.')}
+                </p>
+              )}
             </div>
             <div className="mt-5">
               {tour.joined ? (
                 <Link to={`/events/${tour.id}`} className="btn-primary h-12 w-full">
                   {t('Open it')}
                 </Link>
+              ) : tour.asked ? (
+                <div role="status">
+                  <p className="text-base font-medium text-ink-950">{t('Waiting for approval')}</p>
+                  <p className="mt-1 text-sm leading-5 text-ink-700">{t('You get a notification with the answer. You can close this page.')}</p>
+                  <Button kind="secondary" onClick={takeBack} busy={busy} className="mt-3 w-full">{t('Take my request back')}</Button>
+                </div>
               ) : (
                 <Button onClick={join} busy={busy} className="w-full">
-                  {t('Join')}
+                  {tour.entry === 'private' ? t('Ask to join') : t('Join')}
                 </Button>
               )}
             </div>

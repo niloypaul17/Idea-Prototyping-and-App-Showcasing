@@ -35,6 +35,7 @@ import {
   Pin,
   Search,
   Share2,
+  SquarePen,
   ShieldCheck,
   Trash2,
   Users,
@@ -66,6 +67,8 @@ import { END_ASK, END_BUTTON, endAction, shareInvite, type EndAction } from '../
 import { Faces, TickBox } from '../components/Motion'
 import { ReorderList } from '../components/ReorderList'
 import { AddForm, RemoveButton, Row, WhoSelect, WhoTag, type Act, type PanelProps } from '../components/tour/parts'
+import { EventEntry, type Entry } from '../components/tour/EventEntry'
+import { ShareAfter, type ShareItem } from '../components/ShareAfter'
 import { FoodTab, GuestsTab, LinksTab, TasksTab } from '../components/tour/EventTabs'
 import type { Tour as TourT, TourCost, TourItem, TourMember } from '../types'
 import { TourStatus } from './Tours'
@@ -87,6 +90,14 @@ const TITLES: Record<Exclude<Panel, 'chat' | 'pinned' | 'search'>, string> = {
   tasks: 'Tasks',
   links: 'Links',
 }
+
+/** what a post or story about this event starts with; a private one never says where */
+const shareOf = (tour: TourT): ShareItem => ({
+  event: { kind: 'tour', ref: tour.id, title: tour.title },
+  title: tour.title,
+  words: tr('Come along: {title}', { title: tour.title }),
+  under: [tour.start_date ? datesLabel(tour) : '', (tour.entry === 'open' && tour.destination) || ''],
+})
 
 const taka = (n: number) => `৳${n.toLocaleString(moneyLocale(), { maximumFractionDigits: 2 })}`
 
@@ -329,6 +340,7 @@ export default function Tour() {
                   if (note) setToast(note)
                 }}
                 onCode={() => setCodeOpen(true)}
+                onEntry={isOwner && tour.status === 'planning' ? (v) => void act(() => supabase.rpc('set_event_entry', { p_tour: tour.id, p_entry: v.entry, p_circle: v.circle || null })) : undefined}
                 danger={<LeaveActions tour={tour} members={members.length} isOwner={isOwner} onLeft={() => navigate('/events', { replace: true })} act={act} />}
               />
             )}
@@ -358,6 +370,7 @@ export default function Tour() {
         </aside>
       )}
 
+      {tour.status === 'planning' && <ShareAfter item={shareOf(tour)} auto="new" />}
       {codeOpen && (
         <Sheet title={tr('Invite code')} subtitle={tr('Friends type this code in Events, or open the link.')} onClose={() => setCodeOpen(false)}>
           <p className="chat-code"><Decode text={tour.invite_code} /></p>
@@ -423,6 +436,7 @@ function SettingsPanel({
   finish,
   onShare,
   onCode,
+  onEntry,
   danger,
 }: {
   tour: TourT
@@ -433,6 +447,7 @@ function SettingsPanel({
   finish: ReactNode
   onShare: () => void
   onCode: () => void
+  onEntry?: (v: Entry) => void // only the admin, while it is planned
   danger: ReactNode
 }) {
   const osm =
@@ -507,7 +522,14 @@ function SettingsPanel({
             <Share2 size={20} className="text-accent-strong" aria-hidden />
             <span className="text-xs text-ink-500">{tr('Share the link')}</span>
           </button>
+          <ShareAfter item={shareOf(tour)} className="btn-glass col-span-2 h-12 gap-2 text-[15px]"><SquarePen size={18} aria-hidden /> {tr('Share it in a post or story')}</ShareAfter>
         </div>
+      )}
+      {onEntry && (
+        <section>
+          <h3 className="mb-2 text-sm font-medium text-ink-700">{tr('Who can join?')}</h3>
+          <EventEntry value={{ entry: tour.entry ?? 'old', circle: tour.circle_id ?? '' }} onChange={onEntry} />
+        </section>
       )}
 
       <MuteRow id={tour.id} />
