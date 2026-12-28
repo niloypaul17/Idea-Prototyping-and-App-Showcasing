@@ -311,7 +311,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
         <div className="st-time" aria-hidden>{live.map((x, n) => <span key={`${x.id}:${n === at}`}><i ref={n === at ? bar : undefined} style={{ transform: `scaleX(${n < at ? 1 : 0})` }} /></span>)}</div>
         <div className="flex items-center gap-2 pt-2">
           <PairFace key={s.id} author={{ name: s.author_name, photo: s.author_avatar }} tagged={s.social?.mentions} size={36} />
-          <p className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold leading-5"><PairNames author={s.author_name} tagged={s.social?.mentions} /></p>
+          <p className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold leading-5"><PairNames author={s.author_name} tagged={s.social?.mentions} /> <Age iso={s.created_at} /></p>
           {canHear && !asks && <button type="button" onClick={switchSound} aria-label={noSound ? t('Turn sound on') : t('Turn sound off')} className="grid size-11 place-items-center">{noSound ? <VolumeX size={20} aria-hidden /> : <Volume2 size={20} aria-hidden />}</button>}
           {mine && <button type="button" onClick={() => void del()} aria-label={t('Delete this story')} className="grid size-11 place-items-center"><Trash2 size={18} aria-hidden /></button>}
           <button type="button" onClick={onClose} aria-label={t('Close')} className="grid size-11 place-items-center"><X size={22} aria-hidden /></button>
@@ -335,6 +335,16 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
     </div>,
     document.body,
   )
+}
+
+/** How long ago, kept right while the story is open. */
+function Age({ iso }: { iso: string }) {
+  const [, tick] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => tick((n) => n + 1), 60_000)
+    return () => clearInterval(id)
+  }, [])
+  return <time dateTime={iso} className="whitespace-nowrap font-normal text-white/85">{timeAgo(iso)}</time>
 }
 
 /** Under my own story: how many saw it, which reactions came, and (tapped open) who gave which. */

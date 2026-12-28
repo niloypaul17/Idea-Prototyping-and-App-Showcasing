@@ -138,8 +138,10 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function Row({ to, icon: Icon, label, note, on = false }: { to: string; icon: LucideIcon; label: string; note?: string; on?: boolean }) {
+  // from topic to topic the new one takes the place of the open one
+  const inside = Boolean(useParams().topic) && to.startsWith('/settings/')
   return (
-    <NavLink to={to} aria-current={on ? 'page' : undefined} className={`flex min-h-13 items-center gap-3 px-3.5 py-2 ${on ? 'bg-accent-tint' : 'hover:bg-ink-100/40'}`}>
+    <NavLink to={to} replace={inside} aria-current={on ? 'page' : undefined} className={`flex min-h-13 items-center gap-3 px-3.5 py-2 ${on ? 'bg-accent-tint' : 'hover:bg-ink-100/40'}`}>
       <Icon size={20} strokeWidth={1.6} className={`shrink-0 ${on ? 'text-accent-strong' : 'text-ink-700'}`} aria-hidden />
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-medium leading-5 text-ink-950">{label}</span>

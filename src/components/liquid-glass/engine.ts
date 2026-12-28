@@ -1,3 +1,4 @@
+import { rubberBand } from '../../lib/rubber'
 // Liquid Glass engine — one shared WebGL2 context that draws every glass surface on the
 // page and copies each result into the surface's own 2D <canvas>, so a page full of
 // glass never hits the browser's WebGL context limit.
@@ -707,11 +708,7 @@ export const tempoOf = (own?: GlassTempo) => own ?? tempoNow
 export const TEMPO_CSS = `[data-glass-tempo=quick]{--glass-swap-time:.25s;--glass-swap-ease:cubic-bezier(0.23,1,0.32,1);--glass-letter-time:.25s;--glass-letter-ease:cubic-bezier(0.23,1,0.32,1)}
 [data-glass-tempo=default]{--glass-swap-time:.38s;--glass-swap-ease:cubic-bezier(.2,.8,.2,1);--glass-letter-time:.4s;--glass-letter-ease:ease-out}`
 
-/** A rubber band: a short pull follows almost one to one, a long one nears `limit` and never reaches it. */
-export function rubberBand(offset: number, limit: number, resistance = 0.55) {
-  if (!(limit > 0)) return 0
-  return Math.sign(offset) * limit * (1 - 1 / ((Math.abs(offset) * resistance) / limit + 1))
-}
+export { rubberBand }
 
 /**
  * The gooey popup: a surface (a list, a menu, a popover) that swells out of its anchor as one

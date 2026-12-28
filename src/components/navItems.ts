@@ -110,12 +110,13 @@ export function tabFor(path: string): string | null {
   return null
 }
 
-/** Where "back" leads when a page was opened from a link, so there is nothing to go back to. */
+/** The page one level up: where the back button leads (lib/trail.ts). */
 export function parentOf(path: string): string {
   if (path.startsWith('/admin/')) return '/admin'
   if (path.startsWith('/circle-admin/')) return '/settings'
   if (path.startsWith('/messages/')) return '/messages'
   if (path.startsWith('/settings/')) return '/settings'
+  if (/^\/games\/g\/[^/]+\/edit$/.test(path)) return path.slice(0, -5)
   if (/^\/games\/(?!new|mine|daily|g\/)/.test(path)) return '/games/daily'
   const tab = tabFor(path)
   return tab && tab !== path ? tab : '/'

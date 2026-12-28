@@ -1,0 +1,98 @@
+// The page gives a little when it is pulled past its top or bottom, and springs back. The bars are outside the moving
+// part, so they stand still. The browser's own bounce is off (index.css), because it takes the bars along.
+// The transform is only there during the pull: an element with a transform carries every position: fixed child with it.
+import { useEffect, type RefObject } from 'react'
+import { rubberBand } from './rubber.ts'
+
+const LIMIT = 120 // px the page can give at most
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** px the page springs when a scroll of `speed` px per ms reaches an end. */
+export const kickOf = (speed: number) => (Math.abs(speed) < 0.6 ? 0 : Math.sign(speed) * Math.min(22, Math.abs(speed) * 5))
+
+/** A touch that must not pull the page: maps, dialogs, fields, things that scroll or are held by themselves. */
+export const pullBlocked = (e: TouchEvent) =>
+  e.touches.length > 1 ||
+  document.body.style.overflow === 'hidden' ||
+  Boolean((e.target as Element).closest?.('[role="dialog"], [role="menu"], [role="slider"], input, textarea, video, canvas, .fixed, .leaflet-container, .maplibregl-map, .own-touch'))
+
+export function useElastic(ref: RefObject<HTMLElement | null>, on: boolean) {
+  useEffect(() => {
+    if (!on) return
+    let from: { x: number; y: number } | null = null // where the pull began; moves along while the page still scrolls
+    let started = false // the finger's direction is known
+    let offset = 0
+    let lastY = scrollY, lastT = 0, speed = 0, used = 0 // used: when a finger or wheel last moved the page
+    const el = () => ref.current
+    const atTop = () => scrollY <= 0
+    const atEnd = () => scrollY + innerHeight >= document.documentElement.scrollHeight - 1
+
+    const draw = (y: number) => {
+      offset = y
+      const x = el()
+      if (x) x.style.transform = y ? `translateY(${y}px)` : ''
+    }
+    const spring = (y: number) => {
+      draw(0)
+      if (!y) return
+      const frames = calm() ? [y, 0] : [y, -y * 0.08, 0]
+      el()?.animate(frames.map((v) => ({ transform: `translateY(${v}px)` })), { duration: calm() ? 120 : 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+    }
+    const start = (e: TouchEvent) => {
+      if (offset) spring(offset)
+      from = pullBlocked(e) ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }
+      started = false
+    }
+    const move = (e: TouchEvent) => {
+      used = performance.now()
+      if (!from || e.touches.length > 1) return
+      const { clientX, clientY } = e.touches[0]
+      const dy = clientY - from.y
+      if (!started) {
+        if (Math.abs(clientX - from.x) > Math.abs(dy)) return void (from = null) // a sideways row
+        if (Math.abs(dy) < 6) return
+        started = true
+      }
+      const pulls = offset ? Math.sign(offset) === Math.sign(dy) : (dy > 0 && atTop()) || (dy < 0 && atEnd())
+      if (!pulls) {
+        if (offset) draw(0)
+        from = { x: clientX, y: clientY } // still scrolling: count from the place where the end is reached
+        return
+      }
+      if (e.cancelable) e.preventDefault()
+      draw(rubberBand(dy, calm() ? 24 : LIMIT))
+    }
+    const end = () => {
+      if (offset) spring(offset)
+      from = null
+    }
+    const wheel = () => void (used = performance.now())
+    const scrolled = () => {
+      const now = performance.now()
+      if (now > lastT) speed = (scrollY - lastY) / Math.max(8, now - lastT)
+      const reached = lastY !== scrollY && ((speed < 0 && atTop()) || (speed > 0 && atEnd()))
+      lastY = scrollY
+      lastT = now
+      // only a scroll by hand: not a new page, not "go to top"
+      if (reached && !offset && now - used < 1200 && !calm()) {
+        const k = -kickOf(speed)
+        if (k) el()?.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${k}px)`, offset: 0.3 }, { transform: 'translateY(0)' }], { duration: 360, easing: 'ease-out' })
+      }
+    }
+    window.addEventListener('touchstart', start, { passive: true })
+    window.addEventListener('touchmove', move, { passive: false })
+    window.addEventListener('touchend', end)
+    window.addEventListener('touchcancel', end)
+    window.addEventListener('wheel', wheel, { passive: true })
+    window.addEventListener('scroll', scrolled, { passive: true })
+    return () => {
+      draw(0)
+      window.removeEventListener('touchstart', start)
+      window.removeEventListener('touchmove', move)
+      window.removeEventListener('touchend', end)
+      window.removeEventListener('touchcancel', end)
+      window.removeEventListener('wheel', wheel)
+      window.removeEventListener('scroll', scrolled)
+    }
+  }, [ref, on])
+}

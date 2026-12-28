@@ -457,7 +457,7 @@ function PosterPanel({
     setError('')
     try {
       await (how === 'done' ? closeListing(listing) : deleteListing(listing))
-      navigate(listing.kind === 'to_let' ? '/to-let' : '/opportunities')
+      navigate(listing.kind === 'to_let' ? '/to-let' : '/opportunities', { replace: true })
     } catch (err) {
       setError(errorText(err))
       setBusy('')

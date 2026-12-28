@@ -43,6 +43,7 @@ import {
   X,
 } from 'lucide-react'
 import { clearWallpaper, setWallpaper, useWallpaper } from '../lib/chatWallpaper'
+import { useGoUp } from '../lib/trail'
 import { TourChat, useTourLock } from '../components/tour/TourChat'
 import { CallScreen } from '../components/tour/CallScreen'
 import { TourFiles } from '../components/tour/TourFiles'
@@ -94,6 +95,7 @@ export default function Tour() {
   const { session } = useSession()
   const me = session?.user.id ?? ''
   const navigate = useNavigate()
+  const up = useGoUp()
   const [tour, setTour] = useState<TourT | null | undefined>(undefined)
   const [members, setMembers] = useState<TourMember[]>([])
   const [items, setItems] = useState<TourItem[]>([])
@@ -191,7 +193,7 @@ export default function Tour() {
       <div className="chat-screen">
         <div className="chat-main">
           <header className="chat-head">
-            <button type="button" className="chat-head-btn" aria-label={tr('Back to events')} onClick={() => navigate('/events')}><ArrowLeft size={22} strokeWidth={2} /></button>
+            <button type="button" className="chat-head-btn" aria-label={tr('Back to events')} onClick={up}><ArrowLeft size={22} strokeWidth={2} /></button>
             <span className="skeleton size-9 rounded-full" />
             <span className="skeleton ml-2 h-4 w-32 rounded-md" />
           </header>
@@ -203,7 +205,7 @@ export default function Tour() {
     return (
       <div className="mx-auto max-w-[620px] p-4">
         <EmptyState title={tr('Event not found')}>{tr('You may have left it, or it was deleted.')}</EmptyState>
-        <Button kind="quiet" className="mt-4" onClick={() => navigate('/events')}>
+        <Button kind="quiet" className="mt-4" onClick={up}>
           {tr('Back to events')}
         </Button>
       </div>
@@ -235,7 +237,7 @@ export default function Tour() {
     <div className="chat-screen">
       <div className="chat-main">
         <header className="chat-head">
-          <button type="button" className="chat-head-btn" aria-label={tr('Back to events')} onClick={() => navigate('/events')}>
+          <button type="button" className="chat-head-btn" aria-label={tr('Back to events')} onClick={up}>
             <ArrowLeft size={22} strokeWidth={2} />
           </button>
           <button type="button" className="chat-head-title" onClick={() => open('settings')} aria-label={tr('Chat settings')}>

@@ -2,11 +2,12 @@
 import { avatarUrl } from '../lib/avatars'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { ArrowLeft, LoaderCircle, TriangleAlert, type LucideIcon } from 'lucide-react'
-import { useLocation, useNavigate } from 'react-router'
-import { parentOf, placeOf } from './navItems'
+import { useLocation } from 'react-router'
+import { placeOf } from './navItems'
 import { PetalBadge } from './PetalBadge'
 import { initials } from '../lib/format'
 import { num, t } from '../lib/i18n'
+import { useGoUp } from '../lib/trail'
 
 type ButtonKind = 'primary' | 'secondary' | 'quiet' | 'danger'
 
@@ -205,16 +206,15 @@ export function Field({
 export const inputClass =
   'hairline h-12 w-full rounded-[12px] bg-surface/80 px-3 text-base text-ink-900 shadow-[inset_0_1px_2px_rgb(27_26_23/0.06)] transition-colors placeholder:text-ink-500 focus:border-accent-strong focus:bg-surface focus:outline-none'
 
-/** The one back button: to the page before, or to the page's section when it was opened from a link. */
+/** The one back button: one level up, not to the page before (lib/trail.ts). */
 export function BackButton({ className = 'text-ink-700 hover:bg-ink-100' }: { className?: string }) {
-  const navigate = useNavigate()
-  const path = useLocation().pathname
+  const up = useGoUp()
   return (
     <button
       type="button"
       aria-label={t('Back')}
       title={t('Back')}
-      onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(parentOf(path)))}
+      onClick={up}
       className={`grid size-11 shrink-0 place-items-center rounded-[12px] ${className}`}
     >
       <ArrowLeft size={20} strokeWidth={1.75} aria-hidden />

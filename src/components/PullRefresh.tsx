@@ -1,8 +1,10 @@
 // Pull the page down to load it again (Home's feed). Two hands come from the sides and meet as you pull: that far is
 // enough, let go. Works the same in every phone browser and in the installed app: the browser's own pull-to-reload is
-// switched off while this is on screen (index.css .own-pull). Computers have a Refresh button instead (Feed.tsx).
+// switched off (index.css overscroll-behavior). Computers have a Refresh button instead (Feed.tsx).
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { HAND_DARK, HAND_GREEN } from './Logo'
+import { pullBlocked } from '../lib/elastic'
 import { t } from '../lib/i18n'
 
 const ENOUGH = 70 // px on screen
@@ -33,8 +35,7 @@ export function PullRefresh({ onRefresh }: { onRefresh: () => Promise<unknown> }
       setPull(0)
     }
     const start = (e: TouchEvent) => {
-      const el = e.target as Element
-      const blocked = working || scrollY > 0 || e.touches.length > 1 || document.body.style.overflow === 'hidden' || el.closest('[role="dialog"], [role="menu"], input, textarea, video, .leaflet-container')
+      const blocked = working || scrollY > 0 || pullBlocked(e)
       from = blocked ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }
       far = 0
     }
@@ -59,14 +60,12 @@ export function PullRefresh({ onRefresh }: { onRefresh: () => Promise<unknown> }
       window.scrollTo({ top: 0, behavior: 'smooth' })
       void go()
     }
-    document.documentElement.classList.add('own-pull')
     window.addEventListener('touchstart', start, { passive: true })
     window.addEventListener('touchmove', move, { passive: false })
     window.addEventListener('touchend', end)
     window.addEventListener('touchcancel', end)
     window.addEventListener(EVENT, home)
     return () => {
-      document.documentElement.classList.remove('own-pull')
       window.removeEventListener('touchstart', start)
       window.removeEventListener('touchmove', move)
       window.removeEventListener('touchend', end)
@@ -77,7 +76,8 @@ export function PullRefresh({ onRefresh }: { onRefresh: () => Promise<unknown> }
 
   const shown = busy ? ENOUGH : pull
   const apart = (1 - Math.min(1, shown / ENOUGH)) * 14
-  return (
+  // on the body: the page itself moves with the same pull (lib/elastic.ts) and would take a fixed child along
+  return createPortal(
     <div className="pull" role="status" data-busy={busy} data-held={pull > 0 && !busy} style={{ transform: `translate(-50%, ${shown - 64}px)`, opacity: shown ? 1 : 0 }}>
       <svg width="34" height="34" viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <g className="pull-hands">
@@ -86,6 +86,7 @@ export function PullRefresh({ onRefresh }: { onRefresh: () => Promise<unknown> }
         </g>
       </svg>
       <span className="sr-only">{busy ? t('Loading the newest posts') : ''}</span>
-    </div>
+    </div>,
+    document.body,
   )
 }

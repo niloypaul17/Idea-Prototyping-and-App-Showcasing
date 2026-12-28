@@ -13,6 +13,7 @@ import { AiGlyph } from '../components/NowGlyphs'
 import { KIND_STYLE, KINDS_IN_ORDER, KindBadge } from '../components/stay/pins'
 import { Button } from '../components/ui'
 import { areaName, currentPosition, searchPlace } from '../lib/geo'
+import { useGoUp } from '../lib/trail'
 import { usePlaces } from '../lib/places'
 import { bookingLinks, reviewLinks, fetchHotels, rankHotels, tierOf, type Bounds, type Hotel, type Stay as StayDates } from '../lib/hotels'
 import type { Prices } from '../lib/hotelPrices'
@@ -39,7 +40,7 @@ const LOADING_LINES = ['Looking for hotels around', 'Checking guest houses and c
 
 export default function Stay() {
   const [params] = useSearchParams()
-  const navigate = useNavigate()
+  const up = useGoUp()
   const dark = useDark()
   const lat = Number(params.get('lat'))
   const lng = Number(params.get('lng'))
@@ -102,7 +103,7 @@ export default function Stay() {
   // phone: the whole screen. Wide window: a rounded panel beside the side bar, which stays visible
   return (
     <div className="fixed inset-0 z-[1100] flex h-svh flex-col overflow-hidden bg-paper md:bottom-3 md:left-[236px] md:right-3 md:top-3 md:h-auto md:rounded-[20px] lg:left-[256px]">
-      {step === 'ask' && <Ask fromTour={fromTour} onGo={search} onPin={() => { setPlace({ name: 'your pin', lat: 23.8103, lng: 90.4125 }); setHotels([]); setDropping(true); setStep('map') }} onBack={() => navigate(-1)} />}
+      {step === 'ask' && <Ask fromTour={fromTour} onGo={search} onPin={() => { setPlace({ name: 'your pin', lat: 23.8103, lng: 90.4125 }); setHotels([]); setDropping(true); setStep('map') }} onBack={up} />}
       {step === 'loading' && <Loading name={pending || place?.name || ''} />}
       {step === 'map' && place && (
         <div className="relative min-h-0 flex-1">

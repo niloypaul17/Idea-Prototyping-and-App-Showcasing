@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { BadgeCheck, CircleCheck, ImagePlus, Send, Share2, Star } from 'lucide-react'
 import imageCompression from 'browser-image-compression'
 import { PUBLIC_PROFILE, supabase, errorText } from '../lib/supabase'
+import { useGoUp } from '../lib/trail'
 import { ReportButton } from '../components/ReportSheet'
 import { useSession } from '../hooks/useSession'
 import { CATEGORIES } from '../lib/categories'
@@ -23,7 +24,7 @@ export default function PostDetail() {
   const { id = '' } = useParams()
   const [params] = useSearchParams()
   const { session, refresh } = useSession()
-  const navigate = useNavigate()
+  const up = useGoUp()
   const me = session?.user.id
   const [post, setPost] = useState<Post | null>(null)
   const [people, setPeople] = useState<Record<string, PublicProfile>>({})
@@ -131,7 +132,7 @@ export default function PostDetail() {
             targetUser={post.author_id}
             targetName={author?.full_name}
             look="bar"
-            onBlocked={() => navigate(-1)}
+            onBlocked={up}
           />
         </span>
       </header>

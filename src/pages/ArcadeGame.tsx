@@ -91,7 +91,7 @@ export default function ArcadeGame() {
   async function remove() {
     if (!window.confirm(tr('Delete this game?'))) return
     await supabase.rpc('delete_game', { p_id: id })
-    navigate('/games')
+    navigate('/games', { replace: true })
   }
 
   return (

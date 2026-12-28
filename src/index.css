@@ -73,6 +73,14 @@ html:lang(bn) {
 }
 
 @layer base {
+  /* every press is felt at once; a control with its own press look keeps that */
+  :where(button, a, summary, [role='button']):active:not(:disabled) {
+    translate: 0 1px;
+    filter: brightness(0.95);
+  }
+  :where(html[data-theme='dark'] :is(button, a, summary, [role='button'])):active:not(:disabled) {
+    filter: brightness(1.12);
+  }
   html {
     -webkit-tap-highlight-color: transparent;
     /* stop phones from enlarging text in landscape, and Samsung Internet from forcing dark colours */
@@ -983,16 +991,10 @@ html[data-theme='dark'] .nav-blob > span {
 }
 
 /* Pull to refresh (PullRefresh.tsx) */
-html.own-pull,
-html.own-pull body {
+/* the browser's own bounce would take the bars along: lib/elastic.ts moves only the page */
+html,
+body {
   overscroll-behavior-y: none;
-}
-/* phones: the page does not bounce at its ends, so the bars on top and at the bottom stand still */
-@media (max-width: 767px) {
-  html,
-  body {
-    overscroll-behavior-y: none;
-  }
 }
 .pull {
   position: fixed;

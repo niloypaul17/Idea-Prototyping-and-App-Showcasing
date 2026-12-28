@@ -2,7 +2,7 @@
 // smaller frame: who it is, calls, and a panel with mute, search, files and theme. Everything in it is
 // end-to-end encrypted; the database lets only these two in and stops writing when the handshake is removed.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, Check, ChevronRight, FolderOpen, Info, Palette, Phone, Pin, Search, ShieldCheck, User, Video, X } from 'lucide-react'
 import { CallScreen } from '../components/tour/CallScreen'
 import { LookPanel } from '../components/tour/LookPanel'
@@ -13,6 +13,7 @@ import { useSafetyCodes } from '../components/tour/useSafetyCodes'
 import { Avatar, Button, EmptyState, Spinner } from '../components/ui'
 import { useSession } from '../hooks/useSession'
 import type { CallKind } from '../lib/call'
+import { useGoUp } from '../lib/trail'
 import { myChats, useChatsChanged } from '../lib/chats'
 import { supabase } from '../lib/supabase'
 import { t } from '../lib/i18n'
@@ -23,7 +24,7 @@ const TITLES: Record<string, string> = { settings: 'About this chat', files: 'Fi
 export default function Chat() {
   const { id = '' } = useParams()
   const me = useSession().session?.user.id ?? ''
-  const navigate = useNavigate()
+  const up = useGoUp()
   const [params, setParams] = useSearchParams()
   const tab = params.get('tab')
   const [chat, setChat] = useState<Tour | null | undefined>(undefined)
@@ -78,7 +79,7 @@ export default function Chat() {
       <div className="chat-screen">
         <div className="chat-main">
           <header className="chat-head">
-            <button type="button" className="chat-head-btn" aria-label={t('Back to messages')} onClick={() => navigate('/messages')}><ArrowLeft size={22} strokeWidth={2} /></button>
+            <button type="button" className="chat-head-btn" aria-label={t('Back to messages')} onClick={up}><ArrowLeft size={22} strokeWidth={2} /></button>
             <span className="skeleton size-9 rounded-full" />
             <span className="skeleton ml-2 h-4 w-32 rounded-md" />
           </header>
@@ -90,7 +91,7 @@ export default function Chat() {
     return (
       <div className="mx-auto max-w-[620px] p-4">
         <EmptyState title={t('Chat not found')}>{t('Only the two people in a private chat can open it.')}</EmptyState>
-        <Button kind="quiet" className="mt-4" onClick={() => navigate('/messages')}>{t('Back to messages')}</Button>
+        <Button kind="quiet" className="mt-4" onClick={up}>{t('Back to messages')}</Button>
       </div>
     )
   if (chat.event_type !== 'direct') return <Navigate to={`/events/${id}`} replace />
@@ -107,7 +108,7 @@ export default function Chat() {
     <div className="chat-screen">
       <div className="chat-main">
         <header className="chat-head">
-          <button type="button" className="chat-head-btn" aria-label={t('Back to messages')} onClick={() => navigate('/messages')}>
+          <button type="button" className="chat-head-btn" aria-label={t('Back to messages')} onClick={up}>
             <ArrowLeft size={22} strokeWidth={2} />
           </button>
           <button type="button" className="chat-head-title" onClick={() => open('settings')} aria-label={t('About this chat')}>

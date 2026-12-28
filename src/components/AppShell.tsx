@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { Menu } from 'lucide-react'
 import { LogoAssemble } from './LogoAssemble'
@@ -25,6 +25,7 @@ import { refreshHome } from './PullRefresh'
 import { useMedia } from '../hooks/useMedia'
 import { useViewportHeight } from '../hooks/useViewportHeight'
 import { useUnreadChats } from '../lib/chats'
+import { useElastic } from '../lib/elastic'
 import { t } from '../lib/i18n'
 
 // Layout for signed-in screens.
@@ -39,6 +40,9 @@ export function AppShell() {
   useViewportHeight()
   // an open tour chat fills the phone screen like Messenger: no top or bottom bar
   const inChat = /^\/(events|messages)\/[0-9a-f-]{36}$/.test(useLocation().pathname)
+  // pulled past its ends the page gives a little; the bars are outside of it and stand still
+  const page = useRef<HTMLDivElement>(null)
+  useElastic(page, !inChat)
   // the phone's slide-in side bar (opened by the three bars up top)
   const [menu, setMenu] = useState(false)
   useEffect(() => {
@@ -64,9 +68,11 @@ export function AppShell() {
           {wide && !inChat && <DeskBar />}
           <SectionTabs />
           {/* a page that is still being downloaded: the bars stay */}
-          <Suspense fallback={<PageLoading />}>
-            <Outlet />
-          </Suspense>
+          <div ref={page}>
+            <Suspense fallback={<PageLoading />}>
+              <Outlet />
+            </Suspense>
+          </div>
         </main>
         {!inChat && <BottomNav />}
         {menu && <SideDrawer onClose={() => setMenu(false)} />}

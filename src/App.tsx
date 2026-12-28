@@ -4,6 +4,7 @@ import { useSession } from './hooks/useSession'
 import { isSupabaseConfigured } from './lib/supabase'
 import { rememberPath } from './lib/afterLogin'
 import { useLang } from './lib/i18n'
+import { useTrail } from './lib/trail'
 import { AppShell } from './components/AppShell'
 import { LeaveOverlay } from './components/LeaveOverlay'
 import { Suspended } from './components/Suspended'
@@ -89,6 +90,7 @@ function Protected({
 
 export default function App() {
   const { session, loading } = useSession()
+  useTrail()
   useLang() // a new language draws every screen again
 
   if (!isSupabaseConfigured) {

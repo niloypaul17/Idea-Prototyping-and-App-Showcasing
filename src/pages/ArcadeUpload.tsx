@@ -106,7 +106,7 @@ export default function ArcadeUpload() {
       if (part === 'look' && old) {
         const { error: err } = await saveLook(old.id)
         if (err) throw err
-        return void navigate(`/games/g/${old.id}`)
+        return void navigate(`/games/g/${old.id}`, { replace: true })
       }
       const folder = (old?.web_file ?? old?.dl_file ?? old?.cover_path ?? '').split('/')[1] || crypto.randomUUID()
       const put = async (bucket: 'game-media' | 'game-files', name: string, file: File, type: string) => {
@@ -144,7 +144,7 @@ export default function ArcadeUpload() {
       if (tag.error) throw tag.error
       // scan the download in the background (VirusTotal, when the owner has added its free key)
       if (file && dl[0]) void supabase.functions.invoke('game-scan', { body: { game_id: gameId } })
-      navigate(`/games/g/${gameId}${old ? '?new=1' : ''}`)
+      navigate(`/games/g/${gameId}${old ? '?new=1' : ''}`, { replace: true })
     } catch (err) {
       setError(errorText(err))
     } finally {
