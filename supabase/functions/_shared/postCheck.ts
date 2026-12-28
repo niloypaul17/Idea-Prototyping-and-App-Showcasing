@@ -5,6 +5,7 @@ import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { firstAnswer } from './firstAnswer.ts'
 import { looksLike } from './fileType.ts'
 import { groqJson } from './llm.ts'
+import { penPng } from './penPng.ts'
 
 const MAX_INLINE = 14 * 1024 * 1024 // bytes of media sent in one request (Gemini's inline limit is 20 MB after base64)
 
@@ -17,6 +18,8 @@ Look at every attached photo and video as well. Answer only with the JSON.`
 // added for posts in a game community
 const GAMING = `
 This post is in a gaming community. Video game screenshots and clips are ALLOWED, including fighting and shooting inside a game, and so is friendly competitive banter. Still NOT ALLOWED: abuse aimed at a person, selling or trading accounts, free top-up or prize offers, and betting.`
+
+const DRAWN = `\nThe last picture, black lines on white, shows only what the author drew by hand on top of the photo. Plain lines, waves, arrows, circles, hearts, doodles and drawings nobody can make out are ALLOWED: never reject a post because its drawing says nothing. Reject for the drawing only when it clearly shows words, signs or figures that are not allowed.`
 
 const SCHEMA = {
   type: 'OBJECT',
@@ -141,11 +144,11 @@ export async function check(text: string, files: Media[], system = SYSTEM, tried
 
 type Subject = {
   author: string; status: string; body: string; media: Item[]; game: boolean; names: string[]; queued: boolean; sizes: Record<string, number>
-  extras?: { location?: string; places?: string[]; event?: { title?: string; place?: string }; overlays?: { v?: string }[] }
+  extras?: { location?: string; places?: string[]; event?: { title?: string; place?: string }; overlays?: { v?: string; o?: string[]; p?: { d: string; w: number }[] }[] }
 }
-// every word people will see: place, event, words on a story, tagged names. Hashtags are inside the words already.
+// every word people will see: place, event, words on a story (also a poll with its answers, a question, a countdown), tagged names. Hashtags are inside the words already.
 const wordsOf = ({ body, extras: x, names }: Subject) =>
-  [body, x?.location, ...(x?.places ?? []), x?.event?.title, x?.event?.place, ...(x?.overlays ?? []).map((o) => o.v), ...names].filter(Boolean).join('\n')
+  [body, x?.location, ...(x?.places ?? []), x?.event?.title, x?.event?.place, ...(x?.overlays ?? []).flatMap((o) => [o.v, ...(o.o ?? [])]), ...names].filter(Boolean).join('\n')
 const rulesOf = (s: Subject) => (s.game ? SYSTEM + GAMING : SYSTEM)
 const ext = (path: string) => path.split('.').pop()!
 class WrongFile extends Error {}
@@ -178,8 +181,11 @@ export async function firstLook(admin: SupabaseClient, id: string, tried: string
       if (!looksLike(ext(p), bytes)) throw new WrongFile()
       return { mime: MIME[ext(p)], data: b64(bytes) }
     }))
+    // a drawing on a story is shown to the AI as a picture of its own: words can be drawn too
+    const drawn = (s.extras?.overlays ?? []).flatMap((o) => o.p ?? [])
+    if (drawn.length) files.push({ mime: 'image/png', data: b64(await penPng(drawn)) })
     const words = wordsOf(s)
-    v = words || files.length ? await check(words, files, rulesOf(s), tried) : { ok: true, category: 'fine' }
+    v = words || files.length ? await check(words, files, rulesOf(s) + (drawn.length ? DRAWN : ''), tried) : { ok: true, category: 'fine' }
   } catch (e) {
     if (!(e instanceof WrongFile)) throw e
     v = { ok: false, category: 'other' }

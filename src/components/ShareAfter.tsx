@@ -16,7 +16,7 @@ import { Button } from './ui'
 const StoryEditor = lazy(() => import('./feed/StoryEditor').then((m) => ({ default: m.StoryEditor })))
 
 export type ShareItem = {
-  event?: PostEvent & { kind: 'tour' | 'game' | 'help' | 'job' | 'to_let' }
+  event?: PostEvent & { kind: 'tour' | 'game' | 'help' | 'job' | 'to_let' | 'tuition' }
   title: string
   words: string // what the post box starts with
   under?: string[] // small lines on the story's picture

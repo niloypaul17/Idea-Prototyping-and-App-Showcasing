@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { filterListings, type Listing } from '../src/lib/opportunities.ts'
+import { factsOf, filterListings, type Listing } from '../src/lib/opportunities.ts'
 
 const base: Listing = {
   id: '',
@@ -53,4 +53,17 @@ test('rent limit and who a room is for ("anyone" rooms always match)', () => {
 test('search looks in title, organisation and area, ignoring case', () => {
   assert.deepEqual(ids(filterListings(list, { kind: 'job', query: 'banani' })), ['j1'])
   assert.deepEqual(ids(filterListings(list, { kind: 'job', query: '  TUTOR ' })), ['j2'])
+})
+
+test('tuition: side, class, pay, place and subject', () => {
+  const T = (o: Partial<Listing>) => L({ kind: 'tuition', side: 'wanted', level: 'ssc', subjects: ['Physics'], medium: 'bangla', days: 3, rent: 6000, work_mode: 'onsite', for_whom: 'anyone', ...o })
+  const ads = [T({ id: 'a' }), T({ id: 'b', side: 'teach', level: 'hsc', rent: 3000, work_mode: 'hybrid', subjects: ['Maths'] }), T({ id: 'c', work_mode: 'remote', rent: 9000 }), L({ id: 'job' })]
+  const ids = (f: object) => filterListings(ads, { kind: 'tuition', ...f }).map((l) => l.id).join('')
+  assert.equal(ids({}), 'abc')
+  assert.equal(ids({ side: 'teach' }), 'b')
+  assert.equal(ids({ level: 'ssc' }), 'ac')
+  assert.equal(ids({ minPay: 6000 }), 'ac')
+  assert.equal(ids({ workMode: 'remote' }), 'bc') // "at home or online" is also online
+  assert.equal(ids({ query: 'maths' }), 'b')
+  assert.deepEqual(factsOf(ads[1]), ['I can teach', 'Class 11 to 12 (HSC)', 'Maths', 'Bangla medium', '3 days a week', 'At home or online'])
 })

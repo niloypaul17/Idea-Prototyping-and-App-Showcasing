@@ -67,6 +67,7 @@ export const NOTE_TITLES: Record<string, string> = {
   'Haatmilao AI checked it.': 'হাতমিলাও এআই এটি যাচাই করেছে।',
   'Storage is getting full': 'ফাইলের জায়গা ফুরিয়ে আসছে',
   'You are in': 'আপনি যোগ দিয়েছেন',
+  'New answer to your story': 'আপনার স্টোরিতে নতুন উত্তর',
   'Join request': 'যোগ দেওয়ার অনুরোধ',
   'New message': 'নতুন মেসেজ',
   'Sent a photo': 'একটি ছবি পাঠিয়েছেন',

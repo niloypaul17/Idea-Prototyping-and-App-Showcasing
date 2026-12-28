@@ -46,7 +46,7 @@ export default function SearchGlass({ arrive = false, onClose }: { arrive?: bool
 
   const layers = useMemo<GlassSearchLayer[]>(() => {
     const tabs = Object.values(SECTION_TABS).flat()
-    const pages = [{ to: '/', label: 'Home' }, ...PARTS, ...OWN_PAGES, ...tabs]
+    const pages = [{ to: '/', label: 'Home' }, ...PARTS, { to: '/opportunities?kind=tuition', label: 'Tuition' }, ...OWN_PAGES, ...tabs]
     return [
       {
         value: 'people',

@@ -192,7 +192,7 @@ assert.notEqual(before, await s.locator('canvas').evaluate((c) => c.toDataURL().
 await s.getByRole('button', { name: 'Change places with the next photo' }).click()
 await page.waitForTimeout(200); await shot('sheet'); await reach('story layout', '[role=dialog]')
 for (const place of ['Sajek', 'Bandarban']) {
-  await s.getByRole('button', { name: 'Music, tag' }).click()
+  await s.getByRole('button', { name: 'More', exact: true }).click()
   await s.getByRole('button', { name: 'Place', exact: true }).click()
   if (place === 'Sajek') await shot('attach')
   await s.getByRole('textbox', { name: /place|where/i }).first().fill(place); await s.getByRole('button', { name: `Use "${place}"` }).click()

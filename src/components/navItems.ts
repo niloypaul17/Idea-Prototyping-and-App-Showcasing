@@ -6,6 +6,7 @@ import {
   Users,
   Bot,
   Building2,
+  BookOpenText,
   BriefcaseBusiness,
   BedDouble,
   Ticket,
@@ -58,6 +59,7 @@ export const ACTIONS: NavRow[] = [
   { to: '/events/new', label: 'New event', icon: CalendarHeart, sec: 'sec-events' },
   { to: '/games/new', label: 'Add a game', icon: Gamepad2, sec: 'sec-games' },
   { to: '/opportunities/new', label: 'Post a job', icon: BriefcaseBusiness, sec: 'sec-jobs' },
+  { to: '/opportunities/new?kind=tuition', label: 'Post tuition', icon: BookOpenText, sec: 'sec-jobs' },
   { to: '/opportunities/new?kind=to_let', label: 'Post a to-let', icon: Building2, sec: 'sec-tolet' },
   { to: '/scan', label: 'Scan a code', icon: ScanLine, sec: 'sec-ai' },
 ]

@@ -16,18 +16,18 @@ import { Sparkles } from 'lucide-react'
 import { aiTask } from '../lib/aiTask'
 import { EnquiryChat } from '../components/EnquiryChat'
 import { ShareAfter } from '../components/ShareAfter'
+import { TuitionSafety } from '../components/TuitionFields'
 import { addPhotos, closeListing, deleteListing, photoFile, photoUrl, removePhoto } from '../lib/listingPhotos'
 import { supabase, errorText } from '../lib/supabase'
 import { ReportButton } from '../components/ReportSheet'
 import { useSession } from '../hooks/useSession'
 import { timeAgo } from '../lib/format'
 import {
-  FIELDS,
-  FOR_WHOM,
   MAX_CV_BYTES,
   MAX_PHOTOS,
   STATUS_LABEL,
-  WORK_MODES,
+  byChat,
+  factsOf,
   priceLine,
   type Application,
   type Listing,
@@ -114,11 +114,7 @@ export default function Opportunity() {
     )
 
   const isPoster = l.poster_id === me
-  const facts = [
-    l.kind === 'to_let' && l.for_whom ? t(`For ${FOR_WHOM[l.for_whom].toLowerCase()}`) : null,
-    l.work_mode ? t(WORK_MODES[l.work_mode]) : null,
-    l.field ? t(FIELDS[l.field]) : null,
-  ].filter(Boolean)
+  const facts = factsOf(l)
 
   return (
     <div className="page px-4 pt-4 pb-8 md:px-6">
@@ -129,10 +125,10 @@ export default function Opportunity() {
             auto="new"
             className="btn-glass ml-auto h-11 gap-2 px-3 text-sm"
             item={{
-              event: { kind: l.kind === 'to_let' ? 'to_let' : 'job', ref: l.id, title: l.title },
+              event: { kind: l.kind === 'internship' ? 'job' : l.kind, ref: l.id, title: l.title },
               title: l.title,
-              words: l.kind === 'to_let' ? t('Room to let: {title}', { title: l.title }) : t('Job: {title}', { title: l.title }),
-              under: [t(priceLine(l)), l.area],
+              words: l.kind === 'to_let' ? t('Room to let: {title}', { title: l.title }) : l.kind === 'tuition' ? t('Tuition: {title}', { title: l.title }) : t('Job: {title}', { title: l.title }),
+              under: [t(priceLine(l)), l.area, l.kind === 'tuition' ? facts.slice(0, 4).join(' · ') : ''],
               picture: l.photos?.length ? () => photoFile(l.photos![0]) : undefined,
             }}
           >
@@ -215,7 +211,8 @@ function ApplyForm({
   me: string
   onDone: () => void
 }) {
-  const needsCv = l.kind !== 'to_let' && !l.is_demo
+  const chats = byChat(l.kind)
+  const needsCv = !chats && !l.is_demo
   const profileCv = useSession().privateProfile?.cv_path ?? null
   const [useProfileCv, setUseProfileCv] = useState(Boolean(profileCv))
   const [note, setNote] = useState('')
@@ -282,10 +279,11 @@ function ApplyForm({
   return (
     <Card className="p-5">
       <h2 className="text-[17px] font-semibold text-ink-950">
-        {l.kind === 'to_let' ? t('Ask about this room') : t('Apply')}{' '}
+        {l.kind === 'to_let' ? t('Ask about this room') : chats ? t('Contact') : t('Apply')}{' '}
         <span className="text-sm font-normal text-ink-500">{t('· free')}</span>
       </h2>
-      {l.kind !== 'to_let' && (
+      {l.kind === 'tuition' && <div className="mt-3"><TuitionSafety /></div>}
+      {!chats && (
         <div className="mt-3 space-y-2">
           <Button kind="quiet" type="button" busy={tipBusy} onClick={() => void getTip()}>
             <Sparkles size={16} strokeWidth={1.75} aria-hidden /> {t('How do I fit this?')}
@@ -304,8 +302,8 @@ function ApplyForm({
       )}
       <form onSubmit={submit} className="mt-3 space-y-3">
         <Field
-          label={l.kind === 'to_let' ? t('Message to the owner') : t('Short note')}
-          hint={l.kind === 'to_let' ? t('This starts a private chat with the owner. Ask about the rent, the dates or a visit.') : t('Don’t write your phone number here: you can share it later if both of you agree.')}
+          label={l.kind === 'to_let' ? t('Message to the owner') : chats ? t('Your message') : t('Short note')}
+          hint={l.kind === 'to_let' ? t('This starts a private chat with the owner. Ask about the rent, the dates or a visit.') : chats ? t('This starts a private chat. Ask about the days, the times and the pay.') : t('Don’t write your phone number here: you can share it later if both of you agree.')}
         >
           <textarea
             value={note}
@@ -315,7 +313,7 @@ function ApplyForm({
             placeholder={
               l.kind === 'to_let'
                 ? t('When would you like to see it? Who will live there?')
-                : t('Why you fit, in two or three lines')
+                : chats ? t('What do you study or teach? Which days suit you?') : t('Why you fit, in two or three lines')
             }
             className={`${inputClass} h-auto! py-2.5`}
           />
@@ -362,7 +360,7 @@ function ApplyForm({
         )}
         {error && <Notice>{error}</Notice>}
         <Button type="submit" busy={busy} className="w-full">
-          {l.kind === 'to_let' ? t('Send message') : profileCv && useProfileCv ? t('Apply with my CV') : t('Send application')}
+          {chats ? t('Send message') : profileCv && useProfileCv ? t('Apply with my CV') : t('Send application')}
         </Button>
         {needsCv && !profileCv && (
           <p className="text-center text-xs text-ink-500">
@@ -389,7 +387,7 @@ function MyApplication({
   const [error, setError] = useState('')
 
   async function withdraw() {
-    if (!window.confirm(listing.kind === 'to_let' ? t('Close this chat? Its messages are deleted.') : t('Withdraw your application?'))) return
+    if (!window.confirm(byChat(listing.kind) ? t('Close this chat? Its messages are deleted.') : t('Withdraw your application?'))) return
     setBusy(true)
     const { error } = await supabase.from('applications').delete().eq('id', app.id)
     if (!error && app.cv_path)
@@ -401,10 +399,10 @@ function MyApplication({
 
   return (
     <Card className="p-5">
-      {listing.kind === 'to_let' ? (
+      {byChat(listing.kind) ? (
         <>
-          <p className="mb-2 text-[15px] font-semibold text-ink-950">{t('Your chat with the owner')}</p>
-          <EnquiryChat applicationId={app.id} me={me} applicantId={app.applicant_id} firstNote={app.note} firstAt={app.created_at} otherName="the owner" open={listing.active} />
+          <p className="mb-2 text-[15px] font-semibold text-ink-950">{listing.kind === 'to_let' ? t('Your chat with the owner') : t('Your chat about this ad')}</p>
+          <EnquiryChat applicationId={app.id} me={me} applicantId={app.applicant_id} firstNote={app.note} firstAt={app.created_at} otherName={listing.kind === 'to_let' ? 'the owner' : 'them'} open={listing.active} />
         </>
       ) : (
         <>
@@ -516,7 +514,7 @@ function PosterPanel({
                   </button>
                 )}
               </div>
-              {room ? (
+              {byChat(listing.kind) ? (
                 <ApplicantChat a={a} me={me} open={listing.active} />
               ) : (
                 a.note && <p className="mt-2 text-sm leading-5 text-ink-700">“{t(a.note)}”</p>

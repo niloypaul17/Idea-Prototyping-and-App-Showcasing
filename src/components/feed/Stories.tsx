@@ -16,6 +16,7 @@ import { Avatar } from '../ui'
 import { AddScene } from './AddScene'
 import { ReactionBar, ReactionBurst } from './ReactionBar'
 import { ReactionFace } from './ReactionFace'
+import { StoryLive, isLive } from './StoryLive'
 import { StoryStage } from './StoryStage'
 import { shareOf, videoIn, type Piece } from './PartsPlayer'
 import { PostExtras } from './PostExtras'
@@ -161,7 +162,8 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   const [held, setHeld] = useState(false) // a finger is choosing a reaction
   const [who, setWho] = useState(false) // my story: the list of people is open
   const [failed, setFailed] = useState('')
-  const rest = held || who // the story waits
+  const [writing, setWriting] = useState(false) // an answer to a question on the story
+  const rest = held || who || writing // the story waits
   const live = stories.filter((s) => !gone.has(s.id))
   const at = Math.min(i, live.length - 1)
   const s = live[at]
@@ -185,6 +187,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
     setViewers(null)
     setWho(false)
     setHeld(false)
+    setWriting(false)
     setBurst(null)
     setFailed('')
     const m = s.media[0]
@@ -251,7 +254,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
     muteSongs(off)
     return () => muteSongs(false) // songs of posts share the player
   }, [off])
-  const key = useEffectEvent((e: KeyboardEvent) => (e.key === 'Escape' ? onClose() : e.key === 'ArrowRight' ? next() : e.key === 'ArrowLeft' && setI(Math.max(0, at - 1))))
+  const key = useEffectEvent((e: KeyboardEvent) => ((e.target as HTMLElement).tagName === 'INPUT' && e.key !== 'Escape' ? undefined : e.key === 'Escape' ? onClose() : e.key === 'ArrowRight' ? next() : e.key === 'ArrowLeft' && setI(Math.max(0, at - 1))))
   useEffect(() => {
     const k = (e: KeyboardEvent) => key(e)
     window.addEventListener('keydown', k)
@@ -304,6 +307,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
       )}
       <button type="button" aria-label={t('Previous')} onClick={() => setI(Math.max(0, at - 1))} className="absolute inset-y-0 left-0 z-[1] w-1/3" />
       <button type="button" aria-label={t('Next')} onClick={next} className="absolute inset-y-0 right-0 z-[1] w-1/3" />
+      {url && ready && s.extras?.overlays?.some(isLive) && <StoryLive key={s.id} id={s.id} overlays={s.extras.overlays} mine={mine} state={s.social?.story} onRest={setWriting} />}
       <div className="st-top">
         {/* a new key when a story becomes the current one: the clock writes on that line itself */}
         <div className="st-time" aria-hidden>{live.map((x, n) => <span key={`${x.id}:${n === at}`}><i ref={n === at ? bar : undefined} style={{ transform: `scaleX(${n < at ? 1 : 0})` }} /></span>)}</div>
@@ -328,7 +332,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
             {failed && <p role="alert" className="pt-1 text-center text-sm">{failed}</p>}
           </div>
         )}
-        {mine && <Seen viewers={viewers} open={who} onOpen={setWho} note={s.status === 'pending' ? t(' · being checked, only you see it') : s.status === 'rejected' ? t(' · not allowed') : ''} />}
+        {mine && <Seen key={s.id} story={s} viewers={viewers} open={who} onOpen={setWho} note={s.status === 'pending' ? t(' · being checked, only you see it') : s.status === 'rejected' ? t(' · not allowed') : ''} />}
       </div>
     </div>,
     document.body,
@@ -346,7 +350,14 @@ function Age({ iso }: { iso: string }) {
 }
 
 /** Under my own story: how many saw it, which reactions came, and (tapped open) who gave which. */
-function Seen({ viewers, open, onOpen, note }: { viewers: Viewer[] | null; open: boolean; onOpen: (open: boolean) => void; note: string }) {
+function Seen({ story, viewers, open, onOpen, note }: { story: Story; viewers: Viewer[] | null; open: boolean; onOpen: (open: boolean) => void; note: string }) {
+  const ask = story.extras?.overlays ?? []
+  const asked = ask.some((o) => o.t === 'poll' || o.t === 'question')
+  const [answers, setAnswers] = useState<{ user_id: string; kind: string; choice: number | null; body: string }[]>([])
+  useEffect(() => {
+    if (asked) void supabase.rpc('story_answers_of', { p_id: story.id }).then(({ data }) => setAnswers(data ?? []))
+  }, [asked, story.id])
+  const said = (user: string) => answers.filter((a) => a.user_id === user).map((a) => (a.kind === 'poll' ? ask.find((o) => o.t === 'poll')?.o?.[a.choice ?? 0] : a.body)).filter(Boolean)
   const kinds = REACTIONS.filter((r) => viewers?.some((v) => v.reaction === r.kind))
   return (
     <div className="pt-1 text-sm">
@@ -362,7 +373,7 @@ function Seen({ viewers, open, onOpen, note }: { viewers: Viewer[] | null; open:
             return (
               <li key={v.user_id} className="flex min-h-11 items-center gap-2.5">
                 <Avatar name={v.full_name} photo={v.avatar} size={32} />
-                <span className="min-w-0 flex-1 truncate text-[15px]">{v.full_name}</span>
+                <span className="min-w-0 flex-1 text-[15px]"><span className="block truncate">{v.full_name}</span>{said(v.user_id).map((x) => <span key={x} className="block text-sm leading-5 break-words text-white/85">{x}</span>)}</span>
                 {r && <ReactionFace kind={r.kind} size={26} label={t(r.label)} />}
               </li>
             )

@@ -1,4 +1,4 @@
-// Post a job, internship or room to let. Free. The database rules make sure members can only post
+// Post a job, an internship, tuition or a room to let. Free. The database rules make sure members can only post
 // real listings under their own name (never "Demo" or "Featured"). Rooms can have up to 6 photos.
 import { DateBoxes } from '../components/DateBoxes'
 import { useSession } from '../hooks/useSession'
@@ -13,22 +13,27 @@ import {
   FOR_WHOM,
   KINDS,
   MAX_PHOTOS,
+  SIDES,
   WORK_MODES,
   type Field as FieldId,
   type Listing,
   type ForWhom,
   type ListingKind,
+  type Side,
   type WorkMode,
 } from '../lib/opportunities'
+import { NEW_TUITION, TuitionFields, TuitionSafety } from '../components/TuitionFields'
 import { Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
 import { t } from '../lib/i18n'
 
 export default function PostOpportunity() {
   const navigate = useNavigate()
-  // /opportunities/new?kind=to_let (the To-let page's Post button) starts on a room
-  const [kind, setKind] = useState<ListingKind>(() =>
-    new URLSearchParams(window.location.search).get('kind') === 'to_let' ? 'to_let' : 'job',
-  )
+  // ?kind=to_let or tuition (the Post button of that page) starts there
+  const [kind, setKind] = useState<ListingKind>(() => {
+    const asked = new URLSearchParams(window.location.search).get('kind')
+    return KINDS.find((k) => k.id === asked)?.id ?? 'job'
+  })
+  const [tuition, setTuition] = useState(NEW_TUITION)
   const [title, setTitle] = useState('')
   const [org, setOrg] = useState('')
   const [area, setArea] = useState('')
@@ -47,6 +52,7 @@ export default function PostOpportunity() {
   const [photos, setPhotos] = useState<File[]>([])
   const [previews, setPreviews] = useState<string[]>([])
   const room = kind === 'to_let'
+  const teach = kind === 'tuition'
   // "Let people call me" needs a mobile number in Settings; the number itself is never put in the ad (see listing_phone)
   const [showPhone, setShowPhone] = useState(false)
   const [hasPhone, setHasPhone] = useState(true)
@@ -64,6 +70,8 @@ export default function PostOpportunity() {
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (title.trim().length < 3) return setError(t('Please give it a title.'))
+    if (teach && !tuition.subjects.length) return setError(t('Choose at least one subject.'))
+    if (teach && !(Number(tuition.rent) > 0)) return setError(t('Please enter the pay for a month.'))
     if (room && !(Number(rent) > 0)) return setError(t('Please enter the monthly rent.'))
     if (room && photos.length === 0) return setError(t('Add at least one photo of the room, so people can see the place.'))
     setBusy(true)
@@ -77,8 +85,10 @@ export default function PostOpportunity() {
         org: org.trim() || (room ? 'House owner' : ''),
         area: area.trim(),
         details: details.trim(),
-        apply_by: applyBy || null,
-        ...(room
+        apply_by: (!room && !teach && applyBy) || null,
+        ...(teach
+          ? { ...tuition, rent: Number(tuition.rent), for_whom: tuition.side === 'wanted' ? tuition.for_whom : 'anyone', paid: true }
+          : room
           ? { rent: Number(rent), for_whom: forWhom, paid: true, show_phone: showPhone && hasPhone }
           : {
               field,
@@ -109,9 +119,9 @@ export default function PostOpportunity() {
 
   return (
     <div className="page pb-8">
-      <PageHeader title={t('Post a job or room')} subtitle={t('Free · people apply inside the app')} />
+      <PageHeader title={t('Post an ad')} subtitle={t('Free · people apply inside the app')} />
       <form onSubmit={submit} className="space-y-4 px-4 md:px-6">
-        <div className="grid grid-cols-3 gap-1" role="radiogroup" aria-label={t('Kind')}>
+        <div className="grid grid-cols-2 gap-1 sm:grid-cols-4" role="radiogroup" aria-label={t('Kind')}>
           {KINDS.map((k) => (
             <button
               type="button"
@@ -123,24 +133,31 @@ export default function PostOpportunity() {
                 kind === k.id ? 'bg-ink-900 text-paper' : 'text-ink-700 hover:bg-ink-100'
               }`}
             >
-              {k.id === 'to_let' ? t('Room to let') : t(k.label.slice(0, -1))}
+              {k.id === 'to_let' ? t('Room to let') : k.id === 'tuition' ? t(k.label) : t(k.label.slice(0, -1))}
             </button>
           ))}
         </div>
 
         <Card className="pc-cols space-y-4 p-4">
+          {teach && (
+            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('Kind of ad')}>
+              {(Object.entries(SIDES) as [Side, string][]).map(([k, name]) => (
+                <button key={k} type="button" role="radio" aria-checked={tuition.side === k} onClick={() => setTuition({ ...tuition, side: k })} className={`h-12 rounded-[12px] text-[15px] font-medium ${tuition.side === k ? 'bg-accent-tint text-accent-strong ring-1 ring-accent-strong/50' : 'glass-lite text-ink-900'}`}>{t(name)}</button>
+              ))}
+            </div>
+          )}
           <PostTo value={communityId} onChange={setCommunityId} />
           <Field label={t('Title')}>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               maxLength={80}
-              placeholder={room ? t('Room for a female student') : t('Junior web developer')}
+              placeholder={teach ? (tuition.side === 'wanted' ? t('Physics tutor for class 10') : t('Maths lessons for HSC')) : room ? t('Room for a female student') : t('Junior web developer')}
               className={inputClass}
             />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={room ? t('Who is letting it') : t('Organisation')}>
+            {!teach && <Field label={room ? t('Who is letting it') : t('Organisation')}>
               <input
                 value={org}
                 onChange={(e) => setOrg(e.target.value)}
@@ -148,8 +165,8 @@ export default function PostOpportunity() {
                 placeholder={room ? t('House owner') : t('Your company or team')}
                 className={inputClass}
               />
-            </Field>
-            <Field label={t('Area')}>
+            </Field>}
+            <Field label={t('Area')} hint={teach ? t('Only the area, never the house.') : undefined}>
               <input
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
@@ -160,7 +177,9 @@ export default function PostOpportunity() {
             </Field>
           </div>
 
-          {room ? (
+          {teach ? (
+            <TuitionFields value={tuition} onChange={setTuition} />
+          ) : room ? (
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label={t('Rent per month (৳)')}>
                 <input
@@ -294,7 +313,7 @@ export default function PostOpportunity() {
             </div>
           )}
 
-          <Field label={t('Details')} hint={t('What the work or room is like, and who it suits.')}>
+          <Field label={t('Details')} hint={teach ? t('Times that suit you, and what matters to you.') : t('What the work or room is like, and who it suits.')}>
             <textarea
               value={details}
               onChange={(e) => setDetails(e.target.value)}
@@ -303,7 +322,8 @@ export default function PostOpportunity() {
               className={`${inputClass} h-auto! py-2.5`}
             />
           </Field>
-          {!room && (
+          {teach && <TuitionSafety />}
+          {!room && !teach && (
             <Field label={t('Apply by (optional)')}>
               <DateBoxes label={t('Apply by')} value={applyBy} onChange={setApplyBy} />
             </Field>

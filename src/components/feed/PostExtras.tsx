@@ -2,7 +2,7 @@
 // The card's title, state and button come from the real row in the database, not from the post.
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { BriefcaseBusiness, CalendarDays, Gamepad2, HeartHandshake, House, MapPin, CalendarHeart, Play, Users } from 'lucide-react'
+import { BookOpenText, BriefcaseBusiness, CalendarDays, Gamepad2, HeartHandshake, House, MapPin, CalendarHeart, Play, Users } from 'lucide-react'
 import { supabase, errorText } from '../../lib/supabase'
 import { textParts, type Extras, type Social } from '../../lib/extras'
 import { EVENT_TYPES } from '../../lib/events'
@@ -56,15 +56,15 @@ export function PostExtras({ post, extras, social, me }: { post: string; extras?
     setS((x) => x && { ...x, card: { ...x.card, state: 'ask' } })
   }
   const card = s?.card
-  const Icon = ev ? { tour: CalendarHeart, game: Gamepad2, date: CalendarDays, help: HeartHandshake, job: BriefcaseBusiness, to_let: House }[ev.kind] : CalendarDays
-  const kindName = ev && { tour: EVENT_TYPES.find((x) => x.id === card?.type)?.label ?? 'Event', game: 'Game', date: '', help: card?.type === 'offer' ? 'Offers help' : 'Needs help', job: 'Job', to_let: 'To-let' }[ev.kind]
+  const Icon = ev ? { tour: CalendarHeart, game: Gamepad2, date: CalendarDays, help: HeartHandshake, job: BriefcaseBusiness, to_let: House, tuition: BookOpenText }[ev.kind] : CalendarDays
+  const kindName = ev && { tour: EVENT_TYPES.find((x) => x.id === card?.type)?.label ?? 'Event', game: 'Game', date: '', help: card?.type === 'offer' ? 'Offers help' : 'Needs help', job: 'Job', to_let: 'To-let', tuition: card?.type === 'teach' ? 'I can teach' : 'Tutor wanted' }[ev.kind]
   const at = card?.at ?? ev?.at
   const under = ev && [
     kindName && t(kindName), at && ev.kind !== 'game' && when(at), card?.place ?? (ev.kind === 'date' ? ev.place : ''), card?.pay, card?.rent && `৳${card.rent.toLocaleString(moneyLocale())} / ${t('month')}`,
     card?.by && t('by {name}', { name: card.by }), ev.kind === 'date' && s?.going ? t('{going} going', { going: s.going }) : '',
   ].filter(Boolean).join(' · ')
   // where the button of a request, a job or a room leads, and what it says
-  const go = ev && card && (card.state === 'open' || card.state === 'mine') ? { help: ['/post/', card.type === 'offer' ? 'I need this' : 'I can help'], job: ['/opportunities/', 'Apply'], to_let: ['/to-let/', 'See the room'] }[ev.kind as string] : undefined
+  const go = ev && card && (card.state === 'open' || card.state === 'mine') ? { help: ['/post/', card.type === 'offer' ? 'I need this' : 'I can help'], job: ['/opportunities/', 'Apply'], to_let: ['/to-let/', 'See the room'], tuition: ['/opportunities/', 'Contact'] }[ev.kind as string] : undefined
   const action = 'btn-glass h-11 shrink-0 gap-1.5 px-3 text-sm'
   return (
     <div className="mt-2 space-y-2">

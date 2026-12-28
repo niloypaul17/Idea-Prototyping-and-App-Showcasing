@@ -9,6 +9,7 @@ export const CARD: Record<Exclude<EventKind, 'date'>, { label: string; colour: s
   tour: { label: 'Event', colour: '#0b6f65' },
   job: { label: 'Job', colour: '#2a6b3f' },
   to_let: { label: 'To-let', colour: '#1a5f8a' },
+  tuition: { label: 'Tuition', colour: '#17324d' },
   game: { label: 'Game', colour: '#8a5200' },
 }
 

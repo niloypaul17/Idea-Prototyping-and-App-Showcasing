@@ -2,10 +2,10 @@
 // per file. Words, stickers, filters, a place, tags and an event; then the AI check, like every post.
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowRightLeft, Camera, ImagePlus, LayoutTemplate, Minus, Palette, Plus, Split, Sticker, Trash2, Type, Volume2, VolumeX, Wand2, X } from 'lucide-react'
+import { ArrowRightLeft, Camera, CircleQuestionMark, PenLine as Pen, RotateCcw, RotateCw, ImagePlus, LayoutTemplate, Minus, Palette, Plus, Split, Sticker, Trash2, Type, Volume2, VolumeX, Wand2, X } from 'lucide-react'
 import { extrasReady } from '../../lib/feed'
 import { postLater } from '../../lib/posting'
-import { FILTERS, STICKERS, TEXT_COLOURS, clampOverlay, filterCss, type Overlay, type PostEvent } from '../../lib/extras'
+import { FILTERS, STICKERS, STYLES, TEXT_COLOURS, clampOverlay, filterCss, overlayProblem, type Overlay, type PostEvent } from '../../lib/extras'
 import { COLOURS, cellsFrom, collageFile, zoomTo, type Collage } from '../../lib/collage'
 import { LAYOUTS, MAX_IN_LAYOUT, type LayoutId } from '../../lib/shapes'
 import { pickTypes } from '../../lib/media'
@@ -14,13 +14,17 @@ import { AudiencePick, useAudience } from './AudiencePick'
 import { Attach, type Attached } from './Attach'
 import { CollageStage } from './CollageStage'
 import { LookIcon } from './MediaLook'
+import { isLive } from './StoryLive'
 import { STICKER_ART, StoryStage } from './StoryStage'
+import { AskBar, AskFields, PenBar, PenLayer, penFull } from './StoryTools'
+import { EmojiPicker } from '../tour/EmojiPicker'
+import { supabase } from '../../lib/supabase'
 import { t as tr } from '../../lib/i18n'
 
 // several photos on one sheet: `parts` are the photos, `sheet` how they lie on it
 type Item = Attached & { file: File; url: string; caption: string; parts?: File[]; sheet?: Collage }
 const item = (file: File): Item => ({ file, url: URL.createObjectURL(file), caption: '', extras: { overlays: [] }, tagged: [] })
-type Tool = '' | 'text' | 'sticker' | 'filter' | 'layout' | 'more'
+type Tool = '' | 'text' | 'sticker' | 'pen' | 'ask' | 'filter' | 'layout' | 'more'
 /** why a picked file cannot be a story, or null */
 const storyProblem = (f: File) => (/^(image|video)\//.test(f.type) ? null : 'Use a photo or a video.')
 const isPhoto = (i: Item) => !i.sheet && i.file.type.startsWith('image/')
@@ -39,12 +43,15 @@ export function StoryEditor({ files, me, event, onClose }: {
   const [cell, setCell] = useState(-1) // the chosen photo on a sheet
   const seen = useAudience()
   const [ready, setReady] = useState(false)
+  const [pen, setPen] = useState<{ c: string; w: 1 | 2 | 3 }>({ c: 'coral', w: 2 })
+  const [streak, setStreak] = useState<{ days: number; today: boolean } | null>(null)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
   const camera = useRef<HTMLInputElement>(null)
   const gallery = useRef<HTMLInputElement>(null)
   const cur = items[Math.min(at, items.length - 1)]
   useEffect(() => void extrasReady().then(setReady), [])
+  useEffect(() => void supabase.rpc('story_streak').then(({ data }) => data && setStreak(data)), [])
   useEffect(() => {
     document.body.style.overflow = 'hidden'
     return () => void (document.body.style.overflow = '')
@@ -61,6 +68,17 @@ export function StoryEditor({ files, me, event, onClose }: {
   }
   const change = (i: number, p: Partial<Overlay>) => setOverlays(overlays.map((o, n) => (n === i ? clampOverlay({ ...o, ...p }) : o)))
   const sel = overlays[selected]
+  const drawn = overlays.find((o) => o.t === 'pen')?.p ?? []
+  const setDrawn = (p: typeof drawn) => {
+    const rest = overlays.filter((o) => o.t !== 'pen')
+    setOverlays(p.length ? [...rest, { t: 'pen', x: 0.5, y: 0.5, s: 1, p }] : rest)
+  }
+  /** away with it; tagged people and the event leave the story too */
+  function drop(i: number) {
+    const o = overlays[i]
+    patch((x) => ({ ...x, tagged: o?.t === 'people' ? [] : x.tagged, extras: { ...x.extras, event: o?.t === 'event' ? undefined : x.extras.event, overlays: overlays.filter((_, n) => n !== i) } }))
+    setSelected(-1)
+  }
 
   const photos = items.filter(isPhoto)
   const setSheet = (p: Partial<Collage>) => patch((i) => ({ ...i, sheet: { ...i.sheet!, ...p } }))
@@ -133,8 +151,12 @@ export function StoryEditor({ files, me, event, onClose }: {
 
   /** hands the stories over and closes: they are sent in the background, one after the other (lib/posting.ts) */
   function share() {
+    for (const [n, i] of items.entries()) {
+      const bad = (i.extras.overlays ?? []).findIndex((o) => overlayProblem(o))
+      if (bad >= 0) return (setAt(n), setSelected(bad), setTool(''), setNote(tr(overlayProblem(i.extras.overlays![bad])!)))
+    }
     for (const { sheet, file, extras, tagged, caption } of items) {
-      const words = (extras.overlays ?? []).filter((o) => o.t !== 'text' || o.v?.trim())
+      const words = (extras.overlays ?? []).filter((o) => o.t !== 'text' || o.v?.trim()).map((o) => (o.t === 'poll' ? { ...o, o: o.o!.filter((x) => x.trim()) } : o))
       const places = [...new Set(words.flatMap((o) => (o.t === 'location' && o.v ? [o.v] : [])))].join(' · ')
       postLater({ circle: seen.circleId, body: ready ? '' : caption, audience: seen.value.audience, files: sheet ? async () => [await collageFile(sheet)] : [file], me, story: true, extras: { ...extras, location: places || undefined, overlays: words.length ? words : undefined }, tagged })
     }
@@ -142,7 +164,7 @@ export function StoryEditor({ files, me, event, onClose }: {
   }
 
   const bar = (id: Tool, label: string, Icon: typeof Type, onClick?: () => void) => (
-    <button type="button" aria-pressed={tool === id} onClick={onClick ?? (() => setTool(tool === id ? '' : id))} className={`flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-[10px] text-xs ${tool === id ? 'bg-white/20' : ''}`}>
+    <button type="button" aria-pressed={tool === id} onClick={onClick ?? (() => (setTool(tool === id ? '' : id), setSelected(-1)))} className={`flex min-h-11 min-w-[50px] flex-1 shrink-0 flex-col items-center justify-center gap-0.5 rounded-[10px] text-xs whitespace-nowrap ${tool === id ? 'bg-white/20' : ''}`}>
       <Icon size={18} aria-hidden /> {label}
     </button>
   )
@@ -158,7 +180,7 @@ export function StoryEditor({ files, me, event, onClose }: {
       </div>
 
       <div className="min-h-0 flex-1">
-        <StoryStage key={cur.url} url={cur.url} video={film} muted={cur.extras.mute || tool === 'more'} onFit={(fit) => patch((i) => ({ ...i, extras: { ...i.extras, fit } }))} art={cur.sheet && <CollageStage value={cur.sheet} chosen={cell} onChoose={(i) => (setCell(i), setSelected(-1))} onCell={(i, c) => setSheet({ cells: cur.sheet!.cells.map((x, n) => (n === i ? c : x)) })} filter={filterCss(cur.extras.filter)} />} extras={cur.extras} tagged={cur.tagged} selected={selected} onSelect={setSelected} onDrag={(i, x, y) => change(i, { x, y })}>
+        <StoryStage key={cur.url} url={cur.url} video={film} muted={cur.extras.mute || tool === 'more'} onFit={(fit) => patch((i) => ({ ...i, extras: { ...i.extras, fit } }))} art={cur.sheet && <CollageStage value={cur.sheet} chosen={cell} onChoose={(i) => (setCell(i), setSelected(-1))} onCell={(i, c) => setSheet({ cells: cur.sheet!.cells.map((x, n) => (n === i ? c : x)) })} filter={filterCss(cur.extras.filter)} />} extras={cur.extras} tagged={cur.tagged} selected={selected} onSelect={setSelected} onDrag={change} onBin={drop} over={tool === 'pen' && !penFull(drawn) && <PenLayer colour={pen.c} width={pen.w} onLine={(l) => setDrawn([...drawn, l])} />}>
           {film && (
             <button type="button" role="switch" aria-checked={!cur.extras.mute} aria-label={tr('Sound of the video')} onClick={() => (patch((i) => ({ ...i, extras: { ...i.extras, mute: i.extras.mute ? undefined : true } })), setNote(cur.extras.mute ? tr('People hear what your camera recorded.') : tr('The sound is taken out before the video is sent. Nobody can hear it.')))}>
               {cur.extras.mute ? <VolumeX size={20} aria-hidden /> : <Volume2 size={20} aria-hidden />}
@@ -177,21 +199,29 @@ export function StoryEditor({ files, me, event, onClose }: {
         </div>
       )}
 
-      {sel && (
-        <div className="flex items-center gap-2">
+      {sel && sel.t !== 'pen' && tool !== 'pen' && (
+        <div className="space-y-2">
+        {isLive(sel) && <AskFields key={sel.t} o={sel} onChange={(p) => change(selected, p)} />}
+        <div className="flex items-center gap-1.5 overflow-x-auto">
           <button type="button" className={small} aria-label={tr('Smaller')} onClick={() => change(selected, { s: sel.s - 0.2 })}><Minus size={18} aria-hidden /></button>
           <button type="button" className={small} aria-label={tr('Bigger')} onClick={() => change(selected, { s: sel.s + 0.2 })}><Plus size={18} aria-hidden /></button>
+          <button type="button" className={small} aria-label={tr('Turn left')} onClick={() => change(selected, { r: (sel.r ?? 0) - 15 })}><RotateCcw size={18} aria-hidden /></button>
+          <button type="button" className={small} aria-label={tr('Turn right')} onClick={() => change(selected, { r: (sel.r ?? 0) + 15 })}><RotateCw size={18} aria-hidden /></button>
           {sel.t === 'text' && (
             <>
-              <input value={sel.v ?? ''} maxLength={100} autoFocus onChange={(e) => change(selected, { v: e.target.value })} placeholder={tr('Type here')} aria-label={tr('Words')} className="h-11 min-w-0 flex-1 rounded-[10px] bg-white/15 px-3 text-[16px] text-white placeholder:text-white/60" />
+              <button type="button" className="h-11 min-w-16 shrink-0 rounded-[10px] bg-white/15 px-2 text-sm" aria-label={tr('Way of writing')} onClick={() => change(selected, { f: STYLES[(STYLES.findIndex((f) => f.id === (sel.f ?? 'plain')) + 1) % STYLES.length].id })}>{tr(STYLES.find((f) => f.id === (sel.f ?? 'plain'))!.label)}</button>
               <button type="button" className={small} aria-label={tr('Change colour')} onClick={() => { const c = Object.keys(TEXT_COLOURS); change(selected, { c: c[(c.indexOf(sel.c ?? 'white') + 1) % c.length] }) }}>
                 <span className="size-5 rounded-full border border-white" style={{ background: TEXT_COLOURS[sel.c ?? 'white'] }} />
               </button>
             </>
           )}
-          {(sel.t === 'text' || sel.t === 'sticker' || (sel.t === 'location' && sel.v)) && <button type="button" className={`${small} ml-auto`} aria-label={tr('Remove')} onClick={() => (setOverlays(overlays.filter((_, n) => n !== selected)), setSelected(-1))}><Trash2 size={18} aria-hidden /></button>}
+          <button type="button" className={`${small} ml-auto`} aria-label={tr('Remove')} onClick={() => drop(selected)}><Trash2 size={18} aria-hidden /></button>
+        </div>
+        {sel.t === 'text' && <input value={sel.v ?? ''} maxLength={100} autoFocus onChange={(e) => change(selected, { v: e.target.value })} placeholder={tr('Type here')} aria-label={tr('Words')} className="h-11 w-full rounded-[10px] bg-white/15 px-3 text-[16px] text-white placeholder:text-white/60" />}
         </div>
       )}
+      {tool === 'pen' && <PenBar lines={drawn} colour={pen.c} width={pen.w} onColour={(c) => setPen({ ...pen, c })} onWidth={(w) => setPen({ ...pen, w })} onUndo={() => setDrawn(drawn.slice(0, -1))} />}
+      {tool === 'ask' && <AskBar overlays={overlays} onAdd={(o) => (add(o), setTool(''))} />}
 
       {tool === 'layout' && (
         <div className="space-y-2">
@@ -226,11 +256,14 @@ export function StoryEditor({ files, me, event, onClose }: {
         </div>
       )}
       {tool === 'sticker' && (
-        <div className="flex gap-2 overflow-x-auto">
+        <div className="max-h-[34dvh] space-y-2 overflow-y-auto">
+        <div className="flex flex-wrap gap-2">
           {STICKERS.map((id) => {
             const s = STICKER_ART[id]
-            return <button key={id} type="button" onClick={() => (add({ t: 'sticker', v: id, x: 0.5, y: 0.35, s: 1 }), setTool(''))} className="flex h-11 shrink-0 items-center gap-1.5 rounded-[10px] bg-white/15 px-3 text-sm"><s.icon size={16} aria-hidden /> {s.word}</button>
+            return <button key={id} type="button" onClick={() => (add({ t: 'sticker', v: id, x: 0.5, y: 0.35, s: 1 }), setTool(''))} className="flex h-11 shrink-0 items-center gap-1.5 rounded-[10px] bg-white/15 px-3 text-sm"><s.icon size={16} aria-hidden /> {tr(s.word)}</button>
           })}
+        </div>
+        <div className="rounded-[14px] bg-surface p-2 text-ink-900"><EmojiPicker onPick={(e) => (add({ t: 'text', v: e, x: 0.5, y: 0.4, s: 2.4 }), setTool(''))} /></div>
         </div>
       )}
       {tool === 'filter' && (
@@ -245,12 +278,14 @@ export function StoryEditor({ files, me, event, onClose }: {
       )}
 
       {ready ? (
-        <div className="flex gap-1">
-          {bar('text', 'Text', Type, () => (add({ t: 'text', v: '', x: 0.5, y: 0.5, s: 1.4, c: 'white' }), setTool('')))}
-          {bar('sticker', 'Stickers', Sticker)}
-          {bar('filter', 'Filters', Wand2)}
+        <div className="flex overflow-x-auto">
+          {bar('text', tr('Text'), Type, () => (add({ t: 'text', v: '', x: 0.5, y: 0.5, s: 1.4, c: 'white' }), setTool('')))}
+          {bar('sticker', tr('Stickers'), Sticker)}
+          {bar('pen', tr('Draw'), Pen)}
+          {bar('ask', tr('Ask'), CircleQuestionMark)}
+          {bar('filter', tr('Filters'), Wand2)}
           {(cur.sheet || isPhoto(cur)) && bar('layout', tr('Layout'), LayoutTemplate)}
-          {bar('more', tr('Music, tag'), Plus)}
+          {bar('more', tr('More'), Plus)}
         </div>
       ) : (
         <input value={cur.caption} maxLength={200} onChange={(e) => patch((i) => ({ ...i, caption: e.target.value }))} placeholder={tr('Add a few words (optional)')} aria-label={tr('Words on your story')} className="h-11 rounded-[10px] bg-white/15 px-3 text-[16px] text-white placeholder:text-white/60" />
@@ -260,8 +295,20 @@ export function StoryEditor({ files, me, event, onClose }: {
         <AudiencePick dark value={seen.value} onChange={seen.change} />
         <Button className="shrink-0 px-6!" busy={busy} onClick={share}>{tr('Share')}</Button>
       </div>
-      <p role="status" className="text-center text-xs text-white/70">{note || tr('Haatmilao AI checks stories before others see them.')}</p>
+      {streak && streak.days > 0 && <Streak days={streak.days} today={streak.today} />}
+      <p role="status" className="text-center text-xs text-white/70">{note || (penFull(drawn) && tool === 'pen' ? tr('The drawing is full. Take a line away to go on.') : tr('Haatmilao AI checks stories before others see them.'))}</p>
     </div>,
     document.body,
+  )
+}
+
+/** Seven marks: one for each day in a row with a story. */
+function Streak({ days, today }: { days: number; today: boolean }) {
+  const full = days % 7 || 7
+  return (
+    <p className="flex items-center justify-center gap-2 text-xs text-white/85">
+      <span className="flex gap-1" aria-hidden>{Array.from({ length: 7 }, (_, i) => <span key={i} className={`h-1.5 w-4 rounded-[2px] ${i < full ? 'bg-[#ffc23d]' : 'bg-white/25'}`} />)}</span>
+      {today ? (days === 1 ? tr('Day 1 with a story') : tr('{n} days in a row with a story', { n: days })) : tr('Share today and it is {n} days in a row', { n: days + 1 })}
+    </p>
   )
 }
