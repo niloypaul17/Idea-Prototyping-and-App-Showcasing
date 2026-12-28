@@ -62,6 +62,7 @@ try {
 
   await choose(mine[0].name)
   ok(await lastAsk((a) => a.p_circle === mine[0].id), 'one community limits the feed')
+  await page.getByText(words).first().waitFor({ state: 'detached', timeout: 8000 }).catch(() => {}) // until the new list is drawn
   ok(!(await page.getByText(words).count()), 'and the post without a community is not in it')
   await page.goto(`${base}/nearby`)
   await page.locator('main h1').waitFor()

@@ -68,12 +68,12 @@ export async function turnPushOff() {
   await forgetDevice()
 }
 
-/** This device gets nothing more: the row in the database first, then the browser's own subscription. */
+/** This device gets nothing more. Both at once: when the line is bad, one of the two is enough (an address the browser gave up is
+ *  refused by its push service, and the worker then deletes the row). */
 export async function forgetDevice() {
   const sub = await subscription()
   if (!sub) return
-  await supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint)
-  await sub.unsubscribe()
+  await Promise.allSettled([sub.unsubscribe(), supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint)])
 }
 
 /** At each start: browsers change the address of a device now and then, and the service worker cannot tell the database. */

@@ -86,7 +86,8 @@ try {
   await pm.getByRole('img', { name: 'Room photo 2' }).waitFor()
   ok(true, 'two photos picked, previews shown')
   await pm.getByRole('button', { name: 'Post it' }).click()
-  await pm.waitForURL(/\/opportunities\/[0-9a-f-]{36}$/, { timeout: 30000 })
+  await pm.waitForURL(/\/to-let\/[0-9a-f-]{36}$/, { timeout: 30000 })
+  await pm.getByRole('button', { name: 'Not now' }).click() // "Share it?"
   const roomId = pm.url().split('/').pop()
   made.push(roomId)
   await pm.locator('a img[alt="Room photo 2"]').waitFor({ timeout: 20000 })
@@ -124,7 +125,7 @@ try {
   pm.on('dialog', (d) => d.accept())
   await pm.goto(`${base}/opportunities/${roomId}`)
   await pm.getByRole('button', { name: 'Mark as rented' }).click()
-  await pm.waitForURL(`${base}/opportunities`)
+  await pm.waitForURL(`${base}/to-let`)
   const { data: closed } = await mitu.from('listings').select('active, photos').eq('id', roomId).single()
   ok(!closed.active && closed.photos.length === 0 && (await files(roomId)) === 0, 'marked as rented: hidden, photos deleted')
 
@@ -137,7 +138,7 @@ try {
 
   await pm.goto(`${base}/opportunities/${roomId}`)
   await pm.getByRole('button', { name: 'Delete ad' }).click()
-  await pm.waitForURL(`${base}/opportunities`)
+  await pm.waitForURL(`${base}/to-let`)
   console.log('\nAll opportunity checks passed.')
 } finally {
   for (const id of made) {

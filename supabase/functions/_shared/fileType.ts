@@ -11,4 +11,4 @@ const IS = new Map<string, (b: Uint8Array) => boolean>(Object.entries({
   webm: (b: Uint8Array) => starts(b, 0x1a, 0x45, 0xdf, 0xa3),
   pdf: (b: Uint8Array) => word(b, 0, '%PDF-'),
 }))
-export const looksLike = (ext: string, b: Uint8Array): boolean => IS.get(ext === 'jpeg' ? 'jpg' : ext.toLowerCase())?.(b) ?? false
+export const looksLike = (ext: string, b: Uint8Array): boolean => IS.get(({ jpeg: 'jpg', heif: 'heic' } as Record<string, string>)[ext.toLowerCase()] ?? ext.toLowerCase())?.(b) ?? false

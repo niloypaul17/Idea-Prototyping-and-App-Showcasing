@@ -47,7 +47,8 @@ await page.route('**/object/sign/feed-media/**', (r) => {
   const m = /bytes=(\d+)-(\d*)/.exec(r.request().headers().range ?? ''), from = m ? +m[1] : 0, to = m?.[2] ? Math.min(+m[2], b.length - 1) : b.length - 1
   return r.fulfill({ status: m ? 206 : 200, body: b.subarray(from, to + 1), contentType: n === 'v.mp4' ? 'video/mp4' : 'image/jpeg', headers: { ...cors, ...(m ? { 'content-range': `bytes ${from}-${to}/${b.length}` } : {}) } })
 })
-const seen = (n) => page.locator('article').nth(n)
+// post n by its place in the list: a post far from the screen has no content, only its empty place (Windowed)
+const seen = (n) => page.locator('div:has(> div > article) > div').nth(n)
 try {
   await page.goto(base + '/')
   await seen(9).waitFor()
