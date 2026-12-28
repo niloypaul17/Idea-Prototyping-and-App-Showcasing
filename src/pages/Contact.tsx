@@ -72,7 +72,7 @@ export default function Contact() {
           <p className="text-base leading-6 text-ink-700">
             {t('Questions, problems or ideas: we read every message and reply by email, usually within two days.')}
           </p>
-          <div className="mt-3 flex flex-col gap-2 text-[15px]">
+          <div className="mt-4 flex flex-col gap-2 text-sm">
             <a href={`mailto:${SUPPORT_EMAIL}`} className="inline-flex items-center gap-2 font-medium text-accent-strong">
               <Mail size={17} strokeWidth={1.8} aria-hidden /> {SUPPORT_EMAIL}
             </a>
@@ -86,7 +86,7 @@ export default function Contact() {
           {sent ? (
             <div className="rise-in flex flex-col items-center py-6 text-center" role="status">
               <CheckCircle2 size={44} strokeWidth={1.6} className="text-accent-strong" />
-              <h2 className="mt-3 text-lg font-semibold text-ink-950">{t('Message sent')}</h2>
+              <h2 className="mt-4 text-lg font-semibold text-ink-950">{t('Message sent')}</h2>
               <p className="mt-1 text-sm text-ink-500">{t('We will reply to')} {email}.</p>
             </div>
           ) : (
@@ -117,7 +117,7 @@ export default function Contact() {
                 hint={<span className="tabular-nums">{message.length} / 1500</span>}>
                 {({ id, describedBy, invalid }) => (
                   <textarea id={id} aria-describedby={describedBy} aria-invalid={invalid || undefined}
-                    className={`${fieldInput} h-36 resize-none py-2.5`} maxLength={1500}
+                    className={`${fieldInput} h-36 resize-none py-2`} maxLength={1500}
                     value={message} onChange={(e) => setMessage(e.target.value)} onBlur={() => touch('message')} />
                 )}
               </FormField>

@@ -196,12 +196,12 @@ export function TourMap({
   const here = useMemo(() => checkins.slice(0, 20).map((c) => ({ lat: c.lat, lng: c.lng, name: tr('{name} was here', { name: names[c.user_id] ?? tr('Someone') }) })), [checkins, names])
 
   const glance = (
-    <div className="flex items-center gap-3 border-t border-ink-900/8 px-4 py-3">
+    <div className="flex items-center gap-2 border-t border-ink-900/8 px-4 py-4">
       <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent/12 text-accent-strong">
         <Flag size={17} strokeWidth={1.9} aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-semibold text-ink-950">{tour.destination || tr('No place yet')}</p>
+        <p className="truncate text-sm font-semibold text-ink-950">{tour.destination || tr('No place yet')}</p>
         <p className="truncate text-xs text-ink-500">
           {datesLabel(tour)}
           {points.length > 0 && ` · ${points.length === 1 ? tr('1 stop') : tr('{n} stops', { n: points.length })}`}
@@ -212,7 +212,7 @@ export function TourMap({
   )
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {isTour ? (
         // tours: a 3D map that can record a trip
         <Suspense fallback={<Spinner shape="card" rows={1} />}>
@@ -267,9 +267,9 @@ export function TourMap({
       </div>
 
       {canEdit && tour.status === 'planning' && (
-        <Card className="space-y-3 p-4">
+        <Card className="space-y-4 p-4">
           <div>
-            <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-ink-950">
+            <p className="mb-2 flex items-center gap-2 text-sm font-medium text-ink-950">
               <Flag size={15} strokeWidth={1.9} aria-hidden /> {tr('Place')}
             </p>
             <DestinationPicker
@@ -285,7 +285,7 @@ export function TourMap({
             />
           </div>
           <div>
-            <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-ink-950">
+            <p className="mb-2 flex items-center gap-2 text-sm font-medium text-ink-950">
               <MapPin size={15} strokeWidth={1.9} aria-hidden /> {tr('Add a checkpoint')}
             </p>
             <PlaceSelect
@@ -301,7 +301,7 @@ export function TourMap({
       {points.length > 0 && (
         <Card className="divide-y divide-ink-100/80 overflow-hidden">
           {points.map((p, i) => (
-            <div key={p.id} className="flex items-center gap-3 px-4 py-2.5">
+            <div key={p.id} className="flex items-center gap-2 px-4 py-2">
               <span className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold ${reached.has(p.id) ? 'bg-accent text-on-accent' : 'bg-ink-100 text-ink-700'}`}>
                 {i + 1}
               </span>

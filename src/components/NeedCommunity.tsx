@@ -18,7 +18,7 @@ export function NeedCommunity({ className = '' }: { className?: string }) {
   if (chosen || circles.length < 2 || !circle) return null
   return (
     <div className={className}>
-      <label className="glass-lite relative flex min-h-11 items-center gap-2 rounded-[12px] px-3 text-sm text-ink-700">
+      <label className="glass-lite relative flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm text-ink-700">
         <span className="shrink-0">{t('For')}</span>
         <span className="min-w-0 flex-1 truncate font-medium text-ink-950">{circle.name}</span>
         <span className="flex shrink-0 items-center gap-1 font-medium text-accent-strong">{t('Change')} <ChevronDown size={15} aria-hidden /></span>
@@ -26,7 +26,7 @@ export function NeedCommunity({ className = '' }: { className?: string }) {
           {circles.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </label>
-      {circleByAi && <p className="px-3 pt-1 text-xs text-ink-700">{t('Suggested by Haatmilao AI')}</p>}
+      {circleByAi && <p className="px-4 pt-1 text-xs text-ink-700">{t('Suggested by Haatmilao AI')}</p>}
     </div>
   )
 }

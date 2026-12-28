@@ -13,8 +13,8 @@ export function FinishDetails() {
   const [hidden, setHidden] = useState(() => Number(localStorage.getItem(SNOOZE) ?? 0) > Date.now())
   if (!privateProfile || privateProfile.phone || hidden) return null
   return (
-    <div className="glass rise-in mb-4 flex items-center gap-3 rounded-[18px] p-3.5">
-      <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-accent-tint text-accent-strong">
+    <div className="glass rise-in mb-4 flex items-center gap-2 rounded-2xl p-4">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-tint text-accent-strong">
         <Smartphone size={19} strokeWidth={1.8} aria-hidden />
       </span>
       <Link to="/settings/personal" className="min-w-0 flex-1">

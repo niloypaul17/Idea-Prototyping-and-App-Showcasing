@@ -56,26 +56,26 @@ export function Suspended() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center px-4 py-10">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center px-4 py-12">
       <Backdrop live={false} />
       <Card className="rise-in p-6">
         <div className="flex justify-center">
           <LogoAssemble size={56} bare />
         </div>
-        <h1 className="mt-4 text-center text-[22px] font-semibold leading-7 tracking-tight text-ink-950">
+        <h1 className="mt-4 text-center text-xl font-semibold leading-7 tracking-tight text-ink-950">
           {t('Your account is deactivated')}
         </h1>
         <p className="mt-2 text-center text-base leading-6 text-ink-700">
           {t('Haatmilao\'s admins paused it to keep the people in your communities safe.')}
         </p>
         {reason && (
-          <p className="mt-3 rounded-[12px] bg-ink-100/60 px-3 py-2.5 text-sm leading-5 text-ink-900">{t('Reason:')} {reason}</p>
+          <p className="mt-4 rounded-xl bg-ink-100/60 px-4 py-2 text-sm leading-5 text-ink-900">{t('Reason:')} {reason}</p>
         )}
 
-        <label className="mt-5 block">
-          <span className="mb-1.5 block text-sm font-medium text-ink-700">{t('Write to the admins')}</span>
+        <label className="mt-6 block">
+          <span className="mb-2 block text-sm font-medium text-ink-700">{t('Write to the admins')}</span>
           <textarea
-            className={`${fieldInput} h-28 resize-none py-2.5`}
+            className={`${fieldInput} h-28 resize-none py-2`}
             maxLength={500}
             placeholder={t('Explain what happened. Be short and polite.')}
             value={text}
@@ -89,9 +89,9 @@ export function Suspended() {
         </Button>
 
         {appeals.length > 0 && (
-          <ul className="mt-5 space-y-2">
+          <ul className="mt-6 space-y-2">
             {appeals.map((a) => (
-              <li key={a.id} className="rounded-[12px] bg-ink-100/50 px-3 py-2.5">
+              <li key={a.id} className="rounded-xl bg-ink-100/50 px-4 py-2">
                 <p className="text-sm leading-5 text-ink-900">{a.message}</p>
                 <p className="mt-1 flex items-center gap-1 text-xs text-ink-500">
                   {a.status === 'read' && <CheckCircle2 size={12} strokeWidth={2} className="text-accent-strong" aria-hidden />}

@@ -15,7 +15,7 @@ export default function FeedPost() {
     loadOne(id).then(setRow, () => setRow(null))
   }, [id])
   return (
-    <div className="page px-4 pb-10 pt-4">
+    <div className="page px-4 pb-12 pt-4">
       <BackButton />
       {row === undefined ? <Spinner label={t('Loading the post')} rows={1} shape="post" /> : row === null ? <EmptyState title={t('Post not found')}>{t('It may have been deleted, or you may not be able to see it.')}</EmptyState> : <PostCard post={row} me={session?.user.id ?? ''} onGone={() => setRow(null)} open />}
     </div>

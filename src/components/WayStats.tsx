@@ -63,7 +63,7 @@ export function WayStats() {
       })
   }, [])
 
-  if (trips === null) return <Card className="p-4"><span className="skeleton block h-4 w-24 rounded-md" /><span className="skeleton mt-4 block h-24 rounded-md" /></Card>
+  if (trips === null) return <Card className="p-4"><span className="skeleton block h-4 w-24 rounded-lg" /><span className="skeleton mt-4 block h-24 rounded-lg" /></Card>
   const s = summarize(trips)
   const top = Math.max(...s.perDay, 0.1)
   const most = Math.max(...Object.values(s.km), 0.1)
@@ -74,8 +74,8 @@ export function WayStats() {
   return (
     <section aria-labelledby="way-week">
       <Card className="p-4">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="way-week" className="text-[15px] font-semibold text-ink-950">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 id="way-week" className="text-sm font-semibold text-ink-950">
             {tr('Your week')}
           </h2>
           <span className="text-xs text-ink-500">{tr('Last 7 days')}</span>
@@ -87,7 +87,7 @@ export function WayStats() {
           </p>
         ) : (
           <>
-            <p className="mt-2 flex items-baseline gap-1.5 text-ink-950">
+            <p className="mt-2 flex items-baseline gap-2 text-ink-950">
               <span className="text-sm text-ink-500">{tr('about')}</span>
               <Km value={s.totalKm} className="text-[34px] font-semibold leading-none tracking-tight" />
               <span className="text-sm text-ink-700">{tr('km')}</span>
@@ -104,11 +104,11 @@ export function WayStats() {
             </p>
 
             {/* km per day */}
-            <div className="mt-4 grid h-24 grid-cols-7 items-end gap-1.5" role="img" aria-label={tr('Km per day: {v1}', { v1: s.perDay.join(', ') })}>
+            <div className="mt-4 grid h-24 grid-cols-7 items-end gap-2" role="img" aria-label={tr('Km per day: {v1}', { v1: s.perDay.join(', ') })}>
               {s.perDay.map((d, i) => (
                 <div key={i} className="flex h-full flex-col items-center justify-end gap-1">
                   <div
-                    className={`w-full max-w-7 rounded-md transition-[height] duration-700 ease-out motion-reduce:transition-none ${
+                    className={`w-full max-w-7 rounded-lg transition-[height] duration-700 ease-out motion-reduce:transition-none ${
                       i === 6 ? 'bg-accent ring-1 ring-ink-950/60' : d > 0 ? 'bg-accent/70 ring-1 ring-ink-950/35' : 'bg-ink-900/8'
                     }`}
                     style={{ height: grown ? `${Math.max(d > 0 ? 8 : 4, (d / top) * 100)}%` : '4%', transitionDelay: `${i * 45}ms` }}
@@ -119,9 +119,9 @@ export function WayStats() {
             </div>
 
             {/* by mode */}
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-4 space-y-2">
               {GROUPS.map(({ id, label, icon: Icon }, i) => (
-                <li key={id} className="flex items-center gap-3">
+                <li key={id} className="flex items-center gap-2">
                   <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent/10 text-accent-strong">
                     <Icon size={16} strokeWidth={1.8} aria-hidden />
                   </span>
@@ -147,12 +147,12 @@ export function WayStats() {
 
         {trips.length > 0 && (
           <>
-            <h3 className="mt-5 text-sm font-medium text-ink-700">{tr('Latest trips')}</h3>
-            <ul className="mt-1.5 divide-y divide-ink-900/8">
+            <h3 className="mt-6 text-sm font-medium text-ink-700">{tr('Latest trips')}</h3>
+            <ul className="mt-2 divide-y divide-ink-900/8">
               {trips.slice(0, 4).map((t) => {
                 const Icon = ICON[MODE_GROUP[t.mode] ?? 'walk']
                 return (
-                  <li key={t.id} className="flex items-center gap-3 py-2">
+                  <li key={t.id} className="flex items-center gap-2 py-2">
                     <Icon size={16} strokeWidth={1.8} className="shrink-0 text-ink-500" aria-hidden />
                     <span className="min-w-0 flex-1 truncate text-sm text-ink-900">
                       {t.from_label || tr('Start')} {tr('to')} {t.to_label || tr('your stop')}

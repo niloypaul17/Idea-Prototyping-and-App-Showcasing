@@ -72,7 +72,7 @@ export function SideDrawer({ onClose }: { onClose: () => void }) {
       >
         <div className="flex items-center">
           <LogoAssemble size={26} inline />
-          <StreakChip className="ml-3" />
+          <StreakChip className="ml-4" />
           <button
             type="button"
             onClick={close}
@@ -83,28 +83,28 @@ export function SideDrawer({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        <div className="mt-3">
+        <div className="mt-4">
           <CreateMenu />
         </div>
 
-        <nav className="mt-3 flex-1" aria-label={t('Menu')}>
-          <ul className="grid grid-cols-2 gap-1.5">
+        <nav className="mt-4 flex-1" aria-label={t('Menu')}>
+          <ul className="grid grid-cols-2 gap-2">
             {SHORTCUTS.map(({ to, label, icon, sec }) => (
               <li key={to}>
-                <NavLink to={to} className="glass-lite flex h-full min-h-[70px] flex-col justify-between gap-1.5 rounded-[14px] p-2.5 text-[14px] font-medium leading-[18px] text-ink-950">
+                <NavLink to={to} className="glass-lite flex h-full min-h-[70px] flex-col justify-between gap-2 rounded-2xl p-2 text-sm font-medium leading-[18px] text-ink-950">
                   <NavIcon icon={icon} sec={sec} />
                   {t(label)}
                 </NavLink>
               </li>
             ))}
           </ul>
-          <ul className="mt-2.5 space-y-0.5">
+          <ul className="mt-2 space-y-1">
             {[...DRAWER_ROWS, ...(isAppAdmin ? [ADMIN_ROW] : [])].map(({ to, label, icon: Icon }) => (
               <li key={to}>
                 <NavLink
                   to={to}
                   className={({ isActive }) =>
-                    `flex h-11 items-center gap-3 rounded-[12px] px-2.5 text-[15px] font-medium transition-colors ${
+                    `flex h-11 items-center gap-2 rounded-xl px-2 text-sm font-medium transition-colors ${
                       isActive ? 'bg-surface/80 text-ink-950' : 'text-ink-900 hover:bg-surface/50'
                     }`
                   }
@@ -117,10 +117,10 @@ export function SideDrawer({ onClose }: { onClose: () => void }) {
           </ul>
         </nav>
 
-        <div className="mt-4 flex items-center justify-between gap-2 px-2.5 text-[15px] font-medium text-ink-700">
+        <div className="mt-4 flex items-center justify-between gap-2 px-2 text-sm font-medium text-ink-700">
           {t('Language')} <LangSwitch />
         </div>
-        <div role="radiogroup" aria-label={t('Appearance')} className="mt-2 grid grid-cols-3 gap-1 rounded-[12px] bg-ink-100/70 p-1">
+        <div role="radiogroup" aria-label={t('Appearance')} className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-ink-100/70 p-1">
           {THEMES.map(({ value, label, icon: Icon }) => (
             <button
               key={value}
@@ -128,7 +128,7 @@ export function SideDrawer({ onClose }: { onClose: () => void }) {
               role="radio"
               aria-checked={pref === value}
               onClick={(e) => setPref(value, e.currentTarget)}
-              className={`flex h-9 items-center justify-center gap-1.5 rounded-[8px] text-[13px] font-medium ${
+              className={`flex h-9 items-center justify-center gap-2 rounded-lg text-xs font-medium ${
                 pref === value ? 'bg-surface text-ink-950 shadow-[0_1px_3px_rgb(0_0_0/0.15)]' : 'text-ink-500'
               }`}
             >

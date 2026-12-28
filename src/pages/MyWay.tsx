@@ -94,7 +94,7 @@ export default function MyWay() {
         }
         action={
           trip && (
-            <Button kind="quiet" className="h-11 px-3 text-sm" onClick={endTrip}>
+            <Button kind="quiet" className="h-11 px-4 text-sm" onClick={endTrip}>
               <X size={16} strokeWidth={1.5} />
               {tr('End')}
             </Button>
@@ -102,7 +102,7 @@ export default function MyWay() {
         }
       />
       {error && (
-        <div className="px-4 pb-3 md:px-6">
+        <div className="px-4 pb-4 md:px-6">
           <Notice>{error}</Notice>
         </div>
       )}
@@ -206,7 +206,7 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
   }
 
   return (
-    <div className="rise-in space-y-3">
+    <div className="rise-in space-y-4">
       <Card className="space-y-4 p-4">
         <p className="text-sm text-ink-700">
           {tr('From')} <span className="font-medium text-ink-950">{from?.label ?? tr('finding you…')}</span>
@@ -224,11 +224,11 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
           </Button>
         </form>
         {results.length > 0 && (
-          <ul className="hairline divide-y divide-ink-900/8 overflow-hidden rounded-[10px]">
+          <ul className="hairline divide-y divide-ink-900/8 overflow-hidden rounded-xl">
             {results.map((r) => (
               <li key={`${r.point.lat},${r.point.lng}`}>
                 <button
-                  className="w-full px-3 py-3 text-left text-sm text-ink-900 hover:bg-ink-100"
+                  className="w-full px-4 py-4 text-left text-sm text-ink-900 hover:bg-ink-100"
                   onClick={() => {
                     setTo(r)
                     setResults([])
@@ -262,13 +262,13 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
         )}
 
         <Field label={tr('How')}>
-          <div className="grid grid-cols-4 gap-1 rounded-[10px] bg-ink-100 p-1">
+          <div className="grid grid-cols-4 gap-1 rounded-xl bg-ink-100 p-1">
             {MODES.map(({ key, label, icon: Icon }) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => setMode(key)}
-                className={`flex h-14 flex-col items-center justify-center gap-1 rounded-[6px] text-xs font-medium ${mode === key ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
+                className={`flex h-14 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium ${mode === key ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
               >
                 <Icon size={18} strokeWidth={1.5} />
                 {tr(label)}
@@ -277,20 +277,20 @@ function NewTrip({ userId, onSaved }: { userId?: string; onSaved: () => void }) 
           </div>
         </Field>
         <Field label={tr('Leaving')}>
-          <div className="grid grid-cols-4 gap-1 rounded-[10px] bg-ink-100 p-1">
+          <div className="grid grid-cols-4 gap-1 rounded-xl bg-ink-100 p-1">
             {LEAVES.map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => setLeaves(m)}
-                className={`h-11 rounded-[6px] text-sm font-medium ${leaves === m ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
+                className={`h-11 rounded-lg text-sm font-medium ${leaves === m ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
               >
                 {m === 0 ? tr('Now') : tr('{m} min', { m })}
               </button>
             ))}
           </div>
         </Field>
-        <label className="flex items-center justify-between gap-3 text-sm text-ink-700">
+        <label className="flex items-center justify-between gap-2 text-sm text-ink-700">
           <span>
             {tr('I take this route every day')}
             <span className="block text-xs text-ink-500">

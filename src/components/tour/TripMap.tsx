@@ -345,7 +345,7 @@ export default function TripMap({ tour, me, names, dest, stops, here, reached, c
           <div ref={box} className="trip-map h-[340px] w-full md:h-[440px]" role="application" aria-label={tr('Map of the tour')} />
           {offline && !ready && <p className="absolute inset-x-4 top-4 text-center text-sm text-ink-700">{tr('The map needs internet. Recording works without it.')}</p>}
         </div>
-        <p className="border-t border-ink-900/8 px-4 py-1.5 text-xs text-ink-700">{tr('Map ©')} <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">{tr('OpenStreetMap contributors')}</a> · <a className="underline" href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">{tr('OpenFreeMap')}</a> {tr('· OpenMapTiles')}</p>
+        <p className="border-t border-ink-900/8 px-4 py-2 text-xs text-ink-700">{tr('Map ©')} <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">{tr('OpenStreetMap contributors')}</a> · <a className="underline" href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">{tr('OpenFreeMap')}</a> {tr('· OpenMapTiles')}</p>
         {children}
       </Card>
 
@@ -353,12 +353,12 @@ export default function TripMap({ tour, me, names, dest, stops, here, reached, c
       {info && <Notice tone="info">{info}</Notice>}
 
       {/* recording */}
-      <Card className="space-y-3 p-4">
+      <Card className="space-y-4 p-4">
         {!live && (
           <>
             <div>
-              <p className="text-[15px] font-semibold text-ink-950">{tr('Record a trip')}</p>
-              <p className="mt-0.5 text-sm leading-5 text-ink-700">{tr('Pick how you travel. Only you see the trip, until you share it.')}</p>
+              <p className="text-sm font-semibold text-ink-950">{tr('Record a trip')}</p>
+              <p className="mt-1 text-sm leading-5 text-ink-700">{tr('Pick how you travel. Only you see the trip, until you share it.')}</p>
             </div>
             {picker(mode, setMode)}
             <Button className="w-full" onClick={() => start(mode)} disabled={elsewhere}>
@@ -374,12 +374,12 @@ export default function TripMap({ tour, me, names, dest, stops, here, reached, c
             <div className="flex items-center gap-2 text-sm font-medium text-ink-950" role="status">
               <span className={`trip-dot ${live.rec.on ? 'is-on' : ''}`} aria-hidden />
               <span>{live.rec.on ? tr('Recording') : tr('Paused')}</span>
-              <span className="ml-auto flex items-center gap-1.5 text-ink-700"><ModeIcon mode={live.rec.mode} size={17} /> {tr(modeOf(live.rec.mode).label)}</span>
+              <span className="ml-auto flex items-center gap-2 text-ink-700"><ModeIcon mode={live.rec.mode} size={17} /> {tr(modeOf(live.rec.mode).label)}</span>
             </div>
             <dl className="grid grid-cols-3 gap-2">
               {[[km(live.metres, 2), tr('Distance')], [watchTime(live.seconds), tr('Time')], [live.rec.on && live.speed !== null ? tr('{v} km/h', { v: num(Math.round(live.speed * 3.6)) }) : '–', tr('Speed')]].map(([v, l]) => (
                 <div key={l} className="min-w-0">
-                  <dd className="truncate text-[19px] font-semibold tabular-nums text-ink-950">{v}</dd>
+                  <dd className="truncate text-lg font-semibold tabular-nums text-ink-950">{v}</dd>
                   <dt className="text-xs text-ink-700">{l}</dt>
                 </div>
               ))}
@@ -410,7 +410,7 @@ export default function TripMap({ tour, me, names, dest, stops, here, reached, c
             const on = trip.id === openId
             return (
               <div key={trip.id}>
-                <button type="button" aria-expanded={on} className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-ink-100/40" onClick={() => (setOpenId(on ? null : trip.id), setSure(''), setInfo(''), setError(''))}>
+                <button type="button" aria-expanded={on} className="flex min-h-14 w-full items-center gap-2 px-4 py-2 text-left hover:bg-ink-100/40" onClick={() => (setOpenId(on ? null : trip.id), setSure(''), setInfo(''), setError(''))}>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-sm font-medium text-ink-950">{trip.user_id === me ? tr('My trip') : tr('Trip of {name}', { name: names[trip.user_id] ?? tr('Someone') })}</span>
                     <span className="truncate text-xs text-ink-700">{dayOf(trip)}{trip.local && ` · ${tr('only on this phone')}`}</span>
@@ -418,8 +418,8 @@ export default function TripMap({ tour, me, names, dest, stops, here, reached, c
                   <span className="shrink-0 text-right text-sm tabular-nums text-ink-950">{km(n.metres)}<span className="block text-xs text-ink-700">{time(n.seconds)}</span></span>
                 </button>
                 {on && (
-                  <div className="space-y-3 px-4 pb-4">
-                    <ul className="space-y-1.5">
+                  <div className="space-y-4 px-4 pb-4">
+                    <ul className="space-y-2">
                       {trip.summary.map((s) => (
                         <li key={s.mode} className="flex items-center gap-2 text-sm text-ink-900">
                           <span className="trip-way" style={{ background: modeOf(s.mode).color }} aria-hidden />
@@ -445,7 +445,7 @@ export default function TripMap({ tour, me, names, dest, stops, here, reached, c
                     </ShareAfter>
                     {trip.local && (
                       <>
-                        <label className="flex min-h-11 items-center gap-3 text-sm leading-5 text-ink-900">
+                        <label className="flex min-h-11 items-center gap-2 text-sm leading-5 text-ink-900">
                           <input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} className="size-5 shrink-0 accent-[var(--color-accent-strong)]" />
                           {tr('Hide the first and last 200 m in the picture, so nobody sees where you live')}
                         </label>

@@ -21,7 +21,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 16px;
 }
 .leave-logo {
   animation: leave-logo-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1.15) backwards;

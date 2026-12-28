@@ -47,7 +47,7 @@ export function CreateMenu() {
         type="button"
         aria-expanded={Boolean(at)}
         onClick={(e) => setAt(at ? null : e.currentTarget.getBoundingClientRect())}
-        className="create-button btn-glass h-12 w-full gap-2 text-[15px] font-semibold"
+        className="create-button btn-glass h-12 w-full gap-2 text-sm font-semibold"
       >
         <Plus size={18} aria-hidden /> {t('Create')}
       </button>

@@ -64,7 +64,7 @@ export function FileViewer({ file, onClose: closeViewer }: { file: OpenedFile; o
         </button>
         <p className="min-w-0 flex-1 truncate text-sm font-medium">
           {file.ticket && (
-            <span className="mr-1.5 inline-flex items-center gap-1 rounded-md bg-white/15 px-1.5 py-0.5 text-xs">
+            <span className="mr-2 inline-flex items-center gap-1 rounded-lg bg-white/15 px-2 py-1 text-xs">
               <Ticket size={12} strokeWidth={2} aria-hidden /> {t('Ticket')}
             </span>
           )}
@@ -80,7 +80,7 @@ export function FileViewer({ file, onClose: closeViewer }: { file: OpenedFile; o
             <FileText size={44} strokeWidth={1.4} aria-hidden />
             <p className="mt-2 max-w-[260px] break-words text-center text-sm">{file.name}</p>
             {isPdf && (
-              <a href={file.url} target="_blank" rel="noopener" className="mt-3 text-sm font-medium underline underline-offset-4">
+              <a href={file.url} target="_blank" rel="noopener" className="mt-4 text-sm font-medium underline underline-offset-4">
                 {t('Open the PDF')}
               </a>
             )}

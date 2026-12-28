@@ -9,7 +9,7 @@ export function CannotPlay({ urls }: { urls: string[] }) {
       <p>{t('This browser cannot play this video. It was recorded in a format that needs another phone or app.')}</p>
       <p className="flex flex-wrap justify-center gap-2">
         {urls.map((u, i) => (
-          <a key={u} href={`${u}${u.includes('?') ? '&' : '?'}download=`} className="btn-glass h-11 gap-1.5 px-4 text-sm"><Download size={16} aria-hidden /> {urls.length > 1 ? t('Download part {n}', { n: num(i + 1) }) : t('Download')}</a>
+          <a key={u} href={`${u}${u.includes('?') ? '&' : '?'}download=`} className="btn-glass h-11 gap-2 px-4 text-sm"><Download size={16} aria-hidden /> {urls.length > 1 ? t('Download part {n}', { n: num(i + 1) }) : t('Download')}</a>
         ))}
       </p>
     </div>

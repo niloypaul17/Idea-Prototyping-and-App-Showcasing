@@ -69,7 +69,7 @@ export default function About() {
 
         <section aria-label={t('Live impact')}>
           <p className="mb-2 text-sm font-medium text-ink-700">{t('Help so far, live')}</p>
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-6 lg:gap-3">
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-6 lg:gap-4">
             {[
               ['Helps confirmed by QR', impact?.helps_done],
               ['Minutes of help', impact?.minutes_helped],
@@ -78,11 +78,11 @@ export default function About() {
               ['Saved vs paid help', impact ? `৳${money.toLocaleString(locale())}` : undefined],
               ['CO₂ avoided', impact ? `${co2} ${t('kg')}` : undefined],
             ].map(([k, v]) => (
-              <Card key={k as string} className="px-4 py-3">
-                <p className="text-[22px] font-medium tabular-nums text-ink-950">
+              <Card key={k as string} className="px-4 py-4">
+                <p className="text-xl font-medium tabular-nums text-ink-950">
                   {v === undefined ? '–' : num(v as string | number)}
                 </p>
-                <p className="mt-0.5 text-xs text-ink-500">{t(k as string)}</p>
+                <p className="mt-1 text-xs text-ink-500">{t(k as string)}</p>
               </Card>
             ))}
           </div>
@@ -93,7 +93,7 @@ export default function About() {
 
         <div className="space-y-8 lg:grid lg:grid-cols-3 lg:gap-8 lg:space-y-0">
           <section>
-            <h2 className="text-[17px] font-semibold text-ink-950">{t('The problem')}</h2>
+            <h2 className="text-base font-semibold text-ink-950">{t('The problem')}</h2>
             <ul className="mt-2 space-y-2 text-base leading-6 text-ink-700">
               <li>
                 {t('People who live, study or work near each other still use scattered Facebook groups and chats for help, games, trips, jobs and rooms.')}
@@ -104,7 +104,7 @@ export default function About() {
           </section>
 
           <section>
-            <h2 className="text-[17px] font-semibold text-ink-950">{t('What is inside')}</h2>
+            <h2 className="text-base font-semibold text-ink-950">{t('What is inside')}</h2>
             <ul className="mt-2 space-y-2 text-base leading-6 text-ink-700">
               <li><span className="font-medium text-ink-950">{t('Communities.')}</span> {t('Join your campus, office or area with a code. Posts are seen inside it.')}</li>
               <li><span className="font-medium text-ink-950">{t('Help.')}</span> {t('Ask, find requests on your way, spend spare minutes, send small things by relay.')}</li>
@@ -115,8 +115,8 @@ export default function About() {
           </section>
 
           <section>
-            <h2 className="text-[17px] font-semibold text-ink-950">{t('How help works')}</h2>
-            <ol className="mt-2 space-y-3 text-base leading-6 text-ink-700">
+            <h2 className="text-base font-semibold text-ink-950">{t('How help works')}</h2>
+            <ol className="mt-2 space-y-4 text-base leading-6 text-ink-700">
               <li>
                 <span className="font-medium text-ink-950">{t('AI request writer.')}</span> {t('Type or speak in Bangla, English or Banglish. Gemini (with Groq as a fallback) returns the category, skills, urgency, a Shabash points estimate and a safety check.')}
               </li>
@@ -137,19 +137,19 @@ export default function About() {
         </div>
 
         <section>
-          <h2 className="text-[17px] font-semibold text-ink-950">{t('Sustainable Development Goals')}</h2>
-          <div className="mt-4 space-y-5 lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-center lg:gap-10 lg:space-y-0">
+          <h2 className="text-base font-semibold text-ink-950">{t('Sustainable Development Goals')}</h2>
+          <div className="mt-4 space-y-6 lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-center lg:gap-12 lg:space-y-0">
             <div>
               <SdgWheel />
-              <p className="mt-3 text-center text-base font-medium leading-6 text-ink-950">{t('Haatmilao supports the Sustainable Development Goals')}</p>
+              <p className="mt-4 text-center text-base font-medium leading-6 text-ink-950">{t('Haatmilao supports the Sustainable Development Goals')}</p>
             </div>
             <SdgIcons />
           </div>
-          <h3 className="mt-6 text-[15px] font-semibold text-ink-950">{t('The goals our work helps')}</h3>
-          <ul className="mt-2 space-y-2 lg:grid lg:grid-cols-2 lg:gap-x-10 lg:gap-y-2 lg:space-y-0">
+          <h3 className="mt-6 text-sm font-semibold text-ink-950">{t('The goals our work helps')}</h3>
+          <ul className="mt-2 space-y-2 lg:grid lg:grid-cols-2 lg:gap-x-12 lg:gap-y-2 lg:space-y-0">
             {SDGS.map(([n, name, how]) => (
-              <li key={n} className="flex gap-3">
-                <span className="w-8 shrink-0 text-[15px] font-medium tabular-nums text-accent-strong">
+              <li key={n} className="flex gap-2">
+                <span className="w-8 shrink-0 text-sm font-medium tabular-nums text-accent-strong">
                   {num(n)}
                 </span>
                 <span className="text-sm leading-5 text-ink-700">
@@ -161,7 +161,7 @@ export default function About() {
           <p className="mt-4 max-w-[90ch] text-xs leading-5 text-ink-500">
             {t('The wheel and the icons belong to the United Nations. The content of this page has not been approved by the United Nations and does not reflect the views of the United Nations or its officials or Member States.')}
           </p>
-          <p className="mt-1 flex flex-wrap gap-x-5 text-[13px]">
+          <p className="mt-1 flex flex-wrap gap-x-4 text-xs">
             <a href={UN_SDG} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-medium text-accent-strong hover:underline">{t('UN page about the goals')}</a>
             <a href={UN_RULES} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-medium text-accent-strong hover:underline">{t('UN rules for using the icons')}</a>
           </p>

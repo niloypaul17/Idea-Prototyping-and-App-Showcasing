@@ -24,7 +24,7 @@ export function TuitionFields({ value: v, onChange }: { value: Tuition; onChange
       </select>
     </Field>
   )
-  const chip = 'inline-flex min-h-11 items-center gap-1.5 rounded-[10px] px-3 text-sm'
+  const chip = 'inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm'
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -32,8 +32,8 @@ export function TuitionFields({ value: v, onChange }: { value: Tuition; onChange
         {choose('Medium', v.medium, MEDIUMS, (medium) => set({ medium }))}
       </div>
       <div>
-        <p className="mb-1.5 text-sm font-medium text-ink-700">{t('Subjects')} <span className="font-normal">{t('· up to 8')}</span></p>
-        <div className="flex flex-wrap gap-1.5">
+        <p className="mb-2 text-sm font-medium text-ink-700">{t('Subjects')} <span className="font-normal">{t('· up to 8')}</span></p>
+        <div className="flex flex-wrap gap-2">
           {v.subjects.map((s) => (
             <button key={s} type="button" aria-label={t('Remove {name}', { name: t(s) })} onClick={() => set({ subjects: v.subjects.filter((x) => x !== s) })} className={`${chip} bg-accent-tint font-medium text-accent-strong`}>
               {t(s)} <X size={14} aria-hidden />
@@ -64,7 +64,7 @@ export function TuitionFields({ value: v, onChange }: { value: Tuition; onChange
 /** Said before writing an ad and before answering one. */
 export function TuitionSafety() {
   return (
-    <ul className="list-disc space-y-1 pl-5 text-sm leading-5 text-ink-700">
+    <ul className="list-disc space-y-1 pl-4 text-sm leading-5 text-ink-700">
       <li>{t('Meet the first time in a public place, and take someone with you.')}</li>
       <li>{t('Never pay in advance, not even a "registration fee".')}</li>
       <li>{t('Do not write a child’s name, school or exact address.')}</li>

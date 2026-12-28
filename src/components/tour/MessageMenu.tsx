@@ -59,7 +59,7 @@ export function MessageMenu({
       {reacted.length > 0 && (
         <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 px-2 text-sm text-ink-700">
           {reacted.map((r) => (
-            <li key={r.name} className="flex items-center gap-1.5"><ReactionFace kind={r.kind} size={18} /> {r.name}</li>
+            <li key={r.name} className="flex items-center gap-2"><ReactionFace kind={r.kind} size={18} /> {r.name}</li>
           ))}
         </ul>
       )}

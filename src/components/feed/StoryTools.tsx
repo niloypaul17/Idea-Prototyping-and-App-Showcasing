@@ -42,11 +42,11 @@ export function PenLayer({ colour, width, onLine }: { colour: string; width: 1 |
   )
 }
 
-const small = 'grid size-11 shrink-0 place-items-center rounded-[10px] bg-white/15'
+const small = 'grid size-11 shrink-0 place-items-center rounded-xl bg-white/15'
 /** Colours, width and "take the last line away". */
 export function PenBar({ lines, colour, width, onColour, onWidth, onUndo }: { lines: PenLine[]; colour: string; width: 1 | 2 | 3; onColour: (c: string) => void; onWidth: (w: 1 | 2 | 3) => void; onUndo: () => void }) {
   return (
-    <div className="flex items-center gap-1.5 overflow-x-auto">
+    <div className="flex items-center gap-2 overflow-x-auto">
       {Object.entries(TEXT_COLOURS).map(([c, hex]) => (
         <button key={c} type="button" aria-label={t(`Colour ${c}`)} aria-pressed={colour === c} onClick={() => onColour(c)} className={`${small} ${colour === c ? 'ring-2 ring-white' : ''}`}><span className="size-6 rounded-full border border-white" style={{ background: hex }} /></button>
       ))}
@@ -67,7 +67,7 @@ export function AskBar({ overlays, onAdd }: { overlays: Overlay[]; onAdd: (o: Ov
     ['countdown', 'Countdown', Hourglass, { v: '', a: '' }],
   ] as const
   const today = promptOf(dhakaDay())
-  const button = 'flex h-12 items-center justify-center gap-2 rounded-[12px] bg-white/15 px-2 text-sm disabled:opacity-40'
+  const button = 'flex h-12 items-center justify-center gap-2 rounded-xl bg-white/15 px-2 text-sm disabled:opacity-40'
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-3 gap-2">
@@ -82,7 +82,7 @@ export function AskBar({ overlays, onAdd }: { overlays: Overlay[]; onAdd: (o: Ov
   )
 }
 
-const field = 'h-11 w-full min-w-0 rounded-[10px] bg-white/15 px-3 text-[16px] text-white placeholder:text-white/60'
+const field = 'h-11 w-full min-w-0 rounded-xl bg-white/15 px-4 text-base text-white placeholder:text-white/60'
 /** The words of the chosen card. */
 export function AskFields({ o, onChange }: { o: Overlay; onChange: (p: Partial<Overlay>) => void }) {
   const answers = o.o ?? []
@@ -96,17 +96,17 @@ export function AskFields({ o, onChange }: { o: Overlay; onChange: (p: Partial<O
         <div className="grid grid-cols-2 gap-2">
           {answers.map((a, i) => (
             <span key={i} className="relative">
-              <input value={a} maxLength={40} onChange={(e) => onChange({ o: answers.map((x, n) => (n === i ? e.target.value : x)) })} placeholder={t('Answer {n}', { n: i + 1 })} aria-label={t('Answer {n}', { n: i + 1 })} className={`${field} ${answers.length > 2 ? 'pr-11!' : ''}`} />
+              <input value={a} maxLength={40} onChange={(e) => onChange({ o: answers.map((x, n) => (n === i ? e.target.value : x)) })} placeholder={t('Answer {n}', { n: i + 1 })} aria-label={t('Answer {n}', { n: i + 1 })} className={`${field} ${answers.length > 2 ? 'pr-12!' : ''}`} />
               {answers.length > 2 && <button type="button" aria-label={t('Remove answer {n}', { n: i + 1 })} onClick={() => onChange({ o: answers.filter((_, n) => n !== i) })} className="absolute inset-y-0 right-0 grid w-11 place-items-center"><X size={16} aria-hidden /></button>}
             </span>
           ))}
-          {answers.length < 4 && <button type="button" onClick={() => onChange({ o: [...answers, ''] })} className="flex h-11 items-center justify-center gap-1.5 rounded-[10px] bg-white/15 text-sm"><Plus size={16} aria-hidden /> {t('Answer')}</button>}
+          {answers.length < 4 && <button type="button" onClick={() => onChange({ o: [...answers, ''] })} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-white/15 text-sm"><Plus size={16} aria-hidden /> {t('Answer')}</button>}
         </div>
       )}
       {o.t === 'countdown' && (
-        <div className="grid grid-cols-[1fr_7rem] gap-2 rounded-[12px] bg-surface p-2 text-ink-900">
+        <div className="grid grid-cols-[1fr_7rem] gap-2 rounded-xl bg-surface p-2 text-ink-900">
           <DateBoxes label={t('Day')} value={day ?? ''} onChange={(d) => when(d, time ?? '')} />
-          <input type="time" value={time ?? ''} onChange={(e) => when(day ?? '', e.target.value)} aria-label={t('Time')} className="hairline h-12 rounded-[10px] bg-surface px-2 text-[16px]" />
+          <input type="time" value={time ?? ''} onChange={(e) => when(day ?? '', e.target.value)} aria-label={t('Time')} className="hairline h-12 rounded-xl bg-surface px-2 text-base" />
         </div>
       )}
     </div>

@@ -39,9 +39,9 @@ export function Happening() {
     <section>
       <h2 className="mb-2 px-1 text-lg font-semibold text-ink-950">{chosen ? t('Happening in {name}', { name: chosen.name }) : t('Happening in your communities')}</h2>
       {error && <Notice>{error}</Notice>}
-      <ul className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2">
         {list.map((e) => (
-          <li key={e.id} className="glass flex items-center gap-3 rounded-2xl p-4">
+          <li key={e.id} className="glass flex items-center gap-2 rounded-2xl p-4">
             <EventBadge type={e.event_type} />
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 text-base leading-5 font-semibold text-ink-950">{e.title}</p>

@@ -9,7 +9,7 @@ import './form.css'
 import { t as tr } from '../lib/i18n'
 
 export const fieldInput =
-  'hairline h-12 w-full rounded-[12px] bg-surface/80 px-3 text-base text-ink-900 shadow-[inset_0_1px_2px_rgb(27_26_23/0.06)] transition-[border-color,background-color,box-shadow] placeholder:text-ink-500 focus:border-accent-strong focus:bg-surface focus:outline-none'
+  'hairline h-12 w-full rounded-xl bg-surface/80 px-4 text-base text-ink-900 shadow-[inset_0_1px_2px_rgb(27_26_23/0.06)] transition-[border-color,background-color,box-shadow] placeholder:text-ink-500 focus:border-accent-strong focus:bg-surface focus:outline-none'
 
 /** Touched state for a set of fields: errors show only after the first blur (or a submit attempt). */
 export function useTouched<K extends string>() {
@@ -42,12 +42,12 @@ export function FormField({
   const describedBy = [visible ? errId : '', hint ? hintId : ''].filter(Boolean).join(' ') || undefined
   return (
     <div className={`form-field ${visible ? 'is-invalid' : ''}`}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink-700">
+      <label htmlFor={id} className="mb-2 block text-sm font-medium text-ink-700">
         {label}
       </label>
       {children({ id, describedBy, invalid: visible })}
       {hint && (
-        <div id={hintId} className="mt-1.5 text-xs leading-4 text-ink-500">
+        <div id={hintId} className="mt-2 text-xs leading-4 text-ink-500">
           {hint}
         </div>
       )}
@@ -132,7 +132,7 @@ export function StrengthMeter({ password }: { password: string }) {
           {tr(label)}
         </span>
       </div>
-      <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
+      <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
         {rules.map(([ok, text]) => (
           <li key={text} className={`rule ${ok ? 'is-ok' : ''}`}>
             <span className="rule-dot" aria-hidden>
@@ -283,7 +283,7 @@ export function CityInput({
         </ul>
       )}
       {open && matches.length === 0 && (
-        <div className="pop city-list glass-strong px-3 py-2.5 text-sm text-ink-500">
+        <div className="pop city-list glass-strong px-4 py-2 text-sm text-ink-500">
           {tr('No city with that name. Check the spelling.')}
         </div>
       )}

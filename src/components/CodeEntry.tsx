@@ -77,7 +77,7 @@ export function CodeEntry({
     <div className={`code-card is-${phase}`}>
       <div className="code-sheen" aria-hidden />
       <div className="relative">
-        <h2 className="text-center text-[20px] font-semibold tracking-tight text-ink-950">{title}</h2>
+        <h2 className="text-center text-lg font-semibold tracking-tight text-ink-950">{title}</h2>
         <p className="mt-1 text-center text-sm text-ink-500">
           {tr('Sent to')} <span className="font-medium text-ink-700">{email}</span>
         </p>
@@ -159,7 +159,7 @@ export function CodeEntry({
             )}
           </button>
         </div>
-        <p className="mt-3 text-center text-xs text-ink-500">
+        <p className="mt-4 text-center text-xs text-ink-500">
           {tr('The code works for 5 minutes. Check your spam folder if it is not in your inbox.')}
         </p>
       </div>

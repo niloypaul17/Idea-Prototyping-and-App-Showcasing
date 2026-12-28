@@ -7,9 +7,9 @@
 }
 
 .form-error {
-  margin-top: 6px;
+  margin-top: 8px;
   display: flex;
-  gap: 6px;
+  gap: 8px;
   font-size: 13px;
   line-height: 18px;
   color: var(--color-urgent);
@@ -136,7 +136,7 @@
 .rule {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: 13px;
   line-height: 16px;
   color: var(--color-ink-500);
@@ -184,7 +184,7 @@
 .phone-prefix {
   display: grid;
   place-items: center;
-  padding: 0 12px;
+  padding: 0 16px;
   font-weight: 600;
   color: var(--color-ink-700);
   background: color-mix(in srgb, var(--color-ink-100) 60%, transparent);
@@ -194,7 +194,7 @@
 .phone-input {
   flex: 1;
   min-width: 0;
-  padding: 0 12px;
+  padding: 0 16px;
   background: transparent;
   color: var(--color-ink-900);
   letter-spacing: 0.04em;
@@ -213,14 +213,14 @@
   top: calc(100% + 6px);
   max-height: 220px;
   overflow-y: auto;
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 4px;
   overscroll-behavior: contain;
   animation: form-error-in 0.18s var(--ease-out);
 }
 .city-list li {
-  padding: 10px 12px;
-  border-radius: 10px;
+  padding: 8px 16px;
+  border-radius: 12px;
   font-size: 15px;
   cursor: pointer;
   color: var(--color-ink-900);
@@ -234,7 +234,7 @@
 /* ---------- terms box ---------- */
 .terms-check {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: flex-start;
   cursor: pointer;
 }
@@ -251,7 +251,7 @@
   width: 22px;
   height: 22px;
   margin-top: 1px;
-  border-radius: 7px;
+  border-radius: 8px;
   border: 1.5px solid var(--color-ink-300);
   background: var(--color-surface);
   color: transparent;

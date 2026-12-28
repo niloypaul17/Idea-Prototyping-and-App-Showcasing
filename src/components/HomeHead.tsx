@@ -17,8 +17,8 @@ const LINE = Array.from({ length: 41 }, (_, i) => {
 export function HomeHead({ hello, name }: { hello: string; name: string }) {
   return (
     <header className="home-head">
-      <p className="text-[15px] leading-5">{hello}</p>
-      <h1 className="truncate text-[28px] leading-9 font-semibold tracking-tight md:text-[38px] md:leading-[48px]">{name}</h1>
+      <p className="text-sm leading-5">{hello}</p>
+      <h1 className="truncate text-2xl leading-9 font-semibold tracking-tight md:text-[38px] md:leading-[48px]">{name}</h1>
       <nav aria-label={t('Parts of Haatmilao')} className="home-parts">
         <svg className="home-waves" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden>
           {['one', 'two', 'three', 'thread'].map((c) => (

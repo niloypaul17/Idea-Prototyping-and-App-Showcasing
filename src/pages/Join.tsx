@@ -52,7 +52,7 @@ export default function Join() {
   }
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-[480px] pb-10 md:pt-12 lg:max-w-[1040px]">
+    <div className="mx-auto min-h-dvh w-full max-w-[480px] pb-12 md:pt-12 lg:max-w-[1040px]">
       <Backdrop live={false} />
       <PageHeader
         icon={Users}
@@ -64,7 +64,7 @@ export default function Join() {
         {error && <div className="mb-4"><Notice>{error}</Notice></div>}
         <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
           <Card className="p-4">
-            <form onSubmit={join} className="space-y-3">
+            <form onSubmit={join} className="space-y-4">
               <Field label={t('Community code')} hint={t('AIUB students: use AIUB26')}>
                 <input
                   className={`${inputClass} font-mono uppercase tracking-widest`}
@@ -82,8 +82,8 @@ export default function Join() {
           </Card>
 
           <Card className="p-4">
-            <form onSubmit={create} className="space-y-3">
-              <p className="text-[15px] font-medium text-ink-950">{t('Start a new community')}</p>
+            <form onSubmit={create} className="space-y-4">
+              <p className="text-sm font-medium text-ink-950">{t('Start a new community')}</p>
               <Field label={t('Name')}>
                 <input
                   className={inputClass}

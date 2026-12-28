@@ -25,7 +25,7 @@ export function EmojiPicker({ onPick }: { onPick: (emoji: string) => void }) {
       {GROUPS.map((g) => (
         <div key={t(g.name)}>
           <p className="chat-emoji-head">{g.name}</p>
-          <div className="grid grid-cols-8 gap-0.5">
+          <div className="grid grid-cols-8 gap-1">
             {g.list.map((e) => (
               <button
                 key={e}

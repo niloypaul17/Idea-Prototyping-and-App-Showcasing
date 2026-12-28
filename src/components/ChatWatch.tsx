@@ -66,10 +66,10 @@ export function ChatWatch() {
     <div className="call-screen" role="alertdialog" aria-modal="true" aria-label={t('{name} is calling you', { name: ring.name })}>
       <div className="call-wait flex-1">
         <span className="call-pulse"><Avatar name={ring.name} photo={ring.photo} size={112} /></span>
-        <p className="mt-6 text-[24px] font-semibold">{ring.name}</p>
-        <p className="mt-1 text-[16px] opacity-85">{video ? t('Video call') : t('Voice call')}</p>
+        <p className="mt-6 text-xl font-semibold">{ring.name}</p>
+        <p className="mt-1 text-base opacity-85">{video ? t('Video call') : t('Voice call')}</p>
       </div>
-      <div className="flex justify-center gap-16 px-6 pb-[calc(48px+env(safe-area-inset-bottom))]">
+      <div className="flex justify-center gap-12 px-6 pb-[calc(48px+env(safe-area-inset-bottom))]">
         <button type="button" className="call-answer" onClick={() => {
           void supabase.rpc('end_tour_call', { p_tour: ring.tour, p_known: false }).then()
           setRing(null)

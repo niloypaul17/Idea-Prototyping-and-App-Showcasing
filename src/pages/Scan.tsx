@@ -63,14 +63,14 @@ export default function Scan() {
       <PageHeader title={t('Quick scan')} subtitle={t('Help or get help right where you are')} />
       <div className="rise-in space-y-4 px-4 pb-8 md:px-6">
         {/* how far to look */}
-        <div className="grid grid-cols-4 gap-1 rounded-[12px] bg-ink-100/70 p-1" role="radiogroup">
+        <div className="grid grid-cols-4 gap-1 rounded-xl bg-ink-100/70 p-1" role="radiogroup">
           {RADII.map((m) => (
             <button
               key={m}
               role="radio"
               aria-checked={radius === m}
               onClick={() => setRadius(m)}
-              className={`h-11 rounded-[8px] text-sm font-medium transition-colors ${
+              className={`h-11 rounded-lg text-sm font-medium transition-colors ${
                 radius === m ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'
               }`}
             >
@@ -85,7 +85,7 @@ export default function Scan() {
               {locError}{t('. Quick scan needs your location: allow it for this site in your browser, then come back.')}
             </Notice>
           ) : (
-            <Card className="flex items-center gap-3 p-4 text-sm text-ink-500">
+            <Card className="flex items-center gap-2 p-4 text-sm text-ink-500">
               <LocateFixed
                 size={18}
                 strokeWidth={1.6}
@@ -104,7 +104,7 @@ export default function Scan() {
                 ? t('Nothing open within {v1}.', { v1: radiusLabel(radius) })
                 : t('{length} open within {v2}, nearest first (urgent on top).', { length: rows.length, v2: radiusLabel(radius) })}
             </p>
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {rows.map(({ post, distance }) => (
                 <PostCard
                   key={post.id}
@@ -117,9 +117,9 @@ export default function Scan() {
           </>
         )}
 
-        <Card className="flex items-center gap-3 p-4">
+        <Card className="flex items-center gap-2 p-4">
           <div className="min-w-0 flex-1">
-            <p className="text-[15px] font-medium text-ink-950">{t('Need help here?')}</p>
+            <p className="text-sm font-medium text-ink-950">{t('Need help here?')}</p>
             <p className="text-xs leading-5 text-ink-500">
               {t('Ask, and switch on “Also show to people nearby” so anyone close can help.')}
             </p>

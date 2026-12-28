@@ -43,15 +43,15 @@ export class ErrorBoundary extends Component<{ children: ReactNode; part?: strin
     if (this.props.part) return <div className="p-4"><LoadFailed error="This part could not be shown. The rest still works." again={() => this.setState({ failed: false })} /></div>
     return (
       <main className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col items-center justify-center px-6 text-center">
-        <h1 className="text-[24px] font-semibold leading-8 tracking-tight text-ink-950">{t('Something went wrong on this screen')}</h1>
+        <h1 className="text-xl font-semibold leading-8 tracking-tight text-ink-950">{t('Something went wrong on this screen')}</h1>
         <p className="mt-2 max-w-[34ch] text-base leading-6 text-ink-700">
           {t('Your account and data are safe. Reload to try again, or go back to Home.')}
         </p>
-        <div className="mt-6 flex gap-3">
-          <button type="button" className="btn-primary h-12 rounded-[12px] px-5" onClick={() => location.reload()}>
+        <div className="mt-6 flex gap-2">
+          <button type="button" className="btn-primary h-12 rounded-xl px-4" onClick={() => location.reload()}>
             <RefreshCw size={18} strokeWidth={1.8} /> {t('Reload')}
           </button>
-          <a href="/" className="btn-glass h-12 rounded-[12px] px-5">
+          <a href="/" className="btn-glass h-12 rounded-xl px-4">
             <Home size={18} strokeWidth={1.8} /> {t('Home')}
           </a>
         </div>

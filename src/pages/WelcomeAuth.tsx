@@ -130,14 +130,14 @@ export default function WelcomeAuth() {
         </div>
         <div key={title} className="pw-title">
           <h1 className="text-[34px] font-semibold leading-[1.15] tracking-tight md:text-[60px]">{t(title)}</h1>
-          <p className="mt-1.5 text-[16px] leading-[22px] md:mt-3 md:text-[20px] md:leading-7">{t(subtitle)}</p>
+          <p className="mt-2 text-base leading-[22px] md:mt-4 md:text-lg md:leading-7">{t(subtitle)}</p>
         </div>
       </header>
 
       <main ref={sheet} className="pw-sheet" onClickCapture={() => setTouched(true)}>
         <div key={step + part} className="pw-form" onMouseDown={keepFocus}>
           {step === 'signup' && part === 1 && (
-            <p className="mb-3 text-[13px] leading-[18px] text-urgent">
+            <p className="mb-4 text-xs leading-[18px] text-urgent">
               {t('Haatmilao is in testing. New accounts are closed for now.')}
             </p>
           )}
@@ -152,7 +152,7 @@ export default function WelcomeAuth() {
           {start && (
             <>
               <p className="pw-or">{t('or continue with')}</p>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   className="auth-btn auth-google"
@@ -172,18 +172,18 @@ export default function WelcomeAuth() {
                   <AppleLogo /> {t('Apple')}
                 </button>
               </div>
-              <p id="apple-soon" className="mt-2 text-center text-[13px] leading-[18px] text-ink-700">
+              <p id="apple-soon" className="mt-2 text-center text-xs leading-[18px] text-ink-700">
                 {joining ? t('Sign up with Apple is coming soon.') : t('Sign in with Apple is coming soon.')}
               </p>
             </>
           )}
           {error && (
-            <div className="mt-3">
+            <div className="mt-4">
               <Notice>{error}</Notice>
             </div>
           )}
 
-          <p className="mt-3 text-center text-[15px] text-ink-700">
+          <p className="mt-4 text-center text-sm text-ink-700">
             {step === 'signin'
               ? t('New here?')
               : step === 'signup'
@@ -203,7 +203,7 @@ export default function WelcomeAuth() {
             <p className="text-center">
               <button
                 type="button"
-                className="min-h-11 px-3 text-sm font-medium text-accent-strong"
+                className="min-h-11 px-4 text-sm font-medium text-accent-strong"
                 onClick={() => setPart(1)}
               >
                 {t('Back to name and email')}
@@ -211,7 +211,7 @@ export default function WelcomeAuth() {
             </p>
           )}
           {step === 'signin' && (
-            <p className="mt-1 text-center text-[13px] leading-5 text-ink-700">
+            <p className="mt-1 text-center text-xs leading-5 text-ink-700">
               {t('By signing in you accept the')}{' '}
               <Link to="/terms" className="underline">
                 {t('Terms')}
@@ -225,7 +225,7 @@ export default function WelcomeAuth() {
                 {t('Cookie policy')}
               </Link>
               .
-              <span className="mt-1 flex justify-center gap-5">
+              <span className="mt-1 flex justify-center gap-4">
                 <Link to="/about" className="inline-flex min-h-11 items-center font-medium underline">
                   {t('How it works')}
                 </Link>

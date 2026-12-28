@@ -207,9 +207,9 @@ export default function Tour() {
           <header className="chat-head">
             <button type="button" className="chat-head-btn" aria-label={tr('Back to events')} onClick={up}><ArrowLeft size={22} strokeWidth={2} /></button>
             <span className="skeleton size-9 rounded-full" />
-            <span className="skeleton ml-2 h-4 w-32 rounded-md" />
+            <span className="skeleton ml-2 h-4 w-32 rounded-lg" />
           </header>
-          <div className="p-3">{error ? <LoadFailed error={error} again={() => (setError(''), void load())} /> : <Spinner shape="chat" rows={7} />}</div>
+          <div className="p-4">{error ? <LoadFailed error={error} again={() => (setError(''), void load())} /> : <Spinner shape="chat" rows={7} />}</div>
         </div>
       </div>
     )
@@ -257,7 +257,7 @@ export default function Tour() {
               {!groupPic && tour.title.trim().charAt(0).toUpperCase()}
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-[15px] font-semibold leading-5 text-ink-950">{tour.title}</span>
+              <span className="block truncate text-sm font-semibold leading-5 text-ink-950">{tour.title}</span>
               <span className="block truncate text-xs leading-4 text-ink-500">
                 {members.length === 1 ? tr('1 person') : tr('{length} people', { length: members.length })}{tour.destination ? ` · ${tour.destination}` : ''}
               </span>
@@ -317,14 +317,14 @@ export default function Tour() {
             >
               <ArrowLeft size={22} strokeWidth={2} />
             </button>
-            <h2 className="min-w-0 flex-1 truncate text-[17px] font-semibold text-ink-950">{tr(TITLES[panel])}</h2>
+            <h2 className="min-w-0 flex-1 truncate text-base font-semibold text-ink-950">{tr(TITLES[panel])}</h2>
             <button type="button" className="chat-head-btn hidden lg:flex" aria-label={tr('Close')} onClick={() => open(null)}>
               <X size={20} />
             </button>
           </header>
           <div className="chat-panel-body">
             {error && (
-              <div className="mb-3">
+              <div className="mb-4">
                 <Notice>{error}</Notice>
               </div>
             )}
@@ -476,15 +476,15 @@ function SettingsPanel({
     <div className="space-y-4">
       <div className="flex flex-col items-center text-center">
         <GroupPicture tourId={tour.id} title={tour.title} lock={lock} pic={pic} />
-        <h3 className="mt-3 text-[20px] font-semibold leading-7 text-ink-950">{tour.title}</h3>
+        <h3 className="mt-4 text-lg font-semibold leading-7 text-ink-950">{tour.title}</h3>
         {tour.destination && (
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-700">
+          <p className="mt-1 flex items-center gap-2 text-sm text-ink-700">
             <MapPin size={15} className="text-accent-strong" aria-hidden /> {tour.destination}
           </p>
         )}
-        <p className="mt-0.5 text-sm text-ink-500">{datesLabel(tour)}</p>
+        <p className="mt-1 text-sm text-ink-500">{datesLabel(tour)}</p>
         {(tour.meet_label || tour.meet_at) && (
-          <p className="mt-0.5 text-sm text-ink-500">
+          <p className="mt-1 text-sm text-ink-500">
             {tr('Meeting:')}
             {tour.meet_label && (
               <>
@@ -516,14 +516,14 @@ function SettingsPanel({
       {tour.status === 'planning' && (
         <div className="grid grid-cols-2 gap-2">
           <button type="button" className="chat-setting-tile" onClick={onCode}>
-            <span className="font-mono text-[15px] font-semibold tracking-[0.18em] text-ink-950">{tour.invite_code}</span>
+            <span className="font-mono text-sm font-semibold tracking-[0.18em] text-ink-950">{tour.invite_code}</span>
             <span className="text-xs text-ink-500">{tr('Invite code')}</span>
           </button>
           <button type="button" className="chat-setting-tile" onClick={onShare}>
             <Share2 size={20} className="text-accent-strong" aria-hidden />
             <span className="text-xs text-ink-500">{tr('Share the link')}</span>
           </button>
-          <ShareAfter item={shareOf(tour)} className="btn-glass col-span-2 h-12 gap-2 text-[15px]"><SquarePen size={18} aria-hidden /> {tr('Share it in a post or story')}</ShareAfter>
+          <ShareAfter item={shareOf(tour)} className="btn-glass col-span-2 h-12 gap-2 text-sm"><SquarePen size={18} aria-hidden /> {tr('Share it in a post or story')}</ShareAfter>
         </div>
       )}
       {onEntry && (
@@ -639,23 +639,23 @@ function Finish({
   }
 
   return (
-    <Card className="mt-3 flex items-start gap-3 p-4">
+    <Card className="mt-4 flex items-start gap-2 p-4">
       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-tint text-accent-strong">
         <PartyPopper size={20} strokeWidth={1.7} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[15px] font-medium text-ink-950">
+        <p className="text-sm font-medium text-ink-950">
           {tour.status === 'done' ? tr('Tour completed') : tr('Did the tour happen?')}
         </p>
-        <p className="mt-0.5 text-xs leading-5 text-ink-500">
+        <p className="mt-1 text-xs leading-5 text-ink-500">
           {tr('{n} of {all} confirmed.', { n: confirmed, all: members.length })}{' '}
           {members.length < 3
             ? tr('Shabash points need 3 or more people on the tour.')
             : tr('When more than half confirm, everyone who confirmed earns 2 Shabash points.')}
         </p>
-        {msg && <p className="mt-1.5 text-sm font-medium text-accent-strong">{msg}</p>}
+        {msg && <p className="mt-2 text-sm font-medium text-accent-strong">{msg}</p>}
         {!iConfirmed && (
-          <Button onClick={confirm} busy={busy} className="mt-3 h-11! px-4! text-sm!">
+          <Button onClick={confirm} busy={busy} className="mt-4 h-11! px-4! text-sm!">
             {tr('We did it')}
           </Button>
         )}
@@ -716,7 +716,7 @@ function PlanTab({ tour, items, act, remove, reorder }: PanelProps) {
               <Card className="overflow-hidden [&_li+li]:border-t [&_li+li]:border-ink-100/80">
                 <ReorderList items={list} onOrder={reorder} nameOf={(i) => i.text}>
                   {(i) => (
-                    <div className="flex min-h-13 items-center gap-3 py-2 pl-4">
+                    <div className="flex min-h-13 items-center gap-2 py-2 pl-4">
                       {i.at_time && <span className="w-12 shrink-0 text-sm tabular-nums text-ink-500">{num(i.at_time.slice(0, 5))}</span>}
                       <span className="min-w-0 flex-1 text-base text-ink-900">{i.text}</span>
                       <RemoveButton label={tr('Remove {text}', { text: i.text })} onClick={() => remove(i)} />
@@ -791,7 +791,7 @@ function CheckTab({ tour, items, members, names, act, remove, reorder }: PanelPr
         <Card className="overflow-hidden [&_li+li]:border-t [&_li+li]:border-ink-100/80">
           <ReorderList items={list} onOrder={reorder} nameOf={(i) => i.text}>
             {(i) => (
-              <div className="flex min-h-13 items-center gap-3 py-2 pl-4">
+              <div className="flex min-h-13 items-center gap-2 py-2 pl-4">
                 <TickBox on={i.done} label={i.text} onToggle={() => void act(() => supabase.from('tour_items').update({ done: !i.done }).eq('id', i.id))} />
                 <span className={`min-w-0 flex-1 text-base ${i.done ? 'text-ink-500 line-through' : 'text-ink-900'}`}>{i.text}</span>
                 {i.assigned_to && <WhoTag name={names[i.assigned_to] ?? tr('Someone')} />}
@@ -857,16 +857,16 @@ function CostsTab({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-2.5">
-        <Card className="p-3">
+      <div className="grid grid-cols-2 gap-2">
+        <Card className="p-4">
           <p className="text-xs text-ink-500">{tr('Spent in all')}</p>
-          <p className="mt-1 text-[20px] font-semibold tabular-nums text-ink-950">
+          <p className="mt-1 text-lg font-semibold tabular-nums text-ink-950">
             {taka(s.total)}
           </p>
         </Card>
-        <Card className="p-3">
+        <Card className="p-4">
           <p className="text-xs text-ink-500">{tr('Each person’s share')}</p>
-          <p className="mt-1 text-[20px] font-semibold tabular-nums text-ink-950">
+          <p className="mt-1 text-lg font-semibold tabular-nums text-ink-950">
             {taka(s.share)}
           </p>
         </Card>
@@ -984,12 +984,12 @@ function PeopleTab({
           const canRemove =
             m.user_id !== me && (isOwner ? m.role !== 'owner' : myRole === 'moderator' && m.role === 'member')
           return (
-            <div key={m.user_id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3">
+            <div key={m.user_id} className="flex flex-wrap items-center gap-x-2 gap-y-2 px-4 py-4">
               <Avatar name={m.profiles?.full_name ?? names[m.user_id]} photo={m.profiles?.avatar} size={34} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm text-ink-900">
                   {m.user_id === me ? tr('You') : (m.profiles?.full_name ?? tr('Someone'))}
-                  {ROLE_LABEL[m.role] && <span className="ml-1.5 text-xs text-ink-500">· {tr(ROLE_LABEL[m.role])}</span>}
+                  {ROLE_LABEL[m.role] && <span className="ml-2 text-xs text-ink-500">· {tr(ROLE_LABEL[m.role])}</span>}
                 </span>
                 {codes[m.user_id] && (
                   <span className="flex items-center gap-1 text-xs text-ink-500 tabular-nums">
@@ -1003,7 +1003,7 @@ function PeopleTab({
                 </span>
               )}
               {(isOwner && m.role !== 'owner') || canRemove ? (
-                <span className="flex w-full justify-end gap-1.5 sm:w-auto">
+                <span className="flex w-full justify-end gap-2 sm:w-auto">
                   {isOwner && m.role !== 'owner' && (
                     <button
                       type="button"
@@ -1062,7 +1062,7 @@ function LeaveActions({ tour, members, isOwner, onLeft, act }: { tour: TourT; me
     return (
       <Card className="p-4">
         <p className="text-sm text-ink-900">{tr(END_ASK[sure])}</p>
-        <div className="mt-3 flex gap-2">
+        <div className="mt-4 flex gap-2">
           <Button kind="danger" className="h-11! px-4! text-sm!" onClick={() => void confirm()}>
             {tr(END_BUTTON[sure])}
           </Button>

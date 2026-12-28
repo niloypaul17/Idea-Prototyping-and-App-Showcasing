@@ -38,11 +38,11 @@ export function PrivateAccount() {
   }
   return (
     <Card className="p-4">
-      <label className="flex items-start gap-3">
+      <label className="flex items-start gap-2">
         <input type="checkbox" checked={Boolean(on)} disabled={on === null} onChange={() => void flip()} className="mt-1 size-5 shrink-0 accent-[var(--color-accent-strong)]" />
         <span className="text-sm text-ink-900">
           <span className="block font-medium">{tr('Make my account private')}</span>
-          <span className="mt-0.5 block text-xs leading-5 text-ink-700">{tr('Only people you shook hands with, and followers you approve, see your posts and stories. Your name and photo can still be found in search so people can ask.')}</span>
+          <span className="mt-1 block text-xs leading-5 text-ink-700">{tr('Only people you shook hands with, and followers you approve, see your posts and stories. Your name and photo can still be found in search so people can ask.')}</span>
         </span>
       </label>
       {error && <p role="alert" className="mt-2 text-sm text-urgent">{error}</p>}
@@ -76,17 +76,17 @@ export function BlockedPeople() {
   if (!people) return null
   if (people.length === 0)
     return (
-      <Card className="px-4 py-3.5 text-sm text-ink-500">
+      <Card className="px-4 py-4 text-sm text-ink-500">
         {tr('Nobody. Blocking someone hides their posts from you and yours from them.')}
       </Card>
     )
   return (
     <Card className="divide-y divide-ink-900/8">
       {people.map((p) => (
-        <div key={p.id} className="flex items-center gap-3 px-4 py-2.5">
+        <div key={p.id} className="flex items-center gap-2 px-4 py-2">
           <Avatar name={p.full_name} size={32} />
           <span className="min-w-0 flex-1 truncate text-sm text-ink-900">{p.full_name}</span>
-          <Button kind="secondary" className="h-11! px-3! text-sm!" busy={busy === p.id} onClick={() => unblock(p.id)}>
+          <Button kind="secondary" className="h-11! px-4! text-sm!" busy={busy === p.id} onClick={() => unblock(p.id)}>
             {tr('Unblock')}
           </Button>
         </div>
@@ -147,7 +147,7 @@ export function ProfileForm() {
   }
 
   return (
-    <Card className="space-y-3 p-4">
+    <Card className="space-y-4 p-4">
       <PhotoPicker onPicked={(f) => setNews(f && { text: tr('I have a new profile photo.'), files: [f] })} />
       {news && (
         <button type="button" className="btn-glass h-11 w-full gap-2 text-sm" onClick={() => setSharing(true)}>
@@ -338,8 +338,8 @@ export function DeleteAccount() {
     )
 
   return (
-    <Card className="space-y-3 p-4">
-      <p className="text-[15px] font-semibold text-urgent">{tr('Delete my account')}</p>
+    <Card className="space-y-4 p-4">
+      <p className="text-sm font-semibold text-urgent">{tr('Delete my account')}</p>
       <p className="text-sm leading-5 text-ink-700">
         {tr('This deletes your profile, Shabash points, requests, chats, trips, listings, applications and CVs for good. It can’t be undone. Requests you helped with stay in the other person’s history without your name.')}
       </p>

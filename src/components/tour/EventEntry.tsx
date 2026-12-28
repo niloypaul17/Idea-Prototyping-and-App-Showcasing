@@ -15,12 +15,12 @@ export function EventEntry({ value, busy, onChange }: { value: Entry; busy?: boo
   const { circles } = useSession()
   return (
     <div className="space-y-2">
-      <div role="radiogroup" aria-label={t('Who can join?')} className="space-y-1.5">
+      <div role="radiogroup" aria-label={t('Who can join?')} className="space-y-2">
         {WAYS.map((w) => (
-          <button key={w.id} type="button" role="radio" aria-checked={value.entry === w.id} disabled={busy} onClick={() => onChange({ ...value, entry: w.id })} className={`flex min-h-12 w-full items-center gap-3 rounded-[12px] px-3 py-2 text-left disabled:opacity-60 ${value.entry === w.id ? 'bg-accent-tint text-accent-strong ring-1 ring-accent-strong/50' : 'glass-lite text-ink-900'}`}>
+          <button key={w.id} type="button" role="radio" aria-checked={value.entry === w.id} disabled={busy} onClick={() => onChange({ ...value, entry: w.id })} className={`flex min-h-12 w-full items-center gap-2 rounded-xl px-4 py-2 text-left disabled:opacity-60 ${value.entry === w.id ? 'bg-accent-tint text-accent-strong ring-1 ring-accent-strong/50' : 'glass-lite text-ink-900'}`}>
             <w.icon size={18} aria-hidden className="shrink-0" />
             <span className="min-w-0">
-              <span className="block text-[15px] font-medium">{t(w.label)}</span>
+              <span className="block text-sm font-medium">{t(w.label)}</span>
               <span className="block text-sm leading-5 text-ink-700">{t(w.note)}</span>
             </span>
           </button>
@@ -29,7 +29,7 @@ export function EventEntry({ value, busy, onChange }: { value: Entry; busy?: boo
       {value.entry === 'old' && <p className="text-sm leading-5 text-ink-700">{t('Now: the code lets people in at once, and people who come from a post ask first.')}</p>}
       {value.entry === 'open' && circles.length > 0 && (
         <label className="block">
-          <span className="mb-1.5 block text-sm font-medium text-ink-700">{t('Show it on the Events page of')}</span>
+          <span className="mb-2 block text-sm font-medium text-ink-700">{t('Show it on the Events page of')}</span>
           <select className={inputClass} disabled={busy} value={value.circle} onChange={(e) => onChange({ ...value, circle: e.target.value })}>
             <option value="">{t('No community')}</option>
             {circles.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}

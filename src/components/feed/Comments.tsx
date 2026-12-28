@@ -57,22 +57,22 @@ export function Comments({ postId, postAuthor, me, onCount }: { postId: string; 
   }
 
   return (
-    <div className="mt-3 space-y-3 border-t border-ink-300/50 pt-3">
+    <div className="mt-4 space-y-4 border-t border-ink-300/50 pt-4">
       {list === null ? (
         <p className="text-sm text-ink-700">{t('Loading comments…')}</p>
       ) : list.length === 0 ? (
         <p className="text-sm text-ink-700">{t('No comments yet. Be the first.')}</p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-4">
           {list.map((c) => (
-            <li key={c.id} className="flex gap-2.5">
+            <li key={c.id} className="flex gap-2">
               <Avatar name={c.author?.full_name ?? '?'} photo={c.author?.avatar} size={32} />
               <div className="min-w-0 flex-1">
-                <div className="rounded-[14px] bg-ink-100/70 px-3 py-2">
+                <div className="rounded-2xl bg-ink-100/70 px-4 py-2">
                   <p className="text-sm font-semibold text-ink-950">{c.author?.full_name ?? t('Someone')}</p>
-                  <p className="whitespace-pre-wrap break-words text-[15px] leading-5 text-ink-900">{c.body}</p>
+                  <p className="whitespace-pre-wrap break-words text-sm leading-5 text-ink-900">{c.body}</p>
                 </div>
-                <p className="mt-0.5 flex items-center gap-3 px-2 text-xs text-ink-700">
+                <p className="mt-1 flex items-center gap-2 px-2 text-xs text-ink-700">
                   {timeAgo(c.created_at)}
                   {(c.author_id === me || postAuthor === me) && (
                     <button type="button" onClick={() => void remove(c.id)} aria-label={t('Delete this comment')} className="inline-flex min-h-11 items-center gap-1 hover:text-urgent">
@@ -95,9 +95,9 @@ export function Comments({ postId, postAuthor, me, onCount }: { postId: string; 
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), void send())}
           placeholder={t('Write a comment')}
-          className="h-11 min-w-0 flex-1 rounded-[12px] border border-ink-300 bg-surface px-3 text-[16px] text-ink-950 placeholder:text-ink-500"
+          className="h-11 min-w-0 flex-1 rounded-xl border border-ink-300 bg-surface px-4 text-base text-ink-950 placeholder:text-ink-500"
         />
-        <button type="button" onClick={() => void send()} disabled={busy || !text.trim()} className="btn-primary h-11 shrink-0 px-4 text-[15px] disabled:opacity-50">
+        <button type="button" onClick={() => void send()} disabled={busy || !text.trim()} className="btn-primary h-11 shrink-0 px-4 text-sm disabled:opacity-50">
           {t('Send')}
         </button>
       </div>

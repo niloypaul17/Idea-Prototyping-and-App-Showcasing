@@ -101,12 +101,12 @@ export default function Opportunity() {
 
   return (
     <div className="page px-4 pt-4 pb-8 md:px-6">
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-4 flex items-center justify-between">
         <BackButton />
         {l.active && !l.is_demo && (
           <ShareAfter
             auto="new"
-            className="btn-glass ml-auto h-11 gap-2 px-3 text-sm"
+            className="btn-glass ml-auto h-11 gap-2 px-4 text-sm"
             item={{
               event: { kind: l.kind === 'internship' ? 'job' : l.kind, ref: l.id, title: l.title },
               title: l.title,
@@ -121,30 +121,30 @@ export default function Opportunity() {
         {!isPoster && <ReportButton kind="listing" target={l.id} targetUser={l.poster_id} />}
       </div>
 
-      <Card className="p-5">
+      <Card className="p-4">
         <p className="flex items-center gap-2 text-sm text-ink-500">
           {l.org}
           {l.is_demo && <span className="opp-demo">{t('Demo')}</span>}
         </p>
-        <h1 className="mt-1 text-[22px] leading-7 font-semibold tracking-tight text-ink-950">
+        <h1 className="mt-1 text-xl leading-7 font-semibold tracking-tight text-ink-950">
           {l.title}
         </h1>
-        <p className="mt-2 text-[17px] font-semibold text-accent-strong">{priceLine(l)}</p>
-        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-ink-700">
-          <span className="inline-flex items-center gap-1.5">
+        <p className="mt-2 text-base font-semibold text-accent-strong">{priceLine(l)}</p>
+        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-ink-700">
+          <span className="inline-flex items-center gap-2">
             <MapPin size={15} strokeWidth={1.75} className="text-ink-500" /> {l.area || t('Not given')}
           </span>
           {l.apply_by && (
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-2">
               <CalendarClock size={15} strokeWidth={1.75} className="text-ink-500" /> {t('Apply by')}{' '}
               {new Date(l.apply_by).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })}
             </span>
           )}
         </div>
         {facts.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
+          <div className="mt-4 flex flex-wrap gap-2">
             {facts.map((f) => (
-              <span key={f} className="rounded-md bg-ink-100 px-2.5 py-1 text-xs text-ink-700">
+              <span key={f} className="rounded-lg bg-ink-100 px-2 py-1 text-xs text-ink-700">
                 {f}
               </span>
             ))}
@@ -160,14 +160,14 @@ export default function Opportunity() {
       {l.kind === 'to_let' && l.show_phone && l.active && !isPoster && <CallButton listingId={l.id} />}
 
       {l.is_demo && (
-        <div className="mt-3">
+        <div className="mt-4">
           <Notice tone="info">
             {t('Demo listing, made-up organisation. You can try applying; no CV is sent to anyone.')}
           </Notice>
         </div>
       )}
       {error && (
-        <div className="mt-3">
+        <div className="mt-4">
           <Notice>{error}</Notice>
         </div>
       )}
@@ -260,20 +260,20 @@ function ApplyForm({
   }
 
   return (
-    <Card className="p-5">
-      <h2 className="text-[17px] font-semibold text-ink-950">
+    <Card className="p-4">
+      <h2 className="text-base font-semibold text-ink-950">
         {l.kind === 'to_let' ? t('Ask about this room') : chats ? t('Contact') : t('Apply')}{' '}
         <span className="text-sm font-normal text-ink-500">{t('· free')}</span>
       </h2>
-      {l.kind === 'tuition' && <div className="mt-3"><TuitionSafety /></div>}
+      {l.kind === 'tuition' && <div className="mt-4"><TuitionSafety /></div>}
       {!chats && (
-        <div className="mt-3 space-y-2">
+        <div className="mt-4 space-y-2">
           <Button kind="quiet" type="button" busy={tipBusy} onClick={() => void getTip()}>
             <Sparkles size={16} strokeWidth={1.75} aria-hidden /> {t('How do I fit this?')}
           </Button>
           {tipError && <Notice tone="caution">{tipError}</Notice>}
           {tip && (
-            <div className="rounded-[12px] bg-ink-100/60 p-3 text-sm leading-5 text-ink-700">
+            <div className="rounded-xl bg-ink-100/60 p-4 text-sm leading-5 text-ink-700">
               <p>{tip.fit}</p>
               <button type="button" className="mt-2 text-accent-strong underline" onClick={() => setNote(tip.opener)}>
                 {t('Use this first line')}
@@ -283,7 +283,7 @@ function ApplyForm({
           )}
         </div>
       )}
-      <form onSubmit={submit} className="mt-3 space-y-3">
+      <form onSubmit={submit} className="mt-4 space-y-4">
         <Field
           label={l.kind === 'to_let' ? t('Message to the owner') : chats ? t('Your message') : t('Short note')}
           hint={l.kind === 'to_let' ? t('This starts a private chat with the owner. Ask about the rent, the dates or a visit.') : chats ? t('This starts a private chat. Ask about the days, the times and the pay.') : t('Don’t write your phone number here: you can share it later if both of you agree.')}
@@ -298,7 +298,7 @@ function ApplyForm({
                 ? t('When would you like to see it? Who will live there?')
                 : chats ? t('What do you study or teach? Which days suit you?') : t('Why you fit, in two or three lines')
             }
-            className={`${inputClass} h-auto! py-2.5`}
+            className={`${inputClass} h-auto! py-2`}
           />
         </Field>
         {needsCv && profileCv && (
@@ -307,7 +307,7 @@ function ApplyForm({
             role="switch"
             aria-checked={useProfileCv}
             onClick={() => setUseProfileCv((v) => !v)}
-            className={`hairline flex w-full items-center gap-3 rounded-[12px] px-4 py-3.5 text-left ${useProfileCv ? 'bg-accent-tint' : 'bg-surface/60'}`}
+            className={`hairline flex w-full items-center gap-2 rounded-xl px-4 py-4 text-left ${useProfileCv ? 'bg-accent-tint' : 'bg-surface/60'}`}
           >
             <span className={`grid size-6 shrink-0 place-items-center rounded-full ${useProfileCv ? 'bg-accent text-on-accent' : 'hairline text-transparent'}`}>
               <Check size={14} strokeWidth={2.5} />
@@ -319,7 +319,7 @@ function ApplyForm({
           </button>
         )}
         {needsCv && !(profileCv && useProfileCv) && (
-          <label className="hairline flex cursor-pointer items-center gap-3 rounded-[12px] border-dashed bg-surface/60 px-4 py-3.5 hover:bg-surface">
+          <label className="hairline flex cursor-pointer items-center gap-2 rounded-xl border-dashed bg-surface/60 px-4 py-4 hover:bg-surface">
             {cv ? (
               <FileText size={20} strokeWidth={1.5} className="text-accent-strong" />
             ) : (
@@ -381,22 +381,22 @@ function MyApplication({
   }
 
   return (
-    <Card className="p-5">
+    <Card className="p-4">
       {byChat(listing.kind) ? (
         <>
-          <p className="mb-2 text-[15px] font-semibold text-ink-950">{listing.kind === 'to_let' ? t('Your chat with the owner') : t('Your chat about this ad')}</p>
+          <p className="mb-2 text-sm font-semibold text-ink-950">{listing.kind === 'to_let' ? t('Your chat with the owner') : t('Your chat about this ad')}</p>
           <EnquiryChat applicationId={app.id} me={me} applicantId={app.applicant_id} firstNote={app.note} firstAt={app.created_at} otherName={listing.kind === 'to_let' ? 'the owner' : 'them'} open={listing.active} />
         </>
       ) : (
         <>
           <p className="text-sm text-ink-500">{t('Your application ·')} {timeAgo(app.created_at)}</p>
-          <p className="mt-1 text-[17px] font-semibold text-ink-950">{t(STATUS_LABEL[app.status])}</p>
+          <p className="mt-1 text-base font-semibold text-ink-950">{t(STATUS_LABEL[app.status])}</p>
           {app.note && <p className="mt-2 text-sm leading-5 text-ink-700">“{t(app.note)}”</p>}
         </>
       )}
       {app.cv_path && <p className="mt-2 text-xs text-ink-500">{t('CV attached')}</p>}
       {error && (
-        <div className="mt-3">
+        <div className="mt-4">
           <Notice>{error}</Notice>
         </div>
       )}
@@ -466,7 +466,7 @@ function PosterPanel({
   return (
     <section>
       {room && listing.active && <PhotoManager listing={listing} reload={reload} />}
-      <h2 className="mb-2 px-1 text-[15px] font-semibold text-ink-950">
+      <h2 className="mb-2 px-1 text-sm font-semibold text-ink-950">
         {t('Applicants')} <span className="font-normal text-ink-500">· {applicants.length}</span>
       </h2>
       {error && (
@@ -475,15 +475,15 @@ function PosterPanel({
         </div>
       )}
       {applicants.length === 0 ? (
-        <Card className="p-5 text-sm text-ink-500">{t('No one has applied yet.')}</Card>
+        <Card className="p-4 text-sm text-ink-500">{t('No one has applied yet.')}</Card>
       ) : (
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           {applicants.map((a) => (
             <Card key={a.id} className="p-4">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
                 <Avatar name={a.name} size={36} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-medium text-ink-950">{a.name}</p>
+                  <p className="truncate text-sm font-medium text-ink-950">{a.name}</p>
                   <p className="text-xs text-ink-500">
                     {t(STATUS_LABEL[a.status])} · {timeAgo(a.created_at)}
                   </p>
@@ -491,7 +491,7 @@ function PosterPanel({
                 {a.cv_path && (
                   <button
                     onClick={() => openCv(a)}
-                    className="inline-flex h-11 items-center gap-1.5 rounded-[10px] bg-accent-tint px-3 text-sm font-medium text-accent-strong"
+                    className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent-tint px-4 text-sm font-medium text-accent-strong"
                   >
                     <FileText size={15} strokeWidth={1.75} /> {t('CV')}
                   </button>
@@ -502,7 +502,7 @@ function PosterPanel({
               ) : (
                 a.note && <p className="mt-2 text-sm leading-5 text-ink-700">“{t(a.note)}”</p>
               )}
-              <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="mt-4 grid grid-cols-2 gap-2">
                 <Button
                   kind="secondary"
                   className="h-11!"
@@ -573,7 +573,7 @@ function CallButton({ listingId }: { listingId: string }) {
     window.location.href = `tel:${data as string}`
   }
   return (
-    <div className="mt-3">
+    <div className="mt-4">
       <Button kind="secondary" busy={busy} onClick={() => void reveal()} className="w-full">
         <Phone size={17} aria-hidden /> {phone ? t('Call {phone}', { phone }) : t('Call the owner')}
       </Button>
@@ -586,14 +586,14 @@ function CallButton({ listingId }: { listingId: string }) {
 // To-let photos: swipe through them; tap one to see it full size
 function Gallery({ photos }: { photos: string[] }) {
   return (
-    <div className="-mx-5 mt-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
+    <div className="-mx-4 mt-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
       {photos.map((p, i) => (
         <a
           key={p}
           href={photoUrl(p)}
           target="_blank"
           rel="noopener"
-          className="aspect-[4/3] w-[78%] shrink-0 snap-center overflow-hidden rounded-[14px] bg-ink-100 sm:w-[46%]"
+          className="aspect-[4/3] w-[78%] shrink-0 snap-center overflow-hidden rounded-2xl bg-ink-100 sm:w-[46%]"
         >
           <img src={photoUrl(p)} alt={t('Room photo {v1}', { v1: i + 1 })} loading="lazy" className="size-full object-cover" />
         </a>
@@ -622,12 +622,12 @@ function PhotoManager({ listing, reload }: { listing: Listing; reload: () => voi
 
   return (
     <Card className="mb-4 p-4">
-      <p className="text-[15px] font-semibold text-ink-950">
+      <p className="text-sm font-semibold text-ink-950">
         {t('Photos')} <span className="font-normal text-ink-500">· {photos.length} {t('of')} {MAX_PHOTOS}</span>
       </p>
-      <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
+      <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
         {photos.map((p, i) => (
-          <div key={p} className="relative aspect-square overflow-hidden rounded-[12px] bg-ink-100">
+          <div key={p} className="relative aspect-square overflow-hidden rounded-xl bg-ink-100">
             <img src={photoUrl(p)} alt={t('Room photo {v1}', { v1: i + 1 })} className="size-full object-cover" />
             <button
               type="button"
@@ -641,7 +641,7 @@ function PhotoManager({ listing, reload }: { listing: Listing; reload: () => voi
           </div>
         ))}
         {photos.length < MAX_PHOTOS && (
-          <label className={`hairline grid aspect-square place-items-center rounded-[12px] border-dashed bg-surface/60 text-ink-500 ${busy ? 'opacity-60' : 'cursor-pointer hover:bg-surface'}`}>
+          <label className={`hairline grid aspect-square place-items-center rounded-xl border-dashed bg-surface/60 text-ink-500 ${busy ? 'opacity-60' : 'cursor-pointer hover:bg-surface'}`}>
             <span className="grid justify-items-center gap-1 text-xs">
               <ImagePlus size={20} strokeWidth={1.6} /> {busy ? t('Adding…') : t('Add')}
             </span>

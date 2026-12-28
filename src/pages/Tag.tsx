@@ -25,12 +25,12 @@ export default function Tag() {
     })
   }, [tag])
   return (
-    <div className="page space-y-3 px-4 pb-10 md:px-6">
+    <div className="page space-y-4 px-4 pb-12 md:px-6">
       <div className="-mx-4 md:-mx-6">
         <PageHeader title={`#${tag}`} icon={Hash} back />
       </div>
       {error && <Notice>{error}</Notice>}
-      {rows === null ? <Spinner label={t('Loading posts')} rows={2} shape="post" /> : rows.length === 0 && !error ? <EmptyState title={t('No posts yet')}>{t('Nothing with this hashtag that you can see.')}</EmptyState> : <div className="pc-cols space-y-3">{rows.map((r) => <Windowed key={r.id}><ErrorBoundary part={r.id}><PostCard post={r} me={session?.user.id ?? ''} onGone={(x) => setRows((l) => (l ?? []).filter((y) => y.id !== x))} /></ErrorBoundary></Windowed>)}</div>}
+      {rows === null ? <Spinner label={t('Loading posts')} rows={2} shape="post" /> : rows.length === 0 && !error ? <EmptyState title={t('No posts yet')}>{t('Nothing with this hashtag that you can see.')}</EmptyState> : <div className="pc-cols space-y-4">{rows.map((r) => <Windowed key={r.id}><ErrorBoundary part={r.id}><PostCard post={r} me={session?.user.id ?? ''} onGone={(x) => setRows((l) => (l ?? []).filter((y) => y.id !== x))} /></ErrorBoundary></Windowed>)}</div>}
     </div>
   )
 }

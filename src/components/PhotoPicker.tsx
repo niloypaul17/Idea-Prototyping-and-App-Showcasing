@@ -30,7 +30,7 @@ export function PhotoPicker({ onPicked }: { onPicked?: (photo: File | null) => v
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2">
       <button
         type="button"
         className="relative rounded-full"
@@ -46,7 +46,7 @@ export function PhotoPicker({ onPicked }: { onPicked?: (photo: File | null) => v
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-ink-950">{tr('Profile photo')}</p>
         <p className="text-xs leading-4 text-ink-500">{tr('Shown next to your name. Resized on your phone before it is uploaded.')}</p>
-        <div className="mt-1 flex gap-3 text-sm">
+        <div className="mt-1 flex gap-2 text-sm">
           <button type="button" className="font-medium text-accent-strong" disabled={busy} onClick={() => input.current?.click()}>
             {profile.avatar ? tr('Change') : tr('Add photo')}
           </button>

@@ -10,11 +10,11 @@ export function MuteRow({ id }: { id: string }) {
     myChats(id).then((r) => setOn(Boolean(r[0]?.muted)), () => {})
   }, [id])
   return (
-    <div className="flex min-h-[52px] items-center gap-3 rounded-[16px] border border-ink-100 bg-surface px-3">
+    <div className="flex min-h-[52px] items-center gap-2 rounded-2xl border border-ink-100 bg-surface px-4">
       <span className="chat-setting-ico"><BellOff size={18} strokeWidth={1.9} aria-hidden /></span>
       <span className="min-w-0 flex-1 py-2">
-        <span className="block text-[15px] text-ink-950">{t('Mute this chat')}</span>
-        <span className="block text-[13px] leading-4 text-ink-700">{t('No notifications from here. Nobody is told.')}</span>
+        <span className="block text-sm text-ink-950">{t('Mute this chat')}</span>
+        <span className="block text-xs leading-4 text-ink-700">{t('No notifications from here. Nobody is told.')}</span>
       </span>
       <button type="button" role="switch" aria-checked={on} aria-label={t('Mute this chat')} className={`switch ${on ? 'is-on' : ''}`} onClick={() => {
         setOn(!on)

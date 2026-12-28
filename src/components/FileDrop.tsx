@@ -58,14 +58,14 @@ export function FileDrop({
           setOver(false)
           take(e.dataTransfer.files)
         }}
-        className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-[14px] border-2 border-dashed px-4 py-5 text-center transition ${
+        className={`flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-4 text-center transition ${
           over ? 'border-accent-strong bg-accent-tint' : 'border-ink-900/20 bg-ink-100/40 hover:bg-ink-100/70'
         }`}
       >
         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-accent-strong shadow-sm">
           {files.length ? <UploadCloud size={22} strokeWidth={1.7} aria-hidden /> : <Icon size={22} strokeWidth={1.7} aria-hidden />}
         </span>
-        <span className="text-[15px] font-medium text-ink-950">{files.length && !multiple ? t('Choose a different file') : multiple && files.length ? t('Add more') : t('Tap to choose, or drop here')}</span>
+        <span className="text-sm font-medium text-ink-950">{files.length && !multiple ? t('Choose a different file') : multiple && files.length ? t('Add more') : t('Tap to choose, or drop here')}</span>
         <span className="text-xs text-ink-500">{hint}</span>
         {existing && !files.length && <span className="text-xs text-accent-strong">{t('Already saved:')} {existing}{t('. Leave empty to keep it.')}</span>}
         <input ref={input} type="file" hidden accept={accept} multiple={multiple} onChange={(e) => { take(e.target.files); e.target.value = '' }} />
@@ -74,7 +74,7 @@ export function FileDrop({
       {files.length > 0 && (
         <ul className={kind === 'image' ? 'grid grid-cols-3 gap-2' : 'space-y-2'}>
           {files.map((f, i) => (
-            <li key={`${f.name}-${i}`} className={kind === 'image' ? 'relative aspect-[4/3] overflow-hidden rounded-[10px] bg-ink-100' : 'flex items-center gap-3 rounded-[12px] bg-ink-100/60 px-3 py-2'}>
+            <li key={`${f.name}-${i}`} className={kind === 'image' ? 'relative aspect-[4/3] overflow-hidden rounded-xl bg-ink-100' : 'flex items-center gap-2 rounded-xl bg-ink-100/60 px-4 py-2'}>
               {kind === 'image' ? (
                 <img src={urls[i]} alt={f.name} className="h-full w-full object-cover" />
               ) : (

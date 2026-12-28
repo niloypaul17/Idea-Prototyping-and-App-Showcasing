@@ -15,8 +15,8 @@ export function SongBar({ id, song }: { id: string; song: SongPart }) {
   }, [id])
   const playing = state === 'on' || state === 'loading'
   return (
-    <div ref={box} className="mt-2 flex items-center gap-2.5 rounded-[14px] border border-ink-300 bg-surface/70 p-2">
-      <button type="button" aria-label={playing ? t('Stop the song') : t('Play the song')} disabled={state === 'gone'} onClick={() => (playing ? stopSong(id) : playSong(id, song))} className={`grid size-11 shrink-0 place-items-center rounded-[10px] bg-accent text-on-accent disabled:opacity-40 ${state === 'loading' ? 'animate-pulse' : ''}`}>
+    <div ref={box} className="mt-2 flex items-center gap-2 rounded-2xl border border-ink-300 bg-surface/70 p-2">
+      <button type="button" aria-label={playing ? t('Stop the song') : t('Play the song')} disabled={state === 'gone'} onClick={() => (playing ? stopSong(id) : playSong(id, song))} className={`grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-on-accent disabled:opacity-40 ${state === 'loading' ? 'animate-pulse' : ''}`}>
         {playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}
       </button>
       <SongCredit song={song} gone={state === 'gone'} />
@@ -27,7 +27,7 @@ export function SongBar({ id, song }: { id: string; song: SongPart }) {
 export function SongCredit({ song, gone }: { song: SongPart; gone?: boolean }) {
   return (
     <div className="min-w-0 flex-1">
-      <p className="flex items-center gap-1.5 text-sm font-semibold text-ink-950"><Music size={14} aria-hidden className="shrink-0" /> <span className="truncate">{song.title}</span></p>
+      <p className="flex items-center gap-2 text-sm font-semibold text-ink-950"><Music size={14} aria-hidden className="shrink-0" /> <span className="truncate">{song.title}</span></p>
       <p className="truncate text-xs text-ink-700">
         {gone ? t('This song is not available any more.') : (
           <>

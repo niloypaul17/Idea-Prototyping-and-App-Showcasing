@@ -85,7 +85,7 @@ function Card({ job, waiting, onFold }: { job: Job; waiting: number; onFold: () 
       {(state === 'live' || state === 'busy' || state === 'long') && (
         <button type="button" className="h-11 shrink-0 px-2 text-sm font-medium text-accent-strong underline" onClick={() => (closeJob(job.key), void go('/'), window.scrollTo({ top: 0 }))}>{t('See it')}</button>
       )}
-      <button type="button" className="grid size-11 shrink-0 place-items-center rounded-[10px] text-ink-900" aria-label={going ? t('Make it small') : state === 'failed' ? t('Throw this post away') : t('Close')} onClick={() => (going ? onFold() : closeJob(job.key))}>
+      <button type="button" className="grid size-11 shrink-0 place-items-center rounded-xl text-ink-900" aria-label={going ? t('Make it small') : state === 'failed' ? t('Throw this post away') : t('Close')} onClick={() => (going ? onFold() : closeJob(job.key))}>
         {going ? <ChevronUp size={18} aria-hidden /> : <X size={18} aria-hidden />}
       </button>
     </div>

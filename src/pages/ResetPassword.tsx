@@ -37,7 +37,7 @@ export function NewPasswordForm({ onDone, submitLabel = 'Save new password' }: {
     return (
       <div className="rise-in flex flex-col items-center py-6 text-center" role="status">
         <CheckCircle2 size={44} strokeWidth={1.6} className="text-accent-strong" />
-        <p className="mt-3 text-[15px] font-medium text-ink-900">{t('Your password is changed.')}</p>
+        <p className="mt-4 text-sm font-medium text-ink-900">{t('Your password is changed.')}</p>
       </div>
     )
 
@@ -78,7 +78,7 @@ export function NewPasswordForm({ onDone, submitLabel = 'Save new password' }: {
         )}
       </FormField>
       {error && <Notice>{error}</Notice>}
-      <Button type="submit" className="h-12 w-full rounded-[10px]" busy={busy} disabled={!ready}>
+      <Button type="submit" className="h-12 w-full rounded-xl" busy={busy} disabled={!ready}>
         {submitLabel}
       </Button>
     </form>
@@ -88,14 +88,14 @@ export function NewPasswordForm({ onDone, submitLabel = 'Save new password' }: {
 export default function ResetPassword() {
   const navigate = useNavigate()
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center px-4 py-10">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center px-4 py-12">
       <Backdrop live={false} />
       <BackButton className="absolute! left-2 top-3 text-ink-700 hover:bg-ink-100" />
       <div className="flex justify-center">
         <LogoAssemble size={52} bare />
       </div>
-      <Card className="rise-in mt-6 p-5">
-        <h1 className="text-[22px] font-semibold leading-7 tracking-tight text-ink-950">{t('Choose a new password')}</h1>
+      <Card className="rise-in mt-6 p-4">
+        <h1 className="text-xl font-semibold leading-7 tracking-tight text-ink-950">{t('Choose a new password')}</h1>
         <p className="mt-1 mb-4 text-sm leading-5 text-ink-500">{t('Use one you don\'t use anywhere else.')}</p>
         <NewPasswordForm onDone={() => navigate('/', { replace: true })} />
       </Card>

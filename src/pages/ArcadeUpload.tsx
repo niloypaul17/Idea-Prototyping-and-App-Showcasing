@@ -155,13 +155,13 @@ export default function ArcadeUpload() {
   if (!ready) return <div className="page p-4 md:px-6"><Spinner shape="card" /></div>
   if (id && (!old || old.owner_id !== me))
     return (
-      <div className="page pb-10">
+      <div className="page pb-12">
         <PageHeader title={tr('Edit your game')} />
         <div className="px-4 md:px-6"><Notice tone="caution">{tr('Not your game')}</Notice></div>
       </div>
     )
 
-  const heading = (s: string) => <h2 className="text-[17px] font-semibold text-ink-950">{s}</h2>
+  const heading = (s: string) => <h2 className="text-base font-semibold text-ink-950">{s}</h2>
   const title = part === 'look' ? tr('Change look') : part === 'version' ? tr('New version') : id ? tr('Edit your game') : tr('Upload a game')
   const subtitle = part === 'look' ? tr('Colours and layout change at once, without a review.')
     : old?.status === 'approved' ? tr('People keep seeing the old page until an admin has checked the new one.')
@@ -173,7 +173,7 @@ export default function ArcadeUpload() {
   }
 
   return (
-    <div className="page-wide pb-10 lg:max-w-[1440px]!">
+    <div className="page-wide pb-12 lg:max-w-[1440px]!">
       <PageHeader title={title} subtitle={subtitle} />
       <form onSubmit={submit} className="space-y-4 px-4 md:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-6 lg:gap-y-4 lg:space-y-0">
         <div className="min-w-0 space-y-4">
@@ -185,12 +185,12 @@ export default function ArcadeUpload() {
           {draft?.status === 'rejected' && part !== 'look' && <Notice tone="caution">{tr('The new version was not accepted{v1}. The old one stays online.', { v1: draft.reject_reason ? `: ${draft.reject_reason}` : '' })}</Notice>}
 
           {!part && (
-            <Card className="space-y-3 p-4">
+            <Card className="space-y-4 p-4">
               {heading(tr('About the game'))}
               <Field label={tr('Title')}><input className={inputClass} required minLength={3} maxLength={80} value={g.title} onChange={(e) => set('title', e.target.value)} /></Field>
               <Field label={tr('One line about it')}><input className={inputClass} maxLength={120} value={g.tagline} onChange={(e) => set('tagline', e.target.value)} /></Field>
-              <Field label={tr('Description')} hint={tr('Plain text. Links only to well-known sites.')}><textarea className={`${inputClass} h-auto py-3`} rows={6} maxLength={4000} value={g.description} onChange={(e) => set('description', e.target.value)} /></Field>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <Field label={tr('Description')} hint={tr('Plain text. Links only to well-known sites.')}><textarea className={`${inputClass} h-auto py-4`} rows={6} maxLength={4000} value={g.description} onChange={(e) => set('description', e.target.value)} /></Field>
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field label={tr('Type')}>
                   <select className={inputClass} value={g.genre} onChange={(e) => set('genre', e.target.value)}>
                     {GENRES.map((x) => <option key={x} value={x}>{tr(x)}</option>)}
@@ -203,11 +203,11 @@ export default function ArcadeUpload() {
           )}
 
           {part !== 'look' && (
-            <Card className="space-y-3 p-4">
+            <Card className="space-y-4 p-4">
               {heading(tr('Where can people play it?'))}
               <div className="grid grid-cols-2 gap-2 xl:grid-cols-3">
                 {PLATFORMS.map((p) => (
-                  <label key={p.id} className="flex min-h-11 items-center gap-2 rounded-[10px] bg-ink-100/60 px-3 py-2 text-sm">
+                  <label key={p.id} className="flex min-h-11 items-center gap-2 rounded-xl bg-ink-100/60 px-4 py-2 text-sm">
                     <input type="checkbox" checked={g.platforms.includes(p.id)} onChange={() => toggle(p.id)} /> {tr(p.label)}
                   </label>
                 ))}
@@ -232,18 +232,18 @@ export default function ArcadeUpload() {
                   </div>
                 ))}
                 {g.links.length > 0 && g.links.length < MAX_LINKS && (
-                  <button type="button" className="btn-glass h-11 px-3.5 text-sm" onClick={() => set('links', [...g.links, ''])}><Plus size={17} aria-hidden /> {tr('Add another link')}</button>
+                  <button type="button" className="btn-glass h-11 px-4 text-sm" onClick={() => set('links', [...g.links, ''])}><Plus size={17} aria-hidden /> {tr('Add another link')}</button>
                 )}
               </div>
-              <div className="grid gap-3 sm:grid-cols-[140px_1fr]">
+              <div className="grid gap-4 sm:grid-cols-[140px_1fr]">
                 <Field label={tr('Version')}><input className={inputClass} maxLength={20} value={g.version} onChange={(e) => set('version', e.target.value)} /></Field>
-                {old && <Field label={tr('What’s new')} hint={tr('What changed in this version. Leave it empty to show nothing.')}><textarea className={`${inputClass} h-auto py-3`} rows={3} maxLength={500} value={g.whats_new} onChange={(e) => set('whats_new', e.target.value)} /></Field>}
+                {old && <Field label={tr('What’s new')} hint={tr('What changed in this version. Leave it empty to show nothing.')}><textarea className={`${inputClass} h-auto py-4`} rows={3} maxLength={500} value={g.whats_new} onChange={(e) => set('whats_new', e.target.value)} /></Field>}
               </div>
             </Card>
           )}
 
           {!part && (
-            <Card className="space-y-3 p-4">
+            <Card className="space-y-4 p-4">
               {heading(tr('Pictures and more'))}
               <FileDrop kind="image" label={tr('Cover picture')} hint={tr('A wide JPG, PNG or WebP, up to 2 MB. It\'s the banner on your page.')} accept={IMAGES}
                 files={cover} onChange={setCover} existing={old?.cover_path ? tr('cover') : undefined} />
@@ -254,10 +254,10 @@ export default function ArcadeUpload() {
                   <FileDrop kind="image" label={tr('Wide banner')} hint={tr('Optional. Three times as wide as high, up to 2 MB. It goes on top of the page.')} accept={IMAGES}
                     files={banner} onChange={setBanner} existing={g.extra.banner ? tr('banner') : undefined} />
                   {g.extra.banner && !banner.length && <button type="button" className="min-h-11 text-sm underline" onClick={() => more('banner', '')}>{tr('Remove the banner')}</button>}
-                  <Field label={tr('Features')} hint={tr('Up to 8, one on each line')}><textarea className={`${inputClass} h-auto py-3`} rows={4} value={features} onChange={(e) => setFeatures(e.target.value)} /></Field>
-                  <div className="grid gap-3 xl:grid-cols-2">
-                    <Field label={tr('Controls')}><textarea className={`${inputClass} h-auto py-3`} rows={3} maxLength={600} value={g.extra.controls ?? ''} onChange={(e) => more('controls', e.target.value)} /></Field>
-                    <Field label={tr('Credits')}><textarea className={`${inputClass} h-auto py-3`} rows={3} maxLength={600} value={g.extra.credits ?? ''} onChange={(e) => more('credits', e.target.value)} /></Field>
+                  <Field label={tr('Features')} hint={tr('Up to 8, one on each line')}><textarea className={`${inputClass} h-auto py-4`} rows={4} value={features} onChange={(e) => setFeatures(e.target.value)} /></Field>
+                  <div className="grid gap-4 xl:grid-cols-2">
+                    <Field label={tr('Controls')}><textarea className={`${inputClass} h-auto py-4`} rows={3} maxLength={600} value={g.extra.controls ?? ''} onChange={(e) => more('controls', e.target.value)} /></Field>
+                    <Field label={tr('Credits')}><textarea className={`${inputClass} h-auto py-4`} rows={3} maxLength={600} value={g.extra.credits ?? ''} onChange={(e) => more('credits', e.target.value)} /></Field>
                   </div>
                   <Field label={tr('Trailer')} hint={tr('A YouTube or Vimeo link')}><input className={inputClass} type="url" maxLength={200} placeholder="https://" value={g.extra.trailer ?? ''} onChange={(e) => more('trailer', e.target.value.trim())} /></Field>
                 </>
@@ -266,19 +266,19 @@ export default function ArcadeUpload() {
           )}
 
           {part !== 'version' && (
-            <Card className="space-y-3 p-4">
+            <Card className="space-y-4 p-4">
               {heading(tr('Look of the page'))}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-4">
                 <Field label={tr('Page colour')}><input type="color" className="h-11 w-full" value={g.theme.bg ?? '#fafaf7'} onChange={(e) => set('theme', { ...g.theme, bg: e.target.value })} /></Field>
                 <Field label={tr('Button colour')}><input type="color" className="h-11 w-full" value={g.theme.accent ?? '#0f6b4f'} onChange={(e) => set('theme', { ...g.theme, accent: e.target.value })} /></Field>
               </div>
               {pc && LOOK_NAMES.map(({ id: k, label }) => (
                 <div key={k} role="group" aria-label={tr(label)}>
-                  <p className="mb-1.5 text-sm font-medium text-ink-700">{tr(label)}</p>
+                  <p className="mb-2 text-sm font-medium text-ink-700">{tr(label)}</p>
                   <div className="flex flex-wrap gap-2">
                     {LOOKS[k].map((o) => (
                       <button key={o.id} type="button" aria-pressed={look[k] === o.id} onClick={() => set('look', { ...look, [k]: o.id })}
-                        className={`h-11 rounded-[10px] px-4 text-sm font-medium ${look[k] === o.id ? 'bg-ink-900 text-paper' : 'glass-lite text-ink-700 hover:text-ink-950'}`}>{tr(o.label)}</button>
+                        className={`h-11 rounded-xl px-4 text-sm font-medium ${look[k] === o.id ? 'bg-ink-900 text-paper' : 'glass-lite text-ink-700 hover:text-ink-950'}`}>{tr(o.label)}</button>
                     ))}
                   </div>
                 </div>
@@ -288,15 +288,15 @@ export default function ArcadeUpload() {
         </div>
 
         <section aria-label={tr('How your page will look')} className="min-w-0 lg:sticky lg:top-20 lg:row-span-2 lg:self-start">
-          <p className="mb-1.5 text-sm font-medium text-ink-700">{tr('How your page will look')}</p>
-          <div className="hairline max-h-[440px] overflow-y-auto rounded-[16px] lg:max-h-[calc(100dvh-132px)]">
+          <p className="mb-2 text-sm font-medium text-ink-700">{tr('How your page will look')}</p>
+          <div className="hairline max-h-[440px] overflow-y-auto rounded-2xl lg:max-h-[calc(100dvh-132px)]">
             <div inert><GameFace g={preview} pics={pics} /></div>
           </div>
         </section>
 
-        <div className="min-w-0 space-y-3">
+        <div className="min-w-0 space-y-4">
           {error && <Notice tone="caution">{error}</Notice>}
-          <div className="flex gap-3">
+          <div className="flex gap-2">
             <Button type="submit" busy={busy} className="flex-1">{part === 'look' ? tr('Save the look') : old ? tr('Save and send for review') : tr('Send for review')}</Button>
             <Link to={old ? `/games/g/${old.id}` : '/games'} className="flex h-12 items-center px-4 text-sm underline">{tr('Cancel')}</Link>
           </div>

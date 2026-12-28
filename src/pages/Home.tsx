@@ -84,7 +84,7 @@ export default function Home() {
           {position && (
             <button
               onClick={() => setCenter({ ...position })}
-              className="absolute bottom-3 right-7 z-[500] md:right-9 lg:bottom-9 lg:right-3 flex size-11 items-center justify-center rounded-[12px] glass text-ink-700 hover:bg-surface/80"
+              className="absolute bottom-3 right-7 z-[500] md:right-9 lg:bottom-9 lg:right-3 flex size-11 items-center justify-center rounded-xl glass text-ink-700 hover:bg-surface/80"
               aria-label={t('Centre on me')}
             >
               <LocateFixed size={18} strokeWidth={1.5} />
@@ -104,7 +104,7 @@ export default function Home() {
                 role="tab"
                 aria-selected={filter === f.key}
                 onClick={() => setFilter(f.key)}
-                className={`h-11 rounded-[10px] text-sm font-medium transition-colors ${
+                className={`h-11 rounded-xl text-sm font-medium transition-colors ${
                   filter === f.key ? 'bg-ink-900 text-paper' : 'text-ink-700 hover:bg-ink-100'
                 }`}
               >
@@ -113,7 +113,7 @@ export default function Home() {
             ))}
           </div>
 
-          <section className="space-y-2 px-4 pt-3 md:px-6" aria-label={t('Open requests')}>
+          <section className="space-y-2 px-4 pt-4 md:px-6" aria-label={t('Open requests')}>
             {error && <Notice>{error}</Notice>}
             {loading ? (
               <Spinner label={t('Loading requests')} />

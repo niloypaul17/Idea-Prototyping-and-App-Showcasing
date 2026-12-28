@@ -37,27 +37,27 @@ export function MyRelays() {
 
   if (hops.length === 0) return null
   return (
-    <section className="px-4 pb-3" aria-label={t('Relays for you')}>
+    <section className="px-4 pb-4" aria-label={t('Relays for you')}>
       <h2 className="mb-2 text-sm font-medium text-ink-500">{t('Relays for you')}</h2>
       <ul className="space-y-2">
         {hops.map((h) => (
           <li key={h.hop_id}>
             <Link
               to={`/post/${h.post_id}`}
-              className="glass-lite flex items-center gap-3 rounded-2xl p-3 hover:bg-surface"
+              className="glass-lite flex items-center gap-2 rounded-2xl p-4 hover:bg-surface"
             >
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-tint text-accent-strong">
                 <Package size={18} strokeWidth={1.75} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-medium text-ink-950">
+                <span className="block truncate text-sm font-medium text-ink-950">
                   {h.title}
                 </span>
                 <span className="block truncate text-xs text-ink-500">
                   {t('Hop')} {h.hop_no} {t('of')} {h.hops} · {h.pickup_label} → {h.drop_label} ·{' '}
                   {clock(h.pickup_at)}
                 </span>
-                <span className="mt-0.5 block text-xs font-medium text-accent-strong">
+                <span className="mt-1 block text-xs font-medium text-accent-strong">
                   {STATUS[h.status]} · {h.credits} {t('Shabash points')}
                 </span>
               </span>

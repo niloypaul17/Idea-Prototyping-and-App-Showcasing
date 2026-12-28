@@ -13,7 +13,7 @@ export function SearchBox({ className = '', arrive = false, onClose }: { classNa
     <div className={className}>
       <Suspense
         fallback={
-          <div className="flex h-12 items-center gap-2 px-4 text-[15px] text-ink-700" aria-hidden>
+          <div className="flex h-12 items-center gap-2 px-4 text-sm text-ink-700" aria-hidden>
             <Search size={18} /> {t('Search')}
           </div>
         }
@@ -44,7 +44,7 @@ export function SearchButton() {
           <div role="dialog" aria-modal="true" aria-label={t('Search')} className="search-over">
             <button type="button" className="absolute inset-0" aria-label={t('Close search')} onClick={() => setOpen(false)} />
             <SearchBox arrive className="relative" onClose={() => setOpen(false)} />
-            <p className="relative mt-3 text-center text-[14px] text-ink-900">{t('People, pages, events and things to do')}</p>
+            <p className="relative mt-4 text-center text-sm text-ink-900">{t('People, pages, events and things to do')}</p>
           </div>,
           document.body,
         )}

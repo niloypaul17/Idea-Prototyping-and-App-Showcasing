@@ -25,7 +25,7 @@ export function GameCard({ id, kind, starter, moves, me, nameOf, canPlay, onMove
     : g.over ? t('Nobody won this time') : myTurn ? t('Your turn') : g.turn ? t('{name} plays next', { name: nameOf(g.turn) }) : t('Waiting for someone to play')
   return (
     <div className="chat-game">
-      <p className="text-[15px] font-semibold">{t(GAME_NAME[kind])}</p>
+      <p className="text-sm font-semibold">{t(GAME_NAME[kind])}</p>
       <div className={`chat-board is-${kind}`} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
         {g.cells.map((p, i) => {
           const c = kind === 'four' ? i % cols : i
@@ -61,14 +61,14 @@ export function GamePicker({ onPick, onClose }: { onPick: (k: GameKind) => void;
     <Sheet title={t('Play in the chat')} subtitle={t('You start. The first person to answer plays with you.')} onClose={onClose}>
       <div className="grid grid-cols-2 gap-2">
         {(['three', 'four'] as const).map((k) => (
-          <button key={k} type="button" className="chat-setting-tile h-auto! p-3" onClick={() => onPick(k)}>
+          <button key={k} type="button" className="chat-setting-tile h-auto! p-4" onClick={() => onPick(k)}>
             <span className={`chat-board is-${k} is-small`} style={{ gridTemplateColumns: `repeat(${BOARD[k].cols}, minmax(0, 1fr))` }} aria-hidden>
               {Array.from({ length: BOARD[k].cols * BOARD[k].rows }, (_, i) => {
                 const p = (k === 'three' ? { 0: 'a', 4: 'a', 8: 'a', 2: 'b', 3: 'b' } : { 35: 'a', 36: 'b', 37: 'a', 38: 'b', 29: 'a', 30: 'b', 31: 'a', 23: 'a' } as Record<number, string>)[i as 0]
                 return <span key={i}>{p && <span className={`chat-piece is-${p}`} />}</span>
               })}
             </span>
-            <span className="text-[15px] font-medium text-ink-950">{t(GAME_NAME[k])}</span>
+            <span className="text-sm font-medium text-ink-950">{t(GAME_NAME[k])}</span>
           </button>
         ))}
       </div>

@@ -68,7 +68,7 @@ export function GameComments({ gameId, live, isOwner, me, mineStars, onRate, rat
 
   const shownStars = hover || mineStars || 0
   return (
-    <section aria-labelledby="game-comments" className="space-y-3 border-t border-current/15 pt-4">
+    <section aria-labelledby="game-comments" className="space-y-4 border-t border-current/15 pt-4">
       <h2 id="game-comments" className="text-lg font-semibold">{t('Rating and comments')}</h2>
       {ratingLine && <p className="text-sm opacity-80">{ratingLine}</p>}
 
@@ -96,11 +96,11 @@ export function GameComments({ gameId, live, isOwner, me, mineStars, onRate, rat
             rows={3}
             onChange={(e) => setText(e.target.value)}
             placeholder={t('Say what you liked, or what could be better')}
-            className="w-full rounded-[10px] border border-current/25 bg-transparent p-3 text-[15px] placeholder:opacity-60"
+            className="w-full rounded-xl border border-current/25 bg-transparent p-4 text-sm placeholder:opacity-60"
           />
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs opacity-70">{text.length} {t('/ 500 · no links')}</span>
-            <button type="button" disabled={busy || !text.trim()} onClick={() => void send()} className="inline-flex h-11 items-center rounded-[10px] border border-current px-5 text-[15px] font-semibold disabled:opacity-40">
+            <button type="button" disabled={busy || !text.trim()} onClick={() => void send()} className="inline-flex h-11 items-center rounded-xl border border-current px-4 text-sm font-semibold disabled:opacity-40">
               {busy ? t('Posting…') : t('Post comment')}
             </button>
           </div>
@@ -113,13 +113,13 @@ export function GameComments({ gameId, live, isOwner, me, mineStars, onRate, rat
       {list === null ? !error && <Spinner rows={2} /> : list.length === 0 ? (
         <p className="text-sm opacity-80">{t('No comments yet. Be the first.')}</p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-4">
           {list.map((c) => (
-            <li key={c.id} className="rounded-[10px] p-3" style={{ background: 'rgba(127,127,127,0.12)' }}>
+            <li key={c.id} className="rounded-xl p-4" style={{ background: 'rgba(127,127,127,0.12)' }}>
               <div className="flex items-center gap-2 text-sm">
                 <span className="font-semibold">{names[c.user_id] ?? t('Member')}</span>
                 {stars[c.user_id] ? (
-                  <span className="inline-flex items-center gap-0.5" aria-label={t('{v1} out of 5 stars', { v1: stars[c.user_id] })}>
+                  <span className="inline-flex items-center gap-1" aria-label={t('{v1} out of 5 stars', { v1: stars[c.user_id] })}>
                     <Star size={13} fill="currentColor" aria-hidden /> {stars[c.user_id]}
                   </span>
                 ) : null}

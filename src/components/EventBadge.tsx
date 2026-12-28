@@ -7,7 +7,7 @@ const ICON: Record<string, LucideIcon> = { tour: Mountain, party: PartyPopper, s
 export function EventBadge({ type = 'tour', size = 22 }: { type?: Tour['event_type']; size?: number }) {
   const Icon = ICON[type] ?? Mountain
   return (
-    <span className="sec-events grid size-11 shrink-0 place-items-center rounded-[13px] bg-(--sec) text-(--on-sec)">
+    <span className="sec-events grid size-11 shrink-0 place-items-center rounded-xl bg-(--sec) text-(--on-sec)">
       <Icon size={size} strokeWidth={1.9} aria-hidden />
     </span>
   )

@@ -70,7 +70,7 @@ export function EventMenu({ tour, chat, me, isOwner, members, onChanged, onClose
       {error && <Notice>{error}</Notice>}
       {sure ? (
         <>
-          <p className="text-[15px] leading-6 text-ink-900">{t(END_ASK[sure])}</p>
+          <p className="text-sm leading-6 text-ink-900">{t(END_ASK[sure])}</p>
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Button kind="quiet" onClick={() => setSure(null)}>{t('Keep it')}</Button>
             <Button kind="danger" busy={busy} onClick={() => void end(sure)}>{t(END_BUTTON[sure])}</Button>

@@ -32,7 +32,7 @@ function PhotoPick({ file, onFile, label }: { file: File | null; onFile: (f: Fil
         onChange={(e) => onFile(e.target.files?.[0] ?? null)}
       />
       {preview ? (
-        <img src={preview} alt="" className="h-36 w-full rounded-[12px] object-cover" />
+        <img src={preview} alt="" className="h-36 w-full rounded-xl object-cover" />
       ) : null}
       <Button type="button" kind="secondary" className="mt-2 w-full" onClick={() => ref.current?.click()}>
         <Camera size={16} strokeWidth={1.75} /> {file ? t('Take another photo') : label}
@@ -72,8 +72,8 @@ export function ItemForm({ post, onDone }: { post: Post; onDone: () => void }) {
   }
 
   return (
-    <Card className="space-y-3 p-4">
-      <p className="text-[15px] font-medium text-ink-950">{t('What are you sending?')}</p>
+    <Card className="space-y-4 p-4">
+      <p className="text-sm font-medium text-ink-950">{t('What are you sending?')}</p>
       <Field label={t('The item')} hint={t('For example: a book and a notebook in a bag.')}>
         <input className={inputClass} maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
       </Field>
@@ -109,8 +109,8 @@ export function ItemSummary({ post }: { post: Post }) {
   }, [post.item_photo])
   if (!post.item_note) return null
   return (
-    <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-ink-100/60 p-2">
-      {url && <img src={url} alt="" className="size-14 shrink-0 rounded-[10px] object-cover" />}
+    <div className="mt-4 flex items-center gap-2 rounded-xl bg-ink-100/60 p-2">
+      {url && <img src={url} alt="" className="size-14 shrink-0 rounded-xl object-cover" />}
       <p className="min-w-0 text-sm leading-5 text-ink-700">
         <span className="font-medium text-ink-950">{post.item_note}</span>
         {post.item_value != null && t(' · about {item_value} taka', { item_value: post.item_value })}
@@ -148,7 +148,7 @@ export function ReceiveWithProof({ post, onDone }: { post: Post; onDone: (frozen
 
   if (!code) return <QrScan busy={busy} onCode={(c) => setCode(c)} />
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <Notice tone="info">{t('Code accepted. Check the item against its photo, then take your own photo.')}</Notice>
       <PhotoPick file={file} onFile={setFile} label={t('Take a photo of the item')} />
       {error && <Notice tone="caution">{error}</Notice>}
@@ -186,8 +186,8 @@ export function ReportTheft({ post, onDone }: { post: Post; onDone: () => void }
       </Button>
     )
   return (
-    <Card className="space-y-3 p-4">
-      <p className="text-[15px] font-medium text-ink-950">{t('Freeze this relay?')}</p>
+    <Card className="space-y-4 p-4">
+      <p className="text-sm font-medium text-ink-950">{t('Freeze this relay?')}</p>
       <p className="text-sm leading-5 text-ink-700">
         {t('Nobody is paid and no one can hand it over until the admins decide. The person holding the item loses their Trusted level while they look. Use it only if the item is missing or someone is not answering.')}
       </p>

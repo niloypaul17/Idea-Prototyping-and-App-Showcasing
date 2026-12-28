@@ -40,7 +40,7 @@ export function EmailCodeGate() {
     })
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center px-4 py-10">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center px-4 py-12">
       <Backdrop live={false} />
       <Card className="rise-in relative p-6">
         <button
@@ -55,7 +55,7 @@ export function EmailCodeGate() {
         <div className="flex justify-center">
           <LogoAssemble size={56} bare />
         </div>
-        <h1 className="mt-4 text-center text-[22px] font-semibold leading-7 tracking-tight text-ink-950">
+        <h1 className="mt-4 text-center text-xl font-semibold leading-7 tracking-tight text-ink-950">
           {t('Confirm your email')}
         </h1>
         <p className="mt-2 text-center text-base leading-6 text-ink-700">

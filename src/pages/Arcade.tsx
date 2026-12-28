@@ -15,7 +15,7 @@ import { t } from '../lib/i18n'
 export function GameCard({ g }: { g: HubGame }) {
   const r = rating(g)
   return (
-    <Link to={`/games/g/${g.id}`} className="block overflow-hidden rounded-[14px] border border-ink-900/10 bg-surface/70 transition hover:-translate-y-0.5">
+    <Link to={`/games/g/${g.id}`} className="block overflow-hidden rounded-2xl border border-ink-900/10 bg-surface/70 transition hover:-translate-y-0.5">
       <div className="aspect-[16/10] bg-ink-100">
         {g.cover_path ? (
           <img src={mediaUrl(g.cover_path)} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -25,13 +25,13 @@ export function GameCard({ g }: { g: HubGame }) {
           </div>
         )}
       </div>
-      <div className="space-y-1 p-3">
+      <div className="space-y-1 p-4">
         <CommunityTag id={g.circle_id} />
-        <p className="truncate text-[15px] font-semibold text-ink-950">{g.title}</p>
+        <p className="truncate text-sm font-semibold text-ink-950">{g.title}</p>
         {g.tagline && <p className="line-clamp-2 text-sm leading-5 text-ink-700">{g.tagline}</p>}
         <p className="flex items-center gap-2 pt-1 text-xs text-ink-500">
           <span className="truncate">{g.platforms.map(platformLabel).join(' · ')}</span>
-          <span className="ml-auto flex shrink-0 items-center gap-0.5" aria-label={r ? t('{r} out of 5 stars from {rating_count} ratings', { r, rating_count: g.rating_count }) : t('No ratings yet')}>
+          <span className="ml-auto flex shrink-0 items-center gap-1" aria-label={r ? t('{r} out of 5 stars from {rating_count} ratings', { r, rating_count: g.rating_count }) : t('No ratings yet')}>
             <Star size={12} strokeWidth={1.8} className="text-coral" fill={r ? "currentColor" : "none"} aria-hidden /> {r ? `${r} (${g.rating_count})` : t('No ratings')}
           </span>
         </p>
@@ -82,7 +82,7 @@ export default function Arcade() {
           <section className="space-y-2 lg:hidden">
             <p className="text-sm font-medium text-ink-700">{t('Your games')}</p>
             {mine.map((g) => (
-              <Link key={g.id} to={`/games/g/${g.id}`} className="flex items-center justify-between rounded-[12px] bg-ink-100/60 px-3 py-2 text-sm">
+              <Link key={g.id} to={`/games/g/${g.id}`} className="flex items-center justify-between rounded-xl bg-ink-100/60 px-4 py-2 text-sm">
                 <span className="truncate">{g.title}</span>
                 <span className="shrink-0 text-xs text-ink-500">
                   {t(STATUS_LABEL[g.status])}
@@ -93,7 +93,7 @@ export default function Arcade() {
         )}
 
         <input
-          className="w-full rounded-[12px] border border-ink-900/15 bg-surface/70 px-3 py-2.5 text-[15px] text-ink-950 placeholder:text-ink-500"
+          className="w-full rounded-xl border border-ink-900/15 bg-surface/70 px-4 py-2 text-sm text-ink-950 placeholder:text-ink-500"
           placeholder={t('Search games')}
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -105,7 +105,7 @@ export default function Arcade() {
               type="button"
               aria-pressed={platform === p.id}
               onClick={() => setPlatform(p.id)}
-              className={`shrink-0 rounded-[10px] px-3 py-1.5 text-sm ${platform === p.id ? 'bg-ink-900 text-paper' : 'bg-ink-100/70 text-ink-700'}`}
+              className={`shrink-0 rounded-xl px-4 py-2 text-sm ${platform === p.id ? 'bg-ink-900 text-paper' : 'bg-ink-100/70 text-ink-700'}`}
             >
               {t(p.label)}
             </button>
@@ -121,7 +121,7 @@ export default function Arcade() {
             <ShowAll />
           </EmptyState>
         ) : (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {list.map((g) => (
               <GameCard key={g.id} g={g} />
             ))}

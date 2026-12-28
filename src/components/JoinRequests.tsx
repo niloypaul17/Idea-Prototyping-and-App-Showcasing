@@ -25,7 +25,7 @@ export function AnswerJoin({ tour, user }: { tour: string; user: string }) {
   }
   if (!state) return null
   return (
-    <div className="px-3.5 pb-3.5 pl-15">
+    <div className="px-4 pb-4 pl-12">
       {state === 'yes' || state === 'no' ? (
         <p role="status" className="text-sm font-medium text-ink-950">{state === 'yes' ? t('Approved') : t('Declined')}</p>
       ) : (
@@ -61,11 +61,11 @@ export function JoinRequests({ tour, onAdded }: { tour: string; onAdded: () => v
     <Card className="space-y-2 p-4">
       <p className="text-sm font-semibold text-ink-950">{t('Asking to join')}</p>
       {list.map((a) => (
-        <div key={a.user_id} className="flex items-center gap-3">
+        <div key={a.user_id} className="flex items-center gap-2">
           <Avatar name={a.full_name} photo={a.avatar} size={34} />
           <span className="min-w-0 flex-1 truncate text-sm text-ink-900">{a.full_name}</span>
-          <Button className="h-11! px-3! text-sm!" disabled={Boolean(busy)} onClick={() => void answer(a.user_id, true)}>{t('Approve')}</Button>
-          <Button kind="secondary" className="h-11! px-3! text-sm!" disabled={Boolean(busy)} onClick={() => void answer(a.user_id, false)}>{t('Decline')}</Button>
+          <Button className="h-11! px-4! text-sm!" disabled={Boolean(busy)} onClick={() => void answer(a.user_id, true)}>{t('Approve')}</Button>
+          <Button kind="secondary" className="h-11! px-4! text-sm!" disabled={Boolean(busy)} onClick={() => void answer(a.user_id, false)}>{t('Decline')}</Button>
         </div>
       ))}
       {error && <p role="alert" className="text-sm text-urgent">{error}</p>}

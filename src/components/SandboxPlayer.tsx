@@ -43,9 +43,9 @@ export function SandboxPlayer({ game }: { game: Pick<HubGame, 'web_file'> }) {
         title={t('Game')}
         sandbox="allow-scripts allow-pointer-lock"
         allow="fullscreen; gamepad"
-        className="aspect-[16/10] w-full rounded-[12px] border-0 bg-black"
+        className="aspect-[16/10] w-full rounded-xl border-0 bg-black"
       />
-      <div className="flex items-center justify-between gap-3 text-xs opacity-80">
+      <div className="flex items-center justify-between gap-2 text-xs opacity-80">
         <span>{t('Runs in a locked sandbox with no internet. Never type a password into a game.')}</span>
         <button type="button" className="flex shrink-0 items-center gap-1 underline" onClick={() => void frame.current?.requestFullscreen?.()}>
           <Maximize2 size={14} aria-hidden /> {t('Full screen')}

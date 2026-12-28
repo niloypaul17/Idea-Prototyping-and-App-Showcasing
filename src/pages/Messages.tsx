@@ -30,7 +30,7 @@ export default function Messages() {
   return (
     <div className="page-wide pb-8">
       <PageHeader title={t('Messages')} subtitle={t('Private chats with people you shook hands with, and your event chats.')} />
-      <div className="mx-auto max-w-[760px] space-y-3 px-4 md:px-6">
+      <div className="mx-auto max-w-[760px] space-y-4 px-4 md:px-6">
         <Button className="w-full" onClick={() => setWriting(true)}><PenLine size={18} aria-hidden /> {t('New message')}</Button>
         {error && <LoadFailed error={error} again={load} />}
         {chats && chats.length > 0 && <RecoveryCard quiet />}
@@ -46,16 +46,16 @@ export default function Messages() {
                     { label: c.muted ? t('Unmute') : t('Mute'), icon: c.muted ? Bell : BellOff, run: () => void change(c, { muted: !c.muted }) },
                     { label: c.archived ? t('Bring back') : t('Archive'), icon: c.archived ? ArchiveRestore : Archive, run: (row) => void foldAway(row).then(() => change(c, { archived: !c.archived })) },
                   ]}>
-                    <Link to={chatLink(c)} className="flex min-h-[68px] items-center gap-3 p-3 pr-1">
+                    <Link to={chatLink(c)} className="flex min-h-[68px] items-center gap-2 p-4 pr-1">
                       {c.event_type === 'direct' ? <Avatar name={name} photo={c.other_avatar} size={46} /> : <EventBadge type={c.event_type} />}
                       <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-1.5">
-                          <span className={`truncate text-[16px] text-ink-950 ${c.unread ? 'font-semibold' : 'font-medium'}`}>{name}</span>
+                        <span className="flex items-center gap-2">
+                          <span className={`truncate text-base text-ink-950 ${c.unread ? 'font-semibold' : 'font-medium'}`}>{name}</span>
                           {c.muted && <BellOff size={14} className="shrink-0 text-ink-500" aria-label={t('Muted')} />}
                         </span>
-                        <span className={`block truncate text-[14px] ${c.unread ? 'font-medium text-ink-950' : 'text-ink-700'}`}>{lastLine(c)} · {timeAgo(c.last_at)}</span>
+                        <span className={`block truncate text-sm ${c.unread ? 'font-medium text-ink-950' : 'text-ink-700'}`}>{lastLine(c)} · {timeAgo(c.last_at)}</span>
                       </span>
-                      {c.unread > 0 && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-urgent px-1.5 text-[13px] font-semibold text-white tabular-nums" aria-label={t('{n} unread', { n: c.unread })}>{c.unread > 99 ? num('99+') : num(c.unread)}</span>}
+                      {c.unread > 0 && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-urgent px-2 text-xs font-semibold text-white tabular-nums" aria-label={t('{n} unread', { n: c.unread })}>{c.unread > 99 ? num('99+') : num(c.unread)}</span>}
                     </Link>
                   </SwipeRow>
                 </li>
@@ -64,7 +64,7 @@ export default function Messages() {
           </ul>
         )}
         {archived > 0 && (
-          <button type="button" className="btn-glass h-11 w-full gap-2 text-[15px]" onClick={() => setOld(!old)}>
+          <button type="button" className="btn-glass h-11 w-full gap-2 text-sm" onClick={() => setOld(!old)}>
             <Archive size={17} aria-hidden /> {old ? t('Back to my chats') : t('Archived chats ({n})', { n: archived })}
           </button>
         )}
@@ -106,7 +106,7 @@ function PickPerson({ onClose }: { onClose: () => void }) {
           ))}
         </ul>
       )}
-      <Link to="/people" className="btn-glass mt-3 flex h-11 w-full text-[15px]">{t('Find people')}</Link>
+      <Link to="/people" className="btn-glass mt-4 flex h-11 w-full text-sm">{t('Find people')}</Link>
     </Sheet>
   )
 }

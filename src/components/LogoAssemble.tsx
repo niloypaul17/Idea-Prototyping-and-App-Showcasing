@@ -78,9 +78,9 @@ export function LogoAssemble({
         </svg>
       </div>
       {bare ? null : inline ? (
-        <span className="text-[18px] font-semibold tracking-tight text-ink-950">Haatmilao</span>
+        <span className="text-base font-semibold tracking-tight text-ink-950">Haatmilao</span>
       ) : (
-        <span className="logo-word mt-2 text-[22px] font-semibold tracking-tight text-ink-950">
+        <span className="logo-word mt-2 text-xl font-semibold tracking-tight text-ink-950">
           Haatmilao
         </span>
       )}

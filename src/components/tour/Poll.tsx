@@ -29,7 +29,7 @@ export function PollCard({
   const mine = votes[me]
   return (
     <div className="min-w-[220px] space-y-2">
-      <p className="text-[15px] font-semibold">{question}</p>
+      <p className="text-sm font-semibold">{question}</p>
       {options.map((label, i) => {
         const n = Object.values(votes).filter((v) => v === i).length
         const pct = total ? Math.round((100 * n) / total) : 0
@@ -39,11 +39,11 @@ export function PollCard({
             type="button"
             disabled={!canVote}
             onClick={() => mine !== i && onVote(id, i)}
-            className="relative block w-full overflow-hidden rounded-[10px] border border-current/20 px-3 py-2 text-left text-sm"
+            className="relative block w-full overflow-hidden rounded-xl border border-current/20 px-4 py-2 text-left text-sm"
             aria-pressed={mine === i}
           >
             <span className="absolute inset-y-0 left-0 bg-current opacity-15" style={{ width: `${pct}%` }} aria-hidden />
-            <span className="relative flex items-center justify-between gap-3">
+            <span className="relative flex items-center justify-between gap-2">
               <span className={mine === i ? 'font-semibold' : ''}>
                 {mine === i ? '✓ ' : ''}
                 {label}
@@ -66,16 +66,16 @@ export function PollMaker({ onCreate, onClose }: { onCreate: (q: string, options
   const ok = q.trim().length >= 2 && clean.length >= 2
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-3 sm:items-center" role="dialog" aria-modal="true" aria-label={t('New poll')}>
-      <div className="w-full max-w-sm space-y-3 rounded-[18px] bg-surface p-4 text-ink-950 shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label={t('New poll')}>
+      <div className="w-full max-w-sm space-y-4 rounded-2xl bg-surface p-4 text-ink-950 shadow-xl">
         <div className="flex items-center justify-between">
-          <p className="text-[17px] font-semibold">{t('New poll')}</p>
+          <p className="text-base font-semibold">{t('New poll')}</p>
           <button type="button" onClick={onClose} aria-label={t('Close')} className="p-1">
             <X size={20} />
           </button>
         </div>
         <input
-          className="w-full rounded-[10px] border border-ink-900/15 px-3 py-2.5 text-[15px]"
+          className="w-full rounded-xl border border-ink-900/15 px-4 py-2 text-sm"
           placeholder={t('Ask the group something')}
           maxLength={120}
           value={q}
@@ -84,7 +84,7 @@ export function PollMaker({ onCreate, onClose }: { onCreate: (q: string, options
         {opts.map((o, i) => (
           <input
             key={i}
-            className="w-full rounded-[10px] border border-ink-900/15 px-3 py-2.5 text-[15px]"
+            className="w-full rounded-xl border border-ink-900/15 px-4 py-2 text-sm"
             placeholder={t('Option {n}', { n: i + 1 })}
             maxLength={60}
             value={o}
@@ -99,7 +99,7 @@ export function PollMaker({ onCreate, onClose }: { onCreate: (q: string, options
         <button
           type="button"
           disabled={!ok || busy}
-          className="h-11 w-full rounded-[12px] bg-ink-950 text-[15px] font-medium text-paper disabled:opacity-40"
+          className="h-11 w-full rounded-xl bg-ink-950 text-sm font-medium text-paper disabled:opacity-40"
           onClick={async () => {
             setBusy(true)
             await onCreate(q.trim(), clean)

@@ -32,7 +32,7 @@ function Quick({ count, className }: { count: number; className: string }) {
   const rank = (to: string) => (ids.includes(to) ? ids.indexOf(to) : 99)
   const list = ACTIONS.map((a) => ({ ...a, id: a.to })).sort((a, b) => rank(a.to) - rank(b.to))
   return (
-    <section aria-label={t('Quick actions')} className="mt-3">
+    <section aria-label={t('Quick actions')} className="mt-4">
       <nav aria-label={t('Quick actions')} className={className}>
         {list.slice(0, count).map(({ to, label, icon, sec }) => (
           <Link key={to} to={to} className="quick glass-lite">
@@ -41,14 +41,14 @@ function Quick({ count, className }: { count: number; className: string }) {
           </Link>
         ))}
       </nav>
-      <button type="button" className="ml-auto flex min-h-11 items-center gap-1.5 px-2 text-sm text-ink-700" onClick={() => setSorting(true)}>
+      <button type="button" className="ml-auto flex min-h-11 items-center gap-2 px-2 text-sm text-ink-700" onClick={() => setSorting(true)}>
         <ArrowDownUp size={14} aria-hidden /> {t('Change the order')}
       </button>
       {sorting && (
         <Sheet title={t('Quick buttons')} subtitle={t('Drag them, or tap the dots for arrows.')} onClose={() => setSorting(false)}>
           <ReorderList items={list} nameOf={(a) => t(a.label)} onOrder={(next) => (localStorage.setItem(ORDER, JSON.stringify(next)), setIds(next))}>
             {(a) => (
-              <span className="flex min-h-13 items-center gap-3 text-base text-ink-950">
+              <span className="flex min-h-13 items-center gap-2 text-base text-ink-950">
                 <NavIcon icon={a.icon} sec={a.sec} /> {t(a.label)}
               </span>
             )}
@@ -66,7 +66,7 @@ export default function Dashboard() {
   const side = useMedia('(min-width: 1280px)') // big PC windows: a side column, so the screen is not mostly empty margin
 
   return (
-    <div className={`mx-auto px-4 pt-3 pb-8 md:px-6 md:pt-2 ${side ? 'grid max-w-[1760px] grid-cols-[minmax(0,1fr)_clamp(320px,24vw,440px)] items-start gap-6' : 'max-w-[720px] lg:max-w-[1000px]'}`}>
+    <div className={`mx-auto px-4 pt-4 pb-8 md:px-6 md:pt-2 ${side ? 'grid max-w-[1760px] grid-cols-[minmax(0,1fr)_clamp(320px,24vw,440px)] items-start gap-6' : 'max-w-[720px] lg:max-w-[1000px]'}`}>
       <div className="min-w-0">
         <HomeHead hello={chosen ? `${greeting()} · ${chosen.name}` : greeting()} name={name ? t('Hi, {name}', { name }) : t('Welcome')} />
 
@@ -86,11 +86,11 @@ export default function Dashboard() {
           <StreakCard />
           {/* the pages the side bar has no room for; not on low windows, where it would end below the screen */}
           <section className="hidden [@media(min-height:850px)]:block">
-            <h2 className="mb-1.5 px-1 text-[15px] font-semibold text-ink-950">{t('Shortcuts')}</h2>
-            <ul className="glass-lite grid grid-cols-2 gap-x-1 rounded-[18px] p-2">
+            <h2 className="mb-2 px-1 text-sm font-semibold text-ink-950">{t('Shortcuts')}</h2>
+            <ul className="glass-lite grid grid-cols-2 gap-x-1 rounded-2xl p-2">
               {SHORTCUTS.filter((s) => !ACTIONS.some((a) => a.to === s.to)).map(({ to, label, icon, sec }) => (
                 <li key={to} className="last:odd:col-span-2">
-                  <Link to={to} className="flex h-11 items-center gap-2.5 rounded-[12px] px-2 text-[15px] font-medium text-ink-950 hover:bg-surface/60">
+                  <Link to={to} className="flex h-11 items-center gap-2 rounded-xl px-2 text-sm font-medium text-ink-950 hover:bg-surface/60">
                     <NavIcon icon={icon} sec={sec} /> <span className="truncate">{t(label)}</span>
                   </Link>
                 </li>

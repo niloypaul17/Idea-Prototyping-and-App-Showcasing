@@ -24,7 +24,7 @@ export function ShowAll() {
   const { chosen, setCircleId } = useSession()
   if (!chosen) return null
   return (
-    <button type="button" onClick={() => setCircleId('all')} className="btn-glass mx-auto mt-3 h-11 px-4 text-sm">
+    <button type="button" onClick={() => setCircleId('all')} className="btn-glass mx-auto mt-4 h-11 px-4 text-sm">
       {t('Look in all communities')}
     </button>
   )

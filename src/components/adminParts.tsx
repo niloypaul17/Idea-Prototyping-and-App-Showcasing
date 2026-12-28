@@ -29,12 +29,12 @@ export interface AdminReport {
 export function AdminHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <>
-      <div className="flex items-center gap-2 px-2 pt-3">
+      <div className="flex items-center gap-2 px-2 pt-4">
         <BackButton />
       </div>
-      <header className="px-4 pb-3">
-        <h1 className="text-[22px] font-semibold leading-7 tracking-tight text-ink-950">{tr(title)}</h1>
-        {subtitle && <p className="mt-0.5 text-sm text-ink-500">{subtitle}</p>}
+      <header className="px-4 pb-4">
+        <h1 className="text-xl font-semibold leading-7 tracking-tight text-ink-950">{tr(title)}</h1>
+        {subtitle && <p className="mt-1 text-sm text-ink-500">{subtitle}</p>}
       </header>
     </>
   )
@@ -65,7 +65,7 @@ export function Tabs<T extends string>({
           aria-selected={value === t.id}
           ref={(el) => void (value === t.id && el?.parentElement?.scrollTo({ left: el.offsetLeft - 80 }))} // the chosen one is in view on a phone
           onClick={() => onChange(t.id)}
-          className={`h-11 grow shrink-0 rounded-xl px-3 text-sm font-medium transition-colors ${
+          className={`h-11 grow shrink-0 rounded-xl px-4 text-sm font-medium transition-colors ${
             value === t.id ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500 hover:text-ink-900'
           }`}
         >
@@ -80,8 +80,8 @@ export function Tabs<T extends string>({
 // a number with its label, like Home's Credits / Helped tiles
 export function NumberTile({ value, label }: { value: number | string | undefined; label: string }) {
   return (
-    <Card className="rounded-2xl px-3 py-2.5">
-      <p className="text-[20px] font-semibold leading-7 tabular-nums text-ink-950">{value ?? <span className="skeleton my-1 block h-5 w-10 rounded-md" aria-label={tr('Loading')} />}</p>
+    <Card className="rounded-2xl px-4 py-2">
+      <p className="text-lg font-semibold leading-7 tabular-nums text-ink-950">{value ?? <span className="skeleton my-1 block h-5 w-10 rounded-lg" aria-label={tr('Loading')} />}</p>
       <p className="text-xs leading-4 text-ink-500">{tr(label)}</p>
     </Card>
   )
@@ -157,19 +157,19 @@ export function ReportCard({
   return (
     <Card className="p-4">
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-500">
-        <span className="rounded-md bg-ink-100 px-2 py-0.5 font-medium text-ink-700">{what}</span>
+        <span className="rounded-lg bg-ink-100 px-2 py-1 font-medium text-ink-700">{what}</span>
         {r.target_name ?? tr('Someone')}
         {showCircle && r.circle_name && ` · ${r.circle_name}`}
         <span className="ml-auto">
           {r.reports === 1 ? tr('Reported once') : tr('Reported by {reports}', { reports: r.reports })} · {timeAgo(r.first_at)}
         </span>
       </p>
-      <blockquote className="mt-2.5 whitespace-pre-line rounded-[12px] bg-ink-100/60 px-3 py-2.5 text-base leading-6 text-ink-900">
+      <blockquote className="mt-2 whitespace-pre-line rounded-xl bg-ink-100/60 px-4 py-2 text-base leading-6 text-ink-900">
         {r.snapshot}
       </blockquote>
-      <p className="mt-2.5 flex flex-wrap gap-1.5">
+      <p className="mt-2 flex flex-wrap gap-2">
         {r.reasons.map((x) => (
-          <span key={x} className="rounded-md bg-urgent-tint px-2 py-0.5 text-xs text-urgent">
+          <span key={x} className="rounded-lg bg-urgent-tint px-2 py-1 text-xs text-urgent">
             {tr(reasonLabel(x))}
           </span>
         ))}
@@ -182,13 +182,13 @@ export function ReportCard({
         </ul>
       )}
       {r.status === 'open' && (
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           {canHide && (
-            <Button kind="danger" className="h-11! flex-1 px-3! text-sm!" onClick={() => setConfirm('hide')}>
+            <Button kind="danger" className="h-11! flex-1 px-4! text-sm!" onClick={() => setConfirm('hide')}>
               {tr('Hide')} {what}
             </Button>
           )}
-          <Button kind="secondary" className="h-11! flex-1 px-3! text-sm!" onClick={() => setConfirm('dismiss')}>
+          <Button kind="secondary" className="h-11! flex-1 px-4! text-sm!" onClick={() => setConfirm('dismiss')}>
             {tr('Dismiss')}
           </Button>
           {extra}

@@ -55,24 +55,24 @@ export default function Tickets() {
               { value: 'one', label: t('One way') },
               { value: 'round', label: t('Round trip') },
             ]}
-            className="!grid w-full grid-cols-2 !rounded-[14px]"
-            highlightClassName="!rounded-[10px] bg-white dark:bg-white/15"
+            className="!grid w-full grid-cols-2 !rounded-2xl"
+            highlightClassName="!rounded-xl bg-white dark:bg-white/15"
           />
           {city('From', from, setFrom)}
           {city('To', to, setTo)}
           <div>
-            <span className="mb-1.5 block text-sm font-medium text-ink-700">{t('Going on')}</span>
+            <span className="mb-2 block text-sm font-medium text-ink-700">{t('Going on')}</span>
             <DateBoxes label={t('Going on')} min={start} value={go} onChange={setGo} />
           </div>
           {kind === 'round' && (
             <div>
-              <span className="mb-1.5 block text-sm font-medium text-ink-700">{t('Coming back on')}</span>
+              <span className="mb-2 block text-sm font-medium text-ink-700">{t('Coming back on')}</span>
               <DateBoxes label={t('Coming back on')} min={go || start} value={back} onChange={setBack} />
             </div>
           )}
         </Card>
 
-        <Card className="mt-3 space-y-4 p-4">
+        <Card className="mt-4 space-y-4 p-4">
           {!links ? (
             <p className="text-sm text-ink-700">
               {a && a === b ? t('Choose two different cities.') : t('Choose the cities and dates to see where to buy.')}
@@ -90,7 +90,7 @@ export default function Tickets() {
               </p>
             </>
           )}
-          <div className="border-t border-ink-100 pt-3 text-sm text-ink-900">
+          <div className="border-t border-ink-100 pt-4 text-sm text-ink-900">
             {tour ? (
               <p>
                 {t('Bought it?')} <Link className="font-medium underline" to={`/events/${tour}`}>{t('Open the event chat')}</Link> {t('and tap “Send a ticket”.')}
@@ -100,7 +100,7 @@ export default function Tickets() {
                 {t('Going with friends?')} <Link className="font-medium underline" to="/events">{t('Make an event')}</Link> {t('and keep the tickets in its chat.')}
               </p>
             )}
-            <p className="mt-1.5">
+            <p className="mt-2">
               {t('Travelling anyway?')} <Link className="font-medium underline" to="/route">{t('Add your route')}</Link> {t('so you can help someone on the way.')}
             </p>
           </div>

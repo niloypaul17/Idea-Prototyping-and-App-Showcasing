@@ -65,15 +65,15 @@ export function Notices() {
 
   if (items.length === 0) return null
   return (
-    <div className="mb-4 space-y-2.5">
+    <div className="mb-4 space-y-2">
       {items.map((n) => {
         const Icon = n.from === 'app' ? ShieldCheck : Megaphone
         return (
-          <Card key={n.id} className="rise-in flex items-start gap-3 rounded-2xl p-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-tint text-accent-strong">
+          <Card key={n.id} className="rise-in flex items-start gap-2 rounded-2xl p-4">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-tint text-accent-strong">
               <Icon size={19} strokeWidth={1.6} />
             </span>
-            <div className="min-w-0 flex-1 py-0.5">
+            <div className="min-w-0 flex-1 py-1">
               <p className="text-xs text-ink-500">
                 {n.from === 'app' ? t('From Haatmilao') : t('{v1} admins', { v1: circles.find((c) => c.id === n.circle_id)?.name ?? t('Your community') })} ·{' '}
                 {timeAgo(n.created_at)}
@@ -82,7 +82,7 @@ export function Notices() {
             </div>
             <button
               onClick={() => close(n.id)}
-              className="flex size-11 shrink-0 items-center justify-center rounded-[10px] text-ink-500 transition-colors hover:bg-ink-100"
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-500 transition-colors hover:bg-ink-100"
               aria-label={t('Close')}
             >
               <X size={16} strokeWidth={1.75} />

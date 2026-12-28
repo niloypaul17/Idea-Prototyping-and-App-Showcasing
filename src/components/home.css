@@ -3,8 +3,8 @@
   position: relative;
   overflow: hidden;
   margin-bottom: 16px; /* what comes next (a notice, a card, the stories) never touches it */
-  border-radius: 26px;
-  padding: 16px 16px 12px;
+  border-radius: 24px;
+  padding: 16px 16px 16px;
   color: #fff;
   background: radial-gradient(120% 130% at 100% 0%, #11857b, #07433f 62%);
   box-shadow: 0 16px 30px -20px rgb(7 67 63 / 0.9);
@@ -17,8 +17,8 @@ html[data-theme='dark'] .home-head {
   position: relative;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  margin: 14px -12px 0;
-  padding-bottom: 6px;
+  margin: 16px -16px 0;
+  padding-bottom: 8px;
 }
 .home-waves {
   position: absolute;
@@ -58,7 +58,7 @@ html[data-theme='dark'] .home-head {
   min-width: 0;
   flex-direction: column;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   font-size: 13px;
   line-height: 18px;
   font-weight: 600;
@@ -93,10 +93,10 @@ html[data-theme='dark'] .home-head {
 }
 @media (min-width: 768px) {
   .home-head {
-    padding: 24px 28px 18px;
+    padding: 24px 24px 16px;
   }
   .home-parts {
-    margin-top: 26px;
+    margin-top: 24px;
   }
   .home-waves {
     top: -26px;
@@ -113,8 +113,8 @@ html[data-theme='dark'] .home-head {
     transform: translateY(32px);
   }
   .home-part {
-    gap: 10px;
-    font-size: 16px;
+    gap: 8px;
+    font-size: 17px;
     line-height: 22px;
   }
   .home-part .petal-badge {
@@ -132,9 +132,9 @@ html[data-theme='dark'] .home-head {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 52px;
-  padding: 6px 10px;
+  padding: 8px 8px;
   border-radius: 16px;
   font-size: 15px;
   line-height: 19px;

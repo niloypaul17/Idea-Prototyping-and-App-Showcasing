@@ -43,7 +43,7 @@ export default function MyGames() {
     await load()
   }
 
-  const link = 'btn-glass h-11 px-3.5 text-sm'
+  const link = 'btn-glass h-11 px-4 text-sm'
   return (
     <div className="page-wide pb-8">
       <PageHeader title={t('My games')} subtitle={t('How your games are doing, and everything you can change.')} action={
@@ -70,12 +70,12 @@ export default function MyGames() {
                 <Card key={g.id} className="space-y-4 p-4">
                   <div className="flex gap-4">
                     {g.cover_path ? (
-                      <img src={mediaUrl(g.cover_path)} alt="" className="h-[90px] w-[144px] shrink-0 rounded-[12px] object-cover max-sm:w-[96px]" />
+                      <img src={mediaUrl(g.cover_path)} alt="" className="h-[90px] w-[144px] shrink-0 rounded-xl object-cover max-sm:w-[96px]" />
                     ) : (
-                      <span className="flex h-[90px] w-[144px] shrink-0 items-center justify-center rounded-[12px] bg-ink-100 text-ink-500 max-sm:w-[96px]"><Gamepad2 size={28} strokeWidth={1.4} aria-hidden /></span>
+                      <span className="flex h-[90px] w-[144px] shrink-0 items-center justify-center rounded-xl bg-ink-100 text-ink-500 max-sm:w-[96px]"><Gamepad2 size={28} strokeWidth={1.4} aria-hidden /></span>
                     )}
                     <div className="min-w-0">
-                      <h2 className="truncate text-[17px] font-semibold text-ink-950">{g.title}</h2>
+                      <h2 className="truncate text-base font-semibold text-ink-950">{g.title}</h2>
                       {g.tagline && <p className="line-clamp-2 text-sm text-ink-700">{g.tagline}</p>}
                       <p className="mt-1 text-xs text-ink-500">{g.platforms.map(platformLabel).join(' · ')}</p>
                     </div>

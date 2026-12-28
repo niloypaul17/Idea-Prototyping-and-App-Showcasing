@@ -62,7 +62,7 @@ export function ShareAfter({ item, auto, className = '', children }: { item: Sha
             <Button kind="secondary" busy={busy === 'story'} disabled={Boolean(busy)} onClick={() => void choose('story')}>{busy !== 'story' && <BookImage size={18} aria-hidden />} {t('Story')}</Button>
           </div>
           {error && <p role="alert" className="mt-2 text-sm text-urgent">{error}</p>}
-          <p className="mt-3 text-sm leading-5 text-ink-700">{t('You can change the words and choose who sees it before it goes up.')}</p>
+          <p className="mt-4 text-sm leading-5 text-ink-700">{t('You can change the words and choose who sees it before it goes up.')}</p>
           <Button kind="quiet" className="mt-1 w-full" onClick={() => setAsking(false)}>{t('Not now')}</Button>
         </Sheet>
       )}

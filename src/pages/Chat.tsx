@@ -82,9 +82,9 @@ export default function Chat() {
           <header className="chat-head">
             <button type="button" className="chat-head-btn" aria-label={t('Back to messages')} onClick={up}><ArrowLeft size={22} strokeWidth={2} /></button>
             <span className="skeleton size-9 rounded-full" />
-            <span className="skeleton ml-2 h-4 w-32 rounded-md" />
+            <span className="skeleton ml-2 h-4 w-32 rounded-lg" />
           </header>
-          <div className="p-3"><Spinner shape="chat" rows={7} /></div>
+          <div className="p-4"><Spinner shape="chat" rows={7} /></div>
         </div>
       </div>
     )
@@ -115,8 +115,8 @@ export default function Chat() {
           <button type="button" className="chat-head-title" onClick={() => open('settings')} aria-label={t('About this chat')}>
             <Avatar name={name} photo={other?.profiles?.avatar} size={38} />
             <span className="min-w-0">
-              <span className="block truncate text-[16px] font-semibold leading-5 text-ink-950">{name}</span>
-              <span className="block truncate text-[13px] leading-4 text-ink-700">{t('Private chat')}</span>
+              <span className="block truncate text-base font-semibold leading-5 text-ink-950">{name}</span>
+              <span className="block truncate text-xs leading-4 text-ink-700">{t('Private chat')}</span>
             </span>
           </button>
           <button type="button" className="chat-head-btn" aria-label={t('Voice call')} disabled={!canCall} onClick={() => start('audio')}><Phone size={21} strokeWidth={1.9} /></button>
@@ -134,7 +134,7 @@ export default function Chat() {
         <aside className="chat-panel" aria-label={t(TITLES[tab])}>
           <header className="chat-panel-head">
             <button type="button" className="chat-head-btn" aria-label={t('Back')} onClick={() => open(tab === 'settings' ? null : 'settings')}><ArrowLeft size={22} strokeWidth={2} /></button>
-            <h2 className="min-w-0 flex-1 truncate text-[17px] font-semibold text-ink-950">{t(TITLES[tab])}</h2>
+            <h2 className="min-w-0 flex-1 truncate text-base font-semibold text-ink-950">{t(TITLES[tab])}</h2>
             <button type="button" className="chat-head-btn hidden lg:flex" aria-label={t('Close')} onClick={() => open(null)}><X size={20} /></button>
           </header>
           <div className="chat-panel-body">
@@ -144,8 +144,8 @@ export default function Chat() {
               <div className="space-y-4">
                 <div className="flex flex-col items-center text-center">
                   <Avatar name={name} photo={other?.profiles?.avatar} size={84} />
-                  <h3 className="mt-3 text-[20px] font-semibold leading-7 text-ink-950">{name}</h3>
-                  {other && <Link to={`/u/${other.user_id}`} className="btn-glass mt-2 flex h-11 gap-2 px-4 text-[15px]"><User size={17} aria-hidden /> {t('Open profile')}</Link>}
+                  <h3 className="mt-4 text-lg font-semibold leading-7 text-ink-950">{name}</h3>
+                  {other && <Link to={`/u/${other.user_id}`} className="btn-glass mt-2 flex h-11 gap-2 px-4 text-sm"><User size={17} aria-hidden /> {t('Open profile')}</Link>}
                 </div>
                 <MuteRow id={id} />
                 <ul className="chat-setting-list">
@@ -159,16 +159,16 @@ export default function Chat() {
                     </li>
                   ))}
                 </ul>
-                <section className="rounded-[16px] border border-ink-100 bg-surface p-3.5">
-                  <h4 className="flex items-center gap-1.5 text-[15px] font-semibold text-ink-950"><ShieldCheck size={17} className="text-accent-strong" aria-hidden /> {t('Safety codes')}</h4>
-                  <dl className="mt-1.5 space-y-1 text-[15px] text-ink-700">
+                <section className="rounded-2xl border border-ink-100 bg-surface p-4">
+                  <h4 className="flex items-center gap-2 text-sm font-semibold text-ink-950"><ShieldCheck size={17} className="text-accent-strong" aria-hidden /> {t('Safety codes')}</h4>
+                  <dl className="mt-2 space-y-1 text-sm text-ink-700">
                     {members.map((m) => codes[m.user_id] && (
-                      <div key={m.user_id} className="flex justify-between gap-3"><dt className="truncate">{m.user_id === me ? t('You') : name}</dt><dd className="font-mono tabular-nums text-ink-950">{codes[m.user_id]}</dd></div>
+                      <div key={m.user_id} className="flex justify-between gap-2"><dt className="truncate">{m.user_id === me ? t('You') : name}</dt><dd className="font-mono tabular-nums text-ink-950">{codes[m.user_id]}</dd></div>
                     ))}
                   </dl>
-                  <p className="mt-2 text-[13px] leading-5 text-ink-700">{t('Meeting in person? If the codes on both phones match, nobody else can be listening.')}</p>
+                  <p className="mt-2 text-xs leading-5 text-ink-700">{t('Meeting in person? If the codes on both phones match, nobody else can be listening.')}</p>
                 </section>
-                <p className="px-1 text-[13px] leading-5 text-ink-700">{t('To stop messages from this person, remove the handshake or block them on their profile. Old messages stay readable for both of you.')}</p>
+                <p className="px-1 text-xs leading-5 text-ink-700">{t('To stop messages from this person, remove the handshake or block them on their profile. Old messages stay readable for both of you.')}</p>
               </div>
             )}
           </div>

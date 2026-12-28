@@ -109,12 +109,12 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
 
   return (
     <Card className="p-4">
-      <div className="flex items-start gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-accent-tint text-accent-strong">
+      <div className="flex items-start gap-2">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-tint text-accent-strong">
           <UsersRound size={18} strokeWidth={1.6} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-medium text-ink-950">{tr('Route Twins')}</p>
+          <p className="text-sm font-medium text-ink-950">{tr('Route Twins')}</p>
           <p className="text-xs leading-5 text-ink-500">
             {tr('People who make this trip at the same time, every day')}
           </p>
@@ -128,7 +128,7 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
 
       {trip.twins && (
         <>
-          <div className="mt-3 flex items-center justify-between gap-3 rounded-[12px] bg-ink-100/60 px-3 py-2.5">
+          <div className="mt-4 flex items-center justify-between gap-2 rounded-xl bg-ink-100/60 px-4 py-2">
             <span className="text-sm text-ink-900">{tr('Women only')}</span>
             <Switch
               label={tr('Women only')}
@@ -137,15 +137,15 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
             />
           </div>
           {confirmWoman && (
-            <div className="mt-2 rounded-[12px] bg-accent-tint p-3 text-sm leading-5 text-ink-900">
+            <div className="mt-2 rounded-xl bg-accent-tint p-4 text-sm leading-5 text-ink-900">
               {tr('Women-only matches you only with women, and men never see your trip. Are you a woman? This stays private and is used only for this.')}
               <div className="mt-2 flex gap-2">
-                <Button className="h-11! px-3! text-sm!" onClick={iAmAWoman}>
+                <Button className="h-11! px-4! text-sm!" onClick={iAmAWoman}>
                   {tr('Yes, I’m a woman')}
                 </Button>
                 <Button
                   kind="quiet"
-                  className="h-11! px-3! text-sm!"
+                  className="h-11! px-4! text-sm!"
                   onClick={() => setConfirmWoman(false)}
                 >
                   {tr('Not now')}
@@ -154,21 +154,21 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
             </div>
           )}
 
-          <div className="mt-3 space-y-2.5">
+          <div className="mt-4 space-y-2">
             {twins === null ? <Spinner rows={1} /> : twins.length === 0 ? (
               <p className="text-sm leading-5 text-ink-500">
                 {tr('No twins yet. When someone in your community makes the same trip within 20 minutes of you, they show up here.')}
               </p>
             ) : (
               twins.map((t) => (
-                <div key={t.twin_trip_id} className="hairline rounded-[14px] bg-surface/70 p-3">
-                  <div className="flex items-center gap-3">
+                <div key={t.twin_trip_id} className="hairline rounded-2xl bg-surface/70 p-4">
+                  <div className="flex items-center gap-2">
                     <Avatar name={t.full_name ?? t.first_name} size={36} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[15px] font-medium text-ink-950">
+                      <p className="truncate text-sm font-medium text-ink-950">
                         {t.full_name ?? t.first_name}
                         {t.link_status === 'accepted' && (
-                          <span className="ml-2 rounded-md bg-accent-tint px-2 py-0.5 text-xs font-semibold text-accent-strong">
+                          <span className="ml-2 rounded-lg bg-accent-tint px-2 py-1 text-xs font-semibold text-accent-strong">
                             {tr('Route Twin')}
                           </span>
                         )}
@@ -182,7 +182,7 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
                       </p>
                     </div>
                   </div>
-                  <div className="mt-2.5">
+                  <div className="mt-2">
                     {t.link_status === null && (
                       <Button
                         kind="secondary"
@@ -216,14 +216,14 @@ export function RouteTwins({ trip, onTripChange }: { trip: Trip; onTripChange: (
               ))
             )}
           </div>
-          <p className="mt-3 flex gap-1.5 text-xs leading-5 text-ink-500">
-            <ShieldCheck size={15} strokeWidth={1.6} className="mt-0.5 shrink-0" />
+          <p className="mt-4 flex gap-2 text-xs leading-5 text-ink-500">
+            <ShieldCheck size={15} strokeWidth={1.6} className="mt-1 shrink-0" />
             {tr('Only first names, place names and times are shared until you both say yes. Meet at a busy public spot the first time.')}
           </p>
         </>
       )}
       {error && (
-        <div className="mt-3">
+        <div className="mt-4">
           <Notice>{error}</Notice>
         </div>
       )}

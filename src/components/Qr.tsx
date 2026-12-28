@@ -24,15 +24,15 @@ export function QrShow({ payload, code }: { payload: string; code: string }) {
     }).then(setSrc)
   }, [payload])
   return (
-    <div className="glass-strong mx-auto w-full max-w-[300px] rounded-[20px] p-4 text-center">
+    <div className="glass-strong mx-auto w-full max-w-[300px] rounded-3xl p-4 text-center">
       {src ? (
-        <img src={src} alt={tr('Handshake QR code')} className="mx-auto aspect-square w-full rounded-[12px]" />
+        <img src={src} alt={tr('Handshake QR code')} className="mx-auto aspect-square w-full rounded-xl" />
       ) : (
-        <div className="aspect-square w-full animate-pulse rounded-[12px] bg-ink-100" />
+        <div className="aspect-square w-full animate-pulse rounded-xl bg-ink-100" />
       )}
-      <div className="mt-4 border-t border-dashed border-ink-300 pt-3">
+      <div className="mt-4 border-t border-dashed border-ink-300 pt-4">
         <p className="text-xs text-ink-500">{tr('Or type this code')}</p>
-        <p className="mt-1 font-mono text-[28px] font-medium tracking-[0.2em] tabular-nums text-ink-950">
+        <p className="mt-1 font-mono text-2xl font-medium tracking-[0.2em] tabular-nums text-ink-950">
           {code}
         </p>
       </div>
@@ -106,7 +106,7 @@ export function QrScan({
   }, [scanning, onCode])
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {scanning ? (
         <div className="overflow-hidden rounded-2xl bg-ink-950">
           <video ref={videoRef} className="aspect-square w-full object-cover" playsInline muted />

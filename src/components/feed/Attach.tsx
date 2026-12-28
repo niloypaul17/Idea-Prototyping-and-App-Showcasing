@@ -13,8 +13,8 @@ import { t as tr } from '../../lib/i18n'
 
 export type Attached = { extras: Extras; tagged: Tagged[] }
 type Panel = '' | 'place' | 'tag' | 'song' | 'event'
-const row = 'glass-lite flex min-h-11 w-full items-center gap-2 rounded-[12px] px-3 text-left text-[15px] text-ink-900'
-const chip = 'inline-flex min-h-9 items-center gap-1.5 rounded-[10px] bg-accent-tint px-2.5 text-sm font-medium text-accent-strong'
+const row = 'glass-lite flex min-h-11 w-full items-center gap-2 rounded-xl px-4 text-left text-sm text-ink-900'
+const chip = 'inline-flex min-h-9 items-center gap-2 rounded-xl bg-accent-tint px-2 text-sm font-medium text-accent-strong'
 
 /** `onPlace`: the story editor puts every place on the picture itself, so there can be several. */
 export function Attach({ value, onChange, onPlace, longest = 30 }: { value: Attached; onChange: (v: Attached) => void; onPlace?: (name: string) => void; longest?: 15 | 30 }) {
@@ -25,15 +25,15 @@ export function Attach({ value, onChange, onPlace, longest = 30 }: { value: Atta
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-4 gap-1.5">
+      <div className="grid grid-cols-4 gap-2">
         {tools.map(([id, label, Icon]) => (
-          <button key={id} type="button" aria-expanded={panel === id} onClick={() => setPanel(panel === id ? '' : id)} className={`flex h-14 flex-col items-center justify-center gap-0.5 rounded-[12px] text-[13px] font-medium ${panel === id ? 'bg-accent-tint text-accent-strong' : 'glass-lite text-ink-900'}`}>
+          <button key={id} type="button" aria-expanded={panel === id} onClick={() => setPanel(panel === id ? '' : id)} className={`flex h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium ${panel === id ? 'bg-accent-tint text-accent-strong' : 'glass-lite text-ink-900'}`}>
             <Icon size={16} aria-hidden /> {label}
           </button>
         ))}
       </div>
       {(extras.location || extras.event || extras.song || tagged.length > 0) && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {extras.location && <button type="button" className={chip} onClick={() => set({ location: undefined })} aria-label={tr('Remove place {location}', { location: extras.location })}><MapPin size={13} aria-hidden /> {extras.location} <X size={13} aria-hidden /></button>}
           {extras.song && <button type="button" className={chip} onClick={() => set({ song: undefined })} aria-label={tr('Remove the song')}><Music size={13} aria-hidden /> <span className="max-w-40 truncate">{extras.song.title}</span> <X size={13} aria-hidden /></button>}
           {extras.event && <button type="button" className={chip} onClick={() => set({ event: undefined })} aria-label={tr('Remove event {title}', { title: extras.event.title })}><CalendarDays size={13} aria-hidden /> {extras.event.title} <X size={13} aria-hidden /></button>}
@@ -61,10 +61,10 @@ export function PlacePanel({ onPick }: { onPick: (name: string) => void }) {
     setBusy(false)
   }
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <div className="flex gap-2">
         <input className={inputClass} value={q} maxLength={80} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), void search())} placeholder={tr('Where are you?')} aria-label={tr('Place')} />
-        <button type="button" onClick={() => void search()} disabled={busy} className="btn-glass h-12 shrink-0 px-3 text-sm">{busy ? tr('Searching…') : tr('Search')}</button>
+        <button type="button" onClick={() => void search()} disabled={busy} className="btn-glass h-12 shrink-0 px-4 text-sm">{busy ? tr('Searching…') : tr('Search')}</button>
       </div>
       {q.trim() && <button type="button" className={row} onClick={() => onPick(q.trim())}>{tr('Use "')}{q.trim()}&quot;</button>}
       {found?.map((f) => <button key={f} type="button" className={row} onClick={() => onPick(f)}><MapPin size={16} aria-hidden /> {f}</button>)}
@@ -87,14 +87,14 @@ function TagPanel({ taken, onPick }: { taken: string[]; onPick: (t: Tagged) => v
   }, [q])
   const list = q.trim().length < 2 ? [] : people.filter((p) => !taken.includes(p.id) && !friends.some((f) => f.id === p.id) && (p.same_community || p.relation === 'following' || p.relation === 'handshake')).slice(0, 6)
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       {near.length > 0 && (
         <>
-          <p className="flex items-center gap-1.5 text-xs font-medium text-ink-700"><Handshake size={14} aria-hidden /> {tr('Your handshakes')}</p>
+          <p className="flex items-center gap-2 text-xs font-medium text-ink-700"><Handshake size={14} aria-hidden /> {tr('Your handshakes')}</p>
           <ul className="flex gap-1 overflow-x-auto pb-1">
             {near.map((f) => (
               <li key={f.id} className="shrink-0">
-                <button type="button" aria-label={tr('Tag {name}', { name: f.name })} onClick={() => onPick(f)} className="flex w-[72px] flex-col items-center gap-1 rounded-[10px] py-1.5 text-xs text-ink-900">
+                <button type="button" aria-label={tr('Tag {name}', { name: f.name })} onClick={() => onPick(f)} className="flex w-[72px] flex-col items-center gap-1 rounded-xl py-2 text-xs text-ink-900">
                   <Avatar name={f.name} photo={f.avatar} size={48} />
                   <span className="w-full truncate text-center">{f.name.split(' ')[0]}</span>
                 </button>
@@ -125,10 +125,10 @@ function EventPanel({ onPick }: { onPick: (e: NonNullable<Extras['event']>) => v
   }, [])
   const kinds: [EventKind, string, typeof MapPin][] = [['date', 'Date', CalendarDays], ['tour', 'Event', CalendarHeart], ['game', 'Game', Gamepad2]]
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={tr('Kind of event')}>
         {kinds.map(([k, label, Icon]) => (
-          <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={`flex h-11 items-center justify-center gap-1.5 rounded-[10px] text-sm ${kind === k ? 'bg-accent-tint font-medium text-accent-strong' : 'text-ink-700'}`}>
+          <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={`flex h-11 items-center justify-center gap-2 rounded-xl text-sm ${kind === k ? 'bg-accent-tint font-medium text-accent-strong' : 'text-ink-700'}`}>
             <Icon size={15} aria-hidden /> {label}
           </button>
         ))}
@@ -141,7 +141,7 @@ function EventPanel({ onPick }: { onPick: (e: NonNullable<Extras['event']>) => v
           <button type="button" className="btn-glass h-11 w-full text-sm" disabled={title.trim().length < 3 || !at} onClick={() => onPick({ kind, title: title.trim(), at: at.slice(0, 16), place: place.trim() || undefined })}>{tr('Add this event')}</button>
         </>
       ) : (
-        <div className="max-h-52 space-y-1.5 overflow-y-auto">
+        <div className="max-h-52 space-y-2 overflow-y-auto">
           {(kind === 'tour' ? tours : games).map((x) => <button key={x.id} type="button" className={row} onClick={() => onPick({ kind, ref: x.id, title: x.title })}>{x.title}</button>)}
           {kind === 'tour' && tours.length === 0 && <p className="text-sm text-ink-700">{tr('You have no event coming up. Make one under Events first.')}</p>}
         </div>

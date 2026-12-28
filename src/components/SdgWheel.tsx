@@ -24,7 +24,7 @@ export function SdgWheel() {
 
 export function SdgIcons() {
   return (
-    <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:gap-3">
+    <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:gap-4">
       {SDG_GOALS.map((g) => (
         <li key={g.n}>
           <img src={`/sdg/${g.n}.svg`} alt={t('Goal {n}: {name}', { n: g.n, name: t(g.name) })} width={100} height={100} loading="lazy" className="aspect-square w-full" />

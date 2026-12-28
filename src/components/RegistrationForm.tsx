@@ -144,7 +144,7 @@ export function RegistrationForm({
 
           {lockedEmail && (
             <div>
-              <span className="mb-1.5 block text-sm font-medium text-ink-700">{t('Email')}</span>
+              <span className="mb-2 block text-sm font-medium text-ink-700">{t('Email')}</span>
               <div className={`${fieldInput} flex items-center text-ink-500`}>{lockedEmail}</div>
             </div>
           )}
@@ -285,7 +285,7 @@ export function RegistrationForm({
       )}
 
       {error && <Notice>{error}</Notice>}
-      <Button type="submit" className="h-12 w-full rounded-[10px]" busy={busy} disabled={!ready}>
+      <Button type="submit" className="h-12 w-full rounded-xl" busy={busy} disabled={!ready}>
         {half ? t('Continue') : submitLabel}
       </Button>
       {!ready && (

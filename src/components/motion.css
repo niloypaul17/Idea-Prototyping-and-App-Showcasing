@@ -5,7 +5,7 @@
   height: 44px;
   flex-shrink: 0;
   place-items: center;
-  border-radius: 10px;
+  border-radius: 12px;
   color: var(--color-ink-500);
   cursor: grab;
   touch-action: none; /* dragging the grip must not scroll the page */
@@ -23,7 +23,7 @@
 .reorder > li.is-lifted {
   position: relative;
   z-index: 2;
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--color-surface);
   box-shadow: 0 10px 26px rgb(20 30 28 / 0.22);
   transition: none;
@@ -53,7 +53,7 @@
   transition: margin 0.2s ease-out;
 }
 .faces > span + span {
-  margin-left: -9px;
+  margin-left: -8px;
 }
 @media (hover: hover) {
   .faces:hover > span + span,
@@ -64,7 +64,7 @@
 .faces-more {
   display: grid;
   place-items: center;
-  padding: 0 7px;
+  padding: 0 8px;
   background: var(--color-ink-100);
   color: var(--color-ink-700);
   font-size: 13px;

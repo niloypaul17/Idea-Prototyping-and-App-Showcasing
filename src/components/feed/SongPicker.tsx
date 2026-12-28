@@ -31,8 +31,8 @@ export function SongPicker({ value, longest, onPick }: { value?: SongPart; longe
   return (
     <div className="space-y-2">
       <input className={inputClass} type="search" value={q} maxLength={60} onChange={(e) => setQ(e.target.value)} placeholder={t('Song, artist or mood')} aria-label={t('Search a song')} />
-      <div className="flex gap-1.5 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
-        {KINDS.map(([word, label]) => <button key={word} type="button" aria-pressed={q === word} onClick={() => setQ(word)} className={`h-11 shrink-0 rounded-[10px] px-3 text-sm ${q === word ? 'bg-accent-tint font-medium text-accent-strong' : 'glass-lite text-ink-900'}`}>{t(label)}</button>)}
+      <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
+        {KINDS.map(([word, label]) => <button key={word} type="button" aria-pressed={q === word} onClick={() => setQ(word)} className={`h-11 shrink-0 rounded-xl px-4 text-sm ${q === word ? 'bg-accent-tint font-medium text-accent-strong' : 'glass-lite text-ink-900'}`}>{t(label)}</button>)}
       </div>
       {error && <p role="alert" className="text-sm text-urgent">{error}</p>}
       <ul className="max-h-64 space-y-1 overflow-y-auto" aria-busy={!list}>
@@ -40,11 +40,11 @@ export function SongPicker({ value, longest, onPick }: { value?: SongPart; longe
           const on = heard === s.id && (state === 'on' || state === 'loading')
           return (
             <li key={s.id} className="flex items-center gap-2">
-              <button type="button" aria-label={on ? t('Stop {title}', { title: s.title }) : t('Listen to {title}', { title: s.title })} onClick={() => (on ? stopSong(KEY) : (setHeard(s.id), playSong(KEY, { ...s, from: start(s), len: 30 })))} className={`grid size-11 shrink-0 place-items-center rounded-[10px] bg-accent-tint text-accent-strong ${on && state === 'loading' ? 'animate-pulse' : ''}`}>
+              <button type="button" aria-label={on ? t('Stop {title}', { title: s.title }) : t('Listen to {title}', { title: s.title })} onClick={() => (on ? stopSong(KEY) : (setHeard(s.id), playSong(KEY, { ...s, from: start(s), len: 30 })))} className={`grid size-11 shrink-0 place-items-center rounded-xl bg-accent-tint text-accent-strong ${on && state === 'loading' ? 'animate-pulse' : ''}`}>
                 {on ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}
               </button>
-              <button type="button" onClick={() => setCur({ ...s, from: start(s), len: 15 })} className="min-h-12 min-w-0 flex-1 rounded-[10px] px-1 text-left">
-                <span className="block truncate text-[15px] font-medium text-ink-950">{s.title}</span>
+              <button type="button" onClick={() => setCur({ ...s, from: start(s), len: 15 })} className="min-h-12 min-w-0 flex-1 rounded-xl px-1 text-left">
+                <span className="block truncate text-sm font-medium text-ink-950">{s.title}</span>
                 <span className="block truncate text-xs text-ink-700">{s.artist} · {clock(s.seconds ?? 0)} · {s.licence}</span>
               </button>
             </li>
@@ -84,14 +84,14 @@ function Part({ song, longest, onChange, onBack, onDone }: { song: SongPart; lon
   const chosen = (i: number) => (i + 0.5) / BARS >= song.from / whole && (i + 0.5) / BARS <= (song.from + song.len) / whole
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
       <div className="flex items-center gap-2">
-        <button type="button" aria-label={t('Back to the songs')} onClick={onBack} className="grid size-11 shrink-0 place-items-center rounded-[10px] glass-lite text-ink-900"><ArrowLeft size={18} aria-hidden /></button>
+        <button type="button" aria-label={t('Back to the songs')} onClick={onBack} className="grid size-11 shrink-0 place-items-center rounded-xl glass-lite text-ink-900"><ArrowLeft size={18} aria-hidden /></button>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-semibold text-ink-950">{song.title}</p>
+          <p className="truncate text-sm font-semibold text-ink-950">{song.title}</p>
           <p className="truncate text-xs text-ink-700">{song.artist} · {song.licence}</p>
         </div>
-        <button type="button" aria-label={playing ? t('Stop') : t('Play this part')} onClick={() => (playing ? stopSong(KEY) : playSong(KEY, song))} className={`grid size-11 shrink-0 place-items-center rounded-[10px] bg-accent text-on-accent ${state === 'loading' ? 'animate-pulse' : ''}`}>
+        <button type="button" aria-label={playing ? t('Stop') : t('Play this part')} onClick={() => (playing ? stopSong(KEY) : playSong(KEY, song))} className={`grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-on-accent ${state === 'loading' ? 'animate-pulse' : ''}`}>
           {playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}
         </button>
       </div>
@@ -101,7 +101,7 @@ function Part({ song, longest, onChange, onBack, onDone }: { song: SongPart; lon
       </div>
       <p className="flex justify-between text-xs tabular-nums text-ink-700"><span>{t('From {a} to {b}', { a: clock(song.from), b: clock(song.from + song.len) })}</span><span>{clock(whole)}</span></p>
       <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t('How long')}>
-        {[10, 15, 30].filter((l) => l <= longest && l < whole).map((l) => <button key={l} type="button" role="radio" aria-checked={song.len === l} onClick={() => move({ len: l })} className={`h-11 rounded-[10px] text-sm ${song.len === l ? 'bg-accent-tint font-medium text-accent-strong' : 'glass-lite text-ink-900'}`}>{t('{n} seconds', { n: num(l) })}</button>)}
+        {[10, 15, 30].filter((l) => l <= longest && l < whole).map((l) => <button key={l} type="button" role="radio" aria-checked={song.len === l} onClick={() => move({ len: l })} className={`h-11 rounded-xl text-sm ${song.len === l ? 'bg-accent-tint font-medium text-accent-strong' : 'glass-lite text-ink-900'}`}>{t('{n} seconds', { n: num(l) })}</button>)}
       </div>
       <Button className="w-full" onClick={onDone}>{t('Use this part')}</Button>
     </div>

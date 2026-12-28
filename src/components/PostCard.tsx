@@ -25,10 +25,10 @@ export function PostCard({
   return (
     <Link
       to={`/post/${post.id}`}
-      className="glass-lite flex gap-3 rounded-2xl p-3 transition-colors hover:bg-surface"
+      className="glass-lite flex gap-2 rounded-2xl p-4 transition-colors hover:bg-surface"
     >
       <span
-        className={`flex size-10 shrink-0 items-center justify-center rounded-[10px] ${urgent ? 'bg-urgent-tint text-urgent' : 'bg-ink-100 text-ink-700'}`}
+        className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${urgent ? 'bg-urgent-tint text-urgent' : 'bg-ink-100 text-ink-700'}`}
       >
         <Icon size={18} strokeWidth={1.5} />
       </span>
@@ -39,10 +39,10 @@ export function PostCard({
           {urgent && <span className="text-urgent">{t('Urgent')}</span>}
           {tag && <span className="truncate text-accent-strong">{tag}</span>}
         </span>
-        <span className="mt-0.5 block text-[15px] font-medium leading-5 text-ink-950">
+        <span className="mt-1 block text-sm font-medium leading-5 text-ink-950">
           {post.title}
         </span>
-        <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-500">
+        <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-500">
           {onTheWay ? (
             <RouteLine minutes={onTheWay.eta} label={t('on your way')} />
           ) : (
@@ -57,7 +57,7 @@ export function PostCard({
         </span>
       </span>
       <span className="shrink-0 text-right">
-        <span className="block text-[15px] font-medium tabular-nums text-ink-950">
+        <span className="block text-sm font-medium tabular-nums text-ink-950">
           +{post.credits}
         </span>
         <span className="block text-xs text-ink-500">

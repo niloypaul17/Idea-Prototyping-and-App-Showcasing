@@ -124,9 +124,9 @@ export function RelayPanel({
   const itemAt = hops.find((h) => h.status === 'carrying')
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <Card className="p-4">
-        <p className="flex items-center gap-2 text-[15px] font-medium text-ink-950">
+        <p className="flex items-center gap-2 text-sm font-medium text-ink-950">
           <RouteIcon size={18} strokeWidth={1.75} className="text-accent-strong" />
           {t('Relay Chain')}
         </p>
@@ -161,7 +161,7 @@ export function RelayPanel({
             current={itemAt ? itemAt.hop_no : 0}
           />
         )}
-        {reason && <p className="mt-3 text-sm text-ink-500">{reason}</p>}
+        {reason && <p className="mt-4 text-sm text-ink-500">{reason}</p>}
       </Card>
 
       {error && <Notice>{error}</Notice>}
@@ -192,7 +192,7 @@ export function RelayPanel({
                 {plural(preview.hops.length, 'carrier')}{t('. Each carrier earns Shabash points at their hand-over.')}
               </p>
               <Button
-                className="mt-3 w-full"
+                className="mt-4 w-full"
                 busy={busy}
                 onClick={() =>
                   run(async () => {
@@ -232,7 +232,7 @@ export function RelayPanel({
             <b className="font-medium text-ink-950">{myHop.drop_label}</b> {t('around')}{' '}
             {clock(myHop.pickup_at)}{t('. You earn')} {myHop.credits} {t('Shabash points at the hand-over.')}
           </p>
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="mt-4 grid grid-cols-2 gap-2">
             <Button
               kind="secondary"
               busy={busy}
@@ -259,7 +259,7 @@ export function RelayPanel({
       {/* hand-over: holder shows a code, receiver scans */}
       {post.status === 'matched' && !post.relay_frozen && turn.giver === me && (
         <Card className="p-4">
-          <p className="text-[15px] font-medium text-ink-950">{t('Hand it over')}</p>
+          <p className="text-sm font-medium text-ink-950">{t('Hand it over')}</p>
           <p className="mt-1 text-sm text-ink-700">
             {t('Show this to')}{' '}
             {turn.receiver === post.author_id
@@ -268,12 +268,12 @@ export function RelayPanel({
             {t('when you meet.')}
           </p>
           {code ? (
-            <div className="mt-3">
+            <div className="mt-4">
               <QrShow payload={handshakePayload(post.id, code)} code={code} />
             </div>
           ) : (
             <Button
-              className="mt-3 w-full"
+              className="mt-4 w-full"
               busy={busy}
               onClick={() =>
                 run(async () => {
@@ -292,11 +292,11 @@ export function RelayPanel({
       )}
       {post.status === 'matched' && !post.relay_frozen && turn.receiver === me && (
         <Card className="p-4">
-          <p className="flex items-center gap-2 text-[15px] font-medium text-ink-950">
+          <p className="flex items-center gap-2 text-sm font-medium text-ink-950">
             <Package size={18} strokeWidth={1.75} className="text-accent-strong" />
             {t('Receive it')}
           </p>
-          <p className="mt-1 mb-3 text-sm text-ink-700">
+          <p className="mt-1 mb-4 text-sm text-ink-700">
             {t('Scan the code on their phone when you have the item, then photograph it.')}
           </p>
           <ReceiveWithProof
@@ -358,7 +358,7 @@ function ChainView({
   return (
     <ol className="mt-4">
       {stops.map((s, i) => (
-        <li key={i} className="relative pl-7 pb-4 last:pb-0">
+        <li key={i} className="relative pl-8 pb-4 last:pb-0">
           {/* line to the next stop */}
           <span
             className={`absolute left-[7px] top-4 bottom-0 w-0.5 rounded-full ${

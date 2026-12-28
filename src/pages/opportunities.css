@@ -4,12 +4,12 @@
    animation (Chrome, Edge), cards tilt and shrink as they leave the centre, like a cover-flow. */
 .opp-flow {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   perspective: 900px;
-  padding-block: 6px;
+  padding-block: 8px;
 }
 .opp-flow::-webkit-scrollbar {
   display: none;
@@ -22,7 +22,7 @@
   flex-direction: column;
   overflow: hidden;
   padding: 16px;
-  border-radius: 22px;
+  border-radius: 24px;
   scroll-snap-align: center;
   background:
     radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--color-brand) 38%, transparent), transparent 55%),
@@ -80,8 +80,8 @@
 .opp-demo,
 .opp-demo-dark {
   display: inline-block;
-  padding: 1px 7px;
-  border-radius: 6px;
+  padding: 1px 8px;
+  border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.02em;

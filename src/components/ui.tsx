@@ -16,7 +16,7 @@ const buttonStyles: Record<ButtonKind, string> = {
   primary: 'btn-primary',
   secondary: 'btn-glass',
   quiet:
-    'inline-flex h-12 items-center justify-center gap-2 rounded-[12px] px-4 text-[15px] font-medium text-ink-700 transition-colors hover:bg-surface/60 active:bg-surface/80',
+    'inline-flex h-12 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium text-ink-700 transition-colors hover:bg-surface/60 active:bg-surface/80',
   danger: 'btn-glass text-urgent!',
 }
 
@@ -46,45 +46,45 @@ const Bone = ({ className }: { className: string }) => <div className={`skeleton
 /** Grey shapes where content is still loading, drawn like that content. Titles, tabs and buttons stay on the page. */
 export function Spinner({ label = t('Loading'), rows = 3, shape = 'rows' }: { label?: string; rows?: number; shape?: Shape }) {
   const one = (i: number) => {
-    if (shape === 'chat') return <Bone key={i} className={`rounded-[18px] ${i % 3 === 1 ? 'ml-auto h-10 w-2/5' : i % 3 === 0 ? 'h-14 w-3/5' : 'h-10 w-1/3'}`} />
+    if (shape === 'chat') return <Bone key={i} className={`rounded-2xl ${i % 3 === 1 ? 'ml-auto h-10 w-2/5' : i % 3 === 0 ? 'h-14 w-3/5' : 'h-10 w-1/3'}`} />
     if (shape === 'profile')
       return (
         <div key={i} className="skeleton-card overflow-hidden rounded-2xl">
           <Bone className="h-40 w-full" />
-          <div className="space-y-2.5 p-4">
-            <Bone className="h-5 w-2/5 rounded-md" />
-            <Bone className="h-3.5 w-4/5 rounded-md" />
-            <Bone className="h-3.5 w-3/5 rounded-md" />
+          <div className="space-y-2 p-4">
+            <Bone className="h-5 w-2/5 rounded-lg" />
+            <Bone className="h-3.5 w-4/5 rounded-lg" />
+            <Bone className="h-3.5 w-3/5 rounded-lg" />
           </div>
         </div>
       )
     const text = (
       <div className="min-w-0 flex-1 space-y-2">
-        <Bone className="h-3.5 w-2/3 rounded-md" />
-        <Bone className="h-3 w-full rounded-md" />
-        {shape === 'rows' && <Bone className="h-3 w-1/2 rounded-md" />}
+        <Bone className="h-3.5 w-2/3 rounded-lg" />
+        <Bone className="h-3 w-full rounded-lg" />
+        {shape === 'rows' && <Bone className="h-3 w-1/2 rounded-lg" />}
       </div>
     )
     if (shape === 'card')
       return (
-        <div key={i} className="skeleton-card overflow-hidden rounded-[14px]">
+        <div key={i} className="skeleton-card overflow-hidden rounded-2xl">
           <Bone className="h-28 w-full" />
           <div className="p-4">{text}</div>
         </div>
       )
     return (
-      <div key={i} className="skeleton-card rounded-[14px] p-4">
-        <div className="flex items-center gap-3">
-          <Bone className={`size-11 shrink-0 ${shape === 'post' ? 'rounded-full' : 'rounded-[12px]'}`} />
+      <div key={i} className="skeleton-card rounded-2xl p-4">
+        <div className="flex items-center gap-2">
+          <Bone className={`size-11 shrink-0 ${shape === 'post' ? 'rounded-full' : 'rounded-xl'}`} />
           {text}
         </div>
-        {shape === 'post' && <Bone className="mt-3 h-40 w-full rounded-[12px]" />}
+        {shape === 'post' && <Bone className="mt-4 h-40 w-full rounded-xl" />}
       </div>
     )
   }
   return (
     <>
-      <div className={shape === 'card' ? 'grid gap-3 py-4 sm:grid-cols-2 xl:grid-cols-3' : 'space-y-3 px-1 py-4'} role="status" aria-busy="true">
+      <div className={shape === 'card' ? 'grid gap-4 py-4 sm:grid-cols-2 xl:grid-cols-3' : 'space-y-4 px-1 py-4'} role="status" aria-busy="true">
         <span className="sr-only">{label}</span>
         {Array.from({ length: rows }, (_, i) => one(i))}
       </div>
@@ -105,7 +105,7 @@ export function PageLoading() {
       {titled && (
         <header className={`page-head -mx-4 md:-mx-6 ${place.sec}`}>
           <PetalBadge icon={place.icon} />
-          <Bone className="h-6 w-40 rounded-md" />
+          <Bone className="h-6 w-40 rounded-lg" />
         </header>
       )}
       <Spinner />
@@ -127,7 +127,7 @@ export function Notice({
   }[tone]
   return (
     <div
-      className={`flex gap-2 rounded-[10px] px-3 py-2.5 text-sm leading-5 ${styles}`}
+      className={`flex gap-2 rounded-xl px-4 py-2 text-sm leading-5 ${styles}`}
       role={tone === 'error' ? 'alert' : 'status'}
     >
       {tone !== 'info' && <TriangleAlert size={18} strokeWidth={1.5} className="mt-px shrink-0" />}
@@ -160,7 +160,7 @@ function Slow() {
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="px-6 py-12 text-center">
-      <p className="text-[17px] font-semibold text-ink-950">{title}</p>
+      <p className="text-base font-semibold text-ink-950">{title}</p>
       {children && <div className="mx-auto mt-1 max-w-[44ch] text-base leading-6 text-ink-700">{children}</div>}
     </div>
   )
@@ -196,7 +196,7 @@ export function Avatar({ name, size = 40, photo }: { name: string; size?: number
 export function Unread({ n, className = 'right-0 top-0' }: { n: number; className?: string }) {
   if (n < 1) return null
   return (
-    <span aria-hidden className={`absolute ${className} flex h-4 min-w-4 items-center justify-center rounded-full bg-urgent px-1 text-[11px] font-semibold leading-none text-white tabular-nums`}>
+    <span aria-hidden className={`absolute ${className} flex h-4 min-w-4 items-center justify-center rounded-full bg-urgent px-1 text-xs font-semibold leading-none text-white tabular-nums`}>
       {n > 9 ? num('9+') : num(n)}
     </span>
   )
@@ -204,7 +204,7 @@ export function Unread({ n, className = 'right-0 top-0' }: { n: number; classNam
 
 export function Card({ className = '', children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={`glass ${className.includes('rounded') ? '' : 'rounded-2xl'} ${className}`}>{children}</div>
+    <div className={`glass ${className.includes('rounded-lg') ? '' : 'rounded-2xl'} ${className}`}>{children}</div>
   )
 }
 
@@ -219,7 +219,7 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-medium text-ink-700">{label}</span>
+      <span className="mb-2 block text-sm font-medium text-ink-700">{label}</span>
       {children}
       {hint && <span className="mt-1 block text-xs text-ink-500">{hint}</span>}
     </label>
@@ -227,7 +227,7 @@ export function Field({
 }
 
 export const inputClass =
-  'hairline h-12 w-full rounded-[12px] bg-surface/80 px-3 text-base text-ink-900 shadow-[inset_0_1px_2px_rgb(27_26_23/0.06)] transition-colors placeholder:text-ink-500 focus:border-accent-strong focus:bg-surface focus:outline-none'
+  'hairline h-12 w-full rounded-xl bg-surface/80 px-4 text-base text-ink-900 shadow-[inset_0_1px_2px_rgb(27_26_23/0.06)] transition-colors placeholder:text-ink-500 focus:border-accent-strong focus:bg-surface focus:outline-none'
 
 /** The one back button: one level up, not to the page before (lib/trail.ts). */
 export function BackButton({ className = 'text-ink-700 hover:bg-ink-100' }: { className?: string }) {
@@ -238,7 +238,7 @@ export function BackButton({ className = 'text-ink-700 hover:bg-ink-100' }: { cl
       aria-label={t('Back')}
       title={t('Back')}
       onClick={up}
-      className={`grid size-11 shrink-0 place-items-center rounded-[12px] ${className}`}
+      className={`grid size-11 shrink-0 place-items-center rounded-xl ${className}`}
     >
       <ArrowLeft size={20} strokeWidth={1.75} aria-hidden />
     </button>

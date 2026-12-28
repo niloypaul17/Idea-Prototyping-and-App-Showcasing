@@ -199,7 +199,7 @@ function SignInForm({
         </button>
       </div>
       {error && <Notice>{error}</Notice>}
-      <Button type="submit" className="h-12 w-full rounded-[10px]" busy={busy}>
+      <Button type="submit" className="h-12 w-full rounded-xl" busy={busy}>
         {t('Sign in')}
       </Button>
     </form>
@@ -259,7 +259,7 @@ function ForgotForm({
       {error && <Notice>{error}</Notice>}
       <Button
         type="submit"
-        className="h-12 w-full rounded-[10px]"
+        className="h-12 w-full rounded-xl"
         busy={busy}
         disabled={Boolean(emailError)}
       >

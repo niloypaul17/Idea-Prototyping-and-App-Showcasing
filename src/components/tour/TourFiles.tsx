@@ -73,9 +73,9 @@ export function TourFiles({ tourId, lock, show, tickets = false }: { tourId: str
   ]
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {viewing && <FileViewer file={viewing} onClose={() => setViewing(null)} />}
-      <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4" role="group" aria-label={tr('Show')}>
+      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label={tr('Show')}>
         {FILTERS.map((f) => (
           <button
             key={f.id}

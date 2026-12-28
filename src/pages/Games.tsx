@@ -55,13 +55,13 @@ function StreakHero({ s }: { s: GameSummary }) {
   const toCredit = daysToCredit(s.streak)
   const days = dayLetters()
   return (
-    <section className="games-hero rounded-[24px] p-4 text-white">
-      <div className="flex items-center gap-3">
-        <span className="games-flame flex size-14 shrink-0 items-center justify-center rounded-[18px]">
+    <section className="games-hero rounded-3xl p-4 text-white">
+      <div className="flex items-center gap-2">
+        <span className="games-flame flex size-14 shrink-0 items-center justify-center rounded-2xl">
           <Flame size={30} strokeWidth={1.75} />
         </span>
         <div className="min-w-0">
-          <p className="text-[28px] font-semibold leading-8 tabular-nums">
+          <p className="text-2xl font-semibold leading-8 tabular-nums">
             {s.streak} {s.streak === 1 ? t('day') : t('days')}
           </p>
           <p className="text-sm leading-5 text-white/85">
@@ -75,7 +75,7 @@ function StreakHero({ s }: { s: GameSummary }) {
           </p>
         </div>
       </div>
-      <ol className="mt-4 grid grid-cols-7 gap-1.5" aria-label={t('This week')}>
+      <ol className="mt-4 grid grid-cols-7 gap-2" aria-label={t('This week')}>
         {week.map((d, i) => (
           <li key={d.date} className="flex flex-col items-center gap-1">
             <span
@@ -94,7 +94,7 @@ function StreakHero({ s }: { s: GameSummary }) {
         <Stat label={t('To +1 Shabash point')} value={`${num(toCredit)} ${toCredit === 1 ? t('day') : t('days')}`} />
       </div>
       {next && (
-        <p className="mt-3 text-sm leading-5 text-white/85">
+        <p className="mt-4 text-sm leading-5 text-white/85">
           {next.days - s.streak === 1
             ? t('1 more day to the {d}-day badge and +{p} points.', { d: next.days, p: next.points })
             : t('{n} more days to the {d}-day badge and +{p} points.', { n: next.days - s.streak, d: next.days, p: next.points })}
@@ -106,8 +106,8 @@ function StreakHero({ s }: { s: GameSummary }) {
 
 function Stat({ label, value }: { label: string; value: number | string }) {
   return (
-    <div className="rounded-[14px] bg-white/14 px-2 py-2">
-      <p className="text-[17px] font-semibold tabular-nums">{num(value)}</p>
+    <div className="rounded-2xl bg-white/14 px-2 py-2">
+      <p className="text-base font-semibold tabular-nums">{num(value)}</p>
       <p className="text-xs leading-4 text-white/80">{t(label)}</p>
     </div>
   )
@@ -116,8 +116,8 @@ function Stat({ label, value }: { label: string; value: number | string }) {
 function GameGrid({ s }: { s: GameSummary }) {
   return (
     <section aria-label={t('Today\'s games')}>
-      <h2 className="mb-2 text-[15px] font-semibold text-ink-950">{t('Today\'s games')}</h2>
-      <ul className="grid grid-cols-2 gap-2.5 xl:grid-cols-3">
+      <h2 className="mb-2 text-sm font-semibold text-ink-950">{t('Today\'s games')}</h2>
+      <ul className="grid grid-cols-2 gap-2 xl:grid-cols-3">
         {GAME_LIST.map((g) => {
           const play = s.plays_today.find((p) => p.game === g.id)
           const Icon = g.icon
@@ -125,18 +125,18 @@ function GameGrid({ s }: { s: GameSummary }) {
             <li key={g.id}>
               <Link
                 to={`/games/${g.id}`}
-                className="game-tile glass flex h-full flex-col rounded-2xl p-3"
+                className="game-tile glass flex h-full flex-col rounded-2xl p-4"
                 style={{ '--game': g.color } as CSSProperties}
               >
-                <span className="game-tile-icon flex size-10 items-center justify-center rounded-[12px] text-white">
+                <span className="game-tile-icon flex size-10 items-center justify-center rounded-xl text-white">
                   <Icon size={20} strokeWidth={1.75} />
                 </span>
-                <span className="mt-2 text-[15px] font-semibold leading-5 text-ink-950">
+                <span className="mt-2 text-sm font-semibold leading-5 text-ink-950">
                   {t(g.title)}
                 </span>
-                <span className="mt-0.5 flex-1 text-xs leading-4 text-ink-500">{t(g.rule)}</span>
+                <span className="mt-1 flex-1 text-xs leading-4 text-ink-500">{t(g.rule)}</span>
                 <span
-                  className={`mt-2 inline-flex h-9 items-center gap-1 self-start rounded-[10px] px-3 text-sm font-semibold ${
+                  className={`mt-2 inline-flex h-9 items-center gap-1 self-start rounded-xl px-4 text-sm font-semibold ${
                     play
                       ? play.won
                         ? 'bg-accent-tint text-accent-strong'
@@ -185,12 +185,12 @@ function Leaderboard() {
     <section className="glass rounded-2xl p-4" aria-label={t('Leaderboard')}>
       <div className="flex items-center gap-2">
         <Trophy size={18} strokeWidth={1.5} className="text-caution" />
-        <h2 className="text-[15px] font-semibold text-ink-950">{t('This week')}</h2>
+        <h2 className="text-sm font-semibold text-ink-950">{t('This week')}</h2>
         {circles.length > 1 ? (
           <select
             value={circleId}
             onChange={(e) => setCircleId(e.target.value)}
-            className="ml-auto h-11 max-w-[160px] rounded-[8px] bg-surface/70 px-2 text-sm text-ink-700"
+            className="ml-auto h-11 max-w-[160px] rounded-lg bg-surface/70 px-2 text-sm text-ink-700"
             aria-label={t('Community')}
           >
             {circles.map((c) => (
@@ -203,18 +203,18 @@ function Leaderboard() {
           <span className="ml-auto truncate text-sm text-ink-500">{circle?.name}</span>
         )}
       </div>
-      {failed && <p className="mt-3 text-sm text-ink-500">{t('Could not load the leaderboard.')}</p>}
+      {failed && <p className="mt-4 text-sm text-ink-500">{t('Could not load the leaderboard.')}</p>}
       {rows && rows.length === 0 && (
-        <p className="mt-3 text-sm text-ink-500">{t('Nobody has points this week yet. Be the first.')}</p>
+        <p className="mt-4 text-sm text-ink-500">{t('Nobody has points this week yet. Be the first.')}</p>
       )}
       {rows && rows.length > 0 && (
-        <ol className="mt-3 space-y-1">
+        <ol className="mt-4 space-y-1">
           {rows.map((r) => {
             const mine = r.user_id === session?.user.id
             return (
               <li
                 key={r.user_id}
-                className={`flex h-10 items-center gap-3 rounded-[10px] px-2 ${mine ? 'bg-accent-tint' : ''}`}
+                className={`flex h-10 items-center gap-2 rounded-xl px-2 ${mine ? 'bg-accent-tint' : ''}`}
               >
                 <span
                   className={`flex size-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums ${
@@ -227,11 +227,11 @@ function Leaderboard() {
                 >
                   {r.place === 1 ? <Crown size={14} strokeWidth={2} /> : r.place}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[15px] text-ink-900">
+                <span className="min-w-0 flex-1 truncate text-sm text-ink-900">
                   {r.first_name || t('Someone')}
                   {mine && <span className="text-ink-500"> {t('(you)')}</span>}
                 </span>
-                <span className="text-[14px] tabular-nums text-ink-700">{r.points}</span>
+                <span className="text-sm tabular-nums text-ink-700">{r.points}</span>
               </li>
             )
           })}
@@ -245,7 +245,7 @@ function Badges({ s }: { s: GameSummary }) {
   const earned = new Set(s.badges.map((b) => b.badge))
   return (
     <section aria-label={t('Badges')}>
-      <h2 className="mb-2 text-[15px] font-semibold text-ink-950">
+      <h2 className="mb-2 text-sm font-semibold text-ink-950">
         {t('Badges')}{' '}
         <span className="font-normal text-ink-500">
           · {earned.size} {t('of')} {ALL_BADGES.length}
@@ -257,7 +257,7 @@ function Badges({ s }: { s: GameSummary }) {
           return (
             <li
               key={b}
-              className={`glass-lite flex flex-col items-center rounded-[16px] px-2 py-3 text-center ${on ? '' : 'opacity-60'}`}
+              className={`glass-lite flex flex-col items-center rounded-2xl px-2 py-4 text-center ${on ? '' : 'opacity-60'}`}
             >
               <span
                 className={`flex size-10 items-center justify-center rounded-full ${
@@ -270,11 +270,11 @@ function Badges({ s }: { s: GameSummary }) {
                   <Lock size={16} strokeWidth={1.75} />
                 )}
               </span>
-              <span className="mt-1.5 text-xs font-medium leading-4 text-ink-900">
+              <span className="mt-2 text-xs font-medium leading-4 text-ink-900">
                 {badgeLabel(b)}
               </span>
               {!on && (
-                <span className="mt-0.5 text-xs leading-4 text-ink-500">{badgeHint(b)}</span>
+                <span className="mt-1 text-xs leading-4 text-ink-500">{badgeHint(b)}</span>
               )}
             </li>
           )

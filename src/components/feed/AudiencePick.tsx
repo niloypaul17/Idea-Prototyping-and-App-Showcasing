@@ -42,7 +42,7 @@ export function AudiencePick({ value, onChange, dark }: { value: Seen; onChange:
             const a = AUDIENCES.find((x) => x.id === e.target.value)
             onChange(a ? { ...value, audience: a.id } : { audience: 'community', community: e.target.value })
           }}
-          className="h-12 w-full rounded-[12px] bg-white/15 px-3 text-sm text-white [&>option]:text-black"
+          className="h-12 w-full rounded-xl bg-white/15 px-4 text-sm text-white [&>option]:text-black"
         >
           {AUDIENCES.flatMap((a) =>
             a.id === 'community' ? circles.map((c) => <option key={c.id} value={c.id}>{t('My community')}: {c.name}</option>) : [<option key={a.id} value={a.id}>{t(a.label)}</option>],
@@ -52,19 +52,19 @@ export function AudiencePick({ value, onChange, dark }: { value: Seen; onChange:
     )
   return (
     <fieldset>
-      <legend className="mb-1.5 text-sm font-medium text-ink-700">{t('Who can see this?')}</legend>
-      <div className="space-y-1.5">
+      <legend className="mb-2 text-sm font-medium text-ink-700">{t('Who can see this?')}</legend>
+      <div className="space-y-2">
         {AUDIENCES.filter((a) => a.id !== 'community' || circles.length > 0).map((a) => (
           <div key={a.id}>
-            <button type="button" aria-pressed={value.audience === a.id} onClick={() => onChange({ ...value, audience: a.id })} className={`flex min-h-12 w-full items-center gap-3 rounded-[12px] px-3 py-2 text-left ${value.audience === a.id ? 'bg-accent-tint text-accent-strong ring-1 ring-accent-strong/50' : 'glass-lite text-ink-900'}`}>
+            <button type="button" aria-pressed={value.audience === a.id} onClick={() => onChange({ ...value, audience: a.id })} className={`flex min-h-12 w-full items-center gap-2 rounded-xl px-4 py-2 text-left ${value.audience === a.id ? 'bg-accent-tint text-accent-strong ring-1 ring-accent-strong/50' : 'glass-lite text-ink-900'}`}>
               <a.icon size={18} aria-hidden className="shrink-0" />
               <span className="min-w-0">
-                <span className="block text-[15px] font-medium">{t(a.label)}</span>
+                <span className="block text-sm font-medium">{t(a.label)}</span>
                 <span className="block truncate text-xs text-ink-700">{a.id === 'community' && circles.length === 1 ? circles[0].name : t(a.note)}</span>
               </span>
             </button>
             {a.id === 'community' && value.audience === 'community' && circles.length > 1 && (
-              <select aria-label={t('Which community?')} value={value.community} onChange={(e) => onChange({ ...value, community: e.target.value })} className={`${inputClass} mt-1.5`}>
+              <select aria-label={t('Which community?')} value={value.community} onChange={(e) => onChange({ ...value, community: e.target.value })} className={`${inputClass} mt-2`}>
                 {circles.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             )}

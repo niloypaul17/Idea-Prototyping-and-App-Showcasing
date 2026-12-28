@@ -67,10 +67,10 @@ export function ReportButton({
 }
 
 const LOOKS = {
-  text: 'inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2 text-sm font-medium text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900',
-  bar: 'flex size-11 items-center justify-center rounded-[10px] text-ink-700 transition-colors hover:bg-ink-100',
+  text: 'inline-flex h-8 items-center gap-2 rounded-xl px-2 text-sm font-medium text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900',
+  bar: 'flex size-11 items-center justify-center rounded-xl text-ink-700 transition-colors hover:bg-ink-100',
   line: 'inline-flex min-h-11 items-center gap-1 text-xs hover:underline',
-  icon: 'inline-flex size-6 items-center justify-center rounded-md text-ink-500 transition-colors hover:text-ink-900',
+  icon: 'inline-flex size-6 items-center justify-center rounded-lg text-ink-500 transition-colors hover:text-ink-900',
 }
 
 function ReportSheet({
@@ -155,8 +155,8 @@ function ReportSheet({
     >
       <div className="space-y-4">
         <fieldset>
-          <legend className="mb-1.5 text-sm font-medium text-ink-700">{t('What\'s wrong?')}</legend>
-          <div className="space-y-1.5">
+          <legend className="mb-2 text-sm font-medium text-ink-700">{t('What\'s wrong?')}</legend>
+          <div className="space-y-2">
             {REPORT_REASONS.map((r) => {
               const on = reason === r.value
               return (
@@ -165,7 +165,7 @@ function ReportSheet({
                   type="button"
                   onClick={() => setReason(r.value)}
                   aria-pressed={on}
-                  className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-[12px] px-3 py-2 text-left text-[15px] leading-5 transition-colors ${on ? 'bg-accent-tint text-accent-strong' : 'glass-lite text-ink-900'}`}
+                  className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-4 py-2 text-left text-sm leading-5 transition-colors ${on ? 'bg-accent-tint text-accent-strong' : 'glass-lite text-ink-900'}`}
                 >
                   {t(r.label)}
                   {on && <Check size={16} strokeWidth={2} className="shrink-0" />}
@@ -176,14 +176,14 @@ function ReportSheet({
         </fieldset>
 
         <label className="block">
-          <span className="mb-1.5 block text-sm font-medium text-ink-700">
+          <span className="mb-2 block text-sm font-medium text-ink-700">
             {t('Anything to add?')} <span className="font-normal text-ink-500">{t('(optional)')}</span>
           </span>
           <textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
             rows={3}
-            className={`${inputClass} h-auto py-2.5`}
+            className={`${inputClass} h-auto py-2`}
             placeholder={t('What happened')}
           />
           <span className={`tabular-nums mt-1 block text-right text-xs ${tooLong ? 'text-urgent' : 'text-ink-500'}`}>
@@ -192,7 +192,7 @@ function ReportSheet({
         </label>
 
         {targetUser && (
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px] text-ink-900">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink-900">
             <input
               type="checkbox"
               checked={block}

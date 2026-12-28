@@ -39,7 +39,7 @@ export function AiLauncher({ compact = false }: { compact?: boolean }) {
   return (
     <button
       onClick={openAssistant}
-      className={`ai-launch ${compact ? 'h-9 px-2.5 text-[14px]' : 'h-12 w-full px-4 text-[15px]'}`}
+      className={`ai-launch ${compact ? 'h-9 px-2 text-sm' : 'h-12 w-full px-4 text-sm'}`}
       aria-label={tr('Open Haatmilao AI')}
     >
       <AiGlyph size={compact ? 16 : 19} />
@@ -268,7 +268,7 @@ export function Assistant() {
                           <button
                             type="button"
                             onClick={() => speak(t.text)}
-                            className="ai-speak -mb-2 -ml-3"
+                            className="ai-speak -mb-2 -ml-2"
                             aria-label={tr('Read aloud')}
                             title={tr('Read aloud')}
                           >
@@ -280,7 +280,7 @@ export function Assistant() {
                         : t.action?.type === 'navigate' && (
                             <button
                               onClick={() => go(t.action!.type === 'navigate' ? t.action!.to : '/')}
-                              className="ai-chip ai-chip-strong mt-1.5"
+                              className="ai-chip ai-chip-strong mt-2"
                             >
                               {tr('Open')} {pageName(t.action.to)}
                               <ArrowRight size={15} strokeWidth={1.75} />
@@ -289,13 +289,13 @@ export function Assistant() {
                       {i !== typing && t.action?.type === 'draft_request' && (
                         <div className="ai-card mt-2">
                           <p className="text-xs font-medium text-ink-500">{tr('Draft request')}</p>
-                          <p className="mt-0.5">{t.action.text}</p>
+                          <p className="mt-1">{t.action.text}</p>
                           <button
                             onClick={() =>
                               t.action?.type === 'draft_request' &&
                               go('/new', { draft: t.action.text })
                             }
-                            className="ai-chip ai-chip-strong mt-1.5"
+                            className="ai-chip ai-chip-strong mt-2"
                           >
                             <PenLine size={15} strokeWidth={1.75} />
                             {tr('Use this draft')}
@@ -305,13 +305,13 @@ export function Assistant() {
                       {i !== typing && t.action?.type === 'post_tour' && (
                         <div className="ai-card mt-2">
                           <p className="text-xs font-medium text-ink-500">{tr('For your tour group')}</p>
-                          <p className="mt-0.5 whitespace-pre-line">{t.action.text}</p>
+                          <p className="mt-1 whitespace-pre-line">{t.action.text}</p>
                           {t.posted ? (
-                            <p className="mt-1.5 flex items-center gap-1 text-sm font-medium text-accent-strong">
+                            <p className="mt-2 flex items-center gap-1 text-sm font-medium text-accent-strong">
                               <Check size={15} strokeWidth={2.2} /> {tr('Sent to the group')}
                             </p>
                           ) : (
-                            <div className="mt-1.5 flex flex-wrap gap-1.5">
+                            <div className="mt-2 flex flex-wrap gap-2">
                               <button onClick={() => void postIt(i)} className="ai-chip ai-chip-strong">
                                 <Send size={15} strokeWidth={1.75} /> {tr('Send to the group')}
                               </button>
@@ -326,7 +326,7 @@ export function Assistant() {
                         </div>
                       )}
                       {i === turns.length - 1 && i !== typing && (t.suggestions?.length ?? 0) > 0 && (
-                        <div className="mt-3 flex flex-wrap gap-2">
+                        <div className="mt-4 flex flex-wrap gap-2">
                           {t.suggestions!.map((s) => (
                             <button key={s} onClick={() => void send(s)} className="ai-chip text-left">
                               {s}
@@ -338,7 +338,7 @@ export function Assistant() {
                   ),
                 )}
                 {busy && (
-                  <p className="flex w-fit gap-1.5 py-2.5" aria-label={tr('Thinking')}>
+                  <p className="flex w-fit gap-2 py-2" aria-label={tr('Thinking')}>
                     {[0, 1, 2].map((d) => (
                       <span
                         key={d}
@@ -350,7 +350,7 @@ export function Assistant() {
                 )}
               </div>
             )}
-            {error && <p role="alert" className="mt-3 text-[15px] leading-6 text-urgent">{tr(error)}</p>}
+            {error && <p role="alert" className="mt-4 text-sm leading-6 text-urgent">{tr(error)}</p>}
           </div>
 
           {/* input row */}

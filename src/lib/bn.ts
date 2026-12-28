@@ -3483,5 +3483,6 @@ const bn: Record<string, string> = {
   "You are offline. What you see may be old.": "আপনি অফলাইনে আছেন। যা দেখছেন তা পুরোনো হতে পারে।",
   "This takes longer than usual.": "স্বাভাবিকের চেয়ে বেশি সময় লাগছে।",
   "This part could not be shown. The rest still works.": "এই অংশটি দেখানো গেল না। বাকি সব ঠিক আছে।",
+  "Skip to the page": "সরাসরি পাতায় যান",
 }
 export default bn

@@ -20,7 +20,7 @@ function WallpaperPicker({ tourId, lock }: { tourId: string; lock: TourLock | nu
     <section>
       <h3 className="mb-1 text-sm font-semibold text-ink-950">{tr('Chat photo')}</h3>
       <p className="mb-2 text-xs text-ink-500">{tr('Put a photo behind this chat. Everyone here sees the same one, on every device. It is locked like the messages.')}</p>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={() => input.current?.click()}
@@ -72,7 +72,7 @@ export function LookPanel({ tour, lock, onSaved }: { tour: TourT; lock: TourLock
     onSaved({ ...(bg ? { chat_bg: bg } : {}), ...(emoji ? { chat_emoji: emoji } : {}) })
   }
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <p className="text-sm text-ink-500">{tr('Everyone here sees the same theme and emoji. Anyone can change them.')}</p>
       <section>
         <h3 className="mb-2 text-sm font-semibold text-ink-950">{tr('Background')}</h3>

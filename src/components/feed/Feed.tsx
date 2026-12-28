@@ -103,35 +103,35 @@ export function Feed() {
         }}
       />
       <ErrorBoundary part="stories"><Stories round={round} /></ErrorBoundary>
-      <div className="glass-strong flex items-center gap-2 rounded-[14px] p-1.5">
+      <div className="glass-strong flex items-center gap-2 rounded-2xl p-2">
         <Avatar name={profile?.full_name ?? ''} photo={profile?.avatar} size={36} />
-        <button type="button" onClick={() => setComposing('')} className="glass-lite flex h-11 min-w-0 flex-1 items-center gap-2 rounded-[10px] px-3 text-left text-[15px] text-ink-700">
+        <button type="button" onClick={() => setComposing('')} className="glass-lite flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl px-4 text-left text-sm text-ink-700">
           <PenLine size={17} aria-hidden className="shrink-0" /> <span className="truncate">{gaming ? t('Share a score, a clip or find teammates') : t('What\'s on your mind?')}</span>
         </button>
       </div>
 
       {gaming && (
         // game communities: one tap to start the usual posts
-        <div className="mt-2 flex gap-1.5 overflow-x-auto" aria-label={t('Start a gaming post')}>
+        <div className="mt-2 flex gap-2 overflow-x-auto" aria-label={t('Start a gaming post')}>
           {GAME_STARTS.map(([label, text, Icon]) => (
-            <button key={label} type="button" onClick={() => setComposing(text)} className="glass-lite flex h-11 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium text-ink-950">
+            <button key={label} type="button" onClick={() => setComposing(text)} className="glass-lite flex h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-medium text-ink-950">
               <Icon size={14} aria-hidden className="text-accent-strong" /> {label}
             </button>
           ))}
-          <Link to="/games/daily" className="glass-lite flex h-11 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium text-ink-950">
+          <Link to="/games/daily" className="glass-lite flex h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-medium text-ink-950">
             <Play size={14} aria-hidden className="text-accent-strong" /> {t('Play')}
           </Link>
         </div>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-        <h2 className="flex items-center gap-1 text-[19px] font-semibold text-ink-950">
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <h2 className="flex items-center gap-1 text-lg font-semibold text-ink-950">
           {t('Feed')}
-          <button type="button" onClick={refreshHome} aria-label={t('Refresh the feed')} title={t('Refresh the feed')} className="grid size-11 place-items-center rounded-[12px] text-ink-700 hover:bg-ink-100">
+          <button type="button" onClick={refreshHome} aria-label={t('Refresh the feed')} title={t('Refresh the feed')} className="grid size-11 place-items-center rounded-xl text-ink-700 hover:bg-ink-100">
             <RotateCw key={round} size={18} className={round ? 'spin-once' : ''} aria-hidden />
           </button>
         </h2>
-        <div role="radiogroup" aria-label={t('Which feed')} className="grid w-full grid-cols-3 gap-1 rounded-[12px] bg-ink-100/70 p-1 md:ml-auto md:w-[430px]">
+        <div role="radiogroup" aria-label={t('Which feed')} className="grid w-full grid-cols-3 gap-1 rounded-xl bg-ink-100/70 p-1 md:ml-auto md:w-[430px]">
           {([['handshake', t('Handshakes')], ['following', t('Following')], ['public', t('Public')]] as const).map(([id, label]) => (
             <button
               key={id}
@@ -139,7 +139,7 @@ export function Feed() {
               role="radio"
               aria-checked={scope === id}
               onClick={() => setView(id)}
-              className={`h-11 truncate rounded-[9px] px-2 text-sm font-medium transition-colors ${scope === id ? 'bg-surface text-ink-950 shadow-[0_1px_3px_rgb(0_0_0/0.15)]' : 'text-ink-700 hover:text-ink-950'}`}
+              className={`h-11 truncate rounded-lg px-2 text-sm font-medium transition-colors ${scope === id ? 'bg-surface text-ink-950 shadow-[0_1px_3px_rgb(0_0_0/0.15)]' : 'text-ink-700 hover:text-ink-950'}`}
             >
               {label}
             </button>
@@ -147,7 +147,7 @@ export function Feed() {
         </div>
       </div>
 
-      <div className="mt-3 space-y-3">
+      <div className="mt-4 space-y-4">
         {error && <LoadFailed error={error} again={() => void first()} />}
         {rows === null ? (
           <Spinner label={t('Loading the feed')} rows={2} shape="post" />
@@ -167,7 +167,7 @@ export function Feed() {
         )}
         {more && (
           <div ref={end} className="py-2 text-center">
-            <button type="button" onClick={() => void next()} disabled={loadingMore} className="btn-glass h-11 px-5 text-sm">
+            <button type="button" onClick={() => void next()} disabled={loadingMore} className="btn-glass h-11 px-4 text-sm">
               {loadingMore ? t('Loading…') : t('Show more')}
             </button>
           </div>

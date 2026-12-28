@@ -63,7 +63,7 @@ export default function AdminPerson() {
   if (!page)
     return (
       <div className="page pb-8 md:pt-4">
-        <header className="px-2 pt-3"><BackButton /></header>
+        <header className="px-2 pt-4"><BackButton /></header>
         <div className="px-4"><Spinner /></div>
       </div>
     )
@@ -78,10 +78,10 @@ export default function AdminPerson() {
       <div className="rise-in space-y-4 px-4">
         <TrustAdmin userId={p.id} />
         <Card className="p-4">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <Avatar name={p.full_name} size={48} />
             <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-center gap-1.5 text-sm text-ink-700">
+              <p className="flex flex-wrap items-center gap-2 text-sm text-ink-700">
                 {p.verified && (
                   <span className="inline-flex items-center gap-1">
                     <BadgeCheck size={15} strokeWidth={1.6} className="text-accent-strong" /> {t('Verified')}
@@ -99,11 +99,11 @@ export default function AdminPerson() {
               </p>
             </div>
           </div>
-          {p.bio && <p className="mt-3 text-base leading-6 text-ink-700">{p.bio}</p>}
+          {p.bio && <p className="mt-4 text-base leading-6 text-ink-700">{p.bio}</p>}
           {p.skills.length > 0 && (
-            <p className="mt-3 flex flex-wrap gap-1.5">
+            <p className="mt-4 flex flex-wrap gap-2">
               {p.skills.map((s) => (
-                <span key={s} className="tabular-nums rounded-md bg-ink-100 px-2 py-0.5 text-xs text-ink-700">
+                <span key={s} className="tabular-nums rounded-lg bg-ink-100 px-2 py-1 text-xs text-ink-700">
                   {s}
                 </span>
               ))}
@@ -113,7 +113,7 @@ export default function AdminPerson() {
 
         {/* ban / unban */}
         {page.ban ? (
-          <Card className="space-y-3 p-4">
+          <Card className="space-y-4 p-4">
             <Notice tone="caution">
               {t('Deactivated')} {timeAgo(page.ban.banned_at)}
               {page.ban.reason && `: ${page.ban.reason}`}
@@ -142,10 +142,10 @@ export default function AdminPerson() {
 
         <Section title={t('Reports about them ({length})', { length: page.reports.length })}>
           {page.reports.length === 0 ? (
-            <p className="px-4 py-3.5 text-sm text-ink-500">{t('None')}</p>
+            <p className="px-4 py-4 text-sm text-ink-500">{t('None')}</p>
           ) : (
             page.reports.map((r, i) => (
-              <div key={i} className="px-4 py-3">
+              <div key={i} className="px-4 py-4">
                 <p className="text-xs text-ink-500">
                   {t(kindLabel(r.kind))} · {t(reasonLabel(r.reason))} · {timeAgo(r.created_at)} · {r.status}
                 </p>
@@ -158,13 +158,13 @@ export default function AdminPerson() {
 
         <Section title={t('Communities')}>
           {page.circles.length === 0 ? (
-            <p className="px-4 py-3.5 text-sm text-ink-500">{t('Not in any community')}</p>
+            <p className="px-4 py-4 text-sm text-ink-500">{t('Not in any community')}</p>
           ) : (
             page.circles.map((c) => (
               <Link
                 key={c.id}
                 to={`/circle-admin/${c.id}`}
-                className="flex items-center justify-between px-4 py-3 text-[15px] text-ink-950 hover:bg-ink-100/40"
+                className="flex items-center justify-between px-4 py-4 text-sm text-ink-950 hover:bg-ink-100/40"
               >
                 {c.name}
                 <span className="text-xs text-ink-500">{c.role === 'admin' ? t('Admin') : t('Member')}</span>
@@ -175,13 +175,13 @@ export default function AdminPerson() {
 
         <Section title={t('Recent requests')}>
           {page.posts.length === 0 ? (
-            <p className="px-4 py-3.5 text-sm text-ink-500">{t('None')}</p>
+            <p className="px-4 py-4 text-sm text-ink-500">{t('None')}</p>
           ) : (
             page.posts.map((x) => (
-              <div key={x.id} className="flex items-center gap-3 px-4 py-3">
-                <p className="min-w-0 flex-1 truncate text-[15px] text-ink-950">{x.title}</p>
+              <div key={x.id} className="flex items-center gap-2 px-4 py-4">
+                <p className="min-w-0 flex-1 truncate text-sm text-ink-950">{x.title}</p>
                 {x.hidden && (
-                  <span className="shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 text-xs text-urgent">{t('Hidden')}</span>
+                  <span className="shrink-0 rounded-lg bg-urgent-tint px-2 py-1 text-xs text-urgent">{t('Hidden')}</span>
                 )}
                 <span className="shrink-0 text-xs text-ink-500">{STATUS[x.status] ?? x.status}</span>
               </div>
@@ -218,13 +218,13 @@ export default function AdminPerson() {
         >
           {ask === 'remove' && (
             <label className="block">
-              <span className="mb-1.5 block text-sm font-medium text-ink-700">{t('Type REMOVE to confirm')}</span>
+              <span className="mb-2 block text-sm font-medium text-ink-700">{t('Type REMOVE to confirm')}</span>
               <input value={reason} onChange={(e) => setReason(e.target.value)} autoCapitalize="characters" autoComplete="off" className={inputClass} />
             </label>
           )}
           {ask === 'ban' && (
             <label className="block">
-              <span className="mb-1.5 block text-sm font-medium text-ink-700">
+              <span className="mb-2 block text-sm font-medium text-ink-700">
                 {t('Reason (they will see it)')}
               </span>
               <input
@@ -282,8 +282,8 @@ function TrustAdmin({ userId }: { userId: string }) {
 
   if (!info) return null
   return (
-    <Card className="space-y-3 p-4">
-      <p className="text-[15px] font-medium text-ink-950">
+    <Card className="space-y-4 p-4">
+      <p className="text-sm font-medium text-ink-950">
         {t('Trust level:')} {t(TRUST_NAMES[info.level])}
         {info.vouched ? t(' (vouched: {v1})', { v1: t(TRUST_NAMES[info.vouched]) }) : ''}
       </p>
@@ -299,7 +299,7 @@ function TrustAdmin({ userId }: { userId: string }) {
         </Button>
       </div>
       {info.strikes > 0 && (
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-2">
           <p className="text-sm text-ink-700">{info.strikes} {t('open strike(s): held at New.')}</p>
           <Button kind="secondary" busy={busy} onClick={() => void clear()}>
             {t('Clear strikes')}

@@ -8,6 +8,7 @@ import { SessionProvider } from './hooks/useSession'
 import { savedLang, setLang } from './lib/i18n'
 import { startPwa } from './lib/pwa'
 import { feelPresses } from './lib/press'
+import { startKeys } from './lib/keys'
 import { watchSystemTheme } from './lib/theme'
 
 // index.html shows an "update your browser" message on browsers that cannot draw the styles; keep it.
@@ -33,5 +34,6 @@ if (modernBrowser) void setLang(savedLang(), false).catch(() => {}).then(start)
 if (modernBrowser) {
   startPwa()
   feelPresses()
+  startKeys()
   watchSystemTheme()
 }

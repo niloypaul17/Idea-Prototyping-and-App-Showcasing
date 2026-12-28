@@ -62,15 +62,15 @@ export function EnquiryChat({ applicationId, me, applicantId, firstNote, firstAt
   ]
   return (
     <div>
-      <div className="max-h-[320px] space-y-2 overflow-y-auto rounded-[12px] bg-ink-100/60 p-3" role="log" aria-label={t('Chat with {otherName}', { otherName })}>
+      <div className="max-h-[320px] space-y-2 overflow-y-auto rounded-xl bg-ink-100/60 p-4" role="log" aria-label={t('Chat with {otherName}', { otherName })}>
         {bubbles.length === 0 && <p className="text-sm text-ink-500">{t('No messages yet.')}</p>}
         {bubbles.map((m) => {
           const mine = m.sender_id === me
           return (
             <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[85%] rounded-[14px] px-3 py-2 text-[15px] leading-5 ${mine ? 'bg-accent text-on-accent' : 'bg-surface text-ink-950'}`}>
+              <div className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm leading-5 ${mine ? 'bg-accent text-on-accent' : 'bg-surface text-ink-950'}`}>
                 <p className="break-words whitespace-pre-line">{m.body}</p>
-                <p className={`mt-0.5 text-xs ${mine ? 'text-on-accent/70' : 'text-ink-500'}`}>{timeAgo(m.created_at)}</p>
+                <p className={`mt-1 text-xs ${mine ? 'text-on-accent/70' : 'text-ink-500'}`}>{timeAgo(m.created_at)}</p>
               </div>
             </div>
           )
@@ -99,9 +99,9 @@ export function EnquiryChat({ applicationId, me, applicantId, firstNote, firstAt
               }
             }}
             placeholder={t('Write a message')}
-            className="min-h-11 flex-1 resize-none rounded-[12px] border border-ink-300 bg-surface px-3 py-2.5 text-[15px] text-ink-950"
+            className="min-h-11 flex-1 resize-none rounded-xl border border-ink-300 bg-surface px-4 py-2 text-sm text-ink-950"
           />
-          <button type="submit" disabled={busy || !text.trim()} aria-label={t('Send')} className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-accent text-on-accent disabled:opacity-40">
+          <button type="submit" disabled={busy || !text.trim()} aria-label={t('Send')} className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-on-accent disabled:opacity-40">
             <Send size={18} aria-hidden />
           </button>
         </form>

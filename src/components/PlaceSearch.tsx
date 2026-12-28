@@ -39,9 +39,9 @@ export function PlaceSearch({
 
   if (value)
     return (
-      <div className="hairline flex h-12 items-center gap-2 rounded-[12px] bg-surface/80 px-3">
+      <div className="hairline flex h-12 items-center gap-2 rounded-xl bg-surface/80 px-4">
         <MapPin size={16} strokeWidth={1.75} className="shrink-0 text-accent-strong" />
-        <span className="min-w-0 flex-1 truncate text-[15px] text-ink-900">{t(value.label)}</span>
+        <span className="min-w-0 flex-1 truncate text-sm text-ink-900">{t(value.label)}</span>
         <button
           type="button"
           onClick={() => onChange(null)}
@@ -77,9 +77,9 @@ export function PlaceSearch({
           <Search size={18} strokeWidth={1.75} />
         </button>
       </div>
-      {note && <p className="mt-1.5 text-xs text-ink-500">{note}</p>}
+      {note && <p className="mt-2 text-xs text-ink-500">{note}</p>}
       {results.length > 0 && (
-        <ul className="glass-lite mt-2 divide-y divide-ink-900/8 overflow-hidden rounded-[12px]">
+        <ul className="glass-lite mt-2 divide-y divide-ink-900/8 overflow-hidden rounded-xl">
           {results.map((r) => (
             <li key={`${r.point.lat},${r.point.lng}`}>
               <button
@@ -88,7 +88,7 @@ export function PlaceSearch({
                   onChange(r)
                   setResults([])
                 }}
-                className="w-full px-3 py-2.5 text-left text-sm text-ink-900 hover:bg-ink-100/50"
+                className="w-full px-4 py-2 text-left text-sm text-ink-900 hover:bg-ink-100/50"
               >
                 {t(r.label)}
               </button>

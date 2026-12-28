@@ -10,11 +10,20 @@
   --font-sans: 'Inter Tight Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
-  /* Read by every age: nothing under 13px, help texts 15px, body text 16px */
+  /* One scale for the whole app (scripts/design-check.mjs keeps it): letters 13, 15, 17, 20, 24, 30; space 8, 16, 24, 32, 48,
+     and 4 inside small parts; corners 4, 8, 12, 16, 24. Read by every age: nothing under 13px. */
   --text-xs: 13px;
   --text-xs--line-height: 18px;
   --text-sm: 15px;
   --text-sm--line-height: 21px;
+  --text-base: 17px;
+  --text-base--line-height: 24px;
+  --text-lg: 20px;
+  --text-lg--line-height: 26px;
+  --text-xl: 24px;
+  --text-xl--line-height: 30px;
+  --text-2xl: 30px;
+  --text-2xl--line-height: 36px;
 
   /* Light palette, from rickshaw painting (owner, 23 Dec): warm cream page, peacock teal, marigold, coral red, leaf green.
      Teal is the main colour; the bright ones are fills (badges, waves, section colours below), never body text. */
@@ -23,6 +32,7 @@
   --color-ink-700: #43514d;
   --color-ink-500: #58625c;
   --color-ink-300: #dcc79c;
+  --color-line: #94825b; /* the border of a field: 3:1, seen in the sun */
   --color-ink-100: #f8e5c0;
   --color-paper: #fff3dc; /* soft ivory */
   /* cards and fields: a step lighter than the page */
@@ -238,7 +248,7 @@ html:lang(bn) {
   justify-content: center;
   gap: 8px;
   height: 48px;
-  padding-inline: 18px;
+  padding-inline: 16px;
   border-radius: 12px;
   font-size: 15px;
   font-weight: 500;
@@ -271,7 +281,7 @@ html:lang(bn) {
   justify-content: center;
   gap: 8px;
   height: 48px;
-  padding-inline: 18px;
+  padding-inline: 16px;
   border-radius: 12px;
   font-size: 15px;
   font-weight: 500;
@@ -310,7 +320,7 @@ html:lang(bn) {
   border-radius: 16px;
 }
 .leaflet-control-attribution {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 /* AI assistant: three dots while it is thinking */
@@ -384,6 +394,7 @@ html[data-theme='dark'],
   --color-ink-700: #c3d0d4;
   --color-ink-500: #97a8b0;
   --color-ink-300: #2f4a72;
+  --color-line: #6f86ab;
   --color-ink-100: #182c52;
   --color-paper: #0a1630;
   --color-surface: #132447;
@@ -416,6 +427,7 @@ html[data-theme='dark'],
   --color-ink-700: #43514d;
   --color-ink-500: #58625c;
   --color-ink-300: #dcc79c;
+  --color-line: #94825b;
   --color-ink-100: #f8e5c0;
   --color-paper: #fff3dc;
   --color-surface: #fffcf4;
@@ -647,7 +659,7 @@ html.theme-ink::view-transition-new(root) {
   position: fixed;
   inset: auto 0 0;
   z-index: 30;
-  padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+  padding: 8px 8px max(8px, env(safe-area-inset-bottom));
   color: var(--color-ink-500);
   background: color-mix(in srgb, var(--color-paper) 62%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
@@ -659,7 +671,7 @@ html.theme-ink::view-transition-new(root) {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px 18px;
+  gap: 4px 8px;
   flex-wrap: wrap;
   font-size: 13px;
   font-weight: 500;
@@ -696,10 +708,10 @@ html.theme-ink::view-transition-new(root) {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   height: 32px;
-  padding: 0 11px;
-  border-radius: 10px;
+  padding: 0 8px;
+  border-radius: 12px;
   border: 1px solid var(--color-ink-300);
   background: var(--color-surface);
   color: var(--color-ink-700);
@@ -715,7 +727,7 @@ html.theme-ink::view-transition-new(root) {
 .tour-row {
   display: flex;
   align-items: flex-end;
-  gap: 6px;
+  gap: 8px;
 }
 .tour-row.is-mine {
   justify-content: flex-end;
@@ -736,9 +748,9 @@ html.theme-ink::view-transition-new(root) {
   bottom: 5px;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 6px;
-  border-radius: 6px;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 8px;
   background: rgb(0 0 0 / 0.6);
   color: #fff;
   font-size: 13px;
@@ -919,7 +931,7 @@ body:has(.app-sheet) #root {
 .nav-blob > span {
   display: block;
   height: 100%;
-  border-radius: 20px;
+  border-radius: 24px;
   background: linear-gradient(160deg, rgb(255 255 255 / 0.28), transparent 45%, color-mix(in srgb, var(--color-accent-strong) 16%, transparent));
   border: 1px solid color-mix(in srgb, var(--color-accent-strong) 30%, transparent);
   box-shadow:
@@ -950,7 +962,7 @@ html[data-theme='dark'] .nav-blob > span {
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 9px;
+  border-radius: 8px;
   color: var(--on-sec, currentColor);
   background: var(--sec, transparent);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
@@ -973,7 +985,7 @@ html[data-theme='dark'] .nav-blob > span {
     justify-content: flex-end;
     gap: 8px;
     height: 48px;
-    margin: 12px 24px 8px;
+    margin: 16px 24px 8px;
     pointer-events: none; /* the page can be used between and beside the controls */
   }
   .desk-bar > * {
@@ -1005,7 +1017,7 @@ body {
   place-items: center;
   width: 56px;
   height: 56px;
-  border-radius: 20px;
+  border-radius: 24px;
   background: var(--color-surface);
   box-shadow: 0 8px 22px -8px rgb(60 35 0 / 0.45);
   pointer-events: none;
@@ -1054,7 +1066,7 @@ body {
 }
 /* the X (SearchGlass.tsx) stands where the kit shows the best match's picture */
 .search-field[data-x] [data-glass-host] > div > div:first-child {
-  padding-right: 46px !important;
+  padding-right: 48px !important;
 }
 .search-field[data-x] [data-glass-host] > div > div:first-child > span.size-6 {
   display: none;
@@ -1071,10 +1083,10 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
+  gap: 8px 16px;
   overflow: hidden;
-  margin: 12px 16px 16px;
-  padding: 14px 16px 30px;
+  margin: 16px 16px 16px;
+  padding: 16px 16px 32px;
   border-radius: 24px;
   color: #fff;
   background: radial-gradient(120% 160% at 100% 0%, #11857b, #07433f 62%);
@@ -1159,12 +1171,12 @@ html .page-head .page-action :is(a, button):is(a, button, .x) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   height: 44px;
   min-width: 44px;
-  padding-inline: 14px;
+  padding-inline: 16px;
   border-color: transparent;
-  border-radius: 14px;
+  border-radius: 16px;
   font-size: 15px;
   font-weight: 600;
   color: #2b1a00;
@@ -1173,9 +1185,9 @@ html .page-head .page-action :is(a, button):is(a, button, .x) {
 }
 @media (min-width: 768px) {
   .page-head {
-    margin: 4px 24px 20px;
-    padding: 20px 26px 38px;
-    gap: 10px 20px;
+    margin: 4px 24px 16px;
+    padding: 16px 24px 48px;
+    gap: 8px 16px;
   }
   .page-head .petal-badge {
     width: 68px;
@@ -1186,7 +1198,7 @@ html .page-head .page-action :is(a, button):is(a, button, .x) {
     line-height: 38px;
   }
   .page-title p {
-    font-size: 16px;
+    font-size: 17px;
     line-height: 22px;
   }
 }
@@ -1230,4 +1242,35 @@ html[data-working] .backdrop {
 .cv {
   content-visibility: auto;
   contain-intrinsic-size: auto 96px;
+}
+
+/* Fields have an edge that can be seen outside (contrast-check.mjs); no weight, so any class can change it */
+:where(input, select, textarea):where(:not(:focus)) {
+  border-color: var(--color-line);
+}
+/* The first Tab on a page: past the menus */
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: 8px;
+  z-index: 2000;
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-ink-950);
+  font-size: 15px;
+  font-weight: 600;
+}
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+#main:focus {
+  outline: none;
+}
+
+/* Real glass (blur) is for bars, menus and windows. Cards on a page keep the look without it: calmer, and quick on cheap phones */
+#main :is(.glass, .glass-strong):not([role='dialog'], [role='dialog'] *, [role='menu'], [role='listbox']) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }

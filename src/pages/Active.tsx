@@ -32,8 +32,8 @@ export default function Active() {
         {items === null ? (
           <Spinner />
         ) : items.length === 0 ? (
-          <Card className="p-5 text-center">
-            <p className="text-[15px] font-medium text-ink-950">{t('All quiet')}</p>
+          <Card className="p-4 text-center">
+            <p className="text-sm font-medium text-ink-950">{t('All quiet')}</p>
             <p className="mt-1 text-sm leading-5 text-ink-500">
               {t('Helps in progress and relay legs you carry show up here.')}
             </p>
@@ -51,9 +51,9 @@ export default function Active() {
                 <Link
                   key={item.id}
                   to={item.to}
-                  className="flex items-center gap-3 px-4 py-3.5 hover:bg-ink-100/40"
+                  className="flex items-center gap-2 px-4 py-4 hover:bg-ink-100/40"
                 >
-                  <span className="relative flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-tint text-accent-strong">
+                  <span className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-tint text-accent-strong">
                     <Icon size={19} strokeWidth={1.6} />
                     {now && (
                       <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-surface bg-coral" />

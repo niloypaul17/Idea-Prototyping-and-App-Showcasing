@@ -84,7 +84,7 @@ export function ReorderList<T extends { id: string }>({
     window.addEventListener('pointercancel', end)
   }
 
-  const step = 'grid size-11 shrink-0 place-items-center rounded-[10px] text-ink-700 hover:bg-ink-100 disabled:opacity-30'
+  const step = 'grid size-11 shrink-0 place-items-center rounded-xl text-ink-700 hover:bg-ink-100 disabled:opacity-30'
   return (
     <>
       <ul ref={ul} className={`reorder ${className}`}>

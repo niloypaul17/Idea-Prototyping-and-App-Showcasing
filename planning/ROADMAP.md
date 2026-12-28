@@ -246,6 +246,6 @@ The competition days are over. From 9 Dec the app is built for real-life use: po
 - [x] Release 5: share what you made, private events (main 4, 6)
 - [x] Release 6: tuition and stories people want to post (list 31, 32)
 - [x] Release 7: speed and staying up (list 7-11, 25, 29)
-- [ ] Release 8: one look (list 1-4, 6, 13-15)
+- [x] Release 8: one look (list 1-4, 6, 13-15)
 - [ ] Release 9: safety and running it (list 17-20, 22-24, 26, 33, 34)
 - [ ] Release 10: first draft, critic, second pass

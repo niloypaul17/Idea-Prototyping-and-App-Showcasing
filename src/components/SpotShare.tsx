@@ -76,9 +76,9 @@ export function SpotShare({ post, me, onChanged }: { post: Post; me: string; onC
           : t('They can see the area only. ')}
         {t('Share the exact spot only when you feel comfortable. It hides itself after 6 hours.')}
       </p>
-      <ul className="mt-3 space-y-2">
+      <ul className="mt-4 space-y-2">
         {people.map((p) => (
-          <li key={p.id} className="flex items-center justify-between gap-3">
+          <li key={p.id} className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-2 text-sm text-ink-950">
               <MapPinned size={16} strokeWidth={1.75} className="text-ink-500" /> {p.name}
             </span>
@@ -93,7 +93,7 @@ export function SpotShare({ post, me, onChanged }: { post: Post; me: string; onC
         ))}
       </ul>
       {error && (
-        <div className="mt-3">
+        <div className="mt-4">
           <Notice tone="caution">{error}</Notice>
         </div>
       )}

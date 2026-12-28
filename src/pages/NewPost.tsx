@@ -185,18 +185,18 @@ export default function NewPost() {
         subtitle={tr('In {v1} · asking is always free', { v1: circle?.name ?? 'your community' })}
       />
 
-      <NeedCommunity className="px-4 pb-3 md:px-6" />
+      <NeedCommunity className="px-4 pb-4 md:px-6" />
       <div className="rise-in pc-cols space-y-4 px-4 pb-8 md:px-6">
         {/* Quick scan moved here from the top bar (owner, 6 Dec): the other side of asking is helping */}
         <Link
           to="/scan"
-          className="glass-lite flex items-center gap-3 rounded-[16px] p-3 md:hidden"
+          className="glass-lite flex items-center gap-2 rounded-2xl p-4 md:hidden"
         >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-caution-tint text-caution">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-caution-tint text-caution">
             <ScanGlyph size={18} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-medium text-ink-950">{tr('Quick scan')}</span>
+            <span className="block text-sm font-medium text-ink-950">{tr('Quick scan')}</span>
             <span className="block text-sm text-ink-500">{tr('Help someone nearby instead')}</span>
           </span>
           <ChevronRight size={18} strokeWidth={1.5} className="text-ink-300" />
@@ -209,20 +209,20 @@ export default function NewPost() {
           </label>
           <textarea
             id="need"
-            className="hairline mt-1.5 min-h-28 w-full resize-none rounded-[12px] bg-surface/80 p-3 text-base leading-6 placeholder:text-ink-500 focus:border-accent-strong focus:outline-none"
+            className="hairline mt-2 min-h-28 w-full resize-none rounded-xl bg-surface/80 p-4 text-base leading-6 placeholder:text-ink-500 focus:border-accent-strong focus:outline-none"
             placeholder={tr('charger ta hall e rekhe aschi, keu library te ante parbe?')}
             maxLength={500}
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
-          <div className="mt-3 flex gap-2">
+          <div className="mt-4 flex gap-2">
             {SpeechAPI ? (
               <div className="flex">
                 <Button
                   kind="secondary"
                   type="button"
                   onClick={toggleMic}
-                  className="rounded-r-none px-3"
+                  className="rounded-r-none px-4"
                   aria-label={listening ? tr('Stop listening') : tr('Speak')}
                 >
                   {listening ? (
@@ -233,7 +233,7 @@ export default function NewPost() {
                 </Button>
                 <button
                   type="button"
-                  className="tabular-nums hairline h-12 rounded-r-[10px] border-l-0 bg-surface/80 px-2 text-xs text-ink-700"
+                  className="tabular-nums hairline h-12 rounded-r-xl border-l-0 bg-surface/80 px-2 text-xs text-ink-700"
                   onClick={() => setLang(lang === 'bn-BD' ? 'en-US' : 'bn-BD')}
                   aria-label={tr('Speech language')}
                 >
@@ -253,7 +253,7 @@ export default function NewPost() {
           </div>
           {!card && (
             <button
-              className="mt-3 text-sm text-ink-500 hover:text-ink-900"
+              className="mt-4 text-sm text-ink-500 hover:text-ink-900"
               onClick={() => setCard({ ...EMPTY, description: text })}
             >
               {tr('Fill the form by hand')}
@@ -267,7 +267,7 @@ export default function NewPost() {
         {card && (
           <Card className="pc-cols space-y-4 p-4">
             <div className="flex items-center justify-between">
-              <p className="text-[15px] font-medium text-ink-950">{tr('Check your request')}</p>
+              <p className="text-sm font-medium text-ink-950">{tr('Check your request')}</p>
               {aiNote && <span className="tabular-nums text-xs text-ink-500">{aiNote}</span>}
             </div>
 
@@ -278,13 +278,13 @@ export default function NewPost() {
               </Notice>
             )}
 
-            <div className="grid grid-cols-2 gap-1 rounded-[10px] bg-ink-100 p-1">
+            <div className="grid grid-cols-2 gap-1 rounded-xl bg-ink-100 p-1">
               {(['ask', 'offer'] as const).map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => set('type', t)}
-                  className={`h-11 rounded-[6px] text-sm font-medium ${card.type === t ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
+                  className={`h-11 rounded-lg text-sm font-medium ${card.type === t ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
                 >
                   {t === 'ask' ? tr('I need help') : tr('I can help')}
                 </button>
@@ -323,7 +323,7 @@ export default function NewPost() {
             </Field>
             <Field label={tr('Details')}>
               <textarea
-                className="hairline min-h-20 w-full resize-none rounded-[12px] bg-surface/80 p-3 text-base leading-6 focus:border-accent-strong focus:outline-none"
+                className="hairline min-h-20 w-full resize-none rounded-xl bg-surface/80 p-4 text-base leading-6 focus:border-accent-strong focus:outline-none"
                 maxLength={600}
                 value={card.description}
                 onChange={(e) => set('description', e.target.value)}
@@ -349,7 +349,7 @@ export default function NewPost() {
               />
             </Field>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4">
               <Field label={tr('Minutes')}>
                 <input
                   className={`${inputClass} tabular-nums`}
@@ -367,18 +367,18 @@ export default function NewPost() {
                 />
               </Field>
               <Field label={tr('Shabash points for the helper')} hint={tr('Set by Haatmilao AI from the minutes')}>
-                <p className="flex h-11 items-center tabular-nums text-[15px] text-ink-950">+{card.credits}</p>
+                <p className="flex h-11 items-center tabular-nums text-sm text-ink-950">+{card.credits}</p>
               </Field>
             </div>
 
             <Field label={tr('Urgency')}>
-              <div className="grid grid-cols-3 gap-1 rounded-[10px] bg-ink-100 p-1">
+              <div className="grid grid-cols-3 gap-1 rounded-xl bg-ink-100 p-1">
                 {(['low', 'normal', 'high'] as const).map((u) => (
                   <button
                     key={u}
                     type="button"
                     onClick={() => set('urgency', u)}
-                    className={`h-11 rounded-[6px] text-sm font-medium capitalize ${card.urgency === u ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
+                    className={`h-11 rounded-lg text-sm font-medium capitalize ${card.urgency === u ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500'}`}
                   >
                     {u === 'high' ? tr('Urgent') : u}
                   </button>
@@ -392,7 +392,7 @@ export default function NewPost() {
               role="switch"
               aria-checked={openNearby}
               onClick={() => setShareNearby(!openNearby)}
-              className="flex w-full items-center gap-3 rounded-[12px] bg-ink-100/60 p-3 text-left"
+              className="flex w-full items-center gap-2 rounded-xl bg-ink-100/60 p-4 text-left"
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-ink-950">
@@ -412,7 +412,7 @@ export default function NewPost() {
             </button>
 
             {card.study_hint && (
-              <div className="rounded-[10px] bg-accent-tint p-3 text-sm leading-5 text-accent-strong">
+              <div className="rounded-xl bg-accent-tint p-4 text-sm leading-5 text-accent-strong">
                 <span className="font-medium">{tr('Hint while you wait:')} </span>
                 {card.study_hint}
               </div>
@@ -497,7 +497,7 @@ function SwitchRow({
       role="switch"
       aria-checked={on}
       onClick={onClick}
-      className="flex w-full items-center gap-3 rounded-[12px] bg-ink-100/60 p-3 text-left"
+      className="flex w-full items-center gap-2 rounded-xl bg-ink-100/60 p-4 text-left"
     >
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium text-ink-950">{tr(title)}</span>

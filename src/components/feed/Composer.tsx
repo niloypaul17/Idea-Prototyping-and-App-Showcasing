@@ -65,7 +65,7 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
 
   return (
     <Sheet title={t('Create a post')} onClose={onClose}>
-      <div className="space-y-3">
+      <div className="space-y-4">
         <label className="block">
           <span className="sr-only">{t('What is on your mind?')}</span>
           <textarea
@@ -75,14 +75,14 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
             onChange={(e) => setText(e.target.value)}
             rows={4}
             placeholder={game ? t('Share a score, a clip or find teammates') : t('What\'s on your mind?')}
-            className="w-full resize-none rounded-[14px] border border-ink-300 bg-surface p-3 text-[16px] leading-6 text-ink-950 placeholder:text-ink-500"
+            className="w-full resize-none rounded-2xl border border-ink-300 bg-surface p-4 text-base leading-6 text-ink-950 placeholder:text-ink-500"
           />
         </label>
 
         {previews.length > 0 && (
           <ul className="grid grid-cols-4 gap-2">
             {previews.map((p, i) => (
-              <li key={p.url} className={`relative aspect-square overflow-hidden rounded-[10px] bg-ink-100 ${placing === p.f ? 'ring-2 ring-accent-strong' : ''}`}>
+              <li key={p.url} className={`relative aspect-square overflow-hidden rounded-xl bg-ink-100 ${placing === p.f ? 'ring-2 ring-accent-strong' : ''}`}>
                 {p.f.type.startsWith('video/') ? (
                   <span className="grid size-full place-items-center text-ink-700"><Clapperboard size={26} aria-label={t('Video')} /></span>
                 ) : (
@@ -101,7 +101,7 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
           </ul>
         )}
         {placing && files.includes(placing) && (
-          <div className="glass-lite space-y-1.5 rounded-[14px] p-2.5">
+          <div className="glass-lite space-y-2 rounded-2xl p-2">
             <p className="flex items-center justify-between gap-2 text-sm font-medium text-ink-900">
               {t('Where is photo {n}?', { n: num(files.indexOf(placing) + 1) })}
               {places.get(placing) && <button type="button" className="min-h-11 text-sm underline" onClick={() => (setPlaces(new Map([...places].filter(([f]) => f !== placing))), setPlacing(null))}>{t('Remove {place}', { place: places.get(placing)! })}</button>}
@@ -111,7 +111,7 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
         )}
         <div className="flex items-center justify-between gap-2">
           <input ref={pick} type="file" accept={pickTypes()} multiple hidden onChange={(e) => add(e.target.files)} />
-          <Button kind="secondary" className="h-11! px-3! text-sm!" onClick={() => pick.current?.click()} disabled={files.length >= MAX_FILES}>
+          <Button kind="secondary" className="h-11! px-4! text-sm!" onClick={() => pick.current?.click()} disabled={files.length >= MAX_FILES}>
             <ImagePlus size={18} aria-hidden /> {t('Photo or video')}
           </Button>
           <span className="text-xs text-ink-700">{text.length}/2000</span>
@@ -120,9 +120,9 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
 
         {ready && files.length > 0 && (
           <div className="space-y-2">
-            <div className="flex gap-1.5 overflow-x-auto pb-1" role="radiogroup" aria-label={t('Look of the post')}>
+            <div className="flex gap-2 overflow-x-auto pb-1" role="radiogroup" aria-label={t('Look of the post')}>
               {looks.map((l) => (
-                <button key={l.id} type="button" role="radio" aria-checked={look === l.id} onClick={() => setAttached({ ...attached, extras: { ...attached.extras, look: l.id || undefined } })} className={`flex h-[62px] min-w-[66px] shrink-0 flex-col items-center justify-center gap-1 rounded-[12px] px-2 text-xs ${look === l.id ? 'bg-accent-tint font-medium text-accent-strong ring-1 ring-accent-strong' : 'glass-lite text-ink-900'}`}>
+                <button key={l.id} type="button" role="radio" aria-checked={look === l.id} onClick={() => setAttached({ ...attached, extras: { ...attached.extras, look: l.id || undefined } })} className={`flex h-[62px] min-w-[66px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-2 text-xs ${look === l.id ? 'bg-accent-tint font-medium text-accent-strong ring-1 ring-accent-strong' : 'glass-lite text-ink-900'}`}>
                   <LookIcon look={l.id} count={files.length} /> {files.length === 1 && !l.id ? t('Plain') : t(l.label)}
                 </button>
               ))}
@@ -133,19 +133,19 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
           </div>
         )}
         {films > 0 && (
-          <button type="button" role="switch" aria-checked={!attached.extras.mute} onClick={() => setAttached({ ...attached, extras: { ...attached.extras, mute: attached.extras.mute ? undefined : true } })} className="glass-lite flex min-h-12 w-full items-center gap-3 rounded-[12px] px-3 py-2 text-left">
+          <button type="button" role="switch" aria-checked={!attached.extras.mute} onClick={() => setAttached({ ...attached, extras: { ...attached.extras, mute: attached.extras.mute ? undefined : true } })} className="glass-lite flex min-h-12 w-full items-center gap-2 rounded-xl px-4 py-2 text-left">
             {attached.extras.mute ? <VolumeX size={18} aria-hidden className="shrink-0" /> : <Volume2 size={18} aria-hidden className="shrink-0" />}
             <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-medium text-ink-950">{t('Sound of the video')}</span>
+              <span className="block text-sm font-medium text-ink-950">{t('Sound of the video')}</span>
               <span className="block text-xs leading-5 text-ink-700">{attached.extras.mute ? t('The sound is taken out before the video is sent. Nobody can hear it.') : t('People hear what your camera recorded.')}</span>
             </span>
             <span className="shrink-0 text-sm font-medium text-accent-strong">{attached.extras.mute ? t('Off') : t('On')}</span>
           </button>
         )}
         {ready && files.length > 0 && (
-          <div className="flex gap-1.5 overflow-x-auto" role="radiogroup" aria-label={t('Filter')}>
+          <div className="flex gap-2 overflow-x-auto" role="radiogroup" aria-label={t('Filter')}>
             {FILTERS.map((f) => (
-              <button key={f.id} type="button" role="radio" aria-checked={(attached.extras.filter ?? '') === f.id} onClick={() => setAttached({ ...attached, extras: { ...attached.extras, filter: f.id || undefined } })} className={`h-11 shrink-0 rounded-[10px] px-3 text-sm ${(attached.extras.filter ?? '') === f.id ? 'bg-accent-tint font-medium text-accent-strong' : 'glass-lite text-ink-700'}`}>{t(f.label)}</button>
+              <button key={f.id} type="button" role="radio" aria-checked={(attached.extras.filter ?? '') === f.id} onClick={() => setAttached({ ...attached, extras: { ...attached.extras, filter: f.id || undefined } })} className={`h-11 shrink-0 rounded-xl px-4 text-sm ${(attached.extras.filter ?? '') === f.id ? 'bg-accent-tint font-medium text-accent-strong' : 'glass-lite text-ink-700'}`}>{t(f.label)}</button>
             ))}
           </div>
         )}
@@ -154,17 +154,17 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
         <AudiencePick value={seen.value} onChange={seen.change} />
 
         {canSkip && files.length === 0 ? (
-          <label className="glass-lite flex min-h-12 items-center gap-3 rounded-[12px] px-3 py-2">
+          <label className="glass-lite flex min-h-12 items-center gap-2 rounded-xl px-4 py-2">
             <input type="checkbox" checked={check} onChange={(e) => setCheck(e.target.checked)} className="size-5 shrink-0 accent-[var(--color-accent-strong)]" />
             <span className="min-w-0">
-              <span className="block text-[15px] font-medium text-ink-950">{t('Check with Haatmilao AI')}</span>
+              <span className="block text-sm font-medium text-ink-950">{t('Check with Haatmilao AI')}</span>
               <span className="block text-xs leading-5 text-ink-700">{check ? t('Your post gets a tick that shows it was checked.') : t('Goes up at once, without a tick. People can still report it.')}</span>
             </span>
           </label>
         ) : (
           files.length > 0 && <p className="text-xs leading-5 text-ink-700">{t('Photos and videos are always checked by Haatmilao AI.')}</p>
         )}
-        <p className="rounded-[12px] bg-ink-100/60 px-3 py-2 text-xs leading-5 text-ink-700">
+        <p className="rounded-xl bg-ink-100/60 px-4 py-2 text-xs leading-5 text-ink-700">
           {t('The rules hold for every post: no politics, abuse, nudity, violence, scams or other people\'s private details.')}
         </p>
         {error && <p role="alert" className="text-sm text-urgent">{error}</p>}

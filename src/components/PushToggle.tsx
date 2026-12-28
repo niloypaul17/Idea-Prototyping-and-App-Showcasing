@@ -48,14 +48,14 @@ export function PushToggle({ test = false }: { test?: boolean }) {
   }
 
   return (
-    <div className="glass rounded-[16px] p-3.5">
-      <div className="flex items-center gap-3">
+    <div className="glass rounded-2xl p-4">
+      <div className="flex items-center gap-2">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-tint text-accent-strong">
           <BellRing size={17} strokeWidth={1.8} aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-medium text-ink-950">{t('Notifications on this device')}</p>
-          <p className="text-[13px] leading-[18px] text-ink-700" role="status">{t(note || why)}</p>
+          <p className="text-sm font-medium text-ink-950">{t('Notifications on this device')}</p>
+          <p className="text-xs leading-[18px] text-ink-700" role="status">{t(note || why)}</p>
         </div>
         {able && (
           <button type="button" role="switch" aria-checked={on} aria-label={t('Notifications on this device')} disabled={busy} className={`switch ${on ? 'is-on' : ''}`} onClick={() => void flip()}>
@@ -64,7 +64,7 @@ export function PushToggle({ test = false }: { test?: boolean }) {
         )}
       </div>
       {test && on && (
-        <Button kind="secondary" busy={busy} className="mt-3 h-11! w-full text-[15px]" onClick={() => void tryIt()}>{t('Send me a test')}</Button>
+        <Button kind="secondary" busy={busy} className="mt-4 h-11! w-full text-sm" onClick={() => void tryIt()}>{t('Send me a test')}</Button>
       )}
     </div>
   )
@@ -79,16 +79,16 @@ function HomeScreenGuide() {
   ]
   return (
     <Card className="p-4">
-      <p className="text-[15px] font-medium text-ink-950">{t('On iPhone, notifications need the app on your Home Screen')}</p>
-      <ol className="mt-3 grid grid-cols-3 gap-2">
+      <p className="text-sm font-medium text-ink-950">{t('On iPhone, notifications need the app on your Home Screen')}</p>
+      <ol className="mt-4 grid grid-cols-3 gap-2">
         {steps.map(({ icon: Icon, text }) => (
-          <li key={text} className="rounded-[12px] bg-ink-100/50 p-2.5 text-center">
+          <li key={text} className="rounded-xl bg-ink-100/50 p-2 text-center">
             <Icon size={26} strokeWidth={1.6} className="mx-auto text-accent-strong" aria-hidden />
-            <span className="mt-1.5 block text-[13px] leading-[18px] text-ink-900">{t(text)}</span>
+            <span className="mt-2 block text-xs leading-[18px] text-ink-900">{t(text)}</span>
           </li>
         ))}
       </ol>
-      <p className="mt-2 text-[13px] text-ink-700">{t('Needs iOS 16.4 or newer.')}</p>
+      <p className="mt-2 text-xs text-ink-700">{t('Needs iOS 16.4 or newer.')}</p>
     </Card>
   )
 }
@@ -124,13 +124,13 @@ export function PushKinds() {
   }
   return (
     <Card className="p-4">
-      <p className="text-[15px] font-medium text-ink-950">{t('What your devices tell you about')}</p>
-      <p className="text-[13px] leading-[18px] text-ink-700">{t('The list in the app always keeps everything.')}</p>
+      <p className="text-sm font-medium text-ink-950">{t('What your devices tell you about')}</p>
+      <p className="text-xs leading-[18px] text-ink-700">{t('The list in the app always keeps everything.')}</p>
       <ul className="mt-2 divide-y divide-ink-900/8">
         {KINDS.map((k) => {
           const on = !off?.includes(k.id)
           return (
-            <li key={k.id} className="flex min-h-12 items-center justify-between gap-3 text-[15px] text-ink-950">
+            <li key={k.id} className="flex min-h-12 items-center justify-between gap-2 text-sm text-ink-950">
               {t(k.label)}
               <button type="button" role="switch" aria-checked={on} aria-label={t(k.label)} disabled={!off} className={`switch ${on ? 'is-on' : ''}`} onClick={() => void flip(k.id)}>
                 <span />

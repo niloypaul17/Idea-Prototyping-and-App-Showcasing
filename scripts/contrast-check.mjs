@@ -1,23 +1,21 @@
-// Contrast check for the theme tokens in src/index.css (WCAG: 4.5 for text, 3 for lines, icons and focus rings).
-// Run: node scripts/contrast-check.mjs   (exit code 1 if any pair fails)
+// Can it be read outside in the sun? Checks the colours of src/index.css, light and dark: main text 7:1, small and quiet
+// text 4.5:1, borders of fields, icons and the focus ring 3:1. Run: node scripts/contrast-check.mjs   (exit code 1 if one fails)
+import { readFileSync } from 'node:fs'
+
+const css = readFileSync('src/index.css', 'utf8')
+const tokens = (from) => Object.fromEntries([...css.slice(from, css.indexOf('\n}', from)).matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1].replace('color-', ''), m[2]]))
+const light = tokens(css.indexOf('@theme')), dark = { ...light, ...tokens(css.indexOf('Dark palette:')) }
 const L = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] }
-const cr = (a, b) => { const [x, y] = [L(a), L(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
-const sets = {
-  light: { paper: '#faf5ec', surface: '#fffdf8', ink950: '#0f1b1a', ink900: '#1a2625', ink700: '#46514e', ink500: '#5f6965', ink300: '#cfc8b8', accent: '#0f5e58', strong: '#0b4f4a', onAccent: '#ffffff', tint: '#dcefe9', focus: '#0b4f4a', urgent: '#b3261e', pin: '#0f5e58', coral: '#e8583b' },
-  dark: { paper: '#0b1325', surface: '#131d35', ink950: '#f7f9f8', ink900: '#e8efec', ink700: '#bcc9c3', ink500: '#8e9f98', ink300: '#3a4663', accent: '#f2b53a', strong: '#a9cdbe', onAccent: '#0b1325', tint: '#16283a', focus: '#a9cdbe', urgent: '#ff453a', pin: '#0f5e58', coral: '#f2b53a' },
-}
+const ratio = (a, b) => { const [x, y] = [L(a), L(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
+const on = ['paper', 'surface']
+const PAIRS = [
+  ...on.flatMap((b) => [['ink-950', b, 7], ['ink-900', b, 7], ['ink-700', b, 7], ['ink-500', b, 4.5], ['accent-strong', b, 4.5], ['urgent', b, 4.5], ['line', b, 3], ['focus', b, 3]]),
+  ['on-accent', 'accent', 4.5], ['accent-strong', 'accent-tint', 4.5], ['urgent', 'urgent-tint', 4.5], ['caution', 'caution-tint', 4.5], ['ink-700', 'ink-100', 4.5],
+]
 let bad = 0
-for (const [n, t] of Object.entries(sets)) {
-  const rows = [
-    ['ink950 on paper', t.ink950, t.paper, 4.5], ['ink900 on paper', t.ink900, t.paper, 4.5], ['ink700 on paper', t.ink700, t.paper, 4.5],
-    ['ink500 on paper', t.ink500, t.paper, 4.5], ['ink500 on surface', t.ink500, t.surface, 4.5],
-    ['accent-strong on paper', t.strong, t.paper, 4.5], ['accent-strong on surface', t.strong, t.surface, 4.5], ['accent-strong on tint', t.strong, t.tint, 4.5],
-    ['text on accent fill', t.onAccent, t.accent, 4.5], ['urgent on paper', t.urgent, t.paper, 4.5],
-    ['focus ring vs paper', t.focus, t.paper, 3], ['focus ring vs surface', t.focus, t.surface, 3],
-    ['accent-strong icon vs paper', t.strong, t.paper, 3],
-    ['coral marker vs paper', t.coral, t.paper, 3], ['text on coral', n === 'light' ? t.ink950 : t.onAccent, t.coral, 4.5],
-    ['map pin vs white tile', t.pin, '#ffffff', 3],
-  ]
-  for (const [l, a, b, min] of rows) { const r = cr(a, b); if (r < min) bad++; console.log(`${n.padEnd(5)} ${l.padEnd(28)} ${r.toFixed(2)} ${r >= min ? 'ok' : 'FAIL (needs ' + min + ')'}`) }
+for (const [name, t] of Object.entries({ light, dark })) for (const [a, b, min] of PAIRS) {
+  const r = t[a] && t[b] ? ratio(t[a], t[b]) : 0
+  if (r < min) bad++
+  console.log(`${r >= min ? 'ok  ' : 'FAIL'} ${name.padEnd(5)} ${`${a} on ${b}`.padEnd(30)} ${r.toFixed(2)}${r < min ? ` (needs ${min})` : ''}`)
 }
-process.exit(bad ? 1 : 0)
+process.exitCode = bad ? 1 : 0

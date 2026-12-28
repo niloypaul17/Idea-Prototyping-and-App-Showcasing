@@ -266,8 +266,8 @@ export function MyCv() {
 
   return (
     <Card className="p-4">
-      <div className="flex items-center gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-accent-tint text-accent-strong">
+      <div className="flex items-center gap-2">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-tint text-accent-strong">
           <FileText size={19} strokeWidth={1.7} aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
@@ -280,8 +280,8 @@ export function MyCv() {
         if (f) void upload(f)
         e.target.value = ''
       }} />
-      {error && <div className="mt-3"><Notice>{error}</Notice></div>}
-      <div className={`mt-3 grid gap-2 ${has ? 'grid-cols-3' : 'grid-cols-1'}`}>
+      {error && <div className="mt-4"><Notice>{error}</Notice></div>}
+      <div className={`mt-4 grid gap-2 ${has ? 'grid-cols-3' : 'grid-cols-1'}`}>
         {has && <Button kind="secondary" onClick={() => void open()}>{t('Open')}</Button>}
         <Button kind={has ? 'secondary' : 'primary'} busy={busy} onClick={() => input.current?.click()}>
           <Upload size={16} strokeWidth={1.8} /> {has ? t('Replace') : t('Upload PDF')}
@@ -301,7 +301,7 @@ export function EmailUpdates() {
   const { privateProfile, refresh } = useSession()
   const [on, setOn] = useState(privateProfile?.email_updates ?? true)
   return (
-    <Card className="flex items-center gap-3 p-4" >
+    <Card className="flex items-center gap-2 p-4" >
       <div id="emails" className="min-w-0 flex-1">
         <p className="text-sm font-medium text-ink-900">{t('Email updates')}</p>
         <p className="text-xs leading-4 text-ink-500">{t('Important account news. Sign-in codes always arrive.')}</p>

@@ -139,8 +139,8 @@ export function CallScreen({
   return (
     <div className="call-screen" role="dialog" aria-label={direct ? tr('Call with {name}', { name: title }) : tr('Call in {title}', { title })}>
       <header className="call-head">
-        <p className="text-[17px] font-semibold">{title}</p>
-        <p className="mt-0.5 flex items-center justify-center gap-1.5 text-xs opacity-80">
+        <p className="text-base font-semibold">{title}</p>
+        <p className="mt-1 flex items-center justify-center gap-2 text-xs opacity-80">
           <Lock size={12} aria-hidden /> {tr('End-to-end encrypted ·')}{' '}
           {peers.length ? num(`${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`) : direct ? tr('Calling…') : tr('Calling the group…')}
         </p>
@@ -150,7 +150,7 @@ export function CallScreen({
         {peers.length === 0 && (
           <div className="call-wait">
             <Avatar name={title} photo={photo} size={88} />
-            <p className="mt-4 text-[15px] opacity-85">{direct ? tr('Waiting for {name} to answer.', { name: title.split(' ')[0] }) : tr('Waiting for others to join. Everyone got a notification.')}</p>
+            <p className="mt-4 text-sm opacity-85">{direct ? tr('Waiting for {name} to answer.', { name: title.split(' ')[0] }) : tr('Waiting for others to join. Everyone got a notification.')}</p>
           </div>
         )}
         {peers.map((p) => (

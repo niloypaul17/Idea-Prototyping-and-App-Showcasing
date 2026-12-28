@@ -106,23 +106,23 @@ export function Stories({ round = 0 }: { round?: number }) {
           {last?.social?.mentions.length ? <span className="st-pair"><PairFace author={{ name, photo }} tagged={last.social.mentions} size={28} /></span> : null}
         </span>
         <span className="st-face">
-          <span className="truncate text-[15px] font-semibold text-ink-950">{line}</span>
-          <span className="truncate text-[13px] text-ink-700">{last ? timeAgo(last.created_at) : t('24 hours')}</span>
+          <span className="truncate text-sm font-semibold text-ink-950">{line}</span>
+          <span className="truncate text-xs text-ink-700">{last ? timeAgo(last.created_at) : t('24 hours')}</span>
         </span>
       </>
     )
   }
 
   return (
-    <section aria-label={t('Stories')} className="mt-4 mb-3">
-      <ul className="flex gap-2.5 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
+    <section aria-label={t('Stories')} className="mt-4 mb-4">
+      <ul className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
         {/* always first, so new stories of others never push it away */}
         <li className="shrink-0">
           <AddStory label={t('Add to your story')} className={mine ? 'st-more' : 'st-ticket glass-lite'}>
             {mine ? <AddScene /> : (
               <>
                 <span className="st-stub st-new"><AddScene /></span>
-                <span className="st-face"><span className="truncate text-[15px] font-semibold text-ink-950">{t('My story')}</span><span className="truncate text-[13px] text-ink-700">{t('Photo or video')}</span></span>
+                <span className="st-face"><span className="truncate text-sm font-semibold text-ink-950">{t('My story')}</span><span className="truncate text-xs text-ink-700">{t('Photo or video')}</span></span>
               </>
             )}
           </AddStory>
@@ -322,7 +322,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
       {asks && <button type="button" onClick={switchSound} className="st-sound"><VolumeX size={18} aria-hidden /> {t('Turn sound on')}</button>}
       {burst && <span key={burst.n} className="st-given" onAnimationEnd={(e) => e.target === e.currentTarget && setBurst(null)} aria-hidden><span className="rx-play"><ReactionFace kind={burst.kind} size={92} /></span><ReactionBurst kind={burst.kind} /></span>}
       <div className="st-info" data-scope="dark">
-        {s.body && <p className="text-center text-[17px] leading-6">{s.body}</p>}
+        {s.body && <p className="text-center text-base leading-6">{s.body}</p>}
         <PostExtras key={s.id} post={s.id} extras={s.extras} social={s.social} me={me} />
         {song && <div className="pt-2"><SongCredit song={song} gone={sound === 'gone'} /></div>}
         {/* the database without reactions on stories sends no my_reaction */}
@@ -361,7 +361,7 @@ function Seen({ story, viewers, open, onOpen, note }: { story: Story; viewers: V
   const kinds = REACTIONS.filter((r) => viewers?.some((v) => v.reaction === r.kind))
   return (
     <div className="pt-1 text-sm">
-      <button type="button" disabled={!viewers?.length} aria-expanded={open} onClick={() => onOpen(!open)} className="flex min-h-11 w-full items-center gap-1.5 text-left">
+      <button type="button" disabled={!viewers?.length} aria-expanded={open} onClick={() => onOpen(!open)} className="flex min-h-11 w-full items-center gap-2 text-left">
         <Eye size={16} aria-hidden /> <span>{viewers === null ? '…' : t('{length} seen', { length: viewers.length })}{note}</span>
         <span className="ml-1 flex -space-x-1">{kinds.map((r) => <ReactionFace key={r.kind} kind={r.kind} size={20} label={t(r.label)} />)}</span>
         {Boolean(viewers?.length) && <ChevronDown size={18} className={`ml-auto transition-transform ${open ? '' : 'rotate-180'}`} aria-hidden />}
@@ -371,9 +371,9 @@ function Seen({ story, viewers, open, onOpen, note }: { story: Story; viewers: V
           {viewers?.map((v) => {
             const r = REACTIONS.find((x) => x.kind === v.reaction)
             return (
-              <li key={v.user_id} className="flex min-h-11 items-center gap-2.5">
+              <li key={v.user_id} className="flex min-h-11 items-center gap-2">
                 <Avatar name={v.full_name} photo={v.avatar} size={32} />
-                <span className="min-w-0 flex-1 text-[15px]"><span className="block truncate">{v.full_name}</span>{said(v.user_id).map((x) => <span key={x} className="block text-sm leading-5 break-words text-white/85">{x}</span>)}</span>
+                <span className="min-w-0 flex-1 text-sm"><span className="block truncate">{v.full_name}</span>{said(v.user_id).map((x) => <span key={x} className="block text-sm leading-5 break-words text-white/85">{x}</span>)}</span>
                 {r && <ReactionFace kind={r.kind} size={26} label={t(r.label)} />}
               </li>
             )

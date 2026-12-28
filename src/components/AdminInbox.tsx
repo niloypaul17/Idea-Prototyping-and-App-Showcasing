@@ -75,7 +75,7 @@ export function AdminInbox() {
                   <span className="text-xs text-ink-700">{timeAgo(j.dead_at)}</span>
                 </div>
                 <p className="mt-1 break-words text-sm text-ink-700">{j.last_error}</p>
-                <div className="mt-3 grid grid-cols-2 gap-2">
+                <div className="mt-4 grid grid-cols-2 gap-2">
                   <Button kind="secondary" busy={busy === j.id} onClick={() => act(j.id, () => Promise.resolve(supabase.rpc('admin_dead_job', { p_id: j.id, p_action: 'delete' })))}>{t('Delete')}</Button>
                   <Button busy={busy === j.id} onClick={() => act(j.id, () => Promise.resolve(supabase.rpc('admin_dead_job', { p_id: j.id, p_action: 'retry' })))}>{t('Try again')}</Button>
                 </div>
@@ -100,10 +100,10 @@ export function AdminInbox() {
                   <span className="text-xs text-ink-500">{timeAgo(d.created_at)}</span>
                 </div>
                 <p className="text-xs text-ink-500">{t('Item:')} {d.item_note} {t('· reported by')} {d.reporter_name ?? t('someone')}{d.suspect_name ? t(' · holder: {suspect_name}', { suspect_name: d.suspect_name }) : ''}</p>
-                {d.note && <p className="mt-1.5 whitespace-pre-line text-base leading-6 text-ink-900">{t(d.note)}</p>}
+                {d.note && <p className="mt-2 whitespace-pre-line text-base leading-6 text-ink-900">{t(d.note)}</p>}
                 {d.item_photo && <DisputePhoto path={d.item_photo} />}
                 {d.status === 'open' ? (
-                  <div className="mt-3 grid grid-cols-2 gap-2">
+                  <div className="mt-4 grid grid-cols-2 gap-2">
                     <Button kind="secondary" busy={busy === d.id} onClick={() => act(d.id, () => Promise.resolve(supabase.rpc('admin_resolve_dispute', { p_id: d.id, p_action: 'dismiss' })))}>{t('Dismiss')}</Button>
                     <Button kind="danger" busy={busy === d.id} onClick={() => act(d.id, () => Promise.resolve(supabase.rpc('admin_resolve_dispute', { p_id: d.id, p_action: 'confirm' })))}>{t('Confirm and cancel')}</Button>
                   </div>
@@ -130,8 +130,8 @@ export function AdminInbox() {
                   <Link to={`/admin/user/${a.user_id}`} className="font-medium text-ink-950 hover:underline">{a.full_name}</Link>
                   <span className="text-xs text-ink-500">{timeAgo(a.created_at)}</span>
                 </div>
-                <p className="mt-1.5 whitespace-pre-line text-base leading-6 text-ink-900">{a.message}</p>
-                <div className="mt-3 grid grid-cols-2 gap-2">
+                <p className="mt-2 whitespace-pre-line text-base leading-6 text-ink-900">{a.message}</p>
+                <div className="mt-4 grid grid-cols-2 gap-2">
                   {a.still_deactivated ? (
                     <Button busy={busy === a.id} onClick={() => act(a.id, async () => {
                       await accountAction(a.user_id, 'reactivate')
@@ -169,10 +169,10 @@ export function AdminInbox() {
                   <span className="text-xs text-ink-500">{timeAgo(f.created_at)}</span>
                 </div>
                 <p className="mt-1 text-sm font-medium text-urgent">{FLAG_LABEL[f.kind] ?? f.kind}</p>
-                {f.excerpt && <p className="mt-1 rounded-[10px] bg-ink-100/60 px-3 py-2 font-mono text-sm leading-5 text-ink-900">{f.excerpt}</p>}
+                {f.excerpt && <p className="mt-1 rounded-xl bg-ink-100/60 px-4 py-2 font-mono text-sm leading-5 text-ink-900">{f.excerpt}</p>}
                 <p className="mt-1 text-xs text-ink-500">{f.flags_this_week} {f.flags_this_week === 1 ? t('flag') : t('flags')} {t('in the last 7 days')}</p>
                 {f.status === 'open' && (
-                  <div className="mt-3 grid grid-cols-2 gap-2">
+                  <div className="mt-4 grid grid-cols-2 gap-2">
                     <Button kind="secondary" disabled={busy === f.id} onClick={() => act(f.id, () => Promise.resolve(supabase.rpc('admin_handle_ai_flag', { p_id: f.id, p_status: 'dismissed' })))}>
                       {t('Dismiss')}
                     </Button>
@@ -205,9 +205,9 @@ export function AdminInbox() {
                   <span className="text-xs text-ink-500">{timeAgo(c.created_at)}</span>
                 </div>
                 <p className="text-xs text-ink-500">{c.topic} · {c.email}</p>
-                <p className="mt-1.5 whitespace-pre-line text-base leading-6 text-ink-900">{c.message}</p>
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  <a className="btn-glass h-11 rounded-[12px] text-sm" href={`mailto:${c.email}?subject=${encodeURIComponent('Re: your message to Haatmilao')}`}>{t('Reply by email')}</a>
+                <p className="mt-2 whitespace-pre-line text-base leading-6 text-ink-900">{c.message}</p>
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <a className="btn-glass h-11 rounded-xl text-sm" href={`mailto:${c.email}?subject=${encodeURIComponent('Re: your message to Haatmilao')}`}>{t('Reply by email')}</a>
                   {c.status === 'open' && (
                     <Button kind="secondary" disabled={busy === c.id} onClick={() => act(c.id, () => Promise.resolve(supabase.rpc('admin_contact_done', { p_id: c.id })))}>
                       {t('Done')}
@@ -233,5 +233,5 @@ function DisputePhoto({ path }: { path: string }) {
       live = false
     }
   }, [path])
-  return url ? <img src={url} alt={t('The item')} className="mt-2 h-28 rounded-[10px] object-cover" /> : null
+  return url ? <img src={url} alt={t('The item')} className="mt-2 h-28 rounded-xl object-cover" /> : null
 }

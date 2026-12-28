@@ -892,11 +892,11 @@ export function TourChat({
       >
         <div className="chat-thread-inner">
           <div className="chat-intro">
-            <p className="text-[15px] font-semibold">{direct ? nameOf(people.find((p) => p.id !== me)?.id ?? '') : tour.title}</p>
-            <p className="mt-1 text-[13px] leading-5 opacity-85">
+            <p className="text-sm font-semibold">{direct ? nameOf(people.find((p) => p.id !== me)?.id ?? '') : tour.title}</p>
+            <p className="mt-1 text-xs leading-5 opacity-85">
               {direct ? tr('Only you two can open the messages, photos, files and calls here (end-to-end encryption). Haatmilao can see that you talked, not what you said.') : tr('Messages, photos, voice notes, files and calls here are end-to-end encrypted. Only people here can open them. Messages to @haatmilaoai go to the AI to answer.')}
             </p>
-            <p className="mt-1 text-[13px] leading-5 opacity-85">{tr('Hold a message to react, reply, edit, forward or delete it.')}</p>
+            <p className="mt-1 text-xs leading-5 opacity-85">{tr('Hold a message to react, reply, edit, forward or delete it.')}</p>
           </div>
           {more && <p className="py-2 text-center text-xs opacity-85">{tr('Scroll up for older messages')}</p>}
           {shown.length === 0 && (
@@ -1028,7 +1028,7 @@ export function TourChat({
                       ) : o?.game && m.author_id ? (
                         <GameCard id={m.id} kind={o.game} starter={m.author_id} moves={extra.moves[m.id] ?? []} me={me} nameOf={(id) => nameOf(id).split(' ')[0]} canPlay={canSend} onMove={(g, c) => void control({ mv: { m: g, c } })} onAgain={(k) => void startGame(k)} />
                       ) : words ? (
-                        <p className={`whitespace-pre-line break-words ${isMedia ? 'px-3 pb-2 pt-1.5' : ''}`}>
+                        <p className={`whitespace-pre-line break-words ${isMedia ? 'px-4 pb-2 pt-2' : ''}`}>
                           {splitMentions(words, direct ? new Map() : handles).map((p, j) =>
                             p.mention ? (
                               <span key={j} className="chat-mention">
@@ -1097,7 +1097,7 @@ export function TourChat({
 
         {note && <p className="chat-note" role="status"><Check size={14} aria-hidden /> {note}</p>}
         {cancelled || !canWrite ? (
-          <p className="py-3 text-center text-sm text-ink-700">{cancelled ? tr('This event was cancelled. The chat is read-only.') : tr('You can read this chat, but not write in it: you are no longer connected. Shake hands again to write.')}</p>
+          <p className="py-4 text-center text-sm text-ink-700">{cancelled ? tr('This event was cancelled. The chat is read-only.') : tr('You can read this chat, but not write in it: you are no longer connected. Shake hands again to write.')}</p>
         ) : (
           <>
             {options.length > 0 && (
@@ -1147,8 +1147,8 @@ export function TourChat({
               <div className="chat-replying">
                 <Pencil size={16} className="shrink-0 text-accent-strong" aria-hidden />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-medium text-ink-950">{tr('Editing your message')}</span>
-                  <span className="block truncate text-[13px] text-ink-700">{preview(editing)}</span>
+                  <span className="block text-xs font-medium text-ink-950">{tr('Editing your message')}</span>
+                  <span className="block truncate text-xs text-ink-700">{preview(editing)}</span>
                 </span>
                 <button type="button" aria-label={tr('Cancel the edit')} onClick={stopEditing}>
                   <X size={16} />

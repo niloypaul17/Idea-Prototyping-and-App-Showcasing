@@ -17,7 +17,7 @@ import { t } from '../lib/i18n'
 import { didSomething } from '../lib/push'
 
 type Kind = (typeof EVENT_TYPES)[number]['id']
-const label = 'mb-1.5 block text-sm font-medium text-ink-700'
+const label = 'mb-2 block text-sm font-medium text-ink-700'
 
 export default function TourNew() {
   const today = dhakaToday()
@@ -91,7 +91,7 @@ export default function TourNew() {
     <div className="page pb-8">
       <PageHeader title={t('New event')} subtitle={kind ? t('Then send the invite link to your friends') : t('What are you planning?')} />
       <div className="space-y-4 px-4 md:px-6">
-        <div role="radiogroup" aria-label={t('What are you planning?')} className={`grid gap-2.5 ${kind ? 'grid-cols-2' : 'sm:grid-cols-2'}`}>
+        <div role="radiogroup" aria-label={t('What are you planning?')} className={`grid gap-2 ${kind ? 'grid-cols-2' : 'sm:grid-cols-2'}`}>
           {EVENT_TYPES.map((x) => (
             <button
               key={x.id}
@@ -99,7 +99,7 @@ export default function TourNew() {
               role="radio"
               aria-checked={kind === x.id}
               onClick={() => (setError(''), setParams({ type: x.id }, { replace: true }))}
-              className={`glass flex items-center rounded-[16px] text-left ${kind ? 'min-h-14 gap-2 p-2' : 'min-h-18 gap-3 p-3'} ${kind === x.id ? 'outline-2 -outline-offset-2 outline-accent-strong' : ''}`}
+              className={`glass flex items-center rounded-2xl text-left ${kind ? 'min-h-14 gap-2 p-2' : 'min-h-18 gap-2 p-4'} ${kind === x.id ? 'outline-2 -outline-offset-2 outline-accent-strong' : ''}`}
             >
               <EventBadge type={x.id} />
               <span className="min-w-0 flex-1">
@@ -125,7 +125,7 @@ export default function TourNew() {
                     <DestinationPicker value={destination} onChange={setDestination} />
                   </div>
                   {/* stacked on phones: two date boxes side by side don't fit at 375 px */}
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <span className={label}>{t('First day')}</span>
                       <DateBoxes label={t('First day')} min={today} value={start} onChange={setStart} />

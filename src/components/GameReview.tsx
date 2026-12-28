@@ -43,12 +43,12 @@ export function GameReview() {
 
   if (!rows) return <Spinner />
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {error && <Notice tone="caution">{error}</Notice>}
       {rows.length === 0 && <EmptyState title={t('Nothing to review')} />}
       {rows.map((r) => (
         <Card key={r.id} className="space-y-2 p-4">
-          <p className="text-[15px] font-medium text-ink-950">{r.title}{r.is_update && <span className="ml-2 rounded-[6px] bg-accent-tint px-2 py-0.5 text-xs text-accent-strong">{t('Update of a live game')}</span>}</p>
+          <p className="text-sm font-medium text-ink-950">{r.title}{r.is_update && <span className="ml-2 rounded-lg bg-accent-tint px-2 py-1 text-xs text-accent-strong">{t('Update of a live game')}</span>}</p>
           <p className="text-sm text-ink-700">
             {t('by')} {r.owner_name} · {r.platforms.map(platformLabel).join(', ')}
             {r.has_web && t(' · browser')}{r.has_download && t(' · file')}{r.links.length > 0 && t(' · link')}
@@ -61,7 +61,7 @@ export function GameReview() {
           {r.is_update && (
             <dl className="space-y-2 text-sm">
               {(changes[r.id] ?? []).map((c) => (
-                <div key={c.label} className="rounded-[10px] bg-ink-100/60 px-3 py-2">
+                <div key={c.label} className="rounded-xl bg-ink-100/60 px-4 py-2">
                   <dt className="text-xs font-medium text-ink-700">{t(c.label)}</dt>
                   {c.file ? <dd className="text-ink-950">{c.to ? t('New file') : t('Removed')}</dd> : (
                     <dd className="grid gap-x-4 gap-y-1 break-words sm:grid-cols-2">

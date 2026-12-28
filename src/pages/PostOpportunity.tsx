@@ -130,7 +130,7 @@ export default function PostOpportunity() {
               role="radio"
               aria-checked={kind === k.id}
               onClick={() => setKind(k.id)}
-              className={`h-11 rounded-[10px] text-sm font-medium transition-colors ${
+              className={`h-11 rounded-xl text-sm font-medium transition-colors ${
                 kind === k.id ? 'bg-ink-900 text-paper' : 'text-ink-700 hover:bg-ink-100'
               }`}
             >
@@ -143,7 +143,7 @@ export default function PostOpportunity() {
           {teach && (
             <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('Kind of ad')}>
               {(Object.entries(SIDES) as [Side, string][]).map(([k, name]) => (
-                <button key={k} type="button" role="radio" aria-checked={tuition.side === k} onClick={() => setTuition({ ...tuition, side: k })} className={`h-12 rounded-[12px] text-[15px] font-medium ${tuition.side === k ? 'bg-accent-tint text-accent-strong ring-1 ring-accent-strong/50' : 'glass-lite text-ink-900'}`}>{t(name)}</button>
+                <button key={k} type="button" role="radio" aria-checked={tuition.side === k} onClick={() => setTuition({ ...tuition, side: k })} className={`h-12 rounded-xl text-sm font-medium ${tuition.side === k ? 'bg-accent-tint text-accent-strong ring-1 ring-accent-strong/50' : 'glass-lite text-ink-900'}`}>{t(name)}</button>
               ))}
             </div>
           )}
@@ -261,12 +261,12 @@ export default function PostOpportunity() {
 
           {room && (
             <div>
-              <p className="mb-1.5 text-sm font-medium text-ink-900">
+              <p className="mb-2 text-sm font-medium text-ink-900">
                 {t('Photos')} <span className="font-normal text-ink-500">{t('· at least 1 (3 is better), up to')} {MAX_PHOTOS}</span>
               </p>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                 {previews.map((src, i) => (
-                  <div key={src} className="relative aspect-square overflow-hidden rounded-[12px] bg-ink-100">
+                  <div key={src} className="relative aspect-square overflow-hidden rounded-xl bg-ink-100">
                     <img src={src} alt={t('Room photo {v1}', { v1: i + 1 })} className="size-full object-cover" />
                     <button
                       type="button"
@@ -279,7 +279,7 @@ export default function PostOpportunity() {
                   </div>
                 ))}
                 {photos.length < MAX_PHOTOS && (
-                  <label className="hairline grid aspect-square cursor-pointer place-items-center rounded-[12px] border-dashed bg-surface/60 text-ink-500 hover:bg-surface">
+                  <label className="hairline grid aspect-square cursor-pointer place-items-center rounded-xl border-dashed bg-surface/60 text-ink-500 hover:bg-surface">
                     <span className="grid justify-items-center gap-1 text-xs">
                       <ImagePlus size={20} strokeWidth={1.6} /> {t('Add')}
                     </span>
@@ -297,10 +297,10 @@ export default function PostOpportunity() {
                   </label>
                 )}
               </div>
-              <p className="mt-1.5 text-xs text-ink-500">
+              <p className="mt-2 text-xs text-ink-500">
                 {t('Show the room, the bathroom and the building. Photos are made smaller before upload and are deleted when the ad is closed or deleted.')}
               </p>
-              <label className={`mt-4 flex items-start gap-3 ${hasPhone ? '' : 'opacity-70'}`}>
+              <label className={`mt-4 flex items-start gap-2 ${hasPhone ? '' : 'opacity-70'}`}>
                 <input type="checkbox" className="mt-1 size-5 shrink-0" checked={showPhone && hasPhone} disabled={!hasPhone} onChange={(e) => setShowPhone(e.target.checked)} />
                 <span className="text-sm text-ink-900">
                   {t('Let people call me on my profile number')}
@@ -320,7 +320,7 @@ export default function PostOpportunity() {
               onChange={(e) => setDetails(e.target.value)}
               maxLength={1200}
               rows={4}
-              className={`${inputClass} h-auto! py-2.5`}
+              className={`${inputClass} h-auto! py-2`}
             />
           </Field>
           {teach && <TuitionSafety />}

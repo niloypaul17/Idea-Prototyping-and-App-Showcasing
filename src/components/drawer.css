@@ -20,7 +20,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: 24px;
-  padding: 16px 14px;
+  padding: 16px 16px;
   transform-origin: left center;
   animation: drawer-in 0.24s cubic-bezier(0.2, 0.85, 0.3, 1) backwards;
 }

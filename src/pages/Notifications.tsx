@@ -37,7 +37,7 @@ function tabOf(n: Note): Tab {
   return 'News'
 }
 
-const row = 'glass flex gap-3 rounded-[16px] p-3.5 transition-transform active:scale-[0.99]'
+const row = 'glass flex gap-2 rounded-2xl p-4 transition-transform active:scale-[0.99]'
 
 export default function Notifications() {
   const [notes, setNotes] = useState<Note[] | null>(null)
@@ -74,7 +74,7 @@ export default function Notifications() {
       <div className="space-y-4 px-4 md:px-6">
       <div role="tablist" aria-label={tr('Kind of notification')} className="flex gap-1 overflow-x-auto">
         {TABS.map((t) => (
-          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-11 shrink-0 rounded-[10px] px-3 text-sm ${tab === t ? 'bg-accent-tint font-semibold text-accent-strong' : 'glass-lite text-ink-700'}`}>
+          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-11 shrink-0 rounded-xl px-4 text-sm ${tab === t ? 'bg-accent-tint font-semibold text-accent-strong' : 'glass-lite text-ink-700'}`}>
             {tr(t)}
           </button>
         ))}
@@ -86,8 +86,8 @@ export default function Notifications() {
           <ul className="space-y-2">
             {active.map((a) => (
               <li key={a.id}>
-                <Link to={a.to} className={`${row} flex-col gap-0.5`}>
-                  <span className="block truncate text-[15px] font-medium text-ink-950">{a.title}</span>
+                <Link to={a.to} className={`${row} flex-col gap-1`}>
+                  <span className="block truncate text-sm font-medium text-ink-950">{a.title}</span>
                   <span className="block text-sm text-ink-700">{tr(a.label)}</span>
                 </Link>
               </li>
@@ -107,14 +107,14 @@ export default function Notifications() {
             return (
               <li key={n.id}>
                 <SwipeRow label={noteText(n.title)} actions={[{ label: tr('Delete'), icon: Trash2, danger: true, run: (r) => void foldAway(r).then(() => remove(n.id)) }]}>
-                <Link to={n.link} state={n.title === 'Your game is live' ? { share: 'new' } : undefined} className={`flex gap-3 p-3.5 pr-1 ${n.read_at ? '' : 'border-l-4 border-accent-strong'}`}>
+                <Link to={n.link} state={n.title === 'Your game is live' ? { share: 'new' } : undefined} className={`flex gap-2 p-4 pr-1 ${n.read_at ? '' : 'border-l-4 border-accent-strong'}`}>
                   <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-tint text-accent-strong">
                     <Icon size={17} strokeWidth={1.8} aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-medium leading-5 text-ink-950">{noteText(n.title)}</span>
-                    {n.body && <span className="mt-0.5 line-clamp-2 block text-sm leading-5 text-ink-700">{(n.kind === 'feed_comment' && n.title !== 'New reply') || n.kind === 'enquiry' ? n.body : noteText(n.body)}</span>}
-                    <span className="mt-1 block text-[13px] text-ink-700">{timeAgo(n.created_at)}</span>
+                    <span className="block text-sm font-medium leading-5 text-ink-950">{noteText(n.title)}</span>
+                    {n.body && <span className="mt-1 line-clamp-2 block text-sm leading-5 text-ink-700">{(n.kind === 'feed_comment' && n.title !== 'New reply') || n.kind === 'enquiry' ? n.body : noteText(n.body)}</span>}
+                    <span className="mt-1 block text-xs text-ink-700">{timeAgo(n.created_at)}</span>
                   </span>
                 </Link>
                 {n.title === 'Join request' && n.actor_id && <AnswerJoin tour={n.link.split('/')[2]} user={n.actor_id} />}

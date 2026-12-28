@@ -45,19 +45,19 @@ export function useTrust() {
 export function TrustCard({ progress }: { progress: TrustProgress | null }) {
   if (!progress) return null
   return (
-    <Card className="p-5">
+    <Card className="p-4">
       <p className="flex items-center gap-2 text-sm text-ink-500">
         <ShieldCheck size={16} strokeWidth={1.75} aria-hidden /> {tr('Trust level')}
       </p>
-      <p className="mt-1 text-[28px] font-medium leading-none text-ink-950">{tr(TRUST_NAMES[progress.level])}</p>
-      <ul className="mt-3 space-y-1 text-sm leading-5 text-ink-700">
+      <p className="mt-1 text-2xl font-medium leading-none text-ink-950">{tr(TRUST_NAMES[progress.level])}</p>
+      <ul className="mt-4 space-y-1 text-sm leading-5 text-ink-700">
         {TRUST_UNLOCKS.slice(0, progress.level + 1).map((t) => (
           <li key={t} className="flex gap-2">
-            <Check size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-accent-strong" aria-hidden /> {tr(t)}
+            <Check size={16} strokeWidth={1.75} className="mt-1 shrink-0 text-accent-strong" aria-hidden /> {tr(t)}
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-sm leading-5 text-ink-500">{nextStep(progress)}</p>
+      <p className="mt-4 text-sm leading-5 text-ink-500">{nextStep(progress)}</p>
     </Card>
   )
 }
@@ -68,7 +68,7 @@ export function BadgeRow({ helps, kudos, level, bestStreak }: { helps: number; k
       {badgesFor({ helps, kudos, level, bestStreak }).map((b) => (
         <span
           key={b.key}
-          className={`rounded-[10px] px-3 py-1.5 text-xs font-medium ${b.got ? 'bg-accent-tint text-accent-strong' : 'bg-ink-100/60 text-ink-500'}`}
+          className={`rounded-xl px-4 py-2 text-xs font-medium ${b.got ? 'bg-accent-tint text-accent-strong' : 'bg-ink-100/60 text-ink-500'}`}
         >
           {tr(b.label)}
         </span>
@@ -90,7 +90,7 @@ export function KudosCards({ data }: { data: KudosData | null }) {
           if (!s) return null
           const Icon = s.icon
           return (
-            <span key={k} className="flex items-center gap-1.5 rounded-[10px] bg-ink-100/60 px-3 py-1.5 text-xs text-ink-700">
+            <span key={k} className="flex items-center gap-2 rounded-xl bg-ink-100/60 px-4 py-2 text-xs text-ink-700">
               <Icon size={14} strokeWidth={1.75} aria-hidden /> {tr(s.label)} × {n}
             </span>
           )
@@ -100,8 +100,8 @@ export function KudosCards({ data }: { data: KudosData | null }) {
         const s = STICKERS[c.sticker]
         const Icon = s?.icon
         return (
-          <div key={i} className="flex items-start gap-3 rounded-[12px] bg-ink-100/60 p-3">
-            {Icon && <Icon size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-accent-strong" aria-hidden />}
+          <div key={i} className="flex items-start gap-2 rounded-xl bg-ink-100/60 p-4">
+            {Icon && <Icon size={18} strokeWidth={1.75} className="mt-1 shrink-0 text-accent-strong" aria-hidden />}
             <p className="min-w-0 text-sm leading-5 text-ink-700">
               <span className="font-medium text-ink-950">{s?.label}</span> {tr('from')} {c.from_name || tr('a neighbour')}
               {c.note && <> · {tr(c.note)}</>}
@@ -124,7 +124,7 @@ export function KudosBoard({ circleId }: { circleId: string | undefined }) {
   return (
     <ol className="space-y-1">
       {rows.map((r, i) => (
-        <li key={r.user_id} className="flex items-center gap-3 text-sm">
+        <li key={r.user_id} className="flex items-center gap-2 text-sm">
           <span className="w-5 tabular-nums text-ink-500">{i + 1}</span>
           <span className="min-w-0 flex-1 truncate text-ink-950">{r.full_name}</span>
           <span className="tabular-nums text-ink-700">{r.cards}</span>
@@ -176,8 +176,8 @@ export function GiveKudos({ postId, to, helperName, onDone }: { postId: string; 
   if (sent) return <Notice tone="info">{tr('Thank-you sent to')} {helperName}.</Notice>
   if (!can) return null
   return (
-    <Card className="space-y-3 p-4">
-      <p className="text-[15px] font-medium text-ink-950">{tr('Say thanks to')} {helperName}</p>
+    <Card className="space-y-4 p-4">
+      <p className="text-sm font-medium text-ink-950">{tr('Say thanks to')} {helperName}</p>
       <div className="grid grid-cols-3 gap-2">
         {STICKER_KEYS.map((k) => {
           const Icon = STICKERS[k].icon
@@ -188,7 +188,7 @@ export function GiveKudos({ postId, to, helperName, onDone }: { postId: string; 
               type="button"
               aria-pressed={on}
               onClick={() => setSticker(k)}
-              className={`flex flex-col items-center gap-1 rounded-[12px] px-2 py-3 text-xs ${on ? 'bg-accent-tint text-accent-strong ring-1 ring-accent-strong/50' : 'bg-ink-100/60 text-ink-700'}`}
+              className={`flex flex-col items-center gap-1 rounded-xl px-2 py-4 text-xs ${on ? 'bg-accent-tint text-accent-strong ring-1 ring-accent-strong/50' : 'bg-ink-100/60 text-ink-700'}`}
             >
               <Icon size={20} strokeWidth={1.75} aria-hidden /> {tr(STICKERS[k].label)}
             </button>

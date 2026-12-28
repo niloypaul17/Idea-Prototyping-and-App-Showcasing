@@ -69,7 +69,7 @@ export default function TourJoin() {
   return (
     <div className="page pb-8">
       <PageHeader title={t('You’re invited')} />
-      <div className="pc-cols space-y-3 px-4 md:px-6">
+      <div className="pc-cols space-y-4 px-4 md:px-6">
         {tour === undefined ? (
           <div className="h-24" />
         ) : tour === null ? (
@@ -77,15 +77,15 @@ export default function TourJoin() {
             {t('Check the code with whoever sent it.')} <Link to="/events">{t('Back to Events')}</Link>
           </EmptyState>
         ) : (
-          <Card className="p-5">
+          <Card className="p-4">
             <p className="text-xs text-ink-500">
               {tour.owner_first_name ? t('{owner_first_name} invited you', { owner_first_name: tour.owner_first_name }) : t('You are invited')}
             </p>
-            <div className="mt-3"><EventBadge type={tour.event_type} /></div>
-            <h2 className="mt-3 text-[22px] font-semibold leading-7 tracking-tight text-ink-950">
+            <div className="mt-4"><EventBadge type={tour.event_type} /></div>
+            <h2 className="mt-4 text-xl font-semibold leading-7 tracking-tight text-ink-950">
               {tour.title}
             </h2>
-            <div className="mt-3 space-y-1.5 text-sm text-ink-700">
+            <div className="mt-4 space-y-2 text-sm text-ink-700">
               {tour.destination && (
                 <p className="flex items-center gap-2">
                   <MapPin size={16} strokeWidth={1.7} className="text-accent-strong" />
@@ -109,7 +109,7 @@ export default function TourJoin() {
                 </p>
               )}
             </div>
-            <div className="mt-5">
+            <div className="mt-6">
               {tour.joined ? (
                 <Link to={`/events/${tour.id}`} className="btn-primary h-12 w-full">
                   {t('Open it')}
@@ -118,7 +118,7 @@ export default function TourJoin() {
                 <div role="status">
                   <p className="text-base font-medium text-ink-950">{t('Waiting for approval')}</p>
                   <p className="mt-1 text-sm leading-5 text-ink-700">{t('You get a notification with the answer. You can close this page.')}</p>
-                  <Button kind="secondary" onClick={takeBack} busy={busy} className="mt-3 w-full">{t('Take my request back')}</Button>
+                  <Button kind="secondary" onClick={takeBack} busy={busy} className="mt-4 w-full">{t('Take my request back')}</Button>
                 </div>
               ) : (
                 <Button onClick={join} busy={busy} className="w-full">

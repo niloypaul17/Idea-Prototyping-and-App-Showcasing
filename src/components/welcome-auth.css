@@ -104,7 +104,7 @@ html[data-theme='dark'] .pw-signup {
 /* ---------- The form: lines instead of boxes ---------- */
 .pw-form .form-field > label {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 18px;
 }
 .pw-form .form-field :is(input, select, .phone-wrap) {
@@ -120,10 +120,10 @@ html[data-theme='dark'] .pw-signup {
 }
 .pw-form .form-field .phone-wrap input {
   border: 0;
-  padding-left: 10px;
+  padding-left: 8px;
 }
 .pw-form .form-field .phone-prefix {
-  padding: 0 10px 0 0;
+  padding: 0 8px 0 0;
   background: none;
 }
 .pw-form .form-field :is(input:focus, .phone-wrap:focus-within) {
@@ -145,8 +145,8 @@ html[data-theme='dark'] .pw-signup {
 .pw-or {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 16px 0 12px;
+  gap: 8px;
+  margin: 16px 0 16px;
   font-size: 13px;
   line-height: 18px;
   color: var(--color-ink-700);
@@ -236,7 +236,7 @@ body:has(.pw-opening) {
 }
 .pw-bangla {
   top: calc(44% + 114px);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 26px;
   color: #d5f3ec;
   animation: pw-rise 300ms ease 1070ms both;
@@ -276,7 +276,7 @@ body:has(.pw-opening) {
     z-index: 1; /* the switches in it stand over the form's column, which would take their clicks */
     top: 0;
     height: 100svh;
-    padding: 28px 40px 56px;
+    padding: 24px 48px 48px;
   }
   .pw-title {
     max-width: 460px;
@@ -291,7 +291,7 @@ body:has(.pw-opening) {
     display: grid;
     align-content: center;
     min-height: 100svh;
-    padding: 88px 40px 32px;
+    padding: 88px 48px 32px;
   }
   .pw-form {
     width: 100%;
@@ -303,14 +303,14 @@ body:has(.pw-opening) {
 @media (min-width: 768px) and (max-height: 520px) {
   .pw-head,
   .pw-signup .pw-head {
-    padding-bottom: 20px;
+    padding-bottom: 16px;
   }
   .pw-title h1 {
     font-size: 34px;
   }
   .pw-title p {
     margin-top: 2px;
-    font-size: 16px;
+    font-size: 17px;
   }
 }
 html[data-theme='dark'] .pw-form .form-field :is(input, select, .phone-wrap):not(:focus) {

@@ -11,6 +11,16 @@ When a screen is finished, run `/unslop` on it as a final check.
 - **Moments:** (1) the map, where the helper's route is drawn as a line that passes the request, with an ETA; (2) the QR handshake screen, a large code on a ticket-like card.
 - **Signature:** the **route line**: a dashed accent line with a small end dot and a mono ETA ("8 min · on your way"). It appears wherever a match is explained, and nowhere else.
 
+### One scale (28 Dec 2026, replaces the 4 px grid; `node scripts/design-check.mjs` must say "every size is on the scale")
+
+- **Space:** 8, 16, 24, 32, 48. 4 only inside small parts, 1 and 2 for hairline nudges.
+- **Letters:** 13, 15, 17, 20, 24, 30 (`text-xs` to `text-2xl`). Big figures that are the picture of a screen may be larger; the script lists them.
+- **Corners:** 4, 8, 12 (controls), 16 (cards), 24 (sheets), round. Inner = outer minus the padding.
+- **Layers (z-index):** 1 to 50 inside a page, 890 to 900 the bars, 1000 to 1400 windows and menus, 2000 and up full screens (story, call, skip link).
+- **Sunlight:** main text 7:1, small and quiet text 4.5:1, borders of fields (`--color-line`), icons and focus ring 3:1, both themes (`node scripts/contrast-check.mjs`).
+- **Glass with blur** only on bars, menus and windows; cards keep the look without blur. The soft shapes behind (`Backdrop`) only on Home, the welcome and the public pages.
+- **Keyboard:** `src/lib/keys.ts` does arrows, the focus inside windows and giving it back, for every screen; `node scripts/e2e-keyboard.mjs` tabs through all pages.
+
 ### Tokens
 
 - **Neutrals:** a warm graphite ramp (`--color-ink-*` in `src/index.css`); light background `#f7f6f3`, surfaces white, hairlines ink at 8%.
@@ -42,7 +52,7 @@ The user asked for a premium, Mac-like feel. Design + options on record: `docs/s
   one short entrance per page. Animate only transform/opacity.
   Motion still plays when the device asks for "reduced motion" (this PC has Windows "Animation effects" off, and
   judges' laptops may too); the backdrop drift is halved then. The ring has a pause button and pauses on hover/focus.
-- **Still true:** one accent colour (rickshaw green), no emoji, no hype copy, lucide icons, 4 px grid, readable text
+- **Still true:** one accent colour (rickshaw green), no emoji, no hype copy, lucide icons, the one scale above, readable text
   (≥ 4.5:1 on glass), no sideways scroll.
 
 ## Logo
@@ -60,7 +70,7 @@ Flat, one solid colour, works at 16px and in one colour. No gradient tile, spark
 
 ## Craft rules (from unslop)
 
-- **Spacing:** everything on a 4px grid; equal things get equal sizes; space inside a group is smaller than space between groups.
+- **Spacing:** everything on the scale above; equal things get equal sizes; space inside a group is smaller than space between groups.
 - **Colour:** one neutral ramp for backgrounds, surfaces, borders and text; three text roles (primary, secondary, muted); one accent used rarely; semantic colours only for meaning. No gradient text or neon glows. (Glass sheens, soft backdrop washes and the button's green shadow are allowed: see Liquid glass.)
 - **Icons:** lucide only, one size (18px) and one stroke (1.5), coloured like their text. No emoji in the interface.
 - **Copy:** says what the app does in plain words; no exclamation marks; no "Welcome back! 👋"; short labels; no hype words (supercharge, seamless, unlock, magic, AI-powered everywhere); no invented claims; realistic demo data.

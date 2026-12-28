@@ -125,7 +125,7 @@ export function PermissionsList({
       {shown.map(({ key, icon: Icon, title, why }) => {
         const s = states[key]
         return (
-          <li key={key} className="flex items-center gap-3 rounded-2xl border border-ink-100 p-3">
+          <li key={key} className="flex items-center gap-2 rounded-2xl border border-ink-100 p-4">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-tint text-accent-strong">
               <Icon size={19} strokeWidth={1.8} aria-hidden />
             </span>

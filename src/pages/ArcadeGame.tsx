@@ -46,7 +46,7 @@ export default function ArcadeGame() {
 
   if (saved === undefined)
     return (
-      <div className="mx-auto max-w-4xl px-4 pt-3 lg:max-w-[1200px]">
+      <div className="mx-auto max-w-4xl px-4 pt-4 lg:max-w-[1200px]">
         <BackButton />
         <Spinner shape="profile" rows={1} />
       </div>
@@ -55,7 +55,7 @@ export default function ArcadeGame() {
     return (
       <div className="page p-6 text-center">
         <p className="text-ink-700">{tr('This game isn’t available.')}</p>
-        <Link to="/games" className="mt-3 inline-block underline">{tr('Back to games')}</Link>
+        <Link to="/games" className="mt-4 inline-block underline">{tr('Back to games')}</Link>
       </div>
     )
 
@@ -123,7 +123,7 @@ export default function ArcadeGame() {
         middle={<>
           {g.dl_file && (
             <p className="flex items-start gap-2 text-sm opacity-90">
-              {g.scan_status === 'clean' ? <ShieldCheck size={16} className="mt-0.5 shrink-0" aria-hidden /> : <ShieldAlert size={16} className="mt-0.5 shrink-0" aria-hidden />}
+              {g.scan_status === 'clean' ? <ShieldCheck size={16} className="mt-1 shrink-0" aria-hidden /> : <ShieldAlert size={16} className="mt-1 shrink-0" aria-hidden />}
               {g.scan_status === 'clean' && tr('Scanned: no threats found. Still, only run files from people you trust.')}
               {g.scan_status === 'none' && tr('Not virus-scanned. Only run files from people you trust, and keep your antivirus on.')}
               {g.scan_status === 'error' && tr('The scan could not finish. Only run files from people you trust.')}
@@ -135,7 +135,7 @@ export default function ArcadeGame() {
           {msg && <Notice tone="info">{msg}</Notice>}
         </>}
         aside={
-            <aside className="space-y-3 self-start rounded-[12px] p-3 text-sm" style={{ background: 'rgba(127,127,127,0.12)' }}>
+            <aside className="space-y-4 self-start rounded-xl p-4 text-sm" style={{ background: 'rgba(127,127,127,0.12)' }}>
               <p>{tr('By')} <span className="font-semibold">{owner}</span></p>
               <p>{tr('Version')} {g.version} · {tr(g.genre)}</p>
               <p>{g.plays} {g.plays === 1 ? tr('player') : tr('players')}{r ? tr(' · {r} of 5 ({rating_count})', { r, rating_count: g.rating_count }) : ''}</p>
@@ -145,7 +145,7 @@ export default function ArcadeGame() {
                   <SquarePen size={14} aria-hidden /> {tr('Share it in a post or story')}
                 </ShareAfter>
               )}
-              <div className="flex flex-wrap gap-3 pt-1">
+              <div className="flex flex-wrap gap-2 pt-1">
                 {isOwner && (
                   <>
                     <Link to={`/games/g/${g.id}/edit`} className="flex items-center gap-1 underline"><Pencil size={14} aria-hidden /> {tr('Edit')}</Link>

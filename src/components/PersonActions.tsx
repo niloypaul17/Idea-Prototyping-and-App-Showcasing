@@ -23,7 +23,7 @@ export function PersonActions({ id, relation, sameCommunity, onChange }: { id: s
     setBusy(false)
   }
   if (relation === 'self') return null
-  const btn = 'inline-flex h-10 items-center gap-1.5 rounded-[10px] px-3 text-[14px] font-medium disabled:opacity-50'
+  const btn = 'inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-medium disabled:opacity-50'
   const following = relation === 'following' || relation === 'handshake'
   return (
     <div className="flex flex-wrap items-center gap-2">

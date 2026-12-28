@@ -66,7 +66,7 @@ export default function Settings() {
     return open ? (
       <div className="page-wide">
         <PageHeader title={t(open.label)} icon={open.icon} back />
-        <div key={open.id} className="rise-in space-y-3 px-4 pb-8 md:px-6">{open.show()}</div>
+        <div key={open.id} className="rise-in space-y-4 px-4 pb-8 md:px-6">{open.show()}</div>
       </div>
     ) : (
       <div className="page-wide">
@@ -81,10 +81,10 @@ export default function Settings() {
       <PageHeader title={t('Settings')} />
       <div className="grid grid-cols-[minmax(300px,2fr)_minmax(0,3fr)] items-start gap-6 px-6 pb-8">
         <List current={shown.id} />
-        <section key={shown.id} aria-labelledby="topic" className="rise-in sticky top-20 space-y-3">
+        <section key={shown.id} aria-labelledby="topic" className="rise-in sticky top-20 space-y-4">
           <div className="px-1">
-            <h2 id="topic" className="text-[22px] font-semibold leading-7 text-ink-950">{t(shown.label)}</h2>
-            <p className="text-[15px] leading-5 text-ink-700">{t(shown.note)}</p>
+            <h2 id="topic" className="text-xl font-semibold leading-7 text-ink-950">{t(shown.label)}</h2>
+            <p className="text-sm leading-5 text-ink-700">{t(shown.note)}</p>
           </div>
           {shown.show()}
         </section>
@@ -97,7 +97,7 @@ export default function Settings() {
 function List({ current }: { current?: string }) {
   const { circles, circle, adminCircleIds, isAppAdmin } = useSession()
   return (
-    <nav aria-label={t('Settings')} className="space-y-5">
+    <nav aria-label={t('Settings')} className="space-y-6">
       {GROUPS.map((g) => (
         <Group key={g.title} title={t(g.title)}>
           {g.topics.map((x) => <Row key={x.id} to={`/settings/${x.id}`} icon={x.icon} label={t(x.label)} note={t(x.note)} on={x.id === current} />)}
@@ -120,7 +120,7 @@ function List({ current }: { current?: string }) {
       <button
         type="button"
         onClick={() => void leaveApp('logout', signOutHere)}
-        className="btn-glass h-12 w-full gap-2 text-[15px]"
+        className="btn-glass h-12 w-full gap-2 text-sm"
       >
         <LogOut size={18} strokeWidth={1.6} aria-hidden /> {t('Sign out')}
       </button>
@@ -131,7 +131,7 @@ function List({ current }: { current?: string }) {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-1.5 px-1 text-[15px] font-semibold text-ink-950">{title}</h2>
+      <h2 className="mb-2 px-1 text-sm font-semibold text-ink-950">{title}</h2>
       <Card className="divide-y divide-ink-900/8 overflow-hidden">{children}</Card>
     </section>
   )
@@ -141,11 +141,11 @@ function Row({ to, icon: Icon, label, note, on = false }: { to: string; icon: Lu
   // from topic to topic the new one takes the place of the open one
   const inside = Boolean(useParams().topic) && to.startsWith('/settings/')
   return (
-    <NavLink to={to} replace={inside} aria-current={on ? 'page' : undefined} className={`flex min-h-13 items-center gap-3 px-3.5 py-2 ${on ? 'bg-accent-tint' : 'hover:bg-ink-100/40'}`}>
+    <NavLink to={to} replace={inside} aria-current={on ? 'page' : undefined} className={`flex min-h-13 items-center gap-2 px-4 py-2 ${on ? 'bg-accent-tint' : 'hover:bg-ink-100/40'}`}>
       <Icon size={20} strokeWidth={1.6} className={`shrink-0 ${on ? 'text-accent-strong' : 'text-ink-700'}`} aria-hidden />
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-medium leading-5 text-ink-950">{label}</span>
-        {note && <span className="block text-[13px] leading-[18px] text-ink-700">{note}</span>}
+        <span className="block text-sm font-medium leading-5 text-ink-950">{label}</span>
+        {note && <span className="block text-xs leading-[18px] text-ink-700">{note}</span>}
       </span>
       <ChevronRight size={18} strokeWidth={1.6} className="shrink-0 text-ink-500" aria-hidden />
     </NavLink>
@@ -156,9 +156,9 @@ function SignIn() {
   const email = useSession().session?.user.email
   return (
     <>
-      <Card className="px-4 py-3.5">
+      <Card className="px-4 py-4">
         <p className="text-sm text-ink-700">{t('Email')}</p>
-        <p className="truncate text-[15px] font-medium text-ink-950">{email}</p>
+        <p className="truncate text-sm font-medium text-ink-950">{email}</p>
       </Card>
       <ChangeEmail />
       <ChangePassword />
@@ -170,7 +170,7 @@ function Look() {
   return (
     <>
       <AppearancePicker />
-      <Card className="flex items-center justify-between gap-3 px-4 py-3 text-[15px] font-medium text-ink-950">{t('Language')} <LangSwitch /></Card>
+      <Card className="flex items-center justify-between gap-2 px-4 py-4 text-sm font-medium text-ink-950">{t('Language')} <LangSwitch /></Card>
     </>
   )
 }
@@ -179,12 +179,12 @@ function YourData() {
   return (
     <>
       <Card className="space-y-2 p-4">
-        <h2 className="text-[15px] font-semibold text-ink-950">{t('A copy of your data')}</h2>
+        <h2 className="text-sm font-semibold text-ink-950">{t('A copy of your data')}</h2>
         <DownloadMyData />
       </Card>
       {/* behind its own confirm step, so nobody deletes by mistake */}
-      <section className="space-y-2 rounded-[18px] border border-urgent/25 p-4">
-        <h2 className="flex items-center gap-2 text-[15px] font-semibold text-urgent"><TriangleAlert size={16} strokeWidth={2} aria-hidden /> {t('Danger zone')}</h2>
+      <section className="space-y-2 rounded-2xl border border-urgent/25 p-4">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-urgent"><TriangleAlert size={16} strokeWidth={2} aria-hidden /> {t('Danger zone')}</h2>
         <p className="text-sm leading-5 text-ink-700">{t('Deleting your account removes everything and can\'t be undone. You can download a copy of your data first.')}</p>
         <DeleteAccount />
       </section>

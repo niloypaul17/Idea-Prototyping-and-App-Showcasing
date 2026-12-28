@@ -37,7 +37,7 @@
   place-items: center;
   background: rgb(0 0 0 / 0.5);
   color: #fff;
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 600;
 }
 .look-play {
@@ -64,7 +64,7 @@
   border-radius: 8px;
   background: rgb(0 0 0 / 0.62);
   color: #fff;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 .look-place > span {
@@ -85,7 +85,7 @@
 .look-mosaic {
   position: relative;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 16px;
 }
 .look-mosaic > div {
   position: relative;
@@ -109,7 +109,7 @@
   position: relative;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--color-surface);
 }
 .look-sheet > .look-tile {
@@ -137,19 +137,19 @@
 }
 .look-swipe {
   gap: 8px;
-  border-radius: 14px;
+  border-radius: 16px;
 }
 .look-swipe > .look-tile {
   width: min(88%, var(--tall) * var(--r));
   aspect-ratio: var(--r);
   flex-shrink: 0;
-  border-radius: 14px;
+  border-radius: 16px;
   scroll-snap-align: start;
 }
 .look-film,
 .look-film-one {
   --holes: repeating-linear-gradient(90deg, transparent 0 8px, #efe7d6 8px 18px, transparent 18px 26px);
-  border-radius: 10px;
+  border-radius: 12px;
   background:
     var(--holes) 0 6px / 26px 8px repeat-x,
     var(--holes) 0 calc(100% - 6px) / 26px 8px repeat-x,
@@ -157,8 +157,8 @@
   background-attachment: local, local, scroll;
 }
 .look-film {
-  gap: 6px;
-  padding: 20px 6px;
+  gap: 8px;
+  padding: 16px 8px;
 }
 .look-film > .look-tile {
   height: clamp(200px, 62cqw, 300px);
@@ -178,7 +178,7 @@
 .look-pile {
   position: relative;
   aspect-ratio: 1;
-  margin: 6px 0 10px;
+  margin: 8px 0 8px;
   overflow-x: clip;
 }
 .look-pile > .look-print {
@@ -194,14 +194,14 @@
 }
 .look-tape {
   columns: 2;
-  column-gap: 12px;
-  padding: 14px 10px 4px;
-  border-radius: 14px;
+  column-gap: 8px;
+  padding: 16px 8px 4px;
+  border-radius: 16px;
   background: var(--color-ink-100);
 }
 .look-tape > .look-print {
   position: relative;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   break-inside: avoid;
   rotate: -1.6deg;
 }
@@ -230,7 +230,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 6px 2px 0;
+  padding: 8px 2px 0;
   color: #2b2a26;
   font-size: 13px;
   font-weight: 500;
@@ -291,23 +291,23 @@
   font-weight: 700;
 }
 .look-tape-one {
-  margin-block: 16px 10px;
-  padding: 8px 8px 12px;
+  margin-block: 16px 8px;
+  padding: 8px 8px 16px;
   border-radius: 4px;
   background: #fffdf8;
   box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.45);
   rotate: -1deg;
 }
 :is(.look-tape-one, .look-film-one) > .look-whole {
-  border-radius: 3px;
+  border-radius: 4px;
 }
 .look-film-one {
-  padding: 20px 6px;
+  padding: 16px 8px;
 }
 /* a paper ticket like the ones of the stories: a stub under a torn line */
 .look-ticket-one {
   --notch: 9px;
-  padding: 8px 8px 12px;
+  padding: 8px 8px 16px;
   border-radius: 16px;
   background: #fffdf8;
   mask:
@@ -321,7 +321,7 @@
   border-top: 2px dashed #d9c9a4;
 }
 .look-ticket-one > .look-whole {
-  margin-bottom: 42px;
+  margin-bottom: 48px;
 }
 .look-ticket-one > figcaption {
   position: absolute;
@@ -431,7 +431,7 @@
   width: max(var(--window), 24px);
   height: 64px;
   border: 2px solid var(--color-accent-strong);
-  border-radius: 10px;
+  border-radius: 12px;
   background: color-mix(in srgb, var(--color-accent-strong) 14%, transparent);
 }
 .song-part > input::-moz-range-thumb {
@@ -439,6 +439,6 @@
   width: max(var(--window), 24px);
   height: 64px;
   border: 2px solid var(--color-accent-strong);
-  border-radius: 10px;
+  border-radius: 12px;
   background: color-mix(in srgb, var(--color-accent-strong) 14%, transparent);
 }

@@ -49,7 +49,7 @@ const KIND_ICON = { job: BriefcaseBusiness, internship: GraduationCap, tuition: 
 const RENTS = [5000, 8000, 10000, 15000, 25000]
 const PAYS = [2000, 4000, 6000, 8000, 10000, 15000]
 const selectClass =
-  'hairline h-11 shrink-0 rounded-[10px] bg-surface/80 px-3 text-sm text-ink-900 focus:border-accent-strong focus:outline-none'
+  'hairline h-11 shrink-0 rounded-xl bg-surface/80 px-4 text-sm text-ink-900 focus:border-accent-strong focus:outline-none'
 
 // fixedKind="to_let" = the To-let page: only rooms, no kind tabs. Without it: jobs, internships and tuition.
 export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }) {
@@ -138,8 +138,8 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
               const Icon = KIND_ICON[k.id]
               return { value: k.id, label: t(k.label), icon: <Icon size={15} strokeWidth={1.75} aria-hidden /> }
             })}
-            className="!grid w-full grid-cols-3 !rounded-[14px] md:max-w-[520px]"
-            highlightClassName="!rounded-[10px] bg-white dark:bg-white/15"
+            className="!grid w-full grid-cols-3 !rounded-2xl md:max-w-[520px]"
+            highlightClassName="!rounded-xl bg-white dark:bg-white/15"
           />
         </div>
       )}
@@ -149,7 +149,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
           <div className="opp-flow px-4 md:px-6">
             {featured.map((l) => (
               <Link key={l.id} to={listingPath(l)} className="opp-feature">
-                <span className="flex items-center gap-1.5 text-xs font-medium text-white/85">
+                <span className="flex items-center gap-2 text-xs font-medium text-white/85">
                   <Pin size={13} strokeWidth={2} aria-hidden /> {t('Featured')}
                   {l.is_demo && <span className="opp-demo-dark">{t('Demo')}</span>}
                 </span>
@@ -159,7 +159,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
                 <span className="mt-1 block truncate text-sm text-white/80">
                   {l.org} · {l.area}
                 </span>
-                <span className="mt-2 inline-block rounded-md bg-white/18 px-2.5 py-1 text-xs font-medium text-white">
+                <span className="mt-2 inline-block rounded-lg bg-white/18 px-2 py-1 text-xs font-medium text-white">
                   {priceLine(l)}
                 </span>
               </Link>
@@ -170,7 +170,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
 
       {/* search and filters */}
       <div className="mt-4 px-4 md:px-6">
-        <label className="hairline flex h-11 items-center gap-2 rounded-[10px] bg-surface/80 px-3.5">
+        <label className="border border-line flex h-11 items-center gap-2 rounded-xl bg-surface/80 px-4">
           <Search size={17} strokeWidth={1.75} className="text-ink-500" aria-hidden />
           <input
             value={query}
@@ -179,7 +179,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
               tuition ? t('Search subject, area or title') : kind === 'to_let' ? t('Search area or title') : t('Search title, organisation or area')
             }
             aria-label={t('Search')}
-            className="min-w-0 flex-1 bg-transparent text-[15px] text-ink-950 placeholder:text-ink-500 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-sm text-ink-950 placeholder:text-ink-500 focus:outline-none"
           />
         </label>
         <div className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
@@ -264,7 +264,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
               <button
                 onClick={() => setPaidOnly(!paidOnly)}
                 aria-pressed={paidOnly}
-                className={`h-11 shrink-0 rounded-[10px] px-3.5 text-sm font-medium transition-colors ${
+                className={`h-11 shrink-0 rounded-xl px-4 text-sm font-medium transition-colors ${
                   paidOnly ? 'bg-accent text-on-accent' : 'hairline bg-surface/80 text-ink-900'
                 }`}
               >
@@ -275,7 +275,7 @@ export default function Opportunities({ fixedKind }: { fixedKind?: ListingKind }
         </div>
       </div>
 
-      <div className="mt-3 grid grid-cols-[minmax(0,1fr)] content-start gap-2.5 px-4 md:px-6 lg:grid-cols-2 2xl:grid-cols-3 [&>:not(a)]:col-span-full">
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] content-start gap-2 px-4 md:px-6 lg:grid-cols-2 2xl:grid-cols-3 [&>:not(a)]:col-span-full">
         {error && <LoadFailed error={error} again={load} />}
         {hasDemo && (
           <p className="text-xs leading-5 text-ink-500">
@@ -302,7 +302,7 @@ function ListingRow({ l }: { l: Listing }) {
   return (
     <Link
       to={listingPath(l)}
-      className="cv glass-lite flex gap-3 rounded-2xl p-4 transition-colors hover:bg-surface"
+      className="cv glass-lite flex gap-2 rounded-2xl p-4 transition-colors hover:bg-surface"
     >
       {l.photos?.length ? (
         // a room with photos shows the first one
@@ -310,10 +310,10 @@ function ListingRow({ l }: { l: Listing }) {
           src={photoUrl(l.photos[0])}
           alt=""
           loading="lazy"
-          className="size-16 shrink-0 rounded-[12px] bg-ink-100 object-cover"
+          className="size-16 shrink-0 rounded-xl bg-ink-100 object-cover"
         />
       ) : (
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-accent-tint text-accent-strong">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-tint text-accent-strong">
           <Icon size={18} strokeWidth={1.5} />
         </span>
       )}
@@ -323,13 +323,13 @@ function ListingRow({ l }: { l: Listing }) {
           {l.is_demo && <span className="opp-demo">{t('Demo')}</span>}
           <CommunityTag id={l.circle_id} />
         </span>
-        <span className="mt-0.5 block text-[15px] leading-5 font-medium text-ink-950">
+        <span className="mt-1 block text-sm leading-5 font-medium text-ink-950">
           {l.title}
         </span>
         <span className="mt-1 line-clamp-2 text-xs leading-5 text-ink-700">
           {[l.area, ...factsOf(l)].filter(Boolean).join(' · ')}
         </span>
-        <span className="mt-1.5 block text-sm font-semibold text-accent-strong">
+        <span className="mt-2 block text-sm font-semibold text-accent-strong">
           {priceLine(l)}
         </span>
       </span>

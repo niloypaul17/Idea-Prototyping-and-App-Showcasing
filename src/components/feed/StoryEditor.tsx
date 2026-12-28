@@ -164,14 +164,14 @@ export function StoryEditor({ files, me, event, onClose }: {
   }
 
   const bar = (id: Tool, label: string, Icon: typeof Type, onClick?: () => void) => (
-    <button type="button" aria-pressed={tool === id} onClick={onClick ?? (() => (setTool(tool === id ? '' : id), setSelected(-1)))} className={`flex min-h-11 min-w-[50px] flex-1 shrink-0 flex-col items-center justify-center gap-0.5 rounded-[10px] text-xs whitespace-nowrap ${tool === id ? 'bg-white/20' : ''}`}>
+    <button type="button" aria-pressed={tool === id} onClick={onClick ?? (() => (setTool(tool === id ? '' : id), setSelected(-1)))} className={`flex min-h-11 min-w-[50px] flex-1 shrink-0 flex-col items-center justify-center gap-1 rounded-xl text-xs whitespace-nowrap ${tool === id ? 'bg-white/20' : ''}`}>
       <Icon size={18} aria-hidden /> {label}
     </button>
   )
-  const small = 'grid size-11 shrink-0 place-items-center rounded-[10px] bg-white/15'
+  const small = 'grid size-11 shrink-0 place-items-center rounded-xl bg-white/15'
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={tr('New story')} className="fixed inset-0 z-[2000] flex flex-col gap-2 bg-black px-3 pt-[calc(8px+env(safe-area-inset-top))] pb-[calc(10px+env(safe-area-inset-bottom))] text-white">
+    <div role="dialog" aria-modal="true" aria-label={tr('New story')} className="fixed inset-0 z-[2000] flex flex-col gap-2 bg-black px-4 pt-[calc(8px+env(safe-area-inset-top))] pb-[calc(10px+env(safe-area-inset-bottom))] text-white">
       <div className="flex items-center justify-between gap-2">
         <button type="button" onClick={onClose} aria-label={tr('Close without sharing')} className={small}><X size={20} aria-hidden /></button>
         <p className="text-sm font-semibold">{tr('New story{v1}', { v1: items.length > 1 ? tr(' ({v1} of {length})', { v1: at + 1, length: items.length }) : '' })}</p>
@@ -192,7 +192,7 @@ export function StoryEditor({ files, me, event, onClose }: {
       {items.length > 1 && (
         <div className="flex gap-2 overflow-x-auto">
           {items.map((i, n) => (
-            <button key={i.url} type="button" aria-label={tr('Story {v1}', { v1: n + 1 })} aria-pressed={n === at} onClick={() => (setAt(n), setSelected(-1))} className={`size-11 shrink-0 overflow-hidden rounded-[8px] border-2 ${n === at ? 'border-white' : 'border-transparent'}`}>
+            <button key={i.url} type="button" aria-label={tr('Story {v1}', { v1: n + 1 })} aria-pressed={n === at} onClick={() => (setAt(n), setSelected(-1))} className={`size-11 shrink-0 overflow-hidden rounded-lg border-2 ${n === at ? 'border-white' : 'border-transparent'}`}>
               {i.file.type.startsWith('video/') ? <video src={i.url} muted className="size-full object-cover" /> : <img src={i.url} alt="" className="size-full object-cover" />}
             </button>
           ))}
@@ -202,14 +202,14 @@ export function StoryEditor({ files, me, event, onClose }: {
       {sel && sel.t !== 'pen' && tool !== 'pen' && (
         <div className="space-y-2">
         {isLive(sel) && <AskFields key={sel.t} o={sel} onChange={(p) => change(selected, p)} />}
-        <div className="flex items-center gap-1.5 overflow-x-auto">
+        <div className="flex items-center gap-2 overflow-x-auto">
           <button type="button" className={small} aria-label={tr('Smaller')} onClick={() => change(selected, { s: sel.s - 0.2 })}><Minus size={18} aria-hidden /></button>
           <button type="button" className={small} aria-label={tr('Bigger')} onClick={() => change(selected, { s: sel.s + 0.2 })}><Plus size={18} aria-hidden /></button>
           <button type="button" className={small} aria-label={tr('Turn left')} onClick={() => change(selected, { r: (sel.r ?? 0) - 15 })}><RotateCcw size={18} aria-hidden /></button>
           <button type="button" className={small} aria-label={tr('Turn right')} onClick={() => change(selected, { r: (sel.r ?? 0) + 15 })}><RotateCw size={18} aria-hidden /></button>
           {sel.t === 'text' && (
             <>
-              <button type="button" className="h-11 min-w-16 shrink-0 rounded-[10px] bg-white/15 px-2 text-sm" aria-label={tr('Way of writing')} onClick={() => change(selected, { f: STYLES[(STYLES.findIndex((f) => f.id === (sel.f ?? 'plain')) + 1) % STYLES.length].id })}>{tr(STYLES.find((f) => f.id === (sel.f ?? 'plain'))!.label)}</button>
+              <button type="button" className="h-11 min-w-16 shrink-0 rounded-xl bg-white/15 px-2 text-sm" aria-label={tr('Way of writing')} onClick={() => change(selected, { f: STYLES[(STYLES.findIndex((f) => f.id === (sel.f ?? 'plain')) + 1) % STYLES.length].id })}>{tr(STYLES.find((f) => f.id === (sel.f ?? 'plain'))!.label)}</button>
               <button type="button" className={small} aria-label={tr('Change colour')} onClick={() => { const c = Object.keys(TEXT_COLOURS); change(selected, { c: c[(c.indexOf(sel.c ?? 'white') + 1) % c.length] }) }}>
                 <span className="size-5 rounded-full border border-white" style={{ background: TEXT_COLOURS[sel.c ?? 'white'] }} />
               </button>
@@ -217,7 +217,7 @@ export function StoryEditor({ files, me, event, onClose }: {
           )}
           <button type="button" className={`${small} ml-auto`} aria-label={tr('Remove')} onClick={() => drop(selected)}><Trash2 size={18} aria-hidden /></button>
         </div>
-        {sel.t === 'text' && <input value={sel.v ?? ''} maxLength={100} autoFocus onChange={(e) => change(selected, { v: e.target.value })} placeholder={tr('Type here')} aria-label={tr('Words')} className="h-11 w-full rounded-[10px] bg-white/15 px-3 text-[16px] text-white placeholder:text-white/60" />}
+        {sel.t === 'text' && <input value={sel.v ?? ''} maxLength={100} autoFocus onChange={(e) => change(selected, { v: e.target.value })} placeholder={tr('Type here')} aria-label={tr('Words')} className="h-11 w-full rounded-xl bg-white/15 px-4 text-base text-white placeholder:text-white/60" />}
         </div>
       )}
       {tool === 'pen' && <PenBar lines={drawn} colour={pen.c} width={pen.w} onColour={(c) => setPen({ ...pen, c })} onWidth={(w) => setPen({ ...pen, w })} onUndo={() => setDrawn(drawn.slice(0, -1))} />}
@@ -227,12 +227,12 @@ export function StoryEditor({ files, me, event, onClose }: {
         <div className="space-y-2">
           <input ref={gallery} type="file" accept="image/heic,image/heif,image/*" multiple hidden onChange={(e) => void addPhotos(e.target.files)} />
           {photos.length < 2 && !cur.sheet ? (
-            <button type="button" onClick={() => gallery.current?.click()} className="flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-white/15 text-sm"><ImagePlus size={18} aria-hidden /> {tr('Add photos to put several on one story')}</button>
+            <button type="button" onClick={() => gallery.current?.click()} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-white/15 text-sm"><ImagePlus size={18} aria-hidden /> {tr('Add photos to put several on one story')}</button>
           ) : (
             <div className="flex gap-2 overflow-x-auto" role="radiogroup" aria-label={tr('Layout')}>
-              <button type="button" role="radio" aria-checked={!cur.sheet} disabled={busy} onClick={() => cur.sheet && takeApart()} className={`flex h-[68px] w-[68px] shrink-0 flex-col items-center justify-center gap-1 rounded-[12px] text-xs ${cur.sheet ? 'bg-white/15' : 'bg-white/30'}`}><Split size={22} aria-hidden /> {tr('Separate')}</button>
+              <button type="button" role="radio" aria-checked={!cur.sheet} disabled={busy} onClick={() => cur.sheet && takeApart()} className={`flex h-[68px] w-[68px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl text-xs ${cur.sheet ? 'bg-white/15' : 'bg-white/30'}`}><Split size={22} aria-hidden /> {tr('Separate')}</button>
               {LAYOUTS.map((l) => (
-                <button key={l.id} type="button" role="radio" aria-checked={cur.sheet?.layout === l.id} disabled={busy} onClick={() => void layOut(l.id)} className={`flex h-[68px] w-[68px] shrink-0 flex-col items-center justify-center gap-1 rounded-[12px] text-xs ${cur.sheet?.layout === l.id ? 'bg-white/30' : 'bg-white/15'}`}>
+                <button key={l.id} type="button" role="radio" aria-checked={cur.sheet?.layout === l.id} disabled={busy} onClick={() => void layOut(l.id)} className={`flex h-[68px] w-[68px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl text-xs ${cur.sheet?.layout === l.id ? 'bg-white/30' : 'bg-white/15'}`}>
                   <LookIcon look={l.id} count={cur.sheet?.cells.length ?? Math.min(MAX_IN_LAYOUT, photos.length)} tall={16 / 9} size={34} /> {tr(l.label)}
                 </button>
               ))}
@@ -260,19 +260,19 @@ export function StoryEditor({ files, me, event, onClose }: {
         <div className="flex flex-wrap gap-2">
           {STICKERS.map((id) => {
             const s = STICKER_ART[id]
-            return <button key={id} type="button" onClick={() => (add({ t: 'sticker', v: id, x: 0.5, y: 0.35, s: 1 }), setTool(''))} className="flex h-11 shrink-0 items-center gap-1.5 rounded-[10px] bg-white/15 px-3 text-sm"><s.icon size={16} aria-hidden /> {tr(s.word)}</button>
+            return <button key={id} type="button" onClick={() => (add({ t: 'sticker', v: id, x: 0.5, y: 0.35, s: 1 }), setTool(''))} className="flex h-11 shrink-0 items-center gap-2 rounded-xl bg-white/15 px-4 text-sm"><s.icon size={16} aria-hidden /> {tr(s.word)}</button>
           })}
         </div>
-        <div className="rounded-[14px] bg-surface p-2 text-ink-900"><EmojiPicker onPick={(e) => (add({ t: 'text', v: e, x: 0.5, y: 0.4, s: 2.4 }), setTool(''))} /></div>
+        <div className="rounded-2xl bg-surface p-2 text-ink-900"><EmojiPicker onPick={(e) => (add({ t: 'text', v: e, x: 0.5, y: 0.4, s: 2.4 }), setTool(''))} /></div>
         </div>
       )}
       {tool === 'filter' && (
         <div className="flex gap-2 overflow-x-auto">
-          {FILTERS.map((f) => <button key={f.id} type="button" aria-pressed={(cur.extras.filter ?? '') === f.id} onClick={() => patch((i) => ({ ...i, extras: { ...i.extras, filter: f.id || undefined } }))} className={`h-11 shrink-0 rounded-[10px] px-3 text-sm ${(cur.extras.filter ?? '') === f.id ? 'bg-white text-black' : 'bg-white/15'}`}>{tr(f.label)}</button>)}
+          {FILTERS.map((f) => <button key={f.id} type="button" aria-pressed={(cur.extras.filter ?? '') === f.id} onClick={() => patch((i) => ({ ...i, extras: { ...i.extras, filter: f.id || undefined } }))} className={`h-11 shrink-0 rounded-xl px-4 text-sm ${(cur.extras.filter ?? '') === f.id ? 'bg-white text-black' : 'bg-white/15'}`}>{tr(f.label)}</button>)}
         </div>
       )}
       {tool === 'more' && (
-        <div className="max-h-[36dvh] overflow-y-auto rounded-[14px] bg-surface p-2 text-ink-900">
+        <div className="max-h-[36dvh] overflow-y-auto rounded-2xl bg-surface p-2 text-ink-900">
           <Attach value={cur} onChange={attach} longest={15} onPlace={(name) => (add({ t: 'location', v: name.slice(0, 80), x: 0.5, y: 0.25 + 0.09 * overlays.filter((o) => o.t === 'location').length, s: 1 }), setTool(''), setNote(tr('Drag the place onto its photo. You can add more places.')))} />
         </div>
       )}
@@ -288,7 +288,7 @@ export function StoryEditor({ files, me, event, onClose }: {
           {bar('more', tr('More'), Plus)}
         </div>
       ) : (
-        <input value={cur.caption} maxLength={200} onChange={(e) => patch((i) => ({ ...i, caption: e.target.value }))} placeholder={tr('Add a few words (optional)')} aria-label={tr('Words on your story')} className="h-11 rounded-[10px] bg-white/15 px-3 text-[16px] text-white placeholder:text-white/60" />
+        <input value={cur.caption} maxLength={200} onChange={(e) => patch((i) => ({ ...i, caption: e.target.value }))} placeholder={tr('Add a few words (optional)')} aria-label={tr('Words on your story')} className="h-11 rounded-xl bg-white/15 px-4 text-base text-white placeholder:text-white/60" />
       )}
 
       <div className="flex gap-2">
@@ -307,7 +307,7 @@ function Streak({ days, today }: { days: number; today: boolean }) {
   const full = days % 7 || 7
   return (
     <p className="flex items-center justify-center gap-2 text-xs text-white/85">
-      <span className="flex gap-1" aria-hidden>{Array.from({ length: 7 }, (_, i) => <span key={i} className={`h-1.5 w-4 rounded-[2px] ${i < full ? 'bg-[#ffc23d]' : 'bg-white/25'}`} />)}</span>
+      <span className="flex gap-1" aria-hidden>{Array.from({ length: 7 }, (_, i) => <span key={i} className={`h-1.5 w-4 rounded-lg ${i < full ? 'bg-[#ffc23d]' : 'bg-white/25'}`} />)}</span>
       {today ? (days === 1 ? tr('Day 1 with a story') : tr('{n} days in a row with a story', { n: days })) : tr('Share today and it is {n} days in a row', { n: days + 1 })}
     </p>
   )

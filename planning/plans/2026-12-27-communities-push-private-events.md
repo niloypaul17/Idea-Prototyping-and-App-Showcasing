@@ -108,11 +108,11 @@ The owner gave 7 main wishes plus a numbered list of 33 (1-34, there is no 5) on
 
 ## Release 8: one look (list 1-4, 6, 13-15)
 
-- [ ] Shared tokens in `src/index.css` for space (8, 16, 24, 32, 48; 4 only inside small parts), type (13, 15, 17, 20, 24, 30), radius, shadow, layers and time. Replace loose sizes page by page. New `scripts/design-check.mjs` lists what is outside; it must reach 0 or a short, explained list. Write the change into `DESIGN_GUIDE.md` (it says 4 px today).
-- [ ] One main thing per screen: title, one main button, the rest quieter. Run `/unslop` on every changed screen.
-- [ ] Glass only on bars, menus and sheets, clear, never misty; soft light behind it only on Home and stories. No glow, no purple.
-- [ ] Sunlight: main text 7:1, small text 4.5:1 at least, icons and borders 3:1, both themes; `contrast-check.mjs` checks these.
-- [ ] Keyboard: everything reachable, visible focus, skip link, arrows in tabs and menus, Escape closes and gives focus back, no traps; a script tabs through all pages.
+- [x] Shared tokens in `src/index.css` for space (8, 16, 24, 32, 48; 4 only inside small parts), type (13, 15, 17, 20, 24, 30), radius, shadow, layers and time. Replace loose sizes page by page. New `scripts/design-check.mjs` lists what is outside; it must reach 0 or a short, explained list. Write the change into `DESIGN_GUIDE.md` (it says 4 px today).
+- [x] One main thing per screen: title, one main button, the rest quieter. Run `/unslop` on every changed screen.
+- [x] Glass only on bars, menus and sheets, clear, never misty; soft light behind it only on Home and stories. No glow, no purple.
+- [x] Sunlight: main text 7:1, small text 4.5:1 at least, icons and borders 3:1, both themes; `contrast-check.mjs` checks these.
+- [x] Keyboard: everything reachable, visible focus, skip link, arrows in tabs and menus, Escape closes and gives focus back, no traps; a script tabs through all pages.
 
 ## Release 9: safety and running it (list 17-20, 22-24, 26, 33, 34)
 

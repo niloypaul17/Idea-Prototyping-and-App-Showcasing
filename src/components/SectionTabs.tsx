@@ -21,7 +21,7 @@ export function SectionTabs() {
   return (
     <nav
       ref={row}
-      aria-label={tr('Section')} className={`${placeOf(path).sec} no-scrollbar relative flex gap-1.5 overflow-x-auto px-4 pt-3 md:px-6`}>
+      aria-label={tr('Section')} className={`${placeOf(path).sec} no-scrollbar relative flex gap-2 overflow-x-auto px-4 pt-4 md:px-6`}>
       {tabs.map(({ to, label, icon: Icon, pc }) => (
         <NavLink
           key={to}
@@ -35,7 +35,7 @@ export function SectionTabs() {
             up()
           }}
           className={({ isActive }) =>
-            `${pc ? 'hidden lg:flex' : 'flex'} h-11 shrink-0 items-center gap-2 rounded-[14px] px-3.5 text-[15px] font-semibold transition-colors ${
+            `${pc ? 'hidden lg:flex' : 'flex'} h-11 shrink-0 items-center gap-2 rounded-2xl px-4 text-sm font-semibold transition-colors ${
               isActive ? 'bg-(--sec) text-(--on-sec)' : 'glass-lite text-ink-900'
             }`
           }

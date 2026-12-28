@@ -5,9 +5,9 @@
   height: 54px;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   border-radius: 12px;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 500;
   transition:
     transform 0.15s var(--ease-out),

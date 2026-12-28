@@ -42,7 +42,7 @@ export function Wordmark({ className = '' }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2 text-ink-950 ${className}`}>
       <LogoMark size={26} className="text-accent-strong" />
-      <span className="text-[19px] font-semibold tracking-tight">Haatmilao</span>
+      <span className="text-lg font-semibold tracking-tight">Haatmilao</span>
     </span>
   )
 }

@@ -36,13 +36,13 @@ export function GuestsTab({ tour, members, me, act }: PanelProps) {
 
   return (
     <div className="space-y-4">
-      <Card className="space-y-3 p-4">
+      <Card className="space-y-4 p-4">
         <p className="text-base font-semibold text-ink-950">{t('Are you coming?')}</p>
         <div role="radiogroup" aria-label={t('Are you coming?')} className="grid grid-cols-3 gap-2">
           {ANSWERS.map((a) => {
             const on = mine?.rsvp === a.id
             return (
-              <button key={a.id} type="button" role="radio" aria-checked={on} onClick={() => say(a.id, guests)} className={`flex min-h-12 items-center justify-center gap-1.5 rounded-[12px] px-2 text-sm font-medium ${on ? 'bg-accent text-on-accent' : 'hairline bg-surface/80 text-ink-900'}`}>
+              <button key={a.id} type="button" role="radio" aria-checked={on} onClick={() => say(a.id, guests)} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-2 text-sm font-medium ${on ? 'bg-accent text-on-accent' : 'hairline bg-surface/80 text-ink-900'}`}>
                 <TickMark on={on} size={on ? 15 : 0} /> {t(a.label)}
               </button>
             )
@@ -74,20 +74,20 @@ export function GuestsTab({ tour, members, me, act }: PanelProps) {
         )}
       </Card>
 
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-2">
         <Card className="p-4">
           <p className="text-sm text-ink-500">{t('Coming, with guests')}</p>
-          <p className="mt-1 text-[32px] font-semibold leading-none text-ink-950">
+          <p className="mt-1 text-2xl font-semibold leading-none text-ink-950">
             <GlassCounter value={n.going} follow locales={locale()} />
           </p>
-          {n.maybe > 0 && <p className="mt-1.5 text-sm text-ink-500">{t('+{n} maybe', { n: n.maybe })}</p>}
+          {n.maybe > 0 && <p className="mt-2 text-sm text-ink-500">{t('+{n} maybe', { n: n.maybe })}</p>}
         </Card>
         <Card className="p-4">
           <p className="text-sm text-ink-500">{t('Budget per person')}</p>
-          <p className="mt-1 text-[32px] font-semibold leading-none text-ink-950">
+          <p className="mt-1 text-2xl font-semibold leading-none text-ink-950">
             {tour.budget ? <>৳<GlassCounter value={each} follow locales={moneyLocale()} /></> : '–'}
           </p>
-          {tour.budget ? <p className="mt-1.5 text-sm text-ink-500">{t('৳{all} in all', { all: tour.budget.toLocaleString(moneyLocale()) })}</p> : null}
+          {tour.budget ? <p className="mt-2 text-sm text-ink-500">{t('৳{all} in all', { all: tour.budget.toLocaleString(moneyLocale()) })}</p> : null}
         </Card>
       </div>
       {tour.created_by === me && tour.status === 'planning' && (
@@ -105,7 +105,7 @@ export function GuestsTab({ tour, members, me, act }: PanelProps) {
 
       <Card className="divide-y divide-ink-100/80 overflow-hidden">
         {members.map((m) => (
-          <div key={m.user_id} className="flex min-h-14 items-center gap-3 px-4 py-2">
+          <div key={m.user_id} className="flex min-h-14 items-center gap-2 px-4 py-2">
             <Avatar name={m.profiles?.full_name ?? ''} photo={m.profiles?.avatar} size={34} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-base text-ink-900">
@@ -147,7 +147,7 @@ export function FoodTab({ tour, items, members, names, act, remove, reorder }: P
         <Card className={listCard}>
           <ReorderList items={list} onOrder={reorder} nameOf={(i) => i.text}>
             {(i) => (
-              <div className="flex min-h-14 items-center gap-3 py-2 pl-4">
+              <div className="flex min-h-14 items-center gap-2 py-2 pl-4">
                 <span className="min-w-0 flex-1">
                   <span className="block text-base text-ink-900">{i.text}</span>
                   {i.assigned_to && <span className="block text-sm text-ink-500">{t('{name} brings it', { name: names[i.assigned_to] ?? t('Someone') })}</span>}
@@ -192,7 +192,7 @@ export function TasksTab({ tour, items, members, names, act, remove, reorder }: 
     setDay('')
   }
   const line = (i: (typeof all)[number]) => (
-    <div className="flex min-h-14 items-center gap-3 py-2 pl-4">
+    <div className="flex min-h-14 items-center gap-2 py-2 pl-4">
       <TickBox on={i.done} label={i.text} onToggle={() => void act(() => supabase.from('tour_items').update({ done: !i.done }).eq('id', i.id))} />
       <span className="min-w-0 flex-1">
         <span className={`block text-base ${i.done ? 'text-ink-500 line-through' : 'text-ink-900'}`}>{i.text}</span>
@@ -221,13 +221,13 @@ export function TasksTab({ tour, items, members, names, act, remove, reorder }: 
       )}
       {done.length > 0 && (
         <Card className={listCard}>
-          <ul>{done.map((i) => <li key={i.id} data-row className="pr-3">{line(i)}</li>)}</ul>
+          <ul>{done.map((i) => <li key={i.id} data-row className="pr-4">{line(i)}</li>)}</ul>
         </Card>
       )}
       <AddForm onSubmit={add} label={t('Add a task')}>
         <input value={text} onChange={(e) => setText(e.target.value)} maxLength={140} placeholder={t('Write the introduction')} aria-label={t('Task')} className={small} />
         <WhoSelect value={who} onChange={setWho} members={members} names={names} label={t('Who does it')} none={t('Nobody chosen yet')} />
-        <label className="flex items-center gap-3 px-1 text-sm whitespace-nowrap text-ink-700">
+        <label className="flex items-center gap-2 px-1 text-sm whitespace-nowrap text-ink-700">
           {t('Due')}
           <input type="date" min={today} value={day} onChange={(e) => setDay(e.target.value)} className={small} />
         </label>

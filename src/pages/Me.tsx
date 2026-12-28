@@ -53,7 +53,7 @@ export default function Me() {
           <Link
             to="/settings"
             aria-label={t('Settings')}
-            className="btn-glass mt-0.5 size-11 rounded-full p-0"
+            className="btn-glass mt-1 size-11 rounded-full p-0"
           >
             <SettingsIcon size={18} strokeWidth={1.6} />
           </Link>
@@ -86,7 +86,7 @@ export default function Me() {
           ) : (
             <>
               {/* the route line: one dot for each help, newest first */}
-              <ol className="ml-2 space-y-3 border-l-2 border-dashed border-accent-strong/60 pl-4">
+              <ol className="ml-2 space-y-4 border-l-2 border-dashed border-accent-strong/60 pl-4">
                 {helps.slice(0, all ? 20 : 3).map((p) => (
                   <li key={p.id} className="relative">
                     <span className="absolute -left-[22px] top-1.5 size-2.5 rounded-full bg-accent-strong" aria-hidden />
@@ -116,7 +116,7 @@ export default function Me() {
               <Link
                 key={to}
                 to={to}
-                className="flex items-center gap-3 px-4 py-3.5 hover:bg-ink-100/40"
+                className="flex items-center gap-2 px-4 py-4 hover:bg-ink-100/40"
               >
                 <Icon size={18} strokeWidth={1.5} className="text-ink-500" />
                 <span className="flex-1 text-sm text-ink-900">{t(label)}</span>

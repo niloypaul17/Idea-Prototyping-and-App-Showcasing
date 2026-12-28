@@ -43,7 +43,7 @@ export function TourStatus({ tour }: { tour: Pick<Tour, 'start_date' | 'end_date
             ? [tr('Ended'), false]
             : [days === 1 ? tr('Tomorrow') : tr('In {n} days', { n: days }), false]
   return (
-    <span className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold ${strong ? 'bg-accent-tint text-accent-strong' : 'bg-ink-100 text-ink-700'}`}>
+    <span className={`shrink-0 rounded-lg px-2 py-1 text-xs font-semibold ${strong ? 'bg-accent-tint text-accent-strong' : 'bg-ink-100 text-ink-700'}`}>
       {text}
     </span>
   )
@@ -120,12 +120,12 @@ export default function Tours() {
         }
       />
 
-      <div className="space-y-5 px-4 md:px-6">
+      <div className="space-y-6 px-4 md:px-6">
         {error && <LoadFailed error={error} again={load} />}
 
         <Card className="p-4 md:flex md:items-center md:justify-between md:gap-6">
           <p className="text-base font-medium text-ink-950">{tr('Have an invite code?')}</p>
-          <form onSubmit={join} className="mt-2.5 flex gap-2 md:mt-0 md:w-96">
+          <form onSubmit={join} className="mt-2 flex gap-2 md:mt-0 md:w-96">
             <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={8} placeholder="K7Q2M9XA" aria-label={tr('Invite code')} className={`${inputClass} h-11! min-w-0 font-mono tracking-[0.2em] uppercase`} />
             <button type="submit" className="btn-glass h-11 shrink-0 px-4 text-sm">
               {tr('Join')}
@@ -144,7 +144,7 @@ export default function Tours() {
             {pinned.length > 0 && (
               <section>
                 <h2 className="mb-2 flex min-h-11 items-center px-1 text-lg font-semibold text-ink-950">{tr('Pinned')}</h2>
-                <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">{pinned.map(card)}</div>
+                <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">{pinned.map(card)}</div>
               </section>
             )}
             {coming.length > 0 && (
@@ -152,12 +152,12 @@ export default function Tours() {
                 <div className="mb-2 flex min-h-11 items-center gap-2 px-1">
                   <h2 className="flex-1 text-lg font-semibold text-ink-950">{tr('Coming up')}</h2>
                   {!byDate && (
-                    <button type="button" className="btn-glass h-11 gap-1.5 px-3 text-sm" onClick={() => void order([...coming].sort((a, b) => (a.start_date ?? '9').localeCompare(b.start_date ?? '9')).map((t) => t.id))}>
+                    <button type="button" className="btn-glass h-11 gap-2 px-4 text-sm" onClick={() => void order([...coming].sort((a, b) => (a.start_date ?? '9').localeCompare(b.start_date ?? '9')).map((t) => t.id))}>
                       <ArrowDownUp size={15} aria-hidden /> {tr('Sort by date')}
                     </button>
                   )}
                 </div>
-                <ReorderList items={coming} onOrder={(ids) => void order(ids)} nameOf={(t) => t.title} className="space-y-2.5">
+                <ReorderList items={coming} onOrder={(ids) => void order(ids)} nameOf={(t) => t.title} className="space-y-2">
                   {card}
                 </ReorderList>
               </section>
@@ -165,7 +165,7 @@ export default function Tours() {
             {past.length > 0 && (
               <section>
                 <h2 className="mb-2 px-1 text-lg font-semibold text-ink-950">{tr('Past')}</h2>
-                <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">{past.map(card)}</div>
+                <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">{past.map(card)}</div>
               </section>
             )}
           </>
@@ -190,7 +190,7 @@ export default function Tours() {
 function EventCard({ t, chat, hold, onMenu }: { t: Row; chat?: ChatRow; hold: ReturnType<ReturnType<typeof useHold>>; onMenu: () => void }) {
   return (
     <div className="event-card glass flex items-center rounded-2xl transition-transform active:scale-[0.99]" {...hold}>
-      <Link to={`/events/${t.id}`} draggable={false} className="flex min-w-0 flex-1 items-center gap-3 p-4 md:pr-1">
+      <Link to={`/events/${t.id}`} draggable={false} className="flex min-w-0 flex-1 items-center gap-2 p-4 md:pr-1">
         <EventBadge type={t.event_type} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
@@ -199,7 +199,7 @@ function EventCard({ t, chat, hold, onMenu }: { t: Row; chat?: ChatRow; hold: Re
             {chat?.pinned_at && <Pin size={15} className="shrink-0 text-ink-500" aria-label={tr('Pinned')} />}
             {chat?.muted && <BellOff size={15} className="shrink-0 text-ink-500" aria-label={tr('Muted')} />}
           </div>
-          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-ink-500">
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-500">
             <span className="flex items-center gap-1">
               <CalendarDays size={14} strokeWidth={1.8} aria-hidden /> {datesLabel(t)}
             </span>
@@ -215,13 +215,13 @@ function EventCard({ t, chat, hold, onMenu }: { t: Row; chat?: ChatRow; hold: Re
           </span>
         </div>
         {Boolean(chat?.unread) && (
-          <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-urgent px-1.5 text-[13px] font-semibold text-white tabular-nums" aria-label={tr('{n} unread', { n: chat!.unread })}>
+          <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-urgent px-2 text-xs font-semibold text-white tabular-nums" aria-label={tr('{n} unread', { n: chat!.unread })}>
             {chat!.unread > 99 ? num('99+') : num(chat!.unread)}
           </span>
         )}
       </Link>
       {/* phones: hold the card; the button is still there for screen readers and keyboards */}
-      <button type="button" onClick={onMenu} aria-label={tr('More for {name}', { name: t.title })} className="size-11 shrink-0 place-items-center rounded-[10px] text-ink-700 hover:bg-ink-100 max-md:sr-only focus-visible:not-sr-only md:mr-2 md:grid">
+      <button type="button" onClick={onMenu} aria-label={tr('More for {name}', { name: t.title })} className="size-11 shrink-0 place-items-center rounded-xl text-ink-700 hover:bg-ink-100 max-md:sr-only focus-visible:not-sr-only md:mr-2 md:grid">
         <MoreHorizontal size={20} aria-hidden />
       </button>
     </div>

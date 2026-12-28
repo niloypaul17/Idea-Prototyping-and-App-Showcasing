@@ -44,18 +44,18 @@ export default function Wallet() {
     <div className="page-wide md:pt-4">
       <PageHeader title={t('Shabash points')} subtitle={t('Thanks, trust and streaks. Never money.')} />
       <div className="rise-in space-y-4 px-4 pb-8 md:px-6">
-        <Card className="p-5">
+        <Card className="p-4">
           <p className="text-sm text-ink-500">{t('Your Shabash points')}</p>
           <p className="mt-1 text-[44px] font-medium leading-none tabular-nums text-ink-950">{num(profile?.credits ?? 0)}</p>
-          <p className="mt-3 text-sm leading-5 text-ink-500">
+          <p className="mt-4 text-sm leading-5 text-ink-500">
             {t('You earn them by helping, and nothing is ever spent. Asking is always free.')}
           </p>
         </Card>
 
         <TrustCard progress={trust} />
 
-        <Card className="space-y-3 p-4">
-          <p className="text-[15px] font-medium text-ink-950">{t('Thank-you cards')}</p>
+        <Card className="space-y-4 p-4">
+          <p className="text-sm font-medium text-ink-950">{t('Thank-you cards')}</p>
           <KudosCards data={kudos} />
           <BadgeRow
             helps={profile?.helps_given ?? 0}
@@ -66,7 +66,7 @@ export default function Wallet() {
         </Card>
 
         <Card className="space-y-2 p-4">
-          <p className="text-[15px] font-medium text-ink-950">{t('Most thanked this week')}{circle ? t(' in {name}', { name: circle.name }) : ''}</p>
+          <p className="text-sm font-medium text-ink-950">{t('Most thanked this week')}{circle ? t(' in {name}', { name: circle.name }) : ''}</p>
           <NeedCommunity />
           <KudosBoard circleId={circle?.id} />
         </Card>
@@ -83,7 +83,7 @@ export default function Wallet() {
           ) : (
             <Card className="divide-y divide-ink-900/8">
               {rows.map((r) => (
-                <div key={r.id} className="flex items-center gap-3 px-4 py-3">
+                <div key={r.id} className="flex items-center gap-2 px-4 py-4">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-ink-950">{t(KIND_LABEL[r.kind])}</p>
                     <p className="truncate text-xs text-ink-500">
@@ -97,7 +97,7 @@ export default function Wallet() {
                       · {timeAgo(r.created_at)}
                     </p>
                   </div>
-                  <span className="text-[15px] font-medium tabular-nums text-accent-strong">+{num(r.amount)}</span>
+                  <span className="text-sm font-medium tabular-nums text-accent-strong">+{num(r.amount)}</span>
                 </div>
               ))}
             </Card>

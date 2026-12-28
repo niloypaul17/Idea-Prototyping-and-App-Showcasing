@@ -65,31 +65,31 @@ export function PostExtras({ post, extras, social, me }: { post: string; extras?
   ].filter(Boolean).join(' · ')
   // where the button of a request, a job or a room leads, and what it says
   const go = ev && card && (card.state === 'open' || card.state === 'mine') ? { help: ['/post/', card.type === 'offer' ? 'I need this' : 'I can help'], job: ['/opportunities/', 'Apply'], to_let: ['/to-let/', 'See the room'], tuition: ['/opportunities/', 'Contact'] }[ev.kind as string] : undefined
-  const action = 'btn-glass h-11 shrink-0 gap-1.5 px-3 text-sm'
+  const action = 'btn-glass h-11 shrink-0 gap-2 px-4 text-sm'
   return (
     <div className="mt-2 space-y-2">
-      {extras?.location && <p className="flex items-center gap-1.5 text-sm text-ink-700"><MapPin size={14} aria-hidden /> {extras.location}</p>}
+      {extras?.location && <p className="flex items-center gap-2 text-sm text-ink-700"><MapPin size={14} aria-hidden /> {extras.location}</p>}
       {names && (
-        <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-ink-700">
+        <p className="flex flex-wrap items-center gap-x-2 text-sm text-ink-700">
           <Users size={14} aria-hidden /> {t('with')}
           {s.mentions.map((m, i) => <Link key={m.id} to={`/u/${m.id}`} className="font-medium text-ink-950">{m.name}{i < s.mentions.length - 1 ? ',' : ''}</Link>)}
           {s.mentions.some((m) => m.id === me) && <button type="button" className="min-h-11 underline" onClick={() => void run('remove_my_tag', () => ({ ...s, mentions: s.mentions.filter((m) => m.id !== me) }))}>{t('Remove my tag')}</button>}
         </p>
       )}
       {ev && (
-        <div className="flex items-center gap-3 rounded-[14px] border border-ink-300 bg-surface/70 p-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-accent-tint text-accent-strong"><Icon size={20} aria-hidden /></span>
+        <div className="flex items-center gap-2 rounded-2xl border border-ink-300 bg-surface/70 p-4">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-tint text-accent-strong"><Icon size={20} aria-hidden /></span>
           <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 text-[15px] leading-5 font-semibold text-ink-950">{card?.title ?? ev.title}</p>
-            <p className="text-[13px] leading-5 text-ink-700">{under}</p>
-            {card?.state === 'members' && <p className="text-[13px] leading-5 text-ink-700">{t('Only members of {name} can open it.', { name: card.community ?? '' })}</p>}
-            {card?.state === 'asked' && <button type="button" className="-mb-2 min-h-11 text-[13px] text-ink-700 underline" onClick={() => void takeBack()}>{t('Take my request back')}</button>}
+            <p className="line-clamp-2 text-sm leading-5 font-semibold text-ink-950">{card?.title ?? ev.title}</p>
+            <p className="text-xs leading-5 text-ink-700">{under}</p>
+            {card?.state === 'members' && <p className="text-xs leading-5 text-ink-700">{t('Only members of {name} can open it.', { name: card.community ?? '' })}</p>}
+            {card?.state === 'asked' && <button type="button" className="-mb-2 min-h-11 text-xs text-ink-700 underline" onClick={() => void takeBack()}>{t('Take my request back')}</button>}
           </div>
           {card?.state === 'closed' && <span className="shrink-0 text-sm font-medium text-ink-700">{t('Closed')}</span>}
           {ev.kind === 'game' && ev.ref && card?.state !== 'closed' && <Link to={/^[0-9a-f-]{36}$/.test(ev.ref) ? `/games/g/${ev.ref}` : `/games/${ev.ref}`} className={action}><Play size={16} aria-hidden /> {t('Play')}</Link>}
           {go && <Link to={`${go[0]}${ev.ref}`} className={action}>{card?.state === 'mine' ? t('Open') : t(go[1])}</Link>}
           {ev.kind === 'tour' && card?.state === 'member' && <Link to={`/events/${ev.ref}`} className={action}>{t('Open')}</Link>}
-          {ev.kind === 'tour' && card?.state === 'asked' && <span className="shrink-0 text-right text-[13px] leading-4 font-medium text-ink-700">{t('Waiting for approval')}</span>}
+          {ev.kind === 'tour' && card?.state === 'asked' && <span className="shrink-0 text-right text-xs leading-4 font-medium text-ink-700">{t('Waiting for approval')}</span>}
           {ev.kind === 'tour' && (card?.state === 'join' || card?.state === 'ask') && <button type="button" className={action} onClick={() => void join()}>{card.state === 'join' ? t('Join') : t('Ask to join')}</button>}
           {ev.kind === 'date' && s && (
             <button type="button" aria-pressed={s.im_going} className={`${action} ${s.im_going ? 'text-accent-strong' : ''}`} onClick={() => void run('toggle_going', (on) => ({ ...s, im_going: Boolean(on), going: s.going + (on ? 1 : -1) }))}>

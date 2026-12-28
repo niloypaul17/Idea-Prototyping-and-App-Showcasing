@@ -61,10 +61,13 @@ export function AppShell() {
     // ActiveProvider loads "Active now" once for the top bar, the sidebar and Home
     <ActiveProvider>
       <div className="relative min-h-dvh md:flex">
-        <Backdrop live={false} />
+        <a href="#main" className="skip-link" onClick={(e) => (e.preventDefault(), document.getElementById('main')?.focus())}>{t('Skip to the page')}</a>
+        {pathname === '/' && <Backdrop live={false} />} {/* the light behind the glass: only on Home */}
         {wide && <SideNav />}
         {!inChat && <TopBar onMenu={() => setMenu(true)} />}
         <main
+          id="main"
+          tabIndex={-1}
           className={`mx-auto w-full md:min-w-0 md:flex-1 md:pb-0 ${
             inChat ? 'md:mx-0 md:max-w-none' : 'max-w-[480px] pt-[calc(56px+env(safe-area-inset-top))] md:pt-0 pb-[calc(92px+env(safe-area-inset-bottom))] sm:max-w-[640px] md:max-w-none md:overflow-x-clip' // tablets and PCs use the whole width beside the side bar
           }`}
@@ -96,7 +99,7 @@ export function AppShell() {
 
 function Offline() {
   const on = useSyncExternalStore((f) => (window.addEventListener('online', f), window.addEventListener('offline', f), () => (window.removeEventListener('online', f), window.removeEventListener('offline', f))), () => navigator.onLine)
-  return <div role="status">{!on && <p className="px-4 pt-3 text-sm text-ink-700 md:px-6">{t('You are offline. What you see may be old.')}</p>}</div>
+  return <div role="status">{!on && <p className="px-4 pt-4 text-sm text-ink-700 md:px-6">{t('You are offline. What you see may be old.')}</p>}</div>
 }
 
 // Tablets and laptops: search, language, light or dark, and the bell, at the top right of every page
@@ -115,13 +118,13 @@ function DeskBar() {
 // Fixed, not sticky: a sticky bar moves with the page when it bounces at its ends (owner, 25 Dec).
 function TopBar({ onMenu }: { onMenu: () => void }) {
   return (
-    <header className="fixed inset-x-0 top-0 z-[900] px-3 pt-[calc(8px+env(safe-area-inset-top))] md:hidden">
-      <div className="glass mx-auto flex h-12 max-w-[456px] items-center gap-1 rounded-[18px] pl-1 pr-3">
+    <header className="fixed inset-x-0 top-0 z-[900] px-4 pt-[calc(8px+env(safe-area-inset-top))] md:hidden">
+      <div className="glass mx-auto flex h-12 max-w-[456px] items-center gap-1 rounded-2xl pl-1 pr-4">
         <button type="button" onClick={onMenu} aria-label={t('Open menu')} className="grid size-11 shrink-0 place-items-center rounded-full text-ink-900">
           <Menu size={22} strokeWidth={1.9} aria-hidden />
         </button>
         <CommunitySwitcher className="flex-1" />
-        <div className="flex shrink-0 items-center gap-0.5">
+        <div className="flex shrink-0 items-center gap-1">
           <SearchButton />
           <BellLink />
           <AiLauncher compact />
@@ -144,7 +147,7 @@ function BottomNav() {
       className="app-bottom-nav fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-[1000] mx-auto w-[calc(100%-24px)] max-w-[380px] md:hidden"
       aria-label={t('Main')}
     >
-      <ul className="glass grid h-14 grid-cols-6 rounded-[22px]">
+      <ul className="glass grid h-14 grid-cols-6 rounded-3xl">
         {BAR_ROWS.map(({ to, label: text, icon: Icon }) => {
           const on = current === to
           const news = to === '/messages' ? unread : 0
@@ -185,22 +188,22 @@ function SideNav() {
   const where = useLocation().pathname
   const unread = useUnreadChats(where)
   return (
-    <aside className="glass sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-24px)] w-[216px] shrink-0 flex-col rounded-[20px] px-2.5 py-4 md:flex lg:w-[236px]">
+    <aside className="glass sticky top-3 m-4 mr-0 hidden h-[calc(100dvh-24px)] w-[216px] shrink-0 flex-col rounded-3xl px-2 py-4 md:flex lg:w-[236px]">
       <div className="flex items-center px-2">
         <LogoAssemble size={26} inline />
         <StreakChip className="ml-auto" />
       </div>
-      <CommunitySwitcher className="mt-3" />
+      <CommunitySwitcher className="mt-4" />
       <div className="mt-2 px-1">
         <CreateMenu />
       </div>
       <nav className="no-scrollbar mt-1 min-h-0 flex-1 overflow-y-auto" aria-label={t('Main')}>
         {SIDE_GROUPS.map((group, i) => (
-          <div key={i} className={i ? 'mt-3' : 'mt-1.5'}>
+          <div key={i} className={i ? 'mt-4' : 'mt-2'}>
             {group.title && (
-              <p className="mb-1 px-2.5 text-[13px] font-semibold text-ink-500">{t(group.title)}</p>
+              <p className="mb-1 px-2 text-xs font-semibold text-ink-500">{t(group.title)}</p>
             )}
-            <ul className="space-y-0.5">
+            <ul className="space-y-1">
               {[...group.rows, ...(isAppAdmin && i === SIDE_GROUPS.length - 1 ? [ADMIN_ROW] : [])].map(({ to, label, icon: Icon, sec }: NavRow) => (
                 <li key={to}>
                   <NavLink
@@ -208,7 +211,7 @@ function SideNav() {
                     end={to === '/'}
                     onClick={() => to === where && to === '/' && refreshHome()}
                     className={({ isActive }) =>
-                      `flex h-10 [@media(max-height:820px)]:h-9 items-center gap-2.5 rounded-[12px] px-2 text-[15px] font-medium transition-colors ${
+                      `flex h-10 [@media(max-height:820px)]:h-9 items-center gap-2 rounded-xl px-2 text-sm font-medium transition-colors ${
                         isActive
                           ? 'bg-surface/80 text-ink-950 shadow-[inset_0_1px_0_white,0_1px_3px_rgb(27_26_23/0.1)]'
                           : 'text-ink-700 hover:bg-surface/50 hover:text-ink-950'
@@ -228,7 +231,7 @@ function SideNav() {
         ))}
       </nav>
       {/* Haatmilao AI sits at the bottom of the sidebar on tablets and laptops */}
-      <div className="pt-3">
+      <div className="pt-4">
         <AiLauncher />
       </div>
     </aside>

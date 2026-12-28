@@ -22,13 +22,13 @@ export function LegalPage({ title, intro, other, children }: Props) {
         icon={ScrollText}
         back
       />
-      <main className="rise-in space-y-7 px-4">
+      <main className="rise-in space-y-8 px-4">
         <section>
           <p className="text-base leading-6 text-ink-700">{intro}</p>
           {getLang() === 'bn' && <p className="mt-2 text-sm text-ink-700">{t('This is a translation. If the two differ, the English version counts.')}</p>}
         </section>
         {children}
-        <p className="text-[15px] text-ink-700">
+        <p className="text-sm text-ink-700">
           {t('See also:')}{' '}
           <Link to={other.to} replace className="font-medium text-accent-strong hover:underline">
             {t(other.label)}
@@ -43,8 +43,8 @@ export function LegalPage({ title, intro, other, children }: Props) {
 export function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="text-[17px] font-semibold text-ink-950">{title}</h2>
-      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base leading-6 text-ink-700 marker:text-ink-300">
+      <h2 className="text-base font-semibold text-ink-950">{title}</h2>
+      <ul className="mt-2 list-disc space-y-2 pl-4 text-base leading-6 text-ink-700 marker:text-ink-300">
         {children}
       </ul>
     </section>

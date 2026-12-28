@@ -103,17 +103,17 @@ export default function Spare() {
 
       <div className="px-4 md:px-6">
         <Card className="p-4">
-          <p className="flex items-center gap-2 text-[15px] font-medium text-ink-950">
+          <p className="flex items-center gap-2 text-sm font-medium text-ink-950">
             <Timer size={18} strokeWidth={1.75} className="text-accent-strong" /> {tr('I have…')}
           </p>
-          <div className="mt-3 grid grid-cols-4 gap-2" role="radiogroup" aria-label={tr('Spare minutes')}>
+          <div className="mt-4 grid grid-cols-4 gap-2" role="radiogroup" aria-label={tr('Spare minutes')}>
             {SPARE_CHOICES.map((m) => (
               <button
                 key={m}
                 role="radio"
                 aria-checked={spare === m}
                 onClick={() => setSpare(m)}
-                className={`h-12 rounded-[12px] text-[15px] font-semibold tabular-nums transition-colors ${
+                className={`h-12 rounded-xl text-sm font-semibold tabular-nums transition-colors ${
                   spare === m ? 'bg-accent text-on-accent' : 'hairline bg-surface/70 text-ink-900'
                 }`}
               >
@@ -125,13 +125,13 @@ export default function Spare() {
       </div>
 
       {error && (
-        <div className="mt-3 px-4 md:px-6">
+        <div className="mt-4 px-4 md:px-6">
           <Notice>{error}</Notice>
         </div>
       )}
 
-      <section className="mt-5 px-4 md:px-6">
-        <h2 className="mb-2 px-1 text-[15px] font-semibold text-ink-950">
+      <section className="mt-6 px-4 md:px-6">
+        <h2 className="mb-2 px-1 text-sm font-semibold text-ink-950">
           {tr('Fits your')} {num(spare)} {tr('minutes')}{' '}
           <span className="font-normal text-ink-500">· {fits.length}</span>
         </h2>
@@ -140,7 +140,7 @@ export default function Spare() {
             {tr('Nothing fits')} {num(spare)} {tr('minutes right now. Try a longer time or answer a question below.')}
           </Card>
         ) : (
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             {fits.slice(0, 8).map(({ post, distance }) => (
               <PostCard key={post.id} post={post} distance={distance} />
             ))}
@@ -149,13 +149,13 @@ export default function Spare() {
       </section>
 
       <section className="mt-6 px-4 md:px-6">
-        <h2 className="mb-2 px-1 text-[15px] font-semibold text-ink-950">{tr('Quick questions nearby')}</h2>
+        <h2 className="mb-2 px-1 text-sm font-semibold text-ink-950">{tr('Quick questions nearby')}</h2>
         {nearbyQuestions.length === 0 ? (
           <EmptyState title={tr('No questions right now')}>
             {tr('Ask one below, like “Is the library full?”')}
           </EmptyState>
         ) : (
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             {nearbyQuestions.map(({ q, d }) => (
               <QuestionCard key={q.id} q={q} distance={d} me={me} onChange={loadQuestions} />
             ))}
@@ -165,7 +165,7 @@ export default function Spare() {
 
       <NeedCommunity className="mt-6 px-4 md:px-6" />
       {circle && here && (
-        <section className="mt-3 px-4 md:px-6">
+        <section className="mt-4 px-4 md:px-6">
           <AskQuestion circleId={circle.id} here={here} onAsked={loadQuestions} />
         </section>
       )}
@@ -210,7 +210,7 @@ function QuestionCard({
 
   return (
     <Card className="p-4">
-      <p className="flex items-center gap-1.5 text-xs text-ink-500">
+      <p className="flex items-center gap-2 text-xs text-ink-500">
         <MapPin size={13} strokeWidth={1.75} /> {q.place_label} · {formatDistance(distance)} ·{' '}
         {timeAgo(q.created_at)}
         {!mine && (
@@ -223,45 +223,45 @@ function QuestionCard({
           />
         )}
       </p>
-      <p className="mt-1 flex gap-2 text-[15px] font-medium text-ink-950">
+      <p className="mt-1 flex gap-2 text-sm font-medium text-ink-950">
         <MessageCircleQuestion
           size={18}
           strokeWidth={1.6}
-          className="mt-0.5 shrink-0 text-accent-strong"
+          className="mt-1 shrink-0 text-accent-strong"
         />
         {q.question}
       </p>
 
       {answers.length > 0 && (
-        <ul className="mt-2.5 space-y-1.5">
+        <ul className="mt-2 space-y-2">
           {answers.map((a) => (
             <li
               key={a.id}
               style={{ opacity: fade(a.created_at) }}
-              className="rounded-[10px] bg-accent-tint px-3 py-2 text-sm text-ink-900"
+              className="rounded-xl bg-accent-tint px-4 py-2 text-sm text-ink-900"
             >
               {a.answer}
-              <span className="ml-1.5 text-xs text-ink-500">{timeAgo(a.created_at)}</span>
+              <span className="ml-2 text-xs text-ink-500">{timeAgo(a.created_at)}</span>
             </li>
           ))}
         </ul>
       )}
 
       {mine ? (
-        <button onClick={remove} className="mt-2.5 text-xs text-ink-500 hover:text-urgent">
+        <button onClick={remove} className="mt-2 text-xs text-ink-500 hover:text-urgent">
           {tr('Close my question')}
         </button>
       ) : answered ? (
-        <p className="mt-2.5 text-xs text-ink-500">{tr('You answered. Thank you.')}</p>
+        <p className="mt-2 text-xs text-ink-500">{tr('You answered. Thank you.')}</p>
       ) : (
-        <div className="mt-3">
-          <div className="flex flex-wrap gap-1.5">
+        <div className="mt-4">
+          <div className="flex flex-wrap gap-2">
             {QUICK_ANSWERS.map((a) => (
               <button
                 key={a}
                 disabled={busy}
                 onClick={() => answer(a)}
-                className="hairline h-11 rounded-[10px] bg-surface/80 px-3 text-sm text-ink-900 hover:bg-surface"
+                className="hairline h-11 rounded-xl bg-surface/80 px-4 text-sm text-ink-900 hover:bg-surface"
               >
                 {tr(a)}
               </button>
@@ -342,11 +342,11 @@ function AskQuestion({
 
   return (
     <Card className="p-4">
-      <h2 className="text-[15px] font-semibold text-ink-950">{tr('Ask about a place')}</h2>
-      <p className="mt-0.5 text-xs text-ink-500">
+      <h2 className="text-sm font-semibold text-ink-950">{tr('Ask about a place')}</h2>
+      <p className="mt-1 text-xs text-ink-500">
         {tr('People nearby answer in a line. Closes by itself after 3 hours.')}
       </p>
-      <form onSubmit={submit} className="mt-3 space-y-3">
+      <form onSubmit={submit} className="mt-4 space-y-4">
         <Field label={tr('Place')}>
           <input
             value={place}
@@ -365,13 +365,13 @@ function AskQuestion({
             className={inputClass}
           />
         </Field>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {TEMPLATES.map((t) => (
             <button
               type="button"
               key={t}
               onClick={() => setQuestion(tr(t))}
-              className="hairline h-11 rounded-[10px] bg-surface/80 px-3 text-sm text-ink-700 hover:bg-surface"
+              className="hairline h-11 rounded-xl bg-surface/80 px-4 text-sm text-ink-700 hover:bg-surface"
             >
               {tr(t)}
             </button>

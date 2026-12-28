@@ -124,35 +124,35 @@ export default function GamePlay() {
   const Icon = meta.icon
   return (
     <div className="mx-auto w-full max-w-[720px] pb-8 lg:max-w-[1200px]">
-      <header className="flex items-center gap-2 px-2 pt-3">
+      <header className="flex items-center gap-2 px-2 pt-4">
         <BackButton />
         <span
-          className="flex size-9 items-center justify-center rounded-[12px] text-white"
+          className="flex size-9 items-center justify-center rounded-xl text-white"
           style={{ background: meta.color }}
         >
           <Icon size={18} strokeWidth={1.75} />
         </span>
         <div className="min-w-0">
-          <h1 className="truncate text-[19px] font-semibold leading-6 text-ink-950">{t(meta.title)}</h1>
+          <h1 className="truncate text-lg font-semibold leading-6 text-ink-950">{t(meta.title)}</h1>
           <p className="truncate text-sm leading-4 text-ink-500">{t(meta.rule)}</p>
         </div>
         {practice && !(outcome && !outcome.practice) && (
-          <span className="ml-auto shrink-0 rounded-md bg-ink-100 px-2.5 py-1 text-xs font-medium text-ink-700">
+          <span className="ml-auto shrink-0 rounded-lg bg-ink-100 px-2 py-1 text-xs font-medium text-ink-700">
             {t('Practice')}
           </span>
         )}
       </header>
 
-      <div className="px-4 pt-3">
+      <div className="px-4 pt-4">
         {error && <Notice>{error}</Notice>}
         {remoteError && <Notice>{remoteError}</Notice>}
         {practice && !outcome && playedToday && practiceSeed === null && (
-          <div className="mb-3">
+          <div className="mb-4">
             <Notice tone="info">{t('You played today\'s puzzle. This one is for practice: it is not counted.')}</Notice>
           </div>
         )}
         {sendError && (
-          <div className="mb-3">
+          <div className="mb-4">
             <Notice>{sendError}</Notice>
           </div>
         )}
@@ -187,22 +187,22 @@ function ResultSheet({ outcome, onPractice }: { outcome: Outcome; onPractice: ()
       ? { ...outcome.server.play, detail: 'Your first play today is the one that counts' }
       : outcome.server.result
   return (
-    <div className="fixed inset-0 z-[1200] flex items-end justify-center bg-ink-950/30 p-3 md:items-center" role="dialog" aria-modal="true" aria-label={t('Result')}>
-      <div className="game-result-pop glass-strong w-full max-w-[440px] rounded-[20px] p-5 pb-[calc(20px+env(safe-area-inset-bottom))]">
+    <div className="fixed inset-0 z-[1200] flex items-end justify-center bg-ink-950/30 p-4 md:items-center" role="dialog" aria-modal="true" aria-label={t('Result')}>
+      <div className="game-result-pop glass-strong w-full max-w-[440px] rounded-3xl p-4 pb-[calc(20px+env(safe-area-inset-bottom))]">
         <p className="text-sm font-medium text-ink-500">
           {outcome.practice ? t('Practice, not counted') : server?.repeat ? t('Already played today') : t('Today\'s puzzle')}
         </p>
-        <h2 className="mt-1 text-[26px] font-semibold leading-8 text-ink-950">
+        <h2 className="mt-1 text-xl font-semibold leading-8 text-ink-950">
           {result.won ? t('You won') : t('Not this time')}
         </h2>
         <p className="mt-1 text-base leading-6 text-ink-700">{result.detail}</p>
-        <p className="mt-3 text-[32px] font-medium tabular-nums text-ink-950">
+        <p className="mt-4 text-2xl font-medium tabular-nums text-ink-950">
           {result.score}
-          <span className="text-[18px] text-ink-500">/{result.max}</span>
+          <span className="text-base text-ink-500">/{result.max}</span>
         </p>
 
         {server && !server.repeat && (
-          <ul className="mt-3 space-y-2 text-[15px] text-ink-900">
+          <ul className="mt-4 space-y-2 text-sm text-ink-900">
             <li className="flex items-center gap-2">
               <CirclePlus size={18} strokeWidth={1.5} className="text-accent-strong" /> +{server.points} {t('points')}
             </li>
@@ -225,7 +225,7 @@ function ResultSheet({ outcome, onPractice }: { outcome: Outcome; onPractice: ()
           </ul>
         )}
 
-        <div className="mt-5 grid grid-cols-2 gap-2">
+        <div className="mt-6 grid grid-cols-2 gap-2">
           <Button kind="secondary" onClick={onPractice}>
             <RotateCcw size={16} strokeWidth={1.75} /> {t('Practice')}
           </Button>

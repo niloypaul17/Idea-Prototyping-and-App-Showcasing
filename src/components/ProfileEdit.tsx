@@ -67,16 +67,16 @@ export function ProfileEdit({ p, onClose, onSaved }: { p: ProfileView; onClose: 
 
   return (
     <Sheet title={t('Edit profile')} onClose={onClose}>
-      <div className="space-y-3">
+      <div className="space-y-4">
         <PhotoPicker onPicked={setPhoto} />
         <div>
-          <div className="aspect-[3/1] overflow-hidden rounded-[12px] bg-ink-100">{preview && <img src={preview} alt={t('Your cover')} className="size-full object-cover" />}</div>
+          <div className="aspect-[3/1] overflow-hidden rounded-xl bg-ink-100">{preview && <img src={preview} alt={t('Your cover')} className="size-full object-cover" />}</div>
           <div className="mt-2 flex gap-2">
             <label className="btn-glass h-11 flex-1 cursor-pointer gap-2 text-sm">
               <ImagePlus size={16} aria-hidden /> {t('Cover photo')}
               <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void coverData(f).then((c) => (setCover(c), setCoverFile(f)), () => setError(t('That photo could not be read.'))) }} />
             </label>
-            {preview && <button type="button" className="btn-glass h-11 px-3 text-sm" onClick={() => setCover('')}>{t('Remove')}</button>}
+            {preview && <button type="button" className="btn-glass h-11 px-4 text-sm" onClick={() => setCover('')}>{t('Remove')}</button>}
           </div>
         </div>
         <label className="block text-sm font-medium text-ink-700">{t('Bio')}<textarea className={`${inputClass} mt-1 h-20! py-2`} maxLength={280} value={bio} onChange={(e) => setBio(e.target.value)} placeholder={t('CSE, 3rd year. Usually at the library after 2')} /></label>
@@ -88,17 +88,17 @@ export function ProfileEdit({ p, onClose, onSaved }: { p: ProfileView; onClose: 
             <div key={i} className="flex gap-2">
               <input className={`${inputClass} w-28! shrink-0`} maxLength={30} value={l.label} onChange={(e) => setLinks(links.map((x, n) => (n === i ? { ...x, label: e.target.value } : x)))} placeholder={t('Facebook')} aria-label={t('Link name')} />
               <input className={inputClass} maxLength={200} inputMode="url" value={l.url} onChange={(e) => setLinks(links.map((x, n) => (n === i ? { ...x, url: e.target.value } : x)))} placeholder={t('https://')} aria-label={t('Link address')} />
-              <button type="button" aria-label={t('Remove this link')} className="grid size-12 shrink-0 place-items-center rounded-[12px] text-ink-700" onClick={() => setLinks(links.filter((_, n) => n !== i))}><Trash2 size={16} aria-hidden /></button>
+              <button type="button" aria-label={t('Remove this link')} className="grid size-12 shrink-0 place-items-center rounded-xl text-ink-700" onClick={() => setLinks(links.filter((_, n) => n !== i))}><Trash2 size={16} aria-hidden /></button>
             </div>
           ))}
           {links.length < 6 && <button type="button" className="btn-glass h-11 w-full gap-2 text-sm" onClick={() => setLinks([...links, { label: '', url: '' }])}><Plus size={16} aria-hidden /> {t('Add a link')}</button>}
         </fieldset>
         <p className="text-xs leading-5 text-ink-700">{t('Haatmilao AI checks this before it is saved. Do not put a phone number or home address here. Name and skills are changed in Settings.')}</p>
         {news.length > 0 && (
-          <label className="glass-lite flex min-h-12 items-center gap-3 rounded-[12px] px-3 py-2">
+          <label className="glass-lite flex min-h-12 items-center gap-2 rounded-xl px-4 py-2">
             <input type="checkbox" checked={post} onChange={(e) => setPost(e.target.checked)} className="size-5 shrink-0 accent-[var(--color-accent-strong)]" />
             <span className="min-w-0">
-              <span className="block text-[15px] font-medium text-ink-950">{t('Also post this update')}</span>
+              <span className="block text-sm font-medium text-ink-950">{t('Also post this update')}</span>
               <span className="block text-xs leading-5 text-ink-700">{t('After saving, the post opens so you can change it and choose who sees it.')}</span>
             </span>
           </label>

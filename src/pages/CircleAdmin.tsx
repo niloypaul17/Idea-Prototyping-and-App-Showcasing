@@ -63,7 +63,7 @@ export default function CircleAdmin() {
         subtitle={t('You keep this community safe and useful')}
       />
       <div className="rise-in space-y-4 px-4">
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <NumberTile value={stats?.members} label={t('Members')} />
           <NumberTile value={stats?.helps_week} label={t('Helps this week')} />
           <NumberTile value={stats?.credits_week} label={t('Shabash points this week')} />
@@ -118,7 +118,7 @@ function Reports({ circleId, onChange }: { circleId: string; onChange: () => voi
       </Card>
     )
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {rows.map((r) => (
         <ReportCard
           key={`${r.kind}-${r.target_id}`}
@@ -177,10 +177,10 @@ function Members({ circleId, onChange }: { circleId: string; onChange: () => voi
     <>
       <Card className="divide-y divide-ink-900/8">
         {rows.map((m) => (
-          <div key={m.user_id} className="flex items-center gap-3 px-4 py-2.5">
+          <div key={m.user_id} className="flex items-center gap-2 px-4 py-2">
             <Avatar name={m.name} size={36} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[15px] text-ink-950">
+              <p className="truncate text-sm text-ink-950">
                 {m.name}
                 {m.user_id === me && <span className="text-ink-500"> {t('(you)')}</span>}
               </p>
@@ -190,7 +190,7 @@ function Members({ circleId, onChange }: { circleId: string; onChange: () => voi
             </div>
             <Button
               kind="secondary"
-              className="h-11! shrink-0 px-3! text-sm!"
+              className="h-11! shrink-0 px-4! text-sm!"
               onClick={() => setOpen(m)}
             >
               {t('Manage')}
@@ -257,7 +257,7 @@ function MemberSheet({
       dismiss={finished}
       onClose={() => onClose(finished)}
     >
-      <div className="space-y-3">
+      <div className="space-y-4">
         <div className="text-base leading-6 text-ink-700">
           {toAdmin
             ? t('An admin handles reports, manages members and posts announcements.')
@@ -321,10 +321,10 @@ function Announce({ circleId }: { circleId: string }) {
   }
 
   return (
-    <div className="space-y-3">
-      <Card className="space-y-3 p-4">
+    <div className="space-y-4">
+      <Card className="space-y-4 p-4">
         <label className="block">
-          <span className="mb-1.5 block text-sm font-medium text-ink-700">
+          <span className="mb-2 block text-sm font-medium text-ink-700">
             {t('New announcement')}
           </span>
           <textarea
@@ -332,7 +332,7 @@ function Announce({ circleId }: { circleId: string }) {
             onChange={(e) => setText(e.target.value)}
             rows={3}
             maxLength={280}
-            className={`${inputClass} h-auto py-2.5`}
+            className={`${inputClass} h-auto py-2`}
             placeholder={t('For example: the library closes at 6 today')}
           />
           <span className="tabular-nums mt-1 block text-right text-xs text-ink-500">{text.length}/280</span>
@@ -349,14 +349,14 @@ function Announce({ circleId }: { circleId: string }) {
         rows.length > 0 && (
           <Card className="divide-y divide-ink-900/8">
             {rows.map((a) => (
-              <div key={a.id} className="flex items-start gap-3 px-4 py-3">
+              <div key={a.id} className="flex items-start gap-2 px-4 py-4">
                 <div className="min-w-0 flex-1">
                   <p className="text-base leading-6 text-ink-900">{a.body}</p>
                   <p className="text-xs text-ink-500">{timeAgo(a.created_at)}</p>
                 </div>
                 <button
                   onClick={() => setRemove(a)}
-                  className="flex size-11 shrink-0 items-center justify-center rounded-[10px] text-ink-500 transition-colors hover:bg-ink-100 hover:text-urgent"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-500 transition-colors hover:bg-ink-100 hover:text-urgent"
                   aria-label={t('Delete announcement')}
                 >
                   <Trash2 size={16} strokeWidth={1.75} />

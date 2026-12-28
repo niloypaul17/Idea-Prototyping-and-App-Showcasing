@@ -22,7 +22,7 @@ export type PanelProps = {
 }
 
 export function Row({ children }: { children: ReactNode }) {
-  return <div data-row className="flex min-h-13 items-center gap-3 px-4 py-2">{children}</div>
+  return <div data-row className="flex min-h-13 items-center gap-2 px-4 py-2">{children}</div>
 }
 
 export function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
@@ -41,7 +41,7 @@ export function RemoveButton({ label, onClick }: { label: string; onClick: () =>
 export function AddForm({ onSubmit, label, children }: { onSubmit: (e: FormEvent) => void; label: string; children: ReactNode }) {
   return (
     <form onSubmit={onSubmit}>
-      <Card className="space-y-2 p-3">
+      <Card className="space-y-2 p-4">
         <p className="px-1 text-sm font-medium text-ink-700">{label}</p>
         {children}
         <button type="submit" className="btn-primary h-11 w-full text-sm">
@@ -67,5 +67,5 @@ export function WhoSelect({ value, onChange, members, names, label, none }: { va
 }
 
 export const WhoTag = ({ name }: { name: string }) => (
-  <span className="shrink-0 rounded-md bg-accent-tint px-2 py-0.5 text-xs font-medium text-accent-strong">{name}</span>
+  <span className="shrink-0 rounded-lg bg-accent-tint px-2 py-1 text-xs font-medium text-accent-strong">{name}</span>
 )

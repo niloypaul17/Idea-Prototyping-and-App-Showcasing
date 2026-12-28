@@ -47,14 +47,14 @@ export function AdminStorage() {
     <div className="space-y-4">
       {error && <Notice>{error}</Notice>}
       <Card className="p-4">
-        <h2 className="text-[15px] font-medium text-ink-950">{t('{used} of {all} used', { used: mb(room.used), all: mb(room.wall) })}</h2>
-        <div role="progressbar" aria-label={t('Storage used')} aria-valuenow={share} aria-valuemin={0} aria-valuemax={100} className="mt-3 h-2 overflow-hidden rounded bg-ink-100">
+        <h2 className="text-sm font-medium text-ink-950">{t('{used} of {all} used', { used: mb(room.used), all: mb(room.wall) })}</h2>
+        <div role="progressbar" aria-label={t('Storage used')} aria-valuenow={share} aria-valuemin={0} aria-valuemax={100} className="mt-4 h-2 overflow-hidden rounded-lg bg-ink-100">
           <div className={`h-full ${share >= 85 ? 'bg-red-600' : 'bg-accent'}`} style={{ width: `${share}%` }} />
         </div>
-        <p className="mt-3 text-sm leading-5 text-ink-700">{t('The last 100 MB stay free. When they are reached, nobody can add files until something is deleted.')}</p>
-        <dl className="mt-3 divide-y divide-ink-100 text-sm">
+        <p className="mt-4 text-sm leading-5 text-ink-700">{t('The last 100 MB stay free. When they are reached, nobody can add files until something is deleted.')}</p>
+        <dl className="mt-4 divide-y divide-ink-100 text-sm">
           {room.buckets.map((b) => (
-            <div key={b.id} className="flex justify-between gap-3 py-2">
+            <div key={b.id} className="flex justify-between gap-2 py-2">
               <dt className="text-ink-950">{t(NAMES[b.id] ?? b.id)}</dt>
               <dd className="text-ink-700">{mb(b.bytes)}, {t('{n} files', { n: num(b.files) })}</dd>
             </div>
@@ -65,7 +65,7 @@ export function AdminStorage() {
         <h2 className="mb-2 px-1 text-sm font-medium text-ink-700">{t('Posts that take the most room')}</h2>
         <div className="space-y-2">
           {room.posts.map((p) => (
-            <Card key={p.id} className="flex items-center gap-3 p-3.5">
+            <Card key={p.id} className="flex items-center gap-2 p-4">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-ink-950">{p.author}{p.body && `: ${p.body}`}</p>
                 <p className="text-sm text-ink-700">{mb(p.bytes)}, {p.story && `${t('Story')}, `}{timeAgo(p.created_at)}</p>

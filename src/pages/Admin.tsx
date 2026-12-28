@@ -94,7 +94,7 @@ export default function Admin() {
 function OverviewTab({ overview }: { overview: Overview | null }) {
   return (
     <>
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <NumberTile value={overview?.people} label={tr('People')} />
         <NumberTile value={overview?.circles} label={tr('Communities')} />
         <NumberTile value={overview?.open_posts} label={tr('Open requests')} />
@@ -139,13 +139,13 @@ function NoticeEditor() {
   }
 
   return (
-    <Card className="space-y-3 p-4">
+    <Card className="space-y-4 p-4">
       <div>
-        <h2 className="text-[15px] font-medium text-ink-950">{tr('Notice for everyone')}</h2>
+        <h2 className="text-sm font-medium text-ink-950">{tr('Notice for everyone')}</h2>
         <p className="text-sm leading-5 text-ink-500">{tr('Shown at the top of Home, for example before maintenance')}</p>
       </div>
       {current && (
-        <div className="rounded-[12px] bg-accent-tint px-3 py-2.5 text-sm leading-5 text-accent-strong">
+        <div className="rounded-xl bg-accent-tint px-4 py-2 text-sm leading-5 text-accent-strong">
           <span className="font-medium">{tr('Showing now (')}{timeAgo(current.created_at)}): </span>
           {current.body}
         </div>
@@ -155,7 +155,7 @@ function NoticeEditor() {
         onChange={(e) => setText(e.target.value)}
         rows={2}
         maxLength={280}
-        className={`${inputClass} h-auto py-2.5`}
+        className={`${inputClass} h-auto py-2`}
         placeholder={tr('For example: the app is down for 10 minutes at 11 pm')}
       />
       {error && <Notice>{error}</Notice>}
@@ -206,7 +206,7 @@ function People() {
   }, [q])
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <label className="relative block">
         <span className="sr-only">{tr('Search people by name')}</span>
         <Search
@@ -217,7 +217,7 @@ function People() {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          className={`${inputClass} pl-10`}
+          className={`${inputClass} pl-12`}
           placeholder={tr('Search by name')}
           type="search"
         />
@@ -234,11 +234,11 @@ function People() {
             <Link
               key={p.id}
               to={`/admin/user/${p.id}`}
-              className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-ink-100/40"
+              className="flex items-center gap-2 px-4 py-2 transition-colors hover:bg-ink-100/40"
             >
               <Avatar name={p.full_name} size={36} />
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1.5 text-[15px] text-ink-950">
+                <p className="flex items-center gap-2 text-sm text-ink-950">
                   <span className="truncate">{p.full_name || tr('No name')}</span>
                   {p.verified && (
                     <BadgeCheck size={15} strokeWidth={1.6} className="shrink-0 text-accent-strong" aria-label={tr('Verified')} />
@@ -253,10 +253,10 @@ function People() {
                 </p>
               </div>
               {p.banned ? (
-                <span className="shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 text-xs text-urgent">{tr('Banned')}</span>
+                <span className="shrink-0 rounded-lg bg-urgent-tint px-2 py-1 text-xs text-urgent">{tr('Banned')}</span>
               ) : (
                 p.open_reports > 0 && (
-                  <span className="tabular-nums shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 text-xs text-urgent">
+                  <span className="tabular-nums shrink-0 rounded-lg bg-urgent-tint px-2 py-1 text-xs text-urgent">
                     {p.open_reports} {p.open_reports === 1 ? tr('report') : tr('reports')}
                   </span>
                 )
@@ -297,19 +297,19 @@ function Circles({ onChange }: { onChange: () => void }) {
   if (!rows) return <Spinner />
   return (
     <>
-      <div className="space-y-3">
+      <div className="space-y-4">
         {rows.map((c) => (
           <Card key={c.id} className="p-4">
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="truncate text-[15px] font-medium text-ink-950">{c.name}</p>
+                <p className="truncate text-sm font-medium text-ink-950">{c.name}</p>
                 <p className="text-xs text-ink-500">
                   {c.kind} · {plural(c.members, 'member')} · {plural(c.posts, 'post')} {tr('· started')}{' '}
                   {timeAgo(c.created_at)}
                 </p>
               </div>
               {c.open_reports > 0 && (
-                <span className="tabular-nums shrink-0 rounded-md bg-urgent-tint px-2 py-0.5 text-xs text-urgent">
+                <span className="tabular-nums shrink-0 rounded-lg bg-urgent-tint px-2 py-1 text-xs text-urgent">
                   {c.open_reports} {tr('open')}
                 </span>
               )}
@@ -317,13 +317,13 @@ function Circles({ onChange }: { onChange: () => void }) {
             <p className="mt-2 text-sm text-ink-700">
               {tr('Admins:')} {c.admins.length ? c.admins.join(', ') : <span className="text-ink-500">{tr('none yet')}</span>}
             </p>
-            <div className="mt-3 flex gap-2">
-              <Link to={`/circle-admin/${c.id}`} className="btn-glass h-11 flex-1 px-3 text-sm">
+            <div className="mt-4 flex gap-2">
+              <Link to={`/circle-admin/${c.id}`} className="btn-glass h-11 flex-1 px-4 text-sm">
                 {tr('Manage')}
               </Link>
               <Button
                 kind="danger"
-                className="h-11! flex-1 px-3! text-sm!"
+                className="h-11! flex-1 px-4! text-sm!"
                 onClick={() => {
                   setTyped('')
                   setRemove(c)
@@ -352,7 +352,7 @@ function Circles({ onChange }: { onChange: () => void }) {
           }}
         >
           <label className="block">
-            <span className="mb-1.5 block text-sm font-medium text-ink-700">
+            <span className="mb-2 block text-sm font-medium text-ink-700">
               {tr('Type')} <span className="tabular-nums">{remove.name}</span> {tr('to confirm')}
             </span>
             <input value={typed} onChange={(e) => setTyped(e.target.value)} className={inputClass} />
@@ -381,7 +381,7 @@ function Reports({ onChange }: { onChange: () => void }) {
       </Card>
     )
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {rows.map((r) => (
         <ReportCard
           key={`${r.kind}-${r.target_id}`}
@@ -393,7 +393,7 @@ function Reports({ onChange }: { onChange: () => void }) {
           }}
           extra={
             r.target_user && (
-              <Link to={`/admin/user/${r.target_user}`} className="btn-glass h-11 flex-1 px-3 text-sm">
+              <Link to={`/admin/user/${r.target_user}`} className="btn-glass h-11 flex-1 px-4 text-sm">
                 {tr('Open person')}
               </Link>
             )
@@ -420,7 +420,7 @@ function GamesWatch() {
   }, [])
   if (rows === null) return <Spinner />
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <p className="px-1 text-sm leading-5 text-ink-500">
         {tr('Full marks in every game, 5 or more days in a row. Could be a script; could be a very good player.')}
       </p>
@@ -434,11 +434,11 @@ function GamesWatch() {
             <Link
               key={`${w.user_id}-${w.last_day}`}
               to={`/admin/user/${w.user_id}`}
-              className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-ink-100/40"
+              className="flex items-center gap-2 px-4 py-2 transition-colors hover:bg-ink-100/40"
             >
               <Avatar name={w.full_name} size={36} />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] text-ink-950">{w.full_name || tr('No name')}</p>
+                <p className="truncate text-sm text-ink-950">{w.full_name || tr('No name')}</p>
                 <p className="truncate text-xs text-ink-500">
                   {w.days} {tr('perfect days in a row, last on')} {w.last_day}
                 </p>

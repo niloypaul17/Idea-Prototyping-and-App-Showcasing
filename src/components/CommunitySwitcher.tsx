@@ -43,7 +43,7 @@ export function CommunitySwitcher({ className = '' }: { className?: string }) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex h-9 max-w-full items-center gap-1 rounded-[10px] px-2.5 text-[14px] font-semibold text-ink-950 hover:bg-surface/60"
+        className="flex h-9 max-w-full items-center gap-1 rounded-xl px-2 text-sm font-semibold text-ink-950 hover:bg-surface/60"
       >
         <span className="truncate">{chosen?.name ?? (circles.length ? t('All communities') : t('Community'))}</span>
         <ChevronDown
@@ -62,7 +62,7 @@ export function CommunitySwitcher({ className = '' }: { className?: string }) {
               top: (at?.bottom ?? 60) + 4,
               left: Math.max(8, Math.min(at?.left ?? 8, window.innerWidth - 264)),
             }}
-            className="glass-strong fixed z-[1400] w-64 max-w-[80vw] rounded-[14px] p-1.5"
+            className="glass-strong fixed z-[1400] w-64 max-w-[80vw] rounded-2xl p-2"
           >
             {(circles.length ? [{ id: 'all', name: t('All communities') }, ...circles] : []).map((c) => (
               <li key={c.id}>
@@ -73,7 +73,7 @@ export function CommunitySwitcher({ className = '' }: { className?: string }) {
                     setCircleId(c.id)
                     setOpen(false)
                   }}
-                  className="flex h-10 w-full items-center gap-2 rounded-[10px] px-2.5 text-left text-[14px] text-ink-900 hover:bg-ink-100/70"
+                  className="flex h-10 w-full items-center gap-2 rounded-xl px-2 text-left text-sm text-ink-900 hover:bg-ink-100/70"
                 >
                   <span className="min-w-0 flex-1 truncate">{c.name}</span>
                   {c.id === (chosen?.id ?? 'all') && (
@@ -86,7 +86,7 @@ export function CommunitySwitcher({ className = '' }: { className?: string }) {
               <Link
                 to="/join"
                 onClick={() => setOpen(false)}
-                className="flex h-10 items-center gap-2 rounded-[10px] px-2.5 text-[14px] font-medium text-accent-strong hover:bg-ink-100/70"
+                className="flex h-10 items-center gap-2 rounded-xl px-2 text-sm font-medium text-accent-strong hover:bg-ink-100/70"
               >
                 <Plus size={16} /> {t('Join or start a community')}
               </Link>
