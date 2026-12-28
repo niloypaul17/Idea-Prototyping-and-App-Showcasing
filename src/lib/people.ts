@@ -1,5 +1,6 @@
 // People: search, follow, handshake (only inside a shared community), private account. All through database functions
 // (supabase/migrations/20261228100000_people_stories.sql).
+import { didSomething } from './push'
 import { supabase } from './supabase'
 
 export type Relation = 'self' | 'handshake' | 'handshake_sent' | 'handshake_incoming' | 'following' | 'follow_sent' | 'none'
@@ -23,7 +24,11 @@ export const peopleRequests = () => call<Request[]>('people_requests')
 export const getProfile = async (id: string) => (await call<ProfileView[]>('profile_view', { p_user: id }))[0] ?? null
 export const follow = (id: string) => call<string>('follow_user', { p_target: id })
 export const unfollow = (id: string) => call<void>('unfollow_user', { p_target: id })
-export const shake = (id: string) => call<string>('request_handshake', { p_target: id })
+export const shake = async (id: string) => {
+  const r = await call<string>('request_handshake', { p_target: id })
+  didSomething()
+  return r
+}
 export const removeShake = (id: string) => call<void>('remove_handshake', { p_other: id })
 export const answerShake = (id: string, accept: boolean) => call<void>('respond_handshake', { p_other: id, p_accept: accept })
 export const answerFollow = (id: string, accept: boolean) => call<void>('respond_follow', { p_follower: id, p_accept: accept })

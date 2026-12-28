@@ -58,7 +58,7 @@ import {
 import { supabase, errorText } from '../../lib/supabase'
 import { openTour, type ChatPayload, type TourLock } from '../../lib/e2ee'
 import type { CallKind } from '../../lib/call'
-import { sendPendingPushes } from '../../lib/push'
+import { didSomething } from '../../lib/push'
 import { pickMime } from '../../lib/voice'
 import {
   CHAT_BACKGROUNDS,
@@ -509,7 +509,7 @@ export function TourChat({
     })
     if (error) throw error
     if (!opts.silent) live.iSent()
-    if (found.ids.length || found.all || opts.all || (direct && !opts.silent)) sendPendingPushes()
+    if (!opts.silent) didSomething()
     if (found.ai) {
       // only this message goes to the AI, sent by me, to be answered in the group
       void supabase.functions

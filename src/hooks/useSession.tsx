@@ -4,6 +4,7 @@ import { PUBLIC_PROFILE, supabase } from '../lib/supabase'
 import { forgetLinks } from '../lib/mediaLinks'
 import type { Circle, Profile } from '../types'
 import { TERMS_VERSION } from '../lib/validate'
+import { forgetDevice } from '../lib/push'
 
 // Everything the app needs to know about "me": login, profile, circles and the circle in view.
 interface SessionState {
@@ -114,7 +115,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     })
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s)
-      if (event === 'SIGNED_OUT') forgetLinks()
+      if (event === 'SIGNED_OUT') {
+        forgetLinks()
+        void forgetDevice().catch(() => undefined) // also when the session simply ran out
+      }
       // Supabase advises not to call it from inside this callback, so load right after
       if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED')
         setTimeout(() => void load(s), 0)

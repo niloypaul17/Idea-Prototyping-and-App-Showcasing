@@ -12,6 +12,7 @@ import { Button, Card, Field, Notice, PageHeader, inputClass } from '../componen
 import { PlaceSearch, type Place } from '../components/PlaceSearch'
 import type { AiCard, Category, LatLng } from '../types'
 import { t as tr } from '../lib/i18n'
+import { didSomething } from '../lib/push'
 
 const EMPTY: AiCard = {
   type: 'ask',
@@ -163,6 +164,7 @@ export default function NewPost() {
     setBusy(null)
     if (error) return setError(errorText(error))
     void refresh()
+    didSomething()
     navigate(`/post/${data}`, { replace: true })
   }
 

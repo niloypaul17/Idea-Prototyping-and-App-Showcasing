@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import { CheckCircle2, LogOut, Send } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
+import { signOutHere } from '../lib/push'
 import { timeAgo } from '../lib/format'
 import { SUPPORT_EMAIL } from '../lib/site'
 import { leaveApp } from './LeaveOverlay'
@@ -109,7 +110,7 @@ export function Suspended() {
           className="mt-4 w-full"
           onClick={() =>
             void leaveApp('logout', async () => {
-              await supabase.auth.signOut()
+              await signOutHere()
             })
           }
         >

@@ -5,6 +5,7 @@
 import { useEffect, useSyncExternalStore, type Dispatch, type SetStateAction } from 'react'
 import { flushSync } from 'react-dom'
 import { createPost, dropPost, loadOne, scan, type FeedRow, type PostResult } from './feed'
+import { didSomething } from './push'
 import { errorText } from './supabase'
 
 /** `files` may be a function: work such as drawing a photo layout then happens in the background too */
@@ -113,6 +114,7 @@ async function send({ key, args }: Job, sent: () => void) {
         news(r.id)
       }
       tell(r)
+      didSomething()
       if (r.status === 'pending') {
         await backAgain() // the AI was busy, or the phone cut the line in the background: once more
         tell(await scan(r.id))

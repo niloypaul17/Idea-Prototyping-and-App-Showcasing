@@ -5,7 +5,7 @@
 // (confirm_email_by_code checks how the session signed in).
 import { useEffect, useRef, useState } from 'react'
 import { LogOut, X } from 'lucide-react'
-import { supabase } from '../lib/supabase'
+import { signOutHere } from '../lib/push'
 import { confirmEmailCode, sendEmailCode } from '../lib/auth'
 import { useSession } from '../hooks/useSession'
 import { leaveApp } from './LeaveOverlay'
@@ -36,7 +36,7 @@ export function EmailCodeGate() {
   const cancel = () =>
     void leaveApp('logout', async () => {
       sessionStorage.removeItem(SENT_KEY)
-      await supabase.auth.signOut()
+      await signOutHere()
     })
 
   return (

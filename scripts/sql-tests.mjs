@@ -16,7 +16,7 @@ await db.exec(`
   create schema extensions; create schema auth; create schema storage;
   create extension vector with schema extensions; create extension pgcrypto with schema extensions;
   grant usage on schema public, extensions, auth, storage to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+  -- like the live project: nobody gets rights on a new table by itself, not even the Edge Functions' own role
   create table auth.users (id uuid primary key, email text unique, aud text, role text, raw_user_meta_data jsonb, raw_app_meta_data jsonb default '{}',
     encrypted_password text, email_confirmed_at timestamptz default now(), created_at timestamptz default now(), last_sign_in_at timestamptz);
   create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;

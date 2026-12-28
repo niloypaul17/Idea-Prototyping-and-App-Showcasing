@@ -1,4 +1,5 @@
-// After sign-in, once per account on this device: ask for what the app needs, one tap each
+// After the first useful thing somebody does (a post, a message, a request), once per account on this device and never on
+// opening the app: ask for what the app needs, one tap each
 // (browsers allow these requests only after a tap). Each row says why, and shows when it is allowed.
 //   Notifications  replies, tour messages, someone near needs help
 //   Location       requests near you, check-ins on a tour (the exact spot is never shown to others)
@@ -9,7 +10,7 @@
 import { useEffect, useState } from 'react'
 import { Bell, Camera, MapPin, Mic, Check } from 'lucide-react'
 import { useSession } from '../hooks/useSession'
-import { pushSupported, turnPushOn } from '../lib/push'
+import { onDidSomething, pushSupported, turnPushOn } from '../lib/push'
 import { Sheet } from './Sheet'
 import { Button } from './ui'
 import { t as tr } from '../lib/i18n'
@@ -70,15 +71,17 @@ export function PermissionsSheet() {
   useEffect(() => {
     if (!me || localStorage.getItem(seenKey(me))) return
     let live = true
-    void Promise.all(ROWS.map(async (r) => [r.key, await current(r.key)] as const)).then((list) => {
+    const ask = () => void Promise.all(ROWS.map(async (r) => [r.key, await current(r.key)] as const)).then((list) => {
       if (!live) return
       setStates(Object.fromEntries(list))
       // everything already allowed (or not possible here): don't show it at all
       if (list.every(([, s]) => s === 'granted' || s === 'unsupported')) localStorage.setItem(seenKey(me), '1')
       else window.setTimeout(() => live && setOpen(true), 1200)
     })
+    const stop = onDidSomething(() => (stop(), ask()))
     return () => {
       live = false
+      stop()
     }
   }, [me])
 

@@ -1,6 +1,7 @@
 // Settings parts that are not about signing in (those are in AccountSettings.tsx): profile, private account, blocked
 // people, a copy of my data, delete my account. Settings.tsx puts each on the page of its topic.
 import { extrasReady } from '../lib/feed'
+import { signOutHere } from '../lib/push'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { PenLine } from 'lucide-react'
@@ -317,7 +318,7 @@ export function DeleteAccount() {
         }
         sessionStorage.clear()
         forgetAllTrips()
-        await supabase.auth.signOut()
+        await signOutHere()
       })
     } catch (e) {
       setError(errorText(e))

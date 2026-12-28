@@ -15,5 +15,7 @@ supabase/functions/*
 !supabase/functions/_shared
 supabase/functions/_shared/*
 !supabase/functions/_shared/games
+# the sentences of notifications in Bangla, used by the app and by the push messages
+!supabase/functions/_shared/notes.ts
 graphify-out
 .vscode

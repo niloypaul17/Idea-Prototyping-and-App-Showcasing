@@ -2,7 +2,7 @@
 // (flags), and contact-form messages. Every list comes from admin-only database functions.
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { Bot, Mail, MessageSquareWarning, PackageX } from 'lucide-react'
+import { Bot, Mail, MessageSquareWarning, PackageX, RotateCw } from 'lucide-react'
 import { relayPhotoUrl } from '../lib/relayPhoto'
 import { supabase } from '../lib/supabase'
 import { timeAgo } from '../lib/format'
@@ -13,6 +13,7 @@ import { t } from '../lib/i18n'
 interface Appeal { id: string; user_id: string; full_name: string; message: string; status: string; created_at: string; still_deactivated: boolean }
 interface Flag { id: string; user_id: string | null; full_name: string | null; kind: string; excerpt: string; status: string; created_at: string; flags_this_week: number }
 interface Dispute { id: string; post_id: string; title: string; item_note: string; item_photo: string | null; reporter_name: string | null; suspect_id: string | null; suspect_name: string | null; note: string; status: string; created_at: string }
+interface DeadJob { id: string; kind: string; tries: number; last_error: string | null; dead_at: string }
 interface Contact { id: string; name: string; email: string; topic: string; message: string; status: string; created_at: string }
 
 const FLAG_LABEL: Record<string, string> = {
@@ -27,17 +28,20 @@ export function AdminInbox() {
   const [flags, setFlags] = useState<Flag[] | null>(null)
   const [contact, setContact] = useState<Contact[] | null>(null)
   const [disputes, setDisputes] = useState<Dispute[] | null>(null)
+  const [dead, setDead] = useState<DeadJob[]>([])
   const [busy, setBusy] = useState('')
 
   const load = useCallback(async () => {
-    const [a, f, c, d] = await Promise.all([
+    const [a, f, c, d, j] = await Promise.all([
       supabase.rpc('admin_appeals'),
       supabase.rpc('admin_ai_flags'),
       supabase.from('contact_messages').select('id, name, email, topic, message, status, created_at')
         .order('created_at', { ascending: false }).limit(50),
       supabase.rpc('admin_relay_disputes'),
+      supabase.rpc('admin_dead_jobs'),
     ])
     setDisputes((d.data as Dispute[]) ?? [])
+    setDead((j.data as DeadJob[]) ?? [])
     setAppeals((a.data as Appeal[]) ?? [])
     setFlags((f.data as Flag[]) ?? [])
     setContact((c.data as Contact[]) ?? [])
@@ -57,6 +61,30 @@ export function AdminInbox() {
 
   return (
     <div className="space-y-6">
+      {dead.length > 0 && (
+        <section>
+          <h2 className="mb-2 flex items-center gap-2 px-1 text-sm font-medium text-ink-700">
+            <RotateCw size={15} strokeWidth={1.8} aria-hidden /> {t('Jobs that failed')}
+          </h2>
+          <p className="mb-2 px-1 text-sm text-ink-700">{t('Notifications and checks that did not work after six tries.')}</p>
+          <div className="space-y-2">
+            {dead.map((j) => (
+              <Card key={j.id} className="p-4">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-medium text-ink-950">{j.kind === 'push' ? t('Notification') : t('AI check of a post')}</span>
+                  <span className="text-xs text-ink-700">{timeAgo(j.dead_at)}</span>
+                </div>
+                <p className="mt-1 break-words text-sm text-ink-700">{j.last_error}</p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <Button kind="secondary" busy={busy === j.id} onClick={() => act(j.id, () => Promise.resolve(supabase.rpc('admin_dead_job', { p_id: j.id, p_action: 'delete' })))}>{t('Delete')}</Button>
+                  <Button busy={busy === j.id} onClick={() => act(j.id, () => Promise.resolve(supabase.rpc('admin_dead_job', { p_id: j.id, p_action: 'retry' })))}>{t('Try again')}</Button>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section>
         <h2 className="mb-2 flex items-center gap-2 px-1 text-sm font-medium text-ink-500">
           <PackageX size={15} strokeWidth={1.8} aria-hidden /> {t('Relay disputes')}

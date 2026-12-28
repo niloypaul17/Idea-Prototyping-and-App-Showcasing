@@ -2,11 +2,11 @@
 
 Read this first. Update it after every step. Keep it short: move old lines out of "What changed" when a release is finished (STATUS.md keeps the history).
 
-Last updated: 27 Dec 2026
+Last updated: 28 Dec 2026
 
 ## Goal
 
-**Now: the owner's list of 27 Dec 2026, PLANNED, NOT STARTED.** Ten releases: feel of the app, real notifications with a job queue, communities everywhere, any-length untouched video, sharing and private events, tuition and story fun, speed, one look, safety, critic and second pass. Plan with tick boxes: `planning/plans/2026-12-27-communities-push-private-events.md`. Start only when the owner says so or pastes the prompt at the top of `planning/TOMORROWS_PROMPT.txt`.
+**Now: the owner's list of 27 Dec 2026, BEING BUILT since 28 Dec** (the owner pasted the start prompt; tick boxes in the plan show what is live). Ten releases: feel of the app, real notifications with a job queue, communities everywhere, any-length untouched video, sharing and private events, tuition and story fun, speed, one look, safety, critic and second pass. Plan with tick boxes: `planning/plans/2026-12-27-communities-push-private-events.md`. Start only when the owner says so or pastes the prompt at the top of `planning/TOMORROWS_PROMPT.txt`.
 
 Before that (done):
 
@@ -26,6 +26,11 @@ Full plan with tick boxes: `planning/plans/2026-12-24-pc-games-trips-ai.md`
 | 8 | Last check of every page | DONE, live 24 Dec (95e7f21) |
 
 ## Where we are now
+
+- **28 Dec: Releases 1 and 2 of the 27 Dec plan are LIVE.** Tests: `node scripts/e2e-feel.mjs [dist|url]`, `node scripts/e2e-push.mjs` (live only, real pushes).
+  - Release 1: `lib/elastic.ts` (pages give, bars stand still), `lib/trail.ts` (back = one level up), `lib/press.ts`.
+  - Release 2: table `jobs`, Edge Function `worker` (woken by the database through pg_net and each minute by pg_cron), `_shared/notes.ts` (Bangla of notifications, one list for app and pushes), `lib/push.ts` (`signOutHere`, `keepDevice`), Admin > Inbox shows failed jobs.
+  - **Found: pushes had never worked at all.** The Edge Functions' role had no rights on `notifications`; the error was swallowed. Rights added (20270112092000). The local test database gave every right by itself and hid it; it no longer does (`scripts/sql-tests.mjs`). A new table needs its own `grant ... to service_role`.
 
 - **27 Dec: only the plan was written. No app code, database or deploy was touched.** A fresh reviewer checked the plan against the code (15 findings, all worked in). Bugs found while planning, still live: pushes go out only after chat messages; the push icon `icon-192-v3.png` is missing; a failed push is lost; a phone stays subscribed after signing out; the clean-up deletes the oldest originals above 500 MB together.
 

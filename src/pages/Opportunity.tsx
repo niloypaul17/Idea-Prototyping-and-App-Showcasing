@@ -7,6 +7,7 @@
 // Applying for a job is one tap with the CV saved in Settings (it is copied to this ad's folder).
 // To-let ads show their photos; the poster adds or removes them, marks the ad done or deletes it
 // (photos and CVs are then deleted from storage: src/lib/listingPhotos.ts).
+import { didSomething } from '../lib/push'
 import { openTab } from '../lib/openTab'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
@@ -254,6 +255,7 @@ function ApplyForm({
         p_cv_path: path,
       })
       if (error) throw error
+      didSomething()
       onDone()
     } catch (err) {
       setError(errorText(err))

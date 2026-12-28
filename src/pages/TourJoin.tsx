@@ -12,6 +12,7 @@ import { inviteStoreKey } from '../lib/e2ee'
 import { secretFromHash } from '../lib/inviteKey'
 import { Button, Card, EmptyState, Notice, PageHeader } from '../components/ui'
 import { t } from '../lib/i18n'
+import { didSomething } from '../lib/push'
 
 type Preview = {
   id: string
@@ -49,6 +50,7 @@ export default function TourJoin() {
     // the link's secret (after the #) opens the old chat keys on this phone as soon as the tour opens
     const secret = secretFromHash(window.location.hash)
     if (secret) sessionStorage.setItem(inviteStoreKey(String(data)), secret)
+    didSomething()
     navigate(`/events/${data}`, { replace: true })
   }
 

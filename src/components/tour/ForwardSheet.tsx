@@ -5,7 +5,6 @@ import { Sheet } from '../Sheet'
 import { chatName, myChats, type ChatRow } from '../../lib/chats'
 import { openTour, type ChatPayload, type TourLock } from '../../lib/e2ee'
 import { errorText, supabase } from '../../lib/supabase'
-import { sendPendingPushes } from '../../lib/push'
 import type { TourMessage } from './TourChat'
 import { t } from '../../lib/i18n'
 
@@ -45,7 +44,6 @@ export function ForwardSheet({ message, payload, lock, me, onClose }: { message:
         if (file) await supabase.storage.from('tour-files').remove([file.p_file_path])
         throw error
       }
-      if (c.event_type === 'direct') sendPendingPushes()
       onClose(chatName(c))
     } catch (e) {
       setError(errorText(e))

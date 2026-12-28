@@ -8,11 +8,13 @@ self.addEventListener('push', (event) => {
     data = { title: 'Haatmilao', body: event.data ? event.data.text() : '' }
   }
   const link = typeof data.link === 'string' && data.link.startsWith('/') ? data.link : '/notifications'
+  // the number on the app's own icon
+  if (data.unread && self.navigator.setAppBadge) self.navigator.setAppBadge(data.unread).catch(() => {})
   const show = () =>
     self.registration.showNotification(data.title || 'Haatmilao', {
       body: data.body || '',
-      icon: '/icons/icon-192-v3.png',
-      badge: '/icons/icon-192-v3.png',
+      icon: '/icons/icon-192-v5.png',
+      badge: '/icons/badge-96.png', // one colour, for the phone's status bar
       tag: data.tag || undefined,
       renotify: Boolean(data.tag), // the next message of the same chat rings again
       data: { link },

@@ -12,6 +12,7 @@ import { PlaceSearch, type Place } from '../components/PlaceSearch'
 import { DestinationPicker, type Destination } from '../components/tour/DestinationPicker'
 import { Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
 import { t } from '../lib/i18n'
+import { didSomething } from '../lib/push'
 
 type Kind = (typeof EVENT_TYPES)[number]['id']
 const label = 'mb-1.5 block text-sm font-medium text-ink-700'
@@ -76,6 +77,7 @@ export default function TourNew() {
       // the spot on the map
       await supabase.rpc('set_tour_destination', { p_tour: data, p_name: destination!.name, p_lat: destination!.lat, p_lng: destination!.lng })
     setBusy(false)
+    didSomething()
     navigate(`/events/${data}`, { replace: true })
   }
 

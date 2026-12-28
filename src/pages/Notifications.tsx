@@ -3,7 +3,7 @@
 // them as push notifications (the switch at the bottom).
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { AtSign, Bell, Megaphone, MessageCircle, Share2, ThumbsUp, Trash2, UserPlus, Users } from 'lucide-react'
+import { AtSign, Bell, BriefcaseBusiness, CalendarClock, Gamepad2, HeartHandshake, PhoneMissed, Megaphone, MessageCircle, Share2, ThumbsUp, Trash2, UserPlus, Users } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { timeAgo } from '../lib/format'
 import { useActive } from '../hooks/useActive'
@@ -16,7 +16,7 @@ import { t as tr } from '../lib/i18n'
 
 interface Note {
   id: string
-  kind: 'mention' | 'everyone' | 'tour' | 'admin' | 'enquiry' | 'feed_comment' | 'people' | 'like' | 'share'
+  kind: 'mention' | 'everyone' | 'tour' | 'admin' | 'enquiry' | 'feed_comment' | 'people' | 'like' | 'share' | 'help' | 'job' | 'game' | 'event_soon' | 'call'
   title: string
   body: string
   link: string
@@ -24,14 +24,14 @@ interface Note {
   created_at: string
 }
 
-const ICON = { mention: AtSign, everyone: Users, tour: Megaphone, admin: Bell, enquiry: MessageCircle, feed_comment: MessageCircle, people: UserPlus, like: ThumbsUp, share: Share2 }
+const ICON = { mention: AtSign, everyone: Users, tour: Megaphone, admin: Bell, enquiry: MessageCircle, feed_comment: MessageCircle, people: UserPlus, like: ThumbsUp, share: Share2, help: HeartHandshake, job: BriefcaseBusiness, game: Gamepad2, event_soon: CalendarClock, call: PhoneMissed }
 const TABS = ['All', 'Activity', 'People', 'Chats', 'News'] as const
 type Tab = (typeof TABS)[number]
 
 function tabOf(n: Note): Tab {
   if (n.kind === 'like' || n.kind === 'share' || n.kind === 'feed_comment' || n.title === 'You were tagged') return 'Activity'
   if (n.kind === 'people') return 'People'
-  if (n.kind === 'mention' || n.kind === 'everyone' || n.kind === 'enquiry') return 'Chats'
+  if (n.kind === 'mention' || n.kind === 'everyone' || n.kind === 'enquiry' || n.kind === 'call') return 'Chats'
   return 'News'
 }
 
@@ -107,7 +107,7 @@ export default function Notifications() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[15px] font-medium leading-5 text-ink-950">{noteText(n.title)}</span>
-                    {n.body && <span className="mt-0.5 line-clamp-2 block text-sm leading-5 text-ink-700">{n.kind === 'feed_comment' || n.kind === 'enquiry' ? n.body : noteText(n.body)}</span>}
+                    {n.body && <span className="mt-0.5 line-clamp-2 block text-sm leading-5 text-ink-700">{(n.kind === 'feed_comment' && n.title !== 'New reply') || n.kind === 'enquiry' ? n.body : noteText(n.body)}</span>}
                     <span className="mt-1 block text-[13px] text-ink-700">{timeAgo(n.created_at)}</span>
                   </span>
                 </Link>

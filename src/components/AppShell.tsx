@@ -21,6 +21,7 @@ import { ADMIN_ROW, BAR_ROWS, SIDE_GROUPS, tabFor, type NavRow } from './navItem
 import { ActiveProvider } from '../hooks/useActive'
 import { useSession } from '../hooks/useSession'
 import { checkInToday } from '../lib/games'
+import { keepDevice } from '../lib/push'
 import { refreshHome } from './PullRefresh'
 import { useMedia } from '../hooks/useMedia'
 import { useViewportHeight } from '../hooks/useViewportHeight'
@@ -48,6 +49,7 @@ export function AppShell() {
   useEffect(() => {
     if (!me) return
     void checkInToday(me)
+    void keepDevice(me).catch(() => undefined)
     // also when coming back to an app left open past midnight (asked at most once a day anyway)
     const back = () => document.visibilityState === 'visible' && void checkInToday(me)
     document.addEventListener('visibilitychange', back)
@@ -80,7 +82,7 @@ export function AppShell() {
         <ChatWatch />
         <PostingBar />
         <TripRunning />
-        {/* once after sign-in: notifications, location, microphone, camera */}
+        {/* once, after the first useful action: notifications, location, microphone, camera */}
         <PermissionsSheet />
       </div>
     </ActiveProvider>

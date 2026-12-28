@@ -16,7 +16,12 @@ export function BellLink() {
       .select('id', { count: 'exact', head: true })
       .is('read_at', null)
       .neq('kind', 'message') // private messages have their own button
-      .then(({ count }) => setUnread(where === '/notifications' ? 0 : (count ?? 0)))
+      .then(({ count }) => {
+        const n = where === '/notifications' ? 0 : (count ?? 0)
+        setUnread(n)
+        // the number on the app's own icon (phones and computers where the app is installed)
+        void (n ? navigator.setAppBadge?.(n) : navigator.clearAppBadge?.())?.catch(() => undefined)
+      })
   }, [where])
   return (
     <Link to="/notifications" aria-label={unread ? t('Notifications, {unread} new', { unread }) : t('Notifications')} className="relative grid size-10 place-items-center rounded-full text-ink-900">

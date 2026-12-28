@@ -10,13 +10,13 @@ import { AppearancePicker } from '../components/AppearancePicker'
 import { ChangeEmail, ChangePassword, EmailUpdates, MyCv, PrivateDetails } from '../components/AccountSettings'
 import { LangSwitch } from '../components/LangSwitch'
 import { PermissionsSettings } from '../components/PermissionsSheet'
-import { PushToggle } from '../components/PushToggle'
+import { PushKinds, PushToggle } from '../components/PushToggle'
 import { RecoveryCard } from '../components/RecoveryCard'
 import { BlockedPeople, DeleteAccount, DownloadMyData, PrivateAccount, ProfileForm } from '../components/SettingsParts'
 import { Card, PageHeader } from '../components/ui'
 import { useMedia } from '../hooks/useMedia'
 import { useSession } from '../hooks/useSession'
-import { supabase } from '../lib/supabase'
+import { signOutHere } from '../lib/push'
 import { t } from '../lib/i18n'
 
 type Topic = { id: string; label: string; note: string; icon: LucideIcon; show: () => ReactNode }
@@ -33,7 +33,7 @@ const GROUPS: { title: string; topics: Topic[] }[] = [
   {
     title: 'How the app works for you',
     topics: [
-      { id: 'notifications', label: 'Notifications', note: 'On this device and by email', icon: Bell, show: () => <><PushToggle /><EmailUpdates /></> },
+      { id: 'notifications', label: 'Notifications', note: 'On this device and by email', icon: Bell, show: () => <><PushToggle test /><PushKinds /><EmailUpdates /></> },
       { id: 'look', label: 'Look and language', note: 'Light or dark, English or Bangla', icon: Contrast, show: () => <Look /> },
       { id: 'permissions', label: 'Permissions', note: 'Location, camera and microphone', icon: SlidersHorizontal, show: () => <PermissionsSettings /> },
     ],
@@ -119,7 +119,7 @@ function List({ current }: { current?: string }) {
       </Group>
       <button
         type="button"
-        onClick={() => void leaveApp('logout', async () => void (await supabase.auth.signOut()))}
+        onClick={() => void leaveApp('logout', signOutHere)}
         className="btn-glass h-12 w-full gap-2 text-[15px]"
       >
         <LogOut size={18} strokeWidth={1.6} aria-hidden /> {t('Sign out')}
