@@ -12,6 +12,7 @@ import { Link, Navigate, useSearchParams } from 'react-router'
 import { BadgeCheck, ChevronRight, Search, ShieldCheck } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { AdminInbox } from '../components/AdminInbox'
+import { AdminStorage } from '../components/AdminStorage'
 import { useSession } from '../hooks/useSession'
 import { plural, timeAgo } from '../lib/format'
 import { Avatar, Button, Card, EmptyState, Notice, Spinner, inputClass } from '../components/ui'
@@ -25,8 +26,8 @@ import {
 } from '../components/adminParts'
 import { num, t as tr } from '../lib/i18n'
 
-type Tab = 'overview' | 'inbox' | 'people' | 'communities' | 'reports' | 'games' | 'uploads'
-const TABS: Tab[] = ['overview', 'inbox', 'people', 'communities', 'reports', 'games', 'uploads']
+type Tab = 'overview' | 'inbox' | 'people' | 'communities' | 'reports' | 'games' | 'uploads' | 'storage'
+const TABS: Tab[] = ['overview', 'inbox', 'people', 'communities', 'reports', 'games', 'uploads', 'storage']
 
 interface Overview {
   people: number
@@ -74,6 +75,7 @@ export default function Admin() {
             { id: 'reports', label: 'Reports', count: overview?.open_reports },
             { id: 'games', label: 'Games' },
             { id: 'uploads', label: 'Game uploads' },
+            { id: 'storage', label: 'Storage' },
           ]}
         />
         {tab === 'overview' && <OverviewTab overview={overview} />}
@@ -83,6 +85,7 @@ export default function Admin() {
         {tab === 'reports' && <Reports onChange={loadOverview} />}
         {tab === 'games' && <GamesWatch />}
         {tab === 'uploads' && <GameReview />}
+        {tab === 'storage' && <AdminStorage />}
       </div>
     </div>
   )

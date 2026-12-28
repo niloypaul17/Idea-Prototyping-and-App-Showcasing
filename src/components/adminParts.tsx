@@ -56,16 +56,16 @@ export function Tabs<T extends string>({
     <div
       role="tablist"
       aria-label={label}
-      className="glass grid gap-1 rounded-2xl p-1"
-      style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
+      className="glass flex gap-1 overflow-x-auto rounded-2xl p-1 [scrollbar-width:none]"
     >
       {tabs.map((t) => (
         <button
           key={t.id}
           role="tab"
           aria-selected={value === t.id}
+          ref={(el) => void (value === t.id && el?.parentElement?.scrollTo({ left: el.offsetLeft - 80 }))} // the chosen one is in view on a phone
           onClick={() => onChange(t.id)}
-          className={`h-11 rounded-xl text-sm font-medium transition-colors ${
+          className={`h-11 grow shrink-0 rounded-xl px-3 text-sm font-medium transition-colors ${
             value === t.id ? 'bg-surface text-ink-950 shadow-sm' : 'text-ink-500 hover:text-ink-900'
           }`}
         >

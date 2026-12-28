@@ -56,6 +56,7 @@ function Card({ job, waiting, onFold }: { job: Job; waiting: number; onFold: () 
     live: story ? t('Your story is live for 24 hours.') : t('Your post is live'),
     rejected: story ? t('This story is not allowed') : t('This post is not allowed'),
     busy: t('Still being checked'),
+    long: t('Being checked'),
     failed: t('It was not posted'),
   }[state]
   const text = {
@@ -65,9 +66,10 @@ function Card({ job, waiting, onFold }: { job: Job; waiting: number; onFold: () 
     live: job.unchecked ? t('Posted without the AI check.') : t('Haatmilao AI checked it.'),
     rejected: t('{reason} Only you can see it.', { reason: job.reason }),
     busy: t('Haatmilao AI is busy. Only you see it until it is checked.'),
+    long: t('Haatmilao AI is checking it. That can take some minutes; you get a notification when it is up. You can close the app.'),
     failed: job.reason,
   }[state]
-  const Icon = state === 'live' ? Check : state === 'busy' ? Clock : state === 'rejected' || state === 'failed' ? CircleAlert : story ? Clapperboard : Images
+  const Icon = state === 'live' ? Check : state === 'busy' || state === 'long' ? Clock : state === 'rejected' || state === 'failed' ? CircleAlert : story ? Clapperboard : Images
   return (
     <div className="posting-card">
       <span className={`posting-face ${state === 'rejected' || state === 'failed' ? 'is-bad' : ''}`}>
@@ -80,7 +82,7 @@ function Card({ job, waiting, onFold }: { job: Job; waiting: number; onFold: () 
         {going && <Bar job={job} />}
         {state === 'failed' && <button type="button" className="btn-glass mt-1 h-11 px-4 text-sm" onClick={() => tryAgain(job.key)}>{t('Try again')}</button>}
       </div>
-      {(state === 'live' || state === 'busy') && (
+      {(state === 'live' || state === 'busy' || state === 'long') && (
         <button type="button" className="h-11 shrink-0 px-2 text-sm font-medium text-accent-strong underline" onClick={() => (closeJob(job.key), void go('/'), window.scrollTo({ top: 0 }))}>{t('See it')}</button>
       )}
       <button type="button" className="grid size-11 shrink-0 place-items-center rounded-[10px] text-ink-900" aria-label={going ? t('Make it small') : state === 'failed' ? t('Throw this post away') : t('Close')} onClick={() => (going ? onFold() : closeJob(job.key))}>

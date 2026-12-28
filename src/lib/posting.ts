@@ -4,13 +4,13 @@
 // finished the next time the app opens (recover).
 import { useEffect, useSyncExternalStore, type Dispatch, type SetStateAction } from 'react'
 import { flushSync } from 'react-dom'
-import { createPost, dropPost, loadOne, scan, type FeedRow, type PostResult } from './feed'
+import { Lost, createPost, dropPost, loadOne, newWay, scan, type FeedRow, type PostResult, type Way } from './feed'
 import { didSomething } from './push'
 import { errorText } from './supabase'
 
 /** `files` may be a function: work such as drawing a photo layout then happens in the background too */
-type Args = Omit<Parameters<typeof createPost>[0], 'files' | 'onShare' | 'onCheck' | 'onId'> & { files: File[] | (() => Promise<File[]>) }
-export type Job = { key: number; args: Args; state: 'waiting' | 'sending' | 'checking' | 'live' | 'rejected' | 'busy' | 'failed'; share: number; reason: string; unchecked?: boolean; picture?: string }
+type Args = Omit<Parameters<typeof createPost>[0], 'files' | 'way' | 'onShare' | 'onCheck' | 'onId'> & { files: File[] | (() => Promise<File[]>) }
+export type Job = { key: number; args: Args; state: 'waiting' | 'sending' | 'checking' | 'live' | 'rejected' | 'busy' | 'long' | 'failed'; share: number; reason: string; unchecked?: boolean; picture?: string; way: Way }
 
 let jobs: Job[] = []
 let last = 0
@@ -24,7 +24,7 @@ const set = (next: Job[]) => {
 const change = (key: number, p: Partial<Job>) => set(jobs.map((j) => (j.key === key ? { ...j, ...p } : j)))
 
 export function postLater(args: Args) {
-  set([...jobs, { key: ++last, args, state: 'waiting', share: 0, reason: '' }])
+  set([...jobs, { key: ++last, args, state: 'waiting', share: 0, reason: '', way: newWay() }])
   void run()
 }
 export function tryAgain(key: number) {
@@ -34,6 +34,7 @@ export function tryAgain(key: number) {
 export function closeJob(key: number) {
   const j = jobs.find((x) => x.key === key)
   if (j?.picture) URL.revokeObjectURL(j.picture)
+  if (j?.state === 'failed' && j.way.id) void dropPost(j.way.id, j.args.me).then((over) => over && remember(j.args.me, j.way.id)) // thrown away: the parts that were up go too
   set(jobs.filter((x) => x.key !== key))
 }
 export const useJobs = () => useSyncExternalStore((f) => (seers.add(f), () => void seers.delete(f)), () => jobs)
@@ -60,6 +61,7 @@ export async function recover(me: string) {
   // the lock is only for reading the list: a new post must not wait for this
   const left = await navigator.locks?.request('hm-posting', { ifAvailable: true }, (lock) => (lock ? Object.entries(unfinished(me)) : []))
   for (const [id, step] of left ?? []) {
+    if (jobs.some((j) => j.way.id === id)) continue // still on the screen: "Try again" goes on with what is up
     const over = step === 'check' ? (await scan(id), true) : await dropPost(id, me)
     if (over) remember(me, id)
   }
@@ -83,7 +85,7 @@ async function run() {
   if (me) void recover(me)
 }
 
-async function send({ key, args }: Job, sent: () => void) {
+async function send({ key, args, way }: Job, sent: () => void) {
   const { me, story = false } = args
   const news = (id: string) => lists.forEach((f) => f(id, story))
   for (let tries = 1; ; tries++) {
@@ -100,6 +102,7 @@ async function send({ key, args }: Job, sent: () => void) {
       const r = await createPost({
         ...args,
         files,
+        way,
         onId: (x) => remember(me, (id = x), 'files'),
         onShare: (share) => change(key, { share }),
         onCheck: () => {
@@ -109,20 +112,23 @@ async function send({ key, args }: Job, sent: () => void) {
           sent()
         },
       })
-      const tell = ({ status, reason, checked }: Omit<PostResult, 'id'>) => {
-        change(key, { state: status === 'published' ? 'live' : status === 'rejected' ? 'rejected' : 'busy', reason, unchecked: checked === false })
+      const tell = ({ status, reason, checked, queued }: Omit<PostResult, 'id'>) => {
+        change(key, { state: status === 'published' ? 'live' : status === 'rejected' ? 'rejected' : queued ? 'long' : 'busy', reason, unchecked: checked === false })
         news(r.id)
       }
       tell(r)
       didSomething()
-      if (r.status === 'pending') {
+      if (r.status === 'pending' && !r.queued) {
         await backAgain() // the AI was busy, or the phone cut the line in the background: once more
         tell(await scan(r.id))
       }
       return remember(me, r.id)
     } catch (e) {
       look()
-      if (away && tries < 4) await backAgain()
+      if ((away || e instanceof Lost) && tries < 5) {
+        await new Promise((ok) => setTimeout(ok, away ? 0 : 2000 * tries))
+        await backAgain()
+      }
       else return change(key, { state: 'failed', reason: errorText(e) })
     } finally {
       document.removeEventListener('visibilitychange', look)

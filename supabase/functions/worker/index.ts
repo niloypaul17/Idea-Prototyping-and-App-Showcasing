@@ -1,21 +1,40 @@
 // worker: does the jobs of the queue (table jobs, migration 20270112090000). The database calls it when a job is added and
 // every minute while one is due, with a secret that only the database and this function can read.
 //   push   one notification to every device of its person (Web Push, free; our own VAPID keys)
-// At most 10 jobs at a time. After 100 seconds it takes nothing new, because Supabase stops a function at 150; what is
+//   scan   the AI check of a post: the first look again, or a group of big files (_shared/postCheck.ts)
+//   file   new CVs, room photos and profile photos: one that is not what its name says is deleted
+// At most 10 jobs at a time. After 40 seconds it takes nothing new; what is
 // unfinished when it is stopped goes back to the queue. A job that fails is tried again later by the database (fail_job).
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { firstBytes, firstLook, readGroup } from '../_shared/postCheck.ts'
+import { looksLike } from '../_shared/fileType.ts'
 import { pushOne } from './push.ts'
 
 type Job = { id: string; kind: string; payload: Record<string, unknown>; tries: number }
 export type Outcome = { ok: true } | { ok: false; error: string; payload?: Record<string, unknown>; dead?: boolean }
 
 const TAKE = 10
-const STOP_AFTER = 100_000
+const STOP_AFTER = 40_000 // reading a film takes up to 100 seconds, and Supabase stops a function at 150
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 const holding = new Set<string>()
 
 const KINDS: Record<string, (payload: Record<string, unknown>) => Promise<Outcome>> = {
   push: (p) => pushOne(admin, p),
+  scan: async (p) => {
+    if (p.stage === 'first') await firstLook(admin, String(p.post), [], true)
+    else await readGroup(admin, String(p.post), p.stage as 'copy' | 'original', p.paths as string[])
+    return { ok: true }
+  },
+  file: async (p) => {
+    for (const { b, n } of p.files as { b: string; n: string }[]) {
+      const { data } = await admin.storage.from(b).createSignedUrl(n, 60)
+      if (!data || looksLike(n.split('.').pop() ?? '', await firstBytes(data.signedUrl))) continue // gone already, or fine
+      const { error } = await admin.storage.from(b).remove([n])
+      if (error) throw error
+      console.warn(`worker: ${b}: a file that is not what its name says was deleted`)
+    }
+    return { ok: true }
+  },
 }
 
 async function one(job: Job) {

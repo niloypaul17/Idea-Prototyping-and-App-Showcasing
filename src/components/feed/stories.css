@@ -424,6 +424,10 @@ html[data-theme='dark'] .add-scene {
   scroll-snap-align: center;
   scroll-snap-stop: always; /* one swipe, one photo */
 }
+.full-slide > .parts,
+.full-slide > .no-play {
+  height: 100dvh;
+}
 .full-slide > :is(img, video) {
   width: 100%;
   height: 100dvh;

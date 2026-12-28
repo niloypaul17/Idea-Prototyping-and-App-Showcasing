@@ -6,10 +6,12 @@ import { Film, GalleryHorizontalEnd, Images, LayoutGrid, MapPin, Play, StickyNot
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { LAYOUTS, MAX_IN_LAYOUT, boxOf, clipOf, rows, shapes, type LayoutId } from '../../lib/shapes'
 import { num, t } from '../../lib/i18n'
+import { CannotPlay } from './CannotPlay'
+import { PartsPlayer, type Piece } from './PartsPlayer'
 import './looks.css'
 
-/** small: the first picture of a video; w, h: the size, when it is known before the file is there */
-export type Shown = { key: string; kind: 'photo' | 'video'; url?: string; small?: string; place?: string; hd?: boolean; w?: number; h?: number }
+/** small: the first picture of a video; w, h: the size, when it is known before the file is there; pieces: a long video */
+export type Shown = { key: string; kind: 'photo' | 'video'; url?: string; small?: string; place?: string; hd?: boolean; w?: number; h?: number; pieces?: Piece[] }
 const TALL = 1.25 // height of the sheet divided by its width
 const isLayout = (look: string): look is LayoutId => LAYOUTS.some((l) => l.id === look)
 
@@ -92,16 +94,19 @@ function One({ m, look, ratio, onSize, filter, quiet, onOpen }: { m: Shown; look
   const wave = look === 'ribbon' ? { clipPath: clipOf(shapes('ribbon', 2, 1)[0].map(([x, y]) => [x, y * 1.72]), { x: 0, y: 0, w: 1, h: 1 }) } : undefined
   const framed = ['tape', 'film', 'ticket'].includes(look)
   const size = { width: m.w, height: m.h } // keeps the room free until the file is there
+  const [broken, setBroken] = useState(false)
   return (
     <figure className={`look-one ${framed ? `look-framed look-${look}-one` : ''}`} style={{ '--r': ratio } as CSSProperties}>
       <div className="look-whole" style={wave}>
         {!framed && <Soft m={m} filter={filter} />}
         {!m.url ? (
           <div className="skeleton w-full" style={{ aspectRatio: ratio, maxHeight: 'var(--tall)' }} aria-hidden />
+        ) : m.kind === 'video' && broken ? (
+          <CannotPlay urls={m.pieces?.map((p) => p.url) ?? [m.url]} />
         ) : m.kind === 'video' ? (
           <>
             {/* with a first picture the video itself waits for Play; without one an iPhone shows nothing unless a moment is named (#t) */}
-            <video src={m.small ? m.url : `${m.url}#t=0.001`} poster={m.small} preload={m.small ? 'none' : 'metadata'} controls muted={quiet} playsInline {...size} onLoadedMetadata={(e) => onSize(e.currentTarget.videoWidth, e.currentTarget.videoHeight)} aria-label={t('Video in the post')} style={{ filter }} />
+            {m.pieces ? <div style={{ aspectRatio: ratio, maxHeight: 'var(--tall)' }}><PartsPlayer pieces={m.pieces} controls poster={m.small} muted={quiet} label={t('Video in the post')} className="size-full" style={{ filter }} onFirst={(v) => onSize(v.videoWidth, v.videoHeight)} onBroken={() => setBroken(true)} /></div> : <video src={m.small ? m.url : `${m.url}#t=0.001`} poster={m.small} preload={m.small ? 'none' : 'metadata'} controls muted={quiet} playsInline {...size} onLoadedMetadata={(e) => (e.currentTarget.videoWidth ? onSize(e.currentTarget.videoWidth, e.currentTarget.videoHeight) : setBroken(true))} onError={() => setBroken(true)} aria-label={t('Video in the post')} style={{ filter }} />}
             {m.hd && (
               <button type="button" aria-label={t('Watch in full quality')} onClick={(e) => (e.currentTarget.parentElement?.querySelector('video')?.pause(), onOpen?.(0))} className="look-hd">HD</button>
             )}

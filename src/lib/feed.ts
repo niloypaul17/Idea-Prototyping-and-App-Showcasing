@@ -1,15 +1,20 @@
 // The community feed on Home: loading pages, posting (text, photos, one short video), reactions, signed file links.
 // All writing goes through database functions (supabase/migrations/20261228090000_feed.sql); every new post is
 // "pending" until the feed-scan function has checked it. Files are private: they open with signed links (mediaLinks.ts).
-import { getReady, videoRoom } from './media'
+import { getReady, videoRoom, type Parts, type Ready } from './media'
 import { Globe, HeartHandshake, Lock, Users } from 'lucide-react'
 import { supabase } from './supabase'
 import { hasExtras, isQuiet, type Extras, type Social, type Tagged } from './extras'
 
+/** one file of a long video, and how many seconds it holds */
+export type FilePart = { p: string; s: number }
 // hd: the original file; low: a small picture (of a video its first one), shown first; w, h: the size. Older posts have only path.
-export type FeedMedia = { path: string; kind: 'photo' | 'video'; hd?: string; low?: string; w?: number; h?: number }
+// parts, hdParts: a long video lies in several files; the first of them is path (or hd).
+export type FeedMedia = { path: string; kind: 'photo' | 'video'; parts?: FilePart[]; hd?: string; hdParts?: FilePart[]; low?: string; w?: number; h?: number }
+/** the files to play for the copy or for the original, one after the other */
+export const playList = (m: FeedMedia, path = m.path): FilePart[] => (path === m.hd ? m.hdParts : m.parts) ?? [{ p: path, s: 0 }]
 /** every stored file of these photos and videos */
-export const mediaPaths = (media: FeedMedia[]) => media.flatMap((m) => [m.path, m.hd, m.low].filter((p) => p !== undefined))
+export const mediaPaths = (media: FeedMedia[]) => [...new Set(media.flatMap((m) => [m.path, m.hd, m.low, ...[...(m.parts ?? []), ...(m.hdParts ?? [])].map((x) => x.p)].filter((p) => p !== undefined)))]
 export type Audience = 'public' | 'community' | 'handshake' | 'private'
 export type FeedRow = {
   id: string
@@ -73,8 +78,6 @@ export type ReactionKind = (typeof REACTIONS)[number]['kind']
 
 export const MAX_FILES = 10
 export const MAX_VIDEOS = 3
-const ORIGINALS_MAX = 60 * 1024 * 1024 // of one post together: the AI check has about a minute to read them
-export const MAX_VIDEO_SECONDS = 30
 
 export async function loadFeed(scope: Scope, circle: string | null, before?: string, author?: string, tag?: string): Promise<FeedRow[]> {
   const { data, error } = await supabase.rpc('feed_page', { p_scope: scope, p_circle: circle, p_before: before ?? null, p_limit: 10, p_author: author ?? null, ...(tag ? { p_tag: tag } : {}) })
@@ -100,33 +103,18 @@ export async function removePost(id: string) {
   if (paths.length) await supabase.storage.from('feed-media').remove(paths)
 }
 
-/** length of a video file in seconds (0 when the phone cannot read it) */
-export function videoSeconds(file: File): Promise<number> {
-  return new Promise((resolve) => {
-    const v = document.createElement('video')
-    const url = URL.createObjectURL(file)
-    v.preload = 'metadata'
-    v.onloadedmetadata = () => (URL.revokeObjectURL(url), resolve(Number.isFinite(v.duration) ? v.duration : 0))
-    v.onerror = () => (URL.revokeObjectURL(url), resolve(0))
-    v.src = url
-  })
-}
-
 /** why a chosen file cannot be used, or null */
-export async function fileProblem(file: File, videos: number): Promise<string | null> {
+export function fileProblem(file: File, videos: number): string | null {
   if (file.type.startsWith('image/')) return null
   if (!file.type.startsWith('video/')) return 'Use a photo or a video.'
   if (videos >= MAX_VIDEOS) return 'Up to 3 videos per post.'
-  const s = await videoSeconds(file)
-  if (s > MAX_VIDEO_SECONDS + 1) return 'The video is longer than 30 seconds.'
   return null
 }
 
-// The database knows originals only once the AI check can read them (migration 20270108090000); until then: copies only.
-let originals: Promise<boolean> | undefined
-const originalsReady = () => (originals ??= Promise.resolve(supabase.rpc('original_fits', { p_name: 'x-hd.jpg' })).then((r) => r.data === true))
+export type PostResult = { id: string; status: 'published' | 'rejected' | 'pending'; reason: string; checked?: false; queued?: boolean }
 
-export type PostResult = { id: string; status: 'published' | 'rejected' | 'pending'; reason: string; checked?: false }
+/** The line broke. What is up already stays, and the next try goes on from there. */
+export class Lost extends Error {}
 
 /** Upload one file and tell how far it is, which the Supabase client cannot do. Answers the error, or null. */
 async function upload(path: string, file: File, onShare: (share: number) => void): Promise<Error | null> {
@@ -141,7 +129,9 @@ async function upload(path: string, file: File, onShare: (share: number) => void
     r.setRequestHeader('apikey', import.meta.env.VITE_SUPABASE_ANON_KEY)
     r.upload.onprogress = (e) => e.lengthComputable && onShare(e.loaded / e.total)
     r.onload = () => {
-      if (r.status < 300) return done(null)
+      // 409: the file is up already, only the answer got lost
+      if (r.status < 300 || r.responseText.includes('Duplicate')) return done(null)
+      if (r.status >= 500) return done(new Lost('The connection was lost. Try again.'))
       let why = ''
       try {
         why = JSON.parse(r.responseText).message
@@ -150,76 +140,98 @@ async function upload(path: string, file: File, onShare: (share: number) => void
       }
       done(new Error(why || 'The upload did not work. Try again.'))
     }
-    r.onerror = r.onabort = () => done(new Error('The connection was lost. Try again.'))
+    r.onerror = r.onabort = () => done(new Lost('The connection was lost. Try again.'))
     r.send(form)
   })
 }
 
 /** Remove a post that was never finished, and the files that were already up. False: no connection, try later. */
 export async function dropPost(id: string, me: string): Promise<boolean> {
-  const { data } = await supabase.storage.from('feed-media').list(`${me}/${id}`)
+  const { data } = await supabase.storage.from('feed-media').list(`${me}/${id}`, { limit: 1000 })
   if (data?.length) await supabase.storage.from('feed-media').remove(data.map((f) => `${me}/${id}/${f.name}`))
   const { error } = await supabase.rpc('delete_feed_post', { p_id: id })
   return !error || Boolean(error.code) // a code: the database answered, the post is gone already
 }
 
-/** Create the post (pending), upload the files, then have the AI check it. Nothing is left behind if a step fails. */
-export async function createPost(a: { circle: string | null; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[]; check?: boolean; onId?: (id: string) => void; onShare?: (share: number) => void; onCheck?: () => void }): Promise<PostResult> {
-  const { data: id, error } = a.story
-    ? await supabase.rpc('create_story', { p_circle: a.circle, p_text: a.body, p_audience: a.audience })
-    : await supabase.rpc('create_feed_post', { p_circle: a.circle, p_body: a.body, p_audience: a.audience })
-  if (error) throw error
+/** How far a post is. createPost fills it in, so a second try goes on where the first one stopped. */
+export type Way = { id: string; media: FeedMedia[]; parts: Record<string, FilePart[]>; ready?: Ready; attached: boolean }
+export const newWay = (): Way => ({ id: '', media: [], parts: {}, attached: false })
+
+/** Create the post (pending), upload the files, then have the AI check it. When a step fails nothing is left behind, except
+ *  after a broken line (Lost): then `way` knows what is up. */
+export async function createPost(a: { circle: string | null; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[]; check?: boolean; way?: Way; onId?: (id: string) => void; onShare?: (share: number) => void; onCheck?: () => void }): Promise<PostResult> {
+  const way = a.way ?? newWay()
+  if (a.files.length) {
+    const { data: room } = await supabase.rpc('storage_room')
+    if (typeof room === 'number' && a.files.reduce((n, f) => n + f.size, 0) > room) throw new Error('Storage is full. Nobody can add files until an admin makes room.')
+  }
+  if (!way.id) {
+    const { data, error } = a.story
+      ? await supabase.rpc('create_story', { p_circle: a.circle, p_text: a.body, p_audience: a.audience })
+      : await supabase.rpc('create_feed_post', { p_circle: a.circle, p_body: a.body, p_audience: a.audience })
+    if (error) throw error
+    way.id = data
+  }
+  const id = way.id
   a.onId?.(id)
-  const uploaded: string[] = []
   try {
-    const media: FeedMedia[] = []
     const room = videoRoom(a.files)
-    const smalls: { of: FeedMedia; path: string; file: File }[] = []
-    let kept = 0 // bytes of originals so far
     for (const [n, f] of a.files.entries()) {
+      if (way.media[n]) continue
       const part = (share: number) => a.onShare?.((n + share) / a.files.length) // every file counts the same
       part(0)
-      const start = f.type.startsWith('video/') ? 0.4 : 0 // a video is made smaller first
-      const { shown, original: whole, small, w, h } = await getReady(f, (share) => part(share * start), room, isQuiet(a.extras))
-      const original = whole && kept + whole.size <= ORIGINALS_MAX ? whole : undefined
-      kept += original?.size ?? 0
+      const film = f.type.startsWith('video/')
+      const start = film ? 0.3 : 0 // the first copy of a video is made before anything is sent
+      // kept until this file is up: after a broken line the copy is not made again
+      const { shown, original, small, w, h } = (way.ready ??= await getReady(f, (share) => part(share * start), room, isQuiet(a.extras)))
       const at = `${a.me}/${id}/${n}`
-      const hdFits = original && (await originalsReady())
-      const all = shown.size + (hdFits ? original.size : 0)
-      const send = async (path: string, file: File, before = 0) => {
-        const error = await upload(path, file, (share) => part(start + ((1 - start) * (before + share * file.size)) / all))
-        if (!error) uploaded.push(path)
-        return error
+      /** one film or photo under one name: whole, or part after part */
+      const put = async (base: string, what: File | Parts, from: number, to: number): Promise<FilePart[]> => {
+        const show = (share: number) => part(from + (to - from) * share)
+        const send = async (path: string, file: File, lo: number, hi: number) => {
+          const bad = await upload(path, file, (share) => show(lo + (hi - lo) * share))
+          if (bad) throw bad
+        }
+        const name = (file: File, k: number) => `${base}${k ? `-${k + 1}` : ''}.${file.name.split('.').pop()}`
+        if (what instanceof File) {
+          await send(name(what, 0), what, 0, 1)
+          return [{ p: name(what, 0), s: 0 }]
+        }
+        const up = (way.parts[base] ??= [])
+        let before = 0
+        for await (const x of what(up.length)) {
+          const path = name(x.file, up.length)
+          await send(path, x.file, before, x.share)
+          up.push({ p: path, s: Math.round(x.seconds * 1000) / 1000 })
+          before = x.share
+        }
+        return up
       }
-      const path = `${at}.${shown.name.split('.').pop()}`
-      const bad = await send(path, shown)
-      if (bad) throw bad
-      const hd = hdFits && `${at}-hd.${original.name.split('.').pop()}`
-      const noHd = hd && (await send(hd, original, shown.size)) // no room for more originals: the copy is enough
-      const one: FeedMedia = { path, kind: f.type.startsWith('video/') ? 'video' : 'photo', ...(hd && !noHd ? { hd } : {}), ...(w && h ? { w, h } : {}) }
-      media.push(one)
-      if (small) smalls.push({ of: one, path: `${at}-s.jpg`, file: small })
+      const middle = original ? start + (1 - start) * 0.4 : 1
+      const copy = await put(at, shown, start, middle)
+      const hd = original ? await put(`${at}-hd`, original, middle, 1) : []
+      const one: FeedMedia = { path: copy[0].p, kind: film ? 'video' : 'photo', ...(copy.length > 1 ? { parts: copy } : {}), ...(hd.length ? { hd: hd[0].p } : {}), ...(hd.length > 1 ? { hdParts: hd } : {}), ...(w && h ? { w, h } : {}) }
+      // a small picture that is refused is no loss, the feed then shows the copy
+      if (small && !(await upload(`${at}-s.jpg`, small, () => undefined))) one.low = `${at}-s.jpg`
+      way.media[n] = one
+      way.ready = undefined
     }
-    // The small pictures go last: the database counts the files of a post, and what the post needs must fit first. One that
-    // is refused is no loss, the feed then shows the copy.
-    await Promise.all(smalls.map(async (s) => {
-      if (await upload(s.path, s.file, () => undefined)) return
-      uploaded.push(s.path)
-      s.of.low = s.path
-    }))
-    if (media.length) {
-      const { error: e2 } = await supabase.rpc('attach_feed_media', { p_id: id, p_media: media })
-      if (e2) throw e2
+    if (way.media.length && !way.attached) {
+      const { error } = await supabase.rpc('attach_feed_media', { p_id: id, p_media: way.media })
+      if (error) throw error.code ? error : new Lost('The connection was lost. Try again.')
+      way.attached = true
     }
     // must land before the check below, so the checker reads it too
     if (hasExtras(a.extras ?? {}, a.tagged ?? [])) {
       const song = a.extras?.song // only which one and which part: the database adds the name and the credit
       const { error: e3 } = await supabase.rpc('set_post_extras', { p_id: id, p_extras: { ...a.extras, ...(song ? { song: { id: song.id, from: song.from, len: song.len, own: !a.extras?.mute } } : {}) }, p_mentions: (a.tagged ?? []).map((t) => t.id) })
-      if (e3) throw e3
+      if (e3) throw e3.code ? e3 : new Lost('The connection was lost. Try again.')
     }
   } catch (e) {
-    if (uploaded.length) await supabase.storage.from('feed-media').remove(uploaded)
-    await supabase.rpc('delete_feed_post', { p_id: id })
+    if (!(e instanceof Lost)) {
+      await dropPost(id, a.me)
+      Object.assign(way, { ready: undefined }, newWay())
+    }
     throw e
   }
   // words only may skip the check; photos, videos and stories are always checked
@@ -227,13 +239,13 @@ export async function createPost(a: { circle: string | null; body: string; audie
     const { error: e4 } = await supabase.rpc('publish_unchecked', { p_id: id })
     if (!e4) return { id, status: 'published', reason: '', checked: false }
   }
-  a.onCheck?.() // from here on the server does the work; reading an original takes the AI about a minute
+  a.onCheck?.() // from here on the server does the work
   return { id, ...(await scan(id)) }
 }
 
 /** ask the checker about a pending post (also used to retry "still checking") */
-export async function scan(id: string): Promise<{ status: PostResult['status']; reason: string }> {
+export async function scan(id: string): Promise<Omit<PostResult, 'id' | 'checked'>> {
   const { data, error } = await supabase.functions.invoke('feed-scan', { body: { post_id: id } })
   if (error || !data) return { status: 'pending', reason: '' }
-  return { status: data.status === 'published' || data.status === 'rejected' ? data.status : 'pending', reason: data.reason ?? '' }
+  return { status: data.status === 'published' || data.status === 'rejected' ? data.status : 'pending', reason: data.reason ?? '', queued: data.queued === true }
 }

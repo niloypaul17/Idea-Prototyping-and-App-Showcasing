@@ -30,8 +30,7 @@ page.on('console', (m) => /video copy|Content Security/.test(m.text()) && errors
 const reply = (r, body) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) })
 const post = (fn) => (r) => (r.request().method() === 'OPTIONS' ? r.fallback() : fn(r))
 await page.route('**/rpc/create_feed_post', post((r) => reply(r, '00000000-0000-4000-8000-000000000001')))
-let ready = true // false: a database that does not know originals yet
-await page.route('**/rpc/original_fits', post((r) => (ready ? reply(r, true) : r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }))))
+await page.route('**/rpc/storage_room', post((r) => reply(r, 9e8)))
 await page.route('**/rpc/attach_feed_media', post((r) => ((attached = r.request().postDataJSON().p_media), reply(r, null))))
 await page.route('**/functions/v1/feed-scan', post((r) => reply(r, { status: 'published', reason: '' })))
 await page.route('**/storage/v1/object/feed-media/**', post((r) => {
@@ -51,11 +50,6 @@ async function share(files) {
   await dialog.getByRole('button', { name: 'Post', exact: true }).click()
   await page.getByText('Your post is live').waitFor({ timeout: 60000 }).catch(async (e) => { console.log(await page.locator('.posting').innerText(), errors); throw e })
 }
-ready = false
-await share([jpg])
-assert.deepEqual([Object.keys(sent), attached.map((m) => m.hd)], [['0.jpg', '0-s.jpg'], [undefined]])
-console.log('✔ without the new database rules only the copy and the small picture are sent')
-ready = true
 t0 = Date.now()
 await share([jpg, mov])
 console.log(`  ready and sent in ${((Date.now() - t0) / 1000).toFixed(1)} s:`, Object.entries(sent).map(([n, b]) => `${n} ${(b.length / 1048576).toFixed(2)} MB`).join(', '))

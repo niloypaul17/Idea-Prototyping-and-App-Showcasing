@@ -42,7 +42,7 @@ await page.route('**/rpc/record_story_view', post((r) => reply(r, null)))
 await page.route('https://upload.wikimedia.org/**', (r) => part(r, readFileSync(clip), 'video/mp4')) // any sound will do
 await page.route('**/object/sign/feed-media', post((r) => reply(r, r.request().postDataJSON().paths.map((path) => ({ path, signedURL: `/object/sign/feed-media/${path}?token=x`, error: null })))))
 await page.route('**/object/sign/feed-media/**', (r) => { const n = new URL(r.request().url()).pathname.split('/').pop(); return part(r, readFileSync(join(dir, n)), n.endsWith('mp4') ? 'video/mp4' : 'image/jpeg') })
-await page.route('**/rpc/original_fits', post((r) => reply(r, true)))
+await page.route('**/rpc/storage_room', post((r) => reply(r, 9e8)))
 for (const f of ['create_feed_post', 'create_story', 'attach_feed_media', 'set_post_extras']) await page.route(`**/rpc/${f}`, post((r) => ((sent[f] = r.request().postDataJSON()), reply(r, f.startsWith('create') ? '11111111-1111-4111-8111-111111111111' : null))))
 let answer
 await page.route('**/functions/v1/feed-scan', post(async (r) => (await new Promise((f) => (answer = f)), reply(r, { status: 'published', reason: '' }))))

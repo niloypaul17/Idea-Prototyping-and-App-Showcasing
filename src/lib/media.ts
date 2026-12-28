@@ -3,12 +3,15 @@
 // A small picture goes along too: the feed shows that one first (of a video its first picture), so nobody waits for megabytes.
 import imageCompression from 'browser-image-compression'
 import { dropPhotoPlace, dropVideoPlace } from './dropPlace'
+import { PART_MAX, originalParts, type Part } from './videoParts'
 
-export type Ready = { shown: File; original?: File; small?: File; w?: number; h?: number }
+/** A long film: its parts, made one at a time. `skip`: that many are up already. */
+export type Parts = (skip: number) => AsyncGenerator<Part>
+export type Ready = { shown: File | Parts; original?: File | Parts; small?: File; w?: number; h?: number }
 const MB = 1024 * 1024
 const SMALL = 0.2 // MB
-const COPY_MAX = 9.5 * MB // for one video; the AI check reads the copies of one post in one go
-export const ORIGINAL_MAX = 49 * MB // the free storage takes 50 MB a file
+const COPY_MAX = 9.5 * MB // a copy this small is read by the AI at once; a longer film waits some minutes for it
+const ORIGINAL_MAX = 49 * MB // the free storage takes 50 MB a file, and a photo cannot be cut
 
 /** Safari 17 or newer, and every browser on an iPhone or iPad with iOS 17+: they open HEIC, others do not. */
 export const opensHeic = () =>
@@ -17,7 +20,6 @@ export const opensHeic = () =>
 /** An iPhone turns photos into JPEG (and drops the HDR) unless HEIC is asked for by name. */
 export const pickTypes = () => (opensHeic() ? 'image/heic,image/heif,image/*,video/*' : 'image/*,video/*')
 
-class TooLong extends Error {}
 const isVideo = (f: File) => f.type.startsWith('video/')
 const named = (b: Blob, ext: string, type: string) => new File([b], `file.${ext}`, { type })
 
@@ -28,7 +30,7 @@ export const redraw = (f: File, maxSizeMB: number, maxWidthOrHeight: number) =>
 
 /** The photo itself without its place, or null when it is not a JPEG or HEIC. */
 export async function originalPhoto(f: File): Promise<File | null> {
-  if (f.size > 25 * MB) return null
+  if (f.size > ORIGINAL_MAX) return null
   const b = dropPhotoPlace(new Uint8Array(await f.arrayBuffer()))
   if (!b) return null
   return b[0] === 0xff ? named(new Blob([b as BlobPart]), 'jpg', 'image/jpeg') : named(new Blob([b as BlobPart]), 'heic', 'image/heic')
@@ -41,47 +43,56 @@ async function photo(f: File): Promise<Ready> {
   return original ? { shown, original } : { shown }
 }
 
-/** The same video without its sound. The picture is taken over as it is: nothing is lost, and it takes a moment. */
-async function withoutSound(f: File): Promise<File> {
-  const { ALL_FORMATS, BlobSource, BufferTarget, Conversion, Input, MovOutputFormat, Mp4OutputFormat, Output, WebMOutputFormat } = await import('mediabunny')
-  const input = new Input({ source: new BlobSource(f), formats: ALL_FORMATS })
-  try {
-    const format = f.type === 'video/webm' ? new WebMOutputFormat() : /quicktime/.test(f.type) ? new MovOutputFormat({ fastStart: 'in-memory' }) : new Mp4OutputFormat({ fastStart: 'in-memory' })
-    const output = new Output({ format, target: new BufferTarget() })
-    const work = await Conversion.init({ input, output, tags: {}, audio: { discard: true }, showWarnings: false })
-    if (work.isValid && work.utilizedTracks.some((t) => t.type === 'video')) {
-      await work.execute()
-      if (output.target.buffer) return new File([output.target.buffer], f.name, { type: f.type })
-    }
-  } catch (e) {
-    console.warn('video sound:', e)
-  } finally {
-    input.dispose()
-  }
-  throw new Error('The sound of that video could not be taken out. Post it with its sound, or choose another video.') // never send it with the sound
-}
+const PLAIN = 5_000_000 // bits a second a phone line in the city can follow; heavier films get a copy
+const LEAST = 2_500_000 // a copy is 1080p and never blurrier than this, however long the film is
 
-async function video(f: File, onProgress: (share: number) => void, max: number): Promise<Ready> {
-  const webm = f.type === 'video/webm'
+async function video(f: File, onProgress: (share: number) => void, room: number, quiet: boolean): Promise<Ready> {
+  const webm = f.type === 'video/webm' || /\.webm$/i.test(f.name)
   const ext = webm ? 'webm' : /quicktime/.test(f.type) || /\.mov$/i.test(f.name) ? 'mov' : 'mp4'
-  const clean = webm ? f : await dropVideoPlace(f)
-  const original = clean && named(clean, ext, ext === 'mov' ? 'video/quicktime' : `video/${ext}`)
-  const { ALL_FORMATS, BlobSource, BufferTarget, Conversion, Input, Mp4OutputFormat, Output, Quality } = await import('mediabunny')
+  const { ALL_FORMATS, BlobSource, Input } = await import('mediabunny')
   document.documentElement.dataset.working = '' // the page behind rests (index.css): the video is ready in half the time
   const input = new Input({ source: new BlobSource(f), formats: ALL_FORMATS })
+  let original: File | Parts | undefined
   try {
     const track = await input.getPrimaryVideoTrack()
-    const codec = await track?.getCodec()
-    const plays = codec === 'avc' ? ext === 'mp4' && !(await track!.hasHighDynamicRange()) : webm
-    if (original && plays && original.size <= max) return { shown: original }
+    if (!track) throw new Error('This video cannot be opened here.')
+    const seconds = await input.computeDuration()
+    // as it was filmed, without its place. One file if it is small enough, otherwise it is cut
+    if (f.size <= PART_MAX && !quiet) {
+      const clean = webm ? f : await dropVideoPlace(f)
+      if (clean) original = named(clean, ext, ext === 'mov' ? 'video/quicktime' : `video/${ext}`)
+    }
+    original ??= (skip) => originalParts(f, ext, quiet, skip)
+    const plays = webm || ((await track.getCodec()) === 'avc' && ext === 'mp4' && !(await track.hasHighDynamicRange()))
+    if (plays && (f.size <= room || (f.size * 8) / Math.max(1, seconds) <= PLAIN)) return { shown: original }
 
-    if (track && 'VideoEncoder' in window) {
-      const [w, h, seconds] = [await track.getDisplayWidth(), await track.getDisplayHeight(), await input.computeDuration()]
-      if (seconds > 32) throw new TooLong('The video is longer than 30 seconds.')
-      const bitrate = Math.min(5_000_000, (max * 0.9 * 8) / Math.max(1, seconds) - 200_000)
-      // with little room (several videos in one post) fewer dots look better than many blurred ones
-      const scale = Math.min(1, (bitrate > 1_800_000 ? 1080 : bitrate > 900_000 ? 720 : 540) / Math.min(w, h))
-      const even = (n: number) => Math.round((n * scale) / 2) * 2
+    try {
+      const shown = await copyOf(f, seconds, [await track.getDisplayWidth(), await track.getDisplayHeight()], room, quiet, onProgress)
+      if (shown) return { shown, original }
+    } catch (e) {
+      console.warn('video copy:', e) // this phone cannot make one: the film itself goes up alone
+    }
+    return { shown: original }
+  } finally {
+    input.dispose()
+    delete document.documentElement.dataset.working
+  }
+}
+
+/** A copy every browser can play (H.264, normal colours). Long ones are made in parts, one after the other. */
+async function copyOf(f: File, seconds: number, [w, h]: number[], room: number, quiet: boolean, onProgress: (share: number) => void): Promise<File | Parts | null> {
+  if (!('VideoEncoder' in window)) return null
+  const { ALL_FORMATS, BlobSource, BufferTarget, Conversion, Input, Mp4OutputFormat, Output, Quality } = await import('mediabunny')
+  const bitrate = Math.round(Math.min(PLAIN, Math.max(LEAST, (room * 0.9 * 8) / Math.max(1, seconds) - 200_000)))
+  const scale = Math.min(1, 1080 / Math.min(w, h))
+  const even = (n: number) => Math.round((n * scale) / 2) * 2
+  const step = Math.floor((PART_MAX * 0.85 * 8) / (bitrate + 200_000)) // seconds in one part
+  const count = Math.max(1, Math.ceil(seconds / step))
+
+  const make = async (n: number, progress?: (share: number) => void) => {
+    const input = new Input({ source: new BlobSource(f), formats: ALL_FORMATS })
+    try {
+      const sound = !quiet && (await input.getAudioTracks()).length > 0
       const canvas = document.createElement('canvas')
       canvas.width = even(w)
       canvas.height = even(h)
@@ -91,6 +102,8 @@ async function video(f: File, onProgress: (share: number) => void, max: number):
         input,
         output,
         tags: {}, // no place, no phone model
+        ...(count > 1 ? { trim: { start: n * step, end: Math.min(seconds, (n + 1) * step) } } : {}),
+        audio: { discard: quiet },
         video: {
           codec: 'avc',
           forceTranscode: true,
@@ -101,24 +114,27 @@ async function video(f: File, onProgress: (share: number) => void, max: number):
           processedWidth: canvas.width,
           processedHeight: canvas.height,
         },
+        showWarnings: false,
       })
-      if (work.isValid && work.utilizedTracks.some((t) => t.type === 'video')) {
-        work.onProgress = onProgress
-        await work.execute()
-        const made = (output.target as InstanceType<typeof BufferTarget>).buffer
-        if (made && made.byteLength <= max * 1.05)
-          return { shown: named(new Blob([made]), 'mp4', 'video/mp4'), ...(original && !webm && original.size <= ORIGINAL_MAX ? { original } : {}) }
-      }
+      // a sound this browser cannot write would be left out without a word: then no copy, the film itself is played
+      if (!work.isValid || !work.utilizedTracks.some((t) => t.type === 'video') || (sound && !work.utilizedTracks.some((t) => t.type === 'audio'))) return null
+      if (progress) work.onProgress = progress
+      await work.execute()
+      const made = output.target.buffer
+      return made && made.byteLength <= PART_MAX * 1.04 ? named(new Blob([made]), 'mp4', 'video/mp4') : null
+    } finally {
+      input.dispose()
     }
-  } catch (e) {
-    if (e instanceof TooLong) throw e
-    console.warn('video copy:', e) // this phone cannot make one: the file itself, if it is small enough
-  } finally {
-    input.dispose()
-    delete document.documentElement.dataset.working
   }
-  if (original && original.size <= max) return { shown: original }
-  throw new Error('This phone cannot make that video smaller. Trim it, or record it in 1080p.')
+  const first = await make(0, onProgress) // tells at once if this phone can do it
+  if (!first || count === 1) return first
+  return async function* (skip) {
+    for (let n = skip; n < count; n++) {
+      const file = n === 0 ? first : await make(n)
+      if (!file) throw new Error('This phone could not finish the video. Try again.')
+      yield { file, seconds: Math.min(seconds, (n + 1) * step) - n * step, share: (n + 1) / count }
+    }
+  }
 }
 
 /** The small picture and the size of a copy; empty when this phone cannot read it: then the feed shows the copy itself. */
@@ -147,12 +163,12 @@ async function smallOf(f: File): Promise<Pick<Ready, 'small' | 'w' | 'h'>> {
 }
 
 export async function getReady(f: File, onProgress: (share: number) => void = () => undefined, max = COPY_MAX, quiet = false): Promise<Ready> {
-  const ready = isVideo(f) ? await video(quiet ? await withoutSound(f) : f, onProgress, max) : await photo(f)
-  return { ...ready, ...(await smallOf(ready.shown)) }
+  const ready = isVideo(f) ? await video(f, onProgress, max, quiet) : await photo(f)
+  return { ...ready, ...(await smallOf(ready.shown instanceof File ? ready.shown : f)) }
 }
 
-/** How big the copy of each video may get, so everything of one post fits in one AI check (14 MB; a photo takes up to 0.8,
- *  a small picture up to 0.2). */
+/** How big the copy of each video should be, so everything of one post fits in one quick AI check (14 MB; a photo takes up
+ *  to 0.8, a small picture up to 0.2). A film too long for that gets a bigger copy and a slower check. */
 export function videoRoom(files: File[]) {
   const videos = files.filter(isVideo).length
   return Math.min(COPY_MAX, ((13 - 0.8 * (files.length - videos) - SMALL * files.length) * MB) / Math.max(1, videos))

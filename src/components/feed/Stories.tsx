@@ -1,10 +1,10 @@
-// Stories: a photo or a short video (up to 15 s) that lasts 24 hours. Who sees it is chosen each time
+// Stories: a photo or a video that lasts 24 hours. Who sees it is chosen each time
 // (AudiencePick); the row follows the community chosen at the top. Checked by Haatmilao AI like every post.
 import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown, Clapperboard, Eye, Trash2, Volume2, VolumeX, X } from 'lucide-react'
 import { useSession } from '../../hooks/useSession'
-import { REACTIONS, mediaPaths, react, removePost, videoSeconds, type FeedMedia, type ReactionKind } from '../../lib/feed'
+import { REACTIONS, mediaPaths, react, removePost, playList, type FeedMedia, type ReactionKind } from '../../lib/feed'
 import { signedUrls } from '../../lib/mediaLinks'
 import { best, hdrScreen, pickTypes } from '../../lib/media'
 import { isQuiet, type Extras, type Social } from '../../lib/extras'
@@ -17,6 +17,7 @@ import { AddScene } from './AddScene'
 import { ReactionBar, ReactionBurst } from './ReactionBar'
 import { ReactionFace } from './ReactionFace'
 import { StoryStage } from './StoryStage'
+import { shareOf, videoIn, type Piece } from './PartsPlayer'
 import { PostExtras } from './PostExtras'
 import { PairFace, PairNames } from './PairFace'
 import { SongCredit } from './SongBar'
@@ -34,7 +35,6 @@ const thumb = (m: FeedMedia) => m.low ?? (m.kind === 'photo' ? m.path : undefine
 async function storyProblem(f: File) {
   if (f.type.startsWith('image/')) return null
   if (!f.type.startsWith('video/')) return 'Use a photo or a video.'
-  if ((await videoSeconds(f)) > 16) return 'Story videos are up to 15 seconds.'
   return null
 }
 
@@ -157,7 +157,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   const [i, setI] = useState(0)
   // The address of the file, and its copy for a browser that cannot open the original. It carries the id of its story: the
   // next story must never be drawn with the address of the one before (a photo's address in a video counts as broken).
-  const [link, setLink] = useState({ id: '', url: '', copy: '' })
+  const [link, setLink] = useState<{ id: string; url: string; copy: string; pieces?: Piece[]; copies?: Piece[] }>({ id: '', url: '', copy: '' })
   const [shown, setShown] = useState('') // the address of the picture that is on the screen: only then its time runs
   const [viewers, setViewers] = useState<Viewer[] | null>(null)
   const [gone, setGone] = useState<Set<string>>(new Set())
@@ -172,7 +172,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   const live = stories.filter((s) => !gone.has(s.id))
   const at = Math.min(i, live.length - 1)
   const s = live[at]
-  const { url, copy } = link.id === s?.id ? link : { url: '', copy: '' }
+  const { url, copy, pieces, copies } = link.id === s?.id ? link : { url: '', copy: '', pieces: undefined, copies: undefined }
   const next = () => (at + 1 < live.length ? setI(at + 1) : onClose())
   const mine = s?.author_id === me
   const song = s?.extras?.song
@@ -198,9 +198,13 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
     if (!m) return
     let here = true
     const first = hdrScreen() ? best(m) : m.path
-    void signedUrls([m.path, first]).then((u) => {
+    void signedUrls([...playList(m), ...playList(m, first)].map((x) => x.p)).then((u) => {
       if (!here) return // the next story is open already
-      setLink({ id: s.id, url: u[first] ?? u[m.path] ?? '', copy: u[m.path] ?? '' })
+      const film = (path: string) => {
+        const list = playList(m, path)
+        return list.length > 1 && list.every((x) => u[x.p]) ? list.map((x) => ({ url: u[x.p], s: x.s })) : undefined
+      }
+      setLink({ id: s.id, url: u[first] ?? u[m.path] ?? '', copy: u[m.path] ?? '', pieces: film(u[first] ? first : m.path), copies: film(m.path) })
     })
     if (!mine) void supabase.rpc('record_story_view', { p_id: s.id }).then()
     else void supabase.rpc('story_viewers', { p_id: s.id }).then(({ data }) => here && setViewers((data ?? []) as Viewer[]))
@@ -219,8 +223,8 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
     const step = (now: number) => {
       if (!waits()) ms += Math.min(100, now - before)
       before = now
-      const v = box.current?.querySelector('video')
-      const share = v ? (Number.isFinite(v.duration) ? v.currentTime / v.duration : 0) : ms / photoMs
+      const v = videoIn(box.current)
+      const share = v ? shareOf(v) : ms / photoMs
       if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, share || 0)})`
       if (!v && share >= 1) return over()
       frame = requestAnimationFrame(step)
@@ -229,7 +233,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
     return () => cancelAnimationFrame(frame)
   }, [ready, s?.id, photoMs])
   useEffect(() => {
-    const v = rest ? box.current?.querySelector('video') : null
+    const v = rest ? videoIn(box.current) : null
     if (!v) return
     v.pause()
     return () => void (v.isConnected && v.play().catch(() => undefined))
@@ -267,7 +271,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
     setBlocked(false)
     muteSongs(silent)
     // here, not after the next drawing: an iPhone only allows sound during the tap itself
-    const v = box.current?.querySelector('video')
+    const v = videoIn(box.current)
     if (v) v.muted = quiet || silent
     if (!silent) {
       void v?.play().catch(() => undefined)
@@ -301,7 +305,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   return createPortal(
     <div ref={box} role="dialog" aria-modal="true" aria-label={t('{author_name}\'s story', { author_name: s.author_name })} className="st-view">
       {url ? (
-        <StoryStage key={url} url={url} video={video} muted={quiet || off || blocked} extras={s.extras} tagged={s.social?.mentions} onShown={() => setShown(url)} onBlocked={() => setBlocked(true)} onVideoEnd={next} onBroken={() => (url !== copy ? setLink({ ...link, url: copy }) : next())} />
+        <StoryStage key={url} url={url} pieces={pieces} video={video} muted={quiet || off || blocked} extras={s.extras} tagged={s.social?.mentions} onShown={() => setShown(url)} onBlocked={() => setBlocked(true)} onVideoEnd={next} onBroken={() => (url !== copy ? setLink({ ...link, url: copy, pieces: copies }) : next())} />
       ) : (
         <div className="grid size-full place-items-center text-sm text-white/80">{s.status === 'pending' && mine ? t('Haatmilao AI is checking your story…') : t('Loading…')}</div>
       )}

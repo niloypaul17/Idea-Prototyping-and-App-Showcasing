@@ -1,0 +1,16 @@
+/* One long video out of two elements that take turns, and its bar. */
+.parts { position: relative; width: 100%; height: 100%; }
+.look-whole .parts > video { height: 100%; }
+.parts > video { display: block; }
+.parts > video:not([data-on]) { position: absolute; inset: 0; pointer-events: none; }
+.parts-bar { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 4px; padding: 20px 4px 2px; color: #fff; background: linear-gradient(transparent, rgb(0 0 0 / 0.65)); transition: opacity 160ms; }
+.parts-bar button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; }
+.parts-bar input { flex: 1; min-width: 0; height: 44px; margin: 0; appearance: none; background: none; cursor: pointer; }
+.parts-bar input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, #fff var(--share, 0%), rgb(255 255 255 / 0.35) 0); }
+.parts-bar input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, #fff var(--share, 0%), rgb(255 255 255 / 0.35) 0); }
+.parts-bar input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #fff; }
+.parts-bar input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; }
+.parts-time { flex: none; padding: 0 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .parts.has-bar[data-playing]:not(:hover, :focus-within) .parts-bar { opacity: 0; } }
+/* a film this browser cannot open */
+.no-play { display: grid; place-content: center; justify-items: center; gap: 12px; min-height: 220px; padding: 24px; text-align: center; font-size: 14px; line-height: 20px; color: #fff; background: #14201d; }

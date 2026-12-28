@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { BookOpen, CloudRain, Coffee, Expand, Gamepad2, HandHeart, MapPin, PartyPopper, Shrink, Utensils, Users, CalendarDays, Rocket } from 'lucide-react'
 import { TEXT_COLOURS, filterCss, type Extras, type Overlay, type Tagged } from '../../lib/extras'
+import { PartsPlayer, type Piece } from './PartsPlayer'
 import './stories.css'
 import { t as tr } from '../../lib/i18n'
 
@@ -31,8 +32,9 @@ export function OverlayArt({ o, extras, tagged }: { o: Overlay; extras?: Extras;
 }
 
 /** Give it `key={url}`: it starts new with every file. */
-export function StoryStage({ url, video, art, muted = false, extras, tagged, onShown, onBlocked, onVideoEnd, onBroken, onFit, onDrag, selected, onSelect, children }: {
+export function StoryStage({ url, pieces, video, art, muted = false, extras, tagged, onShown, onBlocked, onVideoEnd, onBroken, onFit, onDrag, selected, onSelect, children }: {
   url: string
+  pieces?: Piece[] // a long video that lies in several files
   video: boolean
   art?: ReactNode // drawn instead of the photo: the editor's layout of several photos
   muted?: boolean
@@ -84,7 +86,9 @@ export function StoryStage({ url, video, art, muted = false, extras, tagged, onS
     <div className="st-room">
       {!art && <canvas ref={back} width={18} height={32} className="st-back" style={{ filter: `blur(14px) brightness(0.6) ${filter ?? ''}` }} aria-hidden />}
       <div className="st-stage">
-      {art ?? (video ? (
+      {art ?? (video && pieces ? (
+        <PartsPlayer pieces={pieces} muted={muted} label={tr('Story video')} className={media.className} style={media.style} onFirst={begin} onPaint={paint} onEnd={onVideoEnd} onBroken={onBroken} />
+      ) : video ? (
         <video ref={film} src={url} playsInline onLoadedMetadata={(e) => begin(e.currentTarget)} onLoadedData={(e) => paint(e.currentTarget)} onTimeUpdate={(e) => paint(e.currentTarget)} onError={onBroken} muted={muted} loop={Boolean(onDrag)} onEnded={onVideoEnd} {...media} aria-label={tr('Story video')} />
       ) : (
         <img src={url} alt={tr('Story')} onLoad={(e) => (setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight), paint(e.currentTarget), onShown?.())} onError={onBroken} {...media} />

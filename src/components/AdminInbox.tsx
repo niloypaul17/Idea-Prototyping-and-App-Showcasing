@@ -71,7 +71,7 @@ export function AdminInbox() {
             {dead.map((j) => (
               <Card key={j.id} className="p-4">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-medium text-ink-950">{j.kind === 'push' ? t('Notification') : t('AI check of a post')}</span>
+                  <span className="font-medium text-ink-950">{j.kind === 'push' ? t('Notification') : j.kind === 'file' ? t('Check of new files') : t('AI check of a post')}</span>
                   <span className="text-xs text-ink-700">{timeAgo(j.dead_at)}</span>
                 </div>
                 <p className="mt-1 break-words text-sm text-ink-700">{j.last_error}</p>

@@ -3,7 +3,7 @@
 // them as push notifications (the switch at the bottom).
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { AtSign, Bell, BriefcaseBusiness, CalendarClock, Gamepad2, HeartHandshake, PhoneMissed, Megaphone, MessageCircle, Share2, ThumbsUp, Trash2, UserPlus, Users } from 'lucide-react'
+import { AtSign, Bell, BriefcaseBusiness, CalendarClock, Gamepad2, HeartHandshake, PhoneMissed, Megaphone, MessageCircle, Share2, ShieldCheck, ThumbsUp, Trash2, UserPlus, Users } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { timeAgo } from '../lib/format'
 import { useActive } from '../hooks/useActive'
@@ -16,7 +16,7 @@ import { t as tr } from '../lib/i18n'
 
 interface Note {
   id: string
-  kind: 'mention' | 'everyone' | 'tour' | 'admin' | 'enquiry' | 'feed_comment' | 'people' | 'like' | 'share' | 'help' | 'job' | 'game' | 'event_soon' | 'call'
+  kind: 'mention' | 'everyone' | 'tour' | 'admin' | 'enquiry' | 'feed_comment' | 'people' | 'like' | 'share' | 'help' | 'job' | 'game' | 'event_soon' | 'call' | 'post'
   title: string
   body: string
   link: string
@@ -24,12 +24,12 @@ interface Note {
   created_at: string
 }
 
-const ICON = { mention: AtSign, everyone: Users, tour: Megaphone, admin: Bell, enquiry: MessageCircle, feed_comment: MessageCircle, people: UserPlus, like: ThumbsUp, share: Share2, help: HeartHandshake, job: BriefcaseBusiness, game: Gamepad2, event_soon: CalendarClock, call: PhoneMissed }
+const ICON = { mention: AtSign, everyone: Users, tour: Megaphone, admin: Bell, enquiry: MessageCircle, feed_comment: MessageCircle, people: UserPlus, like: ThumbsUp, share: Share2, help: HeartHandshake, job: BriefcaseBusiness, game: Gamepad2, event_soon: CalendarClock, call: PhoneMissed, post: ShieldCheck }
 const TABS = ['All', 'Activity', 'People', 'Chats', 'News'] as const
 type Tab = (typeof TABS)[number]
 
 function tabOf(n: Note): Tab {
-  if (n.kind === 'like' || n.kind === 'share' || n.kind === 'feed_comment' || n.title === 'You were tagged') return 'Activity'
+  if (n.kind === 'post' || n.kind === 'like' || n.kind === 'share' || n.kind === 'feed_comment' || n.title === 'You were tagged') return 'Activity'
   if (n.kind === 'people') return 'People'
   if (n.kind === 'mention' || n.kind === 'everyone' || n.kind === 'enquiry' || n.kind === 'call') return 'Chats'
   return 'News'

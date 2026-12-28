@@ -20,6 +20,7 @@ const TEMPLATES = [
 const NOTES = Object.keys(NOTE_TEMPLATES)
 
 export function dbText(message: string): string {
+  if (message.includes('row-level security')) return t('That was not accepted. If it was a file, the storage may be full.')
   const s = appWords(message)
   const m = matchTemplate(s, TEMPLATES)
   return m ? t(...m) : t(s)

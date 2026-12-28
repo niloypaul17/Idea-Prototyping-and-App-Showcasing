@@ -33,7 +33,7 @@ export function Composer({ me, start = '', photos = [], game, onClose, onPosted 
   const previews = useMemo(() => files.map((f) => ({ f, url: URL.createObjectURL(f) })), [files])
   useEffect(() => () => previews.forEach((p) => URL.revokeObjectURL(p.url)), [previews])
 
-  async function add(list: FileList | null) {
+  function add(list: FileList | null) {
     setError('')
     let videos = files.filter((f) => f.type.startsWith('video/')).length
     const next = [...files]
@@ -42,7 +42,7 @@ export function Composer({ me, start = '', photos = [], game, onClose, onPosted 
         setError(t('Up to {MAX_FILES} files per post.', { MAX_FILES }))
         break
       }
-      const bad = await fileProblem(f, videos)
+      const bad = fileProblem(f, videos)
       if (bad) {
         setError(t(bad))
         continue
@@ -110,13 +110,13 @@ export function Composer({ me, start = '', photos = [], game, onClose, onPosted 
           </div>
         )}
         <div className="flex items-center justify-between gap-2">
-          <input ref={pick} type="file" accept={pickTypes()} multiple hidden onChange={(e) => void add(e.target.files)} />
+          <input ref={pick} type="file" accept={pickTypes()} multiple hidden onChange={(e) => add(e.target.files)} />
           <Button kind="secondary" className="h-11! px-3! text-sm!" onClick={() => pick.current?.click()} disabled={files.length >= MAX_FILES}>
             <ImagePlus size={18} aria-hidden /> {t('Photo or video')}
           </Button>
           <span className="text-xs text-ink-700">{text.length}/2000</span>
         </div>
-        <p className="text-xs leading-5 text-ink-700">{t('Up to 10 photos and videos, 3 of them videos of up to 30 seconds. They keep their full quality. Add #hashtags in your words.')}</p>
+        <p className="text-xs leading-5 text-ink-700">{t('Up to 10 photos and videos, 3 of them videos of any length. They keep their full quality. Add #hashtags in your words.')}</p>
 
         {ready && files.length > 0 && (
           <div className="space-y-2">

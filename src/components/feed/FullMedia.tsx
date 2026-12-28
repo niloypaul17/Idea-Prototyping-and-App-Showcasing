@@ -4,11 +4,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, MapPin, X } from 'lucide-react'
-import { type FeedMedia } from '../../lib/feed'
+import { playList, type FeedMedia } from '../../lib/feed'
 import { signedUrls } from '../../lib/mediaLinks'
 import { best } from '../../lib/media'
 import { stopSong } from '../../lib/song'
 import { t } from '../../lib/i18n'
+import { CannotPlay } from './CannotPlay'
+import { PartsPlayer } from './PartsPlayer'
 
 export function FullMedia({ media, start, filter, places, onClose }: { media: FeedMedia[]; start: number; filter?: string; places?: string[]; onClose: () => void }) {
   const [at, setAt] = useState(start)
@@ -63,10 +65,12 @@ function Slide({ m, near, on, filter }: { m: FeedMedia; near: boolean; on: boole
   const original = best(m)
   const path = failed || (links[m.path] && !links[original]) ? m.path : original // tidied away: the copy
   const url = links[path]
-  const back = () => path !== m.path && setFailed(true)
+  const [broken, setBroken] = useState(false) // nor the copy
+  const back = () => (path !== m.path ? setFailed(true) : setBroken(true))
+  const files = playList(m, path)
   useEffect(() => {
     // the neighbours load ahead, so a swipe never lands on a black screen
-    if (near) void signedUrls([m.path, best(m)]).then(setLinks)
+    if (near) void signedUrls([...playList(m), ...playList(m, best(m))].map((x) => x.p)).then(setLinks)
   }, [m, near])
 
   return (
@@ -75,6 +79,10 @@ function Slide({ m, near, on, filter }: { m: FeedMedia; near: boolean; on: boole
         <span className="text-sm text-white/80" role="status">{t('Loading…')}</span>
       ) : m.kind === 'photo' ? (
         <img src={url} alt={t('Photo in the post')} style={{ filter }} onError={back} />
+      ) : broken ? (
+        <CannotPlay urls={files.map((x) => links[x.p])} />
+      ) : files.length > 1 ? (
+        on && <PartsPlayer key={path} pieces={files.map((x) => ({ url: links[x.p], s: x.s }))} controls autoPlay label={t('Video in the post')} className="size-full object-contain" style={{ filter }} onBroken={back} />
       ) : (
         on && (
           <video

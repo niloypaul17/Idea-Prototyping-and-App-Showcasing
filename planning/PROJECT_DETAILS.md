@@ -327,3 +327,5 @@ Never paste keys into chat or commit them.
 - 27 Dec, decision: events that exist today keep asking before someone joins from a post, until their admin chooses Open.
 - 28 Dec, decision: someone who never chose a community starts on "All communities". People you shook hands with are only in the Handshakes tab, also when you follow them.
 - 28 Dec, decision: deleting a community deletes only the posts made for that community; posts for others too stay, without a community.
+- 28 Dec, decision: a post goes up when its copy is read by the AI; its original joins when that is read too. An original that breaks the rules takes the whole post down and the author is told.
+- 28 Dec, decision: the last 100 MB of the free gigabyte stay empty; nothing is deleted to make room, admins are told at 70, 85 and 95 %.

@@ -20,6 +20,9 @@ const small = () => file('0-s.jpg', '-f', 'lavfi', '-i', 'mandelbrot=size=960x12
 const video = () => file('0.mp4', '-f', 'lavfi', '-i', scene, ...tone, '-c:v', 'libx264', '-preset', 'veryfast', '-b:v', '5M', '-pix_fmt', 'yuv420p', '-c:a', 'aac')
 const mov = () => file('0-hd.mov', '-f', 'lavfi', '-i', scene, ...tone, '-c:v', 'libx265', '-preset', 'ultrafast', '-x265-params', 'log-level=error', '-b:v', '16M', '-tag:v', 'hvc1', '-c:a', 'aac')
 const KINDS = { words: [], photo: [photo], 'photo+small': [photo, small], 'photo+original': [photo, big], video: [video], 'video+original': [video, mov] }
+// a film in parts: the files that scripts/e2e-long-video.mjs leaves behind
+const film = (n) => () => join(tmpdir(), 'hm-long-video', n)
+KINDS.long = ['0.mp4', '0-2.mp4', '0-hd.mov', '0-hd-2.mov', '0-hd-3.mov'].map(film)
 const TYPE = { jpg: 'image/jpeg', mp4: 'video/mp4', mov: 'video/quicktime' }
 
 const { db, id: me } = await signedIn(process.env.WHO && `${process.env.WHO}.demo@haatmilao.test`) // the app allows 5 posts an hour each: WHO=rafi
@@ -36,14 +39,25 @@ for (const kind of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
       paths.push(path)
     }
     if (paths.length) {
-      const { error: e } = await db.rpc('attach_feed_media', { p_id: id, p_media: [{ path: paths[0], kind: kind.startsWith('video') ? 'video' : 'photo', ...(paths[1]?.endsWith('-s.jpg') ? { low: paths[1], w: 1536, h: 2048 } : paths[1] ? { hd: paths[1] } : {}) }] })
+      const { error: e } = await db.rpc('attach_feed_media', { p_id: id, p_media: [kind === 'long' ? { path: paths[0], kind: 'video', parts: [{ p: paths[0], s: 121 }, { p: paths[1], s: 9 }], hd: paths[2], hdParts: [58, 58, 14].map((s, i) => ({ p: paths[2 + i], s })) } : { path: paths[0], kind: kind.startsWith('video') ? 'video' : 'photo', ...(paths[1]?.endsWith('-s.jpg') ? { low: paths[1], w: 1536, h: 2048 } : paths[1] ? { hd: paths[1] } : {}) }] })
       if (e) throw e
     }
     const t = Date.now()
     const { data, error: bad } = await db.functions.invoke('feed-scan', { body: { post_id: id } })
     const took = ((Date.now() - t) / 1000).toFixed(1)
     let hd = ''
-    if (paths[1]?.endsWith('-s.jpg')) {
+    if (kind === 'long') {
+      let up = 0, whole = 0
+      for (let i = 0; i < 45 && !whole; i++) {
+        const { data: rows } = await db.rpc('feed_page', { p_scope: 'public', p_post: id, p_limit: 1 })
+        const at = ((Date.now() - t) / 1000).toFixed(0)
+        if (rows?.[0]?.status === 'rejected') { hd = `, REFUSED: ${rows[0].reject_reason}`; break }
+        if (rows?.[0]?.status === 'published') up ||= at
+        if (up && rows?.[0]?.media?.[0]?.hdParts) whole = at
+        else await new Promise((r) => setTimeout(r, 3000))
+      }
+      hd ||= `, up after ${up || 'NEVER'} s, its original read after ${whole || 'NEVER'} s`
+    } else if (paths[1]?.endsWith('-s.jpg')) {
       const { data: rows } = await db.rpc('feed_page', { p_scope: 'public', p_post: id, p_limit: 1 })
       const m = rows?.[0]?.media?.[0]
       hd = m?.low === paths[1] && m.w === 1536 && m.h === 2048 ? ', with its small picture and size' : ', WITHOUT its small picture'

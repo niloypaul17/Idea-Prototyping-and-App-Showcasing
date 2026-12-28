@@ -27,25 +27,32 @@ begin
   assert failed, 'an empty original is refused';
   perform public.attach_feed_media(p, jsonb_build_array(jsonb_build_object('kind', 'photo', 'path', base || '.jpg', 'hd', base || '-hd.heic')));
 
-  -- 2. uploading: the original goes in while there is room, and the copy always does
+  -- 2. uploading: everything goes in until the last 100 MB of the free gigabyte are reached
   perform set_config('role', 'authenticated', true);
   insert into storage.objects (bucket_id, name) values ('feed-media', base || '-hd.heic');
   perform set_config('role', 'postgres', true);
   insert into storage.objects (bucket_id, name, created_at, metadata) values
-    ('feed-media', mitu || '/' || p2 || '/1-hd.mov', now() - interval '3 hours', jsonb_build_object('size', 450 * mb)),
-    ('feed-media', mitu || '/' || p2 || '/2-hd.mov', now() - interval '2 hours', jsonb_build_object('size', 300 * mb));
+    ('feed-media', mitu || '/' || p2 || '/1-hd.mov', now() - interval '3 days', jsonb_build_object('size', 450 * mb)),
+    ('feed-media', mitu || '/' || p2 || '/2-hd.mov', now() - interval '2 days', jsonb_build_object('size', 300 * mb));
+  perform set_config('role', 'authenticated', true);
+  insert into storage.objects (bucket_id, name) values ('feed-media', base || '-hd.jpg');
+  perform set_config('role', 'postgres', true);
+  update storage.objects set metadata = jsonb_build_object('size', 700 * mb) where name like '%/1-hd.mov';
+  assert public.storage_room() = 0, 'full';
   perform set_config('role', 'authenticated', true);
   failed := false;
-  begin insert into storage.objects (bucket_id, name) values ('feed-media', base || '-hd.jpg'); exception when insufficient_privilege then failed := true; end;
-  assert failed, 'no room: the original is refused';
-  insert into storage.objects (bucket_id, name) values ('feed-media', base || '.jpg');
+  begin insert into storage.objects (bucket_id, name) values ('feed-media', base || '.jpg'); exception when insufficient_privilege then failed := true; end;
+  assert failed, 'no room: refused';
+  failed := false;
+  begin insert into storage.objects (bucket_id, name) values ('avatars', mitu || '/abcdefgh1.jpg'); exception when insufficient_privilege then failed := true; end;
+  assert failed, 'in every bucket';
   perform set_config('role', 'postgres', true);
 
-  -- 3. clean-up: the oldest original over 500 MB, files of ended stories and of deleted posts; nothing else
+  -- 3. clean-up: no original of a living post, however much there is; files of ended stories and of deleted posts; nothing else
   insert into storage.objects (bucket_id, name, created_at, metadata) values
     ('feed-media', mitu || '/' || st || '/0.jpg', now() - interval '3 days', jsonb_build_object('size', mb)),
     ('feed-media', mitu || '/' || gen_random_uuid() || '/0.jpg', now() - interval '3 days', jsonb_build_object('size', mb));
-  assert (select array_agg(split_part(path, '/', 3)) from public.stale_files() where bucket = 'feed-media' and path like mitu || '/' || p2 || '/%') = array['1-hd.mov'], 'only the oldest original goes';
+  assert not exists (select 1 from public.stale_files() where path like mitu || '/' || p2 || '/%'), 'originals stay for ever';
   assert not exists (select 1 from public.stale_files() where path like mitu || '/' || p || '/%'), 'a live post keeps its files';
   assert not exists (select 1 from public.stale_files() where path like mitu || '/' || st || '/%'), 'a live story keeps its files';
   update public.feed_posts set expires_at = now() - interval '2 days' where id = st;

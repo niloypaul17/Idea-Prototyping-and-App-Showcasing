@@ -27,6 +27,7 @@ export const NOTE_TEMPLATES: Record<string, string> = {
   '{name} reacted to your post.': '{name} আপনার পোস্টে রিঅ্যাক্ট করেছেন।',
   '{name} reacted to your story.': '{name} আপনার স্টোরিতে রিঅ্যাক্ট করেছেন।',
   '{name} follows you.': '{name} আপনাকে অনুসরণ করছেন।',
+  '{n} % of the free room for files is used.': 'ফাইলের বিনামূল্যের জায়গার {n}% ব্যবহার হয়েছে।',
   '{name} shared your post.': '{name} আপনার পোস্ট শেয়ার করেছেন।',
 }
 
@@ -57,6 +58,12 @@ export const NOTE_TITLES: Record<string, string> = {
   'Follow request': 'অনুসরণের অনুরোধ',
   'Handshake request': 'হাত মেলানোর অনুরোধ',
   'You were tagged': 'আপনাকে ট্যাগ করা হয়েছে',
+  'Your post is up': 'আপনার পোস্ট চালু হয়েছে',
+  'Your story is up': 'আপনার স্টোরি চালু হয়েছে',
+  'Your post is not allowed': 'আপনার পোস্ট নেওয়া যায়নি',
+  'Your story is not allowed': 'আপনার স্টোরি নেওয়া যায়নি',
+  'Haatmilao AI checked it.': 'হাতমিলাও এআই এটি যাচাই করেছে।',
+  'Storage is getting full': 'ফাইলের জায়গা ফুরিয়ে আসছে',
   'You are in': 'আপনি যোগ দিয়েছেন',
   'Join request': 'যোগ দেওয়ার অনুরোধ',
   'New message': 'নতুন মেসেজ',
