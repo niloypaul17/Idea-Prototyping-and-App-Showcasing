@@ -5,7 +5,7 @@
 // content, violence, self-harm, scams or spam, other people's private details, illegal goods.
 // Uses the secrets GEMINI_API_KEY (and GROQ_API_KEY for words when Gemini is busy).
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { allowOrigin } from '../_shared/cors.ts'
+import { allowOrigin, withCors } from '../_shared/cors.ts'
 import { check, firstLook, WHY, type Verdict } from '../_shared/postCheck.ts'
 
 const json = (b: unknown, status = 200, origin: string | null = null) =>
@@ -61,7 +61,7 @@ async function profile(admin: ReturnType<typeof createClient>, user: string, p: 
   return json({ status: 'saved' }, 200, origin)
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCors(async (req) => {
   const origin = req.headers.get('origin')
   if (req.method === 'OPTIONS') return json('ok', 200, origin)
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405, origin)
@@ -91,4 +91,4 @@ Deno.serve(async (req) => {
     await admin.rpc('queue_scan', { p_id: id, p_stage: 'first', p_paths: null }) // the worker looks again in a minute
     return json({ status: 'pending', queued: true, tried }, 200, origin)
   }
-})
+}))

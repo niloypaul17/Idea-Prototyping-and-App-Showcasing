@@ -57,15 +57,6 @@ const LAND_AT = 0.6 // steps from the middle where the target starts landing
 const ARRIVE_AT = 0.29 // share of the spring where it reaches the middle
 const CLEAR_MS = 200 // blur + neighbours clearing at the start of the spring
 
-const CSS = `
-.t-reel{--reel-cell:1.2em;display:inline-flex;align-items:center;height:var(--reel-cell);font-variant-numeric:tabular-nums;white-space:pre}
-.t-reel-col{position:relative;display:inline-block;height:var(--reel-cell);line-height:var(--reel-cell)}
-.t-reel-sizer{visibility:hidden}
-.t-reel-digit{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:transform,filter,opacity}
-.t-reel-sep{display:inline-block;height:var(--reel-cell);line-height:var(--reel-cell)}
-@media (prefers-reduced-motion:reduce){.t-reel-digit{filter:none!important}}
-`
-
 type Tokens = { offset: number; sideBlur: number; centerBlur: number; anticLift: number }
 type Look = { angle: number; scale: number; back: number }
 type Land = { scale: number; lift: number; opacity: number; arrive: number }
@@ -330,9 +321,6 @@ export function GlassCounter({ value, follow = false, locales, format, className
 
   return (
     <span className={className}>
-      <style href="glass-counter" precedence="default">
-        {CSS}
-      </style>
       <span ref={reel} aria-hidden className="t-reel" suppressHydrationWarning>
         {first}
       </span>

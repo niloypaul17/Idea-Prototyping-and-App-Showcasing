@@ -329,3 +329,9 @@ Never paste keys into chat or commit them.
 - 28 Dec, decision: deleting a community deletes only the posts made for that community; posts for others too stay, without a community.
 - 28 Dec, decision: a post goes up when its copy is read by the AI; its original joins when that is read too. An original that breaks the rules takes the whole post down and the author is told.
 - 28 Dec, decision: the last 100 MB of the free gigabyte stay empty; nothing is deleted to make room, admins are told at 70, 85 and 95 %.
+- 28 Dec, decision: an event has one of three entries: old (from before: a post asks), Open or Private. After a refusal one waits 24 hours, at most 3 tries. Cards in posts are read from the real event, job or room each time, so they are never out of date.
+- 28 Dec, decision: tuition is a kind of listing, not a table of its own.
+- 28 Dec, decision: chats are not windowed (50 messages at a time, jumping needs them); light rows leave it to the browser.
+- 28 Dec, decision: layers (z-index) are written down in DESIGN_GUIDE.md, not renumbered; a few big figures are allowed off the scale.
+- 28 Dec, decision: the hourly and daily limits of `at_most` are far above normal use (20 requests, 10 ads, 300 messages an hour); they stop scripts, not people.
+- 28 Dec, decision: a new password signs out every other device.

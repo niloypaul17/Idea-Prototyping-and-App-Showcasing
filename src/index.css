@@ -3,6 +3,7 @@
 @import '@fontsource-variable/jetbrains-mono';
 @import '@fontsource-variable/anek-bangla';
 @import 'leaflet/dist/leaflet.css';
+@import './components/liquid-glass/glass.css';
 
 /* Design tokens (see planning/DESIGN_GUIDE.md). Tailwind turns each into utilities,
    e.g. --color-ink-900 -> text-ink-900, bg-ink-900. */

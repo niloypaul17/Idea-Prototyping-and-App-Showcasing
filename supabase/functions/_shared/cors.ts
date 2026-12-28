@@ -8,9 +8,21 @@ const ALLOWED = [APP_ORIGIN, 'http://localhost:5173', 'http://localhost:4173']
 export const allowOrigin = (origin: string | null) =>
   origin && ALLOWED.includes(origin) ? origin : APP_ORIGIN
 
-// Wraps a function's handler: whatever it answers, the Allow-Origin header is set for this request.
+/** Why this call is not even looked at: it comes from another website, or is not JSON (a form on a foreign page can send
+ *  other types without asking first). null: go on. */
+export function refuse(req: Request): Response | null {
+  const origin = req.headers.get('origin')
+  const no = (status: number, error: string) => new Response(JSON.stringify({ error }), { status, headers: { 'Content-Type': 'application/json' } })
+  if (origin && !ALLOWED.includes(origin)) return no(403, 'Not from this website')
+  if (req.method === 'POST' && !/^application\/json\b/i.test(req.headers.get('content-type') ?? '')) return no(415, 'Send JSON')
+  return null
+}
+
+// Wraps a function's handler: foreign calls are refused, and whatever it answers, the Allow-Origin header is set.
 export function withCors(handler: (req: Request) => Promise<Response> | Response) {
   return async (req: Request) => {
+    const bad = refuse(req)
+    if (bad) return bad
     const res = await handler(req)
     const headers = new Headers(res.headers)
     headers.set('Access-Control-Allow-Origin', allowOrigin(req.headers.get('origin')))

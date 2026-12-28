@@ -40,6 +40,16 @@ Not used: Bandit and pip-audit (they check Python; the project has none). No pai
 | Trivy (packages, config, secrets) | 0 findings |
 | OWASP ZAP (localhost, 7 Dec) | 1 Medium (CSP not set), 1 Low (X-Content-Type-Options missing), 1 Info. Both were the local preview only: the live site already sends them (checked with `curl -I`). Fixed: the preview now sends the live headers. Re-run 7 Dec after restarting the preview: both gone. Left: 1 Medium, `style-src 'unsafe-inline'` (finding 8, accepted), 1 Info |
 
+### Again on 28 Dec
+
+| Tool | Result |
+| --- | --- |
+| npm audit, app packages / all | 0 / 4 moderate, build tools only (finding 5) |
+| Gitleaks, history | no leaks |
+| Gitleaks, built app | 1 false alarm: the project's publishable key, which every browser gets; row rules protect the data |
+| Semgrep CE | 1 accepted: `SandboxPlayer.tsx` sends a game its own page with `postMessage(..., '*')`. The frame is sandboxed without an origin, so no address can be named, and only the game itself is in the message |
+| Trivy, OWASP ZAP (localhost) | nothing |
+
 ## Findings
 
 Note (7 Dec): the first `npm run security` reported ZAP as "found something", but ZAP had not started (Java was
@@ -144,12 +154,17 @@ our computer or on Vercel; none of it is in the app people download (`npm audit 
 Passwords are checked by Supabase Auth, which limits sign-in attempts per IP. Registration is closed during testing.
 Owner to-do: Supabase dashboard → Authentication → Rate Limits, confirm the defaults are on.
 
-### 8. Inline styles allowed by the CSP (accepted for now)
+### 8. Inline styles allowed by the CSP (Low, narrowed 28 Dec)
 
-ZAP rates `style-src 'unsafe-inline'` Medium. Scripts stay strict (`script-src 'self'`), so injected code can't
-run; the risk left is CSS injection, which would need an HTML injection bug first (React escapes text and the
-app has no `dangerouslySetInnerHTML`). Removing it means checking that no library adds `<style>` tags or
-`style="..."` markup on any screen (map, charts, QR, toasts) and re-testing every screen; not done without the owner's OK.
+`<style>` elements are refused (`style-src-elem 'self'`); the glass styles moved into a file for it. Only `style="..."` on one
+element stays allowed, because positions, colours of a theme and the map need it. All 61 pages were opened without an error.
+Also new: `Cross-Origin-Opener-Policy: same-origin`. Google sign-in goes by redirect, not by a pop-up, so it is not touched.
+
+### 9. Limits and foreign websites (done 28 Dec)
+
+- The functions a browser calls refuse a foreign `Origin` (403) and anything that is not JSON (415) before they do any work.
+- 17 tables got a limit an hour and a day in the database; 12 functions can no longer be called without an account.
+- After a new password every other device is signed out.
 
 ## Checked and found fine
 

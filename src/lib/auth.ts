@@ -98,7 +98,10 @@ export async function sendResetCode(email: string) {
 
 export async function setNewPassword(password: string) {
   const { error } = await supabase.auth.updateUser({ password })
-  return error ? authError(error) : ''
+  if (error) return authError(error)
+  // whoever is still signed in elsewhere with the old password is out
+  await supabase.auth.signOut({ scope: 'others' }).catch(() => undefined)
+  return ''
 }
 
 // ---------- the code for new Google accounts (components/EmailCodeGate.tsx) ----------

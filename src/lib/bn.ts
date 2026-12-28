@@ -3484,5 +3484,6 @@ const bn: Record<string, string> = {
   "This takes longer than usual.": "স্বাভাবিকের চেয়ে বেশি সময় লাগছে।",
   "This part could not be shown. The rest still works.": "এই অংশটি দেখানো গেল না। বাকি সব ঠিক আছে।",
   "Skip to the page": "সরাসরি পাতায় যান",
+  "That is a lot at once. Try again later.": "একসঙ্গে অনেক হয়ে গেছে। একটু পরে আবার চেষ্টা করুন।",
 }
 export default bn

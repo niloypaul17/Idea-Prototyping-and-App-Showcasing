@@ -165,13 +165,6 @@ export const SEARCH = {
 const FLOW_FADE = 'linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 14px),transparent)'
 const FLOW_MASK: CSSProperties = { maskImage: FLOW_FADE, WebkitMaskImage: FLOW_FADE }
 
-const ARRIVE_CSS = `
-@keyframes glass-search-in{from{opacity:0;scale:var(--glass-search-from,1.1);filter:blur(4px)}}
-[data-glass-arrive]{animation:glass-search-in var(--glass-search-ms,149ms) cubic-bezier(.2,.9,.3,1.12)}
-@keyframes glass-search-fade{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){[data-glass-arrive]{animation:glass-search-fade .15s ease-out}}
-`
-
 // The field's own glass, under yours: Button's glass with a frosted face that takes only a
 // quarter of the kit's light (inner shading, the reflection across the top, the caustic), a
 // hairline of dark on its very edge, and vivid colour through it. Inside that hairline its rim is
@@ -543,11 +536,6 @@ export function GlassSearch({
       style={arrive ? ({ '--glass-search-from': SEARCH.arriveScale, '--glass-search-ms': `${SEARCH.arriveMs}ms` } as CSSProperties) : undefined}
       className={`relative h-12 w-80 max-w-full ${open || leaving ? 'z-20' : ''} ${className}`}
     >
-      {arrive && (
-        <style href="liquid-glass-search" precedence="default">
-          {ARRIVE_CSS}
-        </style>
-      )}
       <div
         ref={host}
         data-glass-host=""

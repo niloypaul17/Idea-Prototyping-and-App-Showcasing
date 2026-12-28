@@ -33,7 +33,6 @@
 import { useEffect, useRef } from 'react'
 
 import { drawAround } from './dom-snapshot'
-import { GlassStyles } from './glass-layer'
 import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 
 /** One option is designed 80 units tall; the optics are scaled to the slider's 120-unit lens. */
@@ -651,7 +650,6 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
 
   return (
     <>
-      <GlassStyles />
       <canvas
         ref={canvasRef}
         aria-hidden

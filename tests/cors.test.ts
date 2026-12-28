@@ -19,7 +19,8 @@ test('withCors sets the origin per request and keeps status, body and other head
   const handler = withCors(async () =>
     new Response('{"ok":true}', { status: 201, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' } }),
   )
-  const res = await handler(new Request('https://x/functions/v1/games', { headers: { Origin: 'https://evil.example' } }))
+  assert.equal((await handler(new Request('https://x/functions/v1/games', { headers: { Origin: 'https://evil.example' } }))).status, 403)
+  const res = await handler(new Request('https://x/functions/v1/games'))
   assert.equal(res.status, 201)
   assert.equal(res.headers.get('Access-Control-Allow-Origin'), APP_ORIGIN)
   assert.equal(res.headers.get('Content-Type'), 'application/json')

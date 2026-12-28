@@ -118,16 +118,16 @@ The owner gave 7 main wishes plus a numbered list of 33 (1-34, there is no 5) on
 
 | Asked | State today | What is done |
 |---|---|---|
-| [ ] 17 CSRF | Sign-in is a token in a header, not a cookie, so the classic attack does not work | Functions refuse a foreign `Origin` outright and accept only JSON; test |
-| [ ] 18 CSP | Live and strict for scripts | Split styles into element and attribute rules if nothing breaks; add COOP; test on every page |
-| [ ] 19 Server checks | Most functions check | List every function and table that a signed-in person can write; add missing limits; a test fails when a new one has none |
+| [x] 17 CSRF | Sign-in is a token in a header, not a cookie, so the classic attack does not work | Functions refuse a foreign `Origin` outright and accept only JSON; test |
+| [x] 18 CSP | Live and strict for scripts | Split styles into element and attribute rules if nothing breaks; add COOP; test on every page |
+| [x] 19 Server checks | Most functions check | List every function and table that a signed-in person can write; add missing limits; a test fails when a new one has none |
 | [ ] 20 Refresh tokens | Supabase changes them at every use | Owner confirms the switch and 10 s reuse in the dashboard; steps in the to-do list |
 | [ ] 22 Reset links | Supabase links work once | Life 1 hour at most; sign out other devices after a new password. No test emails on live: the owner tries one |
-| [ ] 23 Auto scaling | Vercel and Edge Functions grow by themselves; the free database does not | Indexes from `explain`, paging by date, short caches; `docs/SCALING.md` says at which numbers to pay |
-| [ ] 24 Read replicas | Paid plans only | Not built. Same page explains the free substitutes |
-| [ ] 26 Partitions | Tables are small, no gain today | `ai_requests` by month (nothing points to it). Parts live in a private schema with row rules on and no grants, because rules on the parent do not protect them; one default part so an insert never fails; key becomes `(id, created_at)`; compare row counts before the swap. `feed_posts` not, because reactions and comments point to it. `docs/SCALING.md` says when others follow |
-| [ ] 33 Uptime | None | `/api/health` checks website and database; UptimeRobot free app pushes to the phone (5 min checks, no paid phone calls). It also keeps Supabase from pausing after 7 idle days. Owner makes the account; stop if it asks for a card |
-| [ ] 34 Migrations | Versioned, 70+ files | Test for names and order; compare with the live list before every push |
+| [x] 23 Auto scaling | Vercel and Edge Functions grow by themselves; the free database does not | Indexes from `explain`, paging by date, short caches; `docs/SCALING.md` says at which numbers to pay |
+| [x] 24 Read replicas | Paid plans only | Not built. Same page explains the free substitutes |
+| [x] 26 Partitions | Tables are small, no gain today | `ai_requests` by month (nothing points to it). Parts live in a private schema with row rules on and no grants, because rules on the parent do not protect them; one default part so an insert never fails; key becomes `(id, created_at)`; compare row counts before the swap. `feed_posts` not, because reactions and comments point to it. `docs/SCALING.md` says when others follow |
+| [x] 33 Uptime | None | `/api/health` checks website and database; UptimeRobot free app pushes to the phone (5 min checks, no paid phone calls). It also keeps Supabase from pausing after 7 idle days. Owner makes the account; stop if it asks for a card |
+| [x] 34 Migrations | Versioned, 70+ files | Test for names and order; compare with the live list before every push |
 
 Then `npm run security`. HawkScan needs the owner's key; without it, say so.
 
