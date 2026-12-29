@@ -27,6 +27,7 @@ Full plan with tick boxes: `planning/plans/2026-12-24-pc-games-trips-ai.md`
 
 ## Where we are now
 
+- **29 Dec, later: people can edit their own post (words, who sees it). LIVE.** `feed/EditPost.tsx`, `editPost`/`newest` in `lib/feed.ts`, database `edit_feed_post` (20270115090000). Photos, videos, place and tags stay; a post hidden after reports cannot be edited; it shows "Edited" (`extras.edited`). Tests: `node scripts/e2e-edit-post.mjs [dist|url]`, `node scripts/edit-live-check.mjs`.
 - **29 Dec: only nudity is blurred, a new bounce, and shared links without an account. All LIVE and checked there (feed-live-check, pen-check, shared-live-check, e2e-shared, e2e-blur-swipe, e2e-feel).** Open: a real phone; `git status` shows whether the commits are pushed. Test: `node scripts/e2e-shared.mjs [dist|url]`, `ONLY=feed node scripts/e2e-blur-swipe.mjs`.
   - Blur: `_shared/postCheck.ts` asks one question about posts and stories (`NUDITY`); profiles keep all rules (`SYSTEM`). A picture Gemini refuses to look at counts as nudity. Words alone are not checked any more, so the box "Check with Haatmilao AI" is gone. After 3 failed tries a post goes up clear and without the tick (`publish_unread`). `blur_post` takes only 'sexual' (migration 20270114090000, it also cleared the older blurs).
   - Bounce: `settle()` in `lib/elastic.ts`, a spring that starts at the speed of the finger or scroll. Before, the release started at full speed and a flick stopped dead before a small bump.
