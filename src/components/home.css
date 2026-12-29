@@ -68,21 +68,22 @@ html[data-theme='dark'] .home-head {
   width: 48px;
   height: 48px;
   filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.28));
-  transition: transform 160ms var(--ease-out);
+  transition: scale 160ms var(--ease-out);
   animation: home-bob 4.6s ease-in-out calc(var(--i) * -0.7s) infinite alternate;
 }
 .home-part:hover .petal-badge {
-  transform: scale(1.1);
+  scale: 1.1;
 }
 .home-part:active .petal-badge {
-  transform: scale(0.92);
+  scale: 0.92;
 }
+/* transform, not translate: on a drawing only that one runs on the graphics chip */
 @keyframes home-bob {
   from {
-    translate: 0 -1.5px;
+    transform: translateY(-1.5px);
   }
   to {
-    translate: 0 1.5px;
+    transform: translateY(1.5px);
   }
 }
 @media (max-width: 389px) {

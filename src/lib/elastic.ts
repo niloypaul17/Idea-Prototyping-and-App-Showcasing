@@ -1,6 +1,8 @@
 // The page gives a little when it is pulled past its top or bottom, and springs back. The bars are outside the moving
 // part, so they stand still. The browser's own bounce is off (index.css), because it takes the bars along.
 // The transform is only there during the pull: an element with a transform carries every position: fixed child with it.
+// While it moves, the page lies on a layer of its own (will-change) and the spring is a plain animation of the transform: then
+// the browser moves the finished picture, and nothing is drawn again. Check with scripts/bounce-check.mjs.
 import { useEffect, type RefObject } from 'react'
 import { rubberBand } from './rubber.ts'
 
@@ -37,6 +39,7 @@ export function useElastic(ref: RefObject<HTMLElement | null>, on: boolean) {
     let started = false // the finger's direction is known
     let offset = 0, drawn = 0, pace = 0 // where the pull is, when it was drawn, its px per ms
     let lastY = scrollY, lastT = 0, speed = 0, used = 0 // used: when a finger or wheel last moved the page
+    let springing: Animation | null = null, path: number[] = [], caught = 0 // the spring that runs; caught: where a new pull met it
     const el = () => ref.current
     const atTop = () => scrollY <= 0
     const atEnd = () => scrollY + innerHeight >= document.documentElement.scrollHeight - 1
@@ -47,13 +50,30 @@ export function useElastic(ref: RefObject<HTMLElement | null>, on: boolean) {
       drawn = now
       offset = y
       const x = el()
-      if (x) x.style.transform = y ? `translateY(${y}px)` : ''
+      if (!x) return
+      if (y) x.style.willChange = 'transform'
+      x.style.transform = y ? `translateY(${y}px)` : ''
+    }
+    /** stops the spring and tells where the page was */
+    const stop = () => {
+      const share = springing?.effect?.getComputedTiming().progress ?? null
+      springing?.cancel()
+      springing = null
+      return share === null ? 0 : path[Math.round(share * (path.length - 1))]
     }
     const spring = (y: number, v: number) => {
+      const x = el()
+      if (!x) return
+      stop()
       draw(0)
-      const steps = calm() ? [y, 0] : settle(y, v)
-      // 'add': it lies on top of the pull, so a finger that comes back in the middle of it takes over without a jump
-      el()?.animate(steps.map((at) => ({ transform: `translateY(${at}px)` })), { duration: calm() ? 120 : ((steps.length - 1) * 1000) / 60, composite: 'add' })
+      x.style.willChange = 'transform'
+      path = calm() ? [y, 0] : settle(y, v)
+      const mine = (springing = x.animate(path.map((at) => ({ transform: `translateY(${at}px)` })), { duration: calm() ? 120 : ((path.length - 1) * 1000) / 60 }))
+      mine.onfinish = () => {
+        if (springing !== mine) return // a finger has the page again
+        springing = null
+        x.style.willChange = ''
+      }
     }
     const letGo = () => {
       // the finger's own speed counts when it was still moving away from the place of the page
@@ -85,7 +105,8 @@ export function useElastic(ref: RefObject<HTMLElement | null>, on: boolean) {
         return
       }
       if (e.cancelable) e.preventDefault()
-      draw(rubberBand(dy, calm() ? 24 : innerHeight)) // as far as an iPhone's own pages give
+      if (!offset) caught = stop() // a finger that comes back during the spring takes over where the page is
+      draw(rubberBand(dy, calm() ? 24 : innerHeight) + caught) // as far as an iPhone's own pages give
     }
     const end = () => {
       letGo()
@@ -112,7 +133,9 @@ export function useElastic(ref: RefObject<HTMLElement | null>, on: boolean) {
     window.addEventListener('wheel', wheel, { passive: true })
     window.addEventListener('scroll', scrolled, { passive: true })
     return () => {
+      stop()
       draw(0)
+      if (el()) el()!.style.willChange = ''
       window.removeEventListener('touchstart', start)
       window.removeEventListener('touchmove', move)
       window.removeEventListener('touchend', end)

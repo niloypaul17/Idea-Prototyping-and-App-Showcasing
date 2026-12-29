@@ -24,7 +24,8 @@
 }
 /* the flower turns slowly behind the still icon */
 .petal-spin {
-  animation: petal-spin 26s linear infinite;
+  /* 12 steps a second, each half a pixel: looks the same as every frame, and the ring and its shadow are drawn 5 times less often */
+  animation: petal-spin 26s steps(312) infinite;
 }
 @keyframes petal-spin {
   to {
