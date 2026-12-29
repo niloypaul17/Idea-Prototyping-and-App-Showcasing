@@ -1,7 +1,7 @@
 === NEXT SESSION PROMPT (paste this to start) ===
 Written 28 Dec 2026. All ten releases of the 27 Dec list are LIVE and pushed. Nothing is half done.
 The evening work of 28 Dec (blur, crop, swipe down, bounce) is LIVE too.
-29 Dec: only nudity is blurred, new bounce, shared links open without an account (HANDOFF.md, top). The website is NOT LIVE yet: the steps are there.
+29 Dec: only nudity is blurred, new bounce, shared links open without an account (HANDOFF.md, top). All LIVE.
 Read CLAUDE.md, planning/HANDOFF.md and the top of planning/STATUS.md. git pull.
 Then fix what I found on the real phone (I write it here): ...
 Rules as always: 100% free, stop if something wants a card. No emails or codes on the live project. Two test browsers at most.
