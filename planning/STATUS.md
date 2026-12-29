@@ -2,6 +2,7 @@ Live 8 Dec: website deployed; check-site passed on live (96 pages); e2e tour cha
 Groq backup AI fixed and live (8 Dec): openai/gpt-oss-120b in ai-assistant, ai-writer, voice-to-text.
 # Status: where everything is
 
+- 29 Dec, night (LIVE): photos of a post can be added, taken out and dressed (stickers, words, drawing, filter) while writing or changing it; sexual pictures of children are refused; the bottom bar's glass no longer lags. NOT checked: real phones.
 - 29 Dec, evening: the glass of the bottom bar follows a finger and opens the section where it is let go. NOT checked: real phones.
 - 29 Dec, later (LIVE): Edit post in the three-dot menu of your own post: words and who sees it, with an "Edited" mark. NOT checked: real phones.
 - 29 Dec (LIVE and checked on the live address): the AI blurs only nudity, nothing else; the bounce is a real spring; a shared link opens without an account, only to look at, with Log in and Sign up. NOT checked: real phones.

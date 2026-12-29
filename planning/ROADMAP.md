@@ -255,7 +255,7 @@ The competition days are over. From 9 Dec the app is built for real-life use: po
 - [x] New bounce (spring)
 - [x] Shared links open without an account, only to look at
 - [x] Slide the glass of the bottom bar with a finger
-- [ ] Posts: add, remove and edit photos while editing; stickers, words, drawing, filters on photos and videos
+- [x] Posts: add, remove and edit photos while editing; stickers, words, drawing, filters on photos and videos
 - [x] Edit your own post (words, who sees it)
 - [ ] Try the bounce and a shared link on a real phone
 

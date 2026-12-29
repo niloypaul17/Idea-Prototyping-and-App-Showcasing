@@ -341,3 +341,4 @@ Never paste keys into chat or commit them.
 - 28 Dec, decision: the spare AI model is `gemini-3.5-flash-lite` (free); Google closed 2.5.
 - 29 Dec, decision (owner): posts and stories are blurred only for nudity, for nothing else. Words alone are not checked. Reports still hide a post after three.
 - 29 Dec, decision (owner): a shared link opens for people without an account, only to look at. Closed posts (community, handshakes, private accounts) stay closed; a help request shows its title only.
+- 29 Dec, decision (owner): people can change their own posts, photos too. A changed photo or drawing is checked again, and until then only the author sees the post. Sexual pictures of children are refused completely; all other nudity is blurred.
