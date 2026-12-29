@@ -111,7 +111,7 @@ function Post({ row, links, locked, ask }: { row: FeedRow; links: Record<string,
         </div>
         {row.media.length > 0 && <div className="mt-2"><MediaLook media={shownMedia(row, links)} look={x?.look} filter={filterCss(x?.filter)} onOpen={setFull} /></div>}
       </Veil>
-      {full >= 0 && <FullMedia media={row.media} start={full} places={x?.places} filter={filterCss(x?.filter)} onClose={() => setFull(-1)} />}
+      {full >= 0 && <FullMedia media={row.media} start={full} places={x?.places} dress={x?.dress} filter={filterCss(x?.filter)} onClose={() => setFull(-1)} />}
       {x?.song && <SongBar id={row.id} song={x.song} />}
       <div className="mt-2 grid grid-cols-3 gap-2 border-t border-ink-300/50 pt-2">
         {action(<ThumbsUp size={19} aria-hidden />, likes ? `${t('Like')} · ${num(likes)}` : t('Like'))}

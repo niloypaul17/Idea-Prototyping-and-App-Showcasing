@@ -929,14 +929,16 @@ body:has(.app-sheet) #root {
     transform 0.4s cubic-bezier(0.3, 1.25, 0.4, 1),
     opacity 0.2s ease;
 }
-/* under the finger: close behind it, without a jump when the swipe starts on another section */
+/* under the finger useGlassSwipe.ts moves it, frame by frame */
+.nav-blob,
+.nav-blob > span {
+  will-change: transform;
+}
 .nav-blob.is-held {
-  transition-duration: 0.09s;
-  transition-timing-function: ease-out;
+  transition: none;
 }
 .nav-blob.is-held > span {
   animation: none;
-  transition: transform 0.12s ease-out;
 }
 .app-bottom-nav {
   touch-action: none;
@@ -1252,6 +1254,14 @@ html[data-working] #root {
 }
 html[data-working] .backdrop {
   visibility: hidden;
+}
+/* While a finger is on the bottom bar the small animations of the page rest, so the glass keeps up with it (useGlassSwipe.ts) */
+html[data-sliding] :is(main, header, .backdrop) {
+  & *,
+  & *::before,
+  & *::after {
+    animation-play-state: paused !important;
+  }
 }
 
 /* Rows of long lists: the browser leaves out what is far off the screen and remembers its height (posts: Windowed.tsx) */

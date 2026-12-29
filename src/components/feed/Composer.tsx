@@ -2,12 +2,14 @@
 // card of PostingBar.tsx shows the upload, the AI check and the result.
 import { pickTypes } from '../../lib/media'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Clapperboard, ImagePlus, MapPin, Volume2, VolumeX, X } from 'lucide-react'
+import { ImagePlus, MapPin, Volume2, VolumeX } from 'lucide-react'
 import { MAX_FILES, extrasReady, fileProblem } from '../../lib/feed'
 import { postLater } from '../../lib/posting'
-import { FILTERS, filterCss, looksFor, type PostEvent } from '../../lib/extras'
+import { FILTERS, filterCss, looksFor, type Dress, type PostEvent } from '../../lib/extras'
 import { Attach, PlacePanel, type Attached } from './Attach'
-import { LookIcon, MediaLook } from './MediaLook'
+import { LookIcon, MediaLook, type Shown } from './MediaLook'
+import { MediaEditor } from './MediaEditor'
+import { MediaTile } from './MediaTile'
 import { AudiencePick, useAudience } from './AudiencePick'
 import { Button } from '../ui'
 import { Sheet } from '../Sheet'
@@ -22,12 +24,16 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
   const [ready, setReady] = useState(false)
   const [places, setPlaces] = useState<Map<File, string>>(new Map()) // a place of its own for a photo
   const [placing, setPlacing] = useState<File | null>(null)
+  const [dress, setDress] = useState<Map<File, Dress>>(new Map()) // stickers, words, a drawing or a filter on one photo
+  const [editing, setEditing] = useState<File | null>(null)
   const films = files.filter((f) => f.type.startsWith('video/')).length
   const looks = looksFor(files.length)
   const look = looks.some((l) => l.id === attached.extras.look) ? attached.extras.look : ''
   useEffect(() => void extrasReady().then(setReady), [])
   const pick = useRef<HTMLInputElement>(null)
   const previews = useMemo(() => files.map((f) => ({ f, url: URL.createObjectURL(f) })), [files])
+  const shown = previews.map((p): Shown => ({ key: p.url, url: p.url, kind: p.f.type.startsWith('video/') ? 'video' : 'photo', place: places.get(p.f), dress: dress.get(p.f) }))
+  const inHand = shown[files.indexOf(editing as File)]
   useEffect(() => () => previews.forEach((p) => URL.revokeObjectURL(p.url)), [previews])
 
   function add(list: FileList | null) {
@@ -54,13 +60,14 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
   /** hands the post over and closes: it is sent in the background (lib/posting.ts) */
   function post() {
     if (!text.trim() && files.length === 0) return
-    const extras = { ...attached.extras, mute: films ? attached.extras.mute : undefined, look: look || undefined, places: files.some((f) => places.get(f)) ? files.map((f) => places.get(f) ?? '') : undefined }
+    const extras = { ...attached.extras, mute: films ? attached.extras.mute : undefined, look: look || undefined, places: files.some((f) => places.get(f)) ? files.map((f) => places.get(f) ?? '') : undefined, dress: files.some((f) => dress.get(f)) ? files.map((f) => dress.get(f) ?? {}) : undefined }
     postLater({ circle: seen.circleId, body: text, audience: seen.value.audience, files, me, extras, tagged: attached.tagged })
     onPosted?.()
     onClose()
   }
 
   return (
+    <>
     <Sheet title={t('Create a post')} onClose={onClose}>
       <div className="space-y-4">
         <label className="block">
@@ -77,23 +84,15 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
         </label>
 
         {previews.length > 0 && (
-          <ul className="grid grid-cols-4 gap-2">
+          <ul className="grid grid-cols-2 gap-2 min-[360px]:grid-cols-3">
             {previews.map((p, i) => (
-              <li key={p.url} className={`relative aspect-square overflow-hidden rounded-xl bg-ink-100 ${placing === p.f ? 'ring-2 ring-accent-strong' : ''}`}>
-                {p.f.type.startsWith('video/') ? (
-                  <span className="grid size-full place-items-center text-ink-700"><Clapperboard size={26} aria-label={t('Video')} /></span>
-                ) : (
-                  <img src={p.url} alt="" className="size-full object-cover" style={{ filter: filterCss(attached.extras.filter) }} />
-                )}
-                <button type="button" aria-label={t('Remove this file')} onClick={() => setFiles(files.filter((_, j) => j !== i))} className="absolute top-0 right-0 grid size-11 place-items-start justify-end p-1 text-paper">
-                  <span className="grid size-6 place-items-center rounded-full bg-ink-950/70"><X size={14} aria-hidden /></span>
-                </button>
+              <MediaTile key={p.url} media={shown[i]} n={i + 1} filter={filterCss(attached.extras.filter)} marked={placing === p.f} onEdit={ready ? () => setEditing(p.f) : undefined} onRemove={() => setFiles(files.filter((_, j) => j !== i))}>
                 {ready && files.length > 1 && (
                   <button type="button" aria-label={places.get(p.f) ? t('Place of photo {n}: {place}. Change it', { n: num(i + 1), place: places.get(p.f)! }) : t('Add a place to photo {n}', { n: num(i + 1) })} aria-expanded={placing === p.f} onClick={() => setPlacing(placing === p.f ? null : p.f)} className="absolute bottom-0 left-0 grid size-11 items-end justify-start p-1">
                     <span className={`grid size-6 place-items-center rounded-full ${places.get(p.f) ? 'bg-accent text-on-accent' : 'bg-ink-950/70 text-paper'}`}><MapPin size={14} aria-hidden /></span>
                   </button>
                 )}
-              </li>
+              </MediaTile>
             ))}
           </ul>
         )}
@@ -113,6 +112,7 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
           </Button>
           <span className="text-xs text-ink-700">{text.length}/2000</span>
         </div>
+        {ready && files.length > 0 && <p className="text-xs leading-5 text-ink-700">{t('Tap a photo or video to add stickers, words, a drawing or a filter.')}</p>}
         <p className="text-xs leading-5 text-ink-700">{t('Up to 10 photos and videos, 3 of them videos of any length. They keep their full quality. Add #hashtags in your words.')}</p>
 
         {ready && files.length > 0 && (
@@ -125,7 +125,7 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
               ))}
             </div>
             <div className="mx-auto max-w-[300px]" aria-label={t('How it will look')} role="group">
-              <MediaLook media={previews.map((p) => ({ key: p.url, url: p.url, kind: p.f.type.startsWith('video/') ? 'video' : 'photo', place: places.get(p.f) }))} look={look} filter={filterCss(attached.extras.filter)} quiet={attached.extras.mute} />
+              <MediaLook media={shown} look={look} filter={filterCss(attached.extras.filter)} quiet={attached.extras.mute} />
             </div>
           </div>
         )}
@@ -157,5 +157,7 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
         </Button>
       </div>
     </Sheet>
+    {editing && inHand && <MediaEditor key={inHand.key} media={inHand} filter={attached.extras.filter} onDone={(d) => setDress(new Map(dress).set(editing, d))} onClose={() => setEditing(null)} />}
+    </>
   )
 }

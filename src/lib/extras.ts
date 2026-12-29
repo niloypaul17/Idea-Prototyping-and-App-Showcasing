@@ -5,6 +5,8 @@ export type PostEvent = { kind: EventKind; ref?: string; title: string; at?: str
 // x, y: a part of the stage; s: size; r: turned by so many degrees; v: its words; c: colour; f: way of writing (STYLES);
 // o: the answers of a poll; a: the day and time of a countdown (Dhaka); p: the lines of a drawing
 export type Overlay = { t: 'text' | 'sticker' | 'location' | 'people' | 'event' | 'poll' | 'question' | 'countdown' | 'pen'; x: number; y: number; s: number; r?: number; v?: string; c?: string; f?: string; o?: string[]; a?: string; p?: PenLine[] }
+/** what lies on one photo or video of a post, and its own filter */
+export type Dress = { filter?: string; overlays?: Overlay[] }
 export type PenLine = { c: string; w: 1 | 2 | 3; d: string } // d: "x y x y ...", from 0 to 1000 of the stage
 /** a song from our own list of free music, and the part of it that plays (from, len: seconds; own: the video keeps its sound, the opposite of `mute`) */
 export type Song = { id: number; title: string; artist: string; licence: string; licence_url: string; page: string; mp3: string; seconds?: number }
@@ -15,6 +17,7 @@ export type Extras = {
   checked?: string; location?: string; filter?: string; event?: PostEvent; overlays?: Overlay[]
   look?: string // how the photos are laid out (LOOKS)
   places?: string[] // one for each photo or video, '' when it has none
+  dress?: Dress[] // one for each photo or video
   song?: SongPart
   mute?: boolean // the videos go up without their own sound
   fit?: 'fill' | 'whole' // a story's photo or video: over the whole stage, or all of it with its edges

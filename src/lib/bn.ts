@@ -3501,5 +3501,16 @@ const bn: Record<string, string> = {
   "Edit post": "পোস্ট বদলান",
   "Photos and videos stay as they are.": "ছবি ও ভিডিও যেমন আছে তেমনই থাকবে।",
   "Write something first": "আগে কিছু লিখুন",
+  "That is enough for one photo.": "একটি ছবির জন্য এটুকুই যথেষ্ট।",
+  "Edit photo": "ছবি সাজান",
+  "Edit video": "ভিডিও সাজান",
+  "Edit photo {n}": "{n} নম্বর ছবি সাজান",
+  "Edit video {n}": "{n} নম্বর ভিডিও সাজান",
+  "Close without saving": "সেভ না করে বন্ধ করুন",
+  "This browser cannot show this file, but you can still post it.": "এই ব্রাউজার ফাইলটি দেখাতে পারছে না, তবে আপনি এটি পোস্ট করতে পারবেন।",
+  "Tap a photo or video to add stickers, words, a drawing or a filter.": "স্টিকার, লেখা, আঁকা বা ফিল্টার দিতে ছবি বা ভিডিওতে চাপ দিন।",
+  "Haatmilao AI looks at new photos and videos first. Until then only you can see the post.": "হাতমিলাও এআই আগে নতুন ছবি ও ভিডিও দেখে। ততক্ষণ পোস্টটি শুধু আপনি দেখতে পাবেন।",
+  "Sending {n}%. Closing this stops it, and your post stays as it was.": "{n}% পাঠানো হয়েছে। এটি বন্ধ করলে পাঠানো থেমে যাবে, আর পোস্ট আগের মতোই থাকবে।",
+  "A picture in it cannot be shown here.": "এর একটি ছবি এখানে দেখানো যাবে না।",
 }
 export default bn

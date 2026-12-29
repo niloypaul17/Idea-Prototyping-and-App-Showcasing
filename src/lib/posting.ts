@@ -48,7 +48,7 @@ const unfinished = (me: string): Record<string, 'files' | 'check'> => {
     return {}
   }
 }
-function remember(me: string, id: string, step?: 'files' | 'check') {
+export function remember(me: string, id: string, step?: 'files' | 'check') {
   const { [id]: _, ...rest } = unfinished(me)
   try {
     localStorage.setItem(KEY + me, JSON.stringify(step ? { ...rest, [id]: step } : rest))

@@ -38,12 +38,15 @@ test('a post is blurred for nudity and for nothing else, also when Gemini refuse
         storage: { from: () => ({ download: async () => ({ data: new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, ...Array(16).fill(0)])]), error: null }) }) },
       }
       const look = await firstLook(admin as never, 'id')
+      if (look.status === 'rejected') return assert.ok(calls.includes('set_feed_status') && !calls.includes('publish_checked')), 'stopped'
       assert.equal(look.status, 'published')
       assert.equal(calls.includes('blur_post'), Boolean(look.blur))
       return Boolean(look.blur)
     }
     assert.equal(await run(says({ ok: false, category: 'sexual' })), true)
-    assert.equal(await run({ promptFeedback: { blockReason: 'PROHIBITED_CONTENT' } }), true, 'refused by Gemini itself')
+    assert.equal(await run({ promptFeedback: { blockReason: 'SAFETY' } }), true, 'refused by Gemini itself')
+    assert.equal(await run(says({ ok: false, category: 'child' })), 'stopped', 'never shown, also not blurred')
+    assert.equal(await run({ promptFeedback: { blockReason: 'PROHIBITED_CONTENT' } }), 'stopped')
     for (const category of ['politics', 'abuse', 'violence', 'illegal', 'other']) assert.equal(await run(says({ ok: false, category })), false, category)
     assert.equal(await run(says({ ok: true, category: 'fine' })), false)
     assert.equal(await run(says({ ok: false, category: 'sexual' }), false), false, 'words only')

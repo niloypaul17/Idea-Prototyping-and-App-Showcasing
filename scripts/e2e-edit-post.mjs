@@ -13,11 +13,12 @@ try {
     const page = await ctx.newPage()
     page.setDefaultTimeout(10000)
     page.on('pageerror', (e) => errors.push(e.message))
-    let sent, fail = true
-    await page.route('**/rpc/feed_page', (r) => (r.request().method() === 'OPTIONS' ? r.fallback() : r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(r.request().postDataJSON().p_before ? [] : [row('mine', user.id, 'Mitu Rahman'), row('theirs', 'someone', 'Nusrat Jahan'), ...Array.from({ length: 8 }, (_, i) => row(`more${i}`, 'someone', 'Nusrat Jahan'))]) })))
+    let sent, saved = {}, fail = true
+    await page.route('**/rpc/feed_page', (r) => (r.request().method() === 'OPTIONS' ? r.fallback() : r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(r.request().postDataJSON().p_before ? [] : [{ ...row('mine', user.id, 'Mitu Rahman'), ...(r.request().postDataJSON().p_post ? saved : {}) }, row('theirs', 'someone', 'Nusrat Jahan'), ...Array.from({ length: 8 }, (_, i) => row(`more${i}`, 'someone', 'Nusrat Jahan'))]) })))
     await page.route('**/rpc/edit_feed_post', (r) => {
       if (r.request().method() === 'OPTIONS') return r.fallback()
       sent = r.request().postDataJSON()
+      if (!fail) saved = { body: sent.p_body, audience: sent.p_audience, extras: { edited: '2026-12-29T10:00:00+00:00' } }
       return fail ? r.fulfill({ status: 400, contentType: 'application/json', headers: cors, body: JSON.stringify({ code: 'P0001', message: 'Post not found' }) }) : r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ edited: '2026-12-29T10:00:00+00:00' }) })
     })
     await page.goto(base + '/')

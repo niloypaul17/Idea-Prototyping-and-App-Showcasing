@@ -5,27 +5,31 @@
 import { Film, GalleryHorizontalEnd, Images, LayoutGrid, MapPin, Play, StickyNote, Ticket } from 'lucide-react'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { LAYOUTS, MAX_IN_LAYOUT, boxOf, clipOf, rows, shapes, type LayoutId } from '../../lib/shapes'
+import { filterCss, type Dress } from '../../lib/extras'
 import { num, t } from '../../lib/i18n'
 import { CannotPlay } from './CannotPlay'
+import { DressArt } from './DressArt'
 import { PartsPlayer, type Piece } from './PartsPlayer'
 import './looks.css'
 
 /** small: the first picture of a video; w, h: the size, when it is known before the file is there; pieces: a long video */
-export type Shown = { key: string; kind: 'photo' | 'video'; url?: string; small?: string; place?: string; hd?: boolean; w?: number; h?: number; pieces?: Piece[] }
+export type Shown = { key: string; kind: 'photo' | 'video'; url?: string; small?: string; place?: string; hd?: boolean; w?: number; h?: number; pieces?: Piece[]; dress?: Dress }
 const TALL = 1.25 // height of the sheet divided by its width
 const isLayout = (look: string): look is LayoutId => LAYOUTS.some((l) => l.id === look)
 
 /** `quiet`: the preview of a post whose videos go up without their sound */
 export function MediaLook({ media, look = '', filter, quiet, onOpen }: { media: Shown[]; look?: string; filter?: string; quiet?: boolean; onOpen?: (i: number) => void }) {
   const [sizes, setSizes] = useState<Record<string, number>>({}) // files without a known size are measured when they arrive
-  const ratio = (m: Shown) => Math.min(4, Math.max(0.4, m.w && m.h ? m.w / m.h : (sizes[m.key] ?? 1)))
+  const whole = (m: Shown) => (m.w && m.h ? m.w / m.h : sizes[m.key])
+  const ratio = (m: Shown) => Math.min(4, Math.max(0.4, whole(m) ?? 1))
   const measure = (m: Shown) => (w: number, h: number) => !(m.w && m.h) && w > 0 && h > 0 && sizes[m.key] !== w / h && setSizes((all) => ({ ...all, [m.key]: w / h }))
-  if (media.length === 1) return <One m={media[0]} look={look} ratio={ratio(media[0])} onSize={measure(media[0])} filter={filter} quiet={quiet} onOpen={onOpen} />
+  if (media.length === 1) return <One m={media[0]} look={look} ratio={ratio(media[0])} whole={whole(media[0])} onSize={measure(media[0])} filter={filter} quiet={quiet} onOpen={onOpen} />
   const most = look === 'pile' ? 4 : isLayout(look) ? MAX_IN_LAYOUT : look ? media.length : 5
   const more = media.length - most
   const tile = (m: Shown, i: number, className = '', style?: CSSProperties, place = true) => (
     <button key={m.key} type="button" onClick={() => onOpen?.(i)} aria-label={`${m.kind === 'video' ? t('Open the video') : t('Open the photo')} ${num(i + 1)}${m.place ? `, ${m.place}` : ''}`} className={`look-tile ${className}`} style={style}>
-      <Picture m={m} filter={filter} onSize={measure(m)} />
+      <Picture m={m} filter={filterCss(m.dress?.filter) ?? filter} onSize={measure(m)} />
+      <DressArt dress={m.dress} ratio={whole(m)} cover={className !== 'is-whole'} />
       {i === most - 1 && more > 0 && <span className="look-more">+{num(more)}</span>}
       {place && m.place && <Place name={m.place} />}
     </button>
@@ -90,7 +94,8 @@ export function MediaLook({ media, look = '', filter, quiet, onOpen }: { media: 
 }
 
 /** a single photo or video, with or without a frame */
-function One({ m, look, ratio, onSize, filter, quiet, onOpen }: { m: Shown; look: string; ratio: number; onSize: OnSize; filter?: string; quiet?: boolean; onOpen?: (i: number) => void }) {
+function One({ m, look, ratio, whole, onSize, filter: all, quiet, onOpen }: { m: Shown; look: string; ratio: number; whole?: number; onSize: OnSize; filter?: string; quiet?: boolean; onOpen?: (i: number) => void }) {
+  const filter = filterCss(m.dress?.filter) ?? all
   const wave = look === 'ribbon' ? { clipPath: clipOf(shapes('ribbon', 2, 1)[0].map(([x, y]) => [x, y * 1.72]), { x: 0, y: 0, w: 1, h: 1 }) } : undefined
   const framed = ['tape', 'film', 'ticket'].includes(look)
   const size = { width: m.w, height: m.h } // keeps the room free until the file is there
@@ -107,6 +112,7 @@ function One({ m, look, ratio, onSize, filter, quiet, onOpen }: { m: Shown; look
           <>
             {/* with a first picture the video itself waits for Play; without one an iPhone shows nothing unless a moment is named (#t) */}
             {m.pieces ? <div style={{ aspectRatio: ratio, maxHeight: 'var(--tall)' }}><PartsPlayer pieces={m.pieces} controls poster={m.small} muted={quiet} label={t('Video in the post')} className="size-full" style={{ filter }} onFirst={(v) => onSize(v.videoWidth, v.videoHeight)} onBroken={() => setBroken(true)} /></div> : <video src={m.small ? m.url : `${m.url}#t=0.001`} poster={m.small} preload={m.small ? 'none' : 'metadata'} controls muted={quiet} playsInline {...size} onLoadedMetadata={(e) => (e.currentTarget.videoWidth ? onSize(e.currentTarget.videoWidth, e.currentTarget.videoHeight) : setBroken(true))} onError={() => setBroken(true)} aria-label={t('Video in the post')} style={{ filter }} />}
+            <DressArt dress={m.dress} ratio={whole} />
             {m.hd && (
               <button type="button" aria-label={t('Watch in full quality')} onClick={(e) => (e.currentTarget.parentElement?.querySelector('video')?.pause(), onOpen?.(0))} className="look-hd">HD</button>
             )}
@@ -114,6 +120,7 @@ function One({ m, look, ratio, onSize, filter, quiet, onOpen }: { m: Shown; look
         ) : (
           <button type="button" aria-label={t('Open the photo')} onClick={() => onOpen?.(0)}>
             <img src={m.url} alt={t('Photo in the post')} loading="lazy" {...size} onLoad={(e) => onSize(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)} style={{ filter }} />
+            <DressArt dress={m.dress} ratio={whole} />
           </button>
         )}
         {m.place && m.kind === 'photo' && look !== 'tape' && look !== 'ticket' && <Place name={m.place} />}

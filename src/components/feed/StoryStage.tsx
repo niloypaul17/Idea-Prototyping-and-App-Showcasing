@@ -51,8 +51,9 @@ export function OverlayArt({ o, extras, tagged }: { o: Overlay; extras?: Extras;
 }
 
 /** Give it `key={url}`: it starts new with every file. */
-export function StoryStage({ url, pieces, video, art, muted = false, extras, tagged, onShown, onBlocked, onVideoEnd, onBroken, onFit, onDrag, onBin, selected, onSelect, over, children }: {
+export function StoryStage({ url, natural = false, pieces, video, art, muted = false, extras, tagged, onShown, onBlocked, onVideoEnd, onBroken, onFit, onDrag, onBin, selected, onSelect, over, children }: {
   url: string
+  natural?: boolean // the stage has the shape of the picture itself: the photos of a post
   pieces?: Piece[] // a long video that lies in several files
   video: boolean
   art?: ReactNode // drawn instead of the photo: the editor's layout of several photos
@@ -75,7 +76,7 @@ export function StoryStage({ url, pieces, video, art, muted = false, extras, tag
   const film = useRef<HTMLVideoElement>(null)
   const [ratio, setRatio] = useState(0) // width by height of the file; 0: not loaded yet
   // upright photos lose only a little at the sides, so they fill the stage; wide ones and screenshots are shown whole
-  const fit = extras?.fit ?? (ratio >= 0.5 && ratio <= 0.8 ? 'fill' : 'whole')
+  const fit = natural ? 'whole' : extras?.fit ?? (ratio >= 0.5 && ratio <= 0.8 ? 'fill' : 'whole')
   const filter = filterCss(extras?.filter)
   const media = { className: `size-full ${fit === 'fill' ? 'object-cover' : 'object-contain'}`, style: { filter, opacity: ratio ? 1 : 0 } }
   // a tiny picture, stretched: far cheaper for a phone than blurring the photo or video itself
@@ -136,7 +137,7 @@ export function StoryStage({ url, pieces, video, art, muted = false, extras, tag
     if (!two && Math.hypot(mid.x - now.from.x, mid.y - now.from.y) < 4 && !help) return // a tap is not a move
     const to = pullToMiddle(o.x + (mid.x - now.from.x) / box.width, o.y + (mid.y - now.from.y) / box.height)
     onDrag?.(now.i, { x: to.x, y: to.y, ...(two && b ? twoFingers(o, two, [a, b]) : {}) })
-    setHelp({ midX: to.midX, midY: to.midY, bin: !two && overBin(mid, box) })
+    setHelp({ midX: to.midX, midY: to.midY, bin: !two && overBin(mid, natural ? stage.current!.parentElement!.getBoundingClientRect() : box) })
   }
   const overBin = (p: { x: number; y: number }, box: DOMRect) => Math.hypot(p.x - (box.left + box.width / 2), p.y - (box.bottom - 38)) < 40
   function up(e: PointerEvent<HTMLElement>) {
@@ -148,10 +149,11 @@ export function StoryStage({ url, pieces, video, art, muted = false, extras, tag
     if (help?.bin && e.type === 'pointerup') onBin?.(now.i)
   }
   const drawing = things.find((o) => o.t === 'pen')?.p
+  const bin = help && onBin && <span className={`st-bin ${help.bin ? 'is-over' : ''}`} aria-hidden><Trash2 size={20} /></span>
   return (
     <div className="st-room">
       {!art && <canvas ref={back} width={18} height={32} className="st-back" style={{ filter: `blur(14px) brightness(0.6) ${filter ?? ''}` }} aria-hidden />}
-      <div ref={stage} className="st-stage" onPointerDown={down} onPointerMove={moved} onPointerUp={up} onPointerCancel={up}>
+      <div ref={stage} className="st-stage" style={natural && ratio ? { width: `min(100cqw, 100cqh * ${ratio})`, aspectRatio: ratio } : undefined} onPointerDown={down} onPointerMove={moved} onPointerUp={up} onPointerCancel={up}>
       {art ?? (video && pieces ? (
         <PartsPlayer pieces={pieces} muted={muted} label={tr('Story video')} className={media.className} style={media.style} onFirst={begin} onPaint={paint} onEnd={onVideoEnd} onBroken={onBroken} />
       ) : video ? (
@@ -188,7 +190,7 @@ export function StoryStage({ url, pieces, video, art, muted = false, extras, tag
       })}
       {help?.midX && <span className="st-mid" aria-hidden />}
       {help?.midY && <span className="st-mid is-flat" aria-hidden />}
-      {help && onBin && <span className={`st-bin ${help.bin ? 'is-over' : ''}`} aria-hidden><Trash2 size={20} /></span>}
+      {!natural && bin}
       {over}
       {(children || onFit) && (
         <div className="st-tools">
@@ -201,6 +203,7 @@ export function StoryStage({ url, pieces, video, art, muted = false, extras, tag
         </div>
       )}
       </div>
+      {natural && bin /* under a wide photo, not on it: its lower part must stay free for words */}
     </div>
   )
 }

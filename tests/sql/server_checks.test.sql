@@ -10,7 +10,7 @@ declare
     'profile_private', 'ratings', 'relay_declines', 'spot_grants', 'story_views', 'tour_invite_keys', 'tour_join_requests', 'tour_keys', 'tour_members', 'twin_links', 'post_locations', 'relay_codes', 'relay_handovers', 'handshakes',
     -- the function counts itself
     'account_appeals', 'application_messages', 'contact_messages', 'device_keys', 'feed_comments', 'feed_posts', 'game_points', 'hub_comments', 'hub_drafts', 'hub_games', 'people_search_counts', 'phone_reveals',
-    'push_subscriptions', 'tour_checkins', 'tour_checkpoints', 'tour_messages', 'tour_trips',
+    'post_rechecks', 'push_subscriptions', 'tour_checkins', 'tour_checkpoints', 'tour_messages', 'tour_trips',
     -- only admins, or written by the database for somebody
     'app_notices', 'circle_announcements', 'credit_ledger', 'notifications', 'signup_allowlist', 'trust_strikes', 'trust_vouches'];
   bare text; mitu uuid := (select id from auth.users where email = 'mitu.demo@haatmilao.test'); msg text; n integer;

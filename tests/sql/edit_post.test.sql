@@ -26,6 +26,6 @@ begin
   update public.feed_posts set status = 'hidden' where id = p;
   begin perform public.edit_feed_post(p, 'x', 'public'); why := 'done'; exception when others then why := sqlerrm; end;
   assert why = 'Post not found', 'a reported post cannot be changed before an admin looked';
-  assert not has_function_privilege('anon', 'public.edit_feed_post(uuid,text,text,uuid)', 'execute');
+  assert not has_function_privilege('anon', 'public.edit_feed_post(uuid,text,text,uuid,jsonb,jsonb)', 'execute');
 end $$;
 rollback;

@@ -5,7 +5,7 @@ import { getReady, videoRoom, type Parts, type Ready } from './media'
 import { Globe, HeartHandshake, Lock, Users } from 'lucide-react'
 import { supabase } from './supabase'
 import { once } from './once'
-import { hasExtras, isQuiet, type Extras, type Social, type Tagged } from './extras'
+import { hasExtras, isQuiet, type Dress, type Extras, type Social, type Tagged } from './extras'
 
 /** one file of a long video, and how many seconds it holds */
 export type FilePart = { p: string; s: number }
@@ -90,13 +90,30 @@ export async function react(post: string, kind: string | null) {
 const edited = new Map<string, FeedRow>()
 export const newest = (row: FeedRow): FeedRow => {
   const mine = edited.get(row.id)
-  return mine && (mine.extras?.edited ?? '') > (row.extras?.edited ?? '') ? { ...row, body: mine.body, audience: mine.audience, circle_id: mine.circle_id, extras: mine.extras } : row
+  return mine && (mine.extras?.edited ?? '') > (row.extras?.edited ?? '') ? { ...row, body: mine.body, audience: mine.audience, circle_id: mine.circle_id, extras: mine.extras, media: mine.media, status: mine.status, reject_reason: mine.reject_reason } : row
 }
-export async function editPost(row: FeedRow, body: string, audience: Audience, circle: string | null): Promise<FeedRow> {
-  const { data, error } = await supabase.rpc('edit_feed_post', { p_id: row.id, p_body: body, p_audience: audience, p_circle: audience === 'community' ? circle : null })
+/** Save my changes. New files go up first, while the post stays as it is; `way` knows what is up when the line breaks. The post
+ *  that comes back is "pending" when something in it has to be checked: then ask with lookAgain. */
+export async function editPost(row: FeedRow, a: { body: string; audience: Audience; circle: string | null; files?: (string | File)[]; dress?: Dress[]; way: Way; onShare?: (share: number) => void; stopped?: () => boolean }): Promise<FeedRow | null> {
+  const fresh = (a.files ?? []).filter((f) => typeof f !== 'string')
+  if (fresh.length) {
+    await roomFor(fresh)
+    a.way.id ||= String(Date.now()) // a long number: never the name of a file that is there already
+    await sendFiles(fresh, `${row.author_id}/${row.id}/${a.way.id}`, a.way, isQuiet(row.extras), a.onShare)
+  }
+  if (a.stopped?.()) return null
+  const media = a.files?.map((f) => (typeof f === 'string' ? { path: f } : a.way.media[fresh.indexOf(f)]))
+  const { data, error } = await supabase.rpc('edit_feed_post', { p_id: row.id, p_body: a.body, p_audience: a.audience, p_circle: a.audience === 'community' ? a.circle : null, ...(media ? { p_media: media } : {}), ...(a.dress ? { p_dress: a.dress } : {}) })
   if (error) throw error
-  const next = { ...row, body: body.trim(), audience, circle_id: audience === 'community' ? circle : row.circle_id, extras: data as FeedRow['extras'] }
+  const next = (await loadOne(row.id).catch(() => null)) ?? { ...row, body: a.body.trim(), audience: a.audience, circle_id: a.audience === 'community' ? a.circle : row.circle_id, extras: data as FeedRow['extras'] }
   edited.set(row.id, next)
+  return next
+}
+/** Have my post checked, and get it as it is after that. */
+export async function lookAgain(id: string): Promise<FeedRow | null> {
+  await scan(id)
+  const next = await loadOne(id).catch(() => null)
+  if (next) edited.set(id, next)
   return next
 }
 
@@ -117,7 +134,7 @@ export function fileProblem(file: File, videos: number): string | null {
 
 /** the photos and videos of a post as MediaLook wants them; `urls`: the signed links */
 export const shownMedia = (row: Pick<FeedRow, 'media' | 'extras'>, urls: Record<string, string>) =>
-  row.media.map((m, i) => ({ key: m.path, kind: m.kind, url: urls[m.kind === 'photo' ? (m.low ?? m.path) : m.path], small: m.low && urls[m.low], w: m.w, h: m.h, hd: Boolean(m.hd), pieces: m.parts && m.parts.every((x) => urls[x.p]) ? m.parts.map((x) => ({ url: urls[x.p], s: x.s })) : undefined, place: row.extras?.places?.[i] || undefined }))
+  row.media.map((m, i) => ({ key: m.path, kind: m.kind, url: urls[m.kind === 'photo' ? (m.low ?? m.path) : m.path], small: m.low && urls[m.low], w: m.w, h: m.h, hd: Boolean(m.hd), pieces: m.parts && m.parts.every((x) => urls[x.p]) ? m.parts.map((x) => ({ url: urls[x.p], s: x.s })) : undefined, place: row.extras?.places?.[i] || undefined, dress: row.extras?.dress?.[i] }))
 
 export type PostResult = { id: string; status: 'published' | 'rejected' | 'pending'; reason: string; checked?: false; queued?: boolean; blur?: string }
 
@@ -165,14 +182,62 @@ export async function dropPost(id: string, me: string): Promise<boolean> {
 export type Way = { key: string; id: string; media: FeedMedia[]; parts: Record<string, FilePart[]>; ready?: Ready; attached: boolean }
 export const newWay = (): Way => ({ key: crypto.randomUUID(), id: '', media: [], parts: {}, attached: false })
 
+async function roomFor(files: File[]) {
+  if (!files.length) return
+  const { data: room } = await supabase.rpc('storage_room')
+  if (typeof room === 'number' && files.reduce((n, f) => n + f.size, 0) > room) throw new Error('Storage is full. Nobody can add files until an admin makes room.')
+}
+
+/** Get the files ready and send them, one after the other, as `folder` + number. `way` notes what is up. */
+async function sendFiles(files: File[], folder: string, way: Way, quiet: boolean, onShare?: (share: number) => void) {
+  const room = videoRoom(files)
+  for (const [n, f] of files.entries()) {
+    if (way.media[n]) continue
+    const part = (share: number) => onShare?.((n + share) / files.length) // every file counts the same
+    part(0)
+    const film = f.type.startsWith('video/')
+    const start = film ? 0.3 : 0 // the first copy of a video is made before anything is sent
+    // kept until this file is up: after a broken line the copy is not made again
+    const { shown, original, small, w, h } = (way.ready ??= await getReady(f, (share) => part(share * start), room, quiet))
+    const at = `${folder}${n}`
+    /** one film or photo under one name: whole, or part after part */
+    const put = async (base: string, what: File | Parts, from: number, to: number): Promise<FilePart[]> => {
+      const show = (share: number) => part(from + (to - from) * share)
+      const send = async (path: string, file: File, lo: number, hi: number) => {
+        const bad = await upload(path, file, (share) => show(lo + (hi - lo) * share))
+        if (bad) throw bad
+      }
+      const name = (file: File, k: number) => `${base}${k ? `-${k + 1}` : ''}.${file.name.split('.').pop()}`
+      if (what instanceof File) {
+        await send(name(what, 0), what, 0, 1)
+        return [{ p: name(what, 0), s: 0 }]
+      }
+      const up = (way.parts[base] ??= [])
+      let before = 0
+      for await (const x of what(up.length)) {
+        const path = name(x.file, up.length)
+        await send(path, x.file, before, x.share)
+        up.push({ p: path, s: Math.round(x.seconds * 1000) / 1000 })
+        before = x.share
+      }
+      return up
+    }
+    const middle = original ? start + (1 - start) * 0.4 : 1
+    const copy = await put(at, shown, start, middle)
+    const hd = original ? await put(`${at}-hd`, original, middle, 1) : []
+    const one: FeedMedia = { path: copy[0].p, kind: film ? 'video' : 'photo', ...(copy.length > 1 ? { parts: copy } : {}), ...(hd.length ? { hd: hd[0].p } : {}), ...(hd.length > 1 ? { hdParts: hd } : {}), ...(w && h ? { w, h } : {}) }
+    // a small picture that is refused is no loss, the feed then shows the copy
+    if (small && !(await upload(`${at}-s.jpg`, small, () => undefined))) one.low = `${at}-s.jpg`
+    way.media[n] = one
+    way.ready = undefined
+  }
+}
+
 /** Create the post (pending), upload the files, then have the AI check it. When a step fails nothing is left behind, except
  *  after a broken line (Lost): then `way` knows what is up. */
 export async function createPost(a: { circle: string | null; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[]; way?: Way; onId?: (id: string) => void; onShare?: (share: number) => void; onCheck?: () => void }): Promise<PostResult> {
   const way = a.way ?? newWay()
-  if (a.files.length) {
-    const { data: room } = await supabase.rpc('storage_room')
-    if (typeof room === 'number' && a.files.reduce((n, f) => n + f.size, 0) > room) throw new Error('Storage is full. Nobody can add files until an admin makes room.')
-  }
+  await roomFor(a.files)
   if (!way.id) {
     const { data, error } = await once(way.key, (key) =>
       (a.story
@@ -186,47 +251,7 @@ export async function createPost(a: { circle: string | null; body: string; audie
   const id = way.id
   a.onId?.(id)
   try {
-    const room = videoRoom(a.files)
-    for (const [n, f] of a.files.entries()) {
-      if (way.media[n]) continue
-      const part = (share: number) => a.onShare?.((n + share) / a.files.length) // every file counts the same
-      part(0)
-      const film = f.type.startsWith('video/')
-      const start = film ? 0.3 : 0 // the first copy of a video is made before anything is sent
-      // kept until this file is up: after a broken line the copy is not made again
-      const { shown, original, small, w, h } = (way.ready ??= await getReady(f, (share) => part(share * start), room, isQuiet(a.extras)))
-      const at = `${a.me}/${id}/${n}`
-      /** one film or photo under one name: whole, or part after part */
-      const put = async (base: string, what: File | Parts, from: number, to: number): Promise<FilePart[]> => {
-        const show = (share: number) => part(from + (to - from) * share)
-        const send = async (path: string, file: File, lo: number, hi: number) => {
-          const bad = await upload(path, file, (share) => show(lo + (hi - lo) * share))
-          if (bad) throw bad
-        }
-        const name = (file: File, k: number) => `${base}${k ? `-${k + 1}` : ''}.${file.name.split('.').pop()}`
-        if (what instanceof File) {
-          await send(name(what, 0), what, 0, 1)
-          return [{ p: name(what, 0), s: 0 }]
-        }
-        const up = (way.parts[base] ??= [])
-        let before = 0
-        for await (const x of what(up.length)) {
-          const path = name(x.file, up.length)
-          await send(path, x.file, before, x.share)
-          up.push({ p: path, s: Math.round(x.seconds * 1000) / 1000 })
-          before = x.share
-        }
-        return up
-      }
-      const middle = original ? start + (1 - start) * 0.4 : 1
-      const copy = await put(at, shown, start, middle)
-      const hd = original ? await put(`${at}-hd`, original, middle, 1) : []
-      const one: FeedMedia = { path: copy[0].p, kind: film ? 'video' : 'photo', ...(copy.length > 1 ? { parts: copy } : {}), ...(hd.length ? { hd: hd[0].p } : {}), ...(hd.length > 1 ? { hdParts: hd } : {}), ...(w && h ? { w, h } : {}) }
-      // a small picture that is refused is no loss, the feed then shows the copy
-      if (small && !(await upload(`${at}-s.jpg`, small, () => undefined))) one.low = `${at}-s.jpg`
-      way.media[n] = one
-      way.ready = undefined
-    }
+    await sendFiles(a.files, `${a.me}/${id}/`, way, isQuiet(a.extras), a.onShare)
     if (way.media.length && !way.attached) {
       const { error } = await supabase.rpc('attach_feed_media', { p_id: id, p_media: way.media })
       if (error) throw error.code ? error : new Lost('The connection was lost. Try again.')

@@ -3,7 +3,8 @@
 import { supabase } from '../../lib/supabase'
 import { useEffect, useRef, useState } from 'react'
 import { BadgeCheck, ChevronDown, MessageCircle, MoreHorizontal, Pencil, RotateCw, Share2, ThumbsUp, Trash2 } from 'lucide-react'
-import { AUDIENCES, REACTIONS, newest, playList, react, removePost, scan, shownMedia, type FeedRow, type ReactionKind } from '../../lib/feed'
+import { AUDIENCES, REACTIONS, lookAgain, newest, playList, react, removePost, shownMedia, type FeedRow, type ReactionKind } from '../../lib/feed'
+import { remember } from '../../lib/posting'
 import { signedUrls } from '../../lib/mediaLinks'
 import { timeAgo } from '../../lib/format'
 import { errorText } from '../../lib/supabase'
@@ -101,9 +102,11 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
   }
   async function recheck() {
     setRechecking(true)
-    const r = await scan(row.id)
+    setError('')
+    remember(me, row.id, 'check') // the app may be closed before the answer comes
+    const next = await lookAgain(row.id)
     setRechecking(false)
-    if (r.status !== 'pending') setRow({ ...row, status: r.status, reject_reason: r.reason })
+    if (next && next.status !== 'pending') (remember(me, row.id), setRow(next))
     else setError(t('Still checking. Try again in a minute.'))
   }
 
@@ -189,7 +192,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
 
       <PostExtras post={row.id} extras={row.extras} social={row.social} me={me} />
 
-      {full >= 0 && <FullMedia media={row.media} start={full} places={row.extras?.places} filter={filterCss(row.extras?.filter)} onClose={() => setFull(-1)} />}
+      {full >= 0 && <FullMedia media={row.media} start={full} places={row.extras?.places} dress={row.extras?.dress} filter={filterCss(row.extras?.filter)} onClose={() => setFull(-1)} />}
       {row.media.length > 0 && (
         <div className="mt-2">
           <MediaLook media={shownMedia(row, urls)} look={row.extras?.look} filter={filterCss(row.extras?.filter)} onOpen={setFull} />
@@ -261,7 +264,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
           {comments && <Comments postId={row.id} postAuthor={row.author_id} me={me} onCount={(n) => setRow((r) => (r.comment_count === n ? r : { ...r, comment_count: n }))} />}
         </>
       )}
-      {editing && <EditPost row={row} onSaved={(next) => setRow((r) => ({ ...r, body: next.body, audience: next.audience, circle_id: next.circle_id, extras: next.extras }))} onClose={() => setEditing(false)} />}
+      {editing && <EditPost row={row} urls={urls} onSaved={(next) => (setRow(next), next.status === 'pending' && void recheck())} onClose={() => setEditing(false)} />}
       {error && <p role="alert" className="mt-2 text-sm text-urgent">{error}</p>}
     </article>
   )

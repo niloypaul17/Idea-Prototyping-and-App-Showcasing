@@ -2,10 +2,10 @@
 // per file. Words, stickers, filters, a place, tags and an event; then the AI check, like every post.
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowRightLeft, Camera, CircleQuestionMark, PenLine as Pen, RotateCcw, RotateCw, ImagePlus, LayoutTemplate, Minus, Palette, Plus, Split, Sticker, Trash2, Type, Volume2, VolumeX, Wand2, X } from 'lucide-react'
+import { ArrowRightLeft, Camera, CircleQuestionMark, PenLine as Pen, ImagePlus, LayoutTemplate, Minus, Palette, Plus, Split, Sticker, Type, Volume2, VolumeX, Wand2, X } from 'lucide-react'
 import { extrasReady } from '../../lib/feed'
 import { postLater } from '../../lib/posting'
-import { FILTERS, STICKERS, STYLES, TEXT_COLOURS, clampOverlay, filterCss, overlayProblem, type Overlay, type PostEvent } from '../../lib/extras'
+import { clampOverlay, filterCss, overlayProblem, type Overlay, type PostEvent } from '../../lib/extras'
 import { COLOURS, cellsFrom, collageFile, zoomTo, type Collage } from '../../lib/collage'
 import { LAYOUTS, MAX_IN_LAYOUT, type LayoutId } from '../../lib/shapes'
 import { pickTypes } from '../../lib/media'
@@ -15,9 +15,9 @@ import { Attach, type Attached } from './Attach'
 import { CollageStage } from './CollageStage'
 import { LookIcon } from './MediaLook'
 import { isLive } from './StoryLive'
-import { STICKER_ART, StoryStage } from './StoryStage'
+import { FilterRow, StickerTray, ThingBar, ToolButton } from './EditTools'
+import { StoryStage } from './StoryStage'
 import { AskBar, AskFields, PenBar, PenLayer, penFull } from './StoryTools'
-import { EmojiPicker } from '../tour/EmojiPicker'
 import { supabase } from '../../lib/supabase'
 import { t as tr } from '../../lib/i18n'
 
@@ -164,9 +164,7 @@ export function StoryEditor({ files, me, event, onClose }: {
   }
 
   const bar = (id: Tool, label: string, Icon: typeof Type, onClick?: () => void) => (
-    <button type="button" aria-pressed={tool === id} onClick={onClick ?? (() => (setTool(tool === id ? '' : id), setSelected(-1)))} className={`flex min-h-11 min-w-[50px] flex-1 shrink-0 flex-col items-center justify-center gap-1 rounded-xl text-xs whitespace-nowrap ${tool === id ? 'bg-white/20' : ''}`}>
-      <Icon size={18} aria-hidden /> {label}
-    </button>
+    <ToolButton key={id} on={tool === id} label={label} icon={Icon} onClick={onClick ?? (() => (setTool(tool === id ? '' : id), setSelected(-1)))} />
   )
   const small = 'grid size-11 shrink-0 place-items-center rounded-xl bg-white/15'
 
@@ -202,22 +200,7 @@ export function StoryEditor({ files, me, event, onClose }: {
       {sel && sel.t !== 'pen' && tool !== 'pen' && (
         <div className="space-y-2">
         {isLive(sel) && <AskFields key={sel.t} o={sel} onChange={(p) => change(selected, p)} />}
-        <div className="flex items-center gap-2 overflow-x-auto">
-          <button type="button" className={small} aria-label={tr('Smaller')} onClick={() => change(selected, { s: sel.s - 0.2 })}><Minus size={18} aria-hidden /></button>
-          <button type="button" className={small} aria-label={tr('Bigger')} onClick={() => change(selected, { s: sel.s + 0.2 })}><Plus size={18} aria-hidden /></button>
-          <button type="button" className={small} aria-label={tr('Turn left')} onClick={() => change(selected, { r: (sel.r ?? 0) - 15 })}><RotateCcw size={18} aria-hidden /></button>
-          <button type="button" className={small} aria-label={tr('Turn right')} onClick={() => change(selected, { r: (sel.r ?? 0) + 15 })}><RotateCw size={18} aria-hidden /></button>
-          {sel.t === 'text' && (
-            <>
-              <button type="button" className="h-11 min-w-16 shrink-0 rounded-xl bg-white/15 px-2 text-sm" aria-label={tr('Way of writing')} onClick={() => change(selected, { f: STYLES[(STYLES.findIndex((f) => f.id === (sel.f ?? 'plain')) + 1) % STYLES.length].id })}>{tr(STYLES.find((f) => f.id === (sel.f ?? 'plain'))!.label)}</button>
-              <button type="button" className={small} aria-label={tr('Change colour')} onClick={() => { const c = Object.keys(TEXT_COLOURS); change(selected, { c: c[(c.indexOf(sel.c ?? 'white') + 1) % c.length] }) }}>
-                <span className="size-5 rounded-full border border-white" style={{ background: TEXT_COLOURS[sel.c ?? 'white'] }} />
-              </button>
-            </>
-          )}
-          <button type="button" className={`${small} ml-auto`} aria-label={tr('Remove')} onClick={() => drop(selected)}><Trash2 size={18} aria-hidden /></button>
-        </div>
-        {sel.t === 'text' && <input value={sel.v ?? ''} maxLength={100} autoFocus onChange={(e) => change(selected, { v: e.target.value })} placeholder={tr('Type here')} aria-label={tr('Words')} className="h-11 w-full rounded-xl bg-white/15 px-4 text-base text-white placeholder:text-white/60" />}
+        <ThingBar o={sel} onChange={(p) => change(selected, p)} onRemove={() => drop(selected)} />
         </div>
       )}
       {tool === 'pen' && <PenBar lines={drawn} colour={pen.c} width={pen.w} onColour={(c) => setPen({ ...pen, c })} onWidth={(w) => setPen({ ...pen, w })} onUndo={() => setDrawn(drawn.slice(0, -1))} />}
@@ -256,20 +239,10 @@ export function StoryEditor({ files, me, event, onClose }: {
         </div>
       )}
       {tool === 'sticker' && (
-        <div className="max-h-[34dvh] space-y-2 overflow-y-auto">
-        <div className="flex flex-wrap gap-2">
-          {STICKERS.map((id) => {
-            const s = STICKER_ART[id]
-            return <button key={id} type="button" onClick={() => (add({ t: 'sticker', v: id, x: 0.5, y: 0.35, s: 1 }), setTool(''))} className="flex h-11 shrink-0 items-center gap-2 rounded-xl bg-white/15 px-4 text-sm"><s.icon size={16} aria-hidden /> {tr(s.word)}</button>
-          })}
-        </div>
-        <div className="rounded-2xl bg-surface p-2 text-ink-900"><EmojiPicker onPick={(e) => (add({ t: 'text', v: e, x: 0.5, y: 0.4, s: 2.4 }), setTool(''))} /></div>
-        </div>
+        <StickerTray onAdd={(o) => (add(o), setTool(''))} />
       )}
       {tool === 'filter' && (
-        <div className="flex gap-2 overflow-x-auto">
-          {FILTERS.map((f) => <button key={f.id} type="button" aria-pressed={(cur.extras.filter ?? '') === f.id} onClick={() => patch((i) => ({ ...i, extras: { ...i.extras, filter: f.id || undefined } }))} className={`h-11 shrink-0 rounded-xl px-4 text-sm ${(cur.extras.filter ?? '') === f.id ? 'bg-white text-black' : 'bg-white/15'}`}>{tr(f.label)}</button>)}
-        </div>
+        <FilterRow value={cur.extras.filter} onChange={(filter) => patch((i) => ({ ...i, extras: { ...i.extras, filter } }))} />
       )}
       {tool === 'more' && (
         <div className="max-h-[36dvh] overflow-y-auto rounded-2xl bg-surface p-2 text-ink-900">

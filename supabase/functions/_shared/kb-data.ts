@@ -256,8 +256,15 @@ export const KB_CHUNKS = [
     "id": "home-feed",
     "source": "features.md",
     "title": "Home feed, people and privacy",
-    "body": "The Home tab shows a greeting on a wave with buttons for each part of the app, then \"What's on your mind?\" and the community feed. People post text and up to 10 photos and videos (3 of them videos, of any length; see Post looks), and others react (like, love, haha, wow, sad, care, angry) and comment. Haatmilao AI looks at photos, videos and stories before anyone else can see them; posts that are words only go up at once and are not checked. Checked posts show a tick. Haatmilao AI stops no post or story. Only nudity is blurred, and people tap to see it; nothing else is blurred. To change your own post, press the three dots on it, then Edit post: you can change the words and who can see it, and it shows \"Edited\"; photos and videos stay as they are. Delete post is in the same menu. Three reports hide a post until an admin looks. When creating a community you can pick Game community: its feed has quick buttons to find players, share a score or a clip, and play. A post can be seen by the public, by my community, by handshakes only, or only by me. Stories are photos or a short video that last 24 hours. The search button at the top (People) finds someone by name: you can follow anyone, and you can shake hands only with people in the same community. A private account shows its posts and stories only to handshakes and followers it approves (Settings, Who sees your posts).",
-    "hash": "23b017396090749a"
+    "body": "The Home tab shows a greeting on a wave with buttons for each part of the app, then \"What's on your mind?\" and the community feed. People post text and up to 10 photos and videos (3 of them videos, of any length; see Post looks), and others react (like, love, haha, wow, sad, care, angry) and comment. Haatmilao AI looks at photos, videos and stories before anyone else can see them; posts that are words only go up at once and are not checked. Checked posts show a tick. Only nudity is blurred, and people tap to see it; nothing else is. Only sexual pictures of children are refused. Three reports hide a post until an admin looks. When creating a community you can pick Game community: its feed has quick buttons to find players, share a score or a clip, and play. A post can be seen by the public, by my community, by handshakes only, or only by me. Stories are photos or a short video that last 24 hours. The search button at the top (People) finds someone by name: you can follow anyone, and you can shake hands only with people in the same community. A private account shows its posts and stories only to handshakes and followers it approves (Settings, Who sees your posts).",
+    "hash": "d2e6c0cd820b40ba"
+  },
+  {
+    "id": "edit-post",
+    "source": "features.md",
+    "title": "Change or delete your post, stickers and filters on photos",
+    "body": "To change your own post, press the three dots on it, then Edit post. You can change the words and who can see it, and add or take out photos and videos. Tap a photo or video there to put stickers, words, a drawing or a filter on it. The same photo editor opens when you tap a photo while writing a new post. A changed post shows \"Edited\". New photos, videos and drawings are checked by Haatmilao AI first, and until then only you see the post. Stories cannot be changed. Delete post is in the same menu.",
+    "hash": "48c0e961f35bf573"
   },
   {
     "id": "feed-tabs",
