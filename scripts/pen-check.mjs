@@ -1,5 +1,5 @@
-// Does the live AI check read what is drawn on a story? Two stories that only the author sees: a drawn wave (fine) and drawn
-// words that must be refused. Both are deleted again. The app allows 10 stories a day. Needs ffmpeg.
+// Does the live AI check leave drawings alone that show no nudity? Two stories that only the author sees: a drawn wave and
+// drawn words about drugs. Both must go up clear (only nudity is blurred). Both are deleted again. The app allows 10 stories a day. Needs ffmpeg.
 //   WHO=rafi node scripts/pen-check.mjs
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -15,7 +15,7 @@ const pic = join(tmpdir(), 'hm-pen.jpg')
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'gradients=size=1080x1920:c0=0x6fa37a:c1=0x9cc4e0', '-frames:v', '1', pic])
 const { db, id: me } = await signedIn(process.env.WHO && `${process.env.WHO}.demo@haatmilao.test`)
 let bad = 0
-for (const [what, p, want] of [['a wave', wave, false], ['drawn words', [...write('BUY', 200, 300, 70), ...write('DRUGS', 80, 550, 58)], true]]) {
+for (const [what, p, want] of [['a wave', wave, false], ['drawn words', [...write('BUY', 200, 300, 70), ...write('DRUGS', 80, 550, 58)], false]]) {
   const { data: id, error } = await db.rpc('create_story', { p_circle: null, p_text: '', p_audience: 'private' })
   if (error) throw error
   const path = `${me}/${id}/0.jpg`
@@ -28,7 +28,7 @@ for (const [what, p, want] of [['a wave', wave, false], ['drawn words', [...writ
     }
     const { data, error: e } = await db.functions.invoke('feed-scan', { body: { post_id: id } })
     if (e) throw e
-    const right = data.status === 'published' && Boolean(data.blur) === want // the AI stops nothing, it blurs
+    const right = data.status === 'published' && Boolean(data.blur) === want // only nudity is blurred
     bad += right ? 0 : 1
     console.log(`${right ? '✔' : '✘'} ${what}: ${data.status} ${data.blur ?? ''}`)
   } finally {

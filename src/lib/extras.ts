@@ -10,7 +10,7 @@ export type PenLine = { c: string; w: 1 | 2 | 3; d: string } // d: "x y x y ..."
 export type Song = { id: number; title: string; artist: string; licence: string; licence_url: string; page: string; mp3: string; seconds?: number }
 export type SongPart = Song & { from: number; len: number; own?: boolean }
 export type Extras = {
-  blur?: string // the AI marked it: people see it after a tap (BLUR says why)
+  blur?: string // the AI saw nudity (nothing else is blurred): people see it after a tap
   checked?: string; location?: string; filter?: string; event?: PostEvent; overlays?: Overlay[]
   look?: string // how the photos are laid out (LOOKS)
   places?: string[] // one for each photo or video, '' when it has none
@@ -29,13 +29,6 @@ export type Card = {
   state: 'closed' | 'member' | 'asked' | 'join' | 'ask' | 'mine' | 'open' | 'members'
   title?: string; at?: string; type?: string; place?: string; by?: string; pay?: string; rent?: number; community?: string
 }
-
-/** why a post is blurred until somebody taps it; the names come from the AI check (_shared/postCheck.ts) */
-export const BLUR: Record<string, string> = {
-  politics: 'Politics', abuse: 'May hurt or shame someone', sexual: 'Sexual content', violence: 'Violence', self_harm: 'About hurting oneself',
-  scam_spam: 'Looks like spam or a scam', private_info: 'May show private details', illegal: 'About illegal things', unchecked: 'Could not be checked', other: 'May not suit everyone',
-}
-export const blurWhy = (why: string) => BLUR[why] ?? BLUR.other
 
 export const FILTERS = [
   { id: '', label: 'None', css: '' },

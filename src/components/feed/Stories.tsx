@@ -7,7 +7,7 @@ import { useSession } from '../../hooks/useSession'
 import { REACTIONS, mediaPaths, react, removePost, playList, type FeedMedia, type ReactionKind } from '../../lib/feed'
 import { signedUrls } from '../../lib/mediaLinks'
 import { best, hdrScreen, pickTypes } from '../../lib/media'
-import { blurWhy, isQuiet, type Extras, type Social } from '../../lib/extras'
+import { isQuiet, type Extras, type Social } from '../../lib/extras'
 import { muteSongs, playSong, stopSong, useSong, wake } from '../../lib/song'
 import { useMyPosts } from '../../lib/posting'
 import { timeAgo } from '../../lib/format'
@@ -308,7 +308,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
       {veil ? (
         <div className="st-veil">
           {link.id === s.id && link.still && <img src={link.still} alt="" />}
-          <VeilButton why={veil} onOpen={() => setOpened(new Set(opened).add(s.id))} />
+          <VeilButton onOpen={() => setOpened(new Set(opened).add(s.id))} />
         </div>
       ) : url ? (
         <StoryStage key={url} url={url} pieces={pieces} video={video} muted={quiet || off || blocked} extras={s.extras} tagged={s.social?.mentions} onShown={() => setShown(url)} onBlocked={() => setBlocked(true)} onVideoEnd={next} onBroken={() => (url !== copy ? setLink({ ...link, url: copy, pieces: copies }) : next())} />
@@ -332,7 +332,7 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
       {asks && !veil && <button type="button" onClick={switchSound} className="st-sound"><VolumeX size={18} aria-hidden /> {t('Turn sound on')}</button>}
       {burst && <span key={burst.n} className="st-given" onAnimationEnd={(e) => e.target === e.currentTarget && setBurst(null)} aria-hidden><span className="rx-play"><ReactionFace kind={burst.kind} size={92} /></span><ReactionBurst kind={burst.kind} /></span>}
       <div className="st-info" data-scope="dark">
-        {mine && s.extras?.blur && <p className="text-center text-sm leading-5">{t('Others see this blurred until they tap it: {why}.', { why: t(blurWhy(s.extras.blur)) })}</p>}
+        {mine && s.extras?.blur && <p className="text-center text-sm leading-5">{t('Others see this blurred until they tap it, because it may show nudity.')}</p>}
         {s.body && !veil && <p className="text-center text-base leading-6">{s.body}</p>}
         {!veil && <PostExtras key={s.id} post={s.id} extras={s.extras} social={s.social} me={me} />}
         {song && <div className="pt-2"><SongCredit song={song} gone={sound === 'gone'} /></div>}

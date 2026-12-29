@@ -3,7 +3,7 @@
 import { pickTypes } from '../../lib/media'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Clapperboard, ImagePlus, MapPin, Volume2, VolumeX, X } from 'lucide-react'
-import { MAX_FILES, checkOptional, extrasReady, fileProblem } from '../../lib/feed'
+import { MAX_FILES, extrasReady, fileProblem } from '../../lib/feed'
 import { postLater } from '../../lib/posting'
 import { FILTERS, filterCss, looksFor, type PostEvent } from '../../lib/extras'
 import { Attach, PlacePanel, type Attached } from './Attach'
@@ -15,9 +15,6 @@ import { num, t } from '../../lib/i18n'
 
 export function Composer({ me, start = '', photos = [], game, event, onClose, onPosted }: { me: string; start?: string; photos?: File[]; game?: boolean; event?: PostEvent; onClose: () => void; onPosted?: () => void }) {
   const [text, setText] = useState(start)
-  const [check, setCheck] = useState(true)
-  const [canSkip, setCanSkip] = useState(false)
-  useEffect(() => void checkOptional().then(setCanSkip), [])
   const [files, setFiles] = useState<File[]>(photos)
   const seen = useAudience()
   const [error, setError] = useState('')
@@ -58,7 +55,7 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
   function post() {
     if (!text.trim() && files.length === 0) return
     const extras = { ...attached.extras, mute: films ? attached.extras.mute : undefined, look: look || undefined, places: files.some((f) => places.get(f)) ? files.map((f) => places.get(f) ?? '') : undefined }
-    postLater({ circle: seen.circleId, body: text, audience: seen.value.audience, files, me, extras, tagged: attached.tagged, check })
+    postLater({ circle: seen.circleId, body: text, audience: seen.value.audience, files, me, extras, tagged: attached.tagged })
     onPosted?.()
     onClose()
   }
@@ -153,20 +150,7 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
 
         <AudiencePick value={seen.value} onChange={seen.change} />
 
-        {canSkip && files.length === 0 ? (
-          <label className="glass-lite flex min-h-12 items-center gap-2 rounded-xl px-4 py-2">
-            <input type="checkbox" checked={check} onChange={(e) => setCheck(e.target.checked)} className="size-5 shrink-0 accent-[var(--color-accent-strong)]" />
-            <span className="min-w-0">
-              <span className="block text-sm font-medium text-ink-950">{t('Check with Haatmilao AI')}</span>
-              <span className="block text-xs leading-5 text-ink-700">{check ? t('Your post gets a tick that shows it was checked.') : t('Goes up at once, without a tick. People can still report it.')}</span>
-            </span>
-          </label>
-        ) : (
-          files.length > 0 && <p className="text-xs leading-5 text-ink-700">{t('Photos and videos are always checked by Haatmilao AI.')}</p>
-        )}
-        <p className="rounded-xl bg-ink-100/60 px-4 py-2 text-xs leading-5 text-ink-700">
-          {t('Haatmilao AI stops nothing. Politics, abuse, nudity, violence, scams and other people\'s private details are blurred until somebody taps.')}
-        </p>
+        {files.length > 0 && <p className="text-xs leading-5 text-ink-700">{t('Haatmilao AI looks at photos and videos first. Only nudity is blurred until somebody taps.')}</p>}
         {error && <p role="alert" className="text-sm text-urgent">{error}</p>}
         <Button className="w-full" disabled={!text.trim() && files.length === 0} onClick={post}>
           {t('Post')}

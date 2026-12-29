@@ -47,15 +47,8 @@ export function extrasReady() {
   return ready
 }
 
-/** True once posts can go up without the AI check (migration 20261230110000). */
-let optional: Promise<boolean> | undefined
-export function checkOptional() {
-  optional ??= has('publish_unchecked', { p_id: '00000000-0000-0000-0000-000000000000' }) // a made-up id
-  return optional
-}
-
 export const AUDIENCES = [
-  { id: 'public', label: 'Public', note: 'Anyone on Haatmilao', icon: Globe },
+  { id: 'public', label: 'Public', note: 'Everyone, also people who get the link', icon: Globe },
   { id: 'community', label: 'My community', note: 'People in this community', icon: Users },
   { id: 'handshake', label: 'Handshakes only', note: 'People you shook hands with', icon: HeartHandshake },
   { id: 'private', label: 'Only me', note: 'Saved for you, nobody else sees it', icon: Lock },
@@ -108,6 +101,10 @@ export function fileProblem(file: File, videos: number): string | null {
   return null
 }
 
+/** the photos and videos of a post as MediaLook wants them; `urls`: the signed links */
+export const shownMedia = (row: Pick<FeedRow, 'media' | 'extras'>, urls: Record<string, string>) =>
+  row.media.map((m, i) => ({ key: m.path, kind: m.kind, url: urls[m.kind === 'photo' ? (m.low ?? m.path) : m.path], small: m.low && urls[m.low], w: m.w, h: m.h, hd: Boolean(m.hd), pieces: m.parts && m.parts.every((x) => urls[x.p]) ? m.parts.map((x) => ({ url: urls[x.p], s: x.s })) : undefined, place: row.extras?.places?.[i] || undefined }))
+
 export type PostResult = { id: string; status: 'published' | 'rejected' | 'pending'; reason: string; checked?: false; queued?: boolean; blur?: string }
 
 /** The line broke. What is up already stays, and the next try goes on from there. */
@@ -156,7 +153,7 @@ export const newWay = (): Way => ({ key: crypto.randomUUID(), id: '', media: [],
 
 /** Create the post (pending), upload the files, then have the AI check it. When a step fails nothing is left behind, except
  *  after a broken line (Lost): then `way` knows what is up. */
-export async function createPost(a: { circle: string | null; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[]; check?: boolean; way?: Way; onId?: (id: string) => void; onShare?: (share: number) => void; onCheck?: () => void }): Promise<PostResult> {
+export async function createPost(a: { circle: string | null; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[]; way?: Way; onId?: (id: string) => void; onShare?: (share: number) => void; onCheck?: () => void }): Promise<PostResult> {
   const way = a.way ?? newWay()
   if (a.files.length) {
     const { data: room } = await supabase.rpc('storage_room')
@@ -234,8 +231,8 @@ export async function createPost(a: { circle: string | null; body: string; audie
     }
     throw e
   }
-  // words only may skip the check; photos, videos and stories are always checked
-  if (a.check === false && !a.story && !a.files.length) {
+  // only nudity is looked for, so words alone need no check; photos, videos and stories do
+  if (!a.story && !a.files.length) {
     const { error: e4 } = await supabase.rpc('publish_unchecked', { p_id: id })
     if (!e4) return { id, status: 'published', reason: '', checked: false }
   }

@@ -250,6 +250,12 @@ The competition days are over. From 9 Dec the app is built for real-life use: po
 - [x] Release 9: safety and running it (list 17-20, 22-24, 26, 33, 34)
 - [x] Release 10: first draft, critic, second pass
 
+## Owner, 29 Dec
+- [x] Only nudity is blurred
+- [x] New bounce (spring)
+- [x] Shared links open without an account, only to look at
+- [ ] Try the bounce and a shared link on a real phone
+
 ## Owner, 28 Dec evening
 - [x] Built: blur instead of stopping, crop window, swipe down to close, smooth bounce, centred story scene
 - [x] Live, feed-live-check and pen-check pass

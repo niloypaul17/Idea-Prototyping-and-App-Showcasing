@@ -2,7 +2,7 @@
 
 Read this first. Update it after every step. Keep it short: move old lines out of "What changed" when a release is finished (STATUS.md keeps the history).
 
-Last updated: 28 Dec 2026
+Last updated: 29 Dec 2026
 
 ## Goal
 
@@ -27,6 +27,10 @@ Full plan with tick boxes: `planning/plans/2026-12-24-pc-games-trips-ai.md`
 
 ## Where we are now
 
+- **29 Dec: only nudity is blurred, a new bounce, and shared links without an account. Built and tested, NOT LIVE.** To go live, in this order: `npx supabase db push --linked --yes` (2 migrations); deploy the functions feed-scan, worker, shared, kb-sync; `node scripts/kb-sync.mjs`; `npx vercel deploy --prod`; then `feed-live-check` and `WHO=rafi node scripts/pen-check.mjs`. Test: `node scripts/e2e-shared.mjs [dist|url]`, `ONLY=feed node scripts/e2e-blur-swipe.mjs`.
+  - Blur: `_shared/postCheck.ts` asks one question about posts and stories (`NUDITY`); profiles keep all rules (`SYSTEM`). A picture Gemini refuses to look at counts as nudity. Words alone are not checked any more, so the box "Check with Haatmilao AI" is gone. After 3 failed tries a post goes up clear and without the tick (`publish_unread`). `blur_post` takes only 'sexual' (migration 20270114090000, it also cleared the older blurs).
+  - Bounce: `settle()` in `lib/elastic.ts`, a spring that starts at the speed of the finger or scroll. Before, the release started at full speed and a flick stopped dead before a small bump.
+  - Shared links: `lib/shared.ts` (which addresses), `pages/Shared.tsx`, Edge Function `shared`, database `shared_view` (20270114100000, server only). Public posts, open jobs, rooms, games, events by invite code; of help requests the title, only when open to people nearby. After signing in people come back to the link (`lib/afterLogin.ts`).
 - **28 Dec, evening: owner's five wishes are LIVE** (database, website, feed-scan, worker, kb-sync) and checked there with the real AI. Open: a real phone.
   - Blur: `extras.blur` = why (`BLUR` in `lib/extras.ts`), set only by `blur_post` (migration 20270113090000). `feed/Veil.tsx` for posts, `.st-veil` in the story viewer. After 3 failed tries of a busy AI the post goes up blurred as "Could not be checked" (`goUpUnread`). Still refused: a file that is no photo or video at all, and profiles (words and cover) as before. Posts refused earlier stay refused.
   - Crop: `CropPhoto.tsx` and `lib/crop.ts`. The cover is 2:1 everywhere now (it was saved 3:1 and shown about 2:1, so its sides were lost).

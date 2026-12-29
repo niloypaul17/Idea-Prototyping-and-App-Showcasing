@@ -1,11 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { Users } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { keyFor, once } from '../lib/once'
 import { afterLoginPath } from '../lib/afterLogin'
 import { currentPosition } from '../lib/geo'
-import { checkOptional } from '../lib/feed'
 import { useSession } from '../hooks/useSession'
 import { Button, Card, Field, Notice, PageHeader, inputClass } from '../components/ui'
 import { Backdrop } from '../components/Backdrop'
@@ -21,8 +20,6 @@ export default function Join() {
   const [kind, setKind] = useState('campus')
   const [busy, setBusy] = useState<'join' | 'create' | null>(null)
   const [error, setError] = useState('')
-  const [games, setGames] = useState(false) // true once the database knows game communities (same migration)
-  useEffect(() => void checkOptional().then(setGames), [])
 
   async function join(e: FormEvent) {
     e.preventDefault()
@@ -101,7 +98,7 @@ export default function Join() {
                   <option value="office">{t('Office')}</option>
                   <option value="neighbourhood">{t('Neighbourhood')}</option>
                   <option value="club">{t('Club')}</option>
-                  {games && <option value="game">{t('Game community')}</option>}
+                  <option value="game">{t('Game community')}</option>
                   <option value="trip">{t('Trip group')}</option>
                   <option value="other">{t('Other')}</option>
                 </select>

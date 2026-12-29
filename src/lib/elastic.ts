@@ -4,11 +4,25 @@
 import { useEffect, type RefObject } from 'react'
 import { rubberBand } from './rubber.ts'
 
-const LIMIT = 120 // px the page can give at most
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** px the page springs when a scroll of `speed` px per ms reaches an end. */
-export const kickOf = (speed: number) => (Math.abs(speed) < 0.6 ? 0 : Math.sign(speed) * Math.min(22, Math.abs(speed) * 5))
+const PULL_BACK = 0.012 // how strong the spring is (per ms): at rest again after about half a second
+const FASTEST = 3 // px per ms: a very hard flick gives some 90 px, not half the screen
+
+/** Where the page is, one step for each frame (60 a second), when it is let go `from` px away from its place at `speed` px per
+ *  ms. A spring that never swings past its place. It starts at exactly that speed: no jerk when the finger lets go, and no
+ *  stop when a fast scroll hits the end. */
+export function settle(from: number, speed: number) {
+  const v = Math.max(-FASTEST, Math.min(FASTEST, speed))
+  const steps = [from]
+  for (let ms = 1000 / 60; ms < 1200; ms += 1000 / 60) {
+    const y = (from + (v + PULL_BACK * from) * ms) * Math.exp(-PULL_BACK * ms)
+    steps.push(y)
+    if (ms > 100 && Math.abs(y) < 0.3) break
+  }
+  steps.push(0)
+  return steps
+}
 
 /** A touch that must not pull the page: maps, dialogs, fields, things that scroll or are held by themselves. */
 export const pullBlocked = (e: TouchEvent) =>
@@ -21,25 +35,32 @@ export function useElastic(ref: RefObject<HTMLElement | null>, on: boolean) {
     if (!on) return
     let from: { x: number; y: number } | null = null // where the pull began; moves along while the page still scrolls
     let started = false // the finger's direction is known
-    let offset = 0
+    let offset = 0, drawn = 0, pace = 0 // where the pull is, when it was drawn, its px per ms
     let lastY = scrollY, lastT = 0, speed = 0, used = 0 // used: when a finger or wheel last moved the page
     const el = () => ref.current
     const atTop = () => scrollY <= 0
     const atEnd = () => scrollY + innerHeight >= document.documentElement.scrollHeight - 1
 
     const draw = (y: number) => {
+      const now = performance.now()
+      pace = (y - offset) / Math.max(8, now - drawn)
+      drawn = now
       offset = y
       const x = el()
       if (x) x.style.transform = y ? `translateY(${y}px)` : ''
     }
-    const spring = (y: number) => {
+    const spring = (y: number, v: number) => {
       draw(0)
-      if (!y) return
+      const steps = calm() ? [y, 0] : settle(y, v)
       // 'add': it lies on top of the pull, so a finger that comes back in the middle of it takes over without a jump
-      el()?.animate([{ transform: `translateY(${y}px)` }, { transform: 'translateY(0)' }], { duration: calm() ? 120 : 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', composite: 'add' })
+      el()?.animate(steps.map((at) => ({ transform: `translateY(${at}px)` })), { duration: calm() ? 120 : ((steps.length - 1) * 1000) / 60, composite: 'add' })
+    }
+    const letGo = () => {
+      // the finger's own speed counts when it was still moving away from the place of the page
+      if (offset) spring(offset, performance.now() - drawn < 50 && pace * offset > 0 ? pace : 0)
     }
     const start = (e: TouchEvent) => {
-      if (offset) spring(offset)
+      letGo()
       from = pullBlocked(e) ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }
       started = false
     }
@@ -64,29 +85,25 @@ export function useElastic(ref: RefObject<HTMLElement | null>, on: boolean) {
         return
       }
       if (e.cancelable) e.preventDefault()
-      draw(rubberBand(dy, calm() ? 24 : LIMIT))
+      draw(rubberBand(dy, calm() ? 24 : innerHeight)) // as far as an iPhone's own pages give
     }
     const end = () => {
-      if (offset) spring(offset)
+      letGo()
       from = null
     }
     const wheel = () => void (used = performance.now())
     const scrolled = () => {
       const now = performance.now()
-      if (now > lastT) speed = (scrollY - lastY) / Math.max(8, now - lastT)
+      // the last step is cut off by the end of the page, so the step before it counts too. A jump (a new page opened) has no
+      // step before it and gives nothing.
+      const step = (scrollY - lastY) / Math.max(8, now - lastT)
+      const hit = now - lastT < 100 && step * speed > 0 ? Math.sign(step) * Math.max(Math.abs(speed), Math.abs(step)) : 0
+      speed = step
       const reached = lastY !== scrollY && ((speed < 0 && atTop()) || (speed > 0 && atEnd()))
       lastY = scrollY
       lastT = now
       // only a scroll by hand: not a new page, not "go to top"
-      if (reached && !offset && now - used < 1200 && !calm()) {
-        const k = -kickOf(speed)
-        if (k) el()?.animate([
-          // each half has its own curve, and both stand still at the turn: no corner in the movement
-          { transform: 'translateY(0)', easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
-          { transform: `translateY(${k}px)`, offset: 0.32, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
-          { transform: 'translateY(0)' },
-        ], { duration: 520, composite: 'add' })
-      }
+      if (reached && !offset && now - used < 3000 && !calm() && Math.abs(hit) > 0.15) spring(0, -hit)
     }
     window.addEventListener('touchstart', start, { passive: true })
     window.addEventListener('touchmove', move, { passive: false })

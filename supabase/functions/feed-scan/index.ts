@@ -1,8 +1,8 @@
 // feed-scan: the first look at a new feed post BEFORE it can be seen by anyone but its author (_shared/postCheck.ts), and
 // the check of a changed profile. The caller must be the post's author; each post gets at most 4 tries. What takes long (big
 // videos, originals) or fails because the AI is busy goes on in the job queue, so nobody has to wait or come back.
-// No post is stopped: politics, hate or abuse, sexual content, violence, self-harm, scams or spam, other people's private
-// details and illegal goods go up blurred, and people tap to see them. A profile with such things is not saved.
+// No post is stopped, and only nudity is blurred until a tap. A profile is not saved with politics, hate or abuse, sexual
+// content, violence, self-harm, scams or spam, other people's private details or illegal goods.
 // Uses the secrets GEMINI_API_KEY (and GROQ_API_KEY for words when Gemini is busy).
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { allowOrigin, withCors } from '../_shared/cors.ts'

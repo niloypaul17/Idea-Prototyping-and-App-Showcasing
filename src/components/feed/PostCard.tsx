@@ -3,7 +3,7 @@
 import { supabase } from '../../lib/supabase'
 import { useEffect, useRef, useState } from 'react'
 import { BadgeCheck, ChevronDown, MessageCircle, MoreHorizontal, RotateCw, Share2, ThumbsUp, Trash2 } from 'lucide-react'
-import { AUDIENCES, REACTIONS, playList, react, removePost, scan, type FeedRow, type ReactionKind } from '../../lib/feed'
+import { AUDIENCES, REACTIONS, playList, react, removePost, scan, shownMedia, type FeedRow, type ReactionKind } from '../../lib/feed'
 import { signedUrls } from '../../lib/mediaLinks'
 import { timeAgo } from '../../lib/format'
 import { errorText } from '../../lib/supabase'
@@ -15,7 +15,7 @@ import { Comments } from './Comments'
 import { Linked, PostExtras } from './PostExtras'
 import { ReactionBar, ReactionBurst } from './ReactionBar'
 import { ReactionFace } from './ReactionFace'
-import { blurWhy, filterCss } from '../../lib/extras'
+import { filterCss } from '../../lib/extras'
 import { num, t } from '../../lib/i18n'
 import { FullMedia } from './FullMedia'
 import { Veil } from './Veil'
@@ -169,9 +169,9 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
         </div>
       )}
 
-      {mine && row.extras?.blur && <p className="mt-2 rounded-xl border border-ink-300 bg-surface/70 px-4 py-2 text-sm text-ink-900">{t('Others see this blurred until they tap it: {why}.', { why: t(blurWhy(row.extras.blur)) })}</p>}
+      {mine && row.extras?.blur && <p className="mt-2 rounded-xl border border-ink-300 bg-surface/70 px-4 py-2 text-sm text-ink-900">{t('Others see this blurred until they tap it, because it may show nudity.')}</p>}
 
-      <Veil why={mine ? undefined : row.extras?.blur}>
+      <Veil on={!mine && Boolean(row.extras?.blur)}>
       {row.body && (
         <p className="mt-2 whitespace-pre-wrap break-words text-base leading-6 text-ink-950">
           <Linked text={row.body} />
@@ -183,7 +183,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
       {full >= 0 && <FullMedia media={row.media} start={full} places={row.extras?.places} filter={filterCss(row.extras?.filter)} onClose={() => setFull(-1)} />}
       {row.media.length > 0 && (
         <div className="mt-2">
-          <MediaLook media={row.media.map((m, i) => ({ key: m.path, kind: m.kind, url: urls[m.kind === 'photo' ? (m.low ?? m.path) : m.path], small: m.low && urls[m.low], w: m.w, h: m.h, hd: Boolean(m.hd), pieces: m.parts && m.parts.every((x) => urls[x.p]) ? m.parts.map((x) => ({ url: urls[x.p], s: x.s })) : undefined, place: row.extras?.places?.[i] || undefined }))} look={row.extras?.look} filter={filterCss(row.extras?.filter)} onOpen={setFull} />
+          <MediaLook media={shownMedia(row, urls)} look={row.extras?.look} filter={filterCss(row.extras?.filter)} onOpen={setFull} />
         </div>
       )}
       </Veil>

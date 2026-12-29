@@ -339,3 +339,5 @@ Never paste keys into chat or commit them.
 - 28 Dec, decision: a block counts everywhere (events, ads, chats of ads, story answers); the blocked person is only told that it is over or not there.
 - 28 Dec, decision: answers to a story's question get the check of a comment (length, no links), not an AI check; only the author reads them. The owner may still change this.
 - 28 Dec, decision: the spare AI model is `gemini-3.5-flash-lite` (free); Google closed 2.5.
+- 29 Dec, decision (owner): posts and stories are blurred only for nudity, for nothing else. Words alone are not checked. Reports still hide a post after three.
+- 29 Dec, decision (owner): a shared link opens for people without an account, only to look at. Closed posts (community, handshakes, private accounts) stay closed; a help request shows its title only.

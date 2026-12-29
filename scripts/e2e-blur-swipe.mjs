@@ -1,4 +1,4 @@
-// In a real browser: what the AI marked is blurred until a tap (posts and stories), a swipe down closes a photo and a story,
+// In a real browser: what the AI saw nudity in is blurred until a tap (posts and stories), a swipe down closes a photo and a story,
 // the crop window of the profile photo and the cover, the sun of "My story" in its middle, and the bounce of the page without
 // jumps. All answers of the server are made up: nothing is written.
 //   node scripts/e2e-blur-swipe.mjs [dist|url]     ONLY=feed|crop for one half, OUT=<folder> W=390 H=844 THEME=dark for pictures
@@ -26,7 +26,7 @@ const cors = { 'access-control-allow-origin': '*' }
 const reply = (r, body) => r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(body) })
 const post = (fn) => (r) => (r.request().method() === 'OPTIONS' ? r.fallback() : fn(r))
 const row = (id, author, extras) => ({ id, author_id: author, author_name: author === user.id ? 'Mitu Rahman' : 'Nusrat Jahan', author_avatar: null, circle_id: null, body: `Words of ${id}`, audience: 'public', status: 'published', reject_reason: '', media: [{ path: `p/${id}/0.jpg`, kind: 'photo', w: 900, h: 1200 }], created_at: new Date().toISOString(), expires_at: '2099-01-01T00:00:00Z', seen: false, reactions: {}, my_reaction: null, comment_count: 0, extras, social: { mentions: [], going: 0, im_going: false } })
-await page.route('**/rpc/feed_page', post((r) => reply(r, [row('marked', 'someone', { blur: 'violence', checked: '2026-12-28' }), row('mine', user.id, { blur: 'other' }), row('plain', 'someone', {}), row('more', 'someone', {})])))
+await page.route('**/rpc/feed_page', post((r) => reply(r, [row('marked', 'someone', { blur: 'sexual', checked: '2026-12-28' }), row('mine', user.id, { blur: 'sexual' }), row('plain', 'someone', {}), row('more', 'someone', {})])))
 await page.route('**/rpc/stories_list', post((r) => reply(r, [row('s1', 'someone', { blur: 'sexual' }), row('s2', 'someone', {})])))
 await page.route('**/rpc/record_story_view', post((r) => reply(r, null)))
 await page.route('**/object/sign/feed-media', post((r) => reply(r, r.request().postDataJSON().paths.map((path) => ({ path, signedURL: `/object/sign/feed-media/${path}?token=x`, error: null })))))
@@ -55,16 +55,34 @@ try {
     await shot('home')
 
     // the bounce: every step of the way back is smaller than the one before (no corner), and it ends at 0
-    const path = page.evaluate(() => new Promise((done) => {
+    const watch = () => page.evaluate(() => new Promise((done) => {
       const el = document.querySelector('main > div:last-child'), all = []
-      const look = () => { const m = getComputedStyle(el).transform; all.push(m === 'none' ? 0 : new DOMMatrix(m).f); if (all.length < 120) requestAnimationFrame(look); else done(all) }
+      const look = () => { const m = getComputedStyle(el).transform; all.push(m === 'none' ? 0 : new DOMMatrix(m).f); if (all.length < 150) requestAnimationFrame(look); else done(all) }
       look()
     }))
+    let path = watch()
     await swipe(W / 2, 300, 200, 10)
     const ys = await path, top = ys.indexOf(Math.max(...ys)), way = ys.slice(top)
     assert.ok(ys[top] > 30, `the page gives: ${ys[top]}`)
     assert.ok(way.every((y, i) => !i || y <= way[i - 1] + 0.5) && way.every((y) => y > -0.5), `goes straight back: ${way.map(Math.round)}`)
-    ok('the page gives and comes back in one smooth way')
+    const steps = way.slice(1).map((y, i) => way[i] - y), first = steps.find((s) => s > 0.01)
+    assert.ok(first < Math.max(...steps) * 0.8, `starts gently: ${steps.slice(0, 12).map(Math.round)}`)
+    ok(`the page gives (${Math.round(ys[top])} px) and comes back in one smooth way`)
+
+    // a flick that runs into the top goes on there; this browser has no momentum of its own, so the page is moved like one
+    const flick = (steps) => page.evaluate(async (all) => {
+      dispatchEvent(new TouchEvent('touchmove', { touches: [new Touch({ identifier: 1, target: document.body, clientX: 9, clientY: 9 })] }))
+      for (const y of all) { scrollTo(0, y); await new Promise(requestAnimationFrame) }
+    }, steps)
+    path = watch()
+    await flick([600, 0])
+    assert.ok((await path).every((y) => y === 0), 'a jump (a new page) gives no bounce')
+    path = watch()
+    await flick([300, 270, 241, 213, 186, 160, 135, 111, 88, 66, 45, 25, 6, 0])
+    const fl = await path, peak = fl.indexOf(Math.max(...fl))
+    assert.ok(fl[peak] > 20 && fl[peak] < 100 && Math.abs(fl.at(-1)) < 0.5, `flick: ${fl.map(Math.round)}`)
+    assert.ok(fl.slice(peak).every((y, i, a) => !i || y <= a[i - 1] + 0.5), `flick comes back straight: ${fl.map(Math.round)}`)
+    ok(`a flick into the end gives ${Math.round(fl[peak])} px and comes back`)
 
     const seen = card('marked')
     await seen.getByText('Tap to see it').waitFor()
@@ -72,10 +90,10 @@ try {
     assert.equal(await seen.getByText('AI checked').count(), 0)
     await seen.scrollIntoViewIfNeeded()
     await shot('post')
-    await seen.getByRole('button', { name: /Violence/ }).click()
+    await seen.getByRole('button', { name: /May show nudity/ }).click()
     await seen.getByRole('button', { name: 'Open the photo' }).waitFor()
     assert.equal(await card('mine').getByText('Tap to see it').count(), 0)
-    await card('mine').getByText('Others see this blurred until they tap it: May not suit everyone.').waitFor()
+    await card('mine').getByText('Others see this blurred until they tap it, because it may show nudity.').waitFor()
     ok('a marked post is blurred until the tap; its author sees it, and why')
 
     const full = page.locator('.full-media')
@@ -96,7 +114,7 @@ try {
     assert.equal(await view.locator('.st-stage').count(), 0)
     assert.equal(await view.locator('.st-time i').first().evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).a), 0, 'its time does not run')
     await shot('story')
-    await view.getByRole('button', { name: /Sexual content/ }).click()
+    await view.getByRole('button', { name: /May show nudity/ }).click()
     await view.locator('.st-stage > img').waitFor()
     ok('a marked story waits, blurred, for the tap')
     await swipe(W - 30, 300, 260)

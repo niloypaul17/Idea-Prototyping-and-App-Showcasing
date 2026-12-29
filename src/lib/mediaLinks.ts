@@ -42,6 +42,11 @@ export async function signedUrls(paths: string[]): Promise<Record<string, string
   return Object.fromEntries(paths.flatMap((p) => (links.has(p) ? [[p, links.get(p)![0]]] : [])))
 }
 
+/** links that came with a shared post (pages/Shared.tsx) */
+export function keepLinks(urls: Record<string, string>, hours: number) {
+  for (const [p, url] of Object.entries(urls)) links.set(p, [url, Date.now() + (hours - 0.5) * 3600_000])
+}
+
 export function forgetLinks() {
   links.clear()
   localStorage.removeItem(KEY)

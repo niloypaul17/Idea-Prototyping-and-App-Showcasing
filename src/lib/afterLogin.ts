@@ -1,14 +1,24 @@
-// Remember where a signed-out person was going (only event invite links), so after signing in
-// (and joining a circle, for new people) they land on the invite instead of Home.
-export const AFTER_LOGIN = 'hm-after-login'
+// Remember which shared link a signed-out person opened, so after signing in (and joining a community, for new people) they
+// land there instead of on Home. Only addresses of lib/shared.ts are kept, an invite with its secret after the #.
+import { sharedLink } from './shared.ts'
 
-/** Keep the path if it is an event invite link. */
-export function rememberPath(path: string) {
-  if (/^\/(events|tours)\/join\/[A-Za-z0-9]{8}(#k=[A-Za-z0-9_-]{22})?$/.test(path)) sessionStorage.setItem(AFTER_LOGIN, path)
+export const AFTER_LOGIN = 'hm-after-login'
+const fine = (path: string) => {
+  const [page, secret] = path.split(/(?=#)/)
+  return Boolean(sharedLink(page)) && (!secret || /^#k=[A-Za-z0-9_-]{22}$/.test(secret))
 }
 
-/** Where to go after signing in: the saved invite, or Home. */
+export function rememberPath(path: string) {
+  if (fine(path)) sessionStorage.setItem(AFTER_LOGIN, path)
+}
+
+/** Where to go after signing in: the link, or Home. */
 export function afterLoginPath() {
   const p = sessionStorage.getItem(AFTER_LOGIN)
-  return p && /^\/(events|tours)\/join\/[A-Za-z0-9]{8}(#k=[A-Za-z0-9_-]{22})?$/.test(p) ? p : '/'
+  return p && fine(p) ? p : '/'
+}
+
+/** They are there: the next sign-in leads to Home again. */
+export function arrived(path: string) {
+  if (sessionStorage.getItem(AFTER_LOGIN) === path) sessionStorage.removeItem(AFTER_LOGIN)
 }

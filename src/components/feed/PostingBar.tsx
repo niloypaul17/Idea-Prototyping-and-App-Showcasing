@@ -1,6 +1,5 @@
 // A small card on every page while posts and stories are sent in the background (lib/posting.ts): how far it is, then what
 // became of it. It can be folded into a thin line.
-import { blurWhy } from '../../lib/extras'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Check, ChevronUp, CircleAlert, Clapperboard, Clock, Images, X } from 'lucide-react'
@@ -64,7 +63,7 @@ function Card({ job, waiting, onFold }: { job: Job; waiting: number; onFold: () 
     waiting: '',
     sending: `${t('{n}%. Go on using the app, just keep it open.', { n: num(Math.round(job.share * 100)) })}${waiting ? ' ' + t('{n} more after this.', { n: num(waiting) }) : ''}`,
     checking: t('This takes some seconds. Go on using the app.'),
-    live: job.blur ? t('Others see this blurred until they tap it: {why}.', { why: t(blurWhy(job.blur)) }) : job.unchecked ? t('Posted without the AI check.') : t('Haatmilao AI checked it.'),
+    live: job.blur ? t('Others see this blurred until they tap it, because it may show nudity.') : job.unchecked ? '' : t('Haatmilao AI checked it.'),
     rejected: t('{reason} Only you can see it.', { reason: job.reason }),
     busy: t('Haatmilao AI is busy. Only you see it until it is checked.'),
     long: t('Haatmilao AI is checking it. That can take some minutes; you get a notification when it is up. You can close the app.'),

@@ -2,7 +2,8 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { useSession } from './hooks/useSession'
 import { isSupabaseConfigured } from './lib/supabase'
-import { rememberPath } from './lib/afterLogin'
+import { afterLoginPath, arrived, rememberPath } from './lib/afterLogin'
+import { sharedLink } from './lib/shared'
 import { useLang } from './lib/i18n'
 import { useTrail } from './lib/trail'
 import { AppShell } from './components/AppShell'
@@ -18,6 +19,7 @@ import NotFound from './pages/NotFound'
 import { t } from './lib/i18n'
 
 // Screens other than the first ones load on demand, so the app opens fast on mobile data.
+const Shared = lazy(() => import('./pages/Shared'))
 const FeedPost = lazy(() => import('./pages/FeedPost'))
 const Tag = lazy(() => import('./pages/Tag'))
 const People = lazy(() => import('./pages/People'))
@@ -61,7 +63,7 @@ const Chat = lazy(() => import('./pages/Chat'))
 const Contact = lazy(() => import('./pages/Contact'))
 const GamePlay = lazy(() => import('./pages/GamePlay'))
 
-// Signed-in screens only. Without a session -> welcome page; without a circle -> join one.
+// Signed-in screens only. Without a session -> welcome page, or for a shared link that one item to look at (Shared.tsx); without a circle -> join one.
 // Old addresses (invite links people already sent, notifications): same page under /events, keeping ? and #k=
 function ToEvents() {
   const { pathname, search, hash } = useLocation()
@@ -79,7 +81,9 @@ function Protected({
   const { pathname } = useLocation()
   if (loading) return <Spinner />
   if (!session) {
-    rememberPath(pathname + window.location.hash) // a tour invite link opened while signed out: come back after sign-in
+    rememberPath(pathname + window.location.hash) // come back here after sign-in
+    const link = sharedLink(pathname)
+    if (link) return <Shared key={link.id} link={link} />
     return <Navigate to="/welcome" replace />
   }
   if (banned) return <Suspended /> // a main admin deactivated this account
@@ -88,6 +92,7 @@ function Protected({
     rememberPath(pathname + window.location.hash) // an event link: on to it after joining a community
     return <Navigate to="/join" replace />
   }
+  arrived(pathname + window.location.hash)
   return children
 }
 
@@ -112,13 +117,13 @@ export default function App() {
         <Route
           path="/welcome"
           element={
-            !loading && session && !sessionStorage.getItem(AUTH_HOLD) ? <Navigate to="/" replace /> : <WelcomeAuth />
+            !loading && session && !sessionStorage.getItem(AUTH_HOLD) ? <Navigate to={afterLoginPath()} replace /> : <WelcomeAuth />
           }
         />
         <Route
           path="/login"
           element={
-            !loading && session && !sessionStorage.getItem(AUTH_HOLD) ? <Navigate to="/" replace /> : <WelcomeAuth />
+            !loading && session && !sessionStorage.getItem(AUTH_HOLD) ? <Navigate to={afterLoginPath()} replace /> : <WelcomeAuth />
           }
         />
         <Route path="/about" element={<About />} />
