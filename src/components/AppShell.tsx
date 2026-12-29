@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { Menu } from 'lucide-react'
 import { LogoAssemble } from './LogoAssemble'
 import { PermissionsSheet } from './PermissionsSheet'
@@ -24,6 +24,7 @@ import { useSession } from '../hooks/useSession'
 import { checkInToday } from '../lib/games'
 import { keepDevice } from '../lib/push'
 import { refreshHome } from './PullRefresh'
+import { useGlassSwipe } from '../hooks/useGlassSwipe'
 import { useMedia } from '../hooks/useMedia'
 import { useViewportHeight } from '../hooks/useViewportHeight'
 import { useUnreadChats } from '../lib/chats'
@@ -140,23 +141,34 @@ function BottomNav() {
   const where = useLocation().pathname
   const profile = useSession().profile
   const unread = useUnreadChats(where)
-  const current = tabFor(where)
-  const at = BAR_ROWS.findIndex((r) => r.to === current) // where the glass blob sits
+  const go = useNavigate()
+  const [next, setNext] = useState<{ i: number; from: string } | null>(null) // chosen: the glass goes there at once, also when the page still loads
+  const { held, bar } = useGlassSwipe(BAR_ROWS.length, (i) => {
+    if (BAR_ROWS[i].to === tabFor(where)) return
+    setNext({ i, from: where })
+    void go(BAR_ROWS[i].to)
+  })
+  const at = held ? Math.round(held.pos) : next?.from === where ? next.i : BAR_ROWS.findIndex((r) => r.to === tabFor(where)) // the section under the glass
   return (
     <nav
       className="app-bottom-nav fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-[1000] mx-auto w-[calc(100%-24px)] max-w-[380px] md:hidden"
       aria-label={t('Main')}
+      {...bar}
     >
       <ul className="glass grid h-14 grid-cols-6 rounded-3xl">
-        {BAR_ROWS.map(({ to, label: text, icon: Icon }) => {
-          const on = current === to
+        {BAR_ROWS.map(({ to, label: text, icon: Icon }, i) => {
+          const on = i === at
           const news = to === '/messages' ? unread : 0
           return (
             <li key={to}>
               <NavLink
                 to={to}
                 end={to === '/'}
-                onClick={() => to === where && to === '/' && refreshHome()}
+                draggable={false}
+                onClick={(e) => {
+                  if (to === where) return void (to === '/' && refreshHome())
+                  if (!e.ctrlKey && !e.metaKey && !e.shiftKey) setNext({ i, from: where })
+                }}
                 aria-label={news ? t('Messages, {unread} new', { unread: news }) : t(text)}
                 className={`flex h-full w-full items-center justify-center transition-colors ${on ? 'text-accent-strong' : 'text-ink-700 hover:text-ink-950'}`}
               >
@@ -173,9 +185,9 @@ function BottomNav() {
           )
         })}
       </ul>
-      {/* a drop of clear glass over the selected section; it slides and stretches to the next one (owner, 16 Dec) */}
-      <span aria-hidden className={`nav-blob ${at < 0 ? 'opacity-0' : ''}`} style={{ transform: `translateX(${Math.max(0, at) * 100}%)` }}>
-        <span key={at} />
+      {/* a drop of clear glass over the selected section; it slides and stretches to the next one (owner, 16 Dec) and follows a finger (29 Dec) */}
+      <span aria-hidden className={`nav-blob ${held ? 'is-held' : ''} ${at < 0 ? 'opacity-0' : ''}`} style={{ transform: `translateX(${(held?.pos ?? Math.max(0, at)) * 100}%)` }}>
+        <span key={held ? 'held' : at} style={held ? { transform: `scale(${1.08 + held.pull}, ${1.04 - held.pull * 0.6})` } : undefined} />
       </span>
     </nav>
   )

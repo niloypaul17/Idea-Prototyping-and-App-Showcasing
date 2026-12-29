@@ -2,6 +2,7 @@ Live 8 Dec: website deployed; check-site passed on live (96 pages); e2e tour cha
 Groq backup AI fixed and live (8 Dec): openai/gpt-oss-120b in ai-assistant, ai-writer, voice-to-text.
 # Status: where everything is
 
+- 29 Dec, evening: the glass of the bottom bar follows a finger and opens the section where it is let go. NOT checked: real phones.
 - 29 Dec, later (LIVE): Edit post in the three-dot menu of your own post: words and who sees it, with an "Edited" mark. NOT checked: real phones.
 - 29 Dec (LIVE and checked on the live address): the AI blurs only nudity, nothing else; the bounce is a real spring; a shared link opens without an account, only to look at, with Log in and Sign up. NOT checked: real phones.
 - 28 Dec, evening (LIVE, pushed): the AI stops no post or story, it blurs them and people tap to see; crop window for profile photo and cover; swipe down closes a photo, video or story; smoother bounce; the sun of "My story" is centred again. Checked on live with the real AI (feed-live-check, pen-check, e2e-blur-swipe). NOT checked: real phones.

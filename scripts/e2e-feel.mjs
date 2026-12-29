@@ -43,6 +43,30 @@ try {
   ok(before.page - held.page > 25 && held.bar === before.bar && held.nav === before.nav, `bottom: the page gives (${Math.round(before.page - held.page)} px), the bars stand still`)
   ok(!(await page.evaluate(() => document.querySelector('main > div:last-child').style.transform)), 'no transform stays behind')
 
+  // the glass of the bottom bar: under the finger, then on the nearest section, which opens
+  await page.goto(`${base}/`)
+  await page.locator('.app-bottom-nav').waitFor()
+  await page.waitForTimeout(600)
+  const nav = await page.locator('.app-bottom-nav').boundingBox()
+  const mid = (i) => nav.x + (nav.width * (i + 0.5)) / 6, y = nav.y + nav.height / 2
+  const glass = () => page.evaluate(() => { const b = document.querySelector('.nav-blob').getBoundingClientRect(); return b.x + b.width / 2 })
+  await touch('touchStart', y, mid(0))
+  for (let i = 1; i <= 10; i++) { await touch('touchMove', y, mid(0) + ((mid(2.6) - mid(0)) * i) / 10); await page.waitForTimeout(16) }
+  await page.waitForTimeout(200)
+  ok(Math.abs((await glass()) - mid(2.6)) < 3, 'the glass is under the finger, also between two sections')
+  ok(new URL(page.url()).pathname === '/', 'nothing opens while the finger is down')
+  if (process.env.OUT) await page.screenshot({ path: `${process.env.OUT}/glass.png`, clip: { x: 0, y: nav.y - 20, width: 390, height: nav.height + 30 } })
+  await touch('touchEnd')
+  ok(await at('/games'), 'letting go opens the nearest section')
+  await page.waitForTimeout(700)
+  ok(Math.abs((await glass()) - mid(3)) < 1, 'and the glass stands on it')
+  await touch('touchStart', y, mid(5)); await touch('touchEnd')
+  await page.waitForTimeout(500)
+  await page.locator('.app-bottom-nav a[href="/messages"]').tap()
+  ok(await at('/messages'), 'a tap after a swipe works')
+  await page.waitForTimeout(600)
+  ok(Math.abs((await glass()) - mid(1)) < 1, 'and the glass follows the tap')
+
   const back = () => page.locator('.page-back, main button[aria-label="Back"]').first().click()
   await page.goto(`${base}/`)
   await page.locator('.app-bottom-nav a[href="/events"]').click(); await at('/events')

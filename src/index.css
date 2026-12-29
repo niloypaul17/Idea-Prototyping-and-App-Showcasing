@@ -926,8 +926,23 @@ body:has(.app-sheet) #root {
   padding-inline: 2px;
   pointer-events: none;
   transition:
-    transform 0.28s cubic-bezier(0.3, 1.2, 0.5, 1),
+    transform 0.4s cubic-bezier(0.3, 1.25, 0.4, 1),
     opacity 0.2s ease;
+}
+/* under the finger: close behind it, without a jump when the swipe starts on another section */
+.nav-blob.is-held {
+  transition-duration: 0.09s;
+  transition-timing-function: ease-out;
+}
+.nav-blob.is-held > span {
+  animation: none;
+  transition: transform 0.12s ease-out;
+}
+.app-bottom-nav {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 .nav-blob > span {
   display: block;
@@ -939,7 +954,7 @@ body:has(.app-sheet) #root {
     inset 0 1px 1px rgb(255 255 255 / 0.85),
     inset 0 -2px 6px color-mix(in srgb, var(--color-accent-strong) 18%, transparent),
     0 3px 10px rgb(8 9 11 / 0.14);
-  animation: nav-blob-squish 0.28s ease-out;
+  animation: nav-blob-squish 0.4s ease-out;
 }
 html[data-theme='dark'] .nav-blob > span {
   background: linear-gradient(160deg, rgb(255 255 255 / 0.14), transparent 45%, rgb(255 255 255 / 0.06));
