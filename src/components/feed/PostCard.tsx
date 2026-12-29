@@ -2,8 +2,8 @@
 // AI check stands ("checking", "not allowed" with the reason) and can delete the post.
 import { supabase } from '../../lib/supabase'
 import { useEffect, useRef, useState } from 'react'
-import { BadgeCheck, ChevronDown, MessageCircle, MoreHorizontal, RotateCw, Share2, ThumbsUp, Trash2 } from 'lucide-react'
-import { AUDIENCES, REACTIONS, playList, react, removePost, scan, shownMedia, type FeedRow, type ReactionKind } from '../../lib/feed'
+import { BadgeCheck, ChevronDown, MessageCircle, MoreHorizontal, Pencil, RotateCw, Share2, ThumbsUp, Trash2 } from 'lucide-react'
+import { AUDIENCES, REACTIONS, newest, playList, react, removePost, scan, shownMedia, type FeedRow, type ReactionKind } from '../../lib/feed'
 import { signedUrls } from '../../lib/mediaLinks'
 import { timeAgo } from '../../lib/format'
 import { errorText } from '../../lib/supabase'
@@ -12,6 +12,7 @@ import { PairFace, PairNames } from './PairFace'
 import { SongBar } from './SongBar'
 import { ReportButton } from '../ReportSheet'
 import { Comments } from './Comments'
+import { EditPost } from './EditPost'
 import { Linked, PostExtras } from './PostExtras'
 import { ReactionBar, ReactionBurst } from './ReactionBar'
 import { ReactionFace } from './ReactionFace'
@@ -21,13 +22,14 @@ import { FullMedia } from './FullMedia'
 import { Veil } from './Veil'
 
 export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me: string; onGone: (id: string) => void; open?: boolean }) {
-  const [row, setRow] = useState(post)
+  const [row, setRow] = useState(() => newest(post))
   const [urls, setUrls] = useState<Record<string, string>>({})
   const [picker, setPicker] = useState<'' | 'open' | 'held'>('') // the reactions; held: a finger is still down on Like
   const [pop, setPop] = useState<ReactionKind | null>(null)
   const [comments, setComments] = useState(open)
   const [full, setFull] = useState(-1) // which photo or video is open over the whole screen
   const [menu, setMenu] = useState(false)
+  const [editing, setEditing] = useState(false)
   const [error, setError] = useState('')
   const [rechecking, setRechecking] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -117,7 +119,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 text-sm font-semibold leading-5 text-ink-950"><PairNames author={row.author_name} tagged={row.social?.mentions} /></p>
           <p className="flex flex-wrap items-center gap-x-2 text-xs text-ink-700">
-            {timeAgo(row.created_at)}
+            {timeAgo(row.created_at)}{row.extras?.edited && ` · ${t('Edited')}`}
             {audience && (
               <>
                 <span aria-hidden>·</span>
@@ -141,9 +143,16 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
           {menu && (
             <div ref={(el) => el?.scrollIntoView({ block: 'nearest' })} className="pop scroll-mb-24 glass-strong absolute right-0 top-full z-10 mt-1 w-44 rounded-xl p-1">
               {mine ? (
+                <>
+                {row.status === 'published' && (
+                  <button type="button" onClick={() => (setMenu(false), setEditing(true))} className="flex min-h-11 w-full items-center gap-2 rounded-xl px-4 text-left text-sm text-ink-950">
+                    <Pencil size={16} aria-hidden /> {t('Edit post')}
+                  </button>
+                )}
                 <button type="button" onClick={() => void del()} className="flex min-h-11 w-full items-center gap-2 rounded-xl px-4 text-left text-sm text-urgent">
                   <Trash2 size={16} aria-hidden /> {t('Delete post')}
                 </button>
+                </>
               ) : (
                 <div className="px-1 py-1">
                   <ReportButton kind="feed_post" target={row.id} targetUser={row.author_id} targetName={row.author_name} look="text" className="min-h-11 w-full justify-start px-2" />
@@ -252,6 +261,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
           {comments && <Comments postId={row.id} postAuthor={row.author_id} me={me} onCount={(n) => setRow((r) => (r.comment_count === n ? r : { ...r, comment_count: n }))} />}
         </>
       )}
+      {editing && <EditPost row={row} onSaved={(next) => setRow((r) => ({ ...r, body: next.body, audience: next.audience, circle_id: next.circle_id, extras: next.extras }))} onClose={() => setEditing(false)} />}
       {error && <p role="alert" className="mt-2 text-sm text-urgent">{error}</p>}
     </article>
   )

@@ -3498,5 +3498,8 @@ const bn: Record<string, string> = {
   "Could not load it.": "লোড করা যায়নি।",
   "Everyone, also people who get the link": "সবাই, লিংক পেলে অ্যাকাউন্ট ছাড়াও",
   "When someone shares a link, people without an account can open that one thing and only look at it: a public post, an open event, a job, a room, a game, or the title of a help request that is open to people nearby. Posts for your community or handshakes, and posts of private accounts, stay closed.": "কেউ লিংক শেয়ার করলে অ্যাকাউন্ট ছাড়াও মানুষ শুধু সেই একটি জিনিস দেখতে পারেন: পাবলিক পোস্ট, খোলা ইভেন্ট, চাকরি, ঘর, গেম, বা কাছের সবার জন্য খোলা সাহায্যের অনুরোধের শিরোনাম। আপনার কমিউনিটি বা হ্যান্ডশেকের জন্য দেওয়া পোস্ট এবং প্রাইভেট অ্যাকাউন্টের পোস্ট বন্ধই থাকে।",
+  "Edit post": "পোস্ট বদলান",
+  "Photos and videos stay as they are.": "ছবি ও ভিডিও যেমন আছে তেমনই থাকবে।",
+  "Write something first": "আগে কিছু লিখুন",
 }
 export default bn

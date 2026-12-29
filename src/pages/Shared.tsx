@@ -101,7 +101,7 @@ function Post({ row, links, locked, ask }: { row: FeedRow; links: Record<string,
         <PairFace author={{ name: row.author_name, photo: row.author_avatar }} tagged={row.social?.mentions} size={40} />
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 text-sm font-semibold leading-5 text-ink-950"><PairNames author={row.author_name} tagged={row.social?.mentions} /></p>
-          <p className="text-xs text-ink-700">{timeAgo(row.created_at)}</p>
+          <p className="text-xs text-ink-700">{timeAgo(row.created_at)}{x?.edited && ` · ${t('Edited')}`}</p>
         </div>
       </div>
       <Veil on={Boolean(x?.blur)}>

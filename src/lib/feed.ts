@@ -86,6 +86,20 @@ export async function react(post: string, kind: string | null) {
   if (error) throw error
 }
 
+// what I changed since the lists were loaded: a card that scrolls away and comes back is made again from the old list
+const edited = new Map<string, FeedRow>()
+export const newest = (row: FeedRow): FeedRow => {
+  const mine = edited.get(row.id)
+  return mine && (mine.extras?.edited ?? '') > (row.extras?.edited ?? '') ? { ...row, body: mine.body, audience: mine.audience, circle_id: mine.circle_id, extras: mine.extras } : row
+}
+export async function editPost(row: FeedRow, body: string, audience: Audience, circle: string | null): Promise<FeedRow> {
+  const { data, error } = await supabase.rpc('edit_feed_post', { p_id: row.id, p_body: body, p_audience: audience, p_circle: audience === 'community' ? circle : null })
+  if (error) throw error
+  const next = { ...row, body: body.trim(), audience, circle_id: audience === 'community' ? circle : row.circle_id, extras: data as FeedRow['extras'] }
+  edited.set(row.id, next)
+  return next
+}
+
 export async function removePost(id: string) {
   const { data, error } = await supabase.rpc('delete_feed_post', { p_id: id })
   if (error) throw error
