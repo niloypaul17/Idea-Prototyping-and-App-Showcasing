@@ -5,7 +5,7 @@ import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { BookImage, SquarePen } from 'lucide-react'
 import type { PostEvent } from '../lib/extras'
-import { shareCard } from '../lib/shareCard'
+import { shareCard, type CardWords } from '../lib/shareCard'
 import { errorText } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
 import { t } from '../lib/i18n'
@@ -20,6 +20,7 @@ export type ShareItem = {
   title: string
   words: string // what the post box starts with
   under?: string[] // small lines on the story's picture
+  photo?: string // the address of a picture for the card: the cover of a game
   picture?: (kind: 'post' | 'story') => Promise<File> // its own photo; without one a card is drawn for the story
 }
 
@@ -30,7 +31,7 @@ export function ShareAfter({ item, auto, className = '', children }: { item: Sha
   const navigate = useNavigate()
   const fresh = Boolean(auto && (here.state as { share?: string } | null)?.share === auto)
   const [asking, setAsking] = useState(false)
-  const [open, setOpen] = useState<{ kind: 'post' | 'story'; files: File[] } | null>(null)
+  const [open, setOpen] = useState<{ kind: 'post' | 'story'; files: File[]; card?: CardWords } | null>(null)
   const [busy, setBusy] = useState<'' | 'post' | 'story'>('')
   const [error, setError] = useState('')
   useEffect(() => {
@@ -43,8 +44,9 @@ export function ShareAfter({ item, auto, className = '', children }: { item: Sha
     setBusy(kind)
     setError('')
     try {
-      const file = item.picture ? await item.picture(kind) : kind === 'story' && item.event ? await shareCard(item.event.kind, item.title, item.under ?? []) : null
-      setOpen({ kind, files: file ? [file] : [] })
+      const card = !item.picture && kind === 'story' && item.event ? { kind: item.event.kind, title: item.title, under: item.under ?? [], photo: item.photo } : undefined
+      const file = item.picture ? await item.picture(kind) : card ? await shareCard(card) : null
+      setOpen({ kind, files: file ? [file] : [], card })
       setAsking(false)
     } catch (e) {
       setError(errorText(e))
@@ -69,7 +71,7 @@ export function ShareAfter({ item, auto, className = '', children }: { item: Sha
       {open?.kind === 'post' && <Composer me={me} start={item.words} photos={open.files} event={item.event} onClose={() => setOpen(null)} />}
       {open?.kind === 'story' && (
         <Suspense fallback={null}>
-          <StoryEditor files={open.files} me={me} event={item.event} onClose={() => setOpen(null)} />
+          <StoryEditor files={open.files} me={me} event={item.event} card={open.card} onClose={() => setOpen(null)} />
         </Suspense>
       )}
     </>

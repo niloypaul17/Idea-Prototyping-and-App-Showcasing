@@ -1,11 +1,11 @@
 // One community game's own page (its looks are in GameFace). Browser games run in the sandbox (SandboxPlayer).
 // While an edit waits for review, its maker and the admins can switch between the live page and the new one (?new=1).
-import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Flag, Pencil, ShieldAlert, ShieldCheck, SquarePen, Trash2 } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
-import { downloadUrl } from '../lib/gameHubApi'
+import { downloadUrl, mediaUrl } from '../lib/gameHubApi'
 import { rating, withDraft, type GameDraft, type HubGame } from '../lib/gameHub'
 import { GameFace } from '../components/GameFace'
 import { SandboxPlayer } from '../components/SandboxPlayer'
@@ -24,6 +24,8 @@ export default function ArcadeGame() {
   const [query, setQuery] = useSearchParams()
   const [owner, setOwner] = useState('a Haatmilao member')
   const [playing, setPlaying] = useState(false)
+  const here = useLocation()
+  const stage = useRef<HTMLDivElement>(null)
   const [mineStars, setMineStars] = useState<number | null>(null)
   const [msg, setMsg] = useState('')
   const [error, setError] = useState('')
@@ -43,6 +45,18 @@ export default function ArcadeGame() {
   useEffect(() => {
     void load()
   }, [load])
+
+  // Play on a post or a story starts the game at once
+  const asked = Boolean((here.state as { play?: boolean } | null)?.play && saved?.status === 'approved' && saved.web_file)
+  useEffect(() => {
+    if (!asked) return
+    setPlaying(true)
+    void supabase.rpc('count_play', { p_id: id }).then()
+    void navigate(`${here.pathname}${here.search}`, { replace: true, state: null }) // not again on the way back
+  }, [asked, here, id, navigate])
+  useEffect(() => {
+    if (playing) stage.current?.scrollIntoView({ block: 'center' })
+  }, [playing])
 
   if (saved === undefined)
     return (
@@ -99,6 +113,7 @@ export default function ArcadeGame() {
       <GameFace
         g={g}
         onPlay={() => void play()}
+        playing={playing}
         onDownload={() => void download()}
         corner={<BackButton className="absolute! left-3 top-3 bg-black/55 text-white hover:bg-black/70" />}
         notice={<>
@@ -130,7 +145,7 @@ export default function ArcadeGame() {
               {g.scan_status === 'flagged' && tr('Flagged by the scanner ({v1}). The download is switched off.', { v1: g.scan_note || 'possible threat' })}
             </p>
           )}
-          {playing && g.web_file && <SandboxPlayer key={g.web_file} game={g} />}
+          {playing && g.web_file && <div ref={stage} className="min-h-[260px]"><SandboxPlayer key={g.web_file} game={g} /></div>}
           {error && <Notice tone="caution">{error}</Notice>}
           {msg && <Notice tone="info">{msg}</Notice>}
         </>}
@@ -141,7 +156,7 @@ export default function ArcadeGame() {
               <p>{g.plays} {g.plays === 1 ? tr('player') : tr('players')}{r ? tr(' · {r} of 5 ({rating_count})', { r, rating_count: g.rating_count }) : ''}</p>
               {g.tags.length > 0 && <p className="opacity-80">{g.tags.map((x) => `#${x}`).join(' ')}</p>}
               {live && (
-                <ShareAfter auto="new" className="flex min-h-11 items-center gap-1 underline" item={{ event: { kind: 'game', ref: g.id, title: g.title }, title: g.title, words: tr('Try this game: {title}', { title: g.title }), under: [g.tagline] }}>
+                <ShareAfter auto="new" className="flex min-h-11 items-center gap-1 underline" item={{ event: { kind: 'game', ref: g.id, title: g.title }, title: g.title, words: tr('Try this game: {title}', { title: g.title }), under: [g.tagline], photo: mediaUrl(g.cover_path) || undefined }}>
                   <SquarePen size={14} aria-hidden /> {tr('Share it in a post or story')}
                 </ShareAfter>
               )}

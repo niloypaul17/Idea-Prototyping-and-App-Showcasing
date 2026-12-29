@@ -7,7 +7,7 @@ import { useSession } from '../../hooks/useSession'
 import { REACTIONS, mediaPaths, react, removePost, playList, type FeedMedia, type ReactionKind } from '../../lib/feed'
 import { signedUrls } from '../../lib/mediaLinks'
 import { best, hdrScreen, pickTypes } from '../../lib/media'
-import { isQuiet, type Extras, type Social } from '../../lib/extras'
+import { filterCss, isQuiet, type Extras, type Social } from '../../lib/extras'
 import { muteSongs, playSong, stopSong, useSong, wake } from '../../lib/song'
 import { useMyPosts } from '../../lib/posting'
 import { timeAgo } from '../../lib/format'
@@ -105,6 +105,7 @@ export function Stories({ round = 0 }: { round?: number }) {
       <>
         <span className="st-stub bg-ink-100">
           {pic && thumbs[pic] ? <img src={thumbs[pic]} alt="" className={`size-full object-cover ${last.extras?.blur && last.author_id !== me ? 'blur-xl' : ''}`} /> : last?.media[0]?.kind === 'video' ? <Clapperboard size={24} aria-hidden /> : <Avatar name={name} photo={photo} size={52} />}
+          {last?.media[0]?.kind === 'video' && !(last.extras?.blur && last.author_id !== me) && <Peek key={last.id} path={playList(last.media[0])[0].p} filter={filterCss(last.extras?.filter)} />}
           {last?.social?.mentions.length ? <span className="st-pair"><PairFace author={{ name, photo }} tagged={last.social.mentions} size={28} /></span> : null}
         </span>
         <span className="st-face">
@@ -144,6 +145,47 @@ export function Stories({ round = 0 }: { round?: number }) {
       </ul>
       {open && byAuthor.get(open) && <Viewer stories={byAuthor.get(open)!} me={me} onClose={() => (setOpen(null), void load())} />}
     </section>
+  )
+}
+
+const PEEK = 4 // seconds
+/** The first seconds of a video story, again and again and without sound, while its ticket is on the screen. Until it plays (or when
+ *  this phone saves data or wants less motion) the picture under it is seen. */
+function Peek({ path, filter }: { path: string; filter?: string }) {
+  const film = useRef<HTMLVideoElement>(null)
+  const [near, setNear] = useState(false) // was on the screen once: nothing is loaded before that
+  const [url, setUrl] = useState('')
+  const [plays, setPlays] = useState(false)
+  useEffect(() => {
+    const el = film.current!
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
+    const watch = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) (setNear(true), void el.play().catch(() => undefined))
+      else el.pause()
+    }, { threshold: 0.5 })
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
+  useEffect(() => {
+    if (near) void signedUrls([path]).then((u) => setUrl(u[path] ?? ''))
+  }, [near, path])
+  return (
+    <video
+      ref={film}
+      src={url || undefined}
+      muted
+      playsInline
+      loop
+      autoPlay
+      preload="metadata"
+      aria-hidden
+      tabIndex={-1}
+      className={`st-peek ${plays ? 'is-on' : ''}`}
+      style={{ filter }}
+      onPlaying={(e) => setPlays(e.currentTarget.videoWidth > 0)}
+      onTimeUpdate={(e) => e.currentTarget.currentTime > PEEK && (e.currentTarget.currentTime = 0)}
+      onError={() => setPlays(false)}
+    />
   )
 }
 

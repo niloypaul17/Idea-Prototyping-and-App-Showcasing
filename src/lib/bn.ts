@@ -3512,5 +3512,16 @@ const bn: Record<string, string> = {
   "Haatmilao AI looks at new photos and videos first. Until then only you can see the post.": "হাতমিলাও এআই আগে নতুন ছবি ও ভিডিও দেখে। ততক্ষণ পোস্টটি শুধু আপনি দেখতে পাবেন।",
   "Sending {n}%. Closing this stops it, and your post stays as it was.": "{n}% পাঠানো হয়েছে। এটি বন্ধ করলে পাঠানো থেমে যাবে, আর পোস্ট আগের মতোই থাকবে।",
   "A picture in it cannot be shown here.": "এর একটি ছবি এখানে দেখানো যাবে না।",
+  "Look of the card": "কার্ডের চেহারা",
+  "Colour of the card": "কার্ডের রং",
+  "Waves": "ঢেউ",
+  "Frame": "ফ্রেম",
+  "Picture": "ছবি",
+  "Brown": "বাদামি",
+  "Red": "লাল",
+  "Teal": "নীলাভ সবুজ",
+  "Green": "সবুজ",
+  "Blue": "নীল",
+  "Dark blue": "গাঢ় নীল",
 }
 export default bn

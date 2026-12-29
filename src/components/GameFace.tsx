@@ -7,11 +7,12 @@ import { mediaUrl } from '../lib/gameHubApi'
 import { FONTS, formatSize, lookOf, pageTheme, platformLabel, siteName, trailerOk, type HubGame } from '../lib/gameHub'
 import { t as tr } from '../lib/i18n'
 
-export function GameFace({ g, pics = {}, onPlay, onDownload, corner, notice, middle, aside, children }: {
+export function GameFace({ g, pics = {}, onPlay, playing, onDownload, corner, notice, middle, aside, children }: {
   g: HubGame
   /** pictures that are not uploaded yet (preview) */
   pics?: { cover?: string; banner?: string; shots?: string[] }
   onPlay?: () => void
+  playing?: boolean // the game is on the page: no second button for it
   onDownload?: () => void
   corner?: ReactNode // on the top picture: the back button
   notice?: ReactNode // above the title
@@ -41,16 +42,13 @@ export function GameFace({ g, pics = {}, onPlay, onDownload, corner, notice, mid
     <div className="min-w-0">
       <h1 className={`font-bold leading-tight break-words ${poster ? 'text-2xl @3xl:text-[44px]' : 'text-xl'}`}>{g.title || tr('Your game')}</h1>
       {g.tagline && <p className="mt-1 break-words opacity-80">{g.tagline}</p>}
-      <p className="mt-2 text-sm opacity-80">
-        {downloadable.length > 0 && tr('A downloadable game for {v1}', { v1: downloadable.map(platformLabel).join(', ') })}
-        {downloadable.length > 0 && g.platforms.includes('web') && ' · '}
-        {g.platforms.includes('web') && tr('Play in your browser')}
-      </p>
+      {/* a browser game says so on its button */}
+      {downloadable.length > 0 && <p className="mt-2 text-sm opacity-80">{tr('A downloadable game for {v1}', { v1: downloadable.map(platformLabel).join(', ') })}</p>}
     </div>
   )
   const buttons = (
     <div className="flex flex-wrap items-center gap-2">
-      {g.web_file && (
+      {g.web_file && !playing && (
         <button type="button" className={btn} style={main} onClick={onPlay}>
           <Play size={18} aria-hidden /> {tr('Play in browser')}
         </button>

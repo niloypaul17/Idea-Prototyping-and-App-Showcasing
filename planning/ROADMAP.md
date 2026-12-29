@@ -251,6 +251,7 @@ The competition days are over. From 9 Dec the app is built for real-life use: po
 - [x] Release 10: first draft, critic, second pass
 
 ## Owner, 29 Dec
+- [x] One Play for a game in a story, video previews on Home, looks for story cards, smoother bounce (29 Dec, late)
 - [x] Only nudity is blurred
 - [x] New bounce (spring)
 - [x] Shared links open without an account, only to look at

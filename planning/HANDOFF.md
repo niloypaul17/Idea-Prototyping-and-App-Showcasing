@@ -27,6 +27,12 @@ Full plan with tick boxes: `planning/plans/2026-12-24-pc-games-trips-ai.md`
 
 ## Where we are now
 
+- **29 Dec, late: one Play for a game, video previews on Home, looks for the cards of shared things, a smoother bounce. LIVE.**
+  - Play on a post or story opens the game's page with `state: { play: true }` and the game starts; while it runs the page has no Play button of its own (`GameFace` `playing`). Only the game's own start button is left.
+  - `Peek` in `feed/Stories.tsx`: the first 4 seconds of a video story on its ticket, silent, only while on the screen, not with data saver or reduced motion, never for a blurred video of somebody else.
+  - `lib/shareCard.ts`: 4 looks, 6 colours; tool "Look" in `StoryEditor` (only when it came from ShareAfter). Only before posting, not on a story that is up.
+  - Bounce: the page gets its own layer while it moves (`lib/elastic.ts`), the petals of Home are drawn 12 times a second. Pausing the page's animations during the pull was tried and made one long stop of 300 ms: do not do it again. Measure: `node scripts/bounce-check.mjs [dist|url]`.
+  - Test: `node scripts/e2e-story-game.mjs [dist|url]`.
 - **29 Dec, evening: the glass of the phone's bottom bar can be slid with a finger.** `hooks/useGlassSwipe.ts`, `BottomNav` in AppShell, `.nav-blob` in index.css; test: `node scripts/e2e-feel.mjs [dist|url]`.
 - **29 Dec, night: photos in posts. LIVE.** While changing or writing a post: add and take out photos and videos, and put stickers, words, a drawing and a filter on each (`feed/MediaEditor.tsx`, `MediaTile`, `DressArt`, `EditTools` shared with stories; `extras.dress`, one entry per file, files untouched). Database: 20270116090000 (`edit_feed_post` with p_media and p_dress, `can_add_later`, 10 new checks an hour). New files, new drawings and blurred posts go back to pending until checked; a checked file cannot be replaced. Tests: `node scripts/e2e-edit-photos.mjs [dist|url]`, `node scripts/edit-live-check.mjs`.
 - **Same night: sexual pictures of children are refused, not blurred** (category `child` in `_shared/postCheck.ts`; also what Gemini itself calls PROHIBITED_CONTENT). Only tested with made-up AI answers.

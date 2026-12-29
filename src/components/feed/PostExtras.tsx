@@ -86,7 +86,7 @@ export function PostExtras({ post, extras, social, me }: { post: string; extras?
             {card?.state === 'asked' && <button type="button" className="-mb-2 min-h-11 text-xs text-ink-700 underline" onClick={() => void takeBack()}>{t('Take my request back')}</button>}
           </div>
           {card?.state === 'closed' && <span className="shrink-0 text-sm font-medium text-ink-700">{t('Closed')}</span>}
-          {ev.kind === 'game' && ev.ref && card?.state !== 'closed' && <Link to={/^[0-9a-f-]{36}$/.test(ev.ref) ? `/games/g/${ev.ref}` : `/games/${ev.ref}`} className={action}><Play size={16} aria-hidden /> {t('Play')}</Link>}
+          {ev.kind === 'game' && ev.ref && card?.state !== 'closed' && <Link to={/^[0-9a-f-]{36}$/.test(ev.ref) ? `/games/g/${ev.ref}` : `/games/${ev.ref}`} state={{ play: true }} className={action}><Play size={16} aria-hidden /> {t('Play')}</Link>}
           {go && <Link to={`${go[0]}${ev.ref}`} className={action}>{card?.state === 'mine' ? t('Open') : t(go[1])}</Link>}
           {ev.kind === 'tour' && card?.state === 'member' && <Link to={`/events/${ev.ref}`} className={action}>{t('Open')}</Link>}
           {ev.kind === 'tour' && card?.state === 'asked' && <span className="shrink-0 text-right text-xs leading-4 font-medium text-ink-700">{t('Waiting for approval')}</span>}

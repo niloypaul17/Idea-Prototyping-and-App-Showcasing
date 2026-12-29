@@ -472,7 +472,21 @@
 .st-more:active {
   transform: scale(0.97);
 }
+.st-peek {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease-out;
+}
+.st-peek.is-on {
+  opacity: 1;
+}
 .st-stub {
+  position: relative;
   display: grid;
   min-height: 0;
   flex: 1;

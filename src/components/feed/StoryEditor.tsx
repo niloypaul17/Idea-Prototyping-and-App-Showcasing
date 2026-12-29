@@ -18,28 +18,32 @@ import { isLive } from './StoryLive'
 import { FilterRow, StickerTray, ThingBar, ToolButton } from './EditTools'
 import { StoryStage } from './StoryStage'
 import { AskBar, AskFields, PenBar, PenLayer, penFull } from './StoryTools'
-import { supabase } from '../../lib/supabase'
+import { CARD, CARD_COLOURS, CARD_LOOKS, shareCard, type CardStyle, type CardWords } from '../../lib/shareCard'
+import { errorText, supabase } from '../../lib/supabase'
 import { t as tr } from '../../lib/i18n'
 
 // several photos on one sheet: `parts` are the photos, `sheet` how they lie on it
 type Item = Attached & { file: File; url: string; caption: string; parts?: File[]; sheet?: Collage }
 const item = (file: File): Item => ({ file, url: URL.createObjectURL(file), caption: '', extras: { overlays: [] }, tagged: [] })
-type Tool = '' | 'text' | 'sticker' | 'pen' | 'ask' | 'filter' | 'layout' | 'more'
+type Tool = '' | 'card' | 'text' | 'sticker' | 'pen' | 'ask' | 'filter' | 'layout' | 'more'
 /** why a picked file cannot be a story, or null */
 const storyProblem = (f: File) => (/^(image|video)\//.test(f.type) ? null : 'Use a photo or a video.')
 const isPhoto = (i: Item) => !i.sheet && i.file.type.startsWith('image/')
 
-export function StoryEditor({ files, me, event, onClose }: {
+export function StoryEditor({ files, me, event, card, onClose }: {
   files: File[]
   me: string
   event?: PostEvent // something from the app that this story shares: its button shows under the story
+  card?: CardWords // the first file is a card drawn from these words: its look can be changed
   onClose: () => void
 }) {
   const [items, setItems] = useState<Item[]>(() => files.map((f) => ({ ...item(f), extras: { overlays: [], ...(event ? { event } : {}) } })))
   const [at, setAt] = useState(0)
   const [selected, setSelected] = useState(-1)
   // two or more photos: the layouts are offered straight away
-  const [tool, setTool] = useState<Tool>(() => (files.filter((f) => f.type.startsWith('image/')).length > 1 ? 'layout' : ''))
+  const [tool, setTool] = useState<Tool>(() => (card ? 'card' : files.filter((f) => f.type.startsWith('image/')).length > 1 ? 'layout' : ''))
+  const [style, setStyle] = useState<CardStyle>(() => ({ look: 'waves', colour: card ? CARD[card.kind].colour : '' }))
+  const drawing = useRef(0)
   const [cell, setCell] = useState(-1) // the chosen photo on a sheet
   const seen = useAudience()
   const [ready, setReady] = useState(false)
@@ -78,6 +82,23 @@ export function StoryEditor({ files, me, event, onClose }: {
     const o = overlays[i]
     patch((x) => ({ ...x, tagged: o?.t === 'people' ? [] : x.tagged, extras: { ...x.extras, event: o?.t === 'event' ? undefined : x.extras.event, overlays: overlays.filter((_, n) => n !== i) } }))
     setSelected(-1)
+  }
+
+  const cardUrl = useRef(items[0]?.url) // the card among the stories
+  const onCard = Boolean(card) && cur?.url === cardUrl.current
+  /** the same words in another look; what lies on the card stays */
+  async function restyle(p: Partial<CardStyle>) {
+    const next = { ...style, ...p }, mine = ++drawing.current, old = cardUrl.current
+    setStyle(next)
+    try {
+      const file = await shareCard(card!, next)
+      if (mine !== drawing.current) return // a later choice is on its way
+      const url = (cardUrl.current = URL.createObjectURL(file))
+      setItems((l) => l.map((i) => (i.url === old ? { ...i, file, url } : i)))
+      URL.revokeObjectURL(old)
+    } catch (e) {
+      setNote(errorText(e))
+    }
   }
 
   const photos = items.filter(isPhoto)
@@ -206,6 +227,16 @@ export function StoryEditor({ files, me, event, onClose }: {
       {tool === 'pen' && <PenBar lines={drawn} colour={pen.c} width={pen.w} onColour={(c) => setPen({ ...pen, c })} onWidth={(w) => setPen({ ...pen, w })} onUndo={() => setDrawn(drawn.slice(0, -1))} />}
       {tool === 'ask' && <AskBar overlays={overlays} onAdd={(o) => (add(o), setTool(''))} />}
 
+      {tool === 'card' && onCard && (
+        <div className="space-y-2">
+          <div className="flex gap-2 overflow-x-auto" role="radiogroup" aria-label={tr('Look of the card')}>
+            {CARD_LOOKS.filter((l) => l.id !== 'photo' || card!.photo).map((l) => <button key={l.id} type="button" role="radio" aria-checked={style.look === l.id} onClick={() => void restyle({ look: l.id })} className={`h-11 shrink-0 rounded-xl px-4 text-sm ${style.look === l.id ? 'bg-white text-black' : 'bg-white/15'}`}>{tr(l.label)}</button>)}
+          </div>
+          <div className="flex gap-1 overflow-x-auto" role="radiogroup" aria-label={tr('Colour of the card')}>
+            {CARD_COLOURS.map((c) => <button key={c.hex} type="button" role="radio" aria-checked={style.colour === c.hex} aria-label={tr(c.label)} onClick={() => void restyle({ colour: c.hex })} className="grid size-11 shrink-0 place-items-center"><span className={`size-8 rounded-full border-2 ${style.colour === c.hex ? 'border-white ring-2 ring-white/50' : 'border-white/40'}`} style={{ background: c.hex }} /></button>)}
+          </div>
+        </div>
+      )}
       {tool === 'layout' && (
         <div className="space-y-2">
           <input ref={gallery} type="file" accept="image/heic,image/heif,image/*" multiple hidden onChange={(e) => void addPhotos(e.target.files)} />
@@ -252,12 +283,13 @@ export function StoryEditor({ files, me, event, onClose }: {
 
       {ready ? (
         <div className="flex overflow-x-auto">
+          {onCard && bar('card', tr('Look'), Palette)}
           {bar('text', tr('Text'), Type, () => (add({ t: 'text', v: '', x: 0.5, y: 0.5, s: 1.4, c: 'white' }), setTool('')))}
           {bar('sticker', tr('Stickers'), Sticker)}
           {bar('pen', tr('Draw'), Pen)}
           {bar('ask', tr('Ask'), CircleQuestionMark)}
           {bar('filter', tr('Filters'), Wand2)}
-          {(cur.sheet || isPhoto(cur)) && bar('layout', tr('Layout'), LayoutTemplate)}
+          {!onCard && (cur.sheet || isPhoto(cur)) && bar('layout', tr('Layout'), LayoutTemplate)}
           {bar('more', tr('More'), Plus)}
         </div>
       ) : (
