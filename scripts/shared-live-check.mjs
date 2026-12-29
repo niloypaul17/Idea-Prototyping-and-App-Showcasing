@@ -1,10 +1,10 @@
 // Live: what somebody without an account gets for a shared link. Two demo posts, deleted again.
-//   node scripts/shared-live-check.mjs
+//   WHO=rafi node scripts/shared-live-check.mjs     (5 posts an hour for each person)
 import assert from 'node:assert/strict'
 import { loadEnv, newClient } from './lib/env.mjs'
 import { signedIn } from './lib/look.mjs'
 
-const { db } = await signedIn(), nobody = newClient(loadEnv()), made = []
+const { db } = await signedIn(process.env.WHO && `${process.env.WHO}.demo@haatmilao.test`), nobody = newClient(loadEnv()), made = []
 const see = async (kind, id) => { const { data, error } = await nobody.functions.invoke('shared', { body: { kind, id } }); if (error) throw error; return data.item }
 try {
   const { data: home } = await db.from('circle_members').select('circle_id').limit(1).single()
