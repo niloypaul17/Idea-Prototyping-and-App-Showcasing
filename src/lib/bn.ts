@@ -238,7 +238,7 @@ const bn: Record<string, string> = {
   "1 comment": "১টি মন্তব্য",
   "{n} comments": "{n}টি মন্তব্য",
   "Like": "লাইক",
-  "Love": "ভালোবাসা",
+  "Love": "ভালো\u00ADবাসা",
   "Haha": "হাহা",
   "Wow": "দারুণ",
   "Sad": "মন খারাপ",
@@ -2550,7 +2550,7 @@ const bn: Record<string, string> = {
   "Save as a file": "ফাইল হিসেবে রাখুন",
   "I saved it": "আমি রেখে দিয়েছি",
   "More for {name}": "{name}: আরও কাজ",
-  "No messages yet": "এখনো কোনো মেসেজ নেই",
+  "No messages yet": "মেসেজ নেই",
   "You: {what}": "আপনি: {what}",
   "Chat not found": "চ্যাটটি পাওয়া যায়নি",
   "Only the two people in a private chat can open it.": "ব্যক্তিগত চ্যাট শুধু সেই দুজনই খুলতে পারেন।",
@@ -3564,5 +3564,6 @@ const bn: Record<string, string> = {
   "Add 1 to 30 files": "১ থেকে ৩০টি ফাইল দিন",
   "Keep the post under 20,000 characters": "পোস্ট ২০,০০০ অক্ষরের মধ্যে রাখুন",
   "A video in a story can be 90 seconds long": "স্টোরির ভিডিও ৯০ সেকেন্ড পর্যন্ত হতে পারে",
+  "Tag": "ট্যাগ",
 }
 export default bn

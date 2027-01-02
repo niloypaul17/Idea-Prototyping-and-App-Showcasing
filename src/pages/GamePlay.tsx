@@ -133,8 +133,8 @@ export default function GamePlay() {
           <Icon size={18} strokeWidth={1.75} />
         </span>
         <div className="min-w-0">
-          <h1 className="truncate text-lg font-semibold leading-6 text-ink-950">{t(meta.title)}</h1>
-          <p className="truncate text-sm leading-4 text-ink-500">{t(meta.rule)}</p>
+          <h1 className="text-lg font-semibold leading-6 text-ink-950">{t(meta.title)}</h1>
+          <p className="text-sm leading-5 text-ink-500">{t(meta.rule)}</p>
         </div>
         {practice && !(outcome && !outcome.practice) && (
           <span className="ml-auto shrink-0 rounded-lg bg-ink-100 px-2 py-1 text-xs font-medium text-ink-700">

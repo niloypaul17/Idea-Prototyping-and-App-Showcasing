@@ -29,6 +29,10 @@ Full plan with tick boxes: `planning/plans/2026-12-24-pc-games-trips-ai.md`
 
 ## Where we are now
 
+- **2 Jan, evening: top of Home, second round. LIVE.** Dots instead of icons; 24 px lower; a new picture every 3.5 s (was 7), the fold takes 0.6 s; the top stays (`position: sticky`) and blurs while the feed slides over it; greeting and degrees on one line.
+  - Three layers in `stage/scenes.ts`: `scene()` (the street, on the canvas, folds), `figure()` (rickshaw, wheel, bus... moves) and `panel()` (the board). Board, name and button are one element (`.stage-board`), so the button cannot slip. How each one moves: `stage.css`, classes `mv-...`.
+  - Page headers (`.page-head`) are lower: about 76 px instead of 102 on phones, 104 instead of 132 on computers.
+  - Bangla: no letter-spacing, room for the words in the top bar, game pages, reactions, post window. `CUTS=1 HL=bn node scripts/wide-check.mjs dist` finds shortened and sliced text; what it still shows are titles people wrote.
 - **2 Jan, B: hold for 2x, speeds, Save, Message, Share, Copy, saved posts, bigger posts, 90-second stories. LIVE** (database 20270117090000, website, kb-sync) and checked there.
   - One player for every post video: `feed/PartsPlayer.tsx` (the browser's own controls are gone, they swallow a long press). Hold: `hooks/useHoldZone.ts`. Full screen: `feed/FullMedia.tsx`, its bar and the "..." menu: `feed/PostTools.tsx` with `lib/postActions.ts`.
   - `/saved` (`pages/Saved.tsx`): table `saved_posts`, read through `saved_page`, which asks `feed_page`, so a post that is gone or not for me never shows.
@@ -143,7 +147,7 @@ The live functions are the same as the repo (25 Dec).
 ## What comes next
 
 - The owner tests 20 and 21 of `TOMORROWS_PROMPT.txt` on a real iPhone; fix what they find.
-- Small and old: an empty area of about 400 px beside the feed on PC Home (wide-check, y=2422).
+- wide-check's GAP on PC Home is no fault: `Windowed.tsx` empties posts far from the screen.
 
 **27 Dec: Release 1 of the new plan, when the owner says start.** New migrations must be named `20270112...` or later. Older points:
 

@@ -39,10 +39,10 @@ export function AiLauncher({ compact = false }: { compact?: boolean }) {
   return (
     <button
       onClick={openAssistant}
-      className={`ai-launch ${compact ? 'h-9 px-2 text-sm' : 'h-12 w-full px-4 text-sm'}`}
+      className={`ai-launch ${compact ? 'h-9 min-w-11 px-2 text-sm' : 'h-12 w-full px-4 text-sm'}`}
       aria-label={tr('Open Haatmilao AI')}
     >
-      <AiGlyph size={compact ? 16 : 19} />
+      <AiGlyph size={compact ? 16 : 19} className={compact ? 'max-[399px]:hidden' : ''} />
       {compact ? tr('AI') : tr('Haatmilao AI')}
     </button>
   )

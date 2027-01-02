@@ -60,7 +60,7 @@ export function AudiencePick({ value, onChange, dark }: { value: Seen; onChange:
               <a.icon size={18} aria-hidden className="shrink-0" />
               <span className="min-w-0">
                 <span className="block text-sm font-medium">{t(a.label)}</span>
-                <span className="block truncate text-xs text-ink-700">{a.id === 'community' && circles.length === 1 ? circles[0].name : t(a.note)}</span>
+                <span className="block text-xs text-ink-700">{a.id === 'community' && circles.length === 1 ? circles[0].name : t(a.note)}</span>
               </span>
             </button>
             {a.id === 'community' && value.audience === 'community' && circles.length > 1 && (

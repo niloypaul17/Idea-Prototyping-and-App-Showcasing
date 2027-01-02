@@ -82,6 +82,10 @@
 html:lang(bn) {
   --font-sans: 'Inter Tight Variable', 'Anek Bangla Variable', system-ui, sans-serif;
 }
+/* space between letters takes joined Bangla letters apart */
+html:lang(bn) * {
+  letter-spacing: 0 !important;
+}
 
 @layer base {
   /* every press is felt at once; a control with its own press look keeps that */
@@ -1104,7 +1108,7 @@ body {
   gap: 8px 16px;
   overflow: hidden;
   margin: 16px 16px 16px;
-  padding: 16px 16px 32px;
+  padding: 8px 16px 24px;
   border-radius: 24px;
   color: #fff;
   background: radial-gradient(120% 160% at 100% 0%, #11857b, #07433f 62%);
@@ -1116,8 +1120,8 @@ html[data-theme='dark'] .page-head {
 }
 .page-head .petal-badge {
   flex-shrink: 0;
-  width: 54px;
-  height: 54px;
+  width: 44px;
+  height: 44px;
   filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.28));
 }
 .page-back {
@@ -1143,15 +1147,15 @@ html[data-theme='dark'] .page-head {
 }
 .page-title p {
   margin-top: 1px;
-  font-size: 15px;
-  line-height: 20px;
+  font-size: 13px;
+  line-height: 16px;
   text-wrap: pretty;
 }
 .page-waves {
   position: absolute;
-  inset: auto -2% -4px;
+  inset: auto -2% -12px;
   width: 104%;
-  height: 34px;
+  height: 32px;
   overflow: visible;
 }
 .page-waves path {
@@ -1204,12 +1208,12 @@ html .page-head .page-action :is(a, button):is(a, button, .x) {
 @media (min-width: 768px) {
   .page-head {
     margin: 4px 24px 16px;
-    padding: 16px 24px 48px;
+    padding: 16px 24px 32px;
     gap: 8px 16px;
   }
   .page-head .petal-badge {
-    width: 68px;
-    height: 68px;
+    width: 56px;
+    height: 56px;
   }
   .page-title h1 {
     font-size: 30px;

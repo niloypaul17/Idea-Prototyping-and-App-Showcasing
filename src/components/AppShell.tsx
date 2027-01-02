@@ -120,7 +120,7 @@ function DeskBar() {
 function TopBar({ onMenu }: { onMenu: () => void }) {
   return (
     <header className="fixed inset-x-0 top-0 z-[900] px-4 pt-[calc(8px+env(safe-area-inset-top))] md:hidden">
-      <div className="glass mx-auto flex h-12 max-w-[456px] items-center gap-1 rounded-2xl pl-1 pr-4">
+      <div className="glass mx-auto flex h-12 max-w-[456px] items-center gap-1 rounded-2xl pl-1 pr-2 min-[400px]:pr-4">
         <button type="button" onClick={onMenu} aria-label={t('Open menu')} className="grid size-11 shrink-0 place-items-center rounded-full text-ink-900">
           <Menu size={22} strokeWidth={1.9} aria-hidden />
         </button>

@@ -1,10 +1,11 @@
 // The seven pictures at the top of Home, drawn here as SVG text (nothing to download, no licence). One unit is one pixel.
 // Every picture is a Dhaka scene in layers of its section's own colour, like a paper cut: far, middle, near, ground. On the
 // left hangs the section's panel, made of something from that place (a rickshaw's back plate, a fair ticket, a bus board...).
-// HomeStage.tsx puts the words on the panel; they are real text, so they can be read aloud and translated.
+// Three layers: scene() is the street that folds, figure() what moves in front of it, panel() the board with the words on it
+// (real text, HomeStage.tsx). The classes mv-... say what moves; how is in stage.css.
 export type SceneId = 'help' | 'games' | 'events' | 'jobs' | 'tolet' | 'ai' | 'points'
-export const STAGE_H = 384
-const GROUND = 296 // where the street begins; the row of icons lies on it
+export const STAGE_H = 360
+const GROUND = 296 // where the street begins; the dots lie on it
 
 // colour: the section's fill from index.css; ink, button, on: the words and the button on the panel
 export const LOOKS: Record<SceneId, { colour: string; ink: string; button: string; on: string }> = {
@@ -38,6 +39,8 @@ const path = (d: string, fill: string, more = '') => `<path d="${d}" fill="${fil
 const line = (d: string, stroke: string, width: number, more = '') => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`
 const many = (n: number, f: (i: number) => string) => Array.from({ length: n }, (_, i) => f(i)).join('')
 const at = (x: number, y: number, inner: string, more = '') => `<g transform="translate(${x} ${y}) ${more}">${inner}</g>`
+/** a part that moves, around the point x,y */
+const mv = (how: string, x: number, y: number, inner: string) => at(x, y, `<g class="mv-${how}">${inner}</g>`)
 
 // Roofs of old and new Dhaka, each from its own ground line upward: water tank, stairs, dome, slanted roof, mast.
 // [width, height, top]
@@ -80,7 +83,7 @@ const rickshaw = (t: Tones, dark: boolean) => {
     path('M-6-26H46l-5 12H2z', '#0b6b66') + path('M-13-60H7l5 16h33l2 19H-7z', '#d63c28') + line('M-12-59H6l5 15h33', '#ffc23d', 2) + [6, 20, 34].map((x) => dot(x, -32, 3, '#ffc23d')).join('') + box(2, -44, 40, 9, '#ffc23d', 'rx="3"') + box(-4, -68, 9, 34, '#ffc23d', 'rx="4"') +
     path('M-14-58C-16-98 8-112 40-104l8 13C26-95 10-86 6-56z', '#1a76ab') + path('M-14-58C-15-82-7-96 6-103 0-92-3-76-3-57z', '#0d4f78') + line('M6-103q-9 18-8 46M24-106q-15 14-17 49', '#ffc23d', 1.8) +
     many(6, (i) => dot(7 + i * 7.4, -91.5 - Math.sin(i * 0.9) * 2.4, 2.6, i % 2 ? '#ffc23d' : '#e8452f')) +
-    wheel(8, -15, 15, iron, mix(iron, t.mid, 0.4)) + wheel(104, -15, 15, iron, mix(iron, t.mid, 0.4)) + path('M-9-20A18 18 0 0 1 24-22', 'none', `stroke="#e8452f" stroke-width="4"`)
+    [8, 104].map((x) => mv('wheel', x, -15, wheel(0, 0, 15, iron, mix(iron, t.mid, 0.4)))).join('') + path('M-9-20A18 18 0 0 1 24-22', 'none', `stroke="#e8452f" stroke-width="4"`)
   )
 }
 const ferris = (t: Tones, dark: boolean) => {
@@ -88,15 +91,15 @@ const ferris = (t: Tones, dark: boolean) => {
   const cars = ['#b3301f', '#0b7770', '#fff0c9', '#1a76ab']
   const p = (i: number, r: number) => [Math.cos((i / 10) * Math.PI * 2 + 0.2) * r, Math.sin((i / 10) * Math.PI * 2 + 0.2) * r]
   return (
-    line('M0 0-32 106M0 0 32 106M-20 66H20', iron, 5) + dot(0, 0, 68, 'none', `stroke="${iron}" stroke-width="3.4"`) + dot(0, 0, 57, 'none', `stroke="${iron}" stroke-width="1.6"`) +
+    line('M0 0-32 106M0 0 32 106M-20 66H20', iron, 5) + mv('turn', 0, 0, dot(0, 0, 68, 'none', `stroke="${iron}" stroke-width="3.4"`) + dot(0, 0, 57, 'none', `stroke="${iron}" stroke-width="1.6"`) +
     many(10, (i) => line(`M0 0L${p(i, 68).map((v) => v.toFixed(1)).join(' ')}`, iron, 1.5)) +
-    many(10, (i) => at(p(i, 68)[0], p(i, 68)[1], path('M-9 4H9q-1 11-9 11T-9 4z', cars[i % 4]) + path('M-10 2Q0-9 10 2z', mix(cars[i % 4], '#1a0f14', 0.25)) + box(-0.8, -3, 1.6, 8, iron))) + dot(0, 0, 8, '#b3301f') + dot(0, 0, 3.4, '#fff0c9')
+    many(10, (i) => mv('upright', p(i, 68)[0], p(i, 68)[1], path('M-9 4H9q-1 11-9 11T-9 4z', cars[i % 4]) + path('M-10 2Q0-9 10 2z', mix(cars[i % 4], '#1a0f14', 0.25)) + box(-0.8, -3, 1.6, 8, iron)))) + dot(0, 0, 8, '#b3301f') + dot(0, 0, 3.4, '#fff0c9')
   )
 }
 const bus = (t: Tones) =>
-  path('M-64-58q0-9 9-9H49q9 0 11 9l7 27v21h-131z', '#e8452f') + path('M-64-27H66l1 9h-131z', '#ffc23d') + box(-64, -66, 122, 5, mix('#e8452f', '#1a0f14', 0.25), 'rx="2.5"') +
+  mv('bob', 0, 0, path('M-64-58q0-9 9-9H49q9 0 11 9l7 27v21h-131z', '#e8452f') + path('M-64-27H66l1 9h-131z', '#ffc23d') + box(-64, -66, 122, 5, mix('#e8452f', '#1a0f14', 0.25), 'rx="2.5"') +
   many(4, (i) => box(-57 + i * 24, -56, 19, 20, t.lit, 'rx="3"')) + path('M42-56h9q3 0 4 4l4 18H42z', t.lit) + box(18, -12, 20, 2, '#8d1f12') +
-  box(-44, -76, 26, 11, '#5b3417', 'rx="2"') + box(-14, -73, 20, 8, '#0b7770', 'rx="2"') + line('M-48-66q40-20 62 0', '#3a2200', 1.4) +
+  box(-44, -76, 26, 11, '#5b3417', 'rx="2"') + box(-14, -73, 20, 8, '#0b7770', 'rx="2"') + line('M-48-66q40-20 62 0', '#3a2200', 1.4)) +
   [-36, 38].map((x) => dot(x, -9, 11, '#1c1512') + dot(x, -9, 4.6, '#d9cdb5')).join('') + dot(63, -16, 2.6, '#fff0c9')
 const towers = (t: Tones, dark: boolean) => {
   const g = dark ? t.near : mix(t.near, '#0e2f1b', 0.3), g2 = dark ? mix(t.near, t.sky, 0.3) : mix(t.near, '#0e2f1b', 0.55)
@@ -105,7 +108,7 @@ const towers = (t: Tones, dark: boolean) => {
     box(-16, -138, 46, 140, g) + path('M-16-138v-16l46 16z', g) + windows(-9, -130, 3, 9, t.lit, 12.5, 14.5) + box(0, -168, 2, 22, g) +
     box(38, -100, 52, 102, g2) + windows(45, -91, 4, 6, t.lit, 11, 14) + box(38, -107, 52, 4, g2) +
     // a crane: the city is still being built
-    line('M68-103V-156M40-150H104M68-164 44-150M68-164 100-150M50-150v20', dark ? '#ffc23d' : '#a35c00', 2.4) + box(46, -130, 9, 7, '#e8452f') +
+    line('M68-103V-156M40-150H104M68-164 44-150M68-164 100-150', dark ? '#ffc23d' : '#a35c00', 2.4) + mv('sway', 50, -150, line('M0 0v20', dark ? '#ffc23d' : '#a35c00', 2.4) + box(-4, 20, 9, 7, '#e8452f')) +
     path('M-74 2q3-20 12-20t12 20z', dark ? t.mid : mix(t.near, '#12331f', 0.5))
   )
 }
@@ -119,7 +122,7 @@ const homes = (t: Tones, dark: boolean) => {
     many(4, (r) => flat(-46, -130 + r * 33, r % 2 ? '#e8452f' : '') + flat(-10, -130 + r * 33, r % 2 ? '' : '#2a8047')) +
     box(28, -98, 62, 100, wall2) + box(24, -102, 70, 6, trim) + many(3, (r) => flat(36, -90 + r * 32, r === 1 ? '#b8356b' : '') + flat(68, -90 + r * 32, r === 0 ? '#1a76ab' : '')) +
     // washing between two poles on the roof
-    line('M32-102v-20M86-102v-20M32-120q27 9 54 0', trim, 1.6) + box(41, -117, 9, 13, '#e8452f') + box(54, -116, 11, 10, '#fffcf4') + box(69, -117, 8, 14, '#2a8047')
+    line('M32-102v-20M86-102v-20M32-120q27 9 54 0', trim, 1.6) + mv('sway', 45, -117, box(-4, 0, 9, 13, '#e8452f')) + mv('sway', 59, -115, box(-5, 0, 11, 10, '#fffcf4')) + mv('sway', 73, -117, box(-4, 0, 8, 14, '#2a8047'))
   )
 }
 const boat = (t: Tones, dark: boolean) =>
@@ -130,14 +133,15 @@ const stall = (dark: boolean) => {
   const pile = (x: number, c: string) => [[-9, 0], [0, 0], [9, 0], [-4.5, -7.5], [4.5, -7.5], [0, -14]].map(([a, b]) => dot(x + a, -51 + b, 5.2, c) + dot(x + a - 1.5, -52.6 + b, 1.3, '#fff6e3', 'opacity=".7"')).join('')
   return (
     box(-62, -112, 5, 114, wood) + box(61, -112, 5, 114, wood) + many(7, (i) => path(`M${-72 + i * 21}-122h21l2 22a10.5 10 0 0 1-21 0z`, i % 2 ? '#fff6e3' : '#d63c28')) + box(-72, -128, 149, 8, '#a5281a', 'rx="2"') +
-    line('M2-100v12', wood, 1.6) + path('M-5-88h14l3 11H-8z', '#2b1a10') + dot(2, -74, 5, '#ffd98a') +
+    mv('sway', 2, -100, line('M0 0v12', wood, 1.6) + path('M-7 12h14l3 11h-20z', '#2b1a10') + dot(0, 26, 5, '#ffd98a')) +
     pile(-38, '#f08a1d') + pile(2, '#2a8047') + pile(42, '#d63c28') +
     box(-68, -45, 139, 9, wood) + box(-62, -36, 127, 38, mix(wood, '#ffc23d', 0.28)) + line('M-62-23H65M-62-10H65', wood, 1.6) + line('M-20-36v38M23-36v38', wood, 1.6)
   )
 }
 
-// ---------- the panels, all at 16,160, about 200 wide and 124 high ----------
+// ---------- the panels, all about 200 wide and 124 high ----------
 const flower = (x: number, y: number, s: number) => at(x, y, many(8, (i) => path('M0 0q-5-8 0-13 5 5 0 13z', i % 2 ? '#ffc23d' : '#ff9a6b', `transform="rotate(${i * 45})"`)) + dot(0, 0, 3.4, '#fff6e3'), `scale(${s})`)
+const bulb = (i: number, x: number, y: number) => dot(x, y, 2.9, '#fff6e3', `class="mv-bulb${i % 2 ? ' is-odd' : ''}"`)
 const PANELS: Record<SceneId, (dark: boolean) => string> = {
   // a rickshaw's tin back plate: painted border, flowers, two leaves
   help: () =>
@@ -154,7 +158,7 @@ const PANELS: Record<SceneId, (dark: boolean) => string> = {
   // the destination board of a bus: enamel frame, rivets, amber letters
   events: () =>
     box(24, 0, 7, 16, '#5d6a68') + box(168, 0, 7, 16, '#5d6a68') + box(2, 14, 200, 108, '#06302d', 'rx="10" opacity=".4"') + box(0, 10, 200, 108, '#d8dcd2', 'rx="10"') + box(7, 17, 186, 94, '#14181a', 'rx="6"') +
-    many(4, (i) => dot([8, 192, 8, 192][i], [18, 18, 110, 110][i], 2.2, '#7c8782')) + line('M16 62H184', '#39413f', 1.4) + line('M134 90h36m-9-8 9 8-9 8', '#ffc23d', 3) + dot(128, 90, 3.4, '#ffc23d'),
+    many(4, (i) => dot([8, 192, 8, 192][i], [18, 18, 110, 110][i], 2.2, '#7c8782')) + line('M134 90h36m-9-8 9 8-9 8', '#ffc23d', 3) + dot(128, 90, 3.4, '#ffc23d'),
   // an identity card on its strap
   jobs: () =>
     line('M103-20 97 10M103-20 109 10', '#e8452f', 5) + dot(103, -20, 4, '#5d6a68') + box(92, 6, 22, 9, '#5d6a68', 'rx="3"') + box(4, 18, 196, 106, '#12331f', 'rx="12" opacity=".3"') + box(0, 14, 200, 106, '#fdfbf2', 'rx="12"') +
@@ -168,7 +172,7 @@ const PANELS: Record<SceneId, (dark: boolean) => string> = {
   // a shop sign with bulbs
   ai: () =>
     box(3, 15, 200, 106, '#2d0a1a', 'rx="14" opacity=".4"') + box(0, 11, 200, 106, '#ffc23d', 'rx="14"') + box(4, 15, 192, 98, '#7d1c46', 'rx="11"') + box(15, 26, 170, 76, '#a82d5f', 'rx="6"') +
-    many(13, (i) => dot(14 + i * 14.3, 20.5, 2.9, i % 2 ? '#fff6e3' : '#ffd98a') + dot(14 + i * 14.3, 107.5, 2.9, i % 2 ? '#ffd98a' : '#fff6e3')) + many(5, (i) => dot(9.6, 35 + i * 14.5, 2.9, i % 2 ? '#fff6e3' : '#ffd98a') + dot(190.4, 35 + i * 14.5, 2.9, i % 2 ? '#ffd98a' : '#fff6e3')) +
+    many(13, (i) => bulb(i, 14 + i * 14.3, 20.5) + bulb(i + 1, 14 + i * 14.3, 107.5)) + many(5, (i) => bulb(i + 1, 9.6, 35 + i * 14.5) + bulb(i, 190.4, 35 + i * 14.5)) +
     at(160, 54, path('M-17-12h34q5 0 5 5v15q0 5-5 5H-3l-9 9v-9h-5q-5 0-5-5V-7q0-5 5-5z', '#fff0c9') + many(3, (i) => dot(-9 + i * 9, 0.5, 2.6, '#7d1c46'))),
   // a brown paper price tag on a string
   points: () => {
@@ -181,39 +185,44 @@ const PANELS: Record<SceneId, (dark: boolean) => string> = {
 const stars = (fill: string) => many(34, (i) => dot(((i * 97) % 760) - 180, ((i * 53) % 190) - 20, i % 5 ? 0.9 : 1.7, fill, 'opacity=".75"'))
 const hills = (y: number, h: number, fill: string, shift: number) => path(`M-200 400V${y}${many(6, (i) => `q${70}-${h + ((i * 37 + shift) % 30)} 140 0`)}V400z`, fill)
 
-// [behind the street, standing on it]
-const SCENE: Record<SceneId, (t: Tones, dark: boolean) => [string, string?]> = {
-  help: (t, d) => [dot(300, 140, 26, t.sun) + row(FAR, t.far, 0) + row(MID, t.mid, 20) + palm(386, GROUND, 104, t.near) + palm(-40, GROUND, 120, t.near) + palm(520, GROUND, 110, t.near), at(250, 306, rickshaw(t, d))],
+// [the street, more of the same for wide windows, the figure]. The sun stays below the line of words (y 134).
+const SCENE: Record<SceneId, (t: Tones, dark: boolean) => [string, string, string]> = {
+  help: (t, d) => [dot(330, 164, 26, t.sun) + row(FAR, t.far, 0) + row(MID, t.mid, 20) + palm(386, GROUND, 104, t.near) + palm(-40, GROUND, 120, t.near) + palm(520, GROUND, 110, t.near), '', at(250, 306, rickshaw(t, d))],
   games: (t, d) => [
-    dot(228, 146, 20, t.sun) + row(FAR, t.far, 50) + many(7, (i) => at(-170 + i * 116, GROUND, path('M-44 2 0-62 44 2z', t.mid) + path('M-15 2 0-62 15 2z', mix(t.mid, t.sky, 0.45)) + line('M0-62v-12', t.mid, 2) + path('M0-75l14 5-14 5z', t.mid))) +
-    at(312, 206, ferris(t, d), 'scale(1.04)') + line('M-200 150q80 26 160 0t160 0', t.near, 1.4),
+    dot(356, 160, 22, t.sun) + row(FAR, t.far, 50) + many(7, (i) => at(-170 + i * 116, GROUND, path('M-44 2 0-62 44 2z', t.mid) + path('M-15 2 0-62 15 2z', mix(t.mid, t.sky, 0.45)) + line('M0-62v-12', t.mid, 2) + path('M0-75l14 5-14 5z', t.mid))),
+    '',
+    at(312, 206, ferris(t, d)),
   ],
-  events: (t) => [dot(320, 150, 30, t.sun) + hills(236, 70, t.far, 0) + hills(262, 46, t.mid, 11) + hills(290, 26, t.near, 21) + palm(262, 292, 62, t.ground) + palm(-60, 292, 80, t.ground) + palm(480, 292, 80, t.ground), at(312, 312, bus(t))],
-  jobs: (t, d) => [dot(238, 142, 20, t.sun) + row(FAR, t.far, 30) + row(MID, t.mid, 64) + at(310, GROUND, towers(t, d)) + at(560, GROUND, towers(t, d)) + at(-90, GROUND, towers(t, d))],
-  tolet: (t, d) => [dot(246, 138, 18, t.sun) + row(MID.map(([w, h, x]) => [w, h + 34, x] as House), t.far, 12) + row(MID, t.mid, 44) + at(300, GROUND, homes(t, d)) + at(520, GROUND, homes(t, d)) + at(-80, GROUND, homes(t, d))],
+  events: (t) => [dot(320, 168, 30, t.sun) + hills(236, 70, t.far, 0) + hills(262, 46, t.mid, 11) + hills(290, 26, t.near, 21) + palm(262, 292, 62, t.ground) + palm(-60, 292, 80, t.ground) + palm(480, 292, 80, t.ground), '', at(312, 312, bus(t))],
+  jobs: (t, d) => [dot(242, 160, 20, t.sun) + row(FAR, t.far, 30) + row(MID, t.mid, 64), at(560, GROUND, towers(t, d)) + at(-90, GROUND, towers(t, d)), at(296, GROUND, towers(t, d))],
+  tolet: (t, d) => [dot(352, 162, 24, t.sun) + row(MID.map(([w, h, x]) => [w, h + 34, x] as House), t.far, 12) + row(MID, t.mid, 44), at(520, GROUND, homes(t, d)) + at(-80, GROUND, homes(t, d)), at(296, GROUND, homes(t, d))],
   ai: (t, d) => [
-    dot(338, 146, 24, t.sun) + row(FAR.map(([w, h, x]) => [w, h * 0.62, x] as House), t.far, 0, 262) + row(MID.map(([w, h, x]) => [w, h * 0.46, x] as House), t.mid, 30, 264) +
+    dot(344, 164, 24, t.sun) + row(FAR.map(([w, h, x]) => [w, h * 0.62, x] as House), t.far, 0, 262) + row(MID.map(([w, h, x]) => [w, h * 0.46, x] as House), t.mid, 30, 264) +
     box(-200, 262, 820, 60, t.near) + many(9, (i) => line(`M${-170 + i * 88} ${274 + (i % 3) * 8}q9-4 18 0t18 0 18 0`, mix(t.near, '#ffffff', 0.32), 1.8)),
-    at(304, 292, boat(t, d)),
+    '',
+    at(304, 292, mv('rock', 0, 0, boat(t, d))),
   ],
   points: (t, d) => [
-    dot(236, 140, 20, t.sun) + row(FAR, t.far, 74) + row(MID, t.mid, 8) +
+    dot(290, 160, 20, t.sun) + row(FAR, t.far, 74) + row(MID, t.mid, 8) +
     line('M-200 158q70 24 140 0t140 0 140 0 140 0 140 0', d ? t.near : mix(t.near, '#3a2200', 0.3), 1.6) + many(20, (i) => path(`M${-192 + i * 35} ${164 + Math.sin(i * 1.57) * 5}h13l-6.5 14z`, ['#d63c28', '#0b7770', '#fff6e3', '#1a76ab'][i % 4])),
-    at(312, 304, stall(d)) + at(540, 304, stall(d)) + at(-100, 304, stall(d)),
+    at(540, 304, stall(d)) + at(-100, 304, stall(d)), at(312, 304, stall(d)),
   ],
 }
 
-/** The whole picture as SVG text. `above`: the height of the phone's own status bar, which gets more sky. */
+/** The street as SVG text, without figure and panel. `above`: the height of the phone's own status bar, which gets more sky. */
 export function scene(id: SceneId, dark: boolean, width: number, above = 0) {
   const t = tones(id, dark)
   const left = leftEdge(width)
-  const [back, front = ''] = SCENE[id](t, dark)
+  const [back, more] = SCENE[id](t, dark)
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${STAGE_H + above}" viewBox="${left} ${-above} ${width} ${STAGE_H + above}">` +
     `<defs><linearGradient id="s" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="280"><stop stop-color="${t.sky}"/><stop offset="1" stop-color="${t.low}"/></linearGradient></defs>` +
-    box(-220, -200, 860, 620, 'url(#s)') + (dark ? stars('#fff6e3') : '') + back + box(-220, GROUND, 860, 120, t.ground) + front +
-    at(16, 160, PANELS[id](dark)) + '</svg>'
+    box(-220, -200, 860, 620, 'url(#s)') + (dark ? stars('#fff6e3') : '') + back + box(-220, GROUND, 860, 120, t.ground) + more + '</svg>'
   )
 }
+/** What moves in front of the street. Houses come out of the ground, so they are cut off at its edge. */
+export const figure = (id: SceneId, dark: boolean) =>
+  `<svg width="414" height="${id === 'points' ? 306 : id === 'jobs' || id === 'tolet' ? GROUND + 2 : 320}" aria-hidden="true"><g class="mv-in">${SCENE[id](tones(id, dark), dark)[2]}</g></svg>`
+export const panel = (id: SceneId, dark: boolean) => `<svg width="200" height="124" aria-hidden="true">${PANELS[id](dark)}</svg>`
 /** the scenery is wider than a phone: on a wider window it shows more on both sides, and the panel moves along */
 export const leftEdge = (width: number) => (width > 414 ? Math.round((414 - width) / 2) : 0)

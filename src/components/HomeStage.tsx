@@ -1,13 +1,14 @@
 // The top of Home on phones (owner, 2 Jan 2027): one picture for each part of the app (stage/scenes.ts), with the part's name
-// and Open on its panel. The pictures change by themselves, with a swipe or with the small icons below, and fold into each
+// and Open on its panel. The pictures change by themselves, with a swipe or with the dots below, and fold into each
 // other like cloth (lib/fold.ts). Over them: the greeting, a line that belongs to the part, and the temperature.
-// The pictures lie on a canvas; all words are real text above it.
-import { createElement, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react'
+// The streets lie on a canvas. The figure and the panel with its words leave before the fold and come in, each in its own
+// way, when the next street opens (stage.css). The top stays where it is and blurs while the feed slides over it.
+import { createElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, Cloud, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSun, MapPin, Moon, Pause, Play, Sun, type LucideIcon } from 'lucide-react'
 import { openAssistant } from './Assistant'
 import { PARTS } from './navItems'
-import { LOOKS, STAGE_H, leftEdge, mix, scene, tones, type SceneId } from './stage/scenes'
+import { LOOKS, STAGE_H, figure, leftEdge, panel as board, scene, tones, type SceneId } from './stage/scenes'
 import { useMedia } from '../hooks/useMedia'
 import { useSession } from '../hooks/useSession'
 import { drawFade, drawFold } from '../lib/fold'
@@ -27,8 +28,9 @@ const LINES: Record<SceneId, string> = {
   ai: 'Stuck on something? Just ask',
   points: 'Every bit of help you give counts',
 }
-const STAY = 7000 // how long a picture stays; after a choice by hand 15 s
-const FOLD = 900
+const STAY = 3500 // how long a picture stays
+const CHOSEN = 7000 // and after a choice by hand
+const FOLD = 600
 const PAUSED = 'hm-stage-paused'
 
 const watchTheme = (changed: () => void) => {
@@ -46,8 +48,7 @@ export function HomeStage({ hello }: { hello: string }) {
   const calm = useMedia('(prefers-reduced-motion: reduce)')
   const box = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
-  const words = useRef<HTMLDivElement>(null)
-  const line = useRef<HTMLParagraphElement>(null)
+  const all = useRef<HTMLDivElement>(null)
   const pictures = useRef(new Map<string, Promise<HTMLCanvasElement>>())
   const size = useRef({ w: 0, above: 0, px: 1 })
   const fold = useRef<{ from: number; to: number; dir: 1 | -1; p: number; a?: HTMLCanvasElement; b?: HTMLCanvasElement } | null>(null)
@@ -77,7 +78,9 @@ export function HomeStage({ hello }: { hello: string }) {
   }, [])
 
   const shownAt = useRef(at)
-  /** draws how far the fold is, and lets the words of the one fade out and of the other fade in */
+  /** how far figure, panel and line have gone, 0 to 1 */
+  const leave = (share: number) => all.current?.style.setProperty('--out', share.toFixed(3))
+  /** draws how far the fold is; before its middle the old figure and panel leave, then the new ones come in by themselves */
   const draw = useCallback((p: number) => {
     const f = fold.current, c = canvas.current
     if (!f || !c) return
@@ -89,8 +92,7 @@ export function HomeStage({ hello }: { hello: string }) {
     }
     const shown = p < 0.5 ? f.from : f.to
     if (shown !== shownAt.current) setAt((shownAt.current = shown))
-    const clear = String(Math.max(0, p < 0.5 ? 1 - p * 4 : p * 4 - 3))
-    for (const el of [words.current, line.current]) if (el) el.style.opacity = clear
+    leave(p < 0.5 ? Math.min(1, p * 3) : 0)
   }, [calm])
 
   const begin = useCallback((to: number, dir: 1 | -1) => {
@@ -126,7 +128,7 @@ export function HomeStage({ hello }: { hello: string }) {
     begin(to, dir ?? (to > shownAt.current ? 1 : -1))
     finish(1)
   }, [begin, finish])
-  const choose = (to: number, dir?: 1 | -1) => ((rest.current = 15_000), go(to, dir))
+  const choose = (to: number, dir?: 1 | -1) => ((rest.current = CHOSEN), go(to, dir))
 
   // the canvas in the size of the window, and the picture on it; again when the window or the theme changes
   useLayoutEffect(() => {
@@ -139,7 +141,7 @@ export function HomeStage({ hello }: { hello: string }) {
       setLeft(leftEdge(w))
       cancelAnimationFrame(frame.current)
       fold.current = null
-      for (const x of [words.current, line.current]) if (x) x.style.opacity = '1'
+      leave(0)
       void picture(shownAt.current).then((p) => {
         if (gone || size.current.w !== w || fold.current) return
         c.width = p.width
@@ -158,6 +160,26 @@ export function HomeStage({ hello }: { hello: string }) {
     }
   }, [picture, dark])
 
+  // the feed slides over it: it blurs, and grows a little so that the soft edges stay outside the window
+  useEffect(() => {
+    let asked = 0, last = -1
+    const look = () => {
+      asked = 0
+      const el = all.current, gone = Math.min(1, Math.max(0, scrollY) / (STAGE_H * 0.7))
+      const step = gone === 1 && scrollY > STAGE_H ? 0 : Math.round(gone * 20) // out of sight: nothing to blur
+      if (!el) return
+      el.toggleAttribute('data-away', gone > 0.3)
+      if (step === last) return
+      last = step
+      el.style.filter = step ? `blur(${step * 0.6}px)` : ''
+      el.style.scale = step ? String(1 + step * 0.004) : ''
+    }
+    const on = () => void (asked ||= requestAnimationFrame(look))
+    look()
+    addEventListener('scroll', on, { passive: true })
+    return () => (removeEventListener('scroll', on), cancelAnimationFrame(asked))
+  }, [])
+
   // by itself: only when somebody can see it and nobody is busy with it
   const held = useRef(false)
   const still = paused || calm
@@ -167,7 +189,7 @@ export function HomeStage({ hello }: { hello: string }) {
     const wait = (ms: number) => void (timer = window.setTimeout(turn, ms))
     const turn = () => {
       const el = box.current
-      const busy = !el || document.hidden || held.current || fold.current || el.getBoundingClientRect().bottom < 160 || el.querySelector(':focus-visible') || document.querySelector('dialog[open], [role="dialog"], [role="menu"]')
+      const busy = !el || document.hidden || held.current || fold.current || scrollY > 120 || el.querySelector(':focus-visible') || document.querySelector('dialog[open], [role="dialog"], [role="menu"]')
       if (busy) return wait(1000)
       go(next(shownAt.current, 1), 1)
     }
@@ -203,16 +225,18 @@ export function HomeStage({ hello }: { hello: string }) {
     if (!f.moving || !g) return
     const quick = (-(e.clientX - f.x) * g.dir) / Math.max(1, e.timeStamp - f.t) > 0.35
     const on = e.type === 'pointerup' && (g.p > 0.35 || (quick && g.p > 0.04))
-    rest.current = 15_000
+    rest.current = CHOSEN
     finish(on ? 1 : 0)
   }
 
   const id = IDS[at], part = PARTS[at], look = LOOKS[id], tone = tones(id, dark)
+  const art = useMemo(() => ({ figure: { __html: figure(id, dark) }, board: { __html: board(id, dark) } }), [id, dark]) // our own drawings, no text of people
   const inner = (
-    <>
+    <span key={id} className="stage-board">
+      <span className="stage-art" dangerouslySetInnerHTML={art.board} />
       <span className="stage-name">{t(part.label)}</span>
       <span className="stage-open">{t('Open')} <ArrowRight size={18} aria-hidden /></span>
-    </>
+    </span>
   )
   const panel = { className: 'stage-panel', 'data-at': id, draggable: false }
   return (
@@ -220,7 +244,8 @@ export function HomeStage({ hello }: { hello: string }) {
       ref={box}
       aria-label={t('Parts of Haatmilao')}
       className="home-stage"
-      style={{ '--sky': tone.sky, '--ink': look.ink, '--button': look.button, '--on': look.on, '--left': `${-left}px`, '--lit': mix(look.colour, '#ffffff', 0.9) } as React.CSSProperties}
+      style={{ '--sky': tone.sky, '--ink': look.ink, '--button': look.button, '--on': look.on, '--left': `${-left}px` } as React.CSSProperties}
+      onFocus={(e) => scrollY > 120 && e.target.matches(':focus-visible') && scrollTo({ top: 0 })} // the keyboard came back to what the feed covers
       onPointerDown={(e) => {
         if (!e.isPrimary || e.button) return
         swiped.current = false
@@ -237,26 +262,27 @@ export function HomeStage({ hello }: { hello: string }) {
         e.stopPropagation()
       }}
     >
-      <canvas ref={canvas} aria-hidden />
-      <header className="stage-head">
-        <h1>{hello}</h1>
-        <Temperature />
-        <p ref={line}>{t(LINES[id])}</p>
-      </header>
-      <div ref={words}>
+      <div ref={all} className="stage-all" data-still={paused || undefined}>
+        <canvas ref={canvas} aria-hidden />
+        <div key={id} className="stage-figure" data-at={id} dangerouslySetInnerHTML={art.figure} />
+        <header className="stage-head">
+          <h1>{hello}</h1>
+          <Temperature />
+          <p key={id}>{t(LINES[id])}</p>
+        </header>
         {part.to === '#ai' ? <button type="button" onClick={openAssistant} {...panel}>{inner}</button> : <Link to={part.to} {...panel}>{inner}</Link>}
-      </div>
-      <div className="stage-row">
-        {PARTS.map((p, i) => (
-          <button key={p.to} type="button" aria-label={t(p.label)} aria-pressed={i === at} onClick={() => choose(i)}>
-            <span><p.icon size={20} strokeWidth={1.9} aria-hidden /></span>
-          </button>
-        ))}
-        {!calm && (
-          <button type="button" aria-label={paused ? t('Let the pictures change') : t('Stop the pictures')} onClick={() => (localStorage.setItem(PAUSED, paused ? '0' : '1'), setPaused(!paused))}>
-            <span>{paused ? <Play size={18} fill="currentColor" aria-hidden /> : <Pause size={18} fill="currentColor" aria-hidden />}</span>
-          </button>
-        )}
+        <div className="stage-row">
+          {PARTS.map((p, i) => (
+            <button key={p.to} type="button" aria-label={t(p.label)} aria-pressed={i === at} onClick={() => choose(i)}>
+              <i />
+            </button>
+          ))}
+          {!calm && (
+            <button type="button" aria-label={paused ? t('Let the pictures change') : t('Stop the pictures')} onClick={() => (localStorage.setItem(PAUSED, paused ? '0' : '1'), setPaused(!paused))}>
+              {paused ? <Play size={14} fill="currentColor" aria-hidden /> : <Pause size={14} fill="currentColor" aria-hidden />}
+            </button>
+          )}
+        </div>
       </div>
     </section>
   )

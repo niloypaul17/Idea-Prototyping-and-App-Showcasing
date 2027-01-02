@@ -28,7 +28,7 @@ export function Attach({ value, onChange, onPlace, longest = 30 }: { value: Atta
       <div className="grid grid-cols-4 gap-2">
         {tools.map(([id, label, Icon]) => (
           <button key={id} type="button" aria-expanded={panel === id} onClick={() => setPanel(panel === id ? '' : id)} className={`flex h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium ${panel === id ? 'bg-accent-tint text-accent-strong' : 'glass-lite text-ink-900'}`}>
-            <Icon size={16} aria-hidden /> {label}
+            <Icon size={16} aria-hidden /> {tr(label)}
           </button>
         ))}
       </div>
@@ -129,7 +129,7 @@ function EventPanel({ onPick }: { onPick: (e: NonNullable<Extras['event']>) => v
       <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={tr('Kind of event')}>
         {kinds.map(([k, label, Icon]) => (
           <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={`flex h-11 items-center justify-center gap-2 rounded-xl text-sm ${kind === k ? 'bg-accent-tint font-medium text-accent-strong' : 'text-ink-700'}`}>
-            <Icon size={15} aria-hidden /> {label}
+            <Icon size={15} aria-hidden /> {tr(label)}
           </button>
         ))}
       </div>

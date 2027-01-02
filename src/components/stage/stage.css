@@ -1,9 +1,12 @@
 /* The top of Home on phones (HomeStage.tsx). One unit of a scene is one pixel, so the panel's words sit at fixed places. */
 .home-stage {
-  position: relative;
+  position: sticky; /* it stays, the sheet with the feed slides over it */
+  top: 0;
+  overflow-x: clip;
+  overflow-y: visible;
   /* the full width of the window, whatever the page's own margins are; the bar lies over the sky */
   width: 100vw;
-  height: calc(384px + env(safe-area-inset-top));
+  height: calc(360px + env(safe-area-inset-top));
   margin: calc(-72px - env(safe-area-inset-top)) calc(50% - 50vw) 0;
   background: var(--sky);
   touch-action: pan-y;
@@ -18,6 +21,11 @@
   inset: -400px 0 100%;
   background: var(--sky);
 }
+.stage-all {
+  position: absolute;
+  inset: 0;
+  --out: 0;
+}
 .home-stage canvas {
   position: absolute;
   inset: 0;
@@ -29,12 +37,12 @@
   position: absolute;
   inset: calc(68px + env(safe-area-inset-top)) 16px auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template: auto auto / minmax(0, 1fr) auto; /* greeting and degrees on one line, the sentence and the town on the next */
   column-gap: 16px;
   color: var(--color-ink-950);
 }
 .stage-head h1 {
-  align-self: end;
+  align-self: last baseline;
   font-size: 24px;
   line-height: 30px;
   font-weight: 600;
@@ -42,33 +50,37 @@
   text-wrap: balance;
 }
 .stage-head > p:not(.stage-note) {
-  grid-column: 1 / -1;
+  grid-area: 2 / 1;
   font-size: 15px;
   line-height: 20px;
   color: var(--color-ink-900);
+  opacity: calc(1 - var(--out));
+  animation: stage-words 240ms var(--ease-out) backwards;
 }
 .stage-temp {
   display: grid;
-  min-height: 44px;
-  align-content: center;
+  grid-area: 1 / 2 / 3;
+  grid-template-rows: subgrid;
   justify-items: end;
   text-align: right;
 }
 .stage-temp b {
   display: flex;
+  align-self: last baseline;
   align-items: center;
   gap: 4px;
-  font-size: 20px;
-  line-height: 24px;
+  font-size: 24px;
+  line-height: 30px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .stage-temp > span {
   display: flex;
+  align-self: start;
   align-items: center;
   gap: 2px;
-  font-size: 13px;
-  line-height: 16px;
+  font-size: 15px;
+  line-height: 20px;
 }
 .stage-head .stage-note {
   grid-column: 1 / -1;
@@ -80,21 +92,43 @@
   background: var(--color-surface);
   z-index: 1;
 }
-/* the whole panel opens the part */
+/* the whole panel opens the part. Drawing, name and button are one piece (.stage-board), so they always move together */
 .stage-panel {
   position: absolute;
   left: calc(16px + var(--left));
-  bottom: 96px;
-  display: flex;
+  top: calc(160px + env(safe-area-inset-top));
   width: 200px;
   height: 124px;
+  text-align: left;
+  color: var(--ink);
+  perspective: 600px;
+  opacity: calc(1 - var(--out));
+  transform: translateY(calc(var(--out) * -16px));
+}
+.stage-board {
+  position: absolute;
+  inset: 0;
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-end;
   gap: 4px;
   padding: 0 0 24px 24px;
-  text-align: left;
-  color: var(--ink);
+  pointer-events: none; /* the finger stays on the link when the board changes under it */
+}
+[data-at='jobs'] .stage-board {
+  padding-bottom: 16px; /* below the card's green band */
+}
+.stage-art {
+  position: absolute;
+  inset: 0;
+}
+.stage-art svg {
+  display: block;
+  overflow: visible;
+}
+.stage-board > :not(.stage-art) {
+  position: relative;
 }
 .stage-name {
   font-size: 24px;
@@ -118,40 +152,191 @@
 .stage-panel:active .stage-open {
   scale: 0.96;
 }
-/* the icons lie on the street; the sheet below covers the last 24 px of it */
+/* the dots lie on the street; the sheet below covers the last 24 px of it */
 .stage-row {
   position: absolute;
-  inset: auto 8px 32px;
+  inset: auto 0 24px;
   display: flex;
-  justify-content: space-between;
-  max-width: 440px;
-  margin: 0 auto;
+  justify-content: center;
+  color: #fff;
 }
 .stage-row button {
   display: grid;
-  height: 44px;
-  min-width: 0;
-  flex: 1;
+  width: 28px;
+  height: 32px;
   place-items: center;
-  color: #fff;
 }
-.stage-row button > span {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border-radius: 12px;
-  transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
+.stage-row i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+  scale: 0.6;
+  transition: scale 200ms var(--ease-out), opacity 200ms var(--ease-out);
 }
-.stage-row button[aria-pressed='true'] > span {
-  color: #1d2b29;
-  background: var(--lit);
+.stage-row [aria-pressed='true'] i {
+  opacity: 1;
+  scale: 1;
+}
+/* what stands in front of the street. On a narrow phone it moves in, behind the panel, and is not cut off */
+.stage-figure {
+  position: absolute;
+  top: env(safe-area-inset-top);
+  left: calc(var(--left) + min(0px, (100vw - 390px) * 0.7));
+  pointer-events: none;
+  opacity: calc(1 - var(--out) * var(--out));
+}
+.stage-figure:is([data-at='help'], [data-at='events'], [data-at='ai']) {
+  transform: translateX(calc(var(--out) * 160px)); /* drives on, out of the picture */
+}
+.stage-figure svg {
+  display: block;
+  overflow: visible;
+}
+.stage-figure:is([data-at='jobs'], [data-at='tolet'], [data-at='points']) svg {
+  overflow: hidden; /* they come up out of the ground */
 }
 .home-stage :is(a, button):focus-visible {
   outline: 3px solid #fff;
   outline-offset: -2px;
   border-radius: 12px;
   box-shadow: 0 0 0 3px #12211f;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage-figure [class^='mv-'] {
+    transform-origin: 0 0;
+  }
+  /* each figure comes in its own way */
+  .stage-figure .mv-in {
+    animation: stage-rise 560ms var(--ease-out) backwards;
+  }
+  .stage-figure[data-at='help'] .mv-in {
+    animation: stage-ride 4s linear both;
+  }
+  .stage-figure[data-at='help'] .mv-wheel {
+    animation: stage-wheel 4s linear both;
+  }
+  .stage-figure:is([data-at='events'], [data-at='ai']) .mv-in {
+    animation: stage-drive 900ms var(--ease-out) backwards;
+  }
+  .stage-figure[data-at='games'] .mv-in {
+    animation: stage-words 320ms var(--ease-out) backwards;
+  }
+  /* and goes on moving */
+  .mv-turn {
+    animation: stage-turn 16s linear infinite;
+  }
+  .mv-upright {
+    animation: stage-turn 16s linear infinite reverse;
+  }
+  .mv-bob {
+    animation: stage-bob 260ms ease-in-out infinite alternate;
+  }
+  .mv-sway {
+    animation: stage-sway 1.3s ease-in-out infinite alternate;
+  }
+  .mv-rock {
+    animation: stage-rock 1.6s ease-in-out infinite alternate;
+  }
+  .mv-bulb {
+    animation: stage-bulb 1.2s ease-in-out infinite alternate;
+  }
+  .mv-bulb.is-odd {
+    animation-delay: -1.2s;
+  }
+  /* each panel the way such a thing moves: the ticket is pulled out, the board turns over, the card and the tag swing */
+  .stage-board {
+    animation: stage-plate 520ms var(--ease-out) backwards;
+  }
+  [data-at='games'] .stage-board {
+    animation: stage-ticket 520ms var(--ease-out) backwards;
+  }
+  [data-at='events'] .stage-board {
+    transform-origin: 50% 14px;
+    animation: stage-flap 560ms var(--ease-out) backwards;
+  }
+  [data-at='jobs'] .stage-board {
+    transform-origin: 103px -20px;
+    animation: stage-swing 1.5s ease-in-out backwards;
+  }
+  [data-at='tolet'] .stage-board {
+    transform-origin: 50% -8px;
+    animation: stage-sign 1.5s ease-in-out backwards;
+  }
+  [data-at='ai'] .stage-board {
+    animation: stage-rise-board 480ms var(--ease-out) backwards;
+  }
+  [data-at='points'] .stage-board {
+    transform-origin: 190px 20px;
+    animation: stage-swing 1.5s ease-in-out backwards;
+  }
+  /* stopped by the button, or under the feed */
+  .stage-all:is([data-still], [data-away]) :is(.mv-turn, .mv-upright, .mv-bob, .mv-sway, .mv-rock, .mv-bulb) {
+    animation-play-state: paused;
+  }
+}
+@keyframes stage-words {
+  from { opacity: 0; }
+}
+@keyframes stage-rise {
+  from { transform: translateY(190px); }
+}
+@keyframes stage-ride {
+  0% { transform: translateX(-390px); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  24% { transform: translateX(-4px); }
+  100% { transform: translateX(8px); }
+}
+@keyframes stage-wheel {
+  0% { transform: rotate(-1480deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  24% { transform: rotate(-46deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes stage-drive {
+  from { transform: translateX(-390px); }
+}
+@keyframes stage-turn {
+  to { transform: rotate(360deg); }
+}
+@keyframes stage-bob {
+  to { transform: translateY(-1.2px); }
+}
+@keyframes stage-sway {
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(7deg); }
+}
+@keyframes stage-rock {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(2deg) translateY(-2px); }
+}
+@keyframes stage-bulb {
+  from { opacity: 0.45; }
+}
+@keyframes stage-plate {
+  from { opacity: 0; transform: translateX(-60px) rotate(-5deg); }
+}
+@keyframes stage-ticket {
+  from { transform: translateX(-230px) rotate(3deg); }
+}
+@keyframes stage-flap {
+  from { opacity: 0; transform: rotateX(-88deg); }
+}
+@keyframes stage-rise-board {
+  from { opacity: 0; transform: scale(0.9); }
+}
+@keyframes stage-swing {
+  0% { opacity: 0; transform: rotate(-13deg); }
+  12% { opacity: 1; }
+  30% { transform: rotate(7deg); }
+  55% { transform: rotate(-3.5deg); }
+  78% { transform: rotate(1.5deg); }
+}
+@keyframes stage-sign {
+  0% { opacity: 0; transform: rotateX(-60deg); }
+  12% { opacity: 1; }
+  30% { transform: rotateX(30deg); }
+  55% { transform: rotateX(-15deg); }
+  78% { transform: rotateX(6deg); }
 }
 /* stories and feed: a sheet of their own, like paper laid over the street */
 .home-sheet {

@@ -234,7 +234,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
                 onPointerCancel={() => window.clearTimeout(press.current.timer)}
                 onPointerLeave={() => window.clearTimeout(press.current.timer)}
                 style={{ WebkitTouchCallout: 'none' }}
-                className={`flex h-11 min-w-0 flex-1 select-none items-center justify-center gap-2 rounded-xl pl-2 text-sm font-medium hover:bg-ink-100 ${row.my_reaction ? 'text-accent-strong' : 'text-ink-700'}`}
+                className={`flex h-11 min-w-0 flex-1 select-none items-center justify-center gap-2 rounded-xl text-sm font-medium hover:bg-ink-100 min-[400px]:pl-2 ${row.my_reaction ? 'text-accent-strong' : 'text-ink-700'}`}
               >
                 <span key={pop} className={`like-icon ${pop ? 'rx-play' : ''}`} aria-hidden>
                   {mineReaction ? <ReactionFace kind={mineReaction.kind} size={22} /> : <ThumbsUp size={19} />}
@@ -242,7 +242,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
                 </span>
                 <span className="truncate">{t(mineReaction?.label ?? 'Like')}</span>
               </button>
-              <button type="button" aria-label={t('Choose a reaction')} aria-expanded={picker !== ''} onClick={() => setPicker((p) => (p ? '' : 'open'))} className="grid h-11 w-8 shrink-0 place-items-center rounded-lg text-ink-500 hover:bg-ink-100">
+              <button type="button" aria-label={t('Choose a reaction')} aria-expanded={picker !== ''} onClick={() => setPicker((p) => (p ? '' : 'open'))} className="grid h-11 w-6 shrink-0 place-items-center rounded-lg text-ink-500 min-[400px]:w-8 hover:bg-ink-100">
                 <ChevronDown size={14} aria-hidden />
               </button>
               {picker && <ReactionBar mine={row.my_reaction} held={picker === 'held'} onPick={(k) => void pick(k)} onClose={() => setPicker('')} className={`pop rx-over ${under ? 'is-under' : ''}`} />}

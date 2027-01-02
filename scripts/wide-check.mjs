@@ -2,6 +2,7 @@
 // controls that lie over each other, cut text, big empty areas, and page errors. Signs in as the demo user.
 //   node scripts/wide-check.mjs [dist | https://haatmilao.vercel.app]      dist = the build on this PC (npm run build first)
 //   WIDTHS=375,414,1280,1440,1920  THEMES=light,dark  HL=bn (language)  OUT_DIR=<folder> saves a picture of each (slow: use it with PAGES)
+//   CUTS=1 also text shortened with … and letters whose top or foot is cut off (for HL=bn: Bangla is longer and taller)
 //   PAGES=/events,/games  only these ('things' = the pages of one event, game, job…)   AS=<demo email>   JOBS=4 windows at the same time   FULL=1 whole-page pictures
 import { mkdirSync } from 'node:fs'
 import { launch, openContext, signedIn } from './lib/look.mjs'
@@ -34,7 +35,7 @@ const PAGES = [
 const pages = process.env.PAGES ? list(process.env.PAGES).flatMap((p) => (p === 'things' ? things : [p])) : PAGES
 
 /** Runs inside the page. */
-function look() {
+function look(cuts) {
   const W = document.documentElement.clientWidth
   const found = []
   const name = (e) => `${e.tagName.toLowerCase()} "${(e.getAttribute('aria-label') || e.innerText || e.className || '').toString().trim().replace(/\s+/g, ' ').slice(0, 32)}"`
@@ -68,6 +69,27 @@ function look() {
     if (!seen(e) || ![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) continue
     const s = style(e)
     if (s.overflowX !== 'visible' && s.textOverflow !== 'ellipsis' && s.overflowX !== 'auto' && s.webkitLineClamp === 'none' && e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 8) found.push(`CUT ${name(e)}`)
+  }
+  if (cuts) {
+    const g = (window.__ink ??= document.createElement('canvas').getContext('2d'))
+    for (const e of document.querySelectorAll('body *')) {
+      const own = [...e.childNodes].filter((n) => n.nodeType === 3 && n.data.trim())
+      if (!own.length || !seen(e) || e.closest('.sr-only')) continue
+      const s = style(e), box = chain(e).find((x) => style(x).overflowY !== 'visible' || style(x).overflowX !== 'visible')
+      for (const x of [e, e.parentElement]) {
+        const c = style(x)
+        if (c.textOverflow === 'ellipsis' && c.overflowX !== 'visible' && x.scrollWidth > x.clientWidth + 1) found.push(`SHORT ${name(x)}`)
+        if (c.webkitLineClamp !== 'none' && x.scrollHeight > x.clientHeight + 3) found.push(`CLAMP ${name(x)}`)
+      }
+      if (!box || box.scrollHeight > box.clientHeight * 3) continue
+      g.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`
+      const range = document.createRange(); range.selectNodeContents(own[0])
+      const rects = [...range.getClientRects()], m = g.measureText(own[0].data.trim()), b = box.getBoundingClientRect()
+      if (!rects.length) continue
+      const base = (q) => q.top + (q.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent
+      const up = b.top - (base(rects[0]) - m.actualBoundingBoxAscent), down = base(rects.at(-1)) + m.actualBoundingBoxDescent - b.bottom
+      if ((up > 0.8 && up < 12) || (down > 0.8 && down < 12)) found.push(`SLICED ${name(e)} top ${up.toFixed(1)} foot ${down.toFixed(1)}`)
+    }
   }
   // empty areas on computers: how much of the page's width is used, and tall gaps between things
   if (W >= 1024) {
@@ -116,7 +138,7 @@ async function walk(ctx, base, todo, sizes) {
           // the theme without its animation: each look starts from a page at rest
           await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme)
           await page.waitForTimeout(150)
-          for (const f of await timed('look', () => page.evaluate(look))) note(f, `${width}${theme[0]}`)
+          for (const f of await timed('look', () => page.evaluate(look, Boolean(process.env.CUTS)))) note(f, `${width}${theme[0]}`)
           checked++
           if (out) await timed('picture', () => page.screenshot({ path: `${out}/${path.slice(1).replace(/[0-9a-f]{8}-[0-9a-f-]{27}/, 'x').replace(/[^\w]+/g, '_') || 'home'}-${width}-${theme}.jpg`, type: 'jpeg', quality: 80, fullPage: Boolean(process.env.FULL) }))
         }

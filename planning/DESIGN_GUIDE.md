@@ -87,5 +87,7 @@ Swap the app name for another product's. If the screen still fits, push the dire
 ## Top of Home on phones, and videos (2 Jan 2027)
 
 - The top of Home is a picture of Dhaka per section with the section's own object as its panel (rickshaw plate, fair ticket, bus board, ID card, tin sign, shop sign, price tag). Stories and feed lie on a solid sheet with 24 px top corners.
+- The panel's drawing, name and button are one piece and move together, each the way such a thing moves (a card swings, a board turns over). Dots show which picture it is.
+- Bangla: no letter-spacing; app words wrap, they are never shortened with "…". Only titles people wrote may be.
 - A menu that opens over words is solid (`bg-paper`), not glass: words behind words cannot be read.
 - Over the whole screen the bar goes away while a video plays and comes back with a tap. A sheet on black is solid too.

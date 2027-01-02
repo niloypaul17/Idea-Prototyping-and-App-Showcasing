@@ -30,7 +30,7 @@ export function GameCard({ g }: { g: HubGame }) {
         <p className="truncate text-sm font-semibold text-ink-950">{g.title}</p>
         {g.tagline && <p className="line-clamp-2 text-sm leading-5 text-ink-700">{g.tagline}</p>}
         <p className="flex items-center gap-2 pt-1 text-xs text-ink-500">
-          <span className="truncate">{g.platforms.map(platformLabel).join(' · ')}</span>
+          <span className="min-w-0">{g.platforms.map(platformLabel).join(' · ')}</span>
           <span className="ml-auto flex shrink-0 items-center gap-1" aria-label={r ? t('{r} out of 5 stars from {rating_count} ratings', { r, rating_count: g.rating_count }) : t('No ratings yet')}>
             <Star size={12} strokeWidth={1.8} className="text-coral" fill={r ? "currentColor" : "none"} aria-hidden /> {r ? `${r} (${g.rating_count})` : t('No ratings')}
           </span>

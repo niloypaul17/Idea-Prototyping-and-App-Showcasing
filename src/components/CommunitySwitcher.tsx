@@ -43,9 +43,9 @@ export function CommunitySwitcher({ className = '' }: { className?: string }) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex h-9 max-w-full items-center gap-1 rounded-xl px-2 text-sm font-semibold text-ink-950 hover:bg-surface/60"
+        className="flex min-h-9 max-w-full items-center gap-1 rounded-xl px-2 text-left text-sm font-semibold text-ink-950 max-md:pr-0 hover:bg-surface/60"
       >
-        <span className="truncate">{chosen?.name ?? (circles.length ? t('All communities') : t('Community'))}</span>
+        <span className="line-clamp-2 leading-5 wrap-anywhere">{chosen?.name ?? (circles.length ? t('All communities') : t('Community'))}</span>
         <ChevronDown
           size={15}
           strokeWidth={2}
