@@ -15,6 +15,8 @@ import { LangSwitch, ThemeButton } from '../components/LangSwitch'
 import { LogoMark } from '../components/Logo'
 import { EmptyState, LoadFailed, Spinner } from '../components/ui'
 import { FullMedia } from '../components/feed/FullMedia'
+import { Paper } from '../components/feed/Paper'
+import { onPaper } from '../lib/papers'
 import { MediaLook } from '../components/feed/MediaLook'
 import { PairFace, PairNames } from '../components/feed/PairFace'
 import { Linked, PostExtras } from '../components/feed/PostExtras'
@@ -91,6 +93,7 @@ export default function Shared({ link: { kind, id } }: { link: SharedLink }) {
 function Post({ row, links, locked, ask }: { row: FeedRow; links: Record<string, string>; locked: (e: MouseEvent) => void; ask: () => void }) {
   const [full, setFull] = useState(-1) // which photo or video is open over the whole screen
   const x = row.extras
+  const paper = onPaper(x?.paper, row.body, row.media) ? x!.paper! : ''
   const likes = Object.values(row.reactions).reduce((a, b) => a + b, 0)
   const action = (icon: ReactNode, name: string) => (
     <button type="button" onClick={ask} className="flex h-11 min-w-0 items-center justify-center gap-2 rounded-xl text-sm font-medium text-ink-700 hover:bg-ink-100">{icon} <span className="truncate">{name}</span></button>
@@ -106,10 +109,11 @@ function Post({ row, links, locked, ask }: { row: FeedRow; links: Record<string,
       </div>
       <Veil on={Boolean(x?.blur)}>
         <div onClickCapture={locked}>
-          {row.body && <p className="mt-2 whitespace-pre-wrap break-words text-base leading-6 text-ink-950"><Linked text={row.body} /></p>}
+          {paper && <div className="mt-2"><Paper id={paper} photo={links[row.media[0]?.low ?? row.media[0]?.path]} letters={row.body.length}><Linked text={row.body} /></Paper></div>}
+          {row.body && !paper && <p className="mt-2 whitespace-pre-wrap break-words text-base leading-6 text-ink-950"><Linked text={row.body} /></p>}
           <PostExtras post={row.id} extras={x} social={row.social} me="" />
         </div>
-        {row.media.length > 0 && <div className="mt-2"><MediaLook media={shownMedia(row, links)} look={x?.look} filter={filterCss(x?.filter)} onOpen={setFull} /></div>}
+        {row.media.length > 0 && !paper && <div className="mt-2"><MediaLook media={shownMedia(row, links)} look={x?.look} filter={filterCss(x?.filter)} onOpen={setFull} /></div>}
       </Veil>
       {full >= 0 && <FullMedia media={row.media} start={full} places={x?.places} dress={x?.dress} filter={filterCss(x?.filter)} onClose={() => setFull(-1)} />}
       {x?.song && <SongBar id={row.id} song={x.song} />}

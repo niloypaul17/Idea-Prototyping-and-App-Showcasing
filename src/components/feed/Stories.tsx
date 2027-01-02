@@ -2,7 +2,7 @@
 // (AudiencePick); the row follows the community chosen at the top. Checked by Haatmilao AI like every post.
 import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronDown, Clapperboard, Eye, Trash2, Volume2, VolumeX, X } from 'lucide-react'
+import { ChevronDown, Clapperboard, Eye, ImagePlus, Trash2, Type, Volume2, VolumeX, X } from 'lucide-react'
 import { useSession } from '../../hooks/useSession'
 import { REACTIONS, mediaPaths, react, removePost, playList, type FeedMedia, type ReactionKind } from '../../lib/feed'
 import { signedUrls } from '../../lib/mediaLinks'
@@ -12,7 +12,9 @@ import { muteSongs, playSong, stopSong, useSong, wake } from '../../lib/song'
 import { useMyPosts } from '../../lib/posting'
 import { timeAgo } from '../../lib/format'
 import { errorText, supabase } from '../../lib/supabase'
+import { PAPERS, paperFile } from '../../lib/papers'
 import { Avatar } from '../ui'
+import { Sheet } from '../Sheet'
 import { AddScene } from './AddScene'
 import { ReactionBar, ReactionBurst } from './ReactionBar'
 import { ReactionFace } from './ReactionFace'
@@ -39,6 +41,8 @@ const thumb = (m: FeedMedia) => m.low ?? (m.kind === 'photo' ? m.path : undefine
 export function AddStory({ className, label, children }: { className: string; label: string; children: ReactNode }) {
   const { session } = useSession()
   const [files, setFiles] = useState<File[] | null>(null)
+  const [asking, setAsking] = useState(false) // a photo or video, or only words
+  const [paper, setPaper] = useState<string>()
   const [error, setError] = useState('')
   const pick = useRef<HTMLInputElement>(null)
   function choose(list: FileList | null) {
@@ -50,18 +54,38 @@ export function AddStory({ className, label, children }: { className: string; la
       else good.push(f)
     }
     if (pick.current) pick.current.value = ''
-    if (good.length) setFiles(good)
+    if (good.length) (setAsking(false), setPaper(undefined), setFiles(good))
+  }
+  async function words() {
+    setError('')
+    try {
+      const id = PAPERS[0].id
+      const file = await paperFile(id)
+      setAsking(false)
+      setPaper(id)
+      setFiles([file])
+    } catch (e) {
+      setError(t(errorText(e)))
+    }
   }
   return (
     <>
       <input ref={pick} type="file" accept={pickTypes()} multiple hidden onChange={(e) => choose(e.target.files)} />
-      <button type="button" aria-label={label} className={className} onClick={() => pick.current?.click()}>
+      <button type="button" aria-label={label} className={className} onClick={() => setAsking(true)}>
         {children}
       </button>
       {error && <p role="alert" className="text-xs text-urgent">{error}</p>}
+      {asking && (
+        <Sheet title={t('New story')} onClose={() => setAsking(false)}>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" className="glass-lite flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl p-2 text-sm font-medium text-ink-950" onClick={() => pick.current?.click()}><ImagePlus size={24} aria-hidden /> {t('Photo or video')}</button>
+            <button type="button" className="glass-lite flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl p-2 text-sm font-medium text-ink-950" onClick={() => void words()}><Type size={24} aria-hidden /> {t('Words')}</button>
+          </div>
+        </Sheet>
+      )}
       {files && (
         <Suspense fallback={null}>
-          <StoryEditor files={files} me={session?.user.id ?? ''} onClose={() => setFiles(null)} />
+          <StoryEditor files={files} me={session?.user.id ?? ''} paper={paper} onClose={() => setFiles(null)} />
         </Suspense>
       )}
     </>
@@ -126,7 +150,7 @@ export function Stories({ round = 0 }: { round?: number }) {
             {mine ? <AddScene /> : (
               <>
                 <span className="st-stub st-new"><AddScene /></span>
-                <span className="st-face"><span className="truncate text-sm font-semibold text-ink-950">{t('My story')}</span><span className="truncate text-xs text-ink-700">{t('Photo or video')}</span></span>
+                <span className="st-face"><span className="truncate text-sm font-semibold text-ink-950">{t('My story')}</span><span className="truncate text-xs text-ink-700">{t('Photo, video, words')}</span></span>
               </>
             )}
           </AddStory>

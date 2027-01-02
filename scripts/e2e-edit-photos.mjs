@@ -64,7 +64,7 @@ try {
     await tools.nth(1).click()
     await editor.locator('button', { hasText: word('Cha break', 'চায়ের বিরতি') }).first().click()
     await tools.nth(0).click()
-    await editor.locator('input').fill('Our boat')
+    await editor.locator('textarea').fill('Our boat')
     const things = editor.locator('.st-placed')
     const box = await things.last().boundingBox()
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down()

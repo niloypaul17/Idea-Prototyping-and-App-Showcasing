@@ -3564,5 +3564,18 @@ const bn: Record<string, string> = {
   "A video in a story can be 90 seconds long": "স্টোরির ভিডিও ৯০ সেকেন্ড পর্যন্ত হতে পারে",
   "Tag": "ট্যাগ",
   "Date": "তারিখ",
+  "Notebook": "খাতা",
+  "Nakshi kantha": "নকশি কাঁথা",
+  "Alpona": "আলপনা",
+  "Rain": "বৃষ্টি",
+  "City night": "শহরের রাত",
+  "Mustard field": "সরিষা খেত",
+  "River": "নদী",
+  "No background": "ব্যাকগ্রাউন্ড ছাড়া",
+  "Your own colour": "নিজের রং",
+  "Your own photo": "নিজের ছবি",
+  "A background is for short words: up to 280 letters and 10 lines.": "ব্যাকগ্রাউন্ড ছোট লেখার জন্য: সর্বোচ্চ ২৮০ অক্ষর ও ১০ লাইন।",
+  "Use a photo.": "একটি ছবি দিন।",
+  "Photo, video, words": "ছবি, ভিডিও, লেখা",
 }
 export default bn

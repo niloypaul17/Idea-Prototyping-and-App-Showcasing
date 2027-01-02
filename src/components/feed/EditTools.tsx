@@ -26,7 +26,7 @@ export function ThingBar({ o, onChange, onRemove }: { o: Overlay; onChange: (p: 
         )}
         <button type="button" className={`${small} ml-auto`} aria-label={t('Remove')} onClick={() => onRemove()}><Trash2 size={18} aria-hidden /></button>
       </div>
-      {o.t === 'text' && <input value={o.v ?? ''} maxLength={100} autoFocus onChange={(e) => onChange({ v: e.target.value })} placeholder={t('Type here')} aria-label={t('Words')} className="h-11 w-full rounded-xl bg-white/15 px-4 text-base text-white placeholder:text-white/60" />}
+      {o.t === 'text' && <textarea rows={(o.v?.length ?? 0) > 40 || o.v?.includes('\n') ? 3 : 1} value={o.v ?? ''} maxLength={280} autoFocus onChange={(e) => onChange({ v: e.target.value })} placeholder={t('Type here')} aria-label={t('Words')} className="block min-h-11 w-full resize-none rounded-xl bg-white/15 px-4 py-2 text-base text-white placeholder:text-white/60" />}
     </>
   )
 }

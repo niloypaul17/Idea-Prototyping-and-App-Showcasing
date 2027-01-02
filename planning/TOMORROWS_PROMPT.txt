@@ -38,6 +38,7 @@ Rules as always: 100% free, stop if something wants a card. No emails or codes o
 [ ] 18. Decide: should the AI also read the answers to a story's question? Now they are checked like comments (length, no links).
 [ ] 19. Share a public post to somebody without an account: do they see it, and do Log in and Sign up work? Pull a page past its top and bottom, and flick into the ends: is the bounce good now?
 [ ] 20. New, 2 Jan, iPhone: the top of Home. Scroll slowly: does it stay, blur, and does the feed slide over it smoothly? Swipe the picture slowly and fast: does it fold smoothly? Tap the temperature and allow the location: is it right? Close the app and open it again.
+[ ] 21. New, 2 Jan, iPhone: scroll past posts with a video: does it start by itself, and does the speaker bring the sound? Write a post and a story on a background.
 [ ] 21. New, 2 Jan, iPhone: hold the left or right side of a playing video (2x until you let go), also in a story. Open it over the whole screen: try 0.15x and 3x (is there sound?), Save, Message, Copy. Put a video longer than 90 seconds in a story and choose the part. Find the saved post in Settings.
 Nothing to do now: Vercel or Cloudflare (stay on Vercel; decide again before ads or fees). kb-sync is done.
 

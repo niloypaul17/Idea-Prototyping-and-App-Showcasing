@@ -15,6 +15,8 @@ import { Attach, type Attached } from './Attach'
 import { CollageStage } from './CollageStage'
 import { LookIcon } from './MediaLook'
 import { isLive } from './StoryLive'
+import { PaperPick } from './Paper'
+import { paperFile, paperOf } from '../../lib/papers'
 import { FilterRow, StickerTray, ThingBar, ToolButton } from './EditTools'
 import { StoryCut } from './StoryCut'
 import { StoryStage } from './StoryStage'
@@ -25,26 +27,28 @@ import { errorText, supabase } from '../../lib/supabase'
 import { t as tr } from '../../lib/i18n'
 
 // several photos on one sheet: `parts` are the photos, `sheet` how they lie on it
+// paper: only words, on this background; the file is the background itself
 // seconds: of a video longer than a story may be, and from: where the story starts in it
-type Item = Attached & { file: File; url: string; caption: string; seconds?: number; from?: number; parts?: File[]; sheet?: Collage }
+type Item = Attached & { file: File; url: string; caption: string; seconds?: number; from?: number; parts?: File[]; sheet?: Collage; paper?: string }
 const item = (file: File): Item => ({ file, url: URL.createObjectURL(file), caption: '', extras: { overlays: [] }, tagged: [] })
-type Tool = '' | 'card' | 'text' | 'sticker' | 'pen' | 'ask' | 'filter' | 'layout' | 'more'
+type Tool = '' | 'card' | 'paper' | 'text' | 'sticker' | 'pen' | 'ask' | 'filter' | 'layout' | 'more'
 /** why a picked file cannot be a story, or null */
 const storyProblem = (f: File) => (/^(image|video)\//.test(f.type) ? null : 'Use a photo or a video.')
-const isPhoto = (i: Item) => !i.sheet && i.file.type.startsWith('image/')
+const isPhoto = (i: Item) => !i.sheet && !i.paper && i.file.type.startsWith('image/')
 
-export function StoryEditor({ files, me, event, card, onClose }: {
+export function StoryEditor({ files, me, event, card, paper, onClose }: {
   files: File[]
   me: string
   event?: PostEvent // something from the app that this story shares: its button shows under the story
   card?: CardWords // the first file is a card drawn from these words: its look can be changed
+  paper?: string // the file is this background: the story is made of words
   onClose: () => void
 }) {
-  const [items, setItems] = useState<Item[]>(() => files.map((f) => ({ ...item(f), extras: { overlays: [], ...(event ? { event } : {}) } })))
+  const [items, setItems] = useState<Item[]>(() => files.map((f) => ({ ...item(f), paper, extras: { overlays: paper ? [{ t: 'text', v: '', x: 0.5, y: 0.45, s: 1.6, c: paperOf(paper)!.ink }] : [], ...(event ? { event } : {}) } })))
   const [at, setAt] = useState(0)
-  const [selected, setSelected] = useState(-1)
+  const [selected, setSelected] = useState(paper ? 0 : -1)
   // two or more photos: the layouts are offered straight away
-  const [tool, setTool] = useState<Tool>(() => (card ? 'card' : files.filter((f) => f.type.startsWith('image/')).length > 1 ? 'layout' : ''))
+  const [tool, setTool] = useState<Tool>(() => (card ? 'card' : paper ? 'paper' : files.filter((f) => f.type.startsWith('image/')).length > 1 ? 'layout' : ''))
   const [style, setStyle] = useState<CardStyle>(() => ({ look: 'waves', colour: card ? CARD[card.kind].colour : '' }))
   const drawing = useRef(0)
   const [cell, setCell] = useState(-1) // the chosen photo on a sheet
@@ -83,7 +87,7 @@ export function StoryEditor({ files, me, event, card, onClose }: {
     setOverlays([...overlays, o])
     setSelected(overlays.length)
   }
-  const change = (i: number, p: Partial<Overlay>) => setOverlays(overlays.map((o, n) => (n === i ? clampOverlay({ ...o, ...p }) : o)))
+  const change = (i: number, p: Partial<Overlay>) => (setNote(''), setOverlays(overlays.map((o, n) => (n === i ? clampOverlay({ ...o, ...p }) : o))))
   const sel = overlays[selected]
   const drawn = overlays.find((o) => o.t === 'pen')?.p ?? []
   const setDrawn = (p: typeof drawn) => {
@@ -111,6 +115,21 @@ export function StoryEditor({ files, me, event, card, onClose }: {
       URL.revokeObjectURL(old)
     } catch (e) {
       setNote(errorText(e))
+    }
+  }
+
+  /** the same words on another background; words in its black or white change with it */
+  async function repaper(id: string) {
+    const mine = ++drawing.current, old = cur
+    const [before, after] = [paperOf(old.paper)!.ink, paperOf(id)!.ink]
+    try {
+      const file = await paperFile(id)
+      if (mine !== drawing.current) return // a later choice is on its way
+      const url = URL.createObjectURL(file)
+      setItems((l) => l.map((i) => (i.url === old.url ? { ...i, file, url, paper: id, extras: { ...i.extras, overlays: i.extras.overlays?.map((o) => (o.t === 'text' && (o.c ?? 'white') === before ? { ...o, c: after } : o)) } } : i)))
+      URL.revokeObjectURL(old.url)
+    } catch (e) {
+      setNote(tr(errorText(e)))
     }
   }
 
@@ -186,6 +205,7 @@ export function StoryEditor({ files, me, event, card, onClose }: {
   /** hands the stories over and closes: they are sent in the background, one after the other (lib/posting.ts) */
   function share() {
     for (const [n, i] of items.entries()) {
+      if (i.paper && !i.extras.overlays?.some((o) => o.t !== 'text' || o.v?.trim())) return (setAt(n), setNote(tr('Write something first')))
       const bad = (i.extras.overlays ?? []).findIndex((o) => overlayProblem(o))
       if (bad >= 0) return (setAt(n), setSelected(bad), setTool(''), setNote(tr(overlayProblem(i.extras.overlays![bad])!)))
     }
@@ -252,6 +272,7 @@ export function StoryEditor({ files, me, event, card, onClose }: {
           </div>
         </div>
       )}
+      {tool === 'paper' && cur.paper && <PaperPick dark value={cur.paper} onPick={(id) => void repaper(id)} />}
       {tool === 'layout' && (
         <div className="space-y-2">
           <input ref={gallery} type="file" accept="image/heic,image/heif,image/*" multiple hidden onChange={(e) => void addPhotos(e.target.files)} />
@@ -299,7 +320,8 @@ export function StoryEditor({ files, me, event, card, onClose }: {
       {ready ? (
         <div className="flex overflow-x-auto">
           {onCard && bar('card', tr('Look'), Palette)}
-          {bar('text', tr('Text'), Type, () => (add({ t: 'text', v: '', x: 0.5, y: 0.5, s: 1.4, c: 'white' }), setTool('')))}
+          {cur.paper && bar('paper', tr('Look'), Palette, () => setTool(tool === 'paper' ? '' : 'paper'))}
+          {bar('text', tr('Text'), Type, () => (add({ t: 'text', v: '', x: 0.5, y: 0.5, s: 1.4, c: paperOf(cur.paper)?.ink ?? 'white' }), setTool('')))}
           {bar('sticker', tr('Stickers'), Sticker)}
           {bar('pen', tr('Draw'), Pen)}
           {bar('ask', tr('Ask'), CircleQuestionMark)}

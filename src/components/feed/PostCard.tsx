@@ -20,7 +20,9 @@ import { ReactionFace } from './ReactionFace'
 import { filterCss } from '../../lib/extras'
 import { num, t } from '../../lib/i18n'
 import { FullMedia } from './FullMedia'
+import { Paper } from './Paper'
 import { PostTools } from './PostTools'
+import { onPaper } from '../../lib/papers'
 import { Veil } from './Veil'
 
 export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me: string; onGone: (id: string) => void; open?: boolean }) {
@@ -54,6 +56,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
     }
   }, [row.status])
   const mine = row.author_id === me
+  const paper = onPaper(row.extras?.paper, row.body, row.media) ? row.extras!.paper! : ''
   const long = row.body.length > 600 || row.body.split('\n').length > 12
   const audience = AUDIENCES.find((a) => a.id === row.audience)
 
@@ -176,7 +179,8 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
       {mine && row.extras?.blur && <p className="mt-2 rounded-xl border border-ink-300 bg-surface/70 px-4 py-2 text-sm text-ink-900">{t('Others see this blurred until they tap it, because it may show nudity.')}</p>}
 
       <Veil on={!mine && Boolean(row.extras?.blur)}>
-      {row.body && (
+      {paper && <div className="mt-2"><Paper id={paper} photo={urls[row.media[0]?.low ?? row.media[0]?.path]} letters={row.body.length}><Linked text={row.body} /></Paper></div>}
+      {row.body && !paper && (
         <>
           <p className={`mt-2 whitespace-pre-wrap break-words text-base leading-6 text-ink-950 ${long && !whole ? 'line-clamp-[10]' : ''}`}>
             <Linked text={long && !whole ? row.body.slice(0, 1200) : row.body} />
@@ -188,7 +192,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
       <PostExtras post={row.id} extras={row.extras} social={row.social} me={me} />
 
       {full >= 0 && <FullMedia row={row} me={me} media={row.media} start={full} places={row.extras?.places} dress={row.extras?.dress} filter={filterCss(row.extras?.filter)} onClose={() => setFull(-1)} />}
-      {row.media.length > 0 && (
+      {row.media.length > 0 && !paper && (
         <div className="mt-2">
           <MediaLook media={shownMedia(row, urls)} look={row.extras?.look} filter={filterCss(row.extras?.filter)} onOpen={setFull} />
         </div>

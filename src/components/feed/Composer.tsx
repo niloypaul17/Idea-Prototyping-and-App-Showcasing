@@ -10,6 +10,8 @@ import { Attach, PlacePanel, type Attached } from './Attach'
 import { LookIcon, MediaLook, type Shown } from './MediaLook'
 import { MediaEditor } from './MediaEditor'
 import { MediaTile } from './MediaTile'
+import { Paper, PaperPick } from './Paper'
+import { onPaper } from '../../lib/papers'
 import { AudiencePick, useAudience } from './AudiencePick'
 import { Button } from '../ui'
 import { Sheet } from '../Sheet'
@@ -31,6 +33,21 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
   const look = looks.some((l) => l.id === attached.extras.look) ? attached.extras.look : ''
   useEffect(() => void extrasReady().then(setReady), [])
   const pick = useRef<HTMLInputElement>(null)
+  const photo = useRef<HTMLInputElement>(null) // one photo, to stand behind the words
+  const [paper, setPaper] = useState('')
+  const kinds = files.map((f) => ({ kind: f.type.startsWith('video/') ? 'video' : 'photo' }))
+  const behind = paper === 'photo' && files.length === 1 // the photo is the background, not a photo of its own
+  const bare = files.length === 0 || behind
+  const written = onPaper(paper, text || '.', kinds) // '.': nothing written yet
+  const field = useRef<HTMLTextAreaElement>(null)
+  const was = useRef(written)
+  useEffect(() => {
+    // the field is another one on a background: go on writing where one was
+    if (was.current === written) return
+    was.current = written
+    field.current?.focus()
+    field.current?.setSelectionRange(text.length, text.length)
+  }, [written, text])
   const previews = useMemo(() => files.map((f) => ({ f, url: URL.createObjectURL(f) })), [files])
   const shown = previews.map((p): Shown => ({ key: p.url, url: p.url, kind: p.f.type.startsWith('video/') ? 'video' : 'photo', place: places.get(p.f), dress: dress.get(p.f) }))
   const inHand = shown[files.indexOf(editing as File)]
@@ -55,10 +72,22 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
     if (pick.current) pick.current.value = ''
   }
 
+  function choosePaper(id: string) {
+    if (behind) setFiles([])
+    setPaper(id)
+  }
+  function putBehind(f?: File) {
+    if (photo.current) photo.current.value = ''
+    if (!f) return
+    const bad = f.type.startsWith('image/') ? fileProblem(f) : 'Use a photo.'
+    setError(bad ? t(bad) : '')
+    if (!bad) (setFiles([f]), setPaper('photo'))
+  }
+
   /** hands the post over and closes: it is sent in the background (lib/posting.ts) */
   function post() {
     if (!text.trim() && files.length === 0) return
-    const extras = { ...attached.extras, mute: films ? attached.extras.mute : undefined, look: look || undefined, places: files.some((f) => places.get(f)) ? files.map((f) => places.get(f) ?? '') : undefined, dress: files.some((f) => dress.get(f)) ? files.map((f) => dress.get(f) ?? {}) : undefined }
+    const extras = { ...attached.extras, paper: onPaper(paper, text, kinds) ? paper : undefined, mute: films ? attached.extras.mute : undefined, look: look || undefined, places: files.some((f) => places.get(f)) ? files.map((f) => places.get(f) ?? '') : undefined, dress: files.some((f) => dress.get(f)) ? files.map((f) => dress.get(f) ?? {}) : undefined }
     postLater({ circle: seen.circleId, body: text, audience: seen.value.audience, files, me, extras, tagged: attached.tagged })
     onPosted?.()
     onClose()
@@ -70,7 +99,13 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
       <div className="space-y-4">
         <label className="block">
           <span className="sr-only">{t('What is on your mind?')}</span>
-          <textarea
+          {written ? (
+            <Paper id={paper} photo={behind ? previews[0]?.url : undefined} letters={text.length}>
+              <span className="paper-copy" aria-hidden>{text || t('What\'s on your mind?')}{' '}</span>
+              <textarea ref={field} autoFocus rows={1} value={text} maxLength={MAX_LETTERS} onChange={(e) => setText(e.target.value)} placeholder={t('What\'s on your mind?')} />
+            </Paper>
+          ) : <textarea
+            ref={field}
             autoFocus
             value={text}
             maxLength={MAX_LETTERS}
@@ -78,10 +113,17 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
             rows={4}
             placeholder={game ? t('Share a score, a clip or find teammates') : t('What\'s on your mind?')}
             className="w-full resize-none rounded-2xl border border-ink-300 bg-surface p-4 text-base leading-6 text-ink-950 placeholder:text-ink-500"
-          />
+          />}
         </label>
 
-        {previews.length > 0 && (
+        {ready && bare && (
+          <div>
+            <PaperPick value={paper} onPick={choosePaper} onNone={() => choosePaper('')} onPhoto={() => photo.current?.click()} />
+            {paper && !written && <p className="mt-1 text-xs leading-5 text-ink-700">{t('A background is for short words: up to 280 letters and 10 lines.')}</p>}
+          </div>
+        )}
+
+        {previews.length > 0 && !(behind && written) && (
           <ul className="grid grid-cols-2 gap-2 min-[360px]:grid-cols-3">
             {previews.map((p, i) => (
               <MediaTile key={p.url} media={shown[i]} n={i + 1} filter={filterCss(attached.extras.filter)} marked={placing === p.f} onEdit={ready ? () => setEditing(p.f) : undefined} onRemove={() => setFiles(files.filter((_, j) => j !== i))}>
@@ -110,10 +152,10 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
           </Button>
           <span className="text-xs text-ink-700">{num(text.length)}/{num(MAX_LETTERS)}</span>
         </div>
-        {ready && files.length > 0 && <p className="text-xs leading-5 text-ink-700">{t('Tap a photo or video to add stickers, words, a drawing or a filter.')}</p>}
+        {ready && files.length > 0 && !(behind && written) && <p className="text-xs leading-5 text-ink-700">{t('Tap a photo or video to add stickers, words, a drawing or a filter.')}</p>}
         <p className="text-xs leading-5 text-ink-700">{t('Up to 30 photos and videos, of any length. They keep their full quality. Add #hashtags in your words.')}</p>
 
-        {ready && files.length > 0 && (
+        {ready && files.length > 0 && !(behind && written) && (
           <div className="space-y-2">
             <div className="flex gap-2 overflow-x-auto pb-1" role="radiogroup" aria-label={t('Look of the post')}>
               {looks.map((l) => (
@@ -137,7 +179,7 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
             <span className="shrink-0 text-sm font-medium text-accent-strong">{attached.extras.mute ? t('Off') : t('On')}</span>
           </button>
         )}
-        {ready && files.length > 0 && (
+        {ready && files.length > 0 && !(behind && written) && (
           <div className="flex gap-2 overflow-x-auto" role="radiogroup" aria-label={t('Filter')}>
             {FILTERS.map((f) => (
               <button key={f.id} type="button" role="radio" aria-checked={(attached.extras.filter ?? '') === f.id} onClick={() => setAttached({ ...attached, extras: { ...attached.extras, filter: f.id || undefined } })} className={`h-11 shrink-0 rounded-xl px-4 text-sm ${(attached.extras.filter ?? '') === f.id ? 'bg-accent-tint font-medium text-accent-strong' : 'glass-lite text-ink-700'}`}>{t(f.label)}</button>
@@ -146,6 +188,7 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
         )}
         {ready && <Attach value={attached} onChange={setAttached} />}
 
+        <input ref={photo} type="file" accept="image/heic,image/heif,image/*" hidden onChange={(e) => putBehind(e.target.files?.[0])} />
         <AudiencePick value={seen.value} onChange={seen.change} />
 
         {files.length > 0 && <p className="text-xs leading-5 text-ink-700">{t('Haatmilao AI looks at photos and videos first. Only nudity is blurred until somebody taps.')}</p>}

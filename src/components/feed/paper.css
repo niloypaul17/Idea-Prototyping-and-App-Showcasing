@@ -1,0 +1,111 @@
+/* words on a background (Paper.tsx) */
+.paper {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1; /* more words make it taller; with overflow: hidden they would not */
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+  border-radius: 16px;
+  background-position: center;
+  background-size: cover;
+  padding: 48px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+.paper.is-middle {
+  font-size: 20px;
+}
+.paper.is-big {
+  font-size: 24px;
+}
+@media (min-width: 400px) {
+  .paper.is-middle {
+    font-size: 24px;
+  }
+  .paper.is-big {
+    font-size: 30px;
+  }
+}
+.paper > div {
+  display: grid;
+  width: 100%;
+  padding-block: 16px; /* clear of the flowers in the corners */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.paper a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* while writing: a hidden copy of the words gives the field its height */
+.paper-copy,
+.paper textarea {
+  grid-area: 1 / 1;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.paper-copy {
+  visibility: hidden;
+}
+.paper textarea {
+  width: 100%;
+  resize: none;
+  overflow: hidden;
+  border: 0;
+  outline: 0;
+  color: inherit;
+  background: none;
+}
+.paper textarea::placeholder {
+  color: inherit;
+  opacity: 0.8;
+}
+.paper:focus-within:has(textarea) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.paper-pick {
+  position: relative;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--color-ink-300);
+  border-radius: 12px;
+  background-color: var(--color-surface);
+  background-size: cover;
+  color: var(--color-ink-900);
+}
+.paper-pick.is-dark {
+  border-color: rgb(255 255 255 / 0.4);
+  background-color: rgb(255 255 255 / 0.15);
+  color: #fff;
+}
+.paper-pick.is-on {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.paper-pick.is-dark.is-on {
+  outline-color: #fff;
+}
+.paper-pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.paper-pick:focus-within:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

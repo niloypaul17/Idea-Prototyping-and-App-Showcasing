@@ -15,6 +15,7 @@ export type Extras = {
   blur?: string // the AI saw nudity (nothing else is blurred): people see it after a tap
   edited?: string // when its author changed the words or who sees it
   checked?: string; location?: string; filter?: string; event?: PostEvent; overlays?: Overlay[]
+  paper?: string // the background behind the words (lib/papers.ts)
   look?: string // how the photos are laid out (LOOKS)
   places?: string[] // one for each photo or video, '' when it has none
   dress?: Dress[] // one for each photo or video
