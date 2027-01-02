@@ -1,0 +1,168 @@
+/* The top of Home on phones (HomeStage.tsx). One unit of a scene is one pixel, so the panel's words sit at fixed places. */
+.home-stage {
+  position: relative;
+  /* the full width of the window, whatever the page's own margins are; the bar lies over the sky */
+  width: 100vw;
+  height: calc(384px + env(safe-area-inset-top));
+  margin: calc(-72px - env(safe-area-inset-top)) calc(50% - 50vw) 0;
+  background: var(--sky);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* more sky above, seen when the page is pulled down */
+.home-stage::before {
+  content: '';
+  position: absolute;
+  inset: -400px 0 100%;
+  background: var(--sky);
+}
+.home-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* lib/elastic.ts leaves a canvas alone: then the page could not be pulled here */
+}
+.stage-head {
+  position: absolute;
+  inset: calc(68px + env(safe-area-inset-top)) 16px auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  color: var(--color-ink-950);
+}
+.stage-head h1 {
+  align-self: end;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.stage-head > p:not(.stage-note) {
+  grid-column: 1 / -1;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-ink-900);
+}
+.stage-temp {
+  display: grid;
+  min-height: 44px;
+  align-content: center;
+  justify-items: end;
+  text-align: right;
+}
+.stage-temp b {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.stage-temp > span {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 16px;
+}
+.stage-head .stage-note {
+  grid-column: 1 / -1;
+  padding: 8px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-ink-950);
+  background: var(--color-surface);
+  z-index: 1;
+}
+/* the whole panel opens the part */
+.stage-panel {
+  position: absolute;
+  left: calc(16px + var(--left));
+  bottom: 96px;
+  display: flex;
+  width: 200px;
+  height: 124px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 0 0 24px 24px;
+  text-align: left;
+  color: var(--ink);
+}
+.stage-name {
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.stage-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--on);
+  background: var(--button);
+  transition: scale 120ms var(--ease-out);
+}
+.stage-panel:active .stage-open {
+  scale: 0.96;
+}
+/* the icons lie on the street; the sheet below covers the last 24 px of it */
+.stage-row {
+  position: absolute;
+  inset: auto 8px 32px;
+  display: flex;
+  justify-content: space-between;
+  max-width: 440px;
+  margin: 0 auto;
+}
+.stage-row button {
+  display: grid;
+  height: 44px;
+  min-width: 0;
+  flex: 1;
+  place-items: center;
+  color: #fff;
+}
+.stage-row button > span {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 12px;
+  transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
+}
+.stage-row button[aria-pressed='true'] > span {
+  color: #1d2b29;
+  background: var(--lit);
+}
+.home-stage :is(a, button):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -2px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 3px #12211f;
+}
+/* stories and feed: a sheet of their own, like paper laid over the street */
+.home-sheet {
+  position: relative;
+  min-height: 60dvh;
+  margin: -24px calc(50% - 50vw) 0;
+  padding: 24px calc(50vw - 50%) 32px; /* as far from the edge as the page itself */
+  border-radius: 24px 24px 0 0;
+  background: var(--color-paper);
+  box-shadow: 0 400px 0 var(--color-paper); /* on behind the bottom bar, also when the page is pulled up */
+}
+.home-sheet > :first-child {
+  margin-top: 0;
+}

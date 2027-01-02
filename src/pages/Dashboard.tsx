@@ -1,4 +1,4 @@
-// Home: a greeting with every part of the community on a wave (HomeHead), notices, quick buttons, then the community feed
+// Home: a greeting with every part of the community (phones: pictures that fold, HomeStage; wider: on a wave, HomeHead), notices, quick buttons, then the community feed
 // (posts, photos, videos, reactions, comments). The streak is under Points; on big PC windows it also stands beside the feed.
 import { useState } from 'react'
 import { ArrowDownUp } from 'lucide-react'
@@ -6,6 +6,7 @@ import { Link } from 'react-router'
 import { NavIcon } from '../components/AppShell'
 import { FinishDetails } from '../components/FinishDetails'
 import { HomeHead } from '../components/HomeHead'
+import { HomeStage } from '../components/HomeStage'
 import { Notices } from '../components/Notices'
 import { StreakCard } from '../components/StreakCard'
 import { Feed } from '../components/feed/Feed'
@@ -65,6 +66,17 @@ export default function Dashboard() {
   const wide = useMedia('(min-width: 768px)') // phones have no quick buttons here (owner, 24 Dec): they are in Create
   const side = useMedia('(min-width: 1280px)') // big PC windows: a side column, so the screen is not mostly empty margin
 
+  if (!wide)
+    return (
+      <div className="px-4 pt-4">
+        <HomeStage hello={name ? t('{greeting}, {name}', { greeting: greeting(), name }) : greeting()} />
+        <div className="home-sheet">
+          <Notices />
+          <FinishDetails />
+          <Feed />
+        </div>
+      </div>
+    )
   return (
     <div className={`mx-auto px-4 pt-4 pb-8 md:px-6 md:pt-2 ${side ? 'grid max-w-[1760px] grid-cols-[minmax(0,1fr)_clamp(320px,24vw,440px)] items-start gap-6' : 'max-w-[720px] lg:max-w-[1000px]'}`}>
       <div className="min-w-0">
@@ -76,7 +88,7 @@ export default function Dashboard() {
         {/* mobile (and city) still missing: added later in Settings (owner, 7 Dec) */}
         <FinishDetails />
 
-        {wide && !side && <Quick count={4} className="grid grid-cols-2 gap-2 lg:grid-cols-4" />}
+        {!side && <Quick count={4} className="grid grid-cols-2 gap-2 lg:grid-cols-4" />}
         <Feed />
       </div>
 

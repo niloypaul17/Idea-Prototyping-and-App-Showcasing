@@ -20,7 +20,7 @@ type State = 'granted' | 'denied' | 'prompt' | 'unsupported'
 
 const ROWS: { key: Key; icon: typeof Bell; title: string; why: string }[] = [
   { key: 'notifications', icon: Bell, title: 'Notifications', why: 'Replies, tour messages, and help needed near you.' },
-  { key: 'geolocation', icon: MapPin, title: 'Location', why: 'Requests near you and tour check-ins. Others never see your exact spot.' },
+  { key: 'geolocation', icon: MapPin, title: 'Location', why: 'Requests near you, tour check-ins and the temperature on Home. Others never see your exact spot.' },
   { key: 'microphone', icon: Mic, title: 'Microphone', why: 'Voice notes, tour calls and talking to Haatmilao AI.' },
   { key: 'camera', icon: Camera, title: 'Camera', why: 'Scan the QR code to finish a help, photos and video calls.' },
 ]
