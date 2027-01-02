@@ -3,6 +3,7 @@
 // A small picture goes along too: the feed shows that one first (of a video its first picture), so nobody waits for megabytes.
 import imageCompression from 'browser-image-compression'
 import { dropPhotoPlace, dropVideoPlace } from './dropPlace'
+import { STORY_SECONDS } from './storyCut'
 import { PART_MAX, originalParts, type Part } from './videoParts'
 
 /** A long film: its parts, made one at a time. `skip`: that many are up already. */
@@ -24,9 +25,9 @@ const isVideo = (f: File) => f.type.startsWith('video/')
 const named = (b: Blob, ext: string, type: string) => new File([b], `file.${ext}`, { type })
 
 /** Redrawn as a JPEG: also drops everything hidden in the file. */
-export const redraw = (f: File, maxSizeMB: number, maxWidthOrHeight: number) =>
+export const redraw = (f: File, maxSizeMB: number, maxWidthOrHeight?: number, initialQuality = 0.92) =>
   // on the page itself: the library's worker loads code from outside, which our security rules block
-  imageCompression(f, { maxSizeMB, maxWidthOrHeight, initialQuality: 0.92, fileType: 'image/jpeg', useWebWorker: false })
+  imageCompression(f, { maxSizeMB, maxWidthOrHeight, initialQuality, fileType: 'image/jpeg', useWebWorker: false })
 
 /** The photo itself without its place, or null when it is not a JPEG or HEIC. */
 export async function originalPhoto(f: File): Promise<File | null> {
@@ -37,7 +38,8 @@ export async function originalPhoto(f: File): Promise<File | null> {
 }
 
 async function photo(f: File): Promise<Ready> {
-  const original = await originalPhoto(f)
+  // a PNG, a WebP or a photo too big for the storage: as large as it is, hardly compressed
+  const original = (await originalPhoto(f)) ?? (f.type === 'image/gif' ? null : await redraw(f, 46, undefined, 0.96).then((b) => named(b, 'jpg', 'image/jpeg'), () => null))
   if (original?.type === 'image/jpeg' && original.size < 0.8 * MB) return { shown: original } // small already
   const shown = named(await redraw(f, 0.8, 2048), 'jpg', 'image/jpeg')
   return original ? { shown, original } : { shown }
@@ -46,7 +48,8 @@ async function photo(f: File): Promise<Ready> {
 const PLAIN = 5_000_000 // bits a second a phone line in the city can follow; heavier films get a copy
 const LEAST = 2_500_000 // a copy is 1080p and never blurrier than this, however long the film is
 
-async function video(f: File, onProgress: (share: number) => void, room: number, quiet: boolean): Promise<Ready> {
+/** `from`: a story starts here if the film is longer than a story may be */
+async function video(f: File, onProgress: (share: number) => void, room: number, quiet: boolean, from?: number): Promise<Ready> {
   const webm = f.type === 'video/webm' || /\.webm$/i.test(f.name)
   const ext = webm ? 'webm' : /quicktime/.test(f.type) || /\.mov$/i.test(f.name) ? 'mov' : 'mp4'
   const { ALL_FORMATS, BlobSource, Input } = await import('mediabunny')
@@ -56,18 +59,21 @@ async function video(f: File, onProgress: (share: number) => void, room: number,
   try {
     const track = await input.getPrimaryVideoTrack()
     if (!track) throw new Error('This video cannot be opened here.')
-    const seconds = await input.computeDuration()
+    const all = await input.computeDuration()
+    const only = from === undefined || all <= STORY_SECONDS + 0.5 ? undefined : { from, len: STORY_SECONDS }
+    const seconds = only ? Math.min(only.len, all - only.from) : all
     // as it was filmed, without its place. One file if it is small enough, otherwise it is cut
-    if (f.size <= PART_MAX && !quiet) {
+    if (f.size <= PART_MAX && !quiet && !only) {
       const clean = webm ? f : await dropVideoPlace(f)
       if (clean) original = named(clean, ext, ext === 'mov' ? 'video/quicktime' : `video/${ext}`)
     }
-    original ??= (skip) => originalParts(f, ext, quiet, skip)
+    original ??= (skip) => originalParts(f, ext, quiet, skip, PART_MAX, only)
     const plays = webm || ((await track.getCodec()) === 'avc' && ext === 'mp4' && !(await track.hasHighDynamicRange()))
-    if (plays && (f.size <= room || (f.size * 8) / Math.max(1, seconds) <= PLAIN)) return { shown: original }
+    const size = (f.size * seconds) / Math.max(1, all)
+    if (plays && (size <= room || (size * 8) / Math.max(1, seconds) <= PLAIN)) return { shown: original }
 
     try {
-      const shown = await copyOf(f, seconds, [await track.getDisplayWidth(), await track.getDisplayHeight()], room, quiet, onProgress)
+      const shown = await copyOf(f, seconds, [await track.getDisplayWidth(), await track.getDisplayHeight()], room, quiet, onProgress, only?.from)
       if (shown) return { shown, original }
     } catch (e) {
       console.warn('video copy:', e) // this phone cannot make one: the film itself goes up alone
@@ -80,7 +86,7 @@ async function video(f: File, onProgress: (share: number) => void, room: number,
 }
 
 /** A copy every browser can play (H.264, normal colours). Long ones are made in parts, one after the other. */
-async function copyOf(f: File, seconds: number, [w, h]: number[], room: number, quiet: boolean, onProgress: (share: number) => void): Promise<File | Parts | null> {
+async function copyOf(f: File, seconds: number, [w, h]: number[], room: number, quiet: boolean, onProgress: (share: number) => void, from?: number): Promise<File | Parts | null> {
   if (!('VideoEncoder' in window)) return null
   const { ALL_FORMATS, BlobSource, BufferTarget, Conversion, Input, Mp4OutputFormat, Output, Quality } = await import('mediabunny')
   const bitrate = Math.round(Math.min(PLAIN, Math.max(LEAST, (room * 0.9 * 8) / Math.max(1, seconds) - 200_000)))
@@ -102,7 +108,7 @@ async function copyOf(f: File, seconds: number, [w, h]: number[], room: number, 
         input,
         output,
         tags: {}, // no place, no phone model
-        ...(count > 1 ? { trim: { start: n * step, end: Math.min(seconds, (n + 1) * step) } } : {}),
+        ...(count > 1 || from !== undefined ? { trim: { start: (from ?? 0) + n * step, end: (from ?? 0) + Math.min(seconds, (n + 1) * step) } } : {}),
         audio: { discard: quiet },
         video: {
           codec: 'avc',
@@ -138,7 +144,7 @@ async function copyOf(f: File, seconds: number, [w, h]: number[], room: number, 
 }
 
 /** The small picture and the size of a copy; empty when this phone cannot read it: then the feed shows the copy itself. */
-async function smallOf(f: File): Promise<Pick<Ready, 'small' | 'w' | 'h'>> {
+async function smallOf(f: File, from?: number): Promise<Pick<Ready, 'small' | 'w' | 'h'>> {
   try {
     if (!isVideo(f)) {
       const { width: w, height: h } = await createImageBitmap(f)
@@ -150,7 +156,7 @@ async function smallOf(f: File): Promise<Pick<Ready, 'small' | 'w' | 'h'>> {
       const track = (await input.getPrimaryVideoTrack())!
       const [w, h] = [await track.getDisplayWidth(), await track.getDisplayHeight()]
       const scale = Math.min(1, 1280 / Math.max(w, h))
-      const c = (await new CanvasSink(track, { width: Math.round(w * scale) }).getCanvas(await track.getFirstTimestamp()))!.canvas
+      const c = (await new CanvasSink(track, { width: Math.round(w * scale) }).getCanvas(from ?? (await track.getFirstTimestamp())))!.canvas
       const first = 'convertToBlob' in c ? await c.convertToBlob({ type: 'image/jpeg', quality: 0.9 }) : await new Promise<Blob | null>((done) => c.toBlob(done, 'image/jpeg', 0.9))
       return { w, h, small: await redraw(named(first!, 'jpg', 'image/jpeg'), SMALL, 1280) }
     } finally {
@@ -162,9 +168,9 @@ async function smallOf(f: File): Promise<Pick<Ready, 'small' | 'w' | 'h'>> {
   }
 }
 
-export async function getReady(f: File, onProgress: (share: number) => void = () => undefined, max = COPY_MAX, quiet = false): Promise<Ready> {
-  const ready = isVideo(f) ? await video(f, onProgress, max, quiet) : await photo(f)
-  return { ...ready, ...(await smallOf(ready.shown instanceof File ? ready.shown : f)) }
+export async function getReady(f: File, onProgress: (share: number) => void = () => undefined, max = COPY_MAX, quiet = false, from?: number): Promise<Ready> {
+  const ready = isVideo(f) ? await video(f, onProgress, max, quiet, from) : await photo(f)
+  return { ...ready, ...(await smallOf(ready.shown instanceof File ? ready.shown : f, ready.shown instanceof File ? undefined : from)) }
 }
 
 /** How big the copy of each video should be, so everything of one post fits in one quick AI check (14 MB; a photo takes up

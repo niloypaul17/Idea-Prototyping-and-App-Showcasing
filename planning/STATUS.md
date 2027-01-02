@@ -2,6 +2,8 @@ Live 8 Dec: website deployed; check-site passed on live (96 pages); e2e tour cha
 Groq backup AI fixed and live (8 Dec): openai/gpt-oss-120b in ai-assistant, ai-writer, voice-to-text.
 # Status: where everything is
 
+- 2 Jan 2027 (LIVE): hold the side of a video for 2x; over the whole screen Save, Message, Share, Copy and Speed (0.15x to 3x); saved posts in Settings and on the profile; posts with 30 files and 20,000 letters; a story video is 90 seconds, chosen from a longer one. Checked on live in Chrome, before that also in WebKit. NOT checked: real phones.
+- 2 Jan 2027 (LIVE): phones have a new top of Home: seven Dhaka pictures that fold like cloth, a line per section, the temperature (asked only after a tap, about 11 km exact, never stored). NOT checked: real phones.
 - 29 Dec, late (LIVE): Play in a story starts the game (before: up to four Play signs on the way); video stories play a short silent preview on Home; the card of a shared game, event, job or room can be given another look and colour; the bounce is smoother. NOT checked: real phones.
 - 29 Dec, night (LIVE): photos of a post can be added, taken out and dressed (stickers, words, drawing, filter) while writing or changing it; sexual pictures of children are refused; the bottom bar's glass no longer lags. NOT checked: real phones.
 - 29 Dec, evening: the glass of the bottom bar follows a finger and opens the section where it is let go. NOT checked: real phones.

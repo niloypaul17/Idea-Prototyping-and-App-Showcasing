@@ -22,7 +22,7 @@ export function useSwipeDown(ref: RefObject<HTMLElement | null>, onClose: () => 
       el.style.transform = ''
     }
     const start = (e: TouchEvent) => {
-      if (e.touches.length > 1 || (visualViewport?.scale ?? 1) > 1.01 || (e.target as Element).closest('input, .st-people, .st-react')) return back()
+      if (e.touches.length > 1 || (visualViewport?.scale ?? 1) > 1.01 || (e.target as Element).closest('input, .st-people, .st-react, .app-sheet, .full-choices')) return back()
       from = { x: e.touches[0].clientX, y: e.touches[0].clientY }
     }
     const move = (e: TouchEvent) => {

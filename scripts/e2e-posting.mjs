@@ -72,7 +72,7 @@ await card.getByRole('button', { name: 'Make it small' }).click(); await page.lo
 await page.getByRole('button', { name: 'Show the progress' }).click(); await card.waitFor()
 ok('the window closes at once; the card stays on other pages and folds into a line')
 await page.goBack(); await page.getByText('Older post 901').waitFor()
-await page.mouse.move(+W / 2, +H / 2); await page.evaluate(() => scrollTo(0, 700)); await page.waitForTimeout(300)
+await page.mouse.move(+W / 2, +H / 2); await page.getByText('Older post 903').evaluate((e) => scrollBy(0, e.getBoundingClientRect().top - 200)); await page.waitForTimeout(300) // the head of the feed is out of sight
 const mark = () => page.evaluate(() => [...document.querySelectorAll('p, span, div')].find((e) => e.childNodes.length === 1 && e.textContent.trim() === 'Older post 904')?.getBoundingClientRect().top)
 const before = await mark()
 upload.open()

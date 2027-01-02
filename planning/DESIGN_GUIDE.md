@@ -83,3 +83,9 @@ Flat, one solid colour, works at 16px and in one colour. No gradient tile, spark
 ## Template check
 
 Swap the app name for another product's. If the screen still fits, push the direction harder in the copy, the visual and the signature detail.
+
+## Top of Home on phones, and videos (2 Jan 2027)
+
+- The top of Home is a picture of Dhaka per section with the section's own object as its panel (rickshaw plate, fair ticket, bus board, ID card, tin sign, shop sign, price tag). Stories and feed lie on a solid sheet with 24 px top corners.
+- A menu that opens over words is solid (`bg-paper`), not glass: words behind words cannot be read.
+- Over the whole screen the bar goes away while a video plays and comes back with a tap. A sheet on black is solid too.

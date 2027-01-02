@@ -34,7 +34,7 @@ await page.route('**/object/sign/feed-media/**', async (r) => {
   const from = range ? +range[1] : 0, to = range?.[2] ? Math.min(+range[2], b.length - 1) : b.length - 1
   return r.fulfill({ status: range ? 206 : 200, body: b.subarray(from, to + 1), contentType: n.endsWith('mp4') ? 'video/mp4' : 'image/jpeg', headers: { 'accept-ranges': 'bytes', ...(range ? { 'content-range': `bytes ${from}-${to}/${b.length}` } : {}) } })
 })
-const picture = (n) => page.waitForFunction((x) => { const i = document.querySelector('.full-slide:not([inert]) > :is(img, video)'); return i && (i.currentSrc || i.src).includes(x) && (i.naturalWidth || i.videoWidth) > 0 }, n, { timeout: 15000 })
+const picture = (n) => page.waitForFunction((x) => { const i = document.querySelector('.full-slide:not([inert]) > img, .full-slide:not([inert]) video[data-on]'); return i && (i.currentSrc || i.src).includes(x) && (i.naturalWidth || i.videoWidth) > 0 }, n, { timeout: 15000 })
 
 await page.goto(base + '/')
 await page.getByRole('button', { name: 'Open the photo 1' }).waitFor()

@@ -1,10 +1,10 @@
 // One post in the feed: author, words, photos/video, reactions and comments. The author also sees where the
 // AI check stands ("checking", "not allowed" with the reason) and can delete the post.
-import { supabase } from '../../lib/supabase'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { BadgeCheck, ChevronDown, MessageCircle, MoreHorizontal, Pencil, RotateCw, Share2, ThumbsUp, Trash2 } from 'lucide-react'
 import { AUDIENCES, REACTIONS, lookAgain, newest, playList, react, removePost, shownMedia, type FeedRow, type ReactionKind } from '../../lib/feed'
 import { remember } from '../../lib/posting'
+import { sharePost } from '../../lib/postActions'
 import { signedUrls } from '../../lib/mediaLinks'
 import { timeAgo } from '../../lib/format'
 import { errorText } from '../../lib/supabase'
@@ -20,6 +20,7 @@ import { ReactionFace } from './ReactionFace'
 import { filterCss } from '../../lib/extras'
 import { num, t } from '../../lib/i18n'
 import { FullMedia } from './FullMedia'
+import { PostTools } from './PostTools'
 import { Veil } from './Veil'
 
 export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me: string; onGone: (id: string) => void; open?: boolean }) {
@@ -30,24 +31,13 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
   const [comments, setComments] = useState(open)
   const [full, setFull] = useState(-1) // which photo or video is open over the whole screen
   const [menu, setMenu] = useState(false)
+  const closeMenu = useCallback(() => setMenu(false), [])
   const [editing, setEditing] = useState(false)
+  const [whole, setWhole] = useState(false) // all of a long text
   const [error, setError] = useState('')
   const [rechecking, setRechecking] = useState(false)
   const [copied, setCopied] = useState(false)
-  // the phone's share sheet, or copy the link; then tell the author (ignored by an older database)
-  async function share() {
-    const url = `${location.origin}/feed/${row.id}`
-    try {
-      if (navigator.share) await navigator.share({ url })
-      else {
-        await navigator.clipboard.writeText(url)
-        setCopied(true)
-      }
-    } catch {
-      return // closed the share sheet
-    }
-    void supabase.rpc('share_post', { p_post: row.id }).then() // without .then() supabase sends nothing
-  }
+  const share = () => void sharePost(row.id).then((how) => how === 'copied' && setCopied(true))
   // holding Like opens the reactions (ReactionBar follows the finger from there)
   const like = useRef<HTMLButtonElement>(null)
   const press = useRef({ timer: 0, x: 0, y: 0, held: false })
@@ -64,6 +54,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
     }
   }, [row.status])
   const mine = row.author_id === me
+  const long = row.body.length > 600 || row.body.split('\n').length > 12
   const audience = AUDIENCES.find((a) => a.id === row.audience)
 
   useEffect(() => {
@@ -144,7 +135,8 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
             <MoreHorizontal size={20} aria-hidden />
           </button>
           {menu && (
-            <div ref={(el) => el?.scrollIntoView({ block: 'nearest' })} className="pop scroll-mb-24 glass-strong absolute right-0 top-full z-10 mt-1 w-44 rounded-xl p-1">
+            <div ref={(el) => el?.scrollIntoView({ block: 'nearest' })} className="pop scroll-mb-24 absolute right-0 top-full z-10 mt-1 w-56 rounded-xl border border-ink-300/60 bg-paper p-1 shadow-lg">
+              <PostTools menu row={row} me={me} onDone={closeMenu} />
               {mine ? (
                 <>
                 {row.status === 'published' && (
@@ -185,14 +177,17 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
 
       <Veil on={!mine && Boolean(row.extras?.blur)}>
       {row.body && (
-        <p className="mt-2 whitespace-pre-wrap break-words text-base leading-6 text-ink-950">
-          <Linked text={row.body} />
-        </p>
+        <>
+          <p className={`mt-2 whitespace-pre-wrap break-words text-base leading-6 text-ink-950 ${long && !whole ? 'line-clamp-[10]' : ''}`}>
+            <Linked text={long && !whole ? row.body.slice(0, 1200) : row.body} />
+          </p>
+          {long && <button type="button" aria-expanded={whole} onClick={() => setWhole(!whole)} className="min-h-11 text-sm font-medium text-accent-strong">{whole ? t('Show less') : t('Show more')}</button>}
+        </>
       )}
 
       <PostExtras post={row.id} extras={row.extras} social={row.social} me={me} />
 
-      {full >= 0 && <FullMedia media={row.media} start={full} places={row.extras?.places} dress={row.extras?.dress} filter={filterCss(row.extras?.filter)} onClose={() => setFull(-1)} />}
+      {full >= 0 && <FullMedia row={row} me={me} media={row.media} start={full} places={row.extras?.places} dress={row.extras?.dress} filter={filterCss(row.extras?.filter)} onClose={() => setFull(-1)} />}
       {row.media.length > 0 && (
         <div className="mt-2">
           <MediaLook media={shownMedia(row, urls)} look={row.extras?.look} filter={filterCss(row.extras?.filter)} onOpen={setFull} />
@@ -256,7 +251,7 @@ export function PostCard({ post, me, onGone, open = false }: { post: FeedRow; me
               <MessageCircle size={18} aria-hidden /> {t('Comment')}
             </button>
             {row.audience !== 'private' && (
-              <button type="button" onClick={() => void share()} className="flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-medium text-ink-700 hover:bg-ink-100">
+              <button type="button" onClick={share} className="flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-medium text-ink-700 hover:bg-ink-100">
                 <Share2 size={18} aria-hidden /> {copied ? t('Link copied') : t('Share')}
               </button>
             )}

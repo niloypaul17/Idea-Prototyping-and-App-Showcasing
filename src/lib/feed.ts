@@ -66,8 +66,9 @@ export const REACTIONS = [
 ] as const
 export type ReactionKind = (typeof REACTIONS)[number]['kind']
 
-export const MAX_FILES = 10
-export const MAX_VIDEOS = 3
+// the same numbers as in the database (migration 20270117090000)
+export const MAX_FILES = 30
+export const MAX_LETTERS = 20_000
 
 export async function loadFeed(scope: Scope, circle: string | null, before?: string, author?: string, tag?: string): Promise<FeedRow[]> {
   const { data, error } = await supabase.rpc('feed_page', { p_scope: scope, p_circle: circle, p_before: before ?? null, p_limit: 10, p_author: author ?? null, ...(tag ? { p_tag: tag } : {}) })
@@ -125,12 +126,7 @@ export async function removePost(id: string) {
 }
 
 /** why a chosen file cannot be used, or null */
-export function fileProblem(file: File, videos: number): string | null {
-  if (file.type.startsWith('image/')) return null
-  if (!file.type.startsWith('video/')) return 'Use a photo or a video.'
-  if (videos >= MAX_VIDEOS) return 'Up to 3 videos per post.'
-  return null
-}
+export const fileProblem = (file: File): string | null => (/^(image|video)\//.test(file.type) ? null : 'Use a photo or a video.')
 
 /** the photos and videos of a post as MediaLook wants them; `urls`: the signed links */
 export const shownMedia = (row: Pick<FeedRow, 'media' | 'extras'>, urls: Record<string, string>) =>
@@ -189,7 +185,7 @@ async function roomFor(files: File[]) {
 }
 
 /** Get the files ready and send them, one after the other, as `folder` + number. `way` notes what is up. */
-async function sendFiles(files: File[], folder: string, way: Way, quiet: boolean, onShare?: (share: number) => void) {
+async function sendFiles(files: File[], folder: string, way: Way, quiet: boolean, onShare?: (share: number) => void, from?: number) {
   const room = videoRoom(files)
   for (const [n, f] of files.entries()) {
     if (way.media[n]) continue
@@ -198,7 +194,7 @@ async function sendFiles(files: File[], folder: string, way: Way, quiet: boolean
     const film = f.type.startsWith('video/')
     const start = film ? 0.3 : 0 // the first copy of a video is made before anything is sent
     // kept until this file is up: after a broken line the copy is not made again
-    const { shown, original, small, w, h } = (way.ready ??= await getReady(f, (share) => part(share * start), room, quiet))
+    const { shown, original, small, w, h } = (way.ready ??= await getReady(f, (share) => part(share * start), room, quiet, film ? from : undefined))
     const at = `${folder}${n}`
     /** one film or photo under one name: whole, or part after part */
     const put = async (base: string, what: File | Parts, from: number, to: number): Promise<FilePart[]> => {
@@ -235,7 +231,7 @@ async function sendFiles(files: File[], folder: string, way: Way, quiet: boolean
 
 /** Create the post (pending), upload the files, then have the AI check it. When a step fails nothing is left behind, except
  *  after a broken line (Lost): then `way` knows what is up. */
-export async function createPost(a: { circle: string | null; body: string; audience: Audience; files: File[]; me: string; story?: boolean; extras?: Extras; tagged?: Tagged[]; way?: Way; onId?: (id: string) => void; onShare?: (share: number) => void; onCheck?: () => void }): Promise<PostResult> {
+export async function createPost(a: { circle: string | null; body: string; audience: Audience; files: File[]; me: string; story?: boolean; from?: number; extras?: Extras; tagged?: Tagged[]; way?: Way; onId?: (id: string) => void; onShare?: (share: number) => void; onCheck?: () => void }): Promise<PostResult> {
   const way = a.way ?? newWay()
   await roomFor(a.files)
   if (!way.id) {
@@ -251,7 +247,7 @@ export async function createPost(a: { circle: string | null; body: string; audie
   const id = way.id
   a.onId?.(id)
   try {
-    await sendFiles(a.files, `${a.me}/${id}/`, way, isQuiet(a.extras), a.onShare)
+    await sendFiles(a.files, `${a.me}/${id}/`, way, isQuiet(a.extras), a.onShare, a.from)
     if (way.media.length && !way.attached) {
       const { error } = await supabase.rpc('attach_feed_media', { p_id: id, p_media: way.media })
       if (error) throw error.code ? error : new Lost('The connection was lost. Try again.')

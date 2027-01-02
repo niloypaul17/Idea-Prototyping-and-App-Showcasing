@@ -725,19 +725,120 @@ html[data-theme='dark'] .add-scene {
   height: 100dvh;
   object-fit: contain;
 }
-.full-place {
+.full-room {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+/* what lies under the photo: its place and the bar; a video has its own line of controls below that */
+.full-foot {
   position: absolute;
-  left: 50%;
-  bottom: calc(64px + env(safe-area-inset-bottom)); /* above the controls of a video */
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 8px calc(8px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.65));
+  pointer-events: none;
+}
+.full-foot.has-film {
+  bottom: calc(48px + env(safe-area-inset-bottom));
+  padding-bottom: 0;
+  background: none;
+}
+.full-foot > * {
+  pointer-events: auto;
+}
+.full-room > :is(.full-foot, .full-close, .full-steps) {
+  transition: opacity 160ms;
+}
+.full-room[data-bare] > :is(.full-foot, .full-close, .full-steps) {
+  opacity: 0;
+  pointer-events: none;
+}
+.full-room[data-bare] > .full-foot > * {
+  pointer-events: none;
+}
+.full-place {
   display: flex;
   max-width: 90%;
   align-items: center;
   gap: 8px;
-  translate: -50% 0;
+  margin: 0;
   padding: 8px 16px;
   border-radius: 12px;
-  background: rgb(0 0 0 / 0.6);
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: 13px;
+  pointer-events: none;
+}
+.full-tools {
+  display: flex;
+  width: min(100%, 480px);
+  flex-direction: column;
+  gap: 8px;
+  color: #fff;
+}
+.full-row {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.55);
+}
+.full-row button {
+  display: flex;
+  min-width: 0;
+  height: 56px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 16px;
+}
+.full-row button > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.full-row button[data-on] {
+  color: #ffd166;
+}
+.full-choices {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.75);
+  overscroll-behavior: contain;
+  touch-action: pan-x;
+}
+.full-choices button {
+  height: 44px;
+  flex: 1 0 auto;
+  padding: 0 12px;
+  border-radius: 8px;
   font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.full-choices button[aria-checked='true'] {
+  background: #fff;
+  color: #14201d;
+}
+.full-note {
+  align-self: center;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.75);
+  font-size: 15px;
+  line-height: 20px;
 }
 .full-close,
 .full-steps {
@@ -861,4 +962,75 @@ html[data-theme='dark'] .add-scene {
 }
 .dress-box.is-cover {
   width: max(100cqw, 100cqh * var(--r));
+}
+
+/* under the name and the line of time */
+.st-view .parts-fast {
+  top: calc(72px + env(safe-area-inset-top));
+}
+/* glass over black would be grey */
+.full-room .app-sheet {
+  background: var(--color-paper);
+}
+
+/* a story out of a longer video: which 90 seconds */
+.st-cut {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: center;
+}
+.st-strip {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  height: 56px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.15);
+}
+.st-strip img {
+  width: 12.5%;
+  height: 100%;
+  object-fit: cover;
+}
+.st-strip > span {
+  position: absolute;
+  inset: 0 auto 0 var(--from);
+  width: var(--len);
+  border: 3px solid #ffc23d;
+  border-radius: 8px;
+  box-shadow: 0 0 0 999px rgb(0 0 0 / 0.55);
+  pointer-events: none;
+}
+/* the thumb is as wide as the frame, so the finger holds the frame itself */
+.st-strip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+.st-strip input::-webkit-slider-runnable-track {
+  height: 56px;
+}
+.st-strip input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--len);
+  height: 56px;
+  background: transparent;
+}
+.st-strip input::-moz-range-thumb {
+  width: var(--len);
+  height: 56px;
+  border: 0;
+  background: transparent;
+}
+.st-strip input:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
 }

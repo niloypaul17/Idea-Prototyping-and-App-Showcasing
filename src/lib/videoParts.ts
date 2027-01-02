@@ -28,8 +28,9 @@ export function plan(list: Stretch[], end: number, max: number): Cut[] {
 
 export type Part = { file: File; seconds: number; share: number }
 
-/** The parts of `f` as they were filmed; `quiet` leaves the sound out. `skip`: that many are up already. */
-export async function* originalParts(f: File, ext: 'mov' | 'mp4' | 'webm', quiet = false, skip = 0, max = PART_MAX): AsyncGenerator<Part> {
+/** The parts of `f` as they were filmed; `quiet` leaves the sound out. `skip`: that many are up already. `only`: this stretch,
+ *  from the full picture at or before its start. */
+export async function* originalParts(f: File, ext: 'mov' | 'mp4' | 'webm', quiet = false, skip = 0, max = PART_MAX, only?: { from: number; len: number }): AsyncGenerator<Part> {
   const m = await import('mediabunny')
   const input = new m.Input({ source: new m.BlobSource(f), formats: m.ALL_FORMATS })
   try {
@@ -44,8 +45,14 @@ export async function* originalParts(f: File, ext: 'mov' | 'mp4' | 'webm', quiet
     const vSink = new m.EncodedPacketSink(video)
     const aSink = audio && new m.EncodedPacketSink(audio)
 
+    const first = only && ((await vSink.getKeyPacket(only.from)) ?? undefined)
+    const begin = Math.max(0, first?.timestamp ?? 0)
+    const end = only ? Math.min(length, begin + only.len) : length
+    const cutEnd = end < length // the film goes on after the last part
+
     const list: Stretch[] = []
-    for await (const p of vSink.packets(undefined, undefined, { metadataOnly: true })) {
+    for await (const p of vSink.packets(first, undefined, { metadataOnly: true })) {
+      if (cutEnd && p.timestamp >= end) break
       if (p.type === 'key') list.push({ start: p.timestamp, bytes: 0, clean: true })
       const now = list.at(-1)
       if (!now) continue
@@ -54,12 +61,13 @@ export async function* originalParts(f: File, ext: 'mov' | 'mp4' | 'webm', quiet
     }
     if (aSink) {
       let i = 0
-      for await (const p of aSink.packets(undefined, undefined, { metadataOnly: true })) {
+      for await (const p of aSink.packets(first && ((await aSink.getPacket(begin)) ?? undefined), undefined, { metadataOnly: true })) {
+        if (cutEnd && p.timestamp >= end) break
         while (i + 1 < list.length && p.timestamp >= list[i + 1].start) i++
         list[i].bytes += p.byteLength
       }
     }
-    const cuts = plan(list, length, max)
+    const cuts = plan(list, end, max)
     for (const [n, cut] of cuts.entries()) {
       if (n < skip) continue
       const format = ext === 'webm' ? new m.WebMOutputFormat() : ext === 'mov' ? new m.MovOutputFormat({ fastStart: 'in-memory' }) : new m.Mp4OutputFormat({ fastStart: 'in-memory' })
@@ -75,7 +83,7 @@ export async function* originalParts(f: File, ext: 'mov' | 'mp4' | 'webm', quiet
         const a = aCodec ? new m.EncodedAudioPacketSource(aCodec) : null
         if (a) output.addAudioTrack(a)
         await output.start()
-        const sound = aSink && a ? soundOf(aSink, cut, n === cuts.length - 1) : null
+        const sound = aSink && a ? soundOf(aSink, cut, n === cuts.length - 1 && !cutEnd) : null
         let next = await sound?.next()
         let [firstV, firstA] = [true, true]
         const addSound = async (until: number) => {
@@ -88,7 +96,7 @@ export async function* originalParts(f: File, ext: 'mov' | 'mp4' | 'webm', quiet
         }
         const key = await vSink.getKeyPacket(cut.start)
         for await (const p of vSink.packets(key ?? undefined)) {
-          if (p.type === 'key' && p.timestamp >= cut.end && n < cuts.length - 1) break
+          if (p.timestamp >= cut.end && (n < cuts.length - 1 ? p.type === 'key' : cutEnd)) break
           if (p.timestamp < cut.start) continue // it needs pictures of the part before
           await addSound(p.timestamp)
           await v.add(p.clone({ timestamp: p.timestamp - cut.start }), firstV && vConfig ? { decoderConfig: vConfig } : undefined)
@@ -98,7 +106,7 @@ export async function* originalParts(f: File, ext: 'mov' | 'mp4' | 'webm', quiet
         await output.finalize()
       }
       const type = ext === 'mov' ? 'video/quicktime' : `video/${ext}`
-      yield { file: new File([output.target.buffer!], `part.${ext}`, { type }), seconds: cut.end - cut.start, share: cut.end / length }
+      yield { file: new File([output.target.buffer!], `part.${ext}`, { type }), seconds: cut.end - cut.start, share: (cut.end - begin) / (end - begin) }
     }
   } finally {
     input.dispose()

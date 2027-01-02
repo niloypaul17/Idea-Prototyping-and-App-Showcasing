@@ -1,5 +1,5 @@
 /* One long video out of two elements that take turns, and its bar. */
-.parts { position: relative; width: 100%; height: 100%; }
+.parts { position: relative; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .look-whole .parts > video { height: 100%; }
 .parts > video { display: block; }
 .parts > video:not([data-on]) { position: absolute; inset: 0; pointer-events: none; }
@@ -12,5 +12,10 @@
 .parts-bar input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; }
 .parts-time { flex: none; padding: 0 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
 @media (hover: hover) { .parts.has-bar[data-playing]:not(:hover, :focus-within) .parts-bar { opacity: 0; } }
+/* over the whole screen the view itself says when the bar rests (FullMedia.tsx) */
+.full-media .parts.has-bar[data-playing]:not([data-idle]) .parts-bar { opacity: 1; }
+.full-media .parts-bar { padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+.parts.has-bar[data-idle] .parts-bar { opacity: 0; pointer-events: none; }
+.parts-fast { position: absolute; z-index: 2; left: 50%; top: calc(16px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 4px; translate: -50% 0; padding: 8px; border-radius: 8px; color: #fff; background: rgb(0 0 0 / 0.6); font-size: 15px; font-weight: 600; line-height: 20px; pointer-events: none; }
 /* a film this browser cannot open */
 .no-play { display: grid; place-content: center; justify-items: center; gap: 8px; min-height: 220px; padding: 24px; text-align: center; font-size: 15px; line-height: 20px; color: #fff; background: #14201d; }

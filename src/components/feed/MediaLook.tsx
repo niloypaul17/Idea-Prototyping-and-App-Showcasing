@@ -9,7 +9,7 @@ import { filterCss, type Dress } from '../../lib/extras'
 import { num, t } from '../../lib/i18n'
 import { CannotPlay } from './CannotPlay'
 import { DressArt } from './DressArt'
-import { PartsPlayer, type Piece } from './PartsPlayer'
+import { PartsPlayer, videoIn, type Piece } from './PartsPlayer'
 import './looks.css'
 
 /** small: the first picture of a video; w, h: the size, when it is known before the file is there; pieces: a long video */
@@ -111,10 +111,12 @@ function One({ m, look, ratio, whole, onSize, filter: all, quiet, onOpen }: { m:
         ) : m.kind === 'video' ? (
           <>
             {/* with a first picture the video itself waits for Play; without one an iPhone shows nothing unless a moment is named (#t) */}
-            {m.pieces ? <div style={{ aspectRatio: ratio, maxHeight: 'var(--tall)' }}><PartsPlayer pieces={m.pieces} controls poster={m.small} muted={quiet} label={t('Video in the post')} className="size-full" style={{ filter }} onFirst={(v) => onSize(v.videoWidth, v.videoHeight)} onBroken={() => setBroken(true)} /></div> : <video src={m.small ? m.url : `${m.url}#t=0.001`} poster={m.small} preload={m.small ? 'none' : 'metadata'} controls muted={quiet} playsInline {...size} onLoadedMetadata={(e) => (e.currentTarget.videoWidth ? onSize(e.currentTarget.videoWidth, e.currentTarget.videoHeight) : setBroken(true))} onError={() => setBroken(true)} aria-label={t('Video in the post')} style={{ filter }} />}
+            <div className="relative mx-auto" style={{ aspectRatio: ratio, width: `min(100%, var(--tall) * ${ratio})` }}>
+              <PartsPlayer pieces={m.pieces ?? [{ url: m.small ? m.url : `${m.url}#t=0.001`, s: 0 }]} controls poster={m.small} muted={quiet} label={t('Video in the post')} className="size-full" style={{ filter }} onFirst={(v) => onSize(v.videoWidth, v.videoHeight)} onBroken={() => setBroken(true)} onFull={onOpen && ((v) => (v.pause(), onOpen(0)))} />
+            </div>
             <DressArt dress={m.dress} ratio={whole} />
             {m.hd && (
-              <button type="button" aria-label={t('Watch in full quality')} onClick={(e) => (e.currentTarget.parentElement?.querySelector('video')?.pause(), onOpen?.(0))} className="look-hd">HD</button>
+              <button type="button" aria-label={t('Watch in full quality')} onClick={(e) => (videoIn(e.currentTarget.parentElement)?.pause(), onOpen?.(0))} className="look-hd">HD</button>
             )}
           </>
         ) : (

@@ -264,3 +264,9 @@ The competition days are over. From 9 Dec the app is built for real-life use: po
 - [x] Built: blur instead of stopping, crop window, swipe down to close, smooth bounce, centred story scene
 - [x] Live, feed-live-check and pen-check pass
 - [ ] Try crop, swipe down and the bounce on a real phone
+
+## Owner's wishes of 2 Jan 2027 (plan: planning/plans/2027-01-02-home-stage-video-tools.md)
+
+- [x] A. New top of Home on phones: folding Dhaka pictures, line per section, temperature
+- [x] B. Hold for 2x, speeds, Save, Message, Share, Copy, saved posts, 30 files, 20,000 letters, 90-second stories
+- [ ] Owner: both on a real iPhone

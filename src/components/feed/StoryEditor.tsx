@@ -1,6 +1,6 @@
 // Full-screen story editor, opened after picking photos or a video from the phone (or the camera). One story
 // per file. Words, stickers, filters, a place, tags and an event; then the AI check, like every post.
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowRightLeft, Camera, CircleQuestionMark, PenLine as Pen, ImagePlus, LayoutTemplate, Minus, Palette, Plus, Split, Sticker, Type, Volume2, VolumeX, Wand2, X } from 'lucide-react'
 import { extrasReady } from '../../lib/feed'
@@ -16,14 +16,17 @@ import { CollageStage } from './CollageStage'
 import { LookIcon } from './MediaLook'
 import { isLive } from './StoryLive'
 import { FilterRow, StickerTray, ThingBar, ToolButton } from './EditTools'
+import { StoryCut } from './StoryCut'
 import { StoryStage } from './StoryStage'
+import { STORY_SECONDS, secondsOf } from '../../lib/storyCut'
 import { AskBar, AskFields, PenBar, PenLayer, penFull } from './StoryTools'
 import { CARD, CARD_COLOURS, CARD_LOOKS, shareCard, type CardStyle, type CardWords } from '../../lib/shareCard'
 import { errorText, supabase } from '../../lib/supabase'
 import { t as tr } from '../../lib/i18n'
 
 // several photos on one sheet: `parts` are the photos, `sheet` how they lie on it
-type Item = Attached & { file: File; url: string; caption: string; parts?: File[]; sheet?: Collage }
+// seconds: of a video longer than a story may be, and from: where the story starts in it
+type Item = Attached & { file: File; url: string; caption: string; seconds?: number; from?: number; parts?: File[]; sheet?: Collage }
 const item = (file: File): Item => ({ file, url: URL.createObjectURL(file), caption: '', extras: { overlays: [] }, tagged: [] })
 type Tool = '' | 'card' | 'text' | 'sticker' | 'pen' | 'ask' | 'filter' | 'layout' | 'more'
 /** why a picked file cannot be a story, or null */
@@ -61,6 +64,16 @@ export function StoryEditor({ files, me, event, card, onClose }: {
     return () => void (document.body.style.overflow = '')
   }, [])
 
+  // which of the videos are too long
+  const asked = useRef(new Set<string>())
+  useEffect(() => {
+    for (const i of items) {
+      if (asked.current.has(i.url) || !i.file.type.startsWith('video/')) continue
+      asked.current.add(i.url)
+      void secondsOf(i.file).then((seconds) => seconds > STORY_SECONDS + 0.5 && setItems((l) => l.map((x) => (x.url === i.url ? { ...x, seconds, from: 0 } : x))), () => undefined)
+    }
+  }, [items])
+  const startAt = useCallback((from: number) => setItems((l) => l.map((x, n) => (n === at ? { ...x, from } : x))), [at])
   const film = cur?.file.type.startsWith('video/') && !cur.sheet
   const patch = (fn: (i: Item) => Item) => setItems((l) => l.map((x, n) => (n === at ? fn(x) : x)))
   const overlays = cur?.extras.overlays ?? []
@@ -176,10 +189,10 @@ export function StoryEditor({ files, me, event, card, onClose }: {
       const bad = (i.extras.overlays ?? []).findIndex((o) => overlayProblem(o))
       if (bad >= 0) return (setAt(n), setSelected(bad), setTool(''), setNote(tr(overlayProblem(i.extras.overlays![bad])!)))
     }
-    for (const { sheet, file, extras, tagged, caption } of items) {
+    for (const { sheet, file, from, extras, tagged, caption } of items) {
       const words = (extras.overlays ?? []).filter((o) => o.t !== 'text' || o.v?.trim()).map((o) => (o.t === 'poll' ? { ...o, o: o.o!.filter((x) => x.trim()) } : o))
       const places = [...new Set(words.flatMap((o) => (o.t === 'location' && o.v ? [o.v] : [])))].join(' · ')
-      postLater({ circle: seen.circleId, body: ready ? '' : caption, audience: seen.value.audience, files: sheet ? async () => [await collageFile(sheet)] : [file], me, story: true, extras: { ...extras, location: places || undefined, overlays: words.length ? words : undefined }, tagged })
+      postLater({ circle: seen.circleId, body: ready ? '' : caption, audience: seen.value.audience, files: sheet ? async () => [await collageFile(sheet)] : [file], me, story: true, from: from ?? 0, extras: { ...extras, location: places || undefined, overlays: words.length ? words : undefined }, tagged })
     }
     onClose()
   }
@@ -199,7 +212,7 @@ export function StoryEditor({ files, me, event, card, onClose }: {
       </div>
 
       <div className="min-h-0 flex-1">
-        <StoryStage key={cur.url} url={cur.url} video={film} muted={cur.extras.mute || tool === 'more'} onFit={(fit) => patch((i) => ({ ...i, extras: { ...i.extras, fit } }))} art={cur.sheet && <CollageStage value={cur.sheet} chosen={cell} onChoose={(i) => (setCell(i), setSelected(-1))} onCell={(i, c) => setSheet({ cells: cur.sheet!.cells.map((x, n) => (n === i ? c : x)) })} filter={filterCss(cur.extras.filter)} />} extras={cur.extras} tagged={cur.tagged} selected={selected} onSelect={setSelected} onDrag={change} onBin={drop} over={tool === 'pen' && !penFull(drawn) && <PenLayer colour={pen.c} width={pen.w} onLine={(l) => setDrawn([...drawn, l])} />}>
+        <StoryStage key={cur.url} url={cur.url} video={film} span={cur.from === undefined ? undefined : { from: cur.from, len: STORY_SECONDS }} muted={cur.extras.mute || tool === 'more'} onFit={(fit) => patch((i) => ({ ...i, extras: { ...i.extras, fit } }))} art={cur.sheet && <CollageStage value={cur.sheet} chosen={cell} onChoose={(i) => (setCell(i), setSelected(-1))} onCell={(i, c) => setSheet({ cells: cur.sheet!.cells.map((x, n) => (n === i ? c : x)) })} filter={filterCss(cur.extras.filter)} />} extras={cur.extras} tagged={cur.tagged} selected={selected} onSelect={setSelected} onDrag={change} onBin={drop} over={tool === 'pen' && !penFull(drawn) && <PenLayer colour={pen.c} width={pen.w} onLine={(l) => setDrawn([...drawn, l])} />}>
           {film && (
             <button type="button" role="switch" aria-checked={!cur.extras.mute} aria-label={tr('Sound of the video')} onClick={() => (patch((i) => ({ ...i, extras: { ...i.extras, mute: i.extras.mute ? undefined : true } })), setNote(cur.extras.mute ? tr('People hear what your camera recorded.') : tr('The sound is taken out before the video is sent. Nobody can hear it.')))}>
               {cur.extras.mute ? <VolumeX size={20} aria-hidden /> : <Volume2 size={20} aria-hidden />}
@@ -207,6 +220,8 @@ export function StoryEditor({ files, me, event, card, onClose }: {
           )}
         </StoryStage>
       </div>
+
+      {film && cur.seconds && <StoryCut key={`cut:${cur.url}`} file={cur.file} seconds={cur.seconds} from={cur.from ?? 0} onChange={startAt} />}
 
       {items.length > 1 && (
         <div className="flex gap-2 overflow-x-auto">

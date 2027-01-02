@@ -35,15 +35,15 @@ const row = (id, ks, fresh = 1, extras = {}, more = {}) => ({ id, author_id: 'so
 const posts = [row('tall', ['tall']), row('video', ['v']), row('wide', ['wide']), row('old', ['up'], 0), row('two', ['up', 'up']), row('mixed', ['up', 'wide', 'square']), row('five', ['wide', 'tall', 'square', 'up', 'v']), row('swipe', ['up', 'wide', 'long'], 1, { look: 'swipe' }), row('tape', ['up', 'wide'], 1, { look: 'tape' }), row('ticket', ['tall'], 1, { look: 'ticket' })]
 let scopes = []
 await page.route('**/rpc/feed_page', post((r) => (scopes.push(r.request().postDataJSON()), reply(r, posts))))
-await page.route('**/rpc/stories_list', post((r) => reply(r, [row('s1', ['tall']), row('s2', ['v'], 1, {}, { my_reaction: 'love' }), row('mine', ['up'], 1, {}, { author_id: user.id, author_name: 'Mitu Rahman' })])))
+await page.route('**/rpc/stories_list', post((r) => reply(r, [row('s1', ['tall']), row('s2', ['v'], 2, {}, { my_reaction: 'love' }), row('mine', ['up'], 1, {}, { author_id: user.id, author_name: 'Mitu Rahman' })])))
 await page.route('**/rpc/record_story_view', post((r) => reply(r, null)))
 await page.route('**/rpc/story_viewers', post((r) => reply(r, [['a', 'Rafi Hasan', 'haha'], ['b', 'Arif Chowdhury', null]].map(([user_id, full_name, reaction]) => ({ user_id, full_name, avatar: null, reaction })))))
 await page.route('**/rpc/react_feed', post((r) => (given.push(r.request().postDataJSON().p_kind), reply(r, null))))
 await page.route('**/auth/v1/logout**', post((r) => r.fulfill({ status: 204, headers: cors })))
-await page.route('**/object/sign/feed-media', post((r) => (links.push(r.request().postDataJSON().paths), reply(r, r.request().postDataJSON().paths.map((path) => ({ path, signedURL: `/object/sign/feed-media/${path}?token=x`, error: null }))))))
+await page.route('**/object/sign/feed-media', post((r) => (r.request().postDataJSON().paths.some((x) => !x.startsWith('p/2/')) && links.push(r.request().postDataJSON().paths), reply(r, r.request().postDataJSON().paths.map((path) => ({ path, signedURL: `/object/sign/feed-media/${path}?token=x`, error: null }))))))
 await page.route('**/object/sign/feed-media/**', (r) => {
   const n = new URL(r.request().url()).pathname.split('/').pop(), b = n === 'v.mp4' ? clip : pictures[n.replace(/(-s)?\.jpg$/, '')]
-  asked.push(n)
+  asked.push(r.request().url().includes('/p/2/') ? `story ${n}` : n) // a video story moves on Home by itself; a post waits for Play
   const m = /bytes=(\d+)-(\d*)/.exec(r.request().headers().range ?? ''), from = m ? +m[1] : 0, to = m?.[2] ? Math.min(+m[2], b.length - 1) : b.length - 1
   return r.fulfill({ status: m ? 206 : 200, body: b.subarray(from, to + 1), contentType: n === 'v.mp4' ? 'video/mp4' : 'image/jpeg', headers: { ...cors, ...(m ? { 'content-range': `bytes ${from}-${to}/${b.length}` } : {}) } })
 })
@@ -72,7 +72,7 @@ try {
 
   // ---- fast: small copies, no video before Play, one request for all links
   assert.equal(asked.includes('v.mp4'), false, 'the video waits for Play')
-  assert.deepEqual([...new Set(asked.filter((n) => !n.includes('-s.')))], ['up.jpg'], 'only the old post without a small copy loads its big one')
+  assert.deepEqual([...new Set(asked.filter((n) => !n.includes('-s.') && !n.startsWith('story')))], ['up.jpg'], 'only the old post without a small copy loads its big one')
   assert.ok(links.length <= 2, `links asked ${links.length} times`)
   await seen(1).scrollIntoViewIfNeeded()
   await seen(1).locator('video').evaluate((v) => ((v.muted = true), v.play()))

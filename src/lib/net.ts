@@ -8,7 +8,7 @@ export const READS = new Set(
   admin_reports admin_storage admin_trust_info admin_user admin_users can_give_kudos circle_stats feed_page find_songs game_comment_stars
   game_leaderboard game_watch_list impact_stats kudos_board kudos_for my_admin_status my_chats my_credits my_game_rating my_game_summary
   my_handshakes my_relay_hops my_route_twins my_top_community my_trust_progress open_events people_requests posts_on_my_way profile_view
-  proof_of_help quick_scan relation_to relay_next_handover spot_viewers storage_room stories_list story_answers_of story_streak
+  proof_of_help quick_scan relation_to saved_page relay_next_handover spot_viewers storage_room stories_list story_answers_of story_streak
   story_viewers suggest_helpers tour_key_missing tour_preview tour_requests unread_chats`.split(/\s+/),
 )
 export function isRead(url: string, method = 'GET') {

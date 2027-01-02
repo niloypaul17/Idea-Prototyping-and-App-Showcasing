@@ -4,7 +4,7 @@
 import { ErrorBoundary } from './ErrorBoundary'
 import { Windowed } from './Windowed'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { BadgeCheck, Briefcase, CalendarDays, Link as LinkIcon, Lock, MapPin, PenLine, Plus, Settings as SettingsIcon } from 'lucide-react'
+import { Bookmark, BadgeCheck, Briefcase, CalendarDays, Link as LinkIcon, Lock, MapPin, PenLine, Plus, Settings as SettingsIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { useSession } from '../hooks/useSession'
 import { Avatar, EmptyState, LoadFailed, Spinner } from './ui'
@@ -98,7 +98,8 @@ export function ProfileBody({ id, me, proof, footer }: { id: string; me: string;
       <div className="glass-strong overflow-hidden rounded-2xl rounded-tr-none">
         <div className="px-4 pb-4">
           {own && (
-            <div className="mt-4 flex justify-end">
+            <div className="mt-4 flex flex-wrap justify-end gap-2">
+              <Link to="/saved" className="btn-glass h-11 gap-2 px-4 text-sm"><Bookmark size={15} aria-hidden /> {t('Saved')}</Link>
               {ready ? (
                 <button type="button" onClick={() => setEditing(true)} className="btn-glass h-11 gap-2 px-4 text-sm"><PenLine size={15} aria-hidden /> {t('Edit profile')}</button>
               ) : (

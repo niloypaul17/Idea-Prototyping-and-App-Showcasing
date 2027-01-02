@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ImagePlus } from 'lucide-react'
 import { useSession } from '../../hooks/useSession'
-import { MAX_FILES, editPost, extrasReady, fileProblem, newWay, shownMedia, type FeedRow } from '../../lib/feed'
+import { MAX_FILES, MAX_LETTERS, editPost, extrasReady, fileProblem, newWay, shownMedia, type FeedRow } from '../../lib/feed'
 import { filterCss, type Dress } from '../../lib/extras'
 import { num, t } from '../../lib/i18n'
 import { pickTypes } from '../../lib/media'
@@ -49,18 +49,16 @@ export function EditPost({ row, urls, onSaved, onClose }: { row: FeedRow; urls: 
   function add(list: FileList | null) {
     setError('')
     const next = [...items]
-    let videos = shown.filter((s) => s.kind === 'video').length
     for (const file of Array.from(list ?? [])) {
       if (next.length >= MAX_FILES) {
         setError(t('Up to {MAX_FILES} files per post.', { MAX_FILES }))
         break
       }
-      const bad = fileProblem(file, videos)
+      const bad = fileProblem(file)
       if (bad) {
         setError(t(bad))
         continue
       }
-      if (file.type.startsWith('video/')) videos++
       const key = URL.createObjectURL(file)
       made.current.push(key)
       next.push({ key, file })
@@ -99,12 +97,12 @@ export function EditPost({ row, urls, onSaved, onClose }: { row: FeedRow; urls: 
               autoFocus
               aria-label={t('What is on your mind?')}
               value={text}
-              maxLength={2000}
+              maxLength={MAX_LETTERS}
               onChange={(e) => setText(e.target.value)}
               rows={4}
               className="block w-full resize-none rounded-2xl border border-ink-300 bg-surface p-4 text-base leading-6 text-ink-950"
             />
-            <p className="mt-1 text-right text-xs leading-5 text-ink-700">{text.length}/2000</p>
+            <p className="mt-1 text-right text-xs leading-5 text-ink-700">{num(text.length)}/{num(MAX_LETTERS)}</p>
           </div>
           {items.length > 0 && (
             <ul className="grid grid-cols-2 gap-2 min-[360px]:grid-cols-3">

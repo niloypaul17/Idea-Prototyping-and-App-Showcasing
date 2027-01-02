@@ -4,7 +4,7 @@
 // The forms themselves are in components/AccountSettings.tsx and components/SettingsParts.tsx.
 import type { ReactNode } from 'react'
 import { Link, Navigate, NavLink, useLocation, useParams } from 'react-router'
-import { Ban, Bell, ChevronRight, Contrast, Cookie, FileText, FolderDown, Info, KeyRound, Lock, LogOut, Mail, MessageCircle, ScrollText, ShieldCheck, SlidersHorizontal, TriangleAlert, User, UserLock, Users, type LucideIcon } from 'lucide-react'
+import { Ban, Bookmark, Bell, ChevronRight, Contrast, Cookie, FileText, FolderDown, Info, KeyRound, Lock, LogOut, Mail, MessageCircle, ScrollText, ShieldCheck, SlidersHorizontal, TriangleAlert, User, UserLock, Users, type LucideIcon } from 'lucide-react'
 import { leaveApp } from '../components/LeaveOverlay'
 import { AppearancePicker } from '../components/AppearancePicker'
 import { ChangeEmail, ChangePassword, EmailUpdates, MyCv, PrivateDetails } from '../components/AccountSettings'
@@ -100,6 +100,7 @@ function List({ current }: { current?: string }) {
     <nav aria-label={t('Settings')} className="space-y-6">
       {GROUPS.map((g) => (
         <Group key={g.title} title={t(g.title)}>
+          {g === GROUPS[0] && <Row to="/saved" icon={Bookmark} label={t('Saved posts')} note={t('Only you see them')} />}
           {g.topics.map((x) => <Row key={x.id} to={`/settings/${x.id}`} icon={x.icon} label={t(x.label)} note={t(x.note)} on={x.id === current} />)}
         </Group>
       ))}

@@ -14,7 +14,7 @@ const TYPES = {
 // the same security headers the live site sends (vercel.json), so a check here meets the real CSP; a rule for one
 // page (/play-frame.html) wins over the rule for all pages
 const RULES = JSON.parse(readFileSync(join(process.cwd(), 'vercel.json'), 'utf8')).headers ?? []
-const headersFor = (path) =>
+export const headersFor = (path) =>
   Object.fromEntries(RULES.filter((h) => h.source === '/(.*)' || h.source === path).flatMap((h) => h.headers.map((x) => [x.key, x.value])))
 
 export async function serveDist(context) {

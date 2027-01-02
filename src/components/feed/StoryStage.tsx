@@ -51,13 +51,15 @@ export function OverlayArt({ o, extras, tagged }: { o: Overlay; extras?: Extras;
 }
 
 /** Give it `key={url}`: it starts new with every file. */
-export function StoryStage({ url, natural = false, pieces, video, art, muted = false, extras, tagged, onShown, onBlocked, onVideoEnd, onBroken, onFit, onDrag, onBin, selected, onSelect, over, children }: {
+export function StoryStage({ url, natural = false, pieces, video, art, muted = false, speed = 1, span, extras, tagged, onShown, onBlocked, onVideoEnd, onBroken, onFit, onDrag, onBin, selected, onSelect, over, children }: {
   url: string
   natural?: boolean // the stage has the shape of the picture itself: the photos of a post
   pieces?: Piece[] // a long video that lies in several files
   video: boolean
   art?: ReactNode // drawn instead of the photo: the editor's layout of several photos
   muted?: boolean
+  speed?: number
+  span?: { from: number; len: number } // only this stretch of the video is shown (editor)
   extras?: Extras
   tagged?: Tagged[]
   onShown?: () => void // the picture is on the screen
@@ -99,6 +101,12 @@ export function StoryStage({ url, natural = false, pieces, video, art, muted = f
     if (film.current?.readyState) begin(film.current)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+  useEffect(() => {
+    if (film.current) film.current.playbackRate = speed
+  }, [speed])
+  const within = (v: HTMLVideoElement) => {
+    if (span && (v.currentTime < span.from - 0.3 || v.currentTime >= span.from + span.len)) v.currentTime = span.from
+  }
   // Fingers on the stage. The first one on a thing moves it; a second one anywhere makes it bigger and turns it, so small
   // things can be used too. Without a thing under them, two fingers work on the chosen one.
   const stage = useRef<HTMLDivElement>(null)
@@ -155,9 +163,9 @@ export function StoryStage({ url, natural = false, pieces, video, art, muted = f
       {!art && <canvas ref={back} width={18} height={32} className="st-back" style={{ filter: `blur(14px) brightness(0.6) ${filter ?? ''}` }} aria-hidden />}
       <div ref={stage} className="st-stage" style={natural && ratio ? { width: `min(100cqw, 100cqh * ${ratio})`, aspectRatio: ratio } : undefined} onPointerDown={down} onPointerMove={moved} onPointerUp={up} onPointerCancel={up}>
       {art ?? (video && pieces ? (
-        <PartsPlayer pieces={pieces} muted={muted} label={tr('Story video')} className={media.className} style={media.style} onFirst={begin} onPaint={paint} onEnd={onVideoEnd} onBroken={onBroken} />
+        <PartsPlayer pieces={pieces} muted={muted} speed={speed} label={tr('Story video')} className={media.className} style={media.style} onFirst={begin} onPaint={paint} onEnd={onVideoEnd} onBroken={onBroken} />
       ) : video ? (
-        <video ref={film} src={url} playsInline onLoadedMetadata={(e) => begin(e.currentTarget)} onLoadedData={(e) => paint(e.currentTarget)} onTimeUpdate={(e) => paint(e.currentTarget)} onError={onBroken} muted={muted} loop={Boolean(onDrag)} onEnded={onVideoEnd} {...media} aria-label={tr('Story video')} />
+        <video ref={film} src={url} playsInline onLoadedMetadata={(e) => begin(e.currentTarget)} onLoadedData={(e) => paint(e.currentTarget)} onTimeUpdate={(e) => (within(e.currentTarget), paint(e.currentTarget))} onError={onBroken} muted={muted} loop={Boolean(onDrag)} onEnded={onVideoEnd} {...media} aria-label={tr('Story video')} />
       ) : (
         <img src={url} alt={tr('Story')} onLoad={(e) => (setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight), paint(e.currentTarget), onShown?.())} onError={onBroken} {...media} />
       ))}

@@ -19,8 +19,9 @@ import { ReactionFace } from './ReactionFace'
 import { StoryLive, isLive } from './StoryLive'
 import { StoryStage } from './StoryStage'
 import { VeilButton } from './Veil'
+import { useHoldZone } from '../../hooks/useHoldZone'
 import { useSwipeDown } from '../../hooks/useSwipeDown'
-import { shareOf, videoIn, type Piece } from './PartsPlayer'
+import { Fast, shareOf, videoIn, type Piece } from './PartsPlayer'
 import { PostExtras } from './PostExtras'
 import { PairFace, PairNames } from './PairFace'
 import { SongCredit } from './SongBar'
@@ -203,7 +204,8 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   const [blocked, setBlocked] = useState(false) // this phone did not let the video start with its sound
   const [given, setGiven] = useState<Record<string, string | null>>({}) // my reactions since the list was loaded
   const [burst, setBurst] = useState<{ kind: ReactionKind; n: number } | null>(null)
-  const [held, setHeld] = useState(false) // a finger is choosing a reaction
+  const [held, setHeld] = useState(false) // a finger is choosing a reaction, or rests on the story
+  const [fast, setFast] = useState(false)
   const [who, setWho] = useState(false) // my story: the list of people is open
   const [failed, setFailed] = useState('')
   const [opened, setOpened] = useState<Set<string>>(new Set()) // marked by the AI, and tapped
@@ -228,6 +230,12 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
   const box = useRef<HTMLDivElement>(null)
   const bar = useRef<HTMLElement>(null)
   useSwipeDown(box, onClose)
+  // holding: the side of a video plays it twice as fast, everywhere else the story waits
+  useHoldZone(box, '.st-top, .st-info, .st-sound, .st-veil, .st-card, .app-sheet', (side) => {
+    if (!ready) return
+    if (side && video) return setFast(true), () => setFast(false)
+    return setHeld(true), () => setHeld(false)
+  })
 
   useEffect(() => {
     if (!s) return onClose()
@@ -353,10 +361,11 @@ function Viewer({ stories, me, onClose }: { stories: Story[]; me: string; onClos
           <VeilButton onOpen={() => setOpened(new Set(opened).add(s.id))} />
         </div>
       ) : url ? (
-        <StoryStage key={url} url={url} pieces={pieces} video={video} muted={quiet || off || blocked} extras={s.extras} tagged={s.social?.mentions} onShown={() => setShown(url)} onBlocked={() => setBlocked(true)} onVideoEnd={next} onBroken={() => (url !== copy ? setLink({ ...link, url: copy, pieces: copies }) : next())} />
+        <StoryStage key={url} url={url} pieces={pieces} video={video} muted={quiet || off || blocked} speed={fast ? 2 : 1} extras={s.extras} tagged={s.social?.mentions} onShown={() => setShown(url)} onBlocked={() => setBlocked(true)} onVideoEnd={next} onBroken={() => (url !== copy ? setLink({ ...link, url: copy, pieces: copies }) : next())} />
       ) : (
         <div className="grid size-full place-items-center text-sm text-white/80">{s.status === 'pending' && mine ? t('Haatmilao AI is checking your story…') : t('Loading…')}</div>
       )}
+      {fast && <Fast />}
       <button type="button" aria-label={t('Previous')} onClick={() => setI(Math.max(0, at - 1))} className="absolute inset-y-0 left-0 z-[1] w-1/3" />
       <button type="button" aria-label={t('Next')} onClick={next} className="absolute inset-y-0 right-0 z-[1] w-1/3" />
       {url && ready && s.extras?.overlays?.some(isLive) && <StoryLive key={s.id} id={s.id} overlays={s.extras.overlays} mine={mine} state={s.social?.story} onRest={setWriting} />}

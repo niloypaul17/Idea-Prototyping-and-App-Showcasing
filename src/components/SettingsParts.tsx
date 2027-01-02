@@ -211,7 +211,7 @@ export function DownloadMyData() {
       if (r.error) throw new Error('That is not your password. Try again.')
       const id = session?.user.id
       if (!id) throw new Error('Sign in first.')
-      const [profile, priv, posts, comments, chats, feed, feedComments, trips] = await Promise.all([
+      const [profile, priv, posts, comments, chats, feed, feedComments, trips, saved] = await Promise.all([
         supabase.from('profiles').select(PUBLIC_PROFILE).eq('id', id).maybeSingle(),
         supabase.from('profile_private').select('*').eq('user_id', id).maybeSingle(),
         supabase.from('posts').select('*').eq('requester_id', id),
@@ -220,6 +220,7 @@ export function DownloadMyData() {
         supabase.from('feed_posts').select('body, audience, status, created_at').eq('author_id', id).neq('status', 'deleted'),
         supabase.from('feed_comments').select('body, created_at').eq('author_id', id),
         supabase.from('tour_trips').select('started_at, summary, parts').eq('user_id', id),
+        supabase.from('saved_posts').select('post_id, saved_at').order('saved_at', { ascending: false }),
       ])
       const [{ makePdf }, { myEventMessages }, { allRows }] = await Promise.all([import('../lib/dataPdf'), import('../lib/myMessages'), import('../lib/messageWords')])
       const day = (at: string) => new Date(at).toLocaleDateString()
@@ -245,6 +246,8 @@ export function DownloadMyData() {
         ...(feed.data ?? []).map((c) => ({ text: `${new Date(c.created_at).toLocaleDateString()} (${c.audience}, ${c.status}): ${c.body || '(photo or video)'}` })),
         { text: `My feed comments (${feedComments.data?.length ?? 0})`, style: 'head' as const },
         ...(feedComments.data ?? []).map((c) => ({ text: `${new Date(c.created_at).toLocaleDateString()}: ${c.body}` })),
+        { text: `Posts I saved (${saved.data?.length ?? 0})`, style: 'head' as const },
+        ...(saved.data ?? []).map((s) => ({ text: `${new Date(s.saved_at).toLocaleDateString()}: ${location.origin}/feed/${s.post_id}` })),
         { text: `Trips I shared in tours (${trips.data?.length ?? 0})`, style: 'head' as const },
         ...(trips.data ?? []).map((t) => ({ text: `${new Date(t.started_at).toLocaleString()}: ${JSON.stringify(t.summary)} Points (longitude, latitude, seconds): ${(t.parts as Part[]).map((x) => `${x.m} ${x.p.map((q) => q.join(',')).join('; ')}`).join(' | ')}` })),
         { text: `My messages in help chats (${helpChats.length})`, style: 'head' as const },

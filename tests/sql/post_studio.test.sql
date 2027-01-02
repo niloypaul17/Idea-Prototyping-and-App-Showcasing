@@ -26,13 +26,10 @@ begin
   assert exists (select 1 from public.find_songs('राग मालकौंस')) and (select count(*) from public.find_songs('lofi')) >= 2, 'Hindi letters, lofi';
   assert not exists (select page from public.songs group by page having count(*) > 1), 'no song twice';
 
-  -- 2. ten files with three videos, a fourth video is refused; unknown keys are dropped
+  -- 2. ten files, three of them videos; unknown keys are dropped (how many: saved_posts_limits.test.sql)
   p := public.create_feed_post(circ, 'Studio', 'community');
   base := mitu || '/' || p || '/';
   select jsonb_agg(jsonb_build_object('kind', case when n < 4 then 'video' else 'photo' end, 'path', base || n || case when n < 4 then '.mp4' else '.jpg' end)) into files from generate_series(0, 9) n;
-  failed := false;
-  begin perform public.attach_feed_media(p, files); exception when others then failed := sqlerrm like 'Up to 3 videos%'; end;
-  assert failed, 'four videos are refused';
   files := jsonb_set(files, '{3}', jsonb_build_object('kind', 'photo', 'path', base || '3.jpg', 'note', 'unread words'));
   perform public.attach_feed_media(p, files);
   assert (select jsonb_array_length(media) = 10 and not (media -> 3) ? 'note' from public.feed_posts where id = p), 'ten files, nothing extra kept';

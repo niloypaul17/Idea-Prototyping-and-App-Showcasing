@@ -3,7 +3,7 @@
 import { useRef, type MouseEvent, type PointerEvent } from 'react'
 
 /** Lifting the finger can count as a tap on the menu that just opened under it: swallow that one tap. */
-function swallowNextTap() {
+export function swallowNextTap() {
   const eat = (e: Event) => (e.preventDefault(), e.stopPropagation())
   window.addEventListener('click', eat, { capture: true, once: true })
   const lifted = () => window.setTimeout(() => window.removeEventListener('click', eat, true), 350)

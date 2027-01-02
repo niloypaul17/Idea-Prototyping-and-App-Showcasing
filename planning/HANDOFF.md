@@ -2,9 +2,11 @@
 
 Read this first. Update it after every step. Keep it short: move old lines out of "What changed" when a release is finished (STATUS.md keeps the history).
 
-Last updated: 29 Dec 2026
+Last updated: 2 Jan 2027
 
 ## Goal
+
+**The owner's two wishes of 2 Jan 2027 are BUILT and LIVE:** A. a new top of Home on phones, B. videos, full screen and saved posts on every device. Plan: `planning/plans/2027-01-02-home-stage-video-tools.md`. Left: a real phone (`planning/TOMORROWS_PROMPT.txt`, 20 and 21).
 
 **The owner's list of 27 Dec 2026 is BUILT and LIVE (28 Dec): all ten releases.** What is left needs the owner or a real phone: `planning/TOMORROWS_PROMPT.txt`. Ten releases: feel of the app, real notifications with a job queue, communities everywhere, any-length untouched video, sharing and private events, tuition and story fun, speed, one look, safety, critic and second pass. Plan with tick boxes: `planning/plans/2026-12-27-communities-push-private-events.md`.
 
@@ -26,6 +28,13 @@ Full plan with tick boxes: `planning/plans/2026-12-24-pc-games-trips-ai.md`
 | 8 | Last check of every page | DONE, live 24 Dec (95e7f21) |
 
 ## Where we are now
+
+- **2 Jan, B: hold for 2x, speeds, Save, Message, Share, Copy, saved posts, bigger posts, 90-second stories. LIVE** (database 20270117090000, website, kb-sync) and checked there.
+  - One player for every post video: `feed/PartsPlayer.tsx` (the browser's own controls are gone, they swallow a long press). Hold: `hooks/useHoldZone.ts`. Full screen: `feed/FullMedia.tsx`, its bar and the "..." menu: `feed/PostTools.tsx` with `lib/postActions.ts`.
+  - `/saved` (`pages/Saved.tsx`): table `saved_posts`, read through `saved_page`, which asks `feed_page`, so a post that is gone or not for me never shows.
+  - Limits: `MAX_FILES` 30, `MAX_LETTERS` 20,000 (`lib/feed.ts`, and the same in the database). Stories: `lib/storyCut.ts`, `feed/StoryCut.tsx`, cut without re-encoding at the full picture before the chosen start.
+  - A sheet opened inside the full screen goes into `[data-sheets]` (`Sheet.tsx`), or the dialog would cover it.
+- **2 Jan, A: new top of Home, phones only. LIVE** (6377f5d). `HomeStage.tsx`, `stage/scenes.ts`, `lib/fold.ts`, `lib/weather.ts`, `api/weather.ts` (MET Norway, no key). Computers keep `HomeHead.tsx`.
 
 - **29 Dec, late: one Play for a game, video previews on Home, looks for the cards of shared things, a smoother bounce. LIVE.**
   - Play on a post or story opens the game's page with `state: { play: true }` and the game starts; while it runs the page has no Play button of its own (`GameFace` `playing`). Only the game's own start button is left.
@@ -111,6 +120,10 @@ The live functions are the same as the repo (25 Dec).
 
 ## What failed
 
+- WebKit on this PC loads videos past `page.route`, so films made up in a test looked broken. `e2e-video-tools.mjs` with `ENGINE=webkit` serves the app and the films from one address of its own.
+- Two test runs side by side wrote the same test film and damaged it: write under an own name, then rename.
+- A tap gives the full-screen window the focus before the click: read "is the bar hidden" when the finger comes down.
+
 - FIXED 25 Dec: posts with an original (every iPhone photo or video) stayed "being checked" since 24 Dec. `lock_scanned_post` also locked out the checker. Migration 20270111100000: only `hold_originals` and `settle_originals` pass, by a mark that exists during their own update. The SQL test had not started a check first, so it never saw the lock.
 - `gemini-flash-latest` answers 429 (its free limit is used up) on every check seen on 25 Dec; the second model answers instead. It works, but costs 0.1 to 0.3 s each time.
 
@@ -128,6 +141,9 @@ The live functions are the same as the repo (25 Dec).
 - Not confirmed: whether Cloudflare R2 asks for a card, and Umami's exact free limits. Check before using either.
 
 ## What comes next
+
+- The owner tests 20 and 21 of `TOMORROWS_PROMPT.txt` on a real iPhone; fix what they find.
+- Small and old: an empty area of about 400 px beside the feed on PC Home (wide-check, y=2422).
 
 **27 Dec: Release 1 of the new plan, when the owner says start.** New migrations must be named `20270112...` or later. Older points:
 

@@ -1,8 +1,6 @@
 === NEXT SESSION PROMPT (paste this to start) ===
-Written 28 Dec 2026. All ten releases of the 27 Dec list are LIVE and pushed. Nothing is half done.
-29 Dec, late: also live: one Play for a game in a story, video previews on Home, looks for story cards, a smoother bounce. To look at on a real phone: the bounce and the previews.
-The evening work of 28 Dec (blur, crop, swipe down, bounce) is LIVE too.
-29 Dec: only nudity is blurred, new bounce, shared links open without an account (HANDOFF.md, top). All LIVE. Night: people change their own posts, also photos (stickers, words, drawing, filters); bottom bar glass slides with the finger; sexual pictures of children are refused. To try on a real phone: slide the bar, change a post with a photo and a video.
+Written 2 Jan 2027. Everything the owner asked for until 2 Jan is LIVE and pushed. Nothing is half done.
+Newest: the new top of Home on phones, and videos (hold for 2x, speeds), saved posts, bigger posts, 90-second stories.
 Read CLAUDE.md, planning/HANDOFF.md and the top of planning/STATUS.md. git pull.
 Then fix what I found on the real phone (I write it here): ...
 Rules as always: 100% free, stop if something wants a card. No emails or codes on the live project. Two test browsers at most.
@@ -39,6 +37,8 @@ Rules as always: 100% free, stop if something wants a card. No emails or codes o
 [ ] 17. Change your password once by "Forgot password": does the email come, and is the other device signed out?
 [ ] 18. Decide: should the AI also read the answers to a story's question? Now they are checked like comments (length, no links).
 [ ] 19. Share a public post to somebody without an account: do they see it, and do Log in and Sign up work? Pull a page past its top and bottom, and flick into the ends: is the bounce good now?
+[ ] 20. New, 2 Jan, iPhone: the top of Home. Swipe the picture slowly and fast: does it fold smoothly? Tap the temperature and allow the location: is it right? Close the app and open it again.
+[ ] 21. New, 2 Jan, iPhone: hold the left or right side of a playing video (2x until you let go), also in a story. Open it over the whole screen: try 0.15x and 3x (is there sound?), Save, Message, Copy. Put a video longer than 90 seconds in a story and choose the part. Find the saved post in Settings.
 Nothing to do now: Vercel or Cloudflare (stay on Vercel; decide again before ads or fees). kb-sync is done.
 
 Everything below is older.

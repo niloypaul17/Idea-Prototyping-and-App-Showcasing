@@ -61,6 +61,7 @@ const Notifications = lazy(() => import('./pages/Notifications'))
 const Messages = lazy(() => import('./pages/Messages'))
 const Chat = lazy(() => import('./pages/Chat'))
 const Contact = lazy(() => import('./pages/Contact'))
+const Saved = lazy(() => import('./pages/Saved'))
 const GamePlay = lazy(() => import('./pages/GamePlay'))
 
 // Signed-in screens only. Without a session -> welcome page, or for a shared link that one item to look at (Shared.tsx); without a circle -> join one.
@@ -164,6 +165,7 @@ export default function App() {
           <Route path="wallet" element={<Wallet />} />
           <Route path="feed/:id" element={<FeedPost />} />
           <Route path="tag/:tag" element={<Tag />} />
+          <Route path="saved" element={<Saved />} />
           <Route path="people" element={<People />} />
           <Route path="u/:id" element={<Profile />} />
           <Route path="me" element={<Me />} />

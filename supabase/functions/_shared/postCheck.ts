@@ -98,7 +98,7 @@ const MODELS = [
   ['gemini-3.5-flash-lite', { thinkingLevel: 'minimal' }],
 ] as const
 
-// a post has at most 2000 letters; its place, event, stickers and names come after them: all of it is read
+// only profiles send words (posts are looked at for their pictures alone): a few hundred letters, all of them read
 const quoted = (text: string) => `<post_text>\n${text.replace(/<\/?post_text>/gi, '').slice(0, 20_000)}\n</post_text>`
 
 // Gemini's own filter is off, so that it answers. Some pictures it refuses all the same: those are sexual

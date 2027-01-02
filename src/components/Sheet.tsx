@@ -1,6 +1,7 @@
 // A bottom sheet for the signed-in app (report, confirm an admin action). Same look and motion as the
 // sign-in email sheet: slides up, closes with ✕, Escape, a tap outside or a swipe down on its top bar.
-// Rendered on <body> (a portal), so a moving parent can't shift it.
+// Rendered on <body> (a portal), so a moving parent can't shift it. Over a whole-screen photo it lies in that window
+// ([data-sheets]), because nothing outside of a modal window can be seen or used.
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
@@ -23,6 +24,7 @@ export function Sheet({
   children: ReactNode
 }) {
   const [closing, setClosing] = useState(false)
+  const [room] = useState(() => document.querySelector('[data-sheets]') ?? document.body)
   const sheetRef = useRef<HTMLDivElement>(null)
   const pull = useRef({ id: -1, startY: 0, dy: 0 })
   const closeRef = useRef(onClose)
@@ -114,6 +116,6 @@ export function Sheet({
         <div className="mt-4">{children}</div>
       </div>
     </div>,
-    document.body,
+    room,
   )
 }

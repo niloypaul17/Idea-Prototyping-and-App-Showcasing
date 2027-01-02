@@ -1,12 +1,14 @@
-// Plays a long video that lies in several files as if it were one, with one time line. Two video elements take turns: while
+// The player for every video of a post. A long one lies in several files and plays as if it were one, with one time line.
+// Holding its left or right third plays it twice as fast until the finger lets go. Two video elements take turns: while
 // one plays, the next part is already loaded in the other. They stay the same two for the whole film, because an iPhone only
 // lets an element play with sound that was started by a tap once.
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Pause, Play, Volume2, VolumeX } from 'lucide-react'
+import { FastForward, Maximize, Pause, Play, Volume2, VolumeX } from 'lucide-react'
+import { useHoldZone } from '../../hooks/useHoldZone'
 import { t } from '../../lib/i18n'
 import './parts.css'
 
-export type Piece = { url: string; s: number }
+export type Piece = { url: string; s: number } // s: its seconds; 0 when it is the only one, the file itself knows
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 /** The video on the screen inside `box`, and how far the whole film is (0 to 1). */
@@ -16,9 +18,13 @@ export const shareOf = (v: HTMLVideoElement) => {
   return Number.isFinite(total) && total > 0 ? ((Number(v.dataset.from) || 0) + v.currentTime) / total : 0
 }
 
-export function PartsPlayer({ pieces, controls, autoPlay, muted = false, loop, poster, label, className = '', style, onFirst, onPaint, onEnd, onBroken }: {
+export const Fast = () => <span className="parts-fast" role="status">2x <FastForward size={16} fill="currentColor" aria-hidden /></span>
+
+export function PartsPlayer({ pieces, controls, speed = 1, idle, autoPlay, muted = false, loop, poster, label, className = '', style, onFirst, onPaint, onEnd, onBroken, onPlaying, onTap, onFull }: {
   pieces: Piece[]
   controls?: boolean
+  speed?: number
+  idle?: boolean // the bar is hidden
   autoPlay?: boolean
   muted?: boolean
   loop?: boolean
@@ -30,6 +36,9 @@ export function PartsPlayer({ pieces, controls, autoPlay, muted = false, loop, p
   onPaint?: (v: HTMLVideoElement) => void
   onEnd?: () => void
   onBroken?: () => void // this browser cannot open the film
+  onPlaying?: (on: boolean) => void
+  onTap?: () => boolean // true: the tap is used up, it does not pause
+  onFull?: (v: HTMLVideoElement) => void
 }) {
   const box = useRef<HTMLDivElement>(null)
   const [k, setK] = useState(0) // the part on the screen
@@ -37,11 +46,22 @@ export function PartsPlayer({ pieces, controls, autoPlay, muted = false, loop, p
   const [on, setOn] = useState(false)
   const [off, setOff] = useState(muted)
   const [now, setNow] = useState(0)
+  const [length, setLength] = useState(0) // of a single file, once it is open
+  const [fast, setFast] = useState(false)
   const jump = useRef<{ part: number; at: number; play: boolean } | null>(null)
   const from = pieces.map((_, i) => pieces.slice(0, i).reduce((n, p) => n + p.s, 0))
-  const total = from[from.length - 1] + pieces[pieces.length - 1].s
+  const total = from[from.length - 1] + pieces[pieces.length - 1].s || length
   const slot = (i: number) => box.current?.querySelectorAll('video')[i % 2] ?? null
   const quiet = muted || off
+  const rate = fast ? 2 : speed
+  useHoldZone(box, '.parts-bar', (side) => {
+    if (!controls || !side || !on) return
+    setFast(true)
+    return () => setFast(false)
+  })
+  // both elements, so the next part goes on at the same speed; a new file starts at the default one
+  useEffect(() => box.current?.querySelectorAll('video').forEach((v) => (v.defaultPlaybackRate = v.playbackRate = rate)), [rate])
+  useEffect(() => onPlaying?.(on), [on, onPlaying])
 
   function start() {
     setUsed(true)
@@ -90,8 +110,8 @@ export function PartsPlayer({ pieces, controls, autoPlay, muted = false, loop, p
   useEffect(() => land(k))
 
   return (
-    <div ref={box} className={`parts ${controls ? 'has-bar' : ''}`} data-playing={on || undefined}>
-      {[0, 1].map((s) => {
+    <div ref={box} className={`parts ${controls ? 'has-bar' : ''}`} data-playing={on || undefined} data-idle={idle || undefined}>
+      {(pieces.length > 1 ? [0, 1] : [0]).map((s) => {
         const i = k % 2 === s ? k : k + 1
         const p = pieces[i]
         const active = i === k
@@ -112,9 +132,10 @@ export function PartsPlayer({ pieces, controls, autoPlay, muted = false, loop, p
             tabIndex={-1}
             className={className}
             style={{ ...style, ...(active ? {} : { opacity: 0 }) }}
-            onClick={controls && active ? toggle : undefined}
+            onClick={controls && active ? () => !onTap?.() && toggle() : undefined}
             onLoadedMetadata={(e) => {
               if (active && e.currentTarget.videoWidth === 0) return onBroken?.()
+              if (pieces.length === 1 && Number.isFinite(e.currentTarget.duration)) setLength(e.currentTarget.duration)
               if (i === 0 && active) onFirst?.(e.currentTarget)
               land(i)
             }}
@@ -131,12 +152,14 @@ export function PartsPlayer({ pieces, controls, autoPlay, muted = false, loop, p
           />
         )
       })}
+      {fast && <Fast />}
       {controls && (
         <div className="parts-bar">
           <button type="button" onClick={toggle} aria-label={on ? t('Pause') : t('Play')}>{on ? <Pause size={20} fill="currentColor" aria-hidden /> : <Play size={20} fill="currentColor" aria-hidden />}</button>
-          <input type="range" min={0} max={total} step={0.1} value={Math.min(now, total)} aria-label={t('Moment in the video')} aria-valuetext={`${clock(now)} / ${clock(total)}`} style={{ '--share': `${(100 * now) / total}%` } as CSSProperties} onChange={(e) => seek(Number(e.target.value))} />
+          <input type="range" min={0} max={total || 1} step={0.1} value={Math.min(now, total)} aria-label={t('Moment in the video')} aria-valuetext={`${clock(now)} / ${clock(total)}`} style={{ '--share': `${total ? (100 * now) / total : 0}%` } as CSSProperties} onChange={(e) => seek(Number(e.target.value))} />
           <span className="parts-time">{clock(now)} / {clock(total)}</span>
           {!muted && <button type="button" onClick={() => setOff(!off)} aria-label={off ? t('Turn sound on') : t('Turn sound off')}>{off ? <VolumeX size={20} aria-hidden /> : <Volume2 size={20} aria-hidden />}</button>}
+          {onFull && <button type="button" onClick={() => { const v = slot(k); if (v) onFull(v) }} aria-label={t('Full screen')}><Maximize size={20} aria-hidden /></button>}
         </div>
       )}
     </div>

@@ -3,7 +3,7 @@
 import { pickTypes } from '../../lib/media'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ImagePlus, MapPin, Volume2, VolumeX } from 'lucide-react'
-import { MAX_FILES, extrasReady, fileProblem } from '../../lib/feed'
+import { MAX_FILES, MAX_LETTERS, extrasReady, fileProblem } from '../../lib/feed'
 import { postLater } from '../../lib/posting'
 import { FILTERS, filterCss, looksFor, type Dress, type PostEvent } from '../../lib/extras'
 import { Attach, PlacePanel, type Attached } from './Attach'
@@ -38,19 +38,17 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
 
   function add(list: FileList | null) {
     setError('')
-    let videos = files.filter((f) => f.type.startsWith('video/')).length
     const next = [...files]
     for (const f of Array.from(list ?? [])) {
       if (next.length >= MAX_FILES) {
         setError(t('Up to {MAX_FILES} files per post.', { MAX_FILES }))
         break
       }
-      const bad = fileProblem(f, videos)
+      const bad = fileProblem(f)
       if (bad) {
         setError(t(bad))
         continue
       }
-      if (f.type.startsWith('video/')) videos++
       next.push(f)
     }
     setFiles(next)
@@ -75,7 +73,7 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
           <textarea
             autoFocus
             value={text}
-            maxLength={2000}
+            maxLength={MAX_LETTERS}
             onChange={(e) => setText(e.target.value)}
             rows={4}
             placeholder={game ? t('Share a score, a clip or find teammates') : t('What\'s on your mind?')}
@@ -110,10 +108,10 @@ export function Composer({ me, start = '', photos = [], game, event, onClose, on
           <Button kind="secondary" className="h-11! px-4! text-sm!" onClick={() => pick.current?.click()} disabled={files.length >= MAX_FILES}>
             <ImagePlus size={18} aria-hidden /> {t('Photo or video')}
           </Button>
-          <span className="text-xs text-ink-700">{text.length}/2000</span>
+          <span className="text-xs text-ink-700">{num(text.length)}/{num(MAX_LETTERS)}</span>
         </div>
         {ready && files.length > 0 && <p className="text-xs leading-5 text-ink-700">{t('Tap a photo or video to add stickers, words, a drawing or a filter.')}</p>}
-        <p className="text-xs leading-5 text-ink-700">{t('Up to 10 photos and videos, 3 of them videos of any length. They keep their full quality. Add #hashtags in your words.')}</p>
+        <p className="text-xs leading-5 text-ink-700">{t('Up to 30 photos and videos, of any length. They keep their full quality. Add #hashtags in your words.')}</p>
 
         {ready && files.length > 0 && (
           <div className="space-y-2">
