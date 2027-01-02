@@ -28,9 +28,9 @@ const LINES: Record<SceneId, string> = {
   ai: 'Stuck on something? Just ask',
   points: 'Every bit of help you give counts',
 }
-const STAY = 3500 // how long a picture stays
+const STAY = 2500 // how long a picture stays (owner: a short wait, but a calm fold)
 const CHOSEN = 7000 // and after a choice by hand
-const FOLD = 600
+const FOLD = 900
 const PAUSED = 'hm-stage-paused'
 
 const watchTheme = (changed: () => void) => {

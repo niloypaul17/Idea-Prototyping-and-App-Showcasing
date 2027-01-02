@@ -29,7 +29,7 @@ Full plan with tick boxes: `planning/plans/2026-12-24-pc-games-trips-ai.md`
 
 ## Where we are now
 
-- **2 Jan, evening: top of Home, second round. LIVE.** Dots instead of icons; 24 px lower; a new picture every 3.5 s (was 7), the fold takes 0.6 s; the top stays (`position: sticky`) and blurs while the feed slides over it; greeting and degrees on one line.
+- **2 Jan, evening: top of Home, second round. LIVE.** Dots instead of icons; 24 px lower; a new picture about every 3 s (was 7; `STAY`), the fold itself stays calm at 0.9 s (`FOLD`, owner: only the wait should be short); the top stays (`position: sticky`) and blurs while the feed slides over it; greeting and degrees on one line.
   - Three layers in `stage/scenes.ts`: `scene()` (the street, on the canvas, folds), `figure()` (rickshaw, wheel, bus... moves) and `panel()` (the board). Board, name and button are one element (`.stage-board`), so the button cannot slip. How each one moves: `stage.css`, classes `mv-...`.
   - Page headers (`.page-head`) are lower: about 76 px instead of 102 on phones, 104 instead of 132 on computers.
   - Bangla: no letter-spacing, room for the words in the top bar, game pages, reactions, post window. `CUTS=1 HL=bn node scripts/wide-check.mjs dist` finds shortened and sliced text; what it still shows are titles people wrote.
