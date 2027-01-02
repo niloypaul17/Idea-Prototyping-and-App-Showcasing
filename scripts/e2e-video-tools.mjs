@@ -1,6 +1,6 @@
 // Videos and the whole-screen bar: hold for 2x, every speed, save, message, share, copy, saved posts, and the 90 seconds of a
 // story. Posts and answers are made up here, nothing is written. Needs ffmpeg and, for ONLY=parts, the files of e2e-long-video.mjs.
-//   node scripts/e2e-video-tools.mjs [dist|url]     ONLY=full|tools|parts|story|cut for one part (two can run side by side), W=1280 for a computer, OUT=<folder> THEME=dark HL=bn for pictures
+//   node scripts/e2e-video-tools.mjs [dist|url]     ONLY=auto|full|tools|parts|story|cut for one part (two can run side by side), W=1280 for a computer, OUT=<folder> THEME=dark HL=bn for pictures
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs'
@@ -12,7 +12,7 @@ import { webkit } from 'playwright-core'
 import { headersFor } from './lib/dist.mjs'
 import { launch, openContext, signedIn } from './lib/look.mjs'
 
-const { OUT, W = 390, H = 844, THEME = 'light', ONLY = 'full tools parts story cut', ENGINE } = process.env
+const { OUT, W = 390, H = 844, THEME = 'light', ONLY = 'auto full tools parts story cut', ENGINE } = process.env
 const dir = join(tmpdir(), 'hm-long-video'), phone = +W < 768
 mkdirSync(dir, { recursive: true })
 const make = (name, args) => { // under a name of its own first: two runs side by side must not write the same file
@@ -45,8 +45,8 @@ const id = (n) => `00000000-0000-4000-8000-00000000000${n}`
 const row = (n, media, more = {}) => ({ id: id(n), author_id: 'someone', author_name: 'Nusrat Jahan', author_avatar: null, circle_id: null, body: '', audience: 'public', status: 'published', reject_reason: '', media,
   created_at: new Date(Date.now() - n * 6e4).toISOString(), expires_at: new Date(Date.now() + 8e7).toISOString(), seen: false, reactions: {}, my_reaction: null, comment_count: 0, extras: {}, social: { mentions: [], going: 0, im_going: false }, ...more })
 
-async function open(rows, stories = []) {
-  const { ctx, base } = await openContext(browser, { target: own ? `http://localhost:${own.address().port}` : (process.argv[2] ?? 'dist'), user, width: +W, height: +H, theme: THEME, lang: process.env.HL })
+async function open(rows, stories = [], reduce = false) {
+  const { ctx, base } = await openContext(browser, { target: own ? `http://localhost:${own.address().port}` : (process.argv[2] ?? 'dist'), user, width: +W, height: +H, theme: THEME, lang: process.env.HL, reduce })
   const page = await ctx.newPage(), errors = [], saved = new Set()
   page.setDefaultTimeout(12000)
   page.on('pageerror', (e) => errors.push(e.message))
@@ -91,14 +91,55 @@ async function open(rows, stories = []) {
 const state = (v) => v.evaluate((x) => ({ rate: x.playbackRate, paused: x.paused, at: x.currentTime }))
 
 try {
+  if (ONLY.includes('auto')) {
+    const rows = [row(1, [film]), row(2, [film]), row(3, [photo]), row(4, [film], { extras: { blur: 'nudity' } }), row(5, [film])]
+    const { page, until, over } = await open(rows)
+    const card = (n) => page.locator('article').nth(n).locator('.parts').first(), v = (n) => card(n).locator('video[data-on]')
+    const to = async (n) => { await page.locator('article').nth(n).evaluate((e) => { const q = (e.querySelector('.parts') ?? e).getBoundingClientRect(); scrollBy(0, (q.top + q.bottom) / 2 - innerHeight / 2) }); await page.waitForTimeout(300) }
+    const playing = () => page.evaluate(() => [...document.querySelectorAll('article video')].filter((x) => !x.paused).length)
+    await page.locator('article').first().waitFor()
+    await page.waitForTimeout(900)
+    await to(0)
+    await until(async () => (await state(v(0))).at > 0.3, 'the first one starts by itself')
+    assert.equal(await v(0).evaluate((x) => x.muted), true, 'without sound')
+    await to(1)
+    await until(async () => (await state(v(1))).at > 0.3, 'then the second')
+    assert.equal(await playing(), 1, 'one at a time')
+    await card(1).getByRole('button', { name: 'Turn sound on' }).click()
+    await until(() => v(1).evaluate((x) => !x.muted && !x.paused), 'the speaker brings the sound')
+    await to(0)
+    await until(async () => !(await state(v(0))).paused, 'back to the first')
+    if (ENGINE !== 'webkit') assert.equal(await v(0).evaluate((x) => x.muted), false, 'the next ones have sound too')
+    await card(0).getByRole('button', { name: 'Pause' }).click()
+    await page.evaluate(() => scrollBy(0, 30))
+    await page.waitForTimeout(900)
+    assert.equal(await playing(), 0, 'stopped by hand: it stays so')
+    await to(2)
+    await page.waitForTimeout(700)
+    assert.equal(await playing(), 0, 'at a photo nothing plays')
+    await to(0)
+    await until(async () => !(await state(v(0))).paused, 'it starts again after it was away')
+    await to(3)
+    await page.waitForTimeout(900)
+    assert.equal(await playing(), 0, 'a blurred one waits')
+    await over()
+    const calm = await open(rows, [], true)
+    await calm.page.locator('article .parts').first().waitFor()
+    await calm.page.waitForTimeout(900)
+    await calm.page.locator('article .parts').first().evaluate((e) => scrollBy(0, e.getBoundingClientRect().top - 100))
+    await calm.page.waitForTimeout(1200)
+    assert.equal(await calm.page.evaluate(() => [...document.querySelectorAll('article video')].filter((x) => !x.paused).length), 0, 'less motion: nothing starts')
+    await calm.over()
+    ok('feed: videos start by themselves, one at a time, and rest when they are gone')
+  }
+
   if (ONLY.includes('full')) {
     const { page, until, press, slide, lift, shot, over } = await open([row(1, [film], { body: 'The river this morning' })])
     const box = page.locator('.parts').first(), v = box.locator('video[data-on]')
     await box.waitFor()
     await page.waitForTimeout(900) // the feed is drawn a second time when the fresh posts are in
     await box.scrollIntoViewIfNeeded()
-    await box.locator('.parts-bar button').first().click()
-    await until(async () => (await state(v)).at > 0.3, 'it plays in the feed')
+    await until(async () => (await state(v)).at > 0.3, 'it starts by itself in the feed')
     await shot('feed')
     const side = async (share) => { const b = await box.boundingBox(); return [b.x + b.width * share, b.y + Math.min(b.height, +H - b.y - 120) * 0.4] }
     for (const share of [0.12, 0.88]) {

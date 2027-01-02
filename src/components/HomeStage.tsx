@@ -5,7 +5,7 @@
 // way, when the next street opens (stage.css). The top stays where it is and blurs while the feed slides over it.
 import { createElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, Cloud, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSun, MapPin, Moon, Pause, Play, Sun, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Cloud, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSun, MapPin, Moon, Sun, type LucideIcon } from 'lucide-react'
 import { openAssistant } from './Assistant'
 import { PARTS } from './navItems'
 import { LOOKS, STAGE_H, figure, leftEdge, panel as board, scene, tones, type SceneId } from './stage/scenes'
@@ -31,7 +31,6 @@ const LINES: Record<SceneId, string> = {
 const STAY = 2500 // how long a picture stays (owner: a short wait, but a calm fold)
 const CHOSEN = 7000 // and after a choice by hand
 const FOLD = 900
-const PAUSED = 'hm-stage-paused'
 
 const watchTheme = (changed: () => void) => {
   const o = new MutationObserver(changed)
@@ -43,7 +42,6 @@ const next = (i: number, by: number) => (i + by + IDS.length) % IDS.length
 
 export function HomeStage({ hello }: { hello: string }) {
   const [at, setAt] = useState(0) // the picture that is shown, and its words
-  const [paused, setPaused] = useState(() => localStorage.getItem(PAUSED) === '1')
   const dark = useSyncExternalStore(watchTheme, isDark)
   const calm = useMedia('(prefers-reduced-motion: reduce)')
   const box = useRef<HTMLElement>(null)
@@ -128,7 +126,11 @@ export function HomeStage({ hello }: { hello: string }) {
     begin(to, dir ?? (to > shownAt.current ? 1 : -1))
     finish(1)
   }, [begin, finish])
-  const choose = (to: number, dir?: 1 | -1) => ((rest.current = CHOSEN), go(to, dir))
+  const choose = (to: number) => {
+    if (fold.current) return void setTimeout(choose, FOLD, to) // one is still folding: this one comes right after it
+    rest.current = CHOSEN
+    go(to)
+  }
 
   // the canvas in the size of the window, and the picture on it; again when the window or the theme changes
   useLayoutEffect(() => {
@@ -182,9 +184,8 @@ export function HomeStage({ hello }: { hello: string }) {
 
   // by itself: only when somebody can see it and nobody is busy with it
   const held = useRef(false)
-  const still = paused || calm
   useEffect(() => {
-    if (still) return
+    if (calm) return
     let timer = 0
     const wait = (ms: number) => void (timer = window.setTimeout(turn, ms))
     const turn = () => {
@@ -197,7 +198,7 @@ export function HomeStage({ hello }: { hello: string }) {
     rest.current = STAY
     void picture(next(at, 1)).catch(() => undefined)
     return () => window.clearTimeout(timer)
-  }, [at, still, go, picture])
+  }, [at, calm, go, picture])
 
   // a finger folds it itself
   const from = useRef<{ id: number; x: number; y: number; t: number; moving: boolean } | null>(null)
@@ -218,9 +219,9 @@ export function HomeStage({ hello }: { hello: string }) {
   }
   function end(e: PointerEvent<HTMLElement>) {
     const f = from.current
+    if (e.isPrimary) held.current = false
     if (f?.id !== e.pointerId) return
     from.current = null
-    held.current = false
     const g = fold.current
     if (!f.moving || !g) return
     const quick = (-(e.clientX - f.x) * g.dir) / Math.max(1, e.timeStamp - f.t) > 0.35
@@ -262,7 +263,7 @@ export function HomeStage({ hello }: { hello: string }) {
         e.stopPropagation()
       }}
     >
-      <div ref={all} className="stage-all" data-still={paused || undefined}>
+      <div ref={all} className="stage-all">
         <canvas ref={canvas} aria-hidden />
         <div key={id} className="stage-figure" data-at={id} dangerouslySetInnerHTML={art.figure} />
         <header className="stage-head">
@@ -277,11 +278,6 @@ export function HomeStage({ hello }: { hello: string }) {
               <i />
             </button>
           ))}
-          {!calm && (
-            <button type="button" aria-label={paused ? t('Let the pictures change') : t('Stop the pictures')} onClick={() => (localStorage.setItem(PAUSED, paused ? '0' : '1'), setPaused(!paused))}>
-              {paused ? <Play size={14} fill="currentColor" aria-hidden /> : <Pause size={14} fill="currentColor" aria-hidden />}
-            </button>
-          )}
         </div>
       </div>
     </section>

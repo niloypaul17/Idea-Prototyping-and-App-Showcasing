@@ -271,8 +271,8 @@
     transform-origin: 190px 20px;
     animation: stage-swing 1.5s ease-in-out backwards;
   }
-  /* stopped by the button, or under the feed */
-  .stage-all:is([data-still], [data-away]) :is(.mv-turn, .mv-upright, .mv-bob, .mv-sway, .mv-rock, .mv-bulb) {
+  /* under the feed it rests */
+  .stage-all[data-away] :is(.mv-turn, .mv-upright, .mv-bob, .mv-sway, .mv-rock, .mv-bulb) {
     animation-play-state: paused;
   }
 }

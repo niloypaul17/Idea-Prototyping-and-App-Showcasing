@@ -63,7 +63,6 @@ try {
     ok((await which(page)) === 'games' && new URL(page.url()).pathname === '/', 'a short pull goes back, and opens nothing')
     ok(await page.$eval('.stage-head p', (e) => getComputedStyle(e).opacity === '1'), 'and the words are there again')
     const icons = page.locator('.stage-row button')
-    await icons.nth(7).tap()
     const names = ['help', 'games', 'events', 'jobs', 'tolet', 'ai', 'points']
     for (const i of [6, 0, 1, 2, 3, 4, 5]) {
       await icons.nth(i).tap(); await page.waitForTimeout(1900)
@@ -71,10 +70,12 @@ try {
       ok((await which(page)) === names[i], `dot ${names[i]}`)
       if (OUT) await page.screenshot({ path: `${OUT}/stage-${names[i]}.png`, clip: { x: 0, y: 0, width: 390, height: 400 } })
     }
-    await page.waitForTimeout(9000)
-    ok((await which(page)) === 'ai', 'paused: it stays')
-    await page.reload(); await page.locator('.home-stage').waitFor(); await page.waitForTimeout(9000)
-    ok((await which(page)) === 'help', 'and stays paused after coming back')
+    await icons.nth(0).tap(); await page.waitForTimeout(250); await icons.nth(2).tap(); await page.waitForTimeout(2600)
+    ok((await which(page)) === 'events', 'a dot tapped during a fold is not lost')
+    await icons.nth(3).tap(); await page.waitForTimeout(200); await swipe(page, touch, 300, 200); await touch('touchEnd')
+    await page.waitForFunction(() => document.querySelector('.stage-panel').dataset.at !== 'jobs', null, { timeout: 11000 }).catch(() => undefined)
+    ok((await which(page)) === 'tolet', 'after a swipe during a fold it still goes on by itself')
+    ok(await page.locator('.stage-row button').count() === 7, 'seven dots, no pause button')
     // the feed slides over the top, which stays and blurs
     await page.evaluate(() => scrollTo(0, 180)); await page.waitForTimeout(400)
     const under = await page.evaluate(() => ({ top: document.querySelector('.home-stage').getBoundingClientRect().top, sheet: document.querySelector('.home-sheet').getBoundingClientRect().top, blur: document.querySelector('.stage-all').style.filter, hit: Boolean(document.elementFromPoint(195, 300).closest('.home-sheet')) }))
@@ -96,11 +97,12 @@ try {
   if (ONLY.includes('open')) {
     const { ctx, page, errors, base } = await open()
     const icons = page.locator('.stage-row button')
-    await icons.nth(7).tap()
     const to = ['/nearby', '/games', '/events', '/opportunities', '/to-let', null, '/wallet']
     for (const [i, path] of to.entries()) {
-      if (i) await icons.nth(i).tap()
-      await page.waitForTimeout(1200)
+      // chosen by hand it stays 7 seconds; Help is there at the start, so another one goes first
+      if (!i) { await icons.nth(1).tap(); await page.waitForTimeout(1200) }
+      await icons.nth(i).tap(); await page.waitForTimeout(1200)
+      ok((await page.locator('.stage-row [aria-pressed=true]').getAttribute('aria-label')) === (await icons.nth(i).getAttribute('aria-label')), 'its dot is the big one')
       await page.locator('.stage-panel').tap()
       if (!path) { await page.locator('.ai-panel, [role="dialog"]').first().waitFor(); ok(true, 'AI opens its window') ; await page.goto(`${base}/`) }
       else { await page.waitForFunction((p) => location.pathname === p, path); ok(true, `Open goes to ${path}`); await page.goto(`${base}/`) }

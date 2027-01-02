@@ -29,6 +29,7 @@ Full plan with tick boxes: `planning/plans/2026-12-24-pc-games-trips-ai.md`
 
 ## Where we are now
 
+- **2 Jan, night: no pause button for animations; post videos start by themselves. LIVE.** `lib/autoPlay.ts`: one at a time, the one nearest to the middle, without sound until somebody taps a speaker (browsers demand that), never with data saver, reduced motion or under a blur. Stopped by hand it stays so until it has left the screen. Part two of a long film is loaded only after a tap or near the end of part one. Test: `ONLY=auto node scripts/e2e-video-tools.mjs`, also with `ENGINE=webkit`.
 - **2 Jan, evening: top of Home, second round. LIVE.** Dots instead of icons; 24 px lower; a new picture about every 3 s (was 7; `STAY`), the fold itself stays calm at 0.9 s (`FOLD`, owner: only the wait should be short); the top stays (`position: sticky`) and blurs while the feed slides over it; greeting and degrees on one line.
   - Three layers in `stage/scenes.ts`: `scene()` (the street, on the canvas, folds), `figure()` (rickshaw, wheel, bus... moves) and `panel()` (the board). Board, name and button are one element (`.stage-board`), so the button cannot slip. How each one moves: `stage.css`, classes `mv-...`.
   - Page headers (`.page-head`) are lower: about 76 px instead of 102 on phones, 104 instead of 132 on computers.

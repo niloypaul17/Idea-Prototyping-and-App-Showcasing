@@ -132,7 +132,8 @@ Never paste keys into chat or commit them.
 
 ## Decisions log
 
-- 2 Jan 2027, evening (owner): the top of Home has dots, not icons; it stays in place and blurs while stories and feed slide over it; page headers are lower. The small pause button stays: moving things must be stoppable (WCAG 2.2.2).
+- 2 Jan 2027, night (owner): videos in posts start by themselves when scrolled to, without sound until a tap.
+- 2 Jan 2027, evening (owner): the top of Home has dots, not icons; it stays in place and blurs while stories and feed slide over it; page headers are lower. No pause button for animations anywhere (owner); people who turn on "reduce motion" in their phone still get a still picture.
 - 2 Jan 2027 (owner): posts have no limit on length or size except the free plan: 30 files of any kind, 20,000 letters, originals untouched, a clear stop before 1 GB. A story video is at most 90 seconds, the person chooses which. Saved posts are private, the author is not told.
 - 2 Jan 2027 (owner): the top of Home changes on phones only. The location is used for the temperature only: asked after a tap, rounded to about 11 km, never stored; "helpers nearby" stays off. Weather from MET Norway: free, no key, and no rule found against ads later (Open-Meteo's free plan is for non-commercial use only).
 - 24 Dec 2026 (owner): posting must not make people wait. The window closes at once, the upload runs on in the app, a card shows the progress. The phone sends the files, so the app has to stay open until they are up; a website cannot promise more on an iPhone.

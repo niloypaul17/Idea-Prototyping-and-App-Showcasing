@@ -52,6 +52,7 @@ const seen = (n) => page.locator('div:has(> div > article) > div').nth(n)
 try {
   await page.goto(base + '/')
   await seen(9).waitFor()
+  assert.equal(asked.includes('v.mp4'), false, 'a video below the screen is not loaded')
   // ---- every photo whole
   for (const [n, p] of posts.entries()) {
     await seen(n).scrollIntoViewIfNeeded()
@@ -71,8 +72,7 @@ try {
   ok('ten posts, no photo is cut or taller than the screen')
 
   // ---- fast: small copies, no video before Play, one request for all links
-  assert.equal(asked.includes('v.mp4'), false, 'the video waits for Play')
-  assert.deepEqual([...new Set(asked.filter((n) => !n.includes('-s.') && !n.startsWith('story')))], ['up.jpg'], 'only the old post without a small copy loads its big one')
+  assert.deepEqual([...new Set(asked.filter((n) => !n.includes('-s.') && !n.startsWith('story') && n !== 'v.mp4'))], ['up.jpg'], 'only the old post without a small copy loads its big one')
   assert.ok(links.length <= 2, `links asked ${links.length} times`)
   await seen(1).scrollIntoViewIfNeeded()
   await seen(1).locator('video').evaluate((v) => ((v.muted = true), v.play()))
@@ -80,7 +80,7 @@ try {
   const before = links.length
   await page.reload(); await seen(9).waitFor(); await page.waitForTimeout(500)
   assert.equal(links.length, before, 'the second visit has all its links already')
-  ok('small copies first, the video waits, links are asked for once and kept')
+  ok('small copies first, the video waits until it is seen, links are asked for once and kept')
 
   // ---- the bars
   const phone = +W < 768

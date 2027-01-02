@@ -110,9 +110,9 @@ function One({ m, look, ratio, whole, onSize, filter: all, quiet, onOpen }: { m:
           <CannotPlay urls={m.pieces?.map((p) => p.url) ?? [m.url]} />
         ) : m.kind === 'video' ? (
           <>
-            {/* with a first picture the video itself waits for Play; without one an iPhone shows nothing unless a moment is named (#t) */}
+            {/* with a first picture the video itself waits until it is scrolled to; without one an iPhone shows nothing unless a moment is named (#t) */}
             <div className="relative mx-auto" style={{ aspectRatio: ratio, width: `min(100%, var(--tall) * ${ratio})` }}>
-              <PartsPlayer pieces={m.pieces ?? [{ url: m.small ? m.url : `${m.url}#t=0.001`, s: 0 }]} controls poster={m.small} muted={quiet} label={t('Video in the post')} className="size-full" style={{ filter }} onFirst={(v) => onSize(v.videoWidth, v.videoHeight)} onBroken={() => setBroken(true)} onFull={onOpen && ((v) => (v.pause(), onOpen(0)))} />
+              <PartsPlayer pieces={m.pieces ?? [{ url: m.small ? m.url : `${m.url}#t=0.001`, s: 0 }]} controls scrolled poster={m.small} muted={quiet} label={t('Video in the post')} className="size-full" style={{ filter }} onFirst={(v) => onSize(v.videoWidth, v.videoHeight)} onBroken={() => setBroken(true)} onFull={onOpen && ((v) => (v.pause(), onOpen(0)))} />
             </div>
             <DressArt dress={m.dress} ratio={whole} />
             {m.hd && (

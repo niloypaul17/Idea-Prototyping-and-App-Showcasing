@@ -3531,8 +3531,6 @@ const bn: Record<string, string> = {
   "Your next room may be one lane over": "আপনার পরের ঘরটা হয়তো পাশের গলিতেই",
   "Stuck on something? Just ask": "কোথাও আটকে গেছেন? জিজ্ঞেস করুন",
   "Every bit of help you give counts": "আপনার প্রতিটি সাহায্যের দাম আছে",
-  "Let the pictures change": "ছবি বদলাতে দিন",
-  "Stop the pictures": "ছবি থামান",
   "Show the temperature where I am": "আমি যেখানে আছি সেখানকার তাপমাত্রা দেখান",
   "Location is blocked. Allow it in Settings, Permissions.": "লোকেশন বন্ধ করা আছে। সেটিংসের অনুমতি থেকে চালু করুন।",
   "Requests near you, tour check-ins and the temperature on Home. Others never see your exact spot.": "আপনার কাছের অনুরোধ, ট্যুরের চেক-ইন আর হোমের তাপমাত্রা। অন্যরা কখনো আপনার ঠিক জায়গা দেখে না।",

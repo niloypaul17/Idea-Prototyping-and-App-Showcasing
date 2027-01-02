@@ -3,8 +3,10 @@
 // one plays, the next part is already loaded in the other. They stay the same two for the whole film, because an iPhone only
 // lets an element play with sound that was started by a tap once.
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { flushSync } from 'react-dom'
 import { FastForward, Maximize, Pause, Play, Volume2, VolumeX } from 'lucide-react'
 import { useHoldZone } from '../../hooks/useHoldZone'
+import { byHand, joinAutoPlay, mayAutoPlay, sound } from '../../lib/autoPlay'
 import { t } from '../../lib/i18n'
 import './parts.css'
 
@@ -20,12 +22,13 @@ export const shareOf = (v: HTMLVideoElement) => {
 
 export const Fast = () => <span className="parts-fast" role="status">2x <FastForward size={16} fill="currentColor" aria-hidden /></span>
 
-export function PartsPlayer({ pieces, controls, speed = 1, idle, autoPlay, muted = false, loop, poster, label, className = '', style, onFirst, onPaint, onEnd, onBroken, onPlaying, onTap, onFull }: {
+export function PartsPlayer({ pieces, controls, speed = 1, idle, autoPlay, scrolled = false, muted = false, loop, poster, label, className = '', style, onFirst, onPaint, onEnd, onBroken, onPlaying, onTap, onFull }: {
   pieces: Piece[]
   controls?: boolean
   speed?: number
   idle?: boolean // the bar is hidden
   autoPlay?: boolean
+  scrolled?: boolean // starts by itself when it is scrolled to (lib/autoPlay.ts)
   muted?: boolean
   loop?: boolean
   poster?: string
@@ -43,8 +46,10 @@ export function PartsPlayer({ pieces, controls, speed = 1, idle, autoPlay, muted
   const box = useRef<HTMLDivElement>(null)
   const [k, setK] = useState(0) // the part on the screen
   const [used, setUsed] = useState(Boolean(autoPlay)) // before the first tap nothing is loaded but the poster
+  const [chosen, setChosen] = useState(!scrolled) // somebody tapped: before that the next part is only loaded near the end of this one
   const [on, setOn] = useState(false)
-  const [off, setOff] = useState(muted)
+  const [auto] = useState(() => scrolled && mayAutoPlay())
+  const [off, setOff] = useState(muted || (auto && !sound.on))
   const [now, setNow] = useState(0)
   const [length, setLength] = useState(0) // of a single file, once it is open
   const [fast, setFast] = useState(false)
@@ -65,12 +70,39 @@ export function PartsPlayer({ pieces, controls, speed = 1, idle, autoPlay, muted
 
   function start() {
     setUsed(true)
-    const [v, other] = [slot(k), slot(k + 1)]
-    void v?.play().catch(() => undefined)
-    // the same tap also counts for the other element
+    void slot(k)?.play().catch(() => undefined)
+    bless()
+  }
+  /** the same tap also counts for the other element */
+  function bless() {
+    if (!chosen) flushSync(() => setChosen(true))
+    const other = slot(k + 1)
     if (other && k + 1 < pieces.length) void other.play().then(() => other !== slot(k) && (other.pause(), (other.currentTime = 0)), () => undefined)
   }
-  const toggle = () => (on ? slot(k)?.pause() : start())
+  const toggle = () => {
+    if (box.current) byHand(box.current, !on)
+    if (on) slot(k)?.pause()
+    else start()
+  }
+  /** scrolled to: with sound only if the person turned it on before, and if the browser lets it */
+  function startAlone() {
+    const v = slot(k)
+    if (!v) return
+    setUsed(true)
+    setOff(!sound.on)
+    v.muted = muted || !sound.on
+    void v.play().catch((e: Error) => {
+      if (e.name !== 'NotAllowedError' || v.muted) return
+      setOff(true)
+      v.muted = true
+      void v.play().catch(() => undefined)
+    })
+  }
+  const alone = useRef({ play: startAlone, pause: () => slot(k)?.pause() })
+  useEffect(() => void (alone.current = { play: startAlone, pause: () => slot(k)?.pause() }))
+  useEffect(() => {
+    if (auto && box.current) return joinAutoPlay(box.current, { play: () => alone.current.play(), pause: () => alone.current.pause() })
+  }, [auto])
 
   function ended(i: number) {
     if (i !== k) return
@@ -81,6 +113,7 @@ export function PartsPlayer({ pieces, controls, speed = 1, idle, autoPlay, muted
       setK(next)
     } else {
       setOn(false)
+      if (box.current) byHand(box.current, false)
       onEnd?.()
     }
   }
@@ -118,7 +151,7 @@ export function PartsPlayer({ pieces, controls, speed = 1, idle, autoPlay, muted
         return (
           <video
             key={s}
-            src={p && (used || active) ? p.url : undefined}
+            src={p && (active || (used && (chosen || now > from[k] + pieces[k].s - 20))) ? p.url : undefined}
             poster={i === 0 ? poster : undefined}
             preload={used ? 'auto' : poster ? 'none' : 'metadata'}
             playsInline
@@ -158,7 +191,11 @@ export function PartsPlayer({ pieces, controls, speed = 1, idle, autoPlay, muted
           <button type="button" onClick={toggle} aria-label={on ? t('Pause') : t('Play')}>{on ? <Pause size={20} fill="currentColor" aria-hidden /> : <Play size={20} fill="currentColor" aria-hidden />}</button>
           <input type="range" min={0} max={total || 1} step={0.1} value={Math.min(now, total)} aria-label={t('Moment in the video')} aria-valuetext={`${clock(now)} / ${clock(total)}`} style={{ '--share': `${total ? (100 * now) / total : 0}%` } as CSSProperties} onChange={(e) => seek(Number(e.target.value))} />
           <span className="parts-time">{clock(now)} / {clock(total)}</span>
-          {!muted && <button type="button" onClick={() => setOff(!off)} aria-label={off ? t('Turn sound on') : t('Turn sound off')}>{off ? <VolumeX size={20} aria-hidden /> : <Volume2 size={20} aria-hidden />}</button>}
+          {!muted && <button type="button" onClick={() => {
+            if (auto) sound.on = off
+            setOff(!off)
+            if (off && on) bless()
+          }} aria-label={off ? t('Turn sound on') : t('Turn sound off')}>{off ? <VolumeX size={20} aria-hidden /> : <Volume2 size={20} aria-hidden />}</button>}
           {onFull && <button type="button" onClick={() => { const v = slot(k); if (v) onFull(v) }} aria-label={t('Full screen')}><Maximize size={20} aria-hidden /></button>}
         </div>
       )}
