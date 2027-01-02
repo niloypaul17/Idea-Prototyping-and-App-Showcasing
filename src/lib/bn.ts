@@ -3565,5 +3565,6 @@ const bn: Record<string, string> = {
   "Keep the post under 20,000 characters": "পোস্ট ২০,০০০ অক্ষরের মধ্যে রাখুন",
   "A video in a story can be 90 seconds long": "স্টোরির ভিডিও ৯০ সেকেন্ড পর্যন্ত হতে পারে",
   "Tag": "ট্যাগ",
+  "Date": "তারিখ",
 }
 export default bn
